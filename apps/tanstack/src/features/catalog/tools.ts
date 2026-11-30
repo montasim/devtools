@@ -118,9 +118,15 @@ export const CATALOG: CatalogGroup[] = [
                 route: { to: '/$tool/$task', params: { tool: 'yaml', task: 'format' } },
                 tabs: [],
             },
+            {
+                name: 'CSV',
+                description: 'Preview, format, validate, convert and compare CSV',
+                icon: Table02Icon,
+                route: { to: '/$tool/$task', params: { tool: 'csv', task: 'table' } },
+                tabs: [],
+            },
             ...(
                 [
-                    ['CSV', 'Preview and convert CSV', Table02Icon, ['Convert', 'Preview']],
                     ['SQL', 'Format and minify SQL', DatabaseIcon, ['Format', 'Minify', 'Escape']],
                     ['Markdown', 'Write and preview Markdown', Note01Icon, ['Preview']],
                     ['Sample data', 'Fake names, emails and more', DiceIcon, ['Reference']],

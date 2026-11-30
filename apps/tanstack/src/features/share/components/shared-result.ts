@@ -19,6 +19,10 @@ import {
     parseXml,
     xmlToJson,
     formatYaml,
+    formatCsv,
+    parseCsv,
+    toTable,
+    writeCsv,
     jsonToYaml,
     parseYaml,
 } from '@/features/json/engine';
@@ -91,6 +95,69 @@ function computeXml(task: TaskId, text: string, textB: string, opts: ShareOption
     }
 }
 
+/** CSV tasks on the shared page: the same results as the workspace, read-only. */
+function computeCsv(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    const out = opts.csvOutput ?? ',';
+    const code = (s: string, language: Language, file: string): SharedResult => ({
+        kind: 'code',
+        text: s,
+        language,
+        copy: s,
+        file,
+    });
+    if (task === 'csv-from-json') {
+        const { cols, rows } = toTable(JSON.parse(text) as Json);
+        const cell = (x: Json | undefined) =>
+            x === undefined || x === null
+                ? ''
+                : typeof x === 'object'
+                  ? JSON.stringify(x)
+                  : String(x);
+        return code(
+            writeCsv(
+                cols,
+                rows.map((r) => cols.map((c) => cell(r[c]))),
+                out,
+            ),
+            'csv',
+            out === '\t' ? 'data.tsv' : 'data.csv',
+        );
+    }
+    const read = (t: string) => {
+        const r = parseCsv(t, opts.csvDelimiter ?? 'auto');
+        if (!r.ok)
+            throw new Error(
+                r.empty ? 'There is no CSV to show.' : `Line ${r.error.line}: ${r.error.message}`,
+            );
+        return r;
+    };
+    const a = read(text);
+    switch (task) {
+        case 'csv-to-json':
+            return code(formatJson(a.value, opts.indent ?? 2), 'json', 'data.json');
+        case 'csv-format':
+            return code(
+                formatCsv(a.table, out),
+                'csv',
+                out === '\t' ? 'data.tsv' : 'formatted.csv',
+            );
+        case 'csv-compare': {
+            const changes = diffJson(a.value, read(textB).value, {
+                ignoreOrder: opts.compare?.ignoreOrder ?? true,
+                ignoreCase: !!opts.compare?.ignoreCase,
+            });
+            return {
+                kind: 'compare',
+                changes,
+                copy: report(changes) || 'No differences',
+                file: 'differences.txt',
+            };
+        }
+        default: // table, validate
+            return code(formatCsv(a.table), 'csv', 'data.csv');
+    }
+}
+
 /** YAML tasks on the shared page: the same results as the workspace, read-only. */
 function computeYaml(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
     const code = (s: string, language: Language, file: string): SharedResult => ({
@@ -157,6 +224,7 @@ const report = (changes: Change[]) =>
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
+    if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);
     if (task === 'escape') {
         const s = escapeAsJsonString(text);
         return {

@@ -28,6 +28,8 @@ export const shareOptionsSchema = z
             ignoreOrder: z.boolean(),
             ignoreCase: z.boolean(),
         }),
+        csvDelimiter: z.enum(['auto', ',', ';', '\t', '|']),
+        csvOutput: z.enum([',', ';', '\t', '|']),
     })
     .partial();
 export type ShareOptions = z.infer<typeof shareOptionsSchema>;

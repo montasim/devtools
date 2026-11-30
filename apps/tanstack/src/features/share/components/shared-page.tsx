@@ -28,7 +28,7 @@ import {
     changeBar,
 } from '@/features/json/components/result/compare-view';
 import { TreeView } from '@/features/json/components/result/tree-view';
-import { parseJson, parseXml, parseYaml } from '@/features/json/engine';
+import { parseCsv, parseJson, parseXml, parseYaml } from '@/features/json/engine';
 import {
     INPUT_COPY,
     type InputKind,
@@ -489,7 +489,14 @@ function inputStatus(text: string, kind: InputKind) {
             </PaneStatus>
         );
     if (kind === 'toon') return <PaneStatus tone="ok">Valid TOON</PaneStatus>;
-    const p = kind === 'xml' ? parseXml(text) : kind === 'yaml' ? parseYaml(text) : parseJson(text);
+    const p =
+        kind === 'xml'
+            ? parseXml(text)
+            : kind === 'yaml'
+              ? parseYaml(text)
+              : kind === 'csv'
+                ? parseCsv(text)
+                : parseJson(text);
     return p.ok ? (
         <PaneStatus tone="ok">Valid {INPUT_COPY[kind].noun}</PaneStatus>
     ) : (
@@ -523,7 +530,11 @@ function InputPane({ id, title, badge, text, kind, className, wrapByDefault }: I
         >
             <CodeView
                 text={text}
-                language={kind === 'json' || kind === 'xml' || kind === 'yaml' ? kind : 'text'}
+                language={
+                    kind === 'json' || kind === 'xml' || kind === 'yaml' || kind === 'csv'
+                        ? kind
+                        : 'text'
+                }
                 wrap={wrap}
             />
         </SharedPane>
