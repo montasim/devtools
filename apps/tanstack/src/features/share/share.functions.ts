@@ -65,7 +65,7 @@ export const createShare = createServerFn({ method: 'POST' })
             task: data.task,
             title: data.title || null,
             content: data.content,
-            contentB: data.task === 'compare' ? (data.contentB ?? '') : null,
+            contentB: TASKS[data.task].twoInputs ? (data.contentB ?? '') : null,
             options: data.options,
             passwordHash: data.password ? await hashPassword(data.password) : null,
             ownerTokenHash: sha256(ownerToken),

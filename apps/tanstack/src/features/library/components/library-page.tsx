@@ -8,6 +8,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { taskParams } from '@/features/json/tasks/registry';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -24,7 +25,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { TASK_IDS, TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { TASK_IDS, type TaskId } from '@/features/json/tasks/registry';
 import { revokeShare } from '@/features/share/share.functions';
 import { useStorageUsage } from '@/hooks/use-storage-usage';
 
@@ -162,7 +163,7 @@ export function LibraryPage() {
     const q = query.trim().toLowerCase();
     const matches = (task: TaskId, ...text: (string | null | undefined)[]) =>
         (tool === 'all' || task === tool) &&
-        (!q || [...text, 'JSON', TASKS[task].label].join(' ').toLowerCase().includes(q));
+        (!q || [...text, toolLabel(task)].join(' ').toLowerCase().includes(q));
     const order = <T extends { createdAt: number }>(items: T[], name: (x: T) => string) =>
         [...items].sort((a, b) =>
             sort === 'old'
@@ -174,7 +175,7 @@ export function LibraryPage() {
 
     const open = (item: SavedItem | RecentItem) => {
         loadIntoWorkspace(item);
-        navigate({ to: '/json/$task', params: { task: item.task } });
+        navigate({ to: '/$tool/$task', params: taskParams(item.task) });
     };
 
     const askDelete = (kind: 'saved' | 'recent', item: SavedItem | RecentItem) => {
@@ -408,7 +409,7 @@ export function LibraryPage() {
                                       : 'Use Save on any result in the workspace and it will show up here.'}
                             </p>
                             <Button asChild className="mt-5 h-9 gap-2 px-4 text-sm">
-                                <Link to="/json/$task" params={{ task: 'format' }}>
+                                <Link to="/$tool/$task" params={{ tool: 'json', task: 'format' }}>
                                     <HugeiconsIcon icon={Wrench01Icon} size={14} />
                                     Go to the workspace
                                 </Link>

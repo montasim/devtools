@@ -163,8 +163,8 @@ export function SiteFooter({ className }: { className?: string }) {
                             </li>
                             <li>
                                 <Link
-                                    to="/json/$task"
-                                    params={{ task: 'format' }}
+                                    to="/$tool/$task"
+                                    params={{ tool: 'json', task: 'format' }}
                                     className={linkClass}
                                 >
                                     JSON workspace
@@ -172,8 +172,8 @@ export function SiteFooter({ className }: { className?: string }) {
                             </li>
                             <li>
                                 <Link
-                                    to="/json/$task"
-                                    params={{ task: 'compare' }}
+                                    to="/$tool/$task"
+                                    params={{ tool: 'json', task: 'compare' }}
                                     className={linkClass}
                                 >
                                     Compare JSON

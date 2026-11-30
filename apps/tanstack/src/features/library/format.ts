@@ -1,4 +1,4 @@
-import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId, TOOLS } from '@/features/json/tasks/registry';
 
 /** "just now", "5 min ago", "3 h ago", "2 days ago". */
 export function ago(ms: number, now = Date.now()) {
@@ -24,8 +24,8 @@ export function until(ms: number | null, now = Date.now()) {
 /** One line of content for a row: whitespace collapsed, first 90 characters. */
 export const preview = (content: string) => content.replace(/\s+/g, ' ').slice(0, 90);
 
-/** "JSON · Format" — the tool and the task an item was made with. */
-export const toolLabel = (task: TaskId) => `JSON · ${TASKS[task].label}`;
+/** "JSON · Format", "XML · Compare" — the tool and the task an item was made with. */
+export const toolLabel = (task: TaskId) => `${TOOLS[TASKS[task].tool].name} · ${TASKS[task].label}`;
 
 export const fmtBytes = (n: number) =>
     n < 1024

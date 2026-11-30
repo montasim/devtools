@@ -117,7 +117,7 @@ export function PaneDownloadButton({ onClick }: { onClick: () => void }) {
     );
 }
 
-/** Footer status, like the workspace's "Valid JSON". */
+/** Footer status, like the workspace's "Valid JSON" / "Valid XML". */
 export function PaneStatus({
     tone,
     icon,

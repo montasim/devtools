@@ -2,10 +2,8 @@ import {
     Clock01Icon,
     GitCompareIcon,
     Home01Icon,
-    Layers01Icon,
     Link01Icon,
     PencilEdit02Icon,
-    SourceCodeIcon,
     SquareLock02Icon,
     SquareUnlock02Icon,
     TextIcon,
@@ -30,8 +28,14 @@ import {
     changeBar,
 } from '@/features/json/components/result/compare-view';
 import { TreeView } from '@/features/json/components/result/tree-view';
-import { parseJson } from '@/features/json/engine';
-import { TASKS } from '@/features/json/tasks/registry';
+import { parseJson, parseXml } from '@/features/json/engine';
+import {
+    INPUT_COPY,
+    type InputKind,
+    TASKS,
+    taskParams,
+    TOOLS,
+} from '@/features/json/tasks/registry';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useCopy } from '@/hooks/use-copy';
@@ -277,13 +281,14 @@ function SharedContent({ view }: { view: OpenView }) {
     const { copy: copyLink, copied: linkCopied } = useCopy();
     const { copy: copyResult } = useCopy();
     const def = TASKS[view.task];
-    const isCompare = view.task === 'compare';
+    const isCompare = !!def.twoInputs;
+    const toolName = TOOLS[def.tool].name;
     const kind = inputKindOf(view.task);
     const res = useMemo(
         () => sharedResult(view.task, view.content, view.contentB ?? '', view.options),
         [view],
     );
-    const title = view.title || 'Shared JSON';
+    const title = view.title || `Shared ${toolName}`;
     const now = useNow();
     const soon = !!view.expiresAt && now > 0 && Date.parse(view.expiresAt) - now < 3_600_000;
 
@@ -304,7 +309,7 @@ function SharedContent({ view }: { view: OpenView }) {
 
     const editCopy = () => {
         loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
-        navigate({ to: '/json/$task', params: { task: view.task } });
+        navigate({ to: '/$tool/$task', params: taskParams(view.task) });
     };
 
     const resultActions = (
@@ -386,7 +391,7 @@ function SharedContent({ view }: { view: OpenView }) {
                         </Button>
                         <Button
                             size="sm"
-                            title="Opens your own editable copy in the JSON workspace — the original stays unchanged"
+                            title={`Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`}
                             onClick={editCopy}
                             className="px-3"
                         >
@@ -417,7 +422,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                         />
                                     }
                                     text={view.content}
-                                    kind="json"
+                                    kind={kind}
                                     className="h-[55dvh]"
                                     wrapByDefault={false}
                                 />
@@ -431,7 +436,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                         />
                                     }
                                     text={view.contentB ?? ''}
-                                    kind="json"
+                                    kind={kind}
                                     className="h-[55dvh]"
                                     wrapByDefault={false}
                                 />
@@ -451,24 +456,8 @@ function SharedContent({ view }: { view: OpenView }) {
                         <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                             <InputPane
                                 id="a"
-                                title={
-                                    kind === 'json'
-                                        ? 'Shared JSON'
-                                        : kind === 'toon'
-                                          ? 'Shared TOON'
-                                          : 'Shared text'
-                                }
-                                badge={
-                                    <PaneIcon
-                                        icon={
-                                            kind === 'text'
-                                                ? TextIcon
-                                                : kind === 'toon'
-                                                  ? Layers01Icon
-                                                  : SourceCodeIcon
-                                        }
-                                    />
-                                }
+                                title={`Shared ${INPUT_COPY[kind].noun}`}
+                                badge={<PaneIcon icon={INPUT_COPY[kind].icon} />}
                                 text={view.content}
                                 kind={kind}
                                 className="h-[calc(100dvh-8rem-2px)]"
@@ -492,7 +481,7 @@ function SharedContent({ view }: { view: OpenView }) {
     );
 }
 
-function inputStatus(text: string, kind: 'json' | 'toon' | 'text') {
+function inputStatus(text: string, kind: InputKind) {
     if (kind === 'text')
         return (
             <PaneStatus tone="info" icon={TextIcon}>
@@ -500,9 +489,9 @@ function inputStatus(text: string, kind: 'json' | 'toon' | 'text') {
             </PaneStatus>
         );
     if (kind === 'toon') return <PaneStatus tone="ok">Valid TOON</PaneStatus>;
-    const p = parseJson(text);
+    const p = kind === 'xml' ? parseXml(text) : parseJson(text);
     return p.ok ? (
-        <PaneStatus tone="ok">Valid JSON</PaneStatus>
+        <PaneStatus tone="ok">Valid {INPUT_COPY[kind].noun}</PaneStatus>
     ) : (
         <PaneStatus tone="err">Problem on line {!p.empty ? p.error.line : 1}</PaneStatus>
     );
@@ -513,7 +502,7 @@ interface InputPaneProps {
     title: string;
     badge: ReactNode;
     text: string;
-    kind: 'json' | 'toon' | 'text';
+    kind: InputKind;
     className: string;
     wrapByDefault: boolean;
 }
@@ -532,7 +521,11 @@ function InputPane({ id, title, badge, text, kind, className, wrapByDefault }: I
             meta={sizeLabel(text)}
             wrap={{ on: wrap, set: setWrap }}
         >
-            <CodeView text={text} language={kind === 'json' ? 'json' : 'text'} wrap={wrap} />
+            <CodeView
+                text={text}
+                language={kind === 'json' || kind === 'xml' ? kind : 'text'}
+                wrap={wrap}
+            />
         </SharedPane>
     );
 }

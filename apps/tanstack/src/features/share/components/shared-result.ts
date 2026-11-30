@@ -14,8 +14,12 @@ import {
     toXML,
     toYAML,
     unescapeJsonString,
+    formatXml,
+    minifyXml,
+    parseXml,
+    xmlToJson,
 } from '@/features/json/engine';
-import type { InputKind, TaskId } from '@/features/json/tasks/registry';
+import { type InputKind, TASKS, type TaskId } from '@/features/json/tasks/registry';
 
 import type { ShareOptions } from '../schemas';
 
@@ -36,8 +40,53 @@ export type SharedResult =
     | { kind: 'compare'; changes: Change[]; copy: string; file: string }
     | { kind: 'failed'; message: string; copy: string; file: string };
 
-export const inputKindOf = (task: TaskId): InputKind =>
-    task === 'escape' || task === 'unescape' ? 'text' : task === 'from-toon' ? 'toon' : 'json';
+export const inputKindOf = (task: TaskId): InputKind => TASKS[task].input;
+
+/** XML tasks on the shared page: the same results as the workspace, read-only. */
+function computeXml(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    const read = (t: string) => {
+        const r = parseXml(t);
+        if (!r.ok)
+            throw new Error(
+                r.empty ? 'There is no XML to show.' : `Line ${r.error.line}: ${r.error.message}`,
+            );
+        return r.doc;
+    };
+    const doc = read(text);
+    const code = (
+        s: string,
+        language: Language,
+        file: string,
+        forceWrap = false,
+    ): SharedResult => ({ kind: 'code', text: s, language, forceWrap, copy: s, file });
+    switch (task) {
+        case 'xml-minify':
+            return code(minifyXml(doc), 'xml', 'minified.xml', true);
+        case 'xml-tree':
+            return {
+                kind: 'tree',
+                value: xmlToJson(doc),
+                copy: formatXml(doc, 2),
+                file: 'data.xml',
+            };
+        case 'xml-to-json':
+            return code(formatJson(xmlToJson(doc), opts.indent ?? 2), 'json', 'data.json');
+        case 'xml-compare': {
+            const changes = diffJson(xmlToJson(doc), xmlToJson(read(textB)), {
+                ignoreOrder: opts.compare?.ignoreOrder ?? true,
+                ignoreCase: !!opts.compare?.ignoreCase,
+            });
+            return {
+                kind: 'compare',
+                changes,
+                copy: report(changes) || 'No differences',
+                file: 'differences.txt',
+            };
+        }
+        default: // format, validate
+            return code(formatXml(doc, opts.indent ?? 2), 'xml', 'formatted.xml');
+    }
+}
 
 const LABEL: Record<Change['kind'], string> = {
     added: 'Added',
@@ -61,6 +110,7 @@ const report = (changes: Change[]) =>
         .join('\n');
 
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (task === 'escape') {
         const s = escapeAsJsonString(text);
         return {

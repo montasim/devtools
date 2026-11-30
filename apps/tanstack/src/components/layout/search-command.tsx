@@ -24,7 +24,8 @@ import {
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
-import { TASK_IDS, TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { TASK_IDS, TASKS, type TaskId, taskParams, TOOLS } from '@/features/json/tasks/registry';
+import { toolLabel } from '@/features/library/format';
 import type { LibraryTab } from '@/features/library/model';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useLibrary } from '@/features/library/use-library';
@@ -138,7 +139,7 @@ function Marked({ text, words }: { text: string; words: string[] }) {
     return <>{out}</>;
 }
 
-/** ⌘K: one search over the JSON tool, its tabs, your library and app actions (prototype layout and ranking). */
+/** ⌘K: one search over the tools (JSON, XML and the catalogue), their tabs, your library and app actions (prototype layout and ranking). */
 export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCommandProps) {
     const navigate = useNavigate();
     const { saved, recent, links } = useLibrary();
@@ -169,12 +170,12 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
             fn();
         };
         const openTask = (task: TaskId) =>
-            go(() => navigate({ to: '/json/$task', params: { task } }));
+            go(() => navigate({ to: '/$tool/$task', params: taskParams(task) }));
         const openLibrary = (tab: LibraryTab) => go(() => navigate({ to: '/library', hash: tab }));
         const openItem = (item: { task: TaskId; content: string; contentB?: string }) =>
             go(() => {
                 loadIntoWorkspace(item);
-                navigate({ to: '/json/$task', params: { task: item.task } });
+                navigate({ to: '/$tool/$task', params: taskParams(item.task) });
             });
         const host = typeof window === 'undefined' ? '' : window.location.host;
         // Tools not built yet keep the prototype's behaviour: they say so instead of navigating
@@ -189,10 +190,12 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     sub: t.description,
                     icon: t.icon,
                     kw: t.group,
-                    run: t.route ? openTask(t.route.params.task) : notBuilt(t.name),
+                    run: t.route
+                        ? openTask(TOOLS[t.route.params.tool].defaultTask)
+                        : notBuilt(t.name),
                 },
                 ...(t.route
-                    ? TASK_IDS.map(
+                    ? TASK_IDS.filter((id) => TASKS[id].tool === t.route?.params.tool).map(
                           (id): Entry => ({
                               id: `tab-${id}`,
                               group: 'Tabs',
@@ -220,7 +223,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     id: `saved-${x.id}`,
                     group: 'Saved',
                     title: x.title,
-                    sub: `JSON · ${TASKS[x.task].label} · ${short(x.content)}`,
+                    sub: `${toolLabel(x.task)} · ${short(x.content)}`,
                     icon: TASKS[x.task].icon,
                     content: x.content,
                     run: openItem(x),
@@ -237,7 +240,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     id: `link-${l.code}`,
                     group: 'Shared links',
                     title: l.title || url,
-                    sub: `${l.title ? `${url} · ` : ''}JSON · ${TASKS[l.task].label} · ${state}`,
+                    sub: `${l.title ? `${url} · ` : ''}${toolLabel(l.task)} · ${state}`,
                     icon: Link01Icon,
                     kw: `${l.code} shared link`,
                     run: openLibrary('shared'),
@@ -247,7 +250,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                 (x): Entry => ({
                     id: `recent-${x.id}`,
                     group: 'Recent',
-                    title: `JSON · ${TASKS[x.task].label}`,
+                    title: toolLabel(x.task),
                     sub: short(x.content),
                     icon: TASKS[x.task].icon,
                     content: x.content,
@@ -317,7 +320,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     count: null,
                     extra: null,
                     items: [
-                        ...pick('Tools', ['JSON']),
+                        ...pick('Tools', ['JSON', 'XML']),
                         ...pick('Tabs', ['Compare']),
                         ...pick('Pages & actions', ['My library']),
                     ],

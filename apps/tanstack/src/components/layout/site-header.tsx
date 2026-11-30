@@ -7,6 +7,15 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useRouterState } from '@tanstack/react-router';
 
+import {
+    isToolId,
+    TASKS,
+    type TaskId,
+    taskParams,
+    type ToolId,
+    TOOLS,
+} from '@/features/json/tasks/registry';
+
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -20,8 +29,8 @@ interface SiteHeaderProps {
     onShortcuts: () => void;
 }
 
-/** A page in the trail (`linkToJson`: links to the JSON workspace), or the "All tools" menu. */
-type Crumb = { label: string; linkToJson?: boolean } | { menu: true; current?: string };
+/** A page in the trail (`link`: links to that tool's workspace), or the "All tools" menu. */
+type Crumb = { label: string; link?: ToolId } | { menu: true; current?: string };
 
 const LEGAL_TITLES: Record<string, string> = {
     '/privacy': 'Privacy Policy',
@@ -36,13 +45,29 @@ const LEGAL_TITLES: Record<string, string> = {
  */
 function useBreadcrumb(): Crumb[] {
     const path = useRouterState({ select: (s) => s.location.pathname });
+    // A shared link names the tool it was made with (known once its data has loaded)
+    const sharedTask = useRouterState({
+        select: (s) => {
+            const data = s.matches.find((m) => m.routeId === '/s/$code')?.loaderData as
+                | { task?: TaskId }
+                | undefined;
+            return data?.task;
+        },
+    });
     if (path === '/') return [];
     if (path.startsWith('/library')) return [{ label: 'My library' }];
-    if (path.startsWith('/s/'))
-        return [{ menu: true }, { label: 'JSON', linkToJson: true }, { label: 'Shared link' }];
+    if (path.startsWith('/s/')) {
+        const tool = sharedTask ? TOOLS[TASKS[sharedTask].tool] : null;
+        return tool
+            ? [{ menu: true }, { label: tool.name, link: tool.id }, { label: 'Shared link' }]
+            : [{ menu: true }, { label: 'Shared link' }];
+    }
     const legal = LEGAL_TITLES[path.replace(/\/$/, '')];
     if (legal) return [{ label: legal }];
-    return [{ menu: true, current: 'JSON' }, { label: 'JSON' }];
+    // Tool pages: /json/…, /xml/…
+    const seg = path.split('/')[1];
+    const name = isToolId(seg) ? TOOLS[seg].name : 'JSON';
+    return [{ menu: true, current: name }, { label: name }];
 }
 
 /** The prototype's global header: 56px, white/85 with blur, logo · breadcrumb · search · My library · shortcuts · theme. */
@@ -65,10 +90,10 @@ export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
                                 <HugeiconsIcon icon={ArrowRight01Icon} size={12} />
                                 {'menu' in c ? (
                                     <ToolsMenu current={c.current} />
-                                ) : c.linkToJson && i < crumbs.length - 1 ? (
+                                ) : c.link && i < crumbs.length - 1 ? (
                                     <Link
-                                        to="/json/$task"
-                                        params={{ task: 'format' }}
+                                        to="/$tool/$task"
+                                        params={taskParams(TOOLS[c.link].defaultTask)}
                                         className="rounded-md px-1.5 py-1 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white"
                                     >
                                         {c.label}

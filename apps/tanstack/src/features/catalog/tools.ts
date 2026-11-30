@@ -58,12 +58,12 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
-import type { TaskId } from '@/features/json/tasks/registry';
+import type { ToolId } from '@/features/json/tasks/registry';
 
-/** Where a built tool lives in this app. Only JSON exists so far. */
+/** Where a built tool lives in this app (JSON and XML so far): its default task's page. */
 export interface ToolRoute {
-    to: '/json/$task';
-    params: { task: TaskId };
+    to: '/$tool/$task';
+    params: { tool: ToolId; task: string };
 }
 
 export interface CatalogTool {
@@ -73,7 +73,7 @@ export interface CatalogTool {
     icon: IconSvgElement;
     /** The tool's page, or null while it isn't built yet (the prototype's `href="#"`). */
     route: ToolRoute | null;
-    /** The tool's tabs, for ⌘K search. JSON's come from its task registry instead. */
+    /** The tool's tabs, for ⌘K search. Built tools' come from the task registry instead. */
     tabs: readonly string[];
 }
 
@@ -101,17 +101,18 @@ export const CATALOG: CatalogGroup[] = [
                 name: 'JSON',
                 description: 'Format, validate, convert and explore JSON',
                 icon: SourceCodeIcon,
-                route: { to: '/json/$task', params: { task: 'format' } },
+                route: { to: '/$tool/$task', params: { tool: 'json', task: 'format' } },
+                tabs: [],
+            },
+            {
+                name: 'XML',
+                description: 'Format, minify, validate, convert and compare XML',
+                icon: CodeSquareIcon,
+                route: { to: '/$tool/$task', params: { tool: 'xml', task: 'format' } },
                 tabs: [],
             },
             ...(
                 [
-                    [
-                        'XML',
-                        'Format, minify and convert XML',
-                        CodeSquareIcon,
-                        ['Diff', 'Format', 'Minify', 'Viewer', 'Parser'],
-                    ],
                     [
                         'YAML',
                         'Validate and convert YAML',
