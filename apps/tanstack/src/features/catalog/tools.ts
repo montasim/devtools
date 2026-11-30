@@ -111,14 +111,15 @@ export const CATALOG: CatalogGroup[] = [
                 route: { to: '/$tool/$task', params: { tool: 'xml', task: 'format' } },
                 tabs: [],
             },
+            {
+                name: 'YAML',
+                description: 'Format, validate, convert and compare YAML',
+                icon: FileScriptIcon,
+                route: { to: '/$tool/$task', params: { tool: 'yaml', task: 'format' } },
+                tabs: [],
+            },
             ...(
                 [
-                    [
-                        'YAML',
-                        'Validate and convert YAML',
-                        FileScriptIcon,
-                        ['Format', 'YAML → JSON', 'JSON → YAML', 'Validate'],
-                    ],
                     ['CSV', 'Preview and convert CSV', Table02Icon, ['Convert', 'Preview']],
                     ['SQL', 'Format and minify SQL', DatabaseIcon, ['Format', 'Minify', 'Escape']],
                     ['Markdown', 'Write and preview Markdown', Note01Icon, ['Preview']],

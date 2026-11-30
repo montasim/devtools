@@ -18,6 +18,9 @@ import {
     minifyXml,
     parseXml,
     xmlToJson,
+    formatYaml,
+    jsonToYaml,
+    parseYaml,
 } from '@/features/json/engine';
 import { type InputKind, TASKS, type TaskId } from '@/features/json/tasks/registry';
 
@@ -88,6 +91,48 @@ function computeXml(task: TaskId, text: string, textB: string, opts: ShareOption
     }
 }
 
+/** YAML tasks on the shared page: the same results as the workspace, read-only. */
+function computeYaml(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    const code = (s: string, language: Language, file: string): SharedResult => ({
+        kind: 'code',
+        text: s,
+        language,
+        copy: s,
+        file,
+    });
+    if (task === 'yaml-from-json')
+        return code(jsonToYaml(JSON.parse(text) as Json, opts.indent ?? 2), 'yaml', 'data.yaml');
+    const read = (t: string) => {
+        const r = parseYaml(t);
+        if (!r.ok)
+            throw new Error(
+                r.empty ? 'There is no YAML to show.' : `Line ${r.error.line}: ${r.error.message}`,
+            );
+        return r;
+    };
+    const a = read(text);
+    switch (task) {
+        case 'yaml-tree':
+            return { kind: 'tree', value: a.value, copy: formatYaml(a.doc, 2), file: 'data.yaml' };
+        case 'yaml-to-json':
+            return code(formatJson(a.value, opts.indent ?? 2), 'json', 'data.json');
+        case 'yaml-compare': {
+            const changes = diffJson(a.value, read(textB).value, {
+                ignoreOrder: opts.compare?.ignoreOrder ?? true,
+                ignoreCase: !!opts.compare?.ignoreCase,
+            });
+            return {
+                kind: 'compare',
+                changes,
+                copy: report(changes) || 'No differences',
+                file: 'differences.txt',
+            };
+        }
+        default: // format, validate
+            return code(formatYaml(a.doc, opts.indent ?? 2), 'yaml', 'formatted.yaml');
+    }
+}
+
 const LABEL: Record<Change['kind'], string> = {
     added: 'Added',
     removed: 'Removed',
@@ -111,6 +156,7 @@ const report = (changes: Change[]) =>
 
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
+    if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (task === 'escape') {
         const s = escapeAsJsonString(text);
         return {
