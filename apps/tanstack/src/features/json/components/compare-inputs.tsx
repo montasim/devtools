@@ -47,7 +47,7 @@ export function CompareInputs({
             ? { tone: 'idle', label: 'Waiting for the changed version' }
             : readB.status === 'error'
               ? { tone: 'err', label: `Line ${readB.error.line}: ${readB.error.hint}` }
-              : { tone: 'ok', label: 'Valid JSON' };
+              : { tone: 'ok', label: `Valid ${ws.tool.name}` };
 
     return (
         <>
@@ -55,7 +55,7 @@ export function CompareInputs({
                 ref={refA}
                 block="a"
                 id="input"
-                label="JSON input"
+                label={`${ws.tool.name} input`}
                 heading={
                     <div className="mr-auto flex min-w-0 items-baseline gap-2">
                         <h2 className="flex shrink-0 items-center gap-2 self-center text-sm font-semibold text-slate-900 dark:text-white">
@@ -105,7 +105,7 @@ export function CompareInputs({
                 value={ws.text}
                 onChange={ws.setText}
                 placeholder='{ "paste": "the older version here" }'
-                colour
+                colour={ws.def.input === 'xml' ? 'xml' : 'json'}
                 status={inputStatus(ws)}
                 meta={sizeLabel(ws.text)}
                 error={ws.read.status === 'error' ? ws.read.error : null}
@@ -155,7 +155,7 @@ export function CompareInputs({
                 ref={refB}
                 block="b"
                 id="input-b"
-                label="Changed JSON (B)"
+                label={`Changed ${ws.tool.name} (B)`}
                 heading={
                     <h3 className="mr-auto flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                         <SideBadge side="b" />
@@ -201,7 +201,7 @@ export function CompareInputs({
                 value={ws.compareB}
                 onChange={ws.setCompareB}
                 placeholder='{ "paste": "the newer version here" }'
-                colour
+                colour={ws.def.input === 'xml' ? 'xml' : 'json'}
                 status={statusB}
                 compactStatus
                 meta={sizeLabel(ws.compareB)}

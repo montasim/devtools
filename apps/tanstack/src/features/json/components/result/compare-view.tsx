@@ -12,7 +12,14 @@ import { useMemo, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { type Change, type ChangeKind, formatJson, highlightJson, type Json } from '../../engine';
+import {
+    type Change,
+    type ChangeKind,
+    formatJson,
+    highlight,
+    type Json,
+    type Language,
+} from '../../engine';
 import { Centered } from './states';
 
 const KIND: Record<ChangeKind, { label: string; icon: IconSvgElement; chip: string; bar: string }> =
@@ -60,6 +67,8 @@ interface CompareViewProps {
     filter?: ChangeKind | null;
     /** Side by side: wrap long lines inside each column. */
     wrap?: boolean;
+    /** Side by side shows these texts (e.g. formatted XML) instead of the data as JSON. */
+    sides?: Sides;
 }
 
 const countKinds = (changes: Change[]) =>
@@ -159,6 +168,7 @@ export function CompareView({
     onReveal,
     filter: outerFilter,
     wrap = false,
+    sides,
 }: CompareViewProps) {
     const [ownFilter, setOwnFilter] = useState<ChangeKind | null>(null);
     const [shown, setShown] = useState<string | null>(null);
@@ -244,7 +254,7 @@ export function CompareView({
                     })}
                 </ul>
             ) : (
-                <SideBySide a={a} b={b} wrap={wrap} />
+                <SideBySide a={a} b={b} wrap={wrap} sides={sides} />
             )}
         </div>
     );
@@ -257,10 +267,11 @@ interface ColumnProps {
     other: Set<string>;
     tone: string;
     wrap: boolean;
+    language: Language;
 }
 
 /** One side of Side by side: lines missing from the other side are tinted. */
-function Column({ title, titleTone, lines, other, tone, wrap }: ColumnProps) {
+function Column({ title, titleTone, lines, other, tone, wrap, language }: ColumnProps) {
     return (
         <div className="overflow-auto py-2">
             <p className={cn('px-3 pb-1 font-sans text-xs font-semibold', titleTone)}>{title}</p>
@@ -279,7 +290,7 @@ function Column({ title, titleTone, lines, other, tone, wrap }: ColumnProps) {
                                 ? 'px-3 whitespace-pre-wrap [overflow-wrap:anywhere]'
                                 : 'pl-2 whitespace-pre',
                         )}
-                        dangerouslySetInnerHTML={{ __html: highlightJson(l) }}
+                        dangerouslySetInnerHTML={{ __html: highlight(l, language) }}
                     />
                 </div>
             ))}
@@ -287,9 +298,13 @@ function Column({ title, titleTone, lines, other, tone, wrap }: ColumnProps) {
     );
 }
 
-function SideBySide({ a, b, wrap }: { a: Json; b: Json; wrap: boolean }) {
-    const fa = useMemo(() => formatJson(a, 2).split('\n'), [a]);
-    const fb = useMemo(() => formatJson(b, 2).split('\n'), [b]);
+type Sides = { a: string; b: string; language: Language };
+
+function SideBySide({ a, b, wrap, sides }: { a: Json; b: Json; wrap: boolean; sides?: Sides }) {
+    // The documents as written in their own language (XML), or the data as formatted JSON
+    const language = sides?.language ?? 'json';
+    const fa = useMemo(() => (sides ? sides.a : formatJson(a, 2)).split('\n'), [a, sides]);
+    const fb = useMemo(() => (sides ? sides.b : formatJson(b, 2)).split('\n'), [b, sides]);
     const inA = useMemo(() => new Set(fa), [fa]);
     const inB = useMemo(() => new Set(fb), [fb]);
     return (
@@ -302,6 +317,7 @@ function SideBySide({ a, b, wrap }: { a: Json; b: Json; wrap: boolean }) {
                 other={inB}
                 tone="bg-rose-50 dark:bg-rose-500/10"
                 wrap={wrap}
+                language={language}
             />
             <Column
                 title="B · Changed"
@@ -310,6 +326,7 @@ function SideBySide({ a, b, wrap }: { a: Json; b: Json; wrap: boolean }) {
                 other={inA}
                 tone="bg-brand-50 dark:bg-brand-500/10"
                 wrap={wrap}
+                language={language}
             />
         </div>
     );

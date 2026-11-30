@@ -3,7 +3,7 @@ import type { TaskOptions } from '../../tasks/options';
 import type { ResultView } from '../../tasks/run-task';
 import { CodeView } from './code-view';
 import { CompareView } from './compare-view';
-import { InspectView, ValidateView } from './report-views';
+import { InspectView, ValidateView, XmlValidateView } from './report-views';
 import { SchemaCheckView } from './schema-check-view';
 import { TableView } from './table-view';
 import { TreeView } from './tree-view';
@@ -44,6 +44,8 @@ export function ResultContent({
             );
         case 'validate':
             return <ValidateView report={view.report} onCheckSchema={onCheckSchema} />;
+        case 'xml-validate':
+            return <XmlValidateView stats={view.stats} size={view.size} />;
         case 'inspect':
             return <InspectView report={view.report} />;
         case 'tree':
@@ -70,6 +72,7 @@ export function ResultContent({
                     onReveal={onReveal}
                     filter={compareFilter}
                     wrap={wrap}
+                    sides={view.sides}
                 />
             );
     }

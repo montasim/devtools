@@ -12,7 +12,9 @@ import {
 
 import { cn } from '@/lib/utils';
 
-import { highlightJson } from '../engine';
+import { highlight } from '../engine';
+
+export type EditorColour = 'json' | 'xml' | false;
 
 export type LineMark = 'changed' | 'added' | 'removed' | 'err';
 
@@ -31,7 +33,8 @@ interface CodeEditorProps {
     onChange: (value: string) => void;
     placeholder: string;
     /** Colour the text as JSON (off for TOON / plain text). */
-    colour: boolean;
+    /** Syntax colours for this language, or false for plain text. */
+    colour: EditorColour;
     wrap: boolean;
     marks?: Map<number, LineMark>;
     ariaDescribedBy?: string;
@@ -46,7 +49,7 @@ const escapeHtml = (s: string) =>
 const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
 
 /**
- * Editable JSON with syntax colours: a coloured copy of the text sits exactly over a textarea whose
+ * Editable JSON or XML with syntax colours: a coloured copy of the text sits exactly over a textarea whose
  * own glyphs are transparent, so caret, selection, undo and paste stay native. Line numbers on the left
  * (hidden while wrapping), coloured where Compare found a difference or the JSON has an error.
  */
@@ -77,7 +80,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
 
     const heavy = value.length > HIGHLIGHT_LIMIT;
     const html = useMemo(
-        () => (heavy ? '' : (colour ? highlightJson(value) : escapeHtml(value)) + '\n'),
+        () => (heavy ? '' : (colour ? highlight(value, colour) : escapeHtml(value)) + '\n'),
         [value, colour, heavy],
     ); // trailing newline keeps the last line's height
     const lineCount = Math.max(1, value.split('\n').length);
@@ -196,7 +199,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                             'editor-hl pointer-events-none absolute inset-0 z-[1] m-0 overflow-hidden bg-transparent px-3 py-3 font-mono text-[13px] leading-6',
                             wrap && 'wrap',
                         )}
-                        // Escaped by highlightJson / escapeHtml above
+                        // Escaped by highlight / escapeHtml above
                         dangerouslySetInnerHTML={{ __html: html }}
                     />
                 )}

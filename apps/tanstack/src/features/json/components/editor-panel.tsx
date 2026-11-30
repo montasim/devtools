@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../engine';
-import { CodeEditor, type CodeEditorHandle, type LineMark } from './code-editor';
+import { CodeEditor, type CodeEditorHandle, type LineMark, type EditorColour } from './code-editor';
 
 export type InputStatus = { tone: 'idle' | 'ok' | 'err'; label: string };
 
@@ -54,7 +54,7 @@ interface EditorPanelProps {
     value: string;
     onChange: (v: string) => void;
     placeholder: string;
-    colour: boolean;
+    colour: EditorColour;
     status: InputStatus;
     /** B's status line truncates long error hints and doesn't pop. */
     compactStatus?: boolean;

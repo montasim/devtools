@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../../engine';
-import type { TaskDef } from '../../tasks/registry';
+import { INPUT_COPY, type InputKind, type TaskDef } from '../../tasks/registry';
 import { SuccessBanner } from './stat-card';
 
 const TONES = {
@@ -84,7 +84,7 @@ const SampleButton = ({
 );
 
 export function EmptyState({ def, onSample }: { def: TaskDef; onSample: () => void }) {
-    const noun = def.input === 'json' ? 'JSON' : def.input === 'toon' ? 'TOON' : 'text';
+    const noun = INPUT_COPY[def.input].noun;
     return (
         <Centered
             icon={def.icon}
@@ -129,10 +129,18 @@ interface ErrorStateProps {
     which?: 'B';
     /** Validate explains the error in place (message, how to fix, common mistakes) instead of the centred card. */
     variant?: 'default' | 'validate';
+    /** What was being read, for Validate's wording and tips (default JSON). */
+    input?: InputKind;
     onShowLine: () => void;
 }
 
-export function ErrorState({ error, which, variant = 'default', onShowLine }: ErrorStateProps) {
+export function ErrorState({
+    error,
+    which,
+    variant = 'default',
+    onShowLine,
+    input = 'json',
+}: ErrorStateProps) {
     if (which)
         return (
             <Centered icon={AlertCircleIcon} tone="rose" title="Fix the changed version (B)">
@@ -141,7 +149,8 @@ export function ErrorState({ error, which, variant = 'default', onShowLine }: Er
                 </Body>
             </Centered>
         );
-    if (variant === 'validate') return <ValidateErrorView error={error} onShowLine={onShowLine} />;
+    if (variant === 'validate')
+        return <ValidateErrorView error={error} input={input} onShowLine={onShowLine} />;
     return (
         <Centered icon={AlertCircleIcon} tone="rose" title="Fix the input to see the result">
             <Body>
@@ -159,21 +168,45 @@ export function ErrorState({ error, which, variant = 'default', onShowLine }: Er
     );
 }
 
-const MISTAKES: [string, string][] = [
-    ['Trailing comma: ', '[1, 2,]→[1, 2]'],
-    ['Single quotes: ', `{'a': 1}→{"a": 1}`],
-    ['Unquoted keys: ', '{a: 1}→{"a": 1}'],
-];
+/** The usual suspects per language: [label, "bad→good"], plus one rule without an example. */
+const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: string }>> = {
+    json: {
+        pairs: [
+            ['Trailing comma: ', '[1, 2,]→[1, 2]'],
+            ['Single quotes: ', `{'a': 1}→{"a": 1}`],
+            ['Unquoted keys: ', '{a: 1}→{"a": 1}'],
+        ],
+        rule: 'Comments are not allowed',
+    },
+    xml: {
+        pairs: [
+            ['Unclosed tag: ', '<a><b></a>→<a><b></b></a>'],
+            ['Unquoted attribute: ', '<a id=1>→<a id="1">'],
+            ['Bare ampersand: ', 'Tom & Jerry→Tom &amp; Jerry'],
+        ],
+        rule: 'Exactly one root element wraps everything',
+    },
+};
 
 /** Validate with an error: what's wrong, how to fix it, and the usual suspects. */
-function ValidateErrorView({ error, onShowLine }: { error: ParseError; onShowLine: () => void }) {
+function ValidateErrorView({
+    error,
+    input,
+    onShowLine,
+}: {
+    error: ParseError;
+    input: InputKind;
+    onShowLine: () => void;
+}) {
+    const noun = INPUT_COPY[input].noun;
+    const mistakes = MISTAKES[input];
     return (
         <div className="p-5">
             <SuccessBanner
                 tone="rose"
                 align="start"
                 icon={AlertCircleIcon}
-                title="Not valid JSON yet"
+                title={`Not valid ${noun} yet`}
                 body={`Line ${error.line}, column ${error.col}: ${error.message}`}
             >
                 <p className="mt-2 text-sm text-rose-700 dark:text-rose-300">
@@ -188,31 +221,35 @@ function ValidateErrorView({ error, onShowLine }: { error: ParseError; onShowLin
                     Show me line {error.line}
                 </button>
             </SuccessBanner>
-            <h3 className="mt-6 text-sm font-semibold text-slate-900 dark:text-white">
-                Common JSON mistakes
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
-                {MISTAKES.map(([label, pair]) => {
-                    const [bad, good] = pair.split('→');
-                    return (
-                        <li key={label}>
-                            • {label}
-                            <code className="font-mono text-xs">{bad}</code> →{' '}
-                            <code className="font-mono text-xs">{good}</code>
-                        </li>
-                    );
-                })}
-                <li>• Comments are not allowed</li>
-            </ul>
+            {mistakes && (
+                <>
+                    <h3 className="mt-6 text-sm font-semibold text-slate-900 dark:text-white">
+                        Common {noun} mistakes
+                    </h3>
+                    <ul className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+                        {mistakes.pairs.map(([label, pair]) => {
+                            const [bad, good] = pair.split('→');
+                            return (
+                                <li key={label}>
+                                    • {label}
+                                    <code className="font-mono text-xs">{bad}</code> →{' '}
+                                    <code className="font-mono text-xs">{good}</code>
+                                </li>
+                            );
+                        })}
+                        <li>• {mistakes.rule}</li>
+                    </ul>
+                </>
+            )}
         </div>
     );
 }
 
-export function NeedBState({ onSample }: { onSample: () => void }) {
+export function NeedBState({ onSample, noun = 'JSON' }: { onSample: () => void; noun?: string }) {
     return (
         <Centered icon={GitCompareIcon} tone="brand" title="Now add the changed version">
             <Body>
-                Paste the newer JSON into <strong>B · Changed version</strong> (next to the
+                Paste the newer {noun} into <strong>B · Changed version</strong> (next to the
                 original) to see every difference.
             </Body>
             <SampleButton onClick={onSample} className="mt-5">

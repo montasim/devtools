@@ -9,7 +9,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
-import { formatBytes, type InspectReport } from '../../engine';
+import { formatBytes, type InspectReport, type XmlStats } from '../../engine';
 import { StatCard, SuccessBanner } from './stat-card';
 
 /** Validate: a clear "valid" message plus a few useful facts. */
@@ -46,6 +46,34 @@ export function ValidateView({
                     .
                 </p>
             )}
+        </div>
+    );
+}
+
+/** XML Validate: the same "valid" banner and facts, about elements and attributes. */
+export function XmlValidateView({ stats, size }: { stats: XmlStats; size: string }) {
+    return (
+        <div className="p-5">
+            <SuccessBanner
+                icon={CheckmarkCircle02Icon}
+                title="This is valid XML"
+                body={`Well-formed, with one root element <${stats.root}>. No syntax errors found.`}
+            />
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Elements" value={stats.elements} icon={Layers01Icon} />
+                <StatCard label="Attributes" value={stats.attributes} icon={Key01Icon} />
+                <StatCard label="Nesting depth" value={stats.depth} icon={HierarchySquare01Icon} />
+                <StatCard label="Size" value={size} icon={File02Icon} />
+            </div>
+            <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">
+                {stats.hasDeclaration
+                    ? 'Starts with an XML declaration'
+                    : 'No XML declaration (<?xml … ?>) — optional'}
+                {stats.comments
+                    ? ` · ${stats.comments} comment${stats.comments === 1 ? '' : 's'}`
+                    : ''}
+                .
+            </p>
         </div>
     );
 }

@@ -165,7 +165,7 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                                 onTree={setTree}
                                 wrap={wrap}
                                 onWrapChange={
-                                    task === 'compare' && options.compare.view === 'side'
+                                    ws.isCompare && options.compare.view === 'side'
                                         ? setWrap
                                         : undefined
                                 }
@@ -221,7 +221,7 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                             onPick={download.start}
                         />
                     </div>
-                    {task === 'compare' && (
+                    {ws.isCompare && (
                         <>
                             <span
                                 className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
@@ -248,13 +248,13 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
             <ResultTransition
                 motionKey={motion.key}
                 dir={motion.dir}
-                className={cn('min-h-0 flex-1 overflow-auto', task === 'compare' && 'no-scrollbar')}
+                className={cn('min-h-0 flex-1 overflow-auto', ws.isCompare && 'no-scrollbar')}
             >
                 <TreeCommand.Provider value={tree}>{renderBody()}</TreeCommand.Provider>
             </ResultTransition>
 
             {/* Status bar. Not in Compare: its header already shows the count, and Wrap lines does not apply there */}
-            {task !== 'compare' && (
+            {!ws.isCompare && (
                 <div className="flex items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1.5">
                         <HugeiconsIcon icon={ZapIcon} size={14} className="text-brand-500" />
@@ -298,12 +298,15 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                 return (
                     <ErrorState
                         error={outcome.read.error}
-                        variant={task === 'validate' ? 'validate' : 'default'}
+                        variant={
+                            task === 'validate' || task === 'xml-validate' ? 'validate' : 'default'
+                        }
+                        input={def.input}
                         onShowLine={() => showLine(outcome.read.error.line, outcome.read.error.col)}
                     />
                 );
             case 'need-b':
-                return <NeedBState onSample={ws.loadSample} />;
+                return <NeedBState onSample={ws.loadSample} noun={ws.tool.name} />;
             case 'error-b':
                 return (
                     <ErrorState
