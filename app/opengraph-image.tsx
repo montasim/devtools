@@ -22,7 +22,7 @@ export default function Image() {
             }}
         >
             <div style={{ display: 'flex', marginBottom: 32 }}>
-                <DevLogo size={120} color="#ffffff" />
+                <DevLogo size={120} color="#34a85a" />
             </div>
 
             <div
