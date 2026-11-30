@@ -1,0 +1,273 @@
+import {
+    type Change,
+    type InspectReport,
+    type Json,
+    type Language,
+    type ParseError,
+    diffJson,
+    escapeAsJsonString,
+    formatBytes,
+    formatJson,
+    fromTOON,
+    generateSchema,
+    inspectJson,
+    minifyJson,
+    parseJson,
+    toCSV,
+    toTable,
+    toTOON,
+    toTypeScript,
+    toXML,
+    toYAML,
+    unescapeJsonString,
+} from '../engine';
+import type { TaskOptions } from './options';
+import { type InputKind, TASKS, type TaskId } from './registry';
+
+// ---------- Input ----------
+export type ReadResult =
+    | { status: 'empty'; kind: InputKind }
+    | { status: 'error'; kind: InputKind; error: ParseError }
+    | { status: 'ok'; kind: InputKind; value?: Json; text: string };
+
+const byteSize = (s: string) => new TextEncoder().encode(s).length;
+export const linesLabel = (t: string) => {
+    const n = t.split('\n').length;
+    return `${n} line${n === 1 ? '' : 's'}`;
+};
+export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(byteSize(t))}` : '');
+
+/** Read the editor text the way the task expects it (JSON, TOON or plain text). */
+export function readInput(text: string, kind: InputKind): ReadResult {
+    if (!text.trim()) return { status: 'empty', kind };
+    if (kind === 'text') return { status: 'ok', kind, text };
+    if (kind === 'toon') {
+        try {
+            return { status: 'ok', kind, text, value: fromTOON(text) };
+        } catch (e) {
+            const msg = (e as Error).message;
+            const line = Number(msg.match(/Line (\d+)/)?.[1] ?? 1);
+            return {
+                status: 'error',
+                kind,
+                error: {
+                    line,
+                    col: 1,
+                    message: msg.replace(/^Line \d+: /, ''),
+                    hint: 'Each line should look like key: value. Lists look like tags[2]: a,b.',
+                },
+            };
+        }
+    }
+    const r = parseJson(text);
+    if (r.ok) return { status: 'ok', kind, text, value: r.value };
+    if (r.empty) return { status: 'empty', kind };
+    return { status: 'error', kind, error: r.error };
+}
+
+// ---------- Result model (rendered by components/result/*) ----------
+export type ResultView =
+    | { kind: 'code'; text: string; language: Language; wrap?: boolean }
+    | { kind: 'validate'; report: InspectReport }
+    | { kind: 'inspect'; report: InspectReport }
+    | { kind: 'tree'; value: Json }
+    | { kind: 'table'; cols: string[]; rows: Record<string, Json | undefined>[] }
+    | { kind: 'schema-check'; value: Json }
+    | { kind: 'compare'; changes: Change[]; a: Json; b: Json };
+
+export interface TaskResult {
+    view: ResultView;
+    /** Text Copy and Download use; null when there's nothing to copy. */
+    copy: string | null;
+    filename: string;
+    mime: string;
+    meta?: string;
+    /** A short highlighted part of the meta line ("62% smaller"). */
+    metaStrong?: string;
+}
+
+const code = (
+    text: string,
+    language: Language,
+    filename: string,
+    mime = 'application/json',
+    extra: Partial<TaskResult> = {},
+): TaskResult => ({
+    view: { kind: 'code', text, language },
+    copy: text,
+    filename,
+    mime,
+    meta: linesLabel(text),
+    ...extra,
+});
+
+/** Turn valid input into the result for a task. Throws a friendly Error when the data can't be used. */
+export function runTask(
+    task: TaskId,
+    input: Extract<ReadResult, { status: 'ok' }>,
+    options: TaskOptions,
+    inputB?: Json,
+): TaskResult {
+    const v = input.value as Json;
+    switch (task) {
+        case 'format': {
+            const s = formatJson(v, options.indent, options.sortKeys);
+            return code(s, 'json', 'formatted.json', 'application/json', { meta: sizeLabel(s) });
+        }
+        case 'minify': {
+            const s = minifyJson(v);
+            const before = byteSize(input.text);
+            const after = byteSize(s);
+            const pct = before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+            return {
+                view: { kind: 'code', text: s, language: 'json', wrap: true },
+                copy: s,
+                filename: 'minified.json',
+                mime: 'application/json',
+                meta: `${formatBytes(before)} → ${formatBytes(after)} · `,
+                metaStrong: `${pct}% smaller`,
+            };
+        }
+        case 'validate':
+            return {
+                view: { kind: 'validate', report: inspectJson(v, input.text) },
+                copy: null,
+                filename: 'data.json',
+                mime: 'application/json',
+                meta: 'Checked just now',
+            };
+        case 'schema':
+            if (options.schemaMode === 'generate')
+                return code(
+                    JSON.stringify(generateSchema(v), null, 2),
+                    'json',
+                    'schema.json',
+                    'application/json',
+                    { meta: 'JSON Schema draft-07' },
+                );
+            return {
+                view: { kind: 'schema-check', value: v },
+                copy: null,
+                filename: 'schema.json',
+                mime: 'application/json',
+            };
+        case 'tree':
+            return {
+                view: { kind: 'tree', value: v },
+                copy: formatJson(v, 2),
+                filename: 'data.json',
+                mime: 'application/json',
+                meta: 'Click a row to open or close it',
+            };
+        case 'inspect': {
+            const report = inspectJson(v, input.text);
+            return {
+                view: { kind: 'inspect', report },
+                copy: report.paths.map((p) => p.path).join('\n'),
+                filename: 'paths.txt',
+                mime: 'text/plain',
+                meta: `${report.paths.length} paths`,
+            };
+        }
+        case 'typescript': {
+            const s = toTypeScript(v, options.rootName);
+            return code(s, 'typescript', `${options.rootName || 'Root'}.ts`, 'text/plain', {
+                meta: `${(s.match(/interface /g) ?? []).length} interface(s)`,
+            });
+        }
+        case 'yaml':
+            return code(toYAML(v), 'yaml', 'data.yaml', 'text/yaml');
+        case 'csv': {
+            const { cols, rows } = toTable(v);
+            return {
+                view: { kind: 'table', cols, rows },
+                copy: toCSV(v),
+                filename: 'data.csv',
+                mime: 'text/csv',
+                meta: `${rows.length} rows · ${cols.length} columns`,
+            };
+        }
+        case 'xml':
+            return code(toXML(v), 'xml', 'data.xml', 'application/xml');
+        case 'toon': {
+            const s = toTOON(v);
+            const saved = Math.round((1 - s.length / minifyJson(v).length) * 100);
+            return code(
+                s,
+                'toon',
+                'data.toon',
+                'text/plain',
+                saved > 0
+                    ? { meta: '', metaStrong: `${saved}% fewer characters than minified JSON` }
+                    : { meta: 'Same size as JSON' },
+            );
+        }
+        case 'escape': {
+            const s = escapeAsJsonString(input.text);
+            return {
+                view: { kind: 'code', text: s, language: 'string', wrap: true },
+                copy: s,
+                filename: 'escaped.txt',
+                mime: 'text/plain',
+                meta: 'Ready to paste inside JSON',
+            };
+        }
+        case 'unescape': {
+            let out: string;
+            try {
+                out = unescapeJsonString(input.text);
+            } catch {
+                throw new Error(
+                    'This doesn’t look like an escaped string. Check for an unescaped " or a lone backslash.',
+                );
+            }
+            return {
+                view: { kind: 'code', text: out, language: 'text', wrap: true },
+                copy: out,
+                filename: 'text.txt',
+                mime: 'text/plain',
+                meta: `${out.length} characters`,
+            };
+        }
+        case 'from-toon':
+            return code(formatJson(v, 2), 'json', 'data.json');
+        case 'compare': {
+            const b = inputB as Json;
+            const changes = diffJson(v, b, {
+                ignoreOrder: options.compare.ignoreOrder,
+                ignoreCase: options.compare.ignoreCase,
+            });
+            return {
+                view: { kind: 'compare', changes, a: v, b },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+    }
+}
+
+const KIND_LABEL: Record<Change['kind'], string> = {
+    added: 'Added',
+    removed: 'Removed',
+    changed: 'Changed',
+    moved: 'Reordered',
+};
+export function compareReport(changes: Change[]): string {
+    return changes
+        .map((c) => {
+            const tail =
+                c.kind === 'changed'
+                    ? `: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`
+                    : c.kind === 'added'
+                      ? `: ${JSON.stringify(c.to)}`
+                      : c.kind === 'removed'
+                        ? `: ${JSON.stringify(c.from)}`
+                        : '';
+            return `${KIND_LABEL[c.kind].padEnd(9)} ${c.path}${tail}`;
+        })
+        .join('\n');
+}
+
+export const taskLabel = (task: TaskId) => TASKS[task].label;

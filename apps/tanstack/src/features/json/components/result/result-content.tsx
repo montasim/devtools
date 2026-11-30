@@ -1,0 +1,76 @@
+import type { ChangeKind } from '../../engine';
+import type { TaskOptions } from '../../tasks/options';
+import type { ResultView } from '../../tasks/run-task';
+import { CodeView } from './code-view';
+import { CompareView } from './compare-view';
+import { InspectView, ValidateView } from './report-views';
+import { SchemaCheckView } from './schema-check-view';
+import { TableView } from './table-view';
+import { TreeView } from './tree-view';
+
+interface ResultContentProps {
+    view: ResultView;
+    options: TaskOptions;
+    wrap: boolean;
+    /** Workspace-only interactions; the shared page renders read-only. */
+    onCheckSchema?: () => void;
+    onSchemaChange?: (text: string) => void;
+    compareLines?: { a: Map<string, number> | null; b: Map<string, number> | null };
+    onReveal?: (lineA?: number, lineB?: number) => void;
+    /** Compare: the kind of difference to show, when the caller shows the summary chips itself. */
+    compareFilter?: ChangeKind | null;
+}
+
+/** Renders any task result. Used by the workspace's result pane and the shared page. */
+export function ResultContent({
+    view,
+    options,
+    wrap,
+    onCheckSchema,
+    onSchemaChange,
+    compareLines,
+    onReveal,
+    compareFilter,
+}: ResultContentProps) {
+    switch (view.kind) {
+        case 'code':
+            return (
+                <CodeView
+                    text={view.text}
+                    language={view.language}
+                    wrap={wrap || !!view.wrap}
+                    numbers={!wrap}
+                />
+            );
+        case 'validate':
+            return <ValidateView report={view.report} onCheckSchema={onCheckSchema} />;
+        case 'inspect':
+            return <InspectView report={view.report} />;
+        case 'tree':
+            return <TreeView value={view.value} />;
+        case 'table':
+            return <TableView cols={view.cols} rows={view.rows} />;
+        case 'schema-check':
+            return (
+                <SchemaCheckView
+                    value={view.value}
+                    schemaText={options.schemaText}
+                    onSchemaChange={onSchemaChange}
+                />
+            );
+        case 'compare':
+            return (
+                <CompareView
+                    changes={view.changes}
+                    a={view.a}
+                    b={view.b}
+                    view={options.compare.view}
+                    linesA={compareLines?.a ?? null}
+                    linesB={compareLines?.b ?? null}
+                    onReveal={onReveal}
+                    filter={compareFilter}
+                    wrap={wrap}
+                />
+            );
+    }
+}

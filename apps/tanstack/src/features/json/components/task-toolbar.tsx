@@ -1,0 +1,221 @@
+import {
+    ArrowDown01Icon,
+    Bookmark01Icon,
+    GitCompareIcon,
+    MoreHorizontalIcon,
+    Share08Icon,
+    Wrench01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useEffect, useRef, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Segmented } from '@/components/ui/segmented';
+
+import { QUICK_TASKS, TASK_ORDER, TASKS, type TaskId } from '../tasks/registry';
+import { TaskMenu } from './task-menu';
+
+interface TaskToolbarProps {
+    task: TaskId;
+    lastTask: TaskId;
+    /** Any input can be saved, even with an error to fix later. */
+    canSave: boolean;
+    /** Sharing needs input that reads. */
+    canShare: boolean;
+    /** Why Save / Share are off (titles follow the input's state). */
+    inputEmpty: boolean;
+    onPick: (task: TaskId) => void;
+    onSave: () => void;
+    onShare: () => void;
+}
+
+const menuItem =
+    'gap-2.5 px-3 py-2 data-[highlighted]:bg-slate-100 dark:data-[highlighted]:bg-white/5 [&_svg]:text-slate-500';
+
+/** Tasks on the left, session actions (Save / Share) and the Workspace · Compare switch on the right. */
+export function TaskToolbar({
+    task,
+    lastTask,
+    canSave,
+    canShare,
+    inputEmpty,
+    onPick,
+    onSave,
+    onShare,
+}: TaskToolbarProps) {
+    const isCompare = task === 'compare';
+    // The common tasks, plus the active task when it was picked from "More" (shown exactly once, highlighted)
+    const chips = QUICK_TASKS.includes(task) || isCompare ? QUICK_TASKS : [...QUICK_TASKS, task];
+    const [menuOpen, setMenuOpen] = useState(false);
+    const moreBtn = useRef<HTMLButtonElement>(null);
+    const chipRow = useRef<HTMLDivElement>(null);
+
+    const closeMenu = (focusButton: boolean) => {
+        setMenuOpen(false);
+        if (focusButton) moreBtn.current?.focus();
+    };
+
+    useEffect(() => {
+        chipRow.current
+            ?.querySelector('[aria-checked="true"]')
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, [task]);
+
+    const saveTitle = inputEmpty
+        ? 'Add some input to save it'
+        : 'Save your input, task and settings to My library (Ctrl+S)';
+    const shareTitle = inputEmpty
+        ? 'Add some input to share it'
+        : !canShare
+          ? 'Fix the error in your input to share it'
+          : 'Share a read-only link to your input and result';
+
+    return (
+        <section className="sticky top-14 z-30 border-b border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+            <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                <h1 className="sr-only">JSON workspace</h1>
+
+                {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
+                <nav aria-label="Tasks" className="flex min-w-0 items-center gap-1">
+                    <div ref={chipRow} className="flex min-w-0">
+                        <Segmented
+                            variant="chips"
+                            ariaLabel="Task"
+                            items={chips.map((id) => ({
+                                value: id,
+                                label: TASKS[id].label,
+                                title: TASKS[id].description,
+                                icon: <HugeiconsIcon icon={TASKS[id].icon} size={14} />,
+                            }))}
+                            value={isCompare ? null : task}
+                            onChange={onPick}
+                        />
+                    </div>
+                    <button
+                        ref={moreBtn}
+                        type="button"
+                        aria-haspopup="true"
+                        aria-expanded={menuOpen}
+                        aria-controls="task-menu"
+                        onClick={() => setMenuOpen((o) => !o)}
+                        title={`All ${TASK_ORDER.length} tasks (Alt+↓ / Alt+↑ to step through)`}
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
+                    >
+                        More
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+                    </button>
+                </nav>
+                {menuOpen && (
+                    <TaskMenu
+                        active={task}
+                        onPick={onPick}
+                        onClose={closeMenu}
+                        buttonRef={moreBtn}
+                    />
+                )}
+
+                {/* Session actions: they act on the whole session (input + task + options), not just the result */}
+                <div className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+                    <Button size="sm" onClick={onSave} disabled={!canSave} title={saveTitle}>
+                        <HugeiconsIcon
+                            icon={Bookmark01Icon}
+                            size={14}
+                            className="nudge nudge-lift"
+                        />
+                        <span className="hidden sm:inline">Save</span>
+                    </Button>
+                    <Button size="sm" onClick={onShare} disabled={!canShare} title={shareTitle}>
+                        <HugeiconsIcon icon={Share08Icon} size={14} className="nudge nudge-share" />
+                        <span className="hidden sm:inline">Share</span>
+                    </Button>
+                </div>
+                <span
+                    className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10"
+                    aria-hidden
+                />
+
+                {/* Phones: one labelled menu instead of four unlabeled icons */}
+                <div className="relative ml-auto sm:hidden">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button size="sm">
+                                <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
+                                Actions
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            id="actions-menu"
+                            align="end"
+                            sideOffset={8}
+                            aria-label="Actions"
+                            className="w-56 min-w-0 border-slate-200 bg-white p-1 text-sm dark:border-white/10 dark:bg-zinc-900"
+                        >
+                            <DropdownMenuItem
+                                disabled={!canSave}
+                                onSelect={onSave}
+                                className={menuItem}
+                            >
+                                <HugeiconsIcon icon={Bookmark01Icon} size={16} />
+                                Save to My library
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                disabled={!canShare}
+                                onSelect={onShare}
+                                className={menuItem}
+                            >
+                                <HugeiconsIcon icon={Share08Icon} size={16} />
+                                Share a read-only link
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator className="my-1 bg-slate-100 dark:bg-white/5" />
+                            <DropdownMenuItem
+                                onSelect={() => onPick(isCompare ? lastTask : 'compare')}
+                                className={menuItem}
+                            >
+                                <HugeiconsIcon icon={GitCompareIcon} size={16} />
+                                <span>
+                                    {isCompare ? 'Back to the Workspace' : 'Compare two versions'}
+                                </span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+
+                {/* Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences) */}
+                <Segmented
+                    ariaLabel="Mode"
+                    variant="mode"
+                    className="hidden sm:flex"
+                    items={[
+                        {
+                            value: 'workspace',
+                            label: <span className="hidden md:inline">Workspace</span>,
+                            title: 'Workspace — one input, many tasks',
+                            icon: <HugeiconsIcon icon={Wrench01Icon} size={14} />,
+                        },
+                        {
+                            value: 'compare',
+                            label: <span className="hidden md:inline">Compare</span>,
+                            title: 'Compare — see what changed between two versions',
+                            icon: (
+                                <HugeiconsIcon
+                                    icon={GitCompareIcon}
+                                    size={14}
+                                    className="nudge nudge-spin"
+                                />
+                            ),
+                        },
+                    ]}
+                    value={isCompare ? 'compare' : 'workspace'}
+                    onChange={(m) => onPick(m === 'compare' ? 'compare' : lastTask)}
+                />
+            </div>
+        </section>
+    );
+}

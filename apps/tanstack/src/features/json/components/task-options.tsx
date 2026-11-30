@@ -1,0 +1,214 @@
+import { ArrowDown01Icon, ArrowUp01Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
+
+import { Checkbox } from '@/components/ui/checkbox';
+import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
+
+import type { Indent } from '../engine';
+import type { TaskOptions } from '../tasks/options';
+import type { TaskId } from '../tasks/registry';
+
+type SetOption = <K extends keyof TaskOptions>(key: K, value: TaskOptions[K]) => void;
+
+interface TaskOptionsBarProps {
+    task: TaskId;
+    options: TaskOptions;
+    setOption: SetOption;
+    onTree: Dispatch<SetStateAction<{ version: number; open: boolean }>>;
+    /** Compare shows Wrap lines with its other options (it has no status bar). */
+    wrap?: boolean;
+    onWrapChange?: (wrap: boolean) => void;
+}
+
+/** The small segmented switch used in the result header (Indent, Schema mode, List · Side by side). */
+export function OptionSeg<T extends string>({
+    ariaLabel,
+    items,
+    value,
+    onChange,
+}: {
+    ariaLabel: string;
+    items: SegmentedItem<T>[];
+    value: T;
+    onChange: (v: T) => void;
+}) {
+    return (
+        <Segmented
+            variant="options"
+            ariaLabel={ariaLabel}
+            items={items}
+            value={value}
+            onChange={onChange}
+        />
+    );
+}
+
+const Check = ({
+    checked,
+    onChange,
+    label,
+    title,
+}: {
+    checked: boolean;
+    onChange: (v: boolean) => void;
+    label: string;
+    title: string;
+}) => (
+    <label className="flex cursor-pointer items-center gap-1.5" title={title}>
+        <Checkbox checked={checked} onCheckedChange={(c) => onChange(c === true)} />
+        <span>{label}</span>
+    </label>
+);
+
+const INDENTS: SegmentedItem<string>[] = [
+    { value: '2', label: '2' },
+    { value: '4', label: '4' },
+    { value: 'tab', label: 'Tab' },
+];
+
+/** TypeScript's root type name: typing stays free, an empty name falls back to "Root". */
+function TypeNameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const [raw, setRaw] = useState(value);
+    // A change from outside (e.g. Undo) replaces the text; what the person is typing stays as typed
+    const [seen, setSeen] = useState(value);
+    if (value !== seen) {
+        setSeen(value);
+        if ((raw.trim() || 'Root') !== value) setRaw(value);
+    }
+    return (
+        <label className="flex items-center gap-2">
+            <span className="text-slate-500 dark:text-slate-400">Type name</span>
+            <input
+                value={raw}
+                onChange={(e) => {
+                    setRaw(e.target.value);
+                    onChange(e.target.value.trim() || 'Root');
+                }}
+                className="h-7 w-28 rounded-md border border-slate-200 bg-white px-2 font-mono focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-800"
+            />
+        </label>
+    );
+}
+
+const linkBtn =
+    'inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white';
+
+/** The small settings each task has, shown inline in the result header. Null when the task has none. */
+export function TaskOptionsBar({
+    task,
+    options,
+    setOption,
+    onTree,
+    wrap,
+    onWrapChange,
+}: TaskOptionsBarProps) {
+    switch (task) {
+        case 'format':
+            return (
+                <>
+                    <span className="flex items-center gap-2">
+                        <span className="text-slate-500 dark:text-slate-400">Indent</span>
+                        <OptionSeg
+                            ariaLabel="indent"
+                            items={INDENTS}
+                            value={String(options.indent)}
+                            onChange={(v) =>
+                                setOption('indent', (v === 'tab' ? 'tab' : Number(v)) as Indent)
+                            }
+                        />
+                    </span>
+                    <Check
+                        checked={options.sortKeys}
+                        onChange={(v) => setOption('sortKeys', v)}
+                        label="Sort keys"
+                        title="Sort object keys alphabetically"
+                    />
+                </>
+            );
+        case 'typescript':
+            return (
+                <TypeNameField
+                    value={options.rootName}
+                    onChange={(v) => setOption('rootName', v)}
+                />
+            );
+        case 'schema':
+            return (
+                <OptionSeg
+                    ariaLabel="schemaMode"
+                    items={[
+                        { value: 'generate', label: 'Create from data' },
+                        { value: 'check', label: 'Check against schema' },
+                    ]}
+                    value={options.schemaMode}
+                    onChange={(v) => setOption('schemaMode', v)}
+                />
+            );
+        case 'tree':
+            return (
+                <>
+                    <button
+                        type="button"
+                        className={linkBtn}
+                        onClick={() => onTree((t) => ({ version: t.version + 1, open: true }))}
+                    >
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                        Expand
+                    </button>
+                    <button
+                        type="button"
+                        className={linkBtn}
+                        onClick={() => onTree((t) => ({ version: t.version + 1, open: false }))}
+                    >
+                        <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
+                        Collapse
+                    </button>
+                </>
+            );
+        case 'csv':
+            return (
+                <span
+                    className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400"
+                    title="Each item in the list becomes a row. Nested fields become columns like customer.name."
+                >
+                    <HugeiconsIcon icon={InformationCircleIcon} size={12} />1 item = 1 row
+                </span>
+            );
+        case 'compare':
+            return (
+                <>
+                    <Check
+                        checked={options.compare.ignoreOrder}
+                        onChange={(v) =>
+                            setOption('compare', { ...options.compare, ignoreOrder: v })
+                        }
+                        label="Ignore key order"
+                        title="Treat {a,b} and {b,a} as the same"
+                    />
+                    <Check
+                        checked={options.compare.ignoreCase}
+                        onChange={(v) =>
+                            setOption('compare', { ...options.compare, ignoreCase: v })
+                        }
+                        label="Ignore case"
+                        title="Treat “Ada” and “ada” as the same"
+                    />
+                    {onWrapChange && (
+                        <Check
+                            checked={!!wrap}
+                            onChange={onWrapChange}
+                            label="Wrap lines"
+                            title="Wrap long lines in Side by side (hides the line numbers)"
+                        />
+                    )}
+                </>
+            );
+        default:
+            return null;
+    }
+}
+
+/** Tasks that show settings in the result header. */
+export const hasTaskOptions = (task: TaskId) =>
+    ['format', 'typescript', 'schema', 'tree', 'csv', 'compare'].includes(task);
