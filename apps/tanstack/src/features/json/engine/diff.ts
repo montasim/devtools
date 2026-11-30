@@ -127,48 +127,63 @@ export function pathLines(text: string): Map<string, number> {
     return map;
 }
 
-/** Unified diff of the two formatted versions (Git / code review compatible). Null when too large. */
-export function unifiedDiff(a: Json, b: Json): string | null {
-    const A = formatJson(a, 2).split('\n');
-    const B = formatJson(b, 2).split('\n');
+type Op = { t: ' ' | '-' | '+'; line: string; a: number; b: number };
+
+/**
+ * Line-by-line edit script (longest common subsequence; removals before additions, as in Git).
+ * `key` decides when two lines count as equal (e.g. ignoring case). Null when too large.
+ */
+function lineOps(A: string[], B: string[], key: (l: string) => string = (l) => l): Op[] | null {
     if (A.length * B.length > 4e6) return null;
+    const KA = A.map(key);
+    const KB = B.map(key);
     const L = Array.from({ length: A.length + 1 }, () => new Uint32Array(B.length + 1));
     for (let x = A.length - 1; x >= 0; x--)
         for (let y = B.length - 1; y >= 0; y--)
-            L[x][y] = A[x] === B[y] ? L[x + 1][y + 1] + 1 : Math.max(L[x + 1][y], L[x][y + 1]);
-    const ops: [' ' | '-' | '+', string][] = [];
+            L[x][y] = KA[x] === KB[y] ? L[x + 1][y + 1] + 1 : Math.max(L[x + 1][y], L[x][y + 1]);
+    const ops: Op[] = [];
     let x = 0;
     let y = 0;
     while (x < A.length || y < B.length) {
-        if (x < A.length && y < B.length && A[x] === B[y]) {
-            ops.push([' ', A[x]]);
+        if (x < A.length && y < B.length && KA[x] === KB[y]) {
+            ops.push({ t: ' ', line: A[x], a: x + 1, b: y + 1 });
             x++;
             y++;
         } else if (x < A.length && (y >= B.length || L[x + 1][y] >= L[x][y + 1])) {
-            ops.push(['-', A[x]]);
+            ops.push({ t: '-', line: A[x], a: x + 1, b: y });
             x++;
-        } // removals first, as in git
-        else {
-            ops.push(['+', B[y]]);
+        } else {
+            ops.push({ t: '+', line: B[y], a: x, b: y + 1 });
             y++;
         }
     }
-    const out = ['--- a/original.json', '+++ b/changed.json'];
+    return ops;
+}
+
+/** Unified diff of two texts (Git / code review compatible). Null when too large. */
+export function unifiedTextDiff(
+    a: string,
+    b: string,
+    names: [string, string] = ['original.txt', 'changed.txt'],
+): string | null {
+    const ops = lineOps(a.split('\n'), b.split('\n'));
+    if (!ops) return null;
+    const out = [`--- a/${names[0]}`, `+++ b/${names[1]}`];
     let k = 0;
     while (k < ops.length) {
-        if (ops[k][0] === ' ') {
+        if (ops[k].t === ' ') {
             k++;
             continue;
         }
         const start = Math.max(0, k - 3);
         let end = k;
         while (end < ops.length) {
-            if (ops[end][0] !== ' ') {
+            if (ops[end].t !== ' ') {
                 end++;
                 continue;
             }
             let run = 0;
-            while (end + run < ops.length && ops[end + run][0] === ' ') run++;
+            while (end + run < ops.length && ops[end + run].t === ' ') run++;
             if (run > 6 || end + run >= ops.length) {
                 end = Math.min(ops.length, end + 3);
                 break;
@@ -178,12 +193,81 @@ export function unifiedDiff(a: Json, b: Json): string | null {
         const hunk = ops.slice(start, end);
         const before = ops.slice(0, start);
         out.push(
-            `@@ -${before.filter((o) => o[0] !== '+').length + 1},${hunk.filter((o) => o[0] !== '+').length} +${before.filter((o) => o[0] !== '-').length + 1},${hunk.filter((o) => o[0] !== '-').length} @@`,
+            `@@ -${before.filter((o) => o.t !== '+').length + 1},${hunk.filter((o) => o.t !== '+').length} +${before.filter((o) => o.t !== '-').length + 1},${hunk.filter((o) => o.t !== '-').length} @@`,
         );
-        hunk.forEach(([t, l]) => out.push(t + l));
+        hunk.forEach((o) => out.push(o.t + o.line));
         k = end;
     }
     return `${out.join('\n')}\n`;
+}
+
+/** Unified diff of the two formatted versions (Git / code review compatible). Null when too large. */
+export const unifiedDiff = (a: Json, b: Json): string | null =>
+    unifiedTextDiff(formatJson(a, 2), formatJson(b, 2), ['original.json', 'changed.json']);
+
+export interface TextDiff {
+    changes: Change[];
+    /** The editor line of each change's path, in A and in B. */
+    linesA: Map<string, number>;
+    linesB: Map<string, number>;
+}
+
+/**
+ * Compare two texts line by line (SQL, Markdown). Each difference is a Change whose path names the
+ * line ("Line 4", "Line 4 → 5"): removed and added lines next to each other pair up as "changed".
+ */
+export function diffLines(
+    a: string,
+    b: string,
+    {
+        ignoreCase = false,
+        ignoreSpace = false,
+    }: { ignoreCase?: boolean; ignoreSpace?: boolean } = {},
+): TextDiff {
+    const key = (l: string) => {
+        let k = ignoreSpace ? l.trim().replace(/\s+/g, ' ') : l;
+        if (ignoreCase) k = k.toLowerCase();
+        return k;
+    };
+    const A = a.split('\n');
+    const B = b.split('\n');
+    // Blank lines don't count as differences when spacing is ignored
+    const ops = (lineOps(A, B, key) ?? []).filter(
+        (o) => !(ignoreSpace && o.t !== ' ' && !o.line.trim()),
+    );
+    const changes: Change[] = [];
+    const linesA = new Map<string, number>();
+    const linesB = new Map<string, number>();
+    let k = 0;
+    while (k < ops.length) {
+        if (ops[k].t === ' ') {
+            k++;
+            continue;
+        }
+        const del: Op[] = [];
+        const add: Op[] = [];
+        while (k < ops.length && ops[k].t === '-') del.push(ops[k++]);
+        while (k < ops.length && ops[k].t === '+') add.push(ops[k++]);
+        for (let i = 0; i < Math.max(del.length, add.length); i++) {
+            const d = del[i];
+            const n = add[i];
+            if (d && n) {
+                const path = d.a === n.b ? `Line ${d.a}` : `Line ${d.a} → ${n.b}`;
+                changes.push({ kind: 'changed', path, from: d.line, to: n.line });
+                linesA.set(path, d.a);
+                linesB.set(path, n.b);
+            } else if (d) {
+                const path = `Line ${d.a}`;
+                changes.push({ kind: 'removed', path, from: d.line });
+                linesA.set(path, d.a);
+            } else if (n) {
+                const path = `Line ${n.b} (new)`;
+                changes.push({ kind: 'added', path, to: n.line });
+                linesB.set(path, n.b);
+            }
+        }
+    }
+    return { changes, linesA, linesB };
 }
 
 /** JSON Patch (RFC 6902) pointer from a `$.a.b[2]` path. */

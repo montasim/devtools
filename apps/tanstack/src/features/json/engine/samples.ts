@@ -196,3 +196,85 @@ WD-01,Mechanical keyboard,9,89
 WD-07,Wireless mouse,40,27
 WD-12,USB-C hub,8,45
 WD-20,Monitor 27in,5,249`;
+
+/** A messy one-line query to format. */
+export const SAMPLE_SQL = `select o.id, c.name as customer, sum(i.qty * i.price) as total from orders o join customers c on c.id = o.customer_id left join order_items i on i.order_id = o.id where o.status = 'shipped' and o.placed_at >= '2026-01-01' -- this year only
+group by o.id, c.name having sum(i.qty * i.price) > 100 order by total desc limit 20;`;
+
+/** Text with quotes and a backslash, for Escape / Unescape. */
+export const SAMPLE_SQL_TEXT = String.raw`O'Brien's "Pub" \ Grill`;
+export const SAMPLE_SQL_ESCAPED = String.raw`O''Brien''s "Pub" \\ Grill`;
+
+/** Compare: two versions of the same query. */
+export const COMPARE_A_SQL = `SELECT
+  id,
+  name,
+  email
+FROM
+  users
+WHERE
+  active = 1
+ORDER BY
+  name;`;
+export const COMPARE_B_SQL = `SELECT
+  id,
+  name,
+  email,
+  created_at
+FROM
+  users
+WHERE
+  active = 1
+  AND verified = 1
+ORDER BY
+  created_at DESC;`;
+
+/** A short document that shows off what Markdown can do. */
+export const SAMPLE_MARKDOWN = `# Release notes
+
+Write **Markdown** on the left and see it rendered on the right.
+
+## What's new
+
+- **Faster** formatting for large files
+- *Compare* now marks the changed lines
+- ~~Old export menu~~ replaced by Download
+- [Read the docs](https://example.com/docs)
+
+## Example
+
+\`\`\`sql
+SELECT name FROM users WHERE active = 1;
+\`\`\`
+
+| Feature  | Status |
+|----------|--------|
+| Tables   | Done   |
+| Tasks    | Done   |
+
+- [x] Ship it
+- [ ] Tell everyone
+
+> Tip: inline \`code\` works too.
+`;
+
+/** Compare: two drafts of the same note. */
+export const COMPARE_A_MARKDOWN = `# Team update
+
+We shipped the new search.
+
+## Next
+- Fix the export bug
+- Write the docs
+
+Thanks, Ada`;
+export const COMPARE_B_MARKDOWN = `# Team update
+
+We shipped the new search and the library.
+
+## Next
+- Fix the export bug
+- Write the docs
+- Plan the beta
+
+Thanks, Ada and Grace`;
