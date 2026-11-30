@@ -320,7 +320,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     count: null,
                     extra: null,
                     items: [
-                        ...pick('Tools', ['JSON', 'XML', 'YAML', 'CSV']),
+                        ...pick('Tools', ['JSON', 'XML', 'YAML', 'CSV', 'SQL', 'Markdown']),
                         ...pick('Tabs', ['Compare']),
                         ...pick('Pages & actions', ['My library']),
                     ],

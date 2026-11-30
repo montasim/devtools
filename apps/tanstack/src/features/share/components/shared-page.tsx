@@ -27,6 +27,7 @@ import {
     ChangeKindLabel,
     changeBar,
 } from '@/features/json/components/result/compare-view';
+import { HtmlPreview } from '@/features/json/components/result/html-preview';
 import { TreeView } from '@/features/json/components/result/tree-view';
 import { parseCsv, parseJson, parseXml, parseYaml } from '@/features/json/engine';
 import {
@@ -489,6 +490,13 @@ function inputStatus(text: string, kind: InputKind) {
             </PaneStatus>
         );
     if (kind === 'toon') return <PaneStatus tone="ok">Valid TOON</PaneStatus>;
+    // SQL depends on the dialect and Markdown is always readable: just name the language
+    if (kind === 'sql' || kind === 'markdown')
+        return (
+            <PaneStatus tone="info" icon={TextIcon}>
+                {INPUT_COPY[kind].noun}
+            </PaneStatus>
+        );
     const p =
         kind === 'xml'
             ? parseXml(text)
@@ -530,11 +538,7 @@ function InputPane({ id, title, badge, text, kind, className, wrapByDefault }: I
         >
             <CodeView
                 text={text}
-                language={
-                    kind === 'json' || kind === 'xml' || kind === 'yaml' || kind === 'csv'
-                        ? kind
-                        : 'text'
-                }
+                language={kind !== 'text' && kind !== 'toon' ? kind : 'text'}
                 wrap={wrap}
             />
         </SharedPane>
@@ -583,6 +587,8 @@ function ResultBody({ res, wrap }: { res: SharedResult; wrap: boolean }) {
             );
         case 'tree':
             return <TreeView value={res.value} />;
+        case 'html':
+            return <HtmlPreview html={res.html} />;
         case 'failed':
             return (
                 <p className="p-6 text-sm text-rose-600 dark:text-rose-400">

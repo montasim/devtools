@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { SQL_DIALECTS, type SqlDialect } from '@/features/json/engine';
 import { TASK_IDS } from '@/features/json/tasks/registry';
 
 /** Input contracts for the share server functions (shared by client and server). */
@@ -27,9 +28,12 @@ export const shareOptionsSchema = z
             view: z.enum(['list', 'side']),
             ignoreOrder: z.boolean(),
             ignoreCase: z.boolean(),
+            ignoreSpace: z.boolean().optional(),
         }),
         csvDelimiter: z.enum(['auto', ',', ';', '\t', '|']),
         csvOutput: z.enum([',', ';', '\t', '|']),
+        sqlDialect: z.enum(SQL_DIALECTS.map((d) => d.value) as [SqlDialect, ...SqlDialect[]]),
+        keywordCase: z.enum(['upper', 'lower', 'preserve']),
     })
     .partial();
 export type ShareOptions = z.infer<typeof shareOptionsSchema>;

@@ -125,10 +125,22 @@ export const CATALOG: CatalogGroup[] = [
                 route: { to: '/$tool/$task', params: { tool: 'csv', task: 'table' } },
                 tabs: [],
             },
+            {
+                name: 'SQL',
+                description: 'Format, minify, escape and compare SQL',
+                icon: DatabaseIcon,
+                route: { to: '/$tool/$task', params: { tool: 'sql', task: 'format' } },
+                tabs: [],
+            },
+            {
+                name: 'Markdown',
+                description: 'Preview Markdown and turn it into HTML',
+                icon: Note01Icon,
+                route: { to: '/$tool/$task', params: { tool: 'markdown', task: 'preview' } },
+                tabs: [],
+            },
             ...(
                 [
-                    ['SQL', 'Format and minify SQL', DatabaseIcon, ['Format', 'Minify', 'Escape']],
-                    ['Markdown', 'Write and preview Markdown', Note01Icon, ['Preview']],
                     ['Sample data', 'Fake names, emails and more', DiceIcon, ['Reference']],
                 ] satisfies Row[]
             ).map(soon),

@@ -25,6 +25,12 @@ import {
     writeCsv,
     jsonToYaml,
     parseYaml,
+    diffLines,
+    escapeSqlString,
+    formatSql,
+    minifySql,
+    renderMarkdown,
+    unescapeSqlString,
 } from '@/features/json/engine';
 import { type InputKind, TASKS, type TaskId } from '@/features/json/tasks/registry';
 
@@ -44,6 +50,8 @@ export type SharedResult =
           file: string;
       }
     | { kind: 'tree'; value: Json; copy: string; file: string }
+    /** Markdown Preview: rendered in a sandboxed frame. */
+    | { kind: 'html'; html: string; copy: string; file: string }
     | { kind: 'compare'; changes: Change[]; copy: string; file: string }
     | { kind: 'failed'; message: string; copy: string; file: string };
 
@@ -92,6 +100,59 @@ function computeXml(task: TaskId, text: string, textB: string, opts: ShareOption
         }
         default: // format, validate
             return code(formatXml(doc, opts.indent ?? 2), 'xml', 'formatted.xml');
+    }
+}
+
+/** SQL and Markdown tasks on the shared page: the same results as the workspace, read-only. */
+function computeText(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    const code = (
+        s: string,
+        language: Language,
+        file: string,
+        forceWrap = false,
+    ): SharedResult => ({
+        kind: 'code',
+        text: s,
+        language,
+        forceWrap,
+        copy: s,
+        file,
+    });
+    switch (task) {
+        case 'sql-format':
+            return code(
+                formatSql(text, {
+                    dialect: opts.sqlDialect,
+                    keywordCase: opts.keywordCase,
+                }),
+                'sql',
+                'formatted.sql',
+            );
+        case 'sql-minify':
+            return code(minifySql(text), 'sql', 'minified.sql', true);
+        case 'sql-escape':
+            return code(escapeSqlString(text), 'string', 'text.txt', true);
+        case 'sql-unescape':
+            return code(unescapeSqlString(text), 'text', 'text.txt', true);
+        case 'md-preview': {
+            const html = renderMarkdown(text);
+            return { kind: 'html', html, copy: html, file: 'document.html' };
+        }
+        case 'md-to-html':
+            return code(renderMarkdown(text), 'html', 'document.html');
+        default: {
+            // sql-compare, md-compare
+            const { changes } = diffLines(text, textB, {
+                ignoreCase: !!opts.compare?.ignoreCase,
+                ignoreSpace: !!opts.compare?.ignoreSpace,
+            });
+            return {
+                kind: 'compare',
+                changes,
+                copy: report(changes) || 'No differences',
+                file: 'differences.txt',
+            };
+        }
     }
 }
 
@@ -225,6 +286,8 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);
+    if (TASKS[task].tool === 'sql' || TASKS[task].tool === 'markdown')
+        return computeText(task, text, textB, opts);
     if (task === 'escape') {
         const s = escapeAsJsonString(text);
         return {
