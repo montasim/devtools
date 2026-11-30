@@ -54,6 +54,8 @@ export function TaskToolbar({
     const isCompare = !!TASKS[task].twoInputs;
     // The tool's common tasks, plus the active task when it was picked from "More" (shown exactly once, highlighted)
     const chips = tool.quick.includes(task) || isCompare ? tool.quick : [...tool.quick, task];
+    // "More" only when some task has no chip (YAML and XML show all of theirs)
+    const hasMore = toolOrder(tool.id).some((id) => !tool.quick.includes(id));
     const [menuOpen, setMenuOpen] = useState(false);
     const moreBtn = useRef<HTMLButtonElement>(null);
     const chipRow = useRef<HTMLDivElement>(null);
@@ -99,19 +101,21 @@ export function TaskToolbar({
                             onChange={onPick}
                         />
                     </div>
-                    <button
-                        ref={moreBtn}
-                        type="button"
-                        aria-haspopup="true"
-                        aria-expanded={menuOpen}
-                        aria-controls="task-menu"
-                        onClick={() => setMenuOpen((o) => !o)}
-                        title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
-                    >
-                        More
-                        <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
-                    </button>
+                    {hasMore && (
+                        <button
+                            ref={moreBtn}
+                            type="button"
+                            aria-haspopup="true"
+                            aria-expanded={menuOpen}
+                            aria-controls="task-menu"
+                            onClick={() => setMenuOpen((o) => !o)}
+                            title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
+                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
+                        >
+                            More
+                            <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+                        </button>
+                    )}
                 </nav>
                 {menuOpen && (
                     <TaskMenu
