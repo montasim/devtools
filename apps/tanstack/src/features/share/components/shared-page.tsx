@@ -1,0 +1,615 @@
+import {
+    Clock01Icon,
+    GitCompareIcon,
+    Home01Icon,
+    Layers01Icon,
+    Link01Icon,
+    PencilEdit02Icon,
+    SourceCodeIcon,
+    SquareLock02Icon,
+    SquareUnlock02Icon,
+    TextIcon,
+    Tick02Icon,
+    Unlink02Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useHost } from '@/hooks/use-host';
+import { useNow } from '@/hooks/use-now';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { CodeView } from '@/features/json/components/result/code-view';
+import {
+    ChangeDetail,
+    ChangeKindLabel,
+    changeBar,
+} from '@/features/json/components/result/compare-view';
+import { TreeView } from '@/features/json/components/result/tree-view';
+import { parseJson } from '@/features/json/engine';
+import { TASKS } from '@/features/json/tasks/registry';
+import { sizeLabel } from '@/features/json/tasks/run-task';
+import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
+import { useCopy } from '@/hooks/use-copy';
+import { saveFile } from '@/lib/download';
+import { cn } from '@/lib/utils';
+
+import { type SharedView, unlockShare } from '../share.functions';
+import { PasswordToggle } from './share-dialog';
+import {
+    PaneCopyButton,
+    PaneDownloadButton,
+    PaneIcon,
+    PaneLetter,
+    PaneStatus,
+    SharedPane,
+} from './shared-pane';
+import { inputKindOf, type SharedResult, sharedResult } from './shared-result';
+
+const ago = (iso: string) => {
+    const s = (Date.now() - Date.parse(iso)) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    const d = Math.round(s / 86400);
+    return `${d} day${d === 1 ? '' : 's'} ago`;
+};
+const until = (iso: string | null) => {
+    if (!iso) return 'Never expires';
+    const s = (Date.parse(iso) - Date.now()) / 1000;
+    if (s < 3600) return `Expires in ${Math.max(1, Math.round(s / 60))} min`;
+    if (s < 86400) return `Expires in ${Math.round(s / 3600)} h`;
+    const d = Math.round(s / 86400);
+    return `Expires in ${d} day${d === 1 ? '' : 's'}`;
+};
+
+const TONE_NEUTRAL = 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300';
+
+/** Centred message card for every state that isn't the shared content itself. */
+function StateCard({
+    icon,
+    tone,
+    title,
+    body,
+    children,
+}: {
+    icon: IconSvgElement;
+    tone: string;
+    title: ReactNode;
+    body: ReactNode;
+    children?: ReactNode;
+}) {
+    return (
+        <main
+            id="main"
+            data-enter-group
+            aria-live="polite"
+            className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+        >
+            <div className="grid min-h-full place-items-center p-6">
+                <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft dark:border-white/10 dark:bg-zinc-900">
+                    <span
+                        className={cn('mx-auto grid size-14 place-items-center rounded-2xl', tone)}
+                    >
+                        <HugeiconsIcon icon={icon} size={24} />
+                    </span>
+                    <h1 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
+                        {title}
+                    </h1>
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">{body}</p>
+                    {children}
+                </div>
+            </div>
+        </main>
+    );
+}
+
+const HomeButton = () => (
+    <Button asChild className="mt-6 h-9 gap-2 px-4 text-sm">
+        <Link to="/">
+            <HugeiconsIcon icon={Home01Icon} size={14} />
+            Go to DevTools
+        </Link>
+    </Button>
+);
+
+/** /s/:code — a read-only copy of someone's JSON and result. */
+export function SharedPage({ initial, code }: { initial: SharedView; code: string }) {
+    const [view, setView] = useState(initial);
+    const host = useHost();
+    if (view.status === 'not-found')
+        return (
+            <StateCard
+                icon={Unlink02Icon}
+                tone={TONE_NEUTRAL}
+                title="This link doesn’t exist"
+                body={
+                    <>
+                        Check that{' '}
+                        <code className="font-mono">
+                            {host}/s/{code}
+                        </code>{' '}
+                        was copied correctly. It may also have been removed by the person who shared
+                        it.
+                    </>
+                }
+            >
+                <HomeButton />
+            </StateCard>
+        );
+    if (view.status === 'expired' || view.status === 'revoked')
+        return (
+            <StateCard
+                icon={Clock01Icon}
+                tone="bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400"
+                title="This link has expired"
+                body="It’s no longer available — shared links stop working after their expiry date, or when the owner revokes them. Ask them for a new link."
+            >
+                <HomeButton />
+            </StateCard>
+        );
+    if (view.status === 'locked') return <Unlock code={view.code} onOpen={setView} />;
+    return view.status === 'open' ? <SharedContent view={view} /> : null;
+}
+
+function Unlock({ code, onOpen }: { code: string; onOpen: (v: SharedView) => void }) {
+    const unlock = useServerFn(unlockShare);
+    const input = useRef<HTMLInputElement>(null);
+    const [pw, setPw] = useState('');
+    const [show, setShow] = useState(false);
+    const [error, setError] = useState('');
+    const [shake, setShake] = useState(0);
+    const [busy, setBusy] = useState(false);
+
+    // Restart the shake each time a wrong password is entered
+    useEffect(() => {
+        const el = input.current;
+        if (!el || !shake) return;
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+    }, [shake]);
+
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!pw) return setError('Enter the password to continue.');
+        setBusy(true);
+        const res = await unlock({ data: { code, password: pw } }).catch(() => ({
+            ok: false as const,
+        }));
+        setBusy(false);
+        if (res.ok) return onOpen(res.view);
+        setError('That password isn’t right. Check with the person who shared the link.');
+        input.current?.select();
+        setShake((n) => n + 1);
+    };
+
+    return (
+        <StateCard
+            icon={SquareLock02Icon}
+            tone={TONE_NEUTRAL}
+            title={
+                <>
+                    This link is <span className="whitespace-nowrap">password-protected</span>
+                </>
+            }
+            body="Enter the password the person who shared it gave you."
+        >
+            <form onSubmit={submit} noValidate className="mt-6 text-left">
+                <label htmlFor="pw" className="text-sm font-medium">
+                    Password
+                </label>
+                <span className="relative mt-1.5 block">
+                    <Input
+                        ref={input}
+                        id="pw"
+                        type={show ? 'text' : 'password'}
+                        autoFocus
+                        required
+                        autoComplete="current-password"
+                        value={pw}
+                        onChange={(e) => setPw(e.target.value)}
+                        aria-describedby="pw-error"
+                        className="h-10 border-slate-200 bg-white pr-10 pl-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-800"
+                    />
+                    <PasswordToggle
+                        shown={show}
+                        label={show ? 'Hide password' : 'Show password'}
+                        onToggle={() => setShow(!show)}
+                    />
+                </span>
+                {/* key: a new message settles in again */}
+                <p
+                    key={`${error}${shake}`}
+                    id="pw-error"
+                    role="alert"
+                    hidden={!error}
+                    className="pw-error mt-1.5 text-xs text-rose-600 dark:text-rose-400"
+                >
+                    {error}
+                </p>
+                <Button type="submit" disabled={busy} className="mt-4 h-10 w-full gap-2 text-sm">
+                    <HugeiconsIcon icon={SquareUnlock02Icon} size={14} />
+                    {busy ? 'Checking…' : 'Unlock'}
+                </Button>
+            </form>
+        </StateCard>
+    );
+}
+
+/** Small labelled tag in the top bar (tool, Read-only, expiry, password). */
+function Tag({
+    icon,
+    children,
+    tone,
+    tip,
+    wide,
+}: {
+    icon: IconSvgElement;
+    children: ReactNode;
+    tone?: string;
+    tip?: string;
+    wide?: boolean;
+}) {
+    return (
+        <span
+            title={tip}
+            className={cn(
+                wide ? 'hidden sm:inline-flex' : 'inline-flex',
+                'shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium',
+                tone ?? 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300',
+            )}
+        >
+            <HugeiconsIcon icon={icon} size={11} />
+            {children}
+        </span>
+    );
+}
+
+type OpenView = Extract<SharedView, { status: 'open' }>;
+
+function SharedContent({ view }: { view: OpenView }) {
+    const navigate = useNavigate();
+    const { copy: copyLink, copied: linkCopied } = useCopy();
+    const { copy: copyResult } = useCopy();
+    const def = TASKS[view.task];
+    const isCompare = view.task === 'compare';
+    const kind = inputKindOf(view.task);
+    const res = useMemo(
+        () => sharedResult(view.task, view.content, view.contentB ?? '', view.options),
+        [view],
+    );
+    const title = view.title || 'Shared JSON';
+    const now = useNow();
+    const soon = !!view.expiresAt && now > 0 && Date.parse(view.expiresAt) - now < 3_600_000;
+
+    useEffect(() => {
+        document.title = `${title} · Shared · DevTools`;
+    }, [title]);
+    // Ctrl/Cmd + Shift + C copies the result, as in the workspace
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+                e.preventDefault();
+                void copyResult(res.copy, 'Result copied');
+            }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [copyResult, res.copy]);
+
+    const editCopy = () => {
+        loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
+        navigate({ to: '/json/$task', params: { task: view.task } });
+    };
+
+    const resultActions = (
+        <>
+            <PaneCopyButton text={res.copy} what="Result copied" />
+            <PaneDownloadButton onClick={() => saveFile(res.copy, res.file, 'text/plain')} />
+        </>
+    );
+    const resultStatus =
+        res.kind === 'failed' ? (
+            <PaneStatus tone="err">Couldn’t process</PaneStatus>
+        ) : (
+            <PaneStatus tone="info">Read-only copy</PaneStatus>
+        );
+    const resultMeta =
+        res.kind === 'compare'
+            ? `${res.changes.length} difference${res.changes.length === 1 ? '' : 's'}`
+            : sizeLabel(res.copy);
+
+    return (
+        <>
+            <section className="sticky top-14 z-30 border-b border-slate-200 bg-white motion-safe:animate-[fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+                <div className="flex h-12 items-center gap-3 px-3 sm:px-4">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <h1
+                            className="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white"
+                            title={title}
+                        >
+                            {title}
+                        </h1>
+                        <span className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto">
+                            <Tag
+                                icon={def.icon}
+                                tone="border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
+                                tip="The tool and task used for the result"
+                            >
+                                {def.label}
+                            </Tag>
+                            <Tag
+                                icon={ViewIcon}
+                                tip="You can view and copy, but not change the original"
+                                wide
+                            >
+                                Read-only
+                            </Tag>
+                            <Tag
+                                icon={Clock01Icon}
+                                tone={
+                                    soon
+                                        ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
+                                        : undefined
+                                }
+                                wide
+                            >
+                                {until(view.expiresAt)}
+                            </Tag>
+                            {view.protected && (
+                                <Tag icon={SquareLock02Icon} wide>
+                                    Password
+                                </Tag>
+                            )}
+                        </span>
+                        <span className="hidden shrink-0 text-xs text-slate-500 lg:inline dark:text-slate-400">
+                            Shared {ago(view.createdAt)} · {view.views} view
+                            {view.views === 1 ? '' : 's'}
+                        </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Button
+                            size="sm"
+                            title="Copy this page’s link"
+                            onClick={() => copyLink(window.location.href, 'Link copied')}
+                            className={cn(linkCopied && 'copied')}
+                        >
+                            <HugeiconsIcon icon={linkCopied ? Tick02Icon : Link01Icon} size={14} />
+                            <span className="hidden sm:inline">
+                                {linkCopied ? 'Copied' : 'Copy link'}
+                            </span>
+                        </Button>
+                        <Button
+                            size="sm"
+                            title="Opens your own editable copy in the JSON workspace — the original stays unchanged"
+                            onClick={editCopy}
+                            className="px-3"
+                        >
+                            <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
+                            Edit a copy
+                        </Button>
+                    </div>
+                </div>
+            </section>
+
+            <main
+                id="main"
+                data-enter-group
+                aria-live="polite"
+                className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+            >
+                <div className="space-y-3">
+                    {isCompare ? (
+                        <>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <InputPane
+                                    id="a"
+                                    title="Original version"
+                                    badge={
+                                        <PaneLetter
+                                            letter="A"
+                                            className="bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-200"
+                                        />
+                                    }
+                                    text={view.content}
+                                    kind="json"
+                                    className="h-[55dvh]"
+                                    wrapByDefault={false}
+                                />
+                                <InputPane
+                                    id="b"
+                                    title="Changed version"
+                                    badge={
+                                        <PaneLetter
+                                            letter="B"
+                                            className="bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+                                        />
+                                    }
+                                    text={view.contentB ?? ''}
+                                    kind="json"
+                                    className="h-[55dvh]"
+                                    wrapByDefault={false}
+                                />
+                            </div>
+                            <ResultPane
+                                id="r"
+                                title="Compare"
+                                badge={<PaneIcon icon={GitCompareIcon} />}
+                                res={res}
+                                actions={resultActions}
+                                status={resultStatus}
+                                meta={resultMeta}
+                                className="h-[55dvh]"
+                            />
+                        </>
+                    ) : (
+                        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                            <InputPane
+                                id="a"
+                                title={
+                                    kind === 'json'
+                                        ? 'Shared JSON'
+                                        : kind === 'toon'
+                                          ? 'Shared TOON'
+                                          : 'Shared text'
+                                }
+                                badge={
+                                    <PaneIcon
+                                        icon={
+                                            kind === 'text'
+                                                ? TextIcon
+                                                : kind === 'toon'
+                                                  ? Layers01Icon
+                                                  : SourceCodeIcon
+                                        }
+                                    />
+                                }
+                                text={view.content}
+                                kind={kind}
+                                className="h-[calc(100dvh-8rem-2px)]"
+                                wrapByDefault
+                            />
+                            <ResultPane
+                                id="r"
+                                title={def.label}
+                                badge={<PaneIcon icon={def.icon} />}
+                                res={res}
+                                actions={resultActions}
+                                status={resultStatus}
+                                meta={resultMeta}
+                                className="h-[calc(100dvh-8rem-2px)]"
+                            />
+                        </div>
+                    )}
+                </div>
+            </main>
+        </>
+    );
+}
+
+function inputStatus(text: string, kind: 'json' | 'toon' | 'text') {
+    if (kind === 'text')
+        return (
+            <PaneStatus tone="info" icon={TextIcon}>
+                Text
+            </PaneStatus>
+        );
+    if (kind === 'toon') return <PaneStatus tone="ok">Valid TOON</PaneStatus>;
+    const p = parseJson(text);
+    return p.ok ? (
+        <PaneStatus tone="ok">Valid JSON</PaneStatus>
+    ) : (
+        <PaneStatus tone="err">Problem on line {!p.empty ? p.error.line : 1}</PaneStatus>
+    );
+}
+
+interface InputPaneProps {
+    id: string;
+    title: string;
+    badge: ReactNode;
+    text: string;
+    kind: 'json' | 'toon' | 'text';
+    className: string;
+    wrapByDefault: boolean;
+}
+
+/** The shared input (or A / B when comparing), with its own Copy and Wrap lines. */
+function InputPane({ id, title, badge, text, kind, className, wrapByDefault }: InputPaneProps) {
+    const [wrap, setWrap] = useState(wrapByDefault);
+    return (
+        <SharedPane
+            id={id}
+            title={title}
+            badge={badge}
+            className={className}
+            actions={<PaneCopyButton text={text} what="Input copied" />}
+            status={inputStatus(text, kind)}
+            meta={sizeLabel(text)}
+            wrap={{ on: wrap, set: setWrap }}
+        >
+            <CodeView text={text} language={kind === 'json' ? 'json' : 'text'} wrap={wrap} />
+        </SharedPane>
+    );
+}
+
+interface ResultPaneProps {
+    id: string;
+    title: string;
+    badge: ReactNode;
+    res: SharedResult;
+    actions: ReactNode;
+    status: ReactNode;
+    meta: string;
+    className: string;
+}
+
+function ResultPane({ id, title, badge, res, actions, status, meta, className }: ResultPaneProps) {
+    const [wrap, setWrap] = useState(false);
+    return (
+        <SharedPane
+            id={id}
+            title={title}
+            badge={badge}
+            className={className}
+            actions={actions}
+            status={status}
+            meta={meta}
+            wrap={res.kind === 'code' ? { on: wrap, set: setWrap } : undefined}
+        >
+            <ResultBody res={res} wrap={wrap} />
+        </SharedPane>
+    );
+}
+
+function ResultBody({ res, wrap }: { res: SharedResult; wrap: boolean }) {
+    switch (res.kind) {
+        case 'code':
+            return (
+                <CodeView
+                    text={res.text}
+                    language={res.language}
+                    wrap={wrap || !!res.forceWrap}
+                    numbers={!wrap}
+                />
+            );
+        case 'tree':
+            return <TreeView value={res.value} />;
+        case 'failed':
+            return (
+                <p className="p-6 text-sm text-rose-600 dark:text-rose-400">
+                    This shared input couldn’t be processed: {res.message}
+                </p>
+            );
+        case 'compare':
+            return res.changes.length ? (
+                <ul>
+                    {res.changes.map((c) => (
+                        <li
+                            key={`${c.kind}${c.path}`}
+                            className={cn(
+                                'flex flex-col gap-1 border-t border-l-4 border-t-slate-100 px-4 py-3 first:border-t-0 dark:border-t-white/5',
+                                changeBar(c.kind),
+                            )}
+                        >
+                            <span className="flex items-center gap-3">
+                                <ChangeKindLabel kind={c.kind} />
+                                <code className="truncate font-mono text-xs">{c.path}</code>
+                            </span>
+                            <span className="pl-[6.75rem] text-sm break-all text-slate-600 dark:text-slate-300">
+                                <ChangeDetail change={c} />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="p-6 text-center text-sm text-slate-500">
+                    No differences — both versions are the same.
+                </p>
+            );
+    }
+}
