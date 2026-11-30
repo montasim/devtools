@@ -1,9 +1,10 @@
+import { highlightCsv } from './csv';
 import { highlightJson } from './format';
 import { escapeHtml } from './types';
 import { highlightXml } from './xml';
 import { highlightYaml } from './yaml';
 
-export type Language = 'json' | 'typescript' | 'yaml' | 'xml' | 'toon' | 'string' | 'text';
+export type Language = 'json' | 'typescript' | 'yaml' | 'xml' | 'toon' | 'csv' | 'string' | 'text';
 
 /** Line-safe syntax colouring (tok-* classes) for every result language. Input is escaped first. */
 export function highlight(text: string, language: Language): string {
@@ -22,6 +23,8 @@ export function highlight(text: string, language: Language): string {
             return highlightYaml(text);
         case 'xml':
             return highlightXml(text);
+        case 'csv':
+            return highlightCsv(text);
         case 'toon':
             return plain.replace(
                 /^(\s*)([^:\n[]+)(\[\d+\])?(\{[^}]*\})?:/gm,

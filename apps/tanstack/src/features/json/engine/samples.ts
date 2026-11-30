@@ -178,3 +178,21 @@ regions:
   - eu
   - us
   - apac`;
+
+/** A small CSV order list: quoted values with commas, an empty cell. */
+export const SAMPLE_CSV = `sku,name,qty,price,customer,note
+WD-01,Mechanical keyboard,1,89,Ada Lovelace,
+WD-07,Wireless mouse,2,29.5,Ada Lovelace,"Gift wrap, please"
+WD-12,USB-C hub,1,45,Grace Hopper,
+WD-20,"Monitor 27""",1,249,Alan Turing,Leave at the door`;
+
+/** Compare: last week's (A) and this week's (B) stock list. */
+export const COMPARE_A_CSV = `sku,name,stock,price
+WD-01,Mechanical keyboard,12,89
+WD-07,Wireless mouse,40,29.5
+WD-12,USB-C hub,8,45`;
+export const COMPARE_B_CSV = `sku,name,stock,price
+WD-01,Mechanical keyboard,9,89
+WD-07,Wireless mouse,40,27
+WD-12,USB-C hub,8,45
+WD-20,Monitor 27in,5,249`;
