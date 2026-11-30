@@ -1,4 +1,4 @@
-import type { Indent } from '../engine';
+import type { CsvDelimiter, CsvDelimiterOption, Indent } from '../engine';
 
 /** Per-task settings shown in the result header. Persisted so the workspace reopens as you left it. */
 export interface TaskOptions {
@@ -9,6 +9,10 @@ export interface TaskOptions {
     schemaMode: 'generate' | 'check';
     schemaText: string;
     compare: CompareOptions;
+    /** CSV: the delimiter to read with (auto-detected by default). */
+    csvDelimiter: CsvDelimiterOption;
+    /** CSV: the delimiter to write with (Format, From JSON). */
+    csvOutput: CsvDelimiter;
 }
 
 export interface CompareOptions {
@@ -24,4 +28,6 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     schemaMode: 'generate',
     schemaText: '',
     compare: { view: 'list', ignoreOrder: true, ignoreCase: false },
+    csvDelimiter: 'auto',
+    csvOutput: ',',
 };

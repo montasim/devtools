@@ -13,6 +13,7 @@ import {
     Shield01Icon,
     SourceCodeIcon,
     Table02Icon,
+    TableIcon,
     TextIcon,
     TextIndentIcon,
     Typescript01Icon,
@@ -21,7 +22,7 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 
 /** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
-export const TOOL_IDS = ['json', 'xml', 'yaml'] as const;
+export const TOOL_IDS = ['json', 'xml', 'yaml', 'csv'] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
     typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
@@ -55,9 +56,15 @@ export const TASK_IDS = [
     'yaml-to-json',
     'yaml-from-json',
     'yaml-compare',
+    'csv-table',
+    'csv-format',
+    'csv-validate',
+    'csv-to-json',
+    'csv-from-json',
+    'csv-compare',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
-export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml';
+export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml' | 'csv';
 
 export interface TaskDef {
     id: TaskId;
@@ -323,6 +330,63 @@ export const TASKS: Record<TaskId, TaskDef> = {
         input: 'yaml',
         twoInputs: true,
     },
+
+    // ---------- CSV (the old CSV tool's Preview and Convert both ways, plus Format, Validate and Compare) ----------
+    'csv-table': {
+        id: 'csv-table',
+        tool: 'csv',
+        slug: 'table',
+        label: 'Table view',
+        description: 'See the rows as a table',
+        icon: TableIcon,
+        input: 'csv',
+    },
+    'csv-format': {
+        id: 'csv-format',
+        tool: 'csv',
+        slug: 'format',
+        label: 'Format',
+        description: 'Tidy quotes and spacing, or change the delimiter',
+        icon: TextIndentIcon,
+        input: 'csv',
+    },
+    'csv-validate': {
+        id: 'csv-validate',
+        tool: 'csv',
+        slug: 'validate',
+        label: 'Validate',
+        description: 'Find broken quotes and uneven rows',
+        icon: CheckmarkCircle02Icon,
+        input: 'csv',
+    },
+    'csv-to-json': {
+        id: 'csv-to-json',
+        tool: 'csv',
+        slug: 'to-json',
+        label: 'To JSON',
+        description: 'Turn rows into a JSON list',
+        icon: Exchange01Icon,
+        input: 'csv',
+    },
+    'csv-from-json': {
+        id: 'csv-from-json',
+        tool: 'csv',
+        slug: 'from-json',
+        label: 'From JSON',
+        description: 'Turn a JSON list into CSV',
+        icon: Table02Icon,
+        input: 'json',
+    },
+    'csv-compare': {
+        id: 'csv-compare',
+        tool: 'csv',
+        slug: 'compare',
+        label: 'Compare',
+        description: 'See which rows and cells changed',
+        icon: GitCompareIcon,
+        input: 'csv',
+        twoInputs: true,
+    },
 };
 
 export interface TaskGroup {
@@ -402,6 +466,23 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'yaml-format',
         compareTask: 'yaml-compare',
     },
+    csv: {
+        id: 'csv',
+        name: 'CSV',
+        icon: Table02Icon,
+        groups: [
+            { name: 'Explore', tasks: ['csv-table'] },
+            { name: 'Clean up', tasks: ['csv-format'] },
+            { name: 'Check', tasks: ['csv-validate'] },
+            { name: 'Convert CSV to…', tasks: ['csv-to-json'] },
+            { name: 'Convert to CSV', tasks: ['csv-from-json'] },
+        ],
+        menuColumns: [['Explore', 'Clean up'], ['Check', 'Convert to CSV'], ['Convert CSV to…']],
+        quick: ['csv-table', 'csv-format', 'csv-validate', 'csv-to-json', 'csv-from-json'],
+        filterHint: 'e.g. “json” or “table”',
+        defaultTask: 'csv-table',
+        compareTask: 'csv-compare',
+    },
 };
 
 /** A tool's tasks in menu order (Compare excluded — it has its own switch). */
@@ -434,6 +515,12 @@ export const INPUT_COPY: Record<
         noun: 'TOON',
     },
     text: { title: 'Your text', icon: TextIcon, placeholder: 'Paste any text here', noun: 'text' },
+    csv: {
+        title: 'Your CSV',
+        icon: Table02Icon,
+        placeholder: 'paste,your,CSV\nfirst row,names,the columns',
+        noun: 'CSV',
+    },
     yaml: {
         title: 'Your YAML',
         icon: FileScriptIcon,

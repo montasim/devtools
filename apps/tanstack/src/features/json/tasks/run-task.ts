@@ -31,6 +31,14 @@ import {
     jsonToYaml,
     parseYaml,
     type YamlDocument,
+    csvStats,
+    type CsvDelimiterOption,
+    type CsvStats,
+    type CsvTable,
+    DELIMITER_NAMES,
+    formatCsv,
+    parseCsv,
+    writeCsv,
 } from '../engine';
 import type { LineCounter } from 'yaml';
 
@@ -47,6 +55,7 @@ export type ReadResult =
           value?: Json;
           text: string;
           /** XML input: the parsed document. */ xml?: XmlDocument;
+          /** CSV input: the rows as read. */ csv?: CsvTable;
           /** YAML input: the document and its line positions. */ yaml?: {
               doc: YamlDocument;
               lines: LineCounter;
@@ -60,10 +69,20 @@ export const linesLabel = (t: string) => {
 };
 export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(byteSize(t))}` : '');
 
-/** Read the editor text the way the task expects it (JSON, XML, TOON or plain text). */
-export function readInput(text: string, kind: InputKind): ReadResult {
+/** Read the editor text the way the task expects it (JSON, XML, YAML, CSV, TOON or plain text). */
+export function readInput(
+    text: string,
+    kind: InputKind,
+    csvDelimiter: CsvDelimiterOption = 'auto',
+): ReadResult {
     if (!text.trim()) return { status: 'empty', kind };
     if (kind === 'text') return { status: 'ok', kind, text };
+    if (kind === 'csv') {
+        const r = parseCsv(text, csvDelimiter);
+        if (r.ok) return { status: 'ok', kind, text, value: r.value, csv: r.table };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
     if (kind === 'yaml') {
         const r = parseYaml(text);
         if (r.ok)
@@ -117,7 +136,14 @@ export type ResultView =
       }
     | { kind: 'inspect'; report: InspectReport }
     | { kind: 'tree'; value: Json }
-    | { kind: 'table'; cols: string[]; rows: Record<string, Json | undefined>[] }
+    | {
+          kind: 'table';
+          cols: string[];
+          rows: Record<string, Json | undefined>[];
+          /** CSV Table view: row numbers and a note about the source. */
+          numbered?: boolean;
+          note?: string;
+      }
     | { kind: 'schema-check'; value: Json }
     | {
           kind: 'compare';
@@ -127,7 +153,8 @@ export type ResultView =
           /** Side by side shows these texts (e.g. formatted XML) instead of a and b as JSON. */
           sides?: { a: string; b: string; language: Language };
       }
-    | { kind: 'xml-validate'; stats: XmlStats; size: string };
+    | { kind: 'xml-validate'; stats: XmlStats; size: string }
+    | { kind: 'csv-validate'; stats: CsvStats; size: string };
 
 export interface TaskResult {
     view: ResultView;
@@ -294,6 +321,97 @@ export function runTask(
             });
             return {
                 view: { kind: 'compare', changes, a: v, b },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+        // ---------- CSV ----------
+        case 'csv-table': {
+            const t = input.csv!;
+            const rows = (v as Record<string, string>[]).map((r) => ({ ...r }));
+            return {
+                view: {
+                    kind: 'table',
+                    cols: t.headers,
+                    rows,
+                    numbered: true,
+                    note: `${DELIMITER_NAMES[t.delimiter]}-separated · the first row names the columns.`,
+                },
+                copy: formatCsv(t),
+                filename: 'data.csv',
+                mime: 'text/csv',
+                meta: `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${t.headers.length} column${t.headers.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'csv-format': {
+            const d = options.csvOutput ?? ',';
+            const s = formatCsv(input.csv!, d);
+            return d === '\t'
+                ? code(s, 'csv', 'data.tsv', 'text/tab-separated-values', { meta: sizeLabel(s) })
+                : code(s, 'csv', 'formatted.csv', 'text/csv', { meta: sizeLabel(s) });
+        }
+        case 'csv-validate':
+            return {
+                view: {
+                    kind: 'csv-validate',
+                    stats: csvStats(input.csv!),
+                    size: formatBytes(byteSize(input.text)),
+                },
+                copy: null,
+                filename: 'data.csv',
+                mime: 'text/csv',
+                meta: 'Checked just now',
+            };
+        case 'csv-to-json': {
+            const s = formatJson(v, options.indent);
+            const n = (v as Json[]).length;
+            return code(s, 'json', 'data.json', 'application/json', {
+                meta: `${n} object${n === 1 ? '' : 's'} · ${linesLabel(s)}`,
+            });
+        }
+        case 'csv-from-json': {
+            const { cols, rows } = toTable(v);
+            const cell = (x: Json | undefined) =>
+                x === undefined || x === null
+                    ? ''
+                    : typeof x === 'object'
+                      ? JSON.stringify(x)
+                      : String(x);
+            const s = writeCsv(
+                cols,
+                rows.map((r) => cols.map((c) => cell(r[c]))),
+                options.csvOutput ?? ',',
+            );
+            return code(
+                s,
+                'csv',
+                options.csvOutput === '\t' ? 'data.tsv' : 'data.csv',
+                'text/csv',
+                {
+                    meta: `${rows.length} rows · ${cols.length} columns`,
+                },
+            );
+        }
+        case 'csv-compare': {
+            const b = inputB?.value as Json;
+            const changes = diffJson(v, b, {
+                ignoreOrder: options.compare.ignoreOrder,
+                ignoreCase: options.compare.ignoreCase,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: v,
+                    b,
+                    sides: {
+                        a: formatCsv(input.csv!),
+                        b: formatCsv(inputB!.csv!),
+                        language: 'csv',
+                    },
+                },
                 copy: compareReport(changes),
                 filename: 'differences.txt',
                 mime: 'text/plain',

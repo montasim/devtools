@@ -7,24 +7,28 @@ import { useLibrary } from '@/features/library/use-library';
 
 import {
     COMPARE_A,
+    COMPARE_A_CSV,
     COMPARE_A_XML,
+    COMPARE_A_YAML,
     COMPARE_B,
+    COMPARE_B_CSV,
     COMPARE_B_XML,
+    COMPARE_B_YAML,
+    csvPathLines,
     pathLines,
     SAMPLE,
+    SAMPLE_CSV,
     SAMPLE_ESCAPED,
     SAMPLE_TEXT,
     SAMPLE_TOON,
     SAMPLE_XML,
+    SAMPLE_YAML,
     xmlPathLines,
     yamlPathLines,
-    SAMPLE_YAML,
-    COMPARE_A_YAML,
-    COMPARE_B_YAML,
 } from '../engine';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
-import { TASKS, type TaskId, taskParams, toolOf } from '../tasks/registry';
+import { type InputKind, TASKS, type TaskId, taskParams, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
 import { inputKey, workspaceKeys } from '../workspace-keys';
 
@@ -35,6 +39,21 @@ export type Outcome =
     | { status: 'error-b'; read: Extract<ReadResult, { status: 'error' }> }
     | { status: 'failed'; message: string }
     | { status: 'ok'; result: TaskResult };
+
+/** Sample text per input language (JSON's comes from the sample data). */
+const SAMPLES: Partial<Record<InputKind, string>> = {
+    xml: SAMPLE_XML,
+    yaml: SAMPLE_YAML,
+    csv: SAMPLE_CSV,
+    toon: SAMPLE_TOON,
+    text: SAMPLE_TEXT,
+};
+/** Compare's sample A and B per input language. */
+const COMPARE_SAMPLES: Partial<Record<InputKind, [string, string]>> = {
+    xml: [COMPARE_A_XML, COMPARE_B_XML],
+    yaml: [COMPARE_A_YAML, COMPARE_B_YAML],
+    csv: [COMPARE_A_CSV, COMPARE_B_CSV],
+};
 
 /** Show a toast with an Undo button whenever an action replaces something the user typed. */
 function toastWithUndo(message: string, undo: () => void) {
@@ -68,10 +87,15 @@ export function useWorkspace(task: TaskId) {
     // Typing stays instant; the result follows a beat behind for big inputs
     const deferredA = useDeferredValue(text);
     const deferredB = useDeferredValue(compareB);
-    const read = useMemo(() => readInput(deferredA, def.input), [deferredA, def.input]);
+    // CSV reads with the chosen delimiter (auto-detected by default)
+    const csvDelimiter = options.csvDelimiter ?? 'auto';
+    const read = useMemo(
+        () => readInput(deferredA, def.input, csvDelimiter),
+        [deferredA, def.input, csvDelimiter],
+    );
     const readB = useMemo(
-        () => (isCompare ? readInput(deferredB, def.input) : null),
-        [isCompare, deferredB, def.input],
+        () => (isCompare ? readInput(deferredB, def.input, csvDelimiter) : null),
+        [isCompare, deferredB, def.input, csvDelimiter],
     );
 
     const outcome = useMemo<Outcome>(() => {
@@ -97,13 +121,14 @@ export function useWorkspace(task: TaskId) {
         const b = new Map<number, LineMark>();
         if (outcome.status === 'error') a.set(outcome.read.error.line, 'err');
         if (outcome.status === 'error-b') b.set(outcome.read.error.line, 'err');
-        // Where each path sits in the editors (XML maps its converted paths back to element lines)
-        const linesOf = (text: string, r: typeof read | null) =>
-            r?.status === 'ok' && r.xml
-                ? xmlPathLines(r.xml)
-                : r?.status === 'ok' && r.yaml
-                  ? yamlPathLines(r.yaml.doc, r.yaml.lines)
-                  : pathLines(text);
+        // Where each path sits in the editors (XML, YAML and CSV map their converted paths back to lines)
+        const linesOf = (text: string, r: typeof read | null) => {
+            if (r?.status !== 'ok') return pathLines(text);
+            if (r.xml) return xmlPathLines(r.xml);
+            if (r.yaml) return yamlPathLines(r.yaml.doc, r.yaml.lines);
+            if (r.csv) return csvPathLines(r.csv);
+            return pathLines(text);
+        };
         if (outcome.status === 'ok' && outcome.result.view.kind === 'compare') {
             const la = linesOf(deferredA, read);
             const lb = linesOf(deferredB, readB);
@@ -143,18 +168,10 @@ export function useWorkspace(task: TaskId) {
         const prevA = text;
         const prevB = compareB;
         if (isCompare) {
-            const a =
-                def.input === 'xml'
-                    ? COMPARE_A_XML
-                    : def.input === 'yaml'
-                      ? COMPARE_A_YAML
-                      : JSON.stringify(COMPARE_A, null, 2);
-            const b =
-                def.input === 'xml'
-                    ? COMPARE_B_XML
-                    : def.input === 'yaml'
-                      ? COMPARE_B_YAML
-                      : JSON.stringify(COMPARE_B, null, 2);
+            const [a, b] = COMPARE_SAMPLES[def.input] ?? [
+                JSON.stringify(COMPARE_A, null, 2),
+                JSON.stringify(COMPARE_B, null, 2),
+            ];
             setCompareA(a);
             setCompareB(b);
             const lost = (prevA.trim() && prevA !== a) || (prevB.trim() && prevB !== b);
@@ -166,17 +183,9 @@ export function useWorkspace(task: TaskId) {
                 : toast('Sample versions loaded into A and B');
         }
         const sample =
-            def.input === 'xml'
-                ? SAMPLE_XML
-                : def.input === 'yaml'
-                  ? SAMPLE_YAML
-                  : def.input === 'toon'
-                    ? SAMPLE_TOON
-                    : task === 'unescape'
-                      ? SAMPLE_ESCAPED
-                      : def.input === 'text'
-                        ? SAMPLE_TEXT
-                        : JSON.stringify(SAMPLE, null, 2);
+            task === 'unescape'
+                ? SAMPLE_ESCAPED
+                : (SAMPLES[def.input] ?? JSON.stringify(SAMPLE, null, 2));
         setText(sample);
         if (prevA.trim() && prevA !== sample)
             toastWithUndo('Sample data loaded', () => setText(prevA));

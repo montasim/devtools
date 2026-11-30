@@ -22,9 +22,12 @@ export const Route = createFileRoute('/$tool/$task')({
         const def = TASKS[id];
         const tool = TOOLS[def.tool].name;
         // "Format XML", "Compare JSON"… but "XML to JSON" / "YAML from JSON" for the convert tasks
+        // and "CSV table view" for the views
         const title = /^(To|From) /.test(def.label)
             ? `${tool} ${def.label.replace(/^(To|From) /, (m) => m.toLowerCase())}`
-            : `${def.label} ${tool}`;
+            : / view$/.test(def.label)
+              ? `${tool} ${def.label.toLowerCase()}`
+              : `${def.label} ${tool}`;
         return {
             meta: [
                 { title: `${title} · DevTools` },
