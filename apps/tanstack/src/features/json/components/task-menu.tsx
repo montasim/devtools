@@ -2,7 +2,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
 
-import { TASK_GROUPS, TASK_ORDER, TASKS, type TaskId } from '../tasks/registry';
+import { TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
 
 interface TaskMenuProps {
     active: TaskId;
@@ -12,9 +12,6 @@ interface TaskMenuProps {
     buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
-// Three balanced columns: [Clean up, Check] [Convert JSON to…] [Explore, Convert to JSON]
-const COLUMNS = [[0, 1], [3], [2, 4]].map((col) => col.map((gi) => TASK_GROUPS[gi]));
-const COUNT = TASK_ORDER.length;
 const haystack = (id: TaskId, group: string) =>
     `${TASKS[id].label} ${TASKS[id].description} ${group}`.toLowerCase();
 
@@ -25,11 +22,18 @@ export function TaskMenu({ active, onPick, onClose, buttonRef }: TaskMenuProps) 
     const filter = useRef<HTMLInputElement>(null);
     const query = q.trim().toLowerCase();
     const matches = (id: TaskId, group: string) => !query || haystack(id, group).includes(query);
-    const columns = COLUMNS.map((col) =>
-        col
-            .map((g) => ({ ...g, tasks: g.tasks.filter((id) => matches(id, g.name)) }))
-            .filter((g) => g.tasks.length),
-    ).filter((col) => col.length);
+    // The tool's balanced columns of groups, e.g. JSON: [Clean up, Check] [Convert JSON to…] [Explore, Convert to JSON]
+    const tool = toolOf(active);
+    const groupColumns = tool.menuColumns.map((names) =>
+        names.map((n) => tool.groups.find((g) => g.name === n)!),
+    );
+    const columns = groupColumns
+        .map((col) =>
+            col
+                .map((g) => ({ ...g, tasks: g.tasks.filter((id) => matches(id, g.name)) }))
+                .filter((g) => g.tasks.length),
+        )
+        .filter((col) => col.length);
 
     useEffect(() => {
         filter.current?.focus();
@@ -80,7 +84,7 @@ export function TaskMenu({ active, onPick, onClose, buttonRef }: TaskMenuProps) 
                         type="search"
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
-                        placeholder={`Filter ${COUNT} tasks… e.g. “csv” or “types”`}
+                        placeholder={`Filter ${toolOrder(tool.id).length} tasks… ${tool.filterHint}`}
                         autoComplete="off"
                         className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-8 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-white/5"
                     />

@@ -11,8 +11,8 @@ import { useStoredState } from '@/hooks/use-stored-state';
 import { cn } from '@/lib/utils';
 
 import { useWorkspace } from '../hooks/use-workspace';
-import { TASK_ORDER, type TaskId } from '../tasks/registry';
-import { WORKSPACE_KEYS } from '../workspace-keys';
+import { TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
+import { workspaceKeys } from '../workspace-keys';
 import type { CodeEditorHandle } from './code-editor';
 import { CompareInputs } from './compare-inputs';
 import { ImportDialog } from './import-dialog';
@@ -33,7 +33,10 @@ const COMPARE_OUTPUT_HEIGHT =
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
     const { save, addLink } = useLibrary();
-    const [lastTask] = useStoredState<TaskId>(WORKSPACE_KEYS.lastTask, 'format');
+    const tool = toolOf(task);
+    // The workspace task to return to from Compare (only one of this tool's own tasks)
+    const [storedLast] = useStoredState<TaskId>(workspaceKeys(tool.id).lastTask, tool.defaultTask);
+    const lastTask = TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
     const refA = useRef<CodeEditorHandle>(null);
     const refB = useRef<CodeEditorHandle>(null);
 
@@ -68,8 +71,9 @@ export function Workspace({ task }: { task: TaskId }) {
                 setImportTarget('a');
             } else if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                 e.preventDefault();
-                const i = TASK_ORDER.indexOf(task) + (e.key === 'ArrowDown' ? 1 : -1);
-                ws.goTo(TASK_ORDER[(i + TASK_ORDER.length) % TASK_ORDER.length]);
+                const order = toolOrder(tool.id);
+                const i = order.indexOf(task) + (e.key === 'ArrowDown' ? 1 : -1);
+                ws.goTo(order[(i + order.length) % order.length]);
             } else if (e.altKey && e.key.toLowerCase() === 's' && ws.isCompare) {
                 e.preventDefault();
                 ws.swap();
@@ -77,7 +81,7 @@ export function Workspace({ task }: { task: TaskId }) {
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [canSave, saveOpen, task, ws]);
+    }, [canSave, saveOpen, task, ws, tool.id]);
 
     // Dropping a file straight onto the editor still works
     const openFile = async (file: File) => {
@@ -233,7 +237,7 @@ export function Workspace({ task }: { task: TaskId }) {
                         ? 'Import changed version (B)'
                         : ws.isCompare
                           ? 'Import original version (A)'
-                          : 'Import JSON'
+                          : `Import ${tool.name}`
                 }
                 into={
                     importTarget === 'b'

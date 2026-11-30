@@ -107,17 +107,7 @@ export function TaskOptionsBar({
         case 'format':
             return (
                 <>
-                    <span className="flex items-center gap-2">
-                        <span className="text-slate-500 dark:text-slate-400">Indent</span>
-                        <OptionSeg
-                            ariaLabel="indent"
-                            items={INDENTS}
-                            value={String(options.indent)}
-                            onChange={(v) =>
-                                setOption('indent', (v === 'tab' ? 'tab' : Number(v)) as Indent)
-                            }
-                        />
-                    </span>
+                    <IndentControl options={options} setOption={setOption} />
                     <Check
                         checked={options.sortKeys}
                         onChange={(v) => setOption('sortKeys', v)}
@@ -146,26 +136,11 @@ export function TaskOptionsBar({
                 />
             );
         case 'tree':
-            return (
-                <>
-                    <button
-                        type="button"
-                        className={linkBtn}
-                        onClick={() => onTree((t) => ({ version: t.version + 1, open: true }))}
-                    >
-                        <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
-                        Expand
-                    </button>
-                    <button
-                        type="button"
-                        className={linkBtn}
-                        onClick={() => onTree((t) => ({ version: t.version + 1, open: false }))}
-                    >
-                        <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
-                        Collapse
-                    </button>
-                </>
-            );
+        case 'xml-tree':
+            return <TreeControls onTree={onTree} />;
+        case 'xml-format':
+        case 'xml-to-json':
+            return <IndentControl options={options} setOption={setOption} />;
         case 'csv':
             return (
                 <span
@@ -176,6 +151,8 @@ export function TaskOptionsBar({
                 </span>
             );
         case 'compare':
+        case 'xml-compare': {
+            const xml = task === 'xml-compare';
             return (
                 <>
                     <Check
@@ -183,8 +160,12 @@ export function TaskOptionsBar({
                         onChange={(v) =>
                             setOption('compare', { ...options.compare, ignoreOrder: v })
                         }
-                        label="Ignore key order"
-                        title="Treat {a,b} and {b,a} as the same"
+                        label={xml ? 'Ignore element order' : 'Ignore key order'}
+                        title={
+                            xml
+                                ? 'Treat <a/><b/> and <b/><a/> as the same'
+                                : 'Treat {a,b} and {b,a} as the same'
+                        }
                     />
                     <Check
                         checked={options.compare.ignoreCase}
@@ -204,6 +185,7 @@ export function TaskOptionsBar({
                     )}
                 </>
             );
+        }
         default:
             return null;
     }
@@ -211,4 +193,54 @@ export function TaskOptionsBar({
 
 /** Tasks that show settings in the result header. */
 export const hasTaskOptions = (task: TaskId) =>
-    ['format', 'typescript', 'schema', 'tree', 'csv', 'compare'].includes(task);
+    [
+        'format',
+        'typescript',
+        'schema',
+        'tree',
+        'csv',
+        'compare',
+        'xml-format',
+        'xml-to-json',
+        'xml-tree',
+        'xml-compare',
+    ].includes(task);
+
+/** Indent 2 · 4 · Tab (Format, and XML → JSON). */
+function IndentControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <span className="flex items-center gap-2">
+            <span className="text-slate-500 dark:text-slate-400">Indent</span>
+            <OptionSeg
+                ariaLabel="indent"
+                items={INDENTS}
+                value={String(options.indent)}
+                onChange={(v) => setOption('indent', (v === 'tab' ? 'tab' : Number(v)) as Indent)}
+            />
+        </span>
+    );
+}
+
+/** Expand / Collapse every branch of a tree. */
+function TreeControls({ onTree }: Pick<TaskOptionsBarProps, 'onTree'>) {
+    return (
+        <>
+            <button
+                type="button"
+                className={linkBtn}
+                onClick={() => onTree((t) => ({ version: t.version + 1, open: true }))}
+            >
+                <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                Expand
+            </button>
+            <button
+                type="button"
+                className={linkBtn}
+                onClick={() => onTree((t) => ({ version: t.version + 1, open: false }))}
+            >
+                <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
+                Collapse
+            </button>
+        </>
+    );
+}

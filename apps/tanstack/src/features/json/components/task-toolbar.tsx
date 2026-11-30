@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Segmented } from '@/components/ui/segmented';
 
-import { QUICK_TASKS, TASK_ORDER, TASKS, type TaskId } from '../tasks/registry';
+import { TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
 import { TaskMenu } from './task-menu';
 
 interface TaskToolbarProps {
@@ -50,9 +50,10 @@ export function TaskToolbar({
     onSave,
     onShare,
 }: TaskToolbarProps) {
-    const isCompare = task === 'compare';
-    // The common tasks, plus the active task when it was picked from "More" (shown exactly once, highlighted)
-    const chips = QUICK_TASKS.includes(task) || isCompare ? QUICK_TASKS : [...QUICK_TASKS, task];
+    const tool = toolOf(task);
+    const isCompare = !!TASKS[task].twoInputs;
+    // The tool's common tasks, plus the active task when it was picked from "More" (shown exactly once, highlighted)
+    const chips = tool.quick.includes(task) || isCompare ? tool.quick : [...tool.quick, task];
     const [menuOpen, setMenuOpen] = useState(false);
     const moreBtn = useRef<HTMLButtonElement>(null);
     const chipRow = useRef<HTMLDivElement>(null);
@@ -80,7 +81,7 @@ export function TaskToolbar({
     return (
         <section className="sticky top-14 z-30 border-b border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
             <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
-                <h1 className="sr-only">JSON workspace</h1>
+                <h1 className="sr-only">{tool.name} workspace</h1>
 
                 {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
                 <nav aria-label="Tasks" className="flex min-w-0 items-center gap-1">
@@ -105,7 +106,7 @@ export function TaskToolbar({
                         aria-expanded={menuOpen}
                         aria-controls="task-menu"
                         onClick={() => setMenuOpen((o) => !o)}
-                        title={`All ${TASK_ORDER.length} tasks (Alt+↓ / Alt+↑ to step through)`}
+                        title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
                         className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
                     >
                         More
@@ -175,7 +176,7 @@ export function TaskToolbar({
                             </DropdownMenuItem>
                             <DropdownMenuSeparator className="my-1 bg-slate-100 dark:bg-white/5" />
                             <DropdownMenuItem
-                                onSelect={() => onPick(isCompare ? lastTask : 'compare')}
+                                onSelect={() => onPick(isCompare ? lastTask : tool.compareTask)}
                                 className={menuItem}
                             >
                                 <HugeiconsIcon icon={GitCompareIcon} size={16} />
@@ -213,7 +214,7 @@ export function TaskToolbar({
                         },
                     ]}
                     value={isCompare ? 'compare' : 'workspace'}
-                    onChange={(m) => onPick(m === 'compare' ? 'compare' : lastTask)}
+                    onChange={(m) => onPick(m === 'compare' ? tool.compareTask : lastTask)}
                 />
             </div>
         </section>

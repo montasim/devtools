@@ -16,10 +16,17 @@ import {
     TextIcon,
     TextIndentIcon,
     Typescript01Icon,
+    Xml01Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
-/** Every JSON task: what it's called, what it takes, and how it's grouped. Single source of truth. */
+/** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
+export const TOOL_IDS = ['json', 'xml'] as const;
+export type ToolId = (typeof TOOL_IDS)[number];
+export const isToolId = (v: unknown): v is ToolId =>
+    typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
+
+/** Every task of every tool: what it's called, what it takes, and how it's grouped. Single source of truth. */
 export const TASK_IDS = [
     'format',
     'minify',
@@ -36,12 +43,21 @@ export const TASK_IDS = [
     'escape',
     'from-toon',
     'unescape',
+    'xml-format',
+    'xml-minify',
+    'xml-validate',
+    'xml-tree',
+    'xml-to-json',
+    'xml-compare',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
-export type InputKind = 'json' | 'toon' | 'text';
+export type InputKind = 'json' | 'toon' | 'text' | 'xml';
 
 export interface TaskDef {
     id: TaskId;
+    tool: ToolId;
+    /** The task's URL segment: /xml/format → 'xml-format'. */
+    slug: string;
     label: string;
     description: string;
     icon: IconSvgElement;
@@ -53,6 +69,8 @@ export interface TaskDef {
 export const TASKS: Record<TaskId, TaskDef> = {
     format: {
         id: 'format',
+        tool: 'json',
+        slug: 'format',
         label: 'Format',
         description: 'Make it readable with indentation',
         icon: TextIndentIcon,
@@ -60,6 +78,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     minify: {
         id: 'minify',
+        tool: 'json',
+        slug: 'minify',
         label: 'Minify',
         description: 'Remove spaces to make it smaller',
         icon: Minimize01Icon,
@@ -67,6 +87,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     validate: {
         id: 'validate',
+        tool: 'json',
+        slug: 'validate',
         label: 'Validate',
         description: 'Find and explain syntax errors',
         icon: CheckmarkCircle02Icon,
@@ -74,6 +96,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     compare: {
         id: 'compare',
+        tool: 'json',
+        slug: 'compare',
         label: 'Compare',
         description: 'See what changed between two versions',
         icon: GitCompareIcon,
@@ -82,6 +106,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     schema: {
         id: 'schema',
+        tool: 'json',
+        slug: 'schema',
         label: 'Schema',
         description: 'Create a schema or check against one',
         icon: Shield01Icon,
@@ -89,6 +115,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     tree: {
         id: 'tree',
+        tool: 'json',
+        slug: 'tree',
         label: 'Tree view',
         description: 'Browse nested data step by step',
         icon: HierarchySquare01Icon,
@@ -96,6 +124,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     inspect: {
         id: 'inspect',
+        tool: 'json',
+        slug: 'inspect',
         label: 'Inspect',
         description: 'See types, paths, size and depth',
         icon: SearchList01Icon,
@@ -103,6 +133,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     typescript: {
         id: 'typescript',
+        tool: 'json',
+        slug: 'typescript',
         label: 'TypeScript',
         description: 'Generate interfaces from the data',
         icon: Typescript01Icon,
@@ -110,6 +142,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     yaml: {
         id: 'yaml',
+        tool: 'json',
+        slug: 'yaml',
         label: 'YAML',
         description: 'For config files',
         icon: FileScriptIcon,
@@ -117,6 +151,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     csv: {
         id: 'csv',
+        tool: 'json',
+        slug: 'csv',
         label: 'CSV',
         description: 'For spreadsheets (needs a list)',
         icon: Table02Icon,
@@ -124,6 +160,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     xml: {
         id: 'xml',
+        tool: 'json',
+        slug: 'xml',
         label: 'XML',
         description: 'For older systems and feeds',
         icon: CodeSquareIcon,
@@ -131,6 +169,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     toon: {
         id: 'toon',
+        tool: 'json',
+        slug: 'toon',
         label: 'TOON',
         description: 'Compact format for AI prompts',
         icon: Layers01Icon,
@@ -138,6 +178,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     escape: {
         id: 'escape',
+        tool: 'json',
+        slug: 'escape',
         label: 'Escaped string',
         description: 'Put text safely inside a JSON string',
         icon: QuotesIcon,
@@ -145,6 +187,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'from-toon': {
         id: 'from-toon',
+        tool: 'json',
+        slug: 'from-toon',
         label: 'From TOON',
         description: 'Turn TOON back into JSON',
         icon: Exchange01Icon,
@@ -152,26 +196,143 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     unescape: {
         id: 'unescape',
+        tool: 'json',
+        slug: 'unescape',
         label: 'Unescape string',
         description: 'Turn \\n and \\" back into plain text',
         icon: LeftToRightBlockQuoteIcon,
         input: 'text',
     },
+
+    // ---------- XML (the old XML tool's Diff, Format, Minify, Viewer and Parser, plus Validate) ----------
+    'xml-format': {
+        id: 'xml-format',
+        tool: 'xml',
+        slug: 'format',
+        label: 'Format',
+        description: 'Make it readable with indentation',
+        icon: TextIndentIcon,
+        input: 'xml',
+    },
+    'xml-minify': {
+        id: 'xml-minify',
+        tool: 'xml',
+        slug: 'minify',
+        label: 'Minify',
+        description: 'Remove spaces to make it smaller',
+        icon: Minimize01Icon,
+        input: 'xml',
+    },
+    'xml-validate': {
+        id: 'xml-validate',
+        tool: 'xml',
+        slug: 'validate',
+        label: 'Validate',
+        description: 'Find and explain syntax errors',
+        icon: CheckmarkCircle02Icon,
+        input: 'xml',
+    },
+    'xml-tree': {
+        id: 'xml-tree',
+        tool: 'xml',
+        slug: 'tree',
+        label: 'Tree view',
+        description: 'Browse elements and attributes',
+        icon: HierarchySquare01Icon,
+        input: 'xml',
+    },
+    'xml-to-json': {
+        id: 'xml-to-json',
+        tool: 'xml',
+        slug: 'to-json',
+        label: 'To JSON',
+        description: 'Turn elements and attributes into JSON',
+        icon: Exchange01Icon,
+        input: 'xml',
+    },
+    'xml-compare': {
+        id: 'xml-compare',
+        tool: 'xml',
+        slug: 'compare',
+        label: 'Compare',
+        description: 'See what changed between two versions',
+        icon: GitCompareIcon,
+        input: 'xml',
+        twoInputs: true,
+    },
 };
 
-/** Grouped by intent for the "More" menu. Compare lives in the Workspace · Compare switch instead. */
-export const TASK_GROUPS: { name: string; tasks: TaskId[] }[] = [
-    { name: 'Clean up', tasks: ['format', 'minify'] },
-    { name: 'Check', tasks: ['validate', 'schema'] },
-    { name: 'Explore', tasks: ['tree', 'inspect'] },
-    { name: 'Convert JSON to…', tasks: ['typescript', 'yaml', 'csv', 'xml', 'toon', 'escape'] },
-    { name: 'Convert to JSON', tasks: ['from-toon', 'unescape'] },
-];
+export interface TaskGroup {
+    name: string;
+    tasks: TaskId[];
+}
 
-/** The chips shown directly in the toolbar. */
-export const QUICK_TASKS: TaskId[] = ['format', 'minify', 'validate', 'tree', 'typescript', 'yaml'];
-export const DEFAULT_TASK: TaskId = 'format';
-export const TASK_ORDER: TaskId[] = TASK_GROUPS.flatMap((g) => g.tasks);
+/** Everything that differs between tools; the workspace UI reads it instead of assuming JSON. */
+export interface ToolDef {
+    id: ToolId;
+    /** "JSON", "XML" — in titles, breadcrumbs and messages ("Valid XML"). */
+    name: string;
+    icon: IconSvgElement;
+    /** Grouped by intent for the "More" menu. Compare lives in the Workspace · Compare switch instead. */
+    groups: TaskGroup[];
+    /** The "More" menu's columns, as lists of group names. */
+    menuColumns: string[][];
+    /** The chips shown directly in the toolbar. */
+    quick: TaskId[];
+    /** Example words for the More menu's filter. */
+    filterHint: string;
+    defaultTask: TaskId;
+    compareTask: TaskId;
+}
+
+export const TOOLS: Record<ToolId, ToolDef> = {
+    json: {
+        id: 'json',
+        name: 'JSON',
+        icon: SourceCodeIcon,
+        groups: [
+            { name: 'Clean up', tasks: ['format', 'minify'] },
+            { name: 'Check', tasks: ['validate', 'schema'] },
+            { name: 'Explore', tasks: ['tree', 'inspect'] },
+            {
+                name: 'Convert JSON to…',
+                tasks: ['typescript', 'yaml', 'csv', 'xml', 'toon', 'escape'],
+            },
+            { name: 'Convert to JSON', tasks: ['from-toon', 'unescape'] },
+        ],
+        menuColumns: [['Clean up', 'Check'], ['Convert JSON to…'], ['Explore', 'Convert to JSON']],
+        quick: ['format', 'minify', 'validate', 'tree', 'typescript', 'yaml'],
+        filterHint: 'e.g. “csv” or “types”',
+        defaultTask: 'format',
+        compareTask: 'compare',
+    },
+    xml: {
+        id: 'xml',
+        name: 'XML',
+        icon: Xml01Icon,
+        groups: [
+            { name: 'Clean up', tasks: ['xml-format', 'xml-minify'] },
+            { name: 'Check', tasks: ['xml-validate'] },
+            { name: 'Explore', tasks: ['xml-tree'] },
+            { name: 'Convert XML to…', tasks: ['xml-to-json'] },
+        ],
+        menuColumns: [['Clean up', 'Check'], ['Explore'], ['Convert XML to…']],
+        quick: ['xml-format', 'xml-minify', 'xml-validate', 'xml-tree', 'xml-to-json'],
+        filterHint: 'e.g. “json” or “tree”',
+        defaultTask: 'xml-format',
+        compareTask: 'xml-compare',
+    },
+};
+
+/** A tool's tasks in menu order (Compare excluded — it has its own switch). */
+export const toolOrder = (tool: ToolId): TaskId[] => TOOLS[tool].groups.flatMap((g) => g.tasks);
+/** The tool a task belongs to. */
+export const toolOf = (task: TaskId): ToolDef => TOOLS[TASKS[task].tool];
+/** /xml/format → 'xml-format'; null when the tool has no such task. */
+export const taskBySlug = (tool: ToolId, slug: string): TaskId | null =>
+    TASK_IDS.find((t) => TASKS[t].tool === tool && TASKS[t].slug === slug) ?? null;
+/** Typed route params for a task's page: { tool: 'xml', task: 'format' }. */
+export const taskParams = (task: TaskId) => ({ tool: TASKS[task].tool, task: TASKS[task].slug });
 
 export const isTaskId = (v: unknown): v is TaskId =>
     typeof v === 'string' && (TASK_IDS as readonly string[]).includes(v);
@@ -193,4 +354,10 @@ export const INPUT_COPY: Record<
         noun: 'TOON',
     },
     text: { title: 'Your text', icon: TextIcon, placeholder: 'Paste any text here', noun: 'text' },
+    xml: {
+        title: 'Your XML',
+        icon: Xml01Icon,
+        placeholder: '<note>paste your XML here</note>',
+        noun: 'XML',
+    },
 };

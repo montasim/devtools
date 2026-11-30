@@ -7,19 +7,22 @@ import { useLibrary } from '@/features/library/use-library';
 
 import {
     COMPARE_A,
+    COMPARE_A_XML,
     COMPARE_B,
-    type Json,
+    COMPARE_B_XML,
     pathLines,
     SAMPLE,
     SAMPLE_ESCAPED,
     SAMPLE_TEXT,
     SAMPLE_TOON,
+    SAMPLE_XML,
+    xmlPathLines,
 } from '../engine';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
-import { TASKS, type TaskId } from '../tasks/registry';
+import { TASKS, type TaskId, taskParams, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
-import { WORKSPACE_KEYS } from '../workspace-keys';
+import { workspaceKeys } from '../workspace-keys';
 
 export type Outcome =
     | { status: 'empty' }
@@ -39,16 +42,16 @@ export function useWorkspace(task: TaskId) {
     const navigate = useNavigate();
     const { remember } = useLibrary();
     const def = TASKS[task];
+    const tool = toolOf(task);
     const isCompare = !!def.twoInputs;
+    // Each tool keeps its own text and settings
+    const keys = workspaceKeys(tool.id);
 
-    const [input, setInput] = useStoredState(WORKSPACE_KEYS.input, '');
-    const [compareA, setCompareA] = useStoredState(WORKSPACE_KEYS.compareA, '');
-    const [compareB, setCompareB] = useStoredState(WORKSPACE_KEYS.compareB, '');
-    const [options, setOptions] = useStoredState<TaskOptions>(
-        WORKSPACE_KEYS.options,
-        DEFAULT_OPTIONS,
-    );
-    const [, setLastTask] = useStoredState<TaskId>(WORKSPACE_KEYS.lastTask, 'format');
+    const [input, setInput] = useStoredState(keys.input, '');
+    const [compareA, setCompareA] = useStoredState(keys.compareA, '');
+    const [compareB, setCompareB] = useStoredState(keys.compareB, '');
+    const [options, setOptions] = useStoredState<TaskOptions>(keys.options, DEFAULT_OPTIONS);
+    const [, setLastTask] = useStoredState<TaskId>(keys.lastTask, tool.defaultTask);
 
     // Workspace and Compare keep separate text (switching modes never overwrites the other)
     const text = isCompare ? compareA : input;
@@ -63,8 +66,8 @@ export function useWorkspace(task: TaskId) {
     const deferredB = useDeferredValue(compareB);
     const read = useMemo(() => readInput(deferredA, def.input), [deferredA, def.input]);
     const readB = useMemo(
-        () => (isCompare ? readInput(deferredB, 'json') : null),
-        [isCompare, deferredB],
+        () => (isCompare ? readInput(deferredB, def.input) : null),
+        [isCompare, deferredB, def.input],
     );
 
     const outcome = useMemo<Outcome>(() => {
@@ -77,12 +80,7 @@ export function useWorkspace(task: TaskId) {
         try {
             return {
                 status: 'ok',
-                result: runTask(
-                    task,
-                    read,
-                    options,
-                    readB?.status === 'ok' ? (readB.value as Json) : undefined,
-                ),
+                result: runTask(task, read, options, readB?.status === 'ok' ? readB : undefined),
             };
         } catch (e) {
             return { status: 'failed', message: (e as Error).message };
@@ -95,9 +93,12 @@ export function useWorkspace(task: TaskId) {
         const b = new Map<number, LineMark>();
         if (outcome.status === 'error') a.set(outcome.read.error.line, 'err');
         if (outcome.status === 'error-b') b.set(outcome.read.error.line, 'err');
+        // Where each path sits in the editors (XML maps its converted paths back to element lines)
+        const linesOf = (text: string, r: typeof read | null) =>
+            r?.status === 'ok' && r.xml ? xmlPathLines(r.xml) : pathLines(text);
         if (outcome.status === 'ok' && outcome.result.view.kind === 'compare') {
-            const la = pathLines(deferredA);
-            const lb = pathLines(deferredB);
+            const la = linesOf(deferredA, read);
+            const lb = linesOf(deferredB, readB);
             for (const c of outcome.result.view.changes) {
                 if (c.kind === 'moved') continue;
                 const lineA = la.get(c.path);
@@ -109,10 +110,10 @@ export function useWorkspace(task: TaskId) {
         return {
             a,
             b,
-            pathsA: isCompare ? pathLines(deferredA) : null,
-            pathsB: isCompare ? pathLines(deferredB) : null,
+            pathsA: isCompare ? linesOf(deferredA, read) : null,
+            pathsB: isCompare ? linesOf(deferredB, readB) : null,
         };
-    }, [outcome, deferredA, deferredB, isCompare]);
+    }, [outcome, deferredA, deferredB, isCompare, read, readB]);
 
     // Remember successful work for My library → Recent (a quiet moment after typing stops)
     useEffect(() => {
@@ -126,7 +127,7 @@ export function useWorkspace(task: TaskId) {
 
     // ---------- Actions ----------
     const goTo = useCallback(
-        (next: TaskId) => navigate({ to: '/json/$task', params: { task: next } }),
+        (next: TaskId) => navigate({ to: '/$tool/$task', params: taskParams(next) }),
         [navigate],
     );
 
@@ -134,8 +135,9 @@ export function useWorkspace(task: TaskId) {
         const prevA = text;
         const prevB = compareB;
         if (isCompare) {
-            const a = JSON.stringify(COMPARE_A, null, 2);
-            const b = JSON.stringify(COMPARE_B, null, 2);
+            const xml = def.input === 'xml';
+            const a = xml ? COMPARE_A_XML : JSON.stringify(COMPARE_A, null, 2);
+            const b = xml ? COMPARE_B_XML : JSON.stringify(COMPARE_B, null, 2);
             setCompareA(a);
             setCompareB(b);
             const lost = (prevA.trim() && prevA !== a) || (prevB.trim() && prevB !== b);
@@ -147,13 +149,15 @@ export function useWorkspace(task: TaskId) {
                 : toast('Sample versions loaded into A and B');
         }
         const sample =
-            def.input === 'toon'
-                ? SAMPLE_TOON
-                : task === 'unescape'
-                  ? SAMPLE_ESCAPED
-                  : def.input === 'text'
-                    ? SAMPLE_TEXT
-                    : JSON.stringify(SAMPLE, null, 2);
+            def.input === 'xml'
+                ? SAMPLE_XML
+                : def.input === 'toon'
+                  ? SAMPLE_TOON
+                  : task === 'unescape'
+                    ? SAMPLE_ESCAPED
+                    : def.input === 'text'
+                      ? SAMPLE_TEXT
+                      : JSON.stringify(SAMPLE, null, 2);
         setText(sample);
         if (prevA.trim() && prevA !== sample)
             toastWithUndo('Sample data loaded', () => setText(prevA));
@@ -204,12 +208,12 @@ export function useWorkspace(task: TaskId) {
             const prevA = compareA;
             const prevB = compareB;
             (as === 'a' ? setCompareA : setCompareB)(input);
-            goTo('compare');
+            goTo(tool.compareTask);
             const replaced = as === 'a' ? prevA : prevB;
             const msg =
                 as === 'a'
-                    ? 'Your JSON is now the original (A). Paste the newer version into B.'
-                    : 'Your JSON is now the changed version (B). Paste the older version into A.';
+                    ? `Your ${tool.name} is now the original (A). Paste the newer version into B.`
+                    : `Your ${tool.name} is now the changed version (B). Paste the older version into A.`;
             if (replaced.trim() && replaced !== input)
                 toastWithUndo(msg, () => {
                     setCompareA(prevA);
@@ -217,7 +221,7 @@ export function useWorkspace(task: TaskId) {
                 });
             else toast(msg);
         },
-        [compareA, compareB, input, setCompareA, setCompareB, goTo],
+        [compareA, compareB, input, setCompareA, setCompareB, goTo, tool],
     );
 
     const setOption = useCallback(
@@ -229,6 +233,7 @@ export function useWorkspace(task: TaskId) {
     return {
         task,
         def,
+        tool,
         isCompare,
         text,
         setText,

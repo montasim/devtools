@@ -15,8 +15,8 @@ import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as JsonIndexRouteImport } from './routes/json/index'
-import { Route as JsonTaskRouteImport } from './routes/json/$task'
+import { Route as ToolIndexRouteImport } from './routes/$tool/index'
+import { Route as ToolTaskRouteImport } from './routes/$tool/$task'
 import { Route as SCodeRouteImport } from './routes/s/$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,14 +49,14 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JsonIndexRoute = JsonIndexRouteImport.update({
-  id: '/json/',
-  path: '/json/',
+const ToolIndexRoute = ToolIndexRouteImport.update({
+  id: '/$tool/',
+  path: '/$tool/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JsonTaskRoute = JsonTaskRouteImport.update({
-  id: '/json/$task',
-  path: '/json/$task',
+const ToolTaskRoute = ToolTaskRouteImport.update({
+  id: '/$tool/$task',
+  path: '/$tool/$task',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SCodeRoute = SCodeRouteImport.update({
@@ -72,9 +72,9 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/json/$task': typeof JsonTaskRoute
+  '/$tool/$task': typeof ToolTaskRoute
   '/s/$code': typeof SCodeRoute
-  '/json/': typeof JsonIndexRoute
+  '/$tool/': typeof ToolIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,9 +83,9 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/json/$task': typeof JsonTaskRoute
+  '/$tool/$task': typeof ToolTaskRoute
   '/s/$code': typeof SCodeRoute
-  '/json': typeof JsonIndexRoute
+  '/$tool': typeof ToolIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,9 +95,9 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/json/$task': typeof JsonTaskRoute
+  '/$tool/$task': typeof ToolTaskRoute
   '/s/$code': typeof SCodeRoute
-  '/json/': typeof JsonIndexRoute
+  '/$tool/': typeof ToolIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,9 +108,9 @@ export interface FileRouteTypes {
     | '/library'
     | '/privacy'
     | '/terms'
-    | '/json/$task'
+    | '/$tool/$task'
     | '/s/$code'
-    | '/json/'
+    | '/$tool/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,9 +119,9 @@ export interface FileRouteTypes {
     | '/library'
     | '/privacy'
     | '/terms'
-    | '/json/$task'
+    | '/$tool/$task'
     | '/s/$code'
-    | '/json'
+    | '/$tool'
   id:
     | '__root__'
     | '/'
@@ -130,9 +130,9 @@ export interface FileRouteTypes {
     | '/library'
     | '/privacy'
     | '/terms'
-    | '/json/$task'
+    | '/$tool/$task'
     | '/s/$code'
-    | '/json/'
+    | '/$tool/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -142,9 +142,9 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
-  JsonTaskRoute: typeof JsonTaskRoute
+  ToolTaskRoute: typeof ToolTaskRoute
   SCodeRoute: typeof SCodeRoute
-  JsonIndexRoute: typeof JsonIndexRoute
+  ToolIndexRoute: typeof ToolIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,18 +191,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/json/': {
-      id: '/json/'
-      path: '/json'
-      fullPath: '/json/'
-      preLoaderRoute: typeof JsonIndexRouteImport
+    '/$tool/': {
+      id: '/$tool/'
+      path: '/$tool'
+      fullPath: '/$tool/'
+      preLoaderRoute: typeof ToolIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/json/$task': {
-      id: '/json/$task'
-      path: '/json/$task'
-      fullPath: '/json/$task'
-      preLoaderRoute: typeof JsonTaskRouteImport
+    '/$tool/$task': {
+      id: '/$tool/$task'
+      path: '/$tool/$task'
+      fullPath: '/$tool/$task'
+      preLoaderRoute: typeof ToolTaskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$code': {
@@ -222,9 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
-  JsonTaskRoute: JsonTaskRoute,
+  ToolTaskRoute: ToolTaskRoute,
   SCodeRoute: SCodeRoute,
-  JsonIndexRoute: JsonIndexRoute,
+  ToolIndexRoute: ToolIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

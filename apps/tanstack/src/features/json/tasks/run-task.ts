@@ -20,6 +20,13 @@ import {
     toXML,
     toYAML,
     unescapeJsonString,
+    formatXml,
+    minifyXml,
+    parseXml,
+    xmlStats,
+    xmlToJson,
+    type XmlDocument,
+    type XmlStats,
 } from '../engine';
 import type { TaskOptions } from './options';
 import { type InputKind, TASKS, type TaskId } from './registry';
@@ -28,7 +35,13 @@ import { type InputKind, TASKS, type TaskId } from './registry';
 export type ReadResult =
     | { status: 'empty'; kind: InputKind }
     | { status: 'error'; kind: InputKind; error: ParseError }
-    | { status: 'ok'; kind: InputKind; value?: Json; text: string };
+    | {
+          status: 'ok';
+          kind: InputKind;
+          value?: Json;
+          text: string;
+          /** XML input: the parsed document. */ xml?: XmlDocument;
+      };
 
 const byteSize = (s: string) => new TextEncoder().encode(s).length;
 export const linesLabel = (t: string) => {
@@ -37,10 +50,16 @@ export const linesLabel = (t: string) => {
 };
 export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(byteSize(t))}` : '');
 
-/** Read the editor text the way the task expects it (JSON, TOON or plain text). */
+/** Read the editor text the way the task expects it (JSON, XML, TOON or plain text). */
 export function readInput(text: string, kind: InputKind): ReadResult {
     if (!text.trim()) return { status: 'empty', kind };
     if (kind === 'text') return { status: 'ok', kind, text };
+    if (kind === 'xml') {
+        const r = parseXml(text);
+        if (r.ok) return { status: 'ok', kind, text, xml: r.doc, value: xmlToJson(r.doc) };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
     if (kind === 'toon') {
         try {
             return { status: 'ok', kind, text, value: fromTOON(text) };
@@ -73,7 +92,15 @@ export type ResultView =
     | { kind: 'tree'; value: Json }
     | { kind: 'table'; cols: string[]; rows: Record<string, Json | undefined>[] }
     | { kind: 'schema-check'; value: Json }
-    | { kind: 'compare'; changes: Change[]; a: Json; b: Json };
+    | {
+          kind: 'compare';
+          changes: Change[];
+          a: Json;
+          b: Json;
+          /** Side by side shows these texts (e.g. formatted XML) instead of a and b as JSON. */
+          sides?: { a: string; b: string; language: Language };
+      }
+    | { kind: 'xml-validate'; stats: XmlStats; size: string };
 
 export interface TaskResult {
     view: ResultView;
@@ -106,9 +133,10 @@ export function runTask(
     task: TaskId,
     input: Extract<ReadResult, { status: 'ok' }>,
     options: TaskOptions,
-    inputB?: Json,
+    inputB?: Extract<ReadResult, { status: 'ok' }>,
 ): TaskResult {
     const v = input.value as Json;
+    const doc = input.xml as XmlDocument;
     switch (task) {
         case 'format': {
             const s = formatJson(v, options.indent, options.sortKeys);
@@ -232,13 +260,80 @@ export function runTask(
         case 'from-toon':
             return code(formatJson(v, 2), 'json', 'data.json');
         case 'compare': {
-            const b = inputB as Json;
+            const b = inputB?.value as Json;
             const changes = diffJson(v, b, {
                 ignoreOrder: options.compare.ignoreOrder,
                 ignoreCase: options.compare.ignoreCase,
             });
             return {
                 view: { kind: 'compare', changes, a: v, b },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+        // ---------- XML ----------
+        case 'xml-format': {
+            const s = formatXml(doc, options.indent);
+            return code(s, 'xml', 'formatted.xml', 'application/xml', { meta: sizeLabel(s) });
+        }
+        case 'xml-minify': {
+            const s = minifyXml(doc);
+            const before = byteSize(input.text);
+            const after = byteSize(s);
+            const pct = before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+            return {
+                view: { kind: 'code', text: s, language: 'xml', wrap: true },
+                copy: s,
+                filename: 'minified.xml',
+                mime: 'application/xml',
+                meta: `${formatBytes(before)} → ${formatBytes(after)} · `,
+                metaStrong: `${pct}% smaller`,
+            };
+        }
+        case 'xml-validate':
+            return {
+                view: {
+                    kind: 'xml-validate',
+                    stats: xmlStats(doc),
+                    size: formatBytes(byteSize(input.text)),
+                },
+                copy: null,
+                filename: 'data.xml',
+                mime: 'application/xml',
+                meta: 'Checked just now',
+            };
+        case 'xml-tree':
+            return {
+                view: { kind: 'tree', value: v },
+                copy: formatXml(doc, 2),
+                filename: 'data.xml',
+                mime: 'application/xml',
+                meta: 'Click a row to open or close it',
+            };
+        case 'xml-to-json': {
+            const s = formatJson(v, options.indent);
+            const root = Object.keys(v as object)[0];
+            return code(s, 'json', 'data.json', 'application/json', {
+                meta: `Root <${root}> · ${linesLabel(s)}`,
+            });
+        }
+        case 'xml-compare': {
+            const bDoc = inputB?.xml as XmlDocument;
+            const b = inputB?.value as Json;
+            const changes = diffJson(v, b, {
+                ignoreOrder: options.compare.ignoreOrder,
+                ignoreCase: options.compare.ignoreCase,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: v,
+                    b,
+                    sides: { a: formatXml(doc, 2), b: formatXml(bDoc, 2), language: 'xml' },
+                },
                 copy: compareReport(changes),
                 filename: 'differences.txt',
                 mime: 'text/plain',
