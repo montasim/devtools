@@ -1,0 +1,18 @@
+import { createFileRoute } from '@tanstack/react-router';
+
+import { HomePage } from '@/features/home/components/home-page';
+
+/** / — the landing page: every tool, a live demo, and your latest work. */
+export const Route = createFileRoute('/')({
+    head: () => ({
+        meta: [
+            { title: 'DevTools · Free developer tools that run in your browser' },
+            {
+                name: 'description',
+                content:
+                    'Format JSON, encode Base64, test a regex and more. Free developer tools that run in your browser: no installs, no sign-ups, your data stays on your device.',
+            },
+        ],
+    }),
+    component: HomePage,
+});
