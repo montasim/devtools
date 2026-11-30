@@ -1,0 +1,1469 @@
+/* Small additions Tailwind utilities don't cover. */
+html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+}
+html.dark {
+    color-scheme: dark;
+} /* dark native scrollbars, inputs and selects */
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+.hgi-stroke {
+    line-height: 1;
+    display: inline-block;
+}
+
+/* Editor: textarea + line-number gutter scroll together */
+.editor-gutter {
+    user-select: none;
+}
+.editor-area {
+    tab-size: 2;
+    resize: none;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+.editor-area.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Logo — same as the app (components/layout/logo.tsx): primary green, blinking cursor, shimmering wordmark */
+.logo {
+    --logo: oklch(0.6487 0.1538 150.3071);
+    color: var(--logo);
+}
+.logo-cursor {
+    animation: blink 1s step-end infinite;
+}
+.logo-text {
+    background-image: linear-gradient(
+        to right,
+        var(--logo),
+        color-mix(in oklch, var(--logo) 70%, transparent),
+        var(--logo)
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+@keyframes shimmer {
+    0%,
+    100% {
+        background-position: 0% center;
+    }
+    50% {
+        background-position: 100% center;
+    }
+}
+
+/* JSON syntax colours (light / dark) */
+.tok-key {
+    color: #1d4ed8;
+}
+.tok-str {
+    color: #15803d;
+}
+.tok-num {
+    color: #b45309;
+}
+.tok-bool {
+    color: #7c3aed;
+}
+.tok-null {
+    color: #be123c;
+}
+.tok-punc {
+    color: #64748b;
+}
+.dark .tok-key {
+    color: #93c5fd;
+}
+.dark .tok-str {
+    color: #86efac;
+}
+.dark .tok-num {
+    color: #fcd34d;
+}
+.dark .tok-bool {
+    color: #c4b5fd;
+}
+.dark .tok-null {
+    color: #fda4af;
+}
+.dark .tok-punc {
+    color: #94a3b8;
+}
+
+/* Tree view */
+.tree details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.tree details > summary::-webkit-details-marker {
+    display: none;
+}
+.tree details > summary .chev {
+    transition: transform 0.15s ease;
+}
+.tree details[open] > summary .chev {
+    transform: rotate(90deg);
+}
+
+/* Toast + dialog motion; honour reduced-motion */
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.toast-in {
+    animation: toast-in 0.18s ease-out;
+}
+dialog::backdrop {
+    background: rgb(2 6 23 / 0.55);
+    backdrop-filter: blur(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Selects: our own chevron, placed 12px from the right edge to match the 12px left padding (px-3).
+   The browser's default arrow sits closer to the edge and looks unbalanced. */
+select,
+button[aria-haspopup='listbox'] {
+    /* the themed dropdown button that replaces each select */
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    padding-right: 2.5rem !important; /* 12px gap + 16px arrow + 12px edge */
+}
+select::-ms-expand {
+    display: none;
+}
+
+/* Themed dropdown: real chevron icon (so it can rotate) instead of the background arrow */
+button[aria-haspopup='listbox'] {
+    background-image: none;
+}
+button[aria-haspopup='listbox'] .sel-chevron {
+    transition: transform 0.18s ease;
+}
+button[aria-haspopup='listbox'][aria-expanded='true'] .sel-chevron {
+    transform: rotate(180deg);
+}
+
+/* Open/close for the option list: it grows out of the button (scale + slide + fade, springy ease),
+   then the options cascade in; closing is quicker and eases in. Off for reduced motion. */
+.sel-list[data-state='closed'] {
+    opacity: 0;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sel-list {
+        transform-origin: top;
+        transition:
+            opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+            filter 0.2s ease;
+    }
+    .sel-list[data-side='top'] {
+        transform-origin: bottom;
+    }
+    .sel-list[data-state='closed'] {
+        transform: translateY(-8px) scale(0.94);
+        filter: blur(2px);
+        transition-duration: 0.12s, 0.12s, 0.12s;
+        transition-timing-function: ease-in;
+    }
+    .sel-list[data-side='top'][data-state='closed'] {
+        transform: translateY(8px) scale(0.94);
+    }
+    .sel-list.just-opened[data-state='open'] > li {
+        animation: opt-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .sel-list.just-opened[data-side='top'][data-state='open'] > li {
+        animation-name: opt-in-up;
+    }
+    .sel-list.just-opened[data-state='open'] > li:nth-child(2) {
+        animation-delay: 25ms;
+    }
+    .sel-list.just-opened[data-state='open'] > li:nth-child(3) {
+        animation-delay: 50ms;
+    }
+    .sel-list.just-opened[data-state='open'] > li:nth-child(4) {
+        animation-delay: 75ms;
+    }
+    .sel-list.just-opened[data-state='open'] > li:nth-child(5) {
+        animation-delay: 100ms;
+    }
+    .sel-list.just-opened[data-state='open'] > li:nth-child(n + 6) {
+        animation-delay: 120ms;
+    }
+    @keyframes opt-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes opt-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    /* The selected option's tick pops */
+    .sel-list.just-opened[data-state='open'] > li[aria-selected='true'] i {
+        animation: pop 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s both;
+    }
+    /* Hover/keyboard highlight glides rather than snaps */
+    .sel-list > li {
+        transition:
+            background-color 0.12s ease,
+            color 0.12s ease;
+    }
+    /* The button itself presses in slightly while its list is open */
+    button[aria-haspopup='listbox'] {
+        transition:
+            border-color 0.15s ease,
+            box-shadow 0.2s ease,
+            background-color 0.15s ease;
+    }
+    button[aria-haspopup='listbox'][aria-expanded='true'] {
+        box-shadow: 0 0 0 3px rgb(47 158 102 / 0.18);
+    }
+}
+
+/* Compare mode: Original (A) | Changed (B) side by side on top, differences full width below.
+   Phones keep A above B (too narrow for two columns) and switch Input/Result with the tabs. */
+#panes[data-compare] #pane-input {
+    flex-direction: column;
+}
+@media (min-width: 768px) {
+    #panes[data-compare] #pane-input {
+        flex-direction: row;
+    }
+}
+@media (min-width: 1280px) {
+    #panes[data-compare] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /* Original | Changed and the differences share one screen: the result is never below the fold */
+    #panes[data-compare] > #pane-input {
+        height: 46dvh;
+        min-height: 260px;
+    }
+    #panes[data-compare] > #pane-output {
+        height: calc(100dvh - 8rem - 2px - 46dvh - 0.75rem);
+        min-height: 260px;
+    }
+}
+
+/* One scrollbar style everywhere (editors, result, page area, menus): slim rounded thumb, no arrow buttons.
+   Chrome/Edge/Safari use the ::-webkit-scrollbar rules; setting scrollbar-width/-color there would switch
+   them back to the OS style, so those standard properties are only used where ::-webkit-scrollbar isn't supported (Firefox). */
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+*::-webkit-scrollbar-button {
+    display: none;
+}
+/* Colours = the editors' previous (browser standard) scrollbar greys; only the shape is ours */
+*::-webkit-scrollbar-thumb {
+    background-color: #c1c1c1;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #a8a8a8;
+}
+*::-webkit-scrollbar-thumb:active {
+    background-color: #787878;
+}
+.dark *::-webkit-scrollbar-thumb {
+    background-color: #686868;
+}
+.dark *::-webkit-scrollbar-thumb:hover {
+    background-color: #7b7b7b;
+}
+.dark *::-webkit-scrollbar-thumb:active {
+    background-color: #9e9e9e;
+}
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #c1c1c1 transparent;
+    }
+    .dark * {
+        scrollbar-color: #686868 transparent;
+    }
+}
+/* The scrolling content area keeps its right edge in line with the toolbar above:
+   always reserve the 10px scrollbar track, and take those 10px out of the right padding (16px → 6px). */
+@media (pointer: fine) {
+    #workspace {
+        scrollbar-gutter: stable;
+    }
+    @media (min-width: 640px) {
+        #workspace {
+            padding-right: calc(1rem - 10px);
+        }
+    }
+    @media (max-width: 639px) {
+        #workspace {
+            padding-right: 2px;
+        }
+    } /* 12px side padding on small screens */
+    #library {
+        scrollbar-gutter: stable;
+    }
+}
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* ==========================================================================
+   Motion. Everything lives inside no-preference, so people who ask for
+   reduced motion get the plain, fully visible UI (and the rule above).
+   Easing: a soft "ease-out-quint" so things settle instead of bounce.
+   ========================================================================== */
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-caret {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 1px;
+    border-radius: 1px;
+    background: #21804f;
+}
+.dark .hero-caret {
+    background: #4ade80;
+}
+.hero-pill {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* ---- Landing hero demo ---- */
+    .hero-glow {
+        position: absolute;
+        inset: -1.5rem -1rem;
+        z-index: 0;
+        pointer-events: none;
+        filter: blur(36px);
+        opacity: 0.5;
+        background:
+            radial-gradient(60% 55% at 25% 30%, rgb(47 168 102 / 0.35), transparent 70%),
+            radial-gradient(55% 50% at 80% 70%, rgb(14 165 233 / 0.28), transparent 70%);
+        animation: glow-drift 14s ease-in-out infinite alternate;
+    }
+    .dark .hero-glow {
+        opacity: 0.35;
+    }
+    @keyframes glow-drift {
+        from {
+            transform: translate(-3%, 2%) scale(1);
+        }
+        to {
+            transform: translate(3%, -3%) scale(1.06);
+        }
+    }
+    .hero-pill {
+        transition:
+            transform 0.4s var(--ease-out),
+            width 0.4s var(--ease-out),
+            opacity 0.2s ease;
+    }
+    .hero-caret {
+        animation: blink 1s step-end infinite;
+    }
+    .hero-caret.is-typing {
+        animation: none;
+    }
+    .hero-line {
+        opacity: 0;
+        animation: line-in 0.45s var(--ease-out) forwards;
+    }
+    @keyframes line-in {
+        from {
+            opacity: 0;
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            filter: none;
+        }
+    }
+    #hero-out {
+        transition: opacity 0.4s ease;
+    }
+    #hero-out.hero-fade {
+        opacity: 0;
+    }
+    .hero-status {
+        opacity: 0;
+    }
+    .hero-status.is-on {
+        animation: pop 0.4s var(--ease-out) 0.25s forwards;
+    }
+
+    /* ---- Shared keyframes ---- */
+    @keyframes pop {
+        from {
+            opacity: 0;
+            transform: scale(0.85);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes fade {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* ---- Page entrance: the same choreography on every page ----
+       [data-enter]        one element; --i sets its place in the sequence
+       [data-enter-group]  each child in turn (70ms apart)
+       Content settles up from 14px with a soft blur; the header and toolbar stay still. */
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+    }
+    [data-enter],
+    [data-enter-group] > * {
+        animation: enter 0.65s var(--ease-out) both;
+    }
+    [data-enter] {
+        animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+    }
+    [data-enter-group] > :nth-child(1) {
+        animation-delay: calc(var(--g, 0) * 70ms + 40ms);
+    }
+    [data-enter-group] > :nth-child(2) {
+        animation-delay: calc(var(--g, 0) * 70ms + 110ms);
+    }
+    [data-enter-group] > :nth-child(3) {
+        animation-delay: calc(var(--g, 0) * 70ms + 180ms);
+    }
+    [data-enter-group] > :nth-child(4) {
+        animation-delay: calc(var(--g, 0) * 70ms + 250ms);
+    }
+    [data-enter-group] > :nth-child(5) {
+        animation-delay: calc(var(--g, 0) * 70ms + 320ms);
+    }
+    [data-enter-group] > :nth-child(6) {
+        animation-delay: calc(var(--g, 0) * 70ms + 390ms);
+    }
+    [data-enter-group] > :nth-child(n + 7) {
+        animation-delay: calc(var(--g, 0) * 70ms + 460ms);
+    }
+    /* Pages not tagged yet still ease in as a whole */
+    body > main:not(:has([data-enter], [data-enter-group])) {
+        animation: rise 0.45s var(--ease-out) both;
+    }
+    /* Toolbars below the header fade in gently */
+    body > section.sticky:not([hidden]) {
+        animation: fade 0.4s ease-out both;
+    }
+
+    /* ---- Scroll reveal (app.js adds .is-in as items come on screen; --d staggers siblings) ---- */
+    .motion [data-reveal] {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(3px);
+        transition:
+            opacity 0.8s var(--ease-out),
+            transform 0.8s var(--ease-out),
+            filter 0.8s var(--ease-out);
+        transition-delay: var(--d, 0ms);
+    }
+    .motion [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+
+    /* ---- Dialogs and menus ---- */
+    /* The panel springs up from slightly below and smaller, unblurring as it lands; the backdrop dims and blurs in */
+    dialog[open] {
+        animation: dialog-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    dialog[open]::backdrop {
+        animation: backdrop-in 0.35s ease-out;
+    }
+    @keyframes dialog-in {
+        from {
+            opacity: 0;
+            transform: translateY(24px) scale(0.94);
+            filter: blur(6px);
+        }
+        60% {
+            filter: none;
+        }
+        to {
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+    }
+    @keyframes backdrop-in {
+        from {
+            background-color: rgb(2 6 23 / 0);
+            backdrop-filter: blur(0);
+        }
+    }
+
+    /* Inside a dialog, its parts arrive in reading order after the panel: header → controls → fields → actions */
+    @keyframes part-in {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    dialog[open] > form > *,
+    dialog[open] > div > *,
+    dialog#search-dialog[open] > * {
+        animation: part-in 0.45s var(--ease-out) both;
+    }
+    dialog[open] > form > :nth-child(1),
+    dialog[open] > div > :nth-child(1),
+    dialog#search-dialog[open] > :nth-child(1) {
+        animation-delay: 90ms;
+    }
+    dialog[open] > form > :nth-child(2),
+    dialog[open] > div > :nth-child(2),
+    dialog#search-dialog[open] > :nth-child(2) {
+        animation-delay: 150ms;
+    }
+    dialog[open] > form > :nth-child(3),
+    dialog[open] > div > :nth-child(3),
+    dialog#search-dialog[open] > :nth-child(3) {
+        animation-delay: 210ms;
+    }
+    dialog[open] > form > :nth-child(4),
+    dialog[open] > div > :nth-child(4) {
+        animation-delay: 260ms;
+    }
+    dialog[open] > form > :nth-child(5),
+    dialog[open] > div > :nth-child(5) {
+        animation-delay: 300ms;
+    }
+    dialog[open] > form > :nth-child(n + 6),
+    dialog[open] > div > :nth-child(n + 6) {
+        animation-delay: 340ms;
+    }
+    /* The header badge pops with a small turn */
+    @keyframes badge-in {
+        from {
+            opacity: 0;
+            transform: scale(0.5) rotate(-12deg);
+        }
+        70% {
+            transform: scale(1.06) rotate(2deg);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    dialog[open] span.size-10.rounded-xl {
+        animation: badge-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 140ms both;
+    }
+    /* Field groups and summary tiles cascade */
+    dialog[open] .space-y-4 > *,
+    dialog[open] .space-y-4 > .grid > * {
+        animation: part-in 0.4s var(--ease-out) both;
+    }
+    dialog[open] .space-y-4 > :nth-child(1) {
+        animation-delay: 200ms;
+    }
+    dialog[open] .space-y-4 > :nth-child(2) {
+        animation-delay: 250ms;
+    }
+    dialog[open] .space-y-4 > :nth-child(n + 3) {
+        animation-delay: 300ms;
+    }
+    dialog[open] .space-y-4 > .grid > :nth-child(1) {
+        animation-delay: 260ms;
+    }
+    dialog[open] .space-y-4 > .grid > :nth-child(2) {
+        animation-delay: 310ms;
+    }
+    dialog[open] dl.grid > div {
+        animation: pop 0.4s var(--ease-out) both;
+    }
+    dialog[open] dl.grid > div:nth-child(1) {
+        animation-delay: 280ms;
+    }
+    dialog[open] dl.grid > div:nth-child(2) {
+        animation-delay: 330ms;
+    }
+    dialog[open] dl.grid > div:nth-child(3) {
+        animation-delay: 380ms;
+    }
+    /* Keyboard shortcuts: rows tick in one by one */
+    #shortcuts-dialog[open] dl > div {
+        animation: part-in 0.35s var(--ease-out) both;
+    }
+    #shortcuts-dialog[open] dl > div:nth-child(1) {
+        animation-delay: 160ms;
+    }
+    #shortcuts-dialog[open] dl > div:nth-child(2) {
+        animation-delay: 200ms;
+    }
+    #shortcuts-dialog[open] dl > div:nth-child(3) {
+        animation-delay: 240ms;
+    }
+    #shortcuts-dialog[open] dl > div:nth-child(4) {
+        animation-delay: 280ms;
+    }
+    #shortcuts-dialog[open] dl > div:nth-child(n + 5) {
+        animation-delay: 320ms;
+    }
+    /* Search: the first results slide in after the field (only when the dialog opens, not on every keystroke) */
+    #search-dialog.just-opened [role='option'] {
+        animation: part-in 0.35s var(--ease-out) both;
+    }
+    #search-dialog.just-opened [role='option']:nth-child(2) {
+        animation-delay: 30ms;
+    }
+    #search-dialog.just-opened [role='option']:nth-child(3) {
+        animation-delay: 60ms;
+    }
+    #search-dialog.just-opened [role='option']:nth-child(4) {
+        animation-delay: 90ms;
+    }
+    #search-dialog.just-opened [role='option']:nth-child(n + 5) {
+        animation-delay: 120ms;
+    }
+    /* Share link created: the success banner pops, then the link row and summary follow */
+    #share-step-2:not(.hidden) > :first-child {
+        animation: pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    #share-step-2:not(.hidden) > :nth-child(n + 2) {
+        animation: part-in 0.4s var(--ease-out) both;
+        animation-delay: 120ms;
+    }
+    #share-step-2:not(.hidden) > :nth-child(n + 3) {
+        animation-delay: 180ms;
+    }
+    #share-step-2:not(.hidden) .hgi-checkmark-circle-02 {
+        animation: badge-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 80ms both;
+    }
+    [data-tools-menu]:not([hidden]),
+    #task-menu:not([hidden]),
+    #to-compare-menu:not([hidden]) {
+        animation: menu-in 0.18s var(--ease-out);
+        transform-origin: top;
+    }
+    @keyframes menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    /* ---- Buttons: a small press, and smooth colour changes ---- */
+    button,
+    a {
+        transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+        transition-duration: 0.15s;
+        transition-timing-function: ease-out;
+    }
+    button:not(:disabled):active,
+    a.inline-flex:active,
+    a.flex:active {
+        transform: scale(0.97);
+    }
+
+    /* ---- Cards lift a little on hover ---- */
+    #tool-groups a,
+    #continue-list button,
+    #list > li {
+        transition:
+            transform 0.25s var(--ease-out),
+            box-shadow 0.25s ease,
+            border-color 0.2s ease;
+    }
+    #tool-groups a:hover,
+    #continue-list button:hover {
+        transform: translateY(-2px);
+    }
+    #tool-groups a:hover .size-10 i,
+    #continue-list button:hover .size-10 i {
+        animation: icon-nudge 0.45s var(--ease-out);
+    }
+    @keyframes icon-nudge {
+        30% {
+            transform: scale(1.18) rotate(-6deg);
+        }
+        60% {
+            transform: scale(0.96) rotate(3deg);
+        }
+    }
+
+    /* ---- Workspace: the result eases in when you switch task; Copy confirms ---- */
+    .swap-in {
+        animation: rise 0.3s var(--ease-out);
+    }
+    .copied i {
+        animation: pop 0.35s var(--ease-out);
+    }
+
+    /* ---- My library: rows cascade in ---- */
+    #list[data-cascade] > li {
+        animation: enter 0.5s var(--ease-out) both;
+        animation-delay: 40ms;
+    }
+    #list[data-cascade] > li:nth-child(2) {
+        animation-delay: 85ms;
+    }
+    #list[data-cascade] > li:nth-child(3) {
+        animation-delay: 130ms;
+    }
+    #list[data-cascade] > li:nth-child(4) {
+        animation-delay: 175ms;
+    }
+    #list[data-cascade] > li:nth-child(5) {
+        animation-delay: 220ms;
+    }
+    #list[data-cascade] > li:nth-child(6) {
+        animation-delay: 265ms;
+    }
+    #list[data-cascade] > li:nth-child(n + 7) {
+        animation-delay: 310ms;
+    }
+
+    /* ---- Shared page: panes rise in ---- */
+    /* (shared page: #shared is a [data-enter-group]) */
+}
+
+/* ==========================================================================
+   Legal pages: readable prose from plain tags
+   ========================================================================== */
+.legal {
+    color: rgb(71 85 105);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+.dark .legal {
+    color: rgb(203 213 225);
+}
+.legal > * + * {
+    margin-top: 0.9rem;
+}
+.legal div > * + * {
+    margin-top: 0.75rem;
+}
+.legal h3 {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: rgb(15 23 42);
+}
+.dark .legal h3 {
+    color: #fff;
+}
+.legal strong {
+    font-weight: 600;
+    color: rgb(30 41 59);
+}
+.dark .legal strong {
+    color: rgb(241 245 249);
+}
+.legal ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+.legal ul > li + li {
+    margin-top: 0.35rem;
+}
+.legal li::marker {
+    color: #21804f;
+}
+.legal a {
+    color: #1c6642;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.dark .legal a {
+    color: #6ee7a0;
+}
+.legal-box {
+    border: 1px solid rgb(226 232 240);
+    background: rgb(248 250 252);
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+.dark .legal-box {
+    border-color: rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.03);
+}
+.legal-box.tone-ok {
+    border-color: rgb(187 236 205);
+    background: rgb(240 250 244);
+}
+.legal-box.tone-info {
+    border-color: rgb(191 219 254);
+    background: rgb(239 246 255);
+}
+.dark .legal-box.tone-ok {
+    border-color: rgb(47 168 102 / 0.3);
+    background: rgb(47 168 102 / 0.08);
+}
+.dark .legal-box.tone-info {
+    border-color: rgb(59 130 246 / 0.3);
+    background: rgb(59 130 246 / 0.08);
+}
+.legal-box p {
+    margin: 0;
+}
+.legal-box p + p {
+    margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   Interaction motion: hover, press, tab changes, content swaps, feedback.
+   Same rules as the entrance motion: short, eased, and off for reduced motion.
+   ========================================================================== */
+/* Sliding highlight (app.js → setupPill). The active child's own fill is cleared so the pill shows through. */
+.pill-host {
+    position: relative;
+    isolation: isolate;
+}
+.pill-host > .pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+}
+.pill-host > [aria-selected='true'],
+.pill-host > [aria-current='page'],
+.pill-host > [aria-current='true'],
+.pill-host > [aria-checked='true'] {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+/* Whole-page colour cross-fade while switching theme */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+    transition:
+        background-color 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease,
+        fill 0.35s ease !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pill-host > .pill {
+        transition:
+            transform 0.38s var(--ease-out),
+            width 0.38s var(--ease-out),
+            height 0.38s var(--ease-out),
+            opacity 0.2s ease;
+    }
+
+    /* ---- Hover: icons hint at what the button does ---- */
+    button i,
+    a i {
+        transition: transform 0.25s var(--ease-out);
+    }
+    :is(a, button):hover > .hgi-arrow-right-02,
+    :is(a, button):hover > .hgi-arrow-right-01,
+    :is(a, button):hover .hgi-link-square-01 {
+        transform: translateX(2px);
+    }
+    :is(a, button):hover > .hgi-download-01 {
+        transform: translateY(1.5px);
+    }
+    :is(a, button):hover > .hgi-file-upload {
+        transform: translateY(-1.5px);
+    }
+    :is(a, button):hover > .hgi-sparkles {
+        transform: rotate(-12deg) scale(1.12);
+    }
+    :is(a, button):hover > .hgi-share-08 {
+        transform: rotate(-8deg) scale(1.06);
+    }
+    :is(a, button):hover > .hgi-delete-02 {
+        transform: rotate(-8deg);
+    }
+    :is(a, button):hover > .hgi-bookmark-01 {
+        transform: translateY(-1px);
+    }
+    :is(a, button):hover > .hgi-search-01,
+    button:hover [data-theme-icon],
+    button:hover > .hgi-keyboard {
+        transform: scale(1.1);
+    }
+    :is(a, button):hover > .hgi-git-compare {
+        transform: rotate(180deg);
+        transition-duration: 0.45s;
+    }
+    .logo:hover .logo-mark {
+        transform: rotate(-4deg) scale(1.04);
+    }
+    .logo-mark {
+        transition: transform 0.3s var(--ease-out);
+    }
+
+    /* ---- Hover: surfaces ---- */
+    button[data-action='open-search']:hover {
+        box-shadow: 0 2px 10px -4px rgb(15 23 42 / 0.15);
+    }
+    #list > li:hover {
+        border-color: rgb(203 213 225);
+        box-shadow: 0 6px 18px -10px rgb(15 23 42 / 0.22);
+    }
+    .dark #list > li:hover {
+        border-color: rgb(255 255 255 / 0.16);
+    }
+    #list > li .size-10 {
+        transition: transform 0.25s var(--ease-out);
+    }
+    #list > li:hover .size-10 {
+        transform: scale(1.06);
+    }
+    [data-tool-item] i,
+    #search-results li span.size-8 {
+        transition: transform 0.25s var(--ease-out);
+    }
+    [data-tool-item]:hover i,
+    #search-results [aria-selected='true'] span.size-8 {
+        transform: scale(1.12);
+    }
+    #search-results [role='option'] {
+        transition: background-color 0.15s ease;
+    }
+    .legal-section {
+        transition:
+            box-shadow 0.25s ease,
+            border-color 0.25s ease;
+    }
+    .legal-section:hover {
+        box-shadow: 0 6px 20px -12px rgb(15 23 42 / 0.2);
+    }
+    /* Footer links: an underline that draws in from the left */
+    [data-site-footer] a:not(.logo):not(.grid) {
+        background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+        transition:
+            background-size 0.3s var(--ease-out),
+            color 0.15s ease;
+        padding-bottom: 1px;
+    }
+    [data-site-footer] a:not(.logo):not(.grid):hover {
+        background-size: 100% 1px;
+    }
+
+    /* ---- Tab / task changes: content slides in from the side you moved toward ---- */
+    @keyframes from-right {
+        from {
+            opacity: 0;
+            transform: translateX(16px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes from-left {
+        from {
+            opacity: 0;
+            transform: translateX(-16px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    .swap-next {
+        animation: from-right 0.32s var(--ease-out);
+    }
+    .swap-prev {
+        animation: from-left 0.32s var(--ease-out);
+    }
+    .swap-in {
+        animation: rise 0.3s var(--ease-out);
+    }
+
+    /* ---- Things that appear: settle in instead of popping ---- */
+    #error-box:not(.hidden),
+    #imp-error:not(.hidden),
+    #pw-error:not(.hidden) {
+        animation: drop-in 0.3s var(--ease-out);
+    }
+    @keyframes drop-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    #share-step-1:not(.hidden),
+    #share-step-2:not(.hidden),
+    #imp-panel-file:not(.hidden),
+    #imp-panel-url:not(.hidden) {
+        animation: rise 0.3s var(--ease-out);
+    }
+    #imp-chosen:not(.hidden) {
+        animation: pop 0.3s var(--ease-out);
+    }
+    #b-block:not(.hidden),
+    #cmp-middle:not(.hidden) {
+        animation: enter 0.45s var(--ease-out) both;
+    }
+    #cmp-middle:not(.hidden) {
+        animation-delay: 60ms;
+    }
+    #b-block:not(.hidden) {
+        animation-delay: 120ms;
+    }
+    #drop-overlay:not(.hidden) {
+        animation: pop 0.2s var(--ease-out);
+    }
+    #result-dot:not(.hidden) {
+        animation: pop 0.35s var(--ease-out);
+    }
+    .step-dot {
+        transition:
+            background-color 0.3s ease,
+            color 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+    .step-dot .hgi-tick-02 {
+        animation: pop 0.35s var(--ease-out);
+    }
+    .tree details[open] > :not(summary) {
+        animation: drop-in 0.22s var(--ease-out);
+    }
+
+    /* ---- Menus: groups and items cascade in ---- */
+    [data-tools-menu]:not([hidden]) [data-tools-group] {
+        animation: rise 0.35s var(--ease-out) both;
+    }
+    [data-tools-menu]:not([hidden]) [data-tools-group]:nth-child(2) {
+        animation-delay: 30ms;
+    }
+    [data-tools-menu]:not([hidden]) [data-tools-group]:nth-child(3) {
+        animation-delay: 60ms;
+    }
+    [data-tools-menu]:not([hidden]) [data-tools-group]:nth-child(4) {
+        animation-delay: 90ms;
+    }
+    [data-tools-menu]:not([hidden]) [data-tools-group]:nth-child(n + 5) {
+        animation-delay: 120ms;
+    }
+    #task-menu:not([hidden]) [role='group'],
+    #task-menu:not([hidden]) > div > div {
+        animation: rise 0.3s var(--ease-out) both;
+    }
+    #to-compare-menu:not([hidden]) [role='menuitem'] {
+        animation: rise 0.25s var(--ease-out) both;
+    }
+    #to-compare-menu:not([hidden]) [role='menuitem']:nth-of-type(2) {
+        animation-delay: 40ms;
+    }
+
+    /* ---- Dialogs leave smoothly too (app.js adds .is-closing for 160ms) ---- */
+    dialog.is-closing {
+        animation: dialog-out 0.16s ease-in forwards;
+    }
+    dialog.is-closing::backdrop {
+        animation: fade-out 0.16s ease-in forwards;
+    }
+    @keyframes dialog-out {
+        to {
+            opacity: 0;
+            transform: translateY(6px) scale(0.98);
+        }
+    }
+    @keyframes fade-out {
+        to {
+            opacity: 0;
+        }
+    }
+
+    /* ---- Feedback ---- */
+    .copied {
+        color: #1c6642;
+    }
+    .dark .copied {
+        color: #6ee7a0;
+    }
+    .shake {
+        animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes shake {
+        20%,
+        60% {
+            transform: translateX(-5px);
+        }
+        40%,
+        80% {
+            transform: translateX(5px);
+        }
+    }
+    /* Toggles (Wrap lines, Sort keys) */
+    input[type='checkbox'] {
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+}
+
+/* ==========================================================================
+   Review fixes
+   ========================================================================== */
+/* Primary action: the same look as the toolbar's Save button (white, slate-200 outline, small shadow, rounded-lg);
+   on hover the outline darkens, the fill goes slate-50 and the text slate-900 */
+html:not([data-variant]) .btn-primary {
+    background-color: #fff;
+    color: rgb(51 65 85);
+    font-weight: 500;
+    border-radius: 0.5rem;
+    box-shadow:
+        inset 0 0 0 1px rgb(226 232 240),
+        0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+html:not([data-variant]) .btn-primary:hover:not(:disabled) {
+    background-color: rgb(248 250 252);
+    color: rgb(15 23 42);
+    box-shadow:
+        inset 0 0 0 1px rgb(203 213 225),
+        0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+html:not([data-variant]) .btn-primary:disabled {
+    box-shadow: inset 0 0 0 1px rgb(226 232 240);
+}
+html.dark:not([data-variant]) .btn-primary {
+    background-color: transparent;
+    color: rgb(226 232 240);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+html.dark:not([data-variant]) .btn-primary:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.05);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+/* "Copied" confirmation keeps its green tick and label even at rest */
+html:not([data-variant]) .btn-primary.copied {
+    color: #1c6642;
+}
+html.dark:not([data-variant]) .btn-primary.copied {
+    color: #6ee7a0;
+}
+
+/* Line-number markers: Compare differences and the line with a JSON error */
+.gm {
+    display: inline-block;
+    width: calc(100% + 0.5rem);
+    margin-right: -0.5rem;
+    padding-right: 0.5rem;
+    font-weight: 600;
+    border-radius: 4px 0 0 4px;
+}
+.gm-changed {
+    color: #b45309;
+    background: rgb(245 158 11 / 0.16);
+    box-shadow: inset 2px 0 #f59e0b;
+}
+.gm-removed,
+.gm-err {
+    color: #be123c;
+    background: rgb(244 63 94 / 0.14);
+    box-shadow: inset 2px 0 #f43f5e;
+}
+.gm-added {
+    color: #1c6642;
+    background: rgb(47 158 102 / 0.16);
+    box-shadow: inset 2px 0 #2f9e66;
+}
+.dark .gm-changed {
+    color: #fcd34d;
+}
+.dark .gm-removed,
+.dark .gm-err {
+    color: #fda4af;
+}
+.dark .gm-added {
+    color: #86efac;
+}
+/* The difference you clicked stays highlighted */
+#output li.is-shown {
+    background: rgb(241 245 249);
+}
+.dark #output li.is-shown {
+    background: rgb(255 255 255 / 0.05);
+}
+#output li .diff-where {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+#output li:hover .diff-where,
+#output li:focus-visible .diff-where,
+#output li.is-shown .diff-where {
+    opacity: 1;
+}
+@media (hover: none) {
+    #output li .diff-where {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .status-pop {
+        animation: pop 0.35s var(--ease-out);
+    }
+    #actions-menu:not([hidden]) {
+        animation: menu-in 0.18s var(--ease-out);
+        transform-origin: top right;
+    }
+    .gm {
+        animation: fade 0.3s ease-out;
+    }
+}
+/* Loading placeholder (shared page) */
+.sk {
+    border-radius: 0.375rem;
+    background: rgb(226 232 240);
+}
+.dark .sk {
+    background: rgb(255 255 255 / 0.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sk {
+        animation: sk-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes sk-pulse {
+        50% {
+            opacity: 0.45;
+        }
+    }
+}
+/* Phones: the input header keeps its text labels by tightening padding and dropping the decorative icon */
+@media (max-width: 639px) {
+    #a-block > div:first-child {
+        padding-left: 0.75rem;
+        padding-right: 0.25rem;
+    }
+    #a-block > div:first-child button {
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
+    }
+    #input-icon {
+        display: none;
+    }
+}
+
+/* Syntax colours in the editable inputs (workspace.js → attachHighlight).
+   The coloured copy is drawn over the textarea; the textarea's own glyphs are transparent so the caret
+   and selection stay native. Both use identical font metrics, padding, wrapping and scroll position. */
+.editor-hl {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+    white-space: pre;
+    overflow-wrap: normal;
+    color: rgb(30 41 59);
+    background: transparent;
+}
+.dark .editor-hl {
+    color: rgb(241 245 249);
+}
+.editor-hl.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+textarea.has-hl:not(.hl-off) {
+    color: transparent;
+    caret-color: rgb(30 41 59);
+}
+.dark textarea.has-hl:not(.hl-off) {
+    caret-color: rgb(241 245 249);
+}
+textarea.has-hl::selection {
+    background: rgb(47 158 102 / 0.22);
+    color: transparent;
+}
+.dark textarea.has-hl::selection {
+    background: rgb(76 184 128 / 0.28);
+}
+#drop-overlay {
+    z-index: 2;
+}
+/* The result pane hosts the cross-fade copy (workspace.js → transitionOutput) */
+#pane-output {
+    position: relative;
+}
+/* Download ▾ split button: two halves joined, one shared outline */
+html:not([data-variant]) .btn-primary.split-l,
+.btn-primary.split-l {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+html:not([data-variant]) .btn-primary.split-r,
+.btn-primary.split-r {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: -1px;
+}
+.btn-primary.split-l:hover,
+.btn-primary.split-r:hover {
+    position: relative;
+    z-index: 1;
+}
+#btn-dl-more .dl-chevron {
+    transition: transform 0.2s ease;
+}
+#btn-dl-more[aria-expanded='true'] .dl-chevron {
+    transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+    #dl-menu:not([hidden]) {
+        animation: menu-in 0.2s var(--ease-out);
+        transform-origin: top right;
+    }
+    #dl-menu[data-side='top']:not([hidden]) {
+        animation-name: menu-in-up;
+        transform-origin: bottom right;
+    }
+    @keyframes menu-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    #dl-menu:not([hidden]) [data-dl] {
+        animation: rise 0.3s var(--ease-out) both;
+    }
+    #dl-menu:not([hidden]) [data-dl]:nth-of-type(2) {
+        animation-delay: 30ms;
+    }
+    #dl-menu:not([hidden]) [data-dl]:nth-of-type(3) {
+        animation-delay: 60ms;
+    }
+    #dl-menu:not([hidden]) [data-dl]:nth-of-type(4) {
+        animation-delay: 90ms;
+    }
+    #dl-menu:not([hidden]) [data-dl]:nth-of-type(n + 5) {
+        animation-delay: 120ms;
+    }
+}
+/* My library stats: tiles cascade in, the storage bar fills */
+@media (prefers-reduced-motion: no-preference) {
+    #lib-stats > div {
+        animation: enter 0.55s var(--ease-out) both;
+    }
+    #lib-stats > div:nth-child(2) {
+        animation-delay: 60ms;
+    }
+    #lib-stats > div:nth-child(3) {
+        animation-delay: 120ms;
+    }
+    #lib-stats > div:nth-child(4) {
+        animation-delay: 180ms;
+    }
+    #lib-stats .stat-bar {
+        animation: bar-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+        transform-origin: left;
+    }
+    @keyframes bar-fill {
+        from {
+            transform: scaleX(0);
+        }
+    }
+}

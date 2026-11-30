@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en" data-variant="color">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Cookie Policy · DevTools (colorful)</title>
+        <meta name="description" content="A no-surprises look at the few cookies we use and why" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+        <link rel="stylesheet" href="../assets/colorful.css" />
+        <script>
+            window.SHARE_BASE = '/c/';
+        </script>
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#content"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to content</a
+        >
+
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <nav
+                    aria-label="Breadcrumb"
+                    class="hidden items-center gap-1.5 text-sm text-slate-500 md:flex dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <span class="font-medium text-slate-900 dark:text-white" aria-current="page"
+                        >Cookie Policy</span
+                    >
+                </nav>
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i
+                    ><span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the header -->
+        <main id="legal-page" class="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            <!-- Page header -->
+            <section
+                class="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            >
+                <div class="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6">
+                    <div class="flex items-start gap-4">
+                        <span
+                            data-enter
+                            style="--i: 0"
+                            class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/30"
+                            ><i class="hgi-stroke hgi-cookie text-2xl"></i
+                        ></span>
+                        <div data-enter-group style="--g: 1">
+                            <h1
+                                class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+                            >
+                                Cookie Policy
+                            </h1>
+                            <p class="mt-1 text-slate-600 dark:text-slate-300">
+                                A no-surprises look at the few cookies we use and why
+                            </p>
+                            <p
+                                class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                <span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-calendar-03"></i>Last updated November
+                                    30, 2026</span
+                                ><span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-clock-01"></i
+                                    ><span data-read></span> min read</span
+                                ><span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-list-view"></i>8 sections</span
+                                >
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div
+                class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]"
+            >
+                <!-- On this page: sticky on wide screens, a dropdown on small ones -->
+                <aside data-enter style="--i: 4" class="lg:sticky lg:top-6 lg:self-start">
+                    <details
+                        class="group rounded-xl border border-slate-200 bg-white lg:hidden dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <summary
+                            class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium"
+                        >
+                            On this page<i
+                                class="hgi-stroke hgi-arrow-down-01 transition-transform group-open:rotate-180"
+                            ></i>
+                        </summary>
+                        <ol class="space-y-0.5 border-t border-slate-200 p-2 dark:border-white/10">
+                            <li>
+                                <a
+                                    href="#introduction"
+                                    data-toc="introduction"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >1</span
+                                    >Introduction</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#what-are-cookies"
+                                    data-toc="what-are-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >2</span
+                                    >What Are Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#how-we-use"
+                                    data-toc="how-we-use"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >3</span
+                                    >How We Use Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#types-of-cookies"
+                                    data-toc="types-of-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >4</span
+                                    >Types of Cookies We Use</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#managing-cookies"
+                                    data-toc="managing-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >5</span
+                                    >Managing Your Cookie Preferences</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#third-party"
+                                    data-toc="third-party"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >6</span
+                                    >Third-Party Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#updates"
+                                    data-toc="updates"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >7</span
+                                    >Policy Updates</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#contact"
+                                    data-toc="contact"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >8</span
+                                    >Contact Us</a
+                                >
+                            </li>
+                        </ol>
+                    </details>
+                    <div class="hidden lg:block">
+                        <p
+                            class="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                        >
+                            On this page
+                        </p>
+                        <ol class="space-y-0.5">
+                            <li>
+                                <a
+                                    href="#introduction"
+                                    data-toc="introduction"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >1</span
+                                    >Introduction</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#what-are-cookies"
+                                    data-toc="what-are-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >2</span
+                                    >What Are Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#how-we-use"
+                                    data-toc="how-we-use"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >3</span
+                                    >How We Use Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#types-of-cookies"
+                                    data-toc="types-of-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >4</span
+                                    >Types of Cookies We Use</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#managing-cookies"
+                                    data-toc="managing-cookies"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >5</span
+                                    >Managing Your Cookie Preferences</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#third-party"
+                                    data-toc="third-party"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >6</span
+                                    >Third-Party Cookies</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#updates"
+                                    data-toc="updates"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >7</span
+                                    >Policy Updates</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#contact"
+                                    data-toc="contact"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >8</span
+                                    >Contact Us</a
+                                >
+                            </li>
+                        </ol>
+                        <a
+                            href="https://montasim.dev/projects/devtools/contact"
+                            target="_blank"
+                            rel="noopener"
+                            class="mt-6 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm hover:border-brand-300 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand-500/40"
+                        >
+                            <i
+                                class="hgi-stroke hgi-message-01 mt-0.5 text-lg text-brand-600 dark:text-brand-400"
+                            ></i>
+                            <span
+                                ><span class="block font-medium text-slate-900 dark:text-white"
+                                    >Questions?</span
+                                ><span class="block text-slate-500 dark:text-slate-400"
+                                    >Get in touch, we reply within 30 days.</span
+                                ></span
+                            >
+                        </a>
+                    </div>
+                </aside>
+
+                <div id="content" class="min-w-0 space-y-4">
+                    <section
+                        id="introduction"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">1.</span
+                            >Introduction
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Most sites bury this page. We wrote it to be actually useful.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    We use a small number of cookies to keep DevTools working
+                                    smoothly and remember your preferences between visits. No more,
+                                    no less.
+                                </p>
+                                <div class="legal-box tone-info">
+                                    <p>
+                                        Zero advertising cookies. Zero cross-site tracking. We only
+                                        use cookies to make your experience better &mdash; not to
+                                        follow you around the internet.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="what-are-cookies"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">2.</span
+                            >What Are Cookies
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            A quick explainer — skip this if you already know.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    Cookies are tiny text files your browser saves when you visit a
+                                    website. Think of them like a sticky note your browser leaves
+                                    for itself &mdash; &ldquo;this user prefers dark mode&rdquo; or
+                                    &ldquo;this session is still active.&rdquo;
+                                </p>
+                                <p>
+                                    We also use <strong>local storage</strong> and
+                                    <strong>session storage</strong>, which work like cookies but
+                                    can remember more. That&apos;s how your tool inputs and history
+                                    survive a page refresh.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="how-we-use"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">3.</span
+                            >How We Use Cookies
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Every cookie we set has a specific job — nothing sneaky.
+                        </p>
+                        <div class="legal mt-4">
+                            <ul>
+                                <li>
+                                    <strong>Keep you logged in</strong> &mdash; so you don&apos;t
+                                    have to sign in on every page
+                                </li>
+                                <li>
+                                    <strong>Remember your preferences</strong> &mdash; theme,
+                                    layout, and tool settings stay the way you left them
+                                </li>
+                                <li>
+                                    <strong>Save your work</strong> &mdash; tool inputs and history
+                                    are stored locally so nothing&apos;s lost if you accidentally
+                                    close the tab
+                                </li>
+                                <li>
+                                    <strong>Make things faster</strong> &mdash; analytics
+                                    (anonymized) help us find bottlenecks and fix them
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section
+                        id="types-of-cookies"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">4.</span
+                            >Types of Cookies We Use
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Just three categories — and not a single ad tracker among them.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <div>
+                                    <div>
+                                        <div>
+                                            <span> E </span>
+                                        </div>
+                                        <h3>
+                                            Essential Cookies
+                                            <span> (can&apos;t turn these off) </span>
+                                        </h3>
+                                    </div>
+                                    <p>
+                                        These keep the site working &mdash; session tokens, login
+                                        state, and security features. Without them, DevTools
+                                        can&apos;t remember you&apos;re logged in from one page to
+                                        the next.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div>
+                                        <div>
+                                            <span> F </span>
+                                        </div>
+                                        <h3>
+                                            Functional Cookies
+                                            <span> (nice to have) </span>
+                                        </h3>
+                                    </div>
+                                    <p>
+                                        Your theme preference, layout choices, and tool
+                                        configurations. The site works without them, but you&apos;d
+                                        have to re-set everything every visit.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div>
+                                        <div>
+                                            <span> A </span>
+                                        </div>
+                                        <h3>
+                                            Analytics Cookies
+                                            <span> (fully anonymized) </span>
+                                        </h3>
+                                    </div>
+                                    <p>
+                                        Anonymized data about which tools get used most and where
+                                        things are slow. We use this to decide what to improve
+                                        &mdash; not to build a profile on you.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="managing-cookies"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">5.</span
+                            >Managing Your Cookie Preferences
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            It's your browser — you're in charge.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    You can block, delete, or limit cookies anytime through your
+                                    browser settings. Here&apos;s how:
+                                </p>
+                                <ul>
+                                    <li>
+                                        <strong>Browser settings:</strong> Every major browser lets
+                                        you block or delete cookies in its preferences
+                                    </li>
+                                    <li>
+                                        <strong>Analytics opt-out:</strong> Use browser extensions
+                                        to opt out of analytics tracking if you prefer
+                                    </li>
+                                    <li>
+                                        <strong>Nuclear option:</strong> Clear all browser data to
+                                        wipe everything &mdash; cookies, local storage, the lot
+                                    </li>
+                                </ul>
+                                <div class="legal-box tone-warn">
+                                    <p>
+                                        Heads up: blocking essential cookies means DevTools
+                                        won&apos;t be able to keep you logged in or save your
+                                        preferences. The tools will still work, but you&apos;ll
+                                        start fresh each visit.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="third-party"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">6.</span
+                            >Third-Party Cookies
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            The short list of external cookies — and nothing from ad companies.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    We don&apos;t allow third-party advertising cookies. Period. The
+                                    only external cookies that may appear come from:
+                                </p>
+                                <ul>
+                                    <li>
+                                        <strong>Analytics</strong> &mdash; anonymized traffic data
+                                        so we know which tools to improve
+                                    </li>
+                                    <li>
+                                        <strong>CDN</strong> &mdash; delivers the site fast no
+                                        matter where you are
+                                    </li>
+                                </ul>
+                                <p>
+                                    These services may set their own cookies to function, but they
+                                    don&apos;t track you across other websites.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="updates"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">7.</span
+                            >Policy Updates
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            If we change something, you'll see it here.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    We may update this policy when our practices change. When we do,
+                                    we&apos;ll update the date at the bottom of this page so you can
+                                    tell what&apos;s new.
+                                </p>
+                                <p>
+                                    We won&apos;t silently add advertising cookies or cross-site
+                                    trackers. If we ever change the type of cookies we use,
+                                    you&apos;ll know.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="contact"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">8.</span
+                            >Contact Us
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Still have questions? We're happy to explain.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>If anything about our cookie use is unclear, just ask:</p>
+                                <div class="legal-box">
+                                    <p class="font-medium">
+                                        <a
+                                            href="https://montasim.dev/projects/devtools/contact"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Contact us</a
+                                        >
+                                    </p>
+                                    <p>We respond to every inquiry within 30 days.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ============ Footer (rendered by app.js) ============ -->
+            <footer
+                data-site-footer
+                class="mt-8 border-t border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            ></footer>
+        </main>
+
+        <!-- ============ Shared dialogs ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script src="../assets/colorful.js"></script>
+        <script src="../assets/legal.js"></script>
+    </body>
+</html>

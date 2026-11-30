@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>JSON Workspace · DevTools</title>
+        <meta
+            name="description"
+            content="Paste JSON once, then format, validate, explore or convert it. Everything runs in your browser."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#workspace"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to workspace</a
+        >
+
+        <!-- ============ Global header ============ -->
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <!-- Same logo as the app (lib/og/dev-logo.tsx): terminal prompt with a blinking cursor + shimmering wordmark -->
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <nav
+                    aria-label="Breadcrumb"
+                    class="hidden items-center gap-1.5 text-sm text-slate-500 md:flex dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <div class="relative">
+                        <button
+                            type="button"
+                            data-tools-trigger="JSON"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            class="inline-flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5 dark:hover:text-white"
+                            title="Open a tool"
+                        >
+                            All tools<i
+                                class="hgi-stroke hgi-arrow-down-01 text-xs text-slate-400"
+                            ></i>
+                        </button>
+                        <div
+                            data-tools-menu
+                            hidden
+                            role="menu"
+                            aria-label="All tools"
+                            class="absolute left-0 top-9 z-50 w-[min(calc(100vw-1.5rem),1040px)] rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                        ></div>
+                    </div>
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <span class="font-medium text-slate-900 dark:text-white" aria-current="page"
+                        >JSON</span
+                    >
+                </nav>
+
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i>
+                    <span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ============ Tool bar: title, task picker, sections — one slim row ============ -->
+        <section
+            class="sticky top-14 z-30 border-b border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+        >
+            <div class="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                <h1 class="sr-only">JSON workspace</h1>
+
+                <!-- Tasks: one row. Common tasks as chips (the active one is highlighted), the rest under "More". -->
+                <nav aria-label="Tasks" class="-ml-2.5 flex min-w-0 items-center gap-1">
+                    <!-- -ml-2.5 = chip padding, so chip icons line up with the logo -->
+                    <div
+                        id="task-chips"
+                        data-pill="rounded-lg bg-brand-50 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:ring-brand-500/30"
+                        class="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto"
+                    ></div>
+                    <button
+                        type="button"
+                        id="task-btn"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="task-menu"
+                        class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
+                        title="All 14 tasks (Alt+↓ / Alt+↑ to step through)"
+                    >
+                        More<i class="hgi-stroke hgi-arrow-down-01 text-sm"></i>
+                    </button>
+                </nav>
+                <!-- Full task menu, anchored under the toolbar -->
+                <div
+                    id="task-menu"
+                    hidden
+                    class="absolute left-3 top-12 z-40 w-[min(calc(100vw-1.5rem),780px)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:left-4 dark:border-white/10 dark:bg-zinc-900"
+                    role="menu"
+                    aria-label="Tasks"
+                ></div>
+
+                <!-- Session actions: they act on the whole session (input + task + options), not just the result -->
+                <div class="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+                    <button
+                        type="button"
+                        id="btn-save"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-white dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:border-white/25 dark:hover:bg-white/5 dark:hover:text-white dark:disabled:hover:border-white/15 dark:disabled:hover:bg-transparent"
+                        title="Save your input, task and settings to My library (Ctrl+S)"
+                    >
+                        <i class="hgi-stroke hgi-bookmark-01 text-sm"></i
+                        ><span class="hidden sm:inline">Save</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-share"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:border-slate-200 disabled:hover:bg-white dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:border-white/25 dark:hover:bg-white/5 dark:hover:text-white dark:disabled:hover:border-white/15 dark:disabled:hover:bg-transparent"
+                        title="Share a read-only link to your input and result"
+                    >
+                        <i class="hgi-stroke hgi-share-08 text-sm"></i
+                        ><span class="hidden sm:inline">Share</span>
+                    </button>
+                </div>
+                <span
+                    class="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10"
+                    aria-hidden="true"
+                ></span>
+                <!-- Phones: one labelled menu instead of four unlabeled icons -->
+                <div class="relative ml-auto sm:hidden">
+                    <button
+                        type="button"
+                        id="btn-actions"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="actions-menu"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm dark:border-white/15 dark:bg-transparent dark:text-slate-200"
+                    >
+                        <i class="hgi-stroke hgi-more-horizontal text-sm"></i>Actions
+                    </button>
+                    <div
+                        id="actions-menu"
+                        hidden
+                        role="menu"
+                        aria-label="Actions"
+                        class="absolute right-0 top-10 z-40 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-2xl dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-act="save"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-white/5"
+                        >
+                            <i class="hgi-stroke hgi-bookmark-01 text-base text-slate-500"></i>Save
+                            to My library
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-act="share"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-white/5"
+                        >
+                            <i class="hgi-stroke hgi-share-08 text-base text-slate-500"></i>Share a
+                            read-only link
+                        </button>
+                        <div class="my-1 h-px bg-slate-100 dark:bg-white/5"></div>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-act="mode"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-white/5"
+                        >
+                            <i class="hgi-stroke hgi-git-compare text-base text-slate-500"></i
+                            ><span data-act-label>Compare two versions</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences) -->
+                <nav
+                    id="mode-switch"
+                    aria-label="Mode"
+                    data-mobile-hidden
+                    data-pill="rounded-md bg-white shadow-sm dark:bg-zinc-800"
+                    class="hidden sm:flex shrink-0 rounded-lg bg-slate-100 p-0.5 text-xs dark:bg-white/5"
+                >
+                    <a
+                        href="#format"
+                        data-mode="workspace"
+                        class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-slate-600 hover:text-slate-900 aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-slate-900 aria-[current=page]:shadow-sm dark:text-slate-400 dark:hover:text-white dark:aria-[current=page]:bg-zinc-800 dark:aria-[current=page]:text-white"
+                        title="Workspace — one input, many tasks"
+                        ><i class="hgi-stroke hgi-wrench-01 text-sm"></i
+                        ><span class="hidden md:inline">Workspace</span></a
+                    >
+                    <a
+                        href="#compare"
+                        data-mode="compare"
+                        class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-slate-600 hover:text-slate-900 aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-slate-900 aria-[current=page]:shadow-sm dark:text-slate-400 dark:hover:text-white dark:aria-[current=page]:bg-zinc-800 dark:aria-[current=page]:text-white"
+                        title="Compare — see what changed between two versions"
+                        ><i class="hgi-stroke hgi-git-compare text-sm"></i
+                        ><span class="hidden md:inline">Compare</span></a
+                    >
+                </nav>
+            </div>
+        </section>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the toolbar -->
+        <main id="workspace" class="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
+            <!-- ============ Input + result: the whole screen ============ -->
+            <div class="min-w-0">
+                <!-- Small screens: switch between input and result -->
+                <div
+                    class="mb-3 flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-sm xl:hidden dark:border-white/10 dark:bg-white/5"
+                    role="tablist"
+                    aria-label="Show"
+                    data-pill="rounded-md bg-white shadow-sm dark:bg-zinc-800"
+                >
+                    <button
+                        type="button"
+                        role="tab"
+                        data-pane-tab="input"
+                        aria-selected="true"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 font-medium aria-selected:bg-white aria-selected:shadow-sm dark:aria-selected:bg-zinc-800"
+                    >
+                        <i class="hgi-stroke hgi-note-edit"></i>Input
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        data-pane-tab="output"
+                        aria-selected="false"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 font-medium aria-selected:bg-white aria-selected:shadow-sm dark:aria-selected:bg-zinc-800"
+                    >
+                        <i class="hgi-stroke hgi-checkmark-circle-02"></i>Result
+                        <span
+                            id="result-dot"
+                            class="hidden size-2 rounded-full bg-brand-500"
+                        ></span>
+                    </button>
+                </div>
+
+                <!-- In Compare mode (data-compare): A | B side by side on top, differences full width below -->
+                <div id="panes" data-enter-group class="grid gap-3 xl:grid-cols-2">
+                    <!-- ---------- Input pane ---------- -->
+                    <section
+                        id="pane-input"
+                        aria-labelledby="input-heading"
+                        class="flex h-[calc(100dvh-11rem-8px)] min-h-[360px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft xl:h-[calc(100dvh-8rem-2px)] dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <div id="a-block" class="flex min-h-0 min-w-0 flex-1 flex-col">
+                            <div
+                                class="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 pl-4 pr-2 dark:border-white/10"
+                            >
+                                <div class="mr-auto flex min-w-0 items-baseline gap-2">
+                                    <h2
+                                        class="flex shrink-0 items-center gap-2 self-center text-sm font-semibold text-slate-900 dark:text-white"
+                                    >
+                                        <span
+                                            id="a-badge"
+                                            class="hidden size-5 place-items-center rounded-md bg-slate-200 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
+                                            aria-hidden="true"
+                                            >A</span
+                                        ><i
+                                            id="input-icon"
+                                            class="hgi-stroke hgi-source-code text-base text-brand-600 dark:text-brand-400"
+                                        ></i
+                                        ><span id="input-heading" class="hidden sm:inline"
+                                            >Your JSON</span
+                                        >
+                                    </h2>
+                                </div>
+                                <div
+                                    class="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1"
+                                >
+                                    <button
+                                        type="button"
+                                        id="btn-sample"
+                                        class="btn-ghost inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                        title="Load example data"
+                                    >
+                                        <i class="hgi-stroke hgi-sparkles text-sm"></i
+                                        ><span>Sample</span>
+                                    </button>
+                                    <!-- Compare only: take this version to the Workspace -->
+                                    <button
+                                        type="button"
+                                        id="btn-a-to-ws"
+                                        class="hidden inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                        title="Open the original (A) in the Workspace to format, convert or check it"
+                                    >
+                                        <i class="hgi-stroke hgi-wrench-01 text-sm"></i
+                                        ><span class="hidden sm:inline">Open in Workspace</span>
+                                    </button>
+                                    <!-- Workspace only: send this JSON to Compare as A or B -->
+                                    <div id="to-compare-wrap" class="relative">
+                                        <button
+                                            type="button"
+                                            id="btn-to-compare"
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            aria-controls="to-compare-menu"
+                                            class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                            title="Compare this JSON with another version"
+                                        >
+                                            <i class="hgi-stroke hgi-git-compare text-sm"></i
+                                            ><span>Compare</span
+                                            ><i
+                                                class="hgi-stroke hgi-arrow-down-01 text-xs text-slate-400"
+                                            ></i>
+                                        </button>
+                                        <div
+                                            id="to-compare-menu"
+                                            hidden
+                                            role="menu"
+                                            aria-label="Compare this JSON"
+                                            class="absolute right-0 top-9 z-40 w-72 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-2xl dark:border-white/10 dark:bg-zinc-900"
+                                        >
+                                            <p
+                                                class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500"
+                                            >
+                                                Compare this JSON as…
+                                            </p>
+                                            <button
+                                                type="button"
+                                                role="menuitem"
+                                                data-to-compare="a"
+                                                title="Then paste the newer version as B"
+                                                class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+                                            >
+                                                <span
+                                                    class="grid size-5 shrink-0 place-items-center rounded-md bg-slate-200 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
+                                                    >A</span
+                                                ><span
+                                                    ><span class="block">The original</span></span
+                                                >
+                                            </button>
+                                            <button
+                                                type="button"
+                                                role="menuitem"
+                                                data-to-compare="b"
+                                                title="Then paste the older version as A"
+                                                class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+                                            >
+                                                <span
+                                                    class="grid size-5 shrink-0 place-items-center rounded-md bg-brand-100 text-[11px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+                                                    >B</span
+                                                ><span
+                                                    ><span class="block"
+                                                        >The changed version</span
+                                                    ></span
+                                                >
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        id="btn-upload"
+                                        class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                        title="Import from your computer or a URL (Ctrl+O)"
+                                    >
+                                        <i class="hgi-stroke hgi-file-upload text-sm"></i
+                                        ><span>Import</span>
+                                    </button>
+                                    <input
+                                        type="file"
+                                        id="file-input"
+                                        class="hidden"
+                                        accept=".json,.txt,.toon,application/json,text/plain"
+                                    />
+                                    <span
+                                        class="mx-1 hidden h-5 w-px bg-slate-200 sm:block dark:bg-white/10"
+                                        aria-hidden="true"
+                                    ></span>
+                                    <button
+                                        type="button"
+                                        id="btn-clear"
+                                        class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-rose-500/10"
+                                        title="Clear input"
+                                    >
+                                        <i class="hgi-stroke hgi-delete-02 text-sm"></i
+                                        ><span>Clear</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="drop-zone" class="relative flex min-h-0 flex-1">
+                                <div
+                                    id="gutter"
+                                    class="editor-gutter scroll-thin whitespace-pre w-11 shrink-0 overflow-hidden border-r border-slate-100 bg-slate-50 py-3 pr-2 text-right font-mono text-xs leading-6 text-slate-400 dark:border-white/5 dark:bg-white/[0.02] dark:text-slate-500"
+                                    aria-hidden="true"
+                                ></div>
+                                <label for="input" class="sr-only">JSON input</label>
+                                <textarea
+                                    id="input"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                    autocapitalize="off"
+                                    class="editor-area scroll-thin min-h-0 w-full flex-1 bg-transparent px-3 py-3 font-mono text-[13px] leading-6 text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
+                                    placeholder='{ "paste": "your JSON here" }'
+                                    aria-describedby="input-status"
+                                ></textarea>
+                                <div
+                                    id="drop-overlay"
+                                    class="pointer-events-none absolute inset-2 hidden place-items-center rounded-lg border-2 border-dashed border-brand-500 bg-brand-50/90 text-brand-700 dark:bg-brand-950/90 dark:text-brand-300"
+                                >
+                                    <div class="text-center">
+                                        <i class="hgi-stroke hgi-inbox-download text-3xl"></i>
+                                        <p class="mt-2 text-sm font-medium">
+                                            Drop the file to load it
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Error explanation (only when input is invalid) -->
+                            <div
+                                id="error-box"
+                                class="hidden border-t border-rose-200 bg-rose-50 px-4 py-3 text-sm dark:border-rose-500/30 dark:bg-rose-500/10"
+                                role="alert"
+                            >
+                                <div class="flex items-start gap-3">
+                                    <i
+                                        class="hgi-stroke hgi-alert-circle mt-0.5 text-lg text-rose-600 dark:text-rose-400"
+                                    ></i>
+                                    <div class="min-w-0 flex-1">
+                                        <p
+                                            id="error-hint"
+                                            class="font-medium text-rose-800 dark:text-rose-200"
+                                        ></p>
+                                        <p
+                                            class="mt-0.5 text-xs text-rose-700/80 dark:text-rose-300/80"
+                                        >
+                                            <span id="error-where"></span>
+                                            <span id="error-msg"></span>
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        id="btn-goto"
+                                        class="shrink-0 rounded-md border border-rose-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-transparent dark:text-rose-200 dark:hover:bg-rose-500/20"
+                                    >
+                                        Go to line
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div
+                                id="input-status"
+                                class="flex items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400"
+                                aria-live="polite"
+                            >
+                                <span
+                                    id="status-badge"
+                                    class="inline-flex items-center gap-1.5 font-medium"
+                                ></span>
+                                <span class="ml-auto" id="input-meta"></span>
+                                <label class="flex cursor-pointer items-center gap-1.5"
+                                    ><input
+                                        type="checkbox"
+                                        id="wrap-toggle"
+                                        class="size-3.5 rounded border-slate-300 accent-brand-600"
+                                    />
+                                    Wrap lines</label
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Compare only: the middle strip between A and B (as on the old Compare page) — Swap and Sample.
+                         A vertical strip beside the editors; a horizontal bar between them on phones. -->
+                        <div
+                            id="cmp-middle"
+                            class="hidden shrink-0 items-center justify-center gap-2 border-y border-slate-200 bg-slate-50 px-3 py-2 md:flex-col md:border-x md:border-y-0 md:px-2 dark:border-white/10 dark:bg-white/[0.02]"
+                            role="group"
+                            aria-label="Compare actions"
+                        >
+                            <button
+                                type="button"
+                                id="btn-swap"
+                                class="grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                                title="Swap original (A) and changed (B) — Alt+S"
+                                aria-label="Swap A and B"
+                            >
+                                <i
+                                    class="hgi-stroke hgi-arrow-data-transfer-horizontal text-base"
+                                ></i>
+                            </button>
+                            <button
+                                type="button"
+                                id="btn-sample-cmp"
+                                class="grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                                title="Load example versions into A and B"
+                                aria-label="Load sample data"
+                            >
+                                <i class="hgi-stroke hgi-sparkles text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Compare only: the changed version (B) — beside the original (A); stacked below it on phones -->
+                        <div id="b-block" class="hidden min-h-0 min-w-0 flex-1 flex-col">
+                            <div
+                                class="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 pl-4 pr-2 dark:border-white/10"
+                            >
+                                <h3
+                                    class="mr-auto flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white"
+                                >
+                                    <span
+                                        class="grid size-5 place-items-center rounded-md bg-brand-100 text-[11px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+                                        aria-hidden="true"
+                                        >B</span
+                                    >Changed version
+                                </h3>
+                                <button
+                                    type="button"
+                                    id="btn-b-to-ws"
+                                    class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                    title="Open the changed version (B) in the Workspace to format, convert or check it"
+                                >
+                                    <i class="hgi-stroke hgi-wrench-01 text-sm"></i
+                                    ><span class="hidden sm:inline">Open in Workspace</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="btn-upload-b"
+                                    class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                                    title="Import the changed version (B) from your computer or a URL"
+                                >
+                                    <i class="hgi-stroke hgi-file-upload text-sm"></i
+                                    ><span class="hidden sm:inline">Import</span>
+                                </button>
+                                <input
+                                    type="file"
+                                    id="file-input-b"
+                                    class="hidden"
+                                    accept=".json,application/json,text/plain"
+                                />
+                                <span
+                                    class="mx-1 h-5 w-px bg-slate-200 dark:bg-white/10"
+                                    aria-hidden="true"
+                                ></span>
+                                <button
+                                    type="button"
+                                    id="btn-clear-b"
+                                    class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-rose-500/10"
+                                    title="Clear B"
+                                >
+                                    <i class="hgi-stroke hgi-delete-02 text-sm"></i
+                                    ><span class="hidden sm:inline">Clear</span>
+                                </button>
+                            </div>
+                            <div class="relative flex min-h-0 flex-1">
+                                <div
+                                    id="gutter-b"
+                                    class="editor-gutter scroll-thin whitespace-pre w-11 shrink-0 overflow-hidden border-r border-slate-100 bg-slate-50 py-3 pr-2 text-right font-mono text-xs leading-6 text-slate-400 dark:border-white/5 dark:bg-white/[0.02] dark:text-slate-500"
+                                    aria-hidden="true"
+                                ></div>
+                                <label for="input-b" class="sr-only">Changed JSON (B)</label>
+                                <textarea
+                                    id="input-b"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                    autocapitalize="off"
+                                    class="editor-area scroll-thin min-h-0 w-full flex-1 bg-transparent px-3 py-3 font-mono text-[13px] leading-6 text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
+                                    placeholder='{ "paste": "the newer version here" }'
+                                ></textarea>
+                            </div>
+                            <div
+                                class="flex items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400"
+                                aria-live="polite"
+                            >
+                                <span
+                                    id="b-badge"
+                                    class="inline-flex items-center gap-1.5 font-medium"
+                                ></span>
+                                <span class="ml-auto" id="b-meta"></span>
+                                <label
+                                    class="flex cursor-pointer items-center gap-1.5"
+                                    title="Wrap long lines in the changed version"
+                                    ><input
+                                        type="checkbox"
+                                        id="wrap-toggle-b"
+                                        class="size-3.5 rounded border-slate-300 accent-brand-600"
+                                    />
+                                    Wrap lines</label
+                                >
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ---------- Result pane ---------- -->
+                    <section
+                        id="pane-output"
+                        aria-labelledby="output-heading"
+                        class="hidden h-[calc(100dvh-11rem-8px)] min-h-[360px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft xl:flex xl:h-[calc(100dvh-8rem-2px)] dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <!-- One row, same height as the input header: title · task options · actions -->
+                        <div
+                            class="flex h-11 shrink-0 items-center gap-3 border-b border-slate-200 pl-4 pr-2 dark:border-white/10"
+                        >
+                            <h2
+                                id="output-heading"
+                                class="flex shrink-0 items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white"
+                            >
+                                <i
+                                    id="output-icon"
+                                    class="hgi-stroke text-base text-brand-600 dark:text-brand-400"
+                                ></i
+                                ><span id="output-title">Result</span>
+                            </h2>
+                            <p id="output-sub" class="sr-only"></p>
+                            <!-- Task-specific options render here -->
+                            <div
+                                id="options"
+                                class="no-scrollbar hidden min-w-0 items-center gap-x-4 overflow-x-auto whitespace-nowrap text-xs"
+                            ></div>
+                            <div
+                                class="ml-auto flex shrink-0 items-center gap-2"
+                                id="result-actions"
+                            >
+                                <button
+                                    type="button"
+                                    id="btn-copy"
+                                    class="btn-primary inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-50 px-3 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand-50 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
+                                    title="Copy result (Ctrl+Shift+C)"
+                                >
+                                    <i class="hgi-stroke hgi-copy-01 text-sm"></i>Copy
+                                </button>
+                                <div id="dl-group" class="relative inline-flex">
+                                    <button
+                                        type="button"
+                                        id="btn-download"
+                                        class="btn-primary split-l inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300"
+                                        title="Download result"
+                                    >
+                                        <i class="hgi-stroke hgi-download-01 text-sm"></i
+                                        ><span class="hidden lg:inline">Download</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="btn-dl-more"
+                                        aria-haspopup="true"
+                                        aria-expanded="false"
+                                        aria-controls="dl-menu"
+                                        class="btn-primary split-r inline-flex h-8 items-center px-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300"
+                                        title="More download formats"
+                                        aria-label="More download formats"
+                                    >
+                                        <i
+                                            class="hgi-stroke hgi-arrow-down-01 dl-chevron text-sm"
+                                        ></i>
+                                    </button>
+                                    <div
+                                        id="dl-menu"
+                                        hidden
+                                        role="menu"
+                                        aria-label="Download as"
+                                        class="scroll-thin fixed z-[60] w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-sm text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                                    ></div>
+                                </div>
+                            </div>
+                            <span
+                                id="result-view-sep"
+                                class="hidden h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
+                                aria-hidden="true"
+                            ></span>
+                            <div
+                                id="result-view"
+                                class="hidden shrink-0 items-center text-xs"
+                            ></div>
+                        </div>
+
+                        <div
+                            id="output"
+                            class="scroll-thin min-h-0 flex-1 overflow-auto"
+                            tabindex="0"
+                            aria-label="Result"
+                        ></div>
+
+                        <div
+                            class="flex items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400"
+                        >
+                            <span class="inline-flex items-center gap-1.5"
+                                ><i class="hgi-stroke hgi-zap text-sm text-brand-500"></i>Updates as
+                                you type</span
+                            >
+                            <span class="ml-auto" id="output-meta"></span>
+                            <label
+                                class="flex cursor-pointer items-center gap-1.5"
+                                title="Wrap long lines in the result"
+                                ><input
+                                    type="checkbox"
+                                    id="out-wrap-toggle"
+                                    class="size-3.5 rounded border-slate-300 accent-brand-600"
+                                />
+                                Wrap lines</label
+                            >
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- ============ Import dialog: from your computer or from a URL ============ -->
+        <dialog
+            id="import-dialog"
+            class="w-[min(92vw,500px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="import-title"
+        >
+            <form method="dialog" class="p-6" id="import-form" novalidate>
+                <div class="flex items-start gap-3">
+                    <span
+                        class="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                        ><i class="hgi-stroke hgi-file-upload text-xl"></i
+                    ></span>
+                    <div class="flex-1">
+                        <h2 id="import-title" class="text-base font-semibold">Import JSON</h2>
+                        <p id="import-sub" class="text-sm text-slate-500 dark:text-slate-400">
+                            Into your input.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                        aria-label="Close"
+                    >
+                        <i class="hgi-stroke hgi-cancel-01"></i>
+                    </button>
+                </div>
+
+                <div
+                    class="mt-5 flex rounded-lg bg-slate-100 p-1 text-sm dark:bg-white/5"
+                    role="tablist"
+                    aria-label="Import from"
+                    data-pill="rounded-md bg-white shadow-sm dark:bg-zinc-800"
+                >
+                    <button
+                        type="button"
+                        role="tab"
+                        id="imp-tab-file"
+                        data-imp-tab="file"
+                        aria-controls="imp-panel-file"
+                        aria-selected="true"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 font-medium text-slate-600 aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-sm dark:text-slate-400 dark:aria-selected:bg-zinc-800 dark:aria-selected:text-white"
+                    >
+                        <i class="hgi-stroke hgi-laptop"></i>Your computer
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="imp-tab-url"
+                        data-imp-tab="url"
+                        aria-controls="imp-panel-url"
+                        aria-selected="false"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 font-medium text-slate-600 aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-sm dark:text-slate-400 dark:aria-selected:bg-zinc-800 dark:aria-selected:text-white"
+                    >
+                        <i class="hgi-stroke hgi-link-01"></i>From a URL
+                    </button>
+                </div>
+
+                <!-- From your computer -->
+                <div
+                    id="imp-panel-file"
+                    role="tabpanel"
+                    aria-labelledby="imp-tab-file"
+                    class="mt-4"
+                >
+                    <label
+                        id="imp-drop"
+                        for="imp-file"
+                        class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-6 py-8 text-center text-sm transition-colors hover:border-brand-400 hover:bg-brand-50/40 data-[over=true]:border-brand-500 data-[over=true]:bg-brand-50 dark:border-white/15 dark:hover:bg-brand-500/5 dark:data-[over=true]:bg-brand-500/10"
+                    >
+                        <i class="hgi-stroke hgi-cloud-download text-3xl text-slate-400"></i>
+                        <span
+                            ><span class="font-medium text-slate-900 dark:text-white"
+                                >Drop a file here</span
+                            >
+                            or
+                            <span
+                                class="font-medium text-brand-600 underline underline-offset-2 dark:text-brand-400"
+                                >browse</span
+                            ></span
+                        >
+                        <span class="text-xs text-slate-500 dark:text-slate-400"
+                            >.json, .txt or .toon · up to 5 MB</span
+                        >
+                    </label>
+                    <input
+                        type="file"
+                        id="imp-file"
+                        class="sr-only"
+                        accept=".json,.txt,.toon,application/json,text/plain"
+                    />
+                    <!-- Chosen file -->
+                    <div
+                        id="imp-chosen"
+                        class="mt-3 hidden items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-white/10"
+                    >
+                        <i
+                            class="hgi-stroke hgi-file-01 text-lg text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <span class="min-w-0 flex-1"
+                            ><span id="imp-name" class="block truncate font-medium"></span
+                            ><span
+                                id="imp-size"
+                                class="block text-xs text-slate-500 dark:text-slate-400"
+                            ></span
+                        ></span>
+                        <button
+                            type="button"
+                            id="imp-remove"
+                            class="grid size-7 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                            aria-label="Remove file"
+                        >
+                            <i class="hgi-stroke hgi-cancel-01"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- From a URL -->
+                <div
+                    id="imp-panel-url"
+                    role="tabpanel"
+                    aria-labelledby="imp-tab-url"
+                    class="mt-4 hidden text-sm"
+                >
+                    <label for="imp-url" class="font-medium">Web address</label>
+                    <input
+                        type="url"
+                        id="imp-url"
+                        inputmode="url"
+                        autocomplete="url"
+                        placeholder="https://example.com/data.json"
+                        class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-800"
+                        aria-describedby="imp-url-hint"
+                    />
+                    <p id="imp-url-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        Must allow cross-site requests (CORS).
+                        <button
+                            type="button"
+                            id="imp-example"
+                            class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                        >
+                            Try an example
+                        </button>
+                    </p>
+                </div>
+
+                <p
+                    id="imp-error"
+                    class="mt-3 hidden items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                    role="alert"
+                >
+                    <i class="hgi-stroke hgi-alert-circle mt-px text-sm"></i><span></span>
+                </p>
+
+                <div class="mt-6 flex justify-end gap-2">
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="h-9 rounded-lg px-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        id="imp-go"
+                        disabled
+                        class="inline-flex h-9 items-center gap-1.5 rounded-lg btn-primary bg-brand-50 px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand-50"
+                    >
+                        <i class="hgi-stroke hgi-file-upload"></i><span>Import</span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- ============ Save dialog ============ -->
+        <dialog
+            id="save-dialog"
+            class="w-[min(92vw,460px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="save-title"
+        >
+            <form method="dialog" class="p-6" id="save-form">
+                <div class="flex items-start gap-3">
+                    <span
+                        class="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                        ><i class="hgi-stroke hgi-bookmark-01 text-xl"></i
+                    ></span>
+                    <div class="flex-1">
+                        <h2 id="save-title" class="text-base font-semibold">Save to My library</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            Pick up where you left off.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                        aria-label="Close"
+                    >
+                        <i class="hgi-stroke hgi-cancel-01"></i>
+                    </button>
+                </div>
+                <div class="mt-5 space-y-4 text-sm">
+                    <label class="block">
+                        <span class="font-medium"
+                            >Title <span class="font-normal text-slate-500">(optional)</span></span
+                        >
+                        <input
+                            type="text"
+                            id="save-title-input"
+                            maxlength="80"
+                            autocomplete="off"
+                            class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-800"
+                        />
+                    </label>
+                    <!-- What will be saved -->
+                    <dl id="save-summary" class="grid grid-cols-3 gap-2 text-xs"></dl>
+                </div>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="h-9 rounded-lg px-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-confirm-save"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-lg btn-primary bg-brand-50 px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
+                    >
+                        <i class="hgi-stroke hgi-bookmark-01"></i>Save
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- ============ Share dialog ============ -->
+        <dialog
+            id="share-dialog"
+            class="w-[min(92vw,520px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="share-title"
+        >
+            <form method="dialog" class="p-6" id="share-form">
+                <div class="flex items-start gap-3">
+                    <span
+                        class="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                        ><i class="hgi-stroke hgi-share-08 text-xl"></i
+                    ></span>
+                    <div class="flex-1">
+                        <h2 id="share-title" class="text-base font-semibold">Share this result</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            Anyone with the link can view it.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                        aria-label="Close"
+                    >
+                        <i class="hgi-stroke hgi-cancel-01"></i>
+                    </button>
+                </div>
+                <!-- Progress: 1 Details → 2 Your link -->
+                <ol class="mt-5 flex items-center gap-2 text-xs font-medium" aria-label="Progress">
+                    <li data-step-ind="1" class="flex items-center gap-2">
+                        <span
+                            class="step-dot grid size-6 place-items-center rounded-full text-[11px] font-semibold"
+                        ></span
+                        ><span class="step-label">Details</span>
+                    </li>
+                    <li
+                        aria-hidden="true"
+                        class="h-0.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
+                    >
+                        <span
+                            id="share-progress"
+                            class="block h-full w-0 rounded-full bg-brand-300 dark:bg-brand-500/60 transition-all duration-300"
+                        ></span>
+                    </li>
+                    <li data-step-ind="2" class="flex items-center gap-2">
+                        <span
+                            class="step-dot grid size-6 place-items-center rounded-full text-[11px] font-semibold"
+                        ></span
+                        ><span class="step-label">Your link</span>
+                    </li>
+                </ol>
+
+                <!-- Step 1: details -->
+                <div id="share-step-1" class="mt-5 space-y-4 text-sm">
+                    <label class="block">
+                        <span class="font-medium"
+                            >Title <span class="font-normal text-slate-500">(optional)</span></span
+                        >
+                        <input
+                            type="text"
+                            id="share-title-input"
+                            maxlength="80"
+                            autocomplete="off"
+                            placeholder="e.g. Checkout API response"
+                            class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-800"
+                        />
+                    </label>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="block">
+                            <span class="font-medium">Expires</span>
+                            <select
+                                id="share-expiry"
+                                class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-800"
+                            >
+                                <option>In 1 hour</option>
+                                <option selected>In 1 day</option>
+                                <option>In 7 days</option>
+                                <option>In 30 days</option>
+                                <option>Never</option>
+                            </select>
+                        </label>
+                        <label class="block">
+                            <span class="font-medium"
+                                >Password
+                                <span class="font-normal text-slate-500">(optional)</span></span
+                            >
+                            <span class="relative mt-1.5 block">
+                                <input
+                                    type="password"
+                                    id="share-password"
+                                    autocomplete="new-password"
+                                    placeholder="No password"
+                                    class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-10 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-800"
+                                />
+                                <button
+                                    type="button"
+                                    id="share-pw-toggle"
+                                    class="absolute right-1 top-1 grid size-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/5 dark:hover:text-white"
+                                    aria-label="Show password"
+                                    title="Show password"
+                                >
+                                    <i class="hgi-stroke hgi-view text-base"></i>
+                                </button>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Step 2: the created link -->
+                <div id="share-step-2" class="mt-5 hidden text-sm" aria-live="polite">
+                    <div
+                        class="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 dark:border-brand-500/30 dark:bg-brand-500/10"
+                    >
+                        <i
+                            class="hgi-stroke hgi-checkmark-circle-02 text-xl text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <p class="font-medium text-brand-800 dark:text-brand-200">
+                            Your link is ready.
+                        </p>
+                    </div>
+                    <label for="share-link" class="mt-4 block font-medium">Your link</label>
+                    <div class="mt-1.5 flex gap-2">
+                        <input
+                            id="share-link"
+                            readonly
+                            class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs dark:border-white/10 dark:bg-white/5"
+                        />
+                        <button
+                            type="button"
+                            id="btn-copy-link"
+                            class="inline-flex h-10 items-center gap-1.5 rounded-lg btn-primary bg-brand-50 px-3 font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
+                        >
+                            <i class="hgi-stroke hgi-copy-01"></i>Copy
+                        </button>
+                        <a
+                            id="share-open-link"
+                            href="#"
+                            target="_blank"
+                            rel="noopener"
+                            class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 font-medium text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
+                            title="Open the shared page in a new tab"
+                            ><i class="hgi-stroke hgi-link-square-01"></i>Open</a
+                        >
+                    </div>
+                    <dl id="share-summary" class="mt-4 grid grid-cols-3 gap-2 text-xs"></dl>
+                </div>
+
+                <div class="mt-6 flex items-center gap-2">
+                    <a
+                        href="library.html#shared"
+                        id="share-view-lib"
+                        class="hidden items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+                        ><i class="hgi-stroke hgi-folder-library"></i>View in My library</a
+                    >
+                    <span class="flex-1"></span>
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="h-9 rounded-lg px-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                        id="share-cancel"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-create-link"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-lg btn-primary bg-brand-50 px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
+                    >
+                        <i class="hgi-stroke hgi-link-01"></i>Create link
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- ============ Shared dialogs (search + shortcuts) ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Copy result</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd>
+                        <kbd class="kbd">Shift</kbd> <kbd class="kbd">C</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Save to library</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">S</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Import a file or URL</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">O</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Next / previous task</dt>
+                    <dd>
+                        <kbd class="kbd">Alt</kbd> <kbd class="kbd">↓</kbd> /
+                        <kbd class="kbd">↑</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script src="../assets/workspace.js"></script>
+    </body>
+</html>

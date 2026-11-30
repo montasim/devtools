@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en" data-variant="color">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>My Library · DevTools (colorful)</title>
+        <meta
+            name="description"
+            content="Your saved JSON, the links you shared and recent work, in one place."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+        <link rel="stylesheet" href="../assets/colorful.css" />
+        <script>
+            window.SHARE_BASE = '/c/';
+        </script>
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#library"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to library</a
+        >
+
+        <!-- ============ Global header ============ -->
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <!-- Same logo as the app (lib/og/dev-logo.tsx): terminal prompt with a blinking cursor + shimmering wordmark -->
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <nav
+                    aria-label="Breadcrumb"
+                    class="hidden items-center gap-1.5 text-sm text-slate-500 md:flex dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <span class="font-medium text-slate-900 dark:text-white" aria-current="page"
+                        >My library</span
+                    >
+                </nav>
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i
+                    ><span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    aria-current="page"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg bg-brand-50 px-2.5 text-sm font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the toolbar -->
+        <main id="library" class="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            <div data-enter-group class="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+                <!-- Page heading (same pattern as the legal pages) -->
+                <div class="mb-6 flex items-start gap-4">
+                    <span
+                        class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/30"
+                        ><i class="hgi-stroke hgi-folder-library text-2xl"></i
+                    ></span>
+                    <div>
+                        <h1
+                            class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
+                        >
+                            My library
+                        </h1>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Saved, shared and recent work from every tool. Stored on this device
+                            only.
+                        </p>
+                    </div>
+                </div>
+                <!-- At a glance: four numbers that matter for this library -->
+                <dl
+                    id="lib-stats"
+                    class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+                    aria-label="Library at a glance"
+                ></dl>
+                <!-- Sections -->
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div
+                        class="flex overflow-x-auto rounded-lg border border-slate-200 bg-white p-1 text-sm no-scrollbar dark:border-white/10 dark:bg-zinc-900"
+                        role="tablist"
+                        aria-label="Library sections"
+                        data-pill="rounded-md bg-brand-50 dark:bg-brand-500/10"
+                    >
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab="saved"
+                            class="tab inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 font-medium text-slate-600 aria-selected:bg-brand-50 aria-selected:text-brand-700 dark:text-slate-400 dark:aria-selected:bg-brand-500/10 dark:aria-selected:text-brand-300"
+                        >
+                            <i class="hgi-stroke hgi-bookmark-01"></i>Saved
+                            <span
+                                data-count="saved"
+                                class="rounded-full bg-slate-100 px-1.5 text-[11px] dark:bg-white/10"
+                            ></span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab="shared"
+                            class="tab inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 font-medium text-slate-600 aria-selected:bg-brand-50 aria-selected:text-brand-700 dark:text-slate-400 dark:aria-selected:bg-brand-500/10 dark:aria-selected:text-brand-300"
+                        >
+                            <i class="hgi-stroke hgi-link-01"></i>Shared links
+                            <span
+                                data-count="shared"
+                                class="rounded-full bg-slate-100 px-1.5 text-[11px] dark:bg-white/10"
+                            ></span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            data-tab="recent"
+                            class="tab inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 font-medium text-slate-600 aria-selected:bg-brand-50 aria-selected:text-brand-700 dark:text-slate-400 dark:aria-selected:bg-brand-500/10 dark:aria-selected:text-brand-300"
+                        >
+                            <i class="hgi-stroke hgi-clock-01"></i>Recent
+                            <span
+                                data-count="recent"
+                                class="rounded-full bg-slate-100 px-1.5 text-[11px] dark:bg-white/10"
+                            ></span>
+                        </button>
+                    </div>
+                    <div class="flex flex-1 gap-2 sm:justify-end">
+                        <label class="relative flex-1 sm:max-w-xs">
+                            <span class="sr-only">Search the library</span>
+                            <i
+                                class="hgi-stroke hgi-search-01 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                            ></i>
+                            <input
+                                id="q"
+                                type="search"
+                                placeholder="Search by name or content"
+                                class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-900"
+                            />
+                        </label>
+                        <label class="sr-only" for="tool">Tool</label>
+                        <select
+                            id="tool"
+                            class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-900"
+                        ></select>
+                        <label class="sr-only" for="sort">Sort</label>
+                        <select
+                            id="sort"
+                            class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-900"
+                        >
+                            <option value="new">Newest first</option>
+                            <option value="old">Oldest first</option>
+                            <option value="name">Name A–Z</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="section-help" class="mt-4 text-sm text-slate-500 dark:text-slate-400"></p>
+
+                <ul id="list" data-cascade class="mt-3 space-y-2" aria-live="polite"></ul>
+            </div>
+            <footer
+                data-site-footer
+                class="mt-16 border-t border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            ></footer>
+        </main>
+
+        <!-- Confirm dialog for actions that can't be undone -->
+        <dialog
+            id="confirm-dialog"
+            class="w-[min(92vw,420px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="confirm-title"
+        >
+            <div class="p-6">
+                <div class="flex items-start gap-3">
+                    <span
+                        class="grid size-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+                        ><i class="hgi-stroke hgi-alert-circle text-xl"></i
+                    ></span>
+                    <div>
+                        <h2 id="confirm-title" class="text-base font-semibold"></h2>
+                        <p
+                            id="confirm-body"
+                            class="mt-1 text-sm text-slate-500 dark:text-slate-400"
+                        ></p>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button
+                        type="button"
+                        data-action="close-dialog"
+                        class="h-9 rounded-lg px-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        id="confirm-ok"
+                        class="h-9 rounded-lg bg-rose-50 px-3.5 text-sm font-medium text-rose-700 shadow-sm ring-1 ring-inset ring-rose-200 hover:bg-rose-100 hover:ring-rose-300 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 dark:hover:bg-rose-500/20"
+                    ></button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- ============ Shared dialogs ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search the library</dt>
+                    <dd><kbd class="kbd">F</kbd></dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script src="../assets/colorful.js"></script>
+        <script>
+            (function () {
+                'use strict';
+                const J = JsonLib,
+                    P = Proto,
+                    $ = (id) => document.getElementById(id);
+                // Shared with global search (assets/library-data.js)
+                const L = LibraryData,
+                    now = Date.now(),
+                    { TASK, TOOL_ICON } = L;
+                const { data, DEMO } = L.load(P.store, now);
+
+                // Tool filter: only tools that actually have items, with counts
+                function buildToolFilter() {
+                    const all = Object.values(data).flat();
+                    const counts = all.reduce(
+                        (m, x) => ((m[x.tool] = (m[x.tool] || 0) + 1), m),
+                        {},
+                    );
+                    const keep = $('tool').value || 'all';
+                    $('tool').innerHTML =
+                        `<option value="all">All tools</option>` +
+                        Object.keys(counts)
+                            .sort()
+                            .map((t) => `<option value="${t}">${t} (${counts[t]})</option>`)
+                            .join('');
+                    $('tool').value = counts[keep] || keep === 'all' ? keep : 'all';
+                }
+                const HELP = {
+                    saved: 'Things you saved with the Save button. Open one to continue where you left off.',
+                    shared: 'Read-only links you created. Revoke a link to stop anyone from opening it.',
+                    recent: 'Your last few inputs in any tool, kept automatically on this device for 7 days.',
+                };
+
+                let tab = ['saved', 'shared', 'recent'].includes(location.hash.slice(1))
+                    ? location.hash.slice(1)
+                    : 'saved';
+
+                const ago = (t) => {
+                    const s = (now - t) / 1000;
+                    if (s < 60) return 'just now';
+                    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+                    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+                    const d = Math.round(s / 86400);
+                    return `${d} day${d === 1 ? '' : 's'} ago`;
+                };
+                const until = (t) => {
+                    if (t === Infinity) return 'never';
+                    const s = (t - now) / 1000;
+                    if (s <= 0) return null;
+                    if (s < 3600) return `in ${Math.max(1, Math.round(s / 60))} min`;
+                    if (s < 86400) return `in ${Math.round(s / 3600)} h`;
+                    const d = Math.round(s / 86400);
+                    return `in ${d} day${d === 1 ? '' : 's'}`;
+                };
+                const preview = (c) => J.escHtml((c || '').replace(/\s+/g, ' ').slice(0, 90));
+                const btn = (attrs, icon, label, extra = '') =>
+                    `<button type="button" ${attrs} class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:bg-white/5 ${extra}"><i class="hgi-stroke ${icon} text-sm"></i><span class="hidden sm:inline">${label}</span><span class="sr-only sm:hidden">${label}</span></button>`;
+
+                function rows() {
+                    const q = $('q').value.trim().toLowerCase();
+                    const tool = $('tool').value;
+                    let list = data[tab].filter(
+                        (x) =>
+                            (tool === 'all' || x.tool === tool) &&
+                            (!q ||
+                                [x.title, x.content, x.code, x.tool, TASK[x.task]?.[0]]
+                                    .join(' ')
+                                    .toLowerCase()
+                                    .includes(q)),
+                    );
+                    const s = $('sort').value;
+                    list.sort((a, b) =>
+                        s === 'old'
+                            ? a.created - b.created
+                            : s === 'name'
+                              ? String(a.title || a.code).localeCompare(String(b.title || b.code))
+                              : b.created - a.created,
+                    );
+                    return list;
+                }
+
+                // ---------- At a glance ----------
+                const QUOTA = 5 * 1024 * 1024; // what browsers typically allow per site for local storage
+                const fmtBytes = (n) =>
+                    n < 1024
+                        ? `${n} B`
+                        : n < 1048576
+                          ? `${(n / 1024).toFixed(1)} KB`
+                          : `${(n / 1048576).toFixed(2)} MB`;
+                let statsDrawn = false;
+                function renderStats() {
+                    const week = now - 7 * 864e5,
+                        day = 864e5;
+                    const savedWeek = data.saved.filter((x) => x.created >= week).length;
+                    const active = data.shared.filter((x) => x.expires > now);
+                    const soon = active.filter(
+                        (x) => x.expires !== Infinity && x.expires - now < day,
+                    ).length;
+                    const expired = data.shared.length - active.length;
+                    const views = data.shared.reduce((n, x) => n + (x.views || 0), 0);
+                    const top = [...active].sort((a, b) => (b.views || 0) - (a.views || 0))[0]; // most viewed live link
+                    let used = 0;
+                    try {
+                        for (let i = 0; i < localStorage.length; i++) {
+                            const k = localStorage.key(i);
+                            if (k.startsWith('proto-'))
+                                used += (k.length + (localStorage.getItem(k) || '').length) * 2;
+                        }
+                    } catch {
+                        /* storage blocked */
+                    }
+                    const pct = Math.min(100, (used / QUOTA) * 100);
+                    const tile = (
+                        icon,
+                        label,
+                        value,
+                        sub,
+                        extra = '',
+                        tone = 'text-slate-500 dark:text-slate-400',
+                    ) => `<div class="rounded-xl border border-slate-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900">
+                <dt class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><i class="hgi-stroke ${icon} text-sm"></i>${label}</dt>
+                <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white" data-count-to="${typeof value === 'number' ? value : ''}">${typeof value === 'number' ? value.toLocaleString() : value}</dd>
+                <dd class="mt-1 truncate text-xs ${tone}">${sub}</dd>${extra}</div>`;
+                    $('lib-stats').innerHTML =
+                        tile(
+                            'hgi-bookmark-01',
+                            'Saved items',
+                            data.saved.length,
+                            savedWeek ? `+${savedWeek} this week` : 'None added this week',
+                        ) +
+                        tile(
+                            'hgi-link-01',
+                            'Active links',
+                            active.length,
+                            soon
+                                ? `${soon} expire${soon === 1 ? 's' : ''} within 24 h`
+                                : expired
+                                  ? `${expired} expired`
+                                  : 'All links are live',
+                            '',
+                            soon
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-slate-500 dark:text-slate-400',
+                        ) +
+                        tile(
+                            'hgi-view',
+                            'Link views',
+                            views,
+                            top && top.views
+                                ? `Most viewed: ${top.title ? J.escHtml(top.title) : 'an untitled link'}`
+                                : 'No views yet',
+                        ) +
+                        tile(
+                            'hgi-database',
+                            'Storage used',
+                            fmtBytes(used),
+                            `${pct < 1 ? '<1' : Math.round(pct)}% of about 5 MB on this device`,
+                            `<div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10" role="progressbar" aria-label="Storage used" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span class="stat-bar block h-full rounded-full ${pct > 80 ? 'bg-amber-500' : 'bg-brand-500'}" style="width:${Math.max(pct, 1.5)}%"></span></div>`,
+                        );
+                    // Numbers count up the first time the page opens (not on every change)
+                    if (!statsDrawn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        $('lib-stats')
+                            .querySelectorAll('[data-count-to]')
+                            .forEach((el) => {
+                                const to = +el.dataset.countTo;
+                                if (!el.dataset.countTo || !to) return;
+                                const t0 = performance.now(),
+                                    dur = 700;
+                                const step = (t) => {
+                                    const k = Math.min(1, (t - t0) / dur),
+                                        e = 1 - Math.pow(1 - k, 3);
+                                    el.textContent = Math.round(to * e).toLocaleString();
+                                    if (k < 1) requestAnimationFrame(step);
+                                };
+                                el.textContent = '0';
+                                requestAnimationFrame(step);
+                            });
+                    }
+                    statsDrawn = true;
+                }
+
+                function render() {
+                    renderStats();
+                    buildToolFilter();
+                    document
+                        .querySelectorAll('[data-tab]')
+                        .forEach((b) =>
+                            b.setAttribute('aria-selected', String(b.dataset.tab === tab)),
+                        );
+                    Object.keys(data).forEach(
+                        (k) =>
+                            (document.querySelector(`[data-count="${k}"]`).textContent =
+                                data[k].length),
+                    );
+                    $('section-help').textContent = HELP[tab];
+                    const list = rows();
+                    if (!list.length) {
+                        const q =
+                            $('q').value.trim() ||
+                            ($('tool').value !== 'all' ? $('tool').value : '');
+                        $('list').innerHTML =
+                            `<li class="rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-white/15">
+                    <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400"><i class="hgi-stroke ${q ? 'hgi-search-01' : tab === 'shared' ? 'hgi-link-01' : tab === 'recent' ? 'hgi-clock-01' : 'hgi-bookmark-01'} text-xl"></i></span>
+                    <p class="mt-3 font-semibold text-slate-900 dark:text-white">${q ? `Nothing matches “${J.escHtml(q)}”` : `No ${tab === 'shared' ? 'shared links' : tab === 'recent' ? 'recent work' : 'saved items'} yet`}</p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">${q ? 'Try a different word, or set the tool filter back to “All tools”.' : tab === 'shared' ? 'Use Share on any result to create a read-only link.' : 'Use Save on any result in the workspace and it will show up here.'}</p>
+                    <a href="index.html" class="mt-5 inline-flex h-9 items-center gap-2 rounded-lg btn-primary bg-brand-50 px-4 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"><i class="hgi-stroke hgi-wrench-01"></i>Go to the workspace</a></li>`;
+                        return;
+                    }
+                    $('list').innerHTML = list
+                        .map((x) => {
+                            // JSON items show the task too ("JSON · Format"); other tools just show the tool name
+                            const isJson = x.tool === 'JSON';
+                            const tname =
+                                isJson && TASK[x.task] ? `JSON · ${TASK[x.task][0]}` : x.tool;
+                            const ticon =
+                                isJson && TASK[x.task]
+                                    ? TASK[x.task][1]
+                                    : TOOL_ICON[x.tool] || 'hgi-source-code';
+                            const icon = `<span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"><i class="hgi-stroke ${ticon} text-lg"></i></span>`;
+                            if (tab === 'shared') {
+                                const left = until(x.expires);
+                                const badge = left
+                                    ? `<span class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"><span class="size-1.5 rounded-full bg-brand-500"></span>${left === 'never' ? 'Active · never expires' : `Active · expires ${left}`}</span>`
+                                    : `<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-white/10 dark:text-slate-400"><span class="size-1.5 rounded-full bg-slate-400"></span>Expired</span>`;
+                                return `<li class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-soft sm:flex-nowrap dark:border-white/10 dark:bg-zinc-900 ${left ? '' : 'opacity-70'}">
+                        ${icon}
+                        <div class="min-w-0 flex-1">
+                            <p class="flex flex-wrap items-center gap-2"><span class="truncate text-sm font-medium ${x.title ? 'text-slate-900 dark:text-white' : 'italic text-slate-600 dark:text-slate-300'}">${x.title ? J.escHtml(x.title) : 'Untitled link'}</span>${badge}${x.protected ? '<span class="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"><i class="hgi-stroke hgi-square-lock-02"></i>Password</span>' : ''}</p>
+                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><code class="font-mono">${location.host}${window.SHARE_BASE || '/'}${x.code}</code> · ${tname} · created ${ago(x.created)} · ${x.views} view${x.views === 1 ? '' : 's'}</p>
+                        </div>
+                        <div class="flex items-center gap-1">${left ? btn(`data-open-link="${x.code}"`, 'hgi-link-square-01', 'Open') + btn(`data-copy-link="${x.code}"`, 'hgi-copy-01', 'Copy link') + btn(`data-revoke="${x.code}"`, 'hgi-unlink-02', 'Revoke', 'hover:!bg-rose-50 hover:!text-rose-600 dark:hover:!bg-rose-500/10') : btn(`data-remove-shared="${x.code}"`, 'hgi-delete-02', 'Remove')}</div></li>`;
+                            }
+                            const title =
+                                tab === 'recent'
+                                    ? `${tname} · ${ago(x.created)}`
+                                    : J.escHtml(x.title);
+                            return `<li class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-soft sm:flex-nowrap dark:border-white/10 dark:bg-zinc-900">
+                    ${icon}
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium text-slate-900 dark:text-white">${title}</p>
+                        <p class="mt-0.5 truncate font-mono text-xs text-slate-500 dark:text-slate-400">${preview(x.content)}</p>
+                        ${tab === 'saved' ? `<p class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">${tname} · saved ${ago(x.created)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-open="${x.id}" class="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5"><i class="hgi-stroke hgi-arrow-right-02 text-sm"></i>Open</button>
+                        ${btn(`data-copy="${x.id}"`, 'hgi-copy-01', 'Copy')}
+                        ${tab === 'recent' ? btn(`data-keep="${x.id}"`, 'hgi-bookmark-01', 'Save') : ''}
+                        ${btn(`data-delete="${x.id}"`, 'hgi-delete-02', 'Delete', 'hover:!bg-rose-50 hover:!text-rose-600 dark:hover:!bg-rose-500/10')}
+                    </div></li>`;
+                        })
+                        .join('');
+                }
+
+                function confirmAction(title, body, okLabel, fn) {
+                    $('confirm-title').textContent = title;
+                    $('confirm-body').textContent = body;
+                    $('confirm-ok').textContent = okLabel;
+                    $('confirm-ok').onclick = () => {
+                        $('confirm-dialog').close();
+                        fn();
+                    };
+                    $('confirm-dialog').showModal();
+                }
+                const persistSaved = () =>
+                    P.store.set(
+                        'proto-library',
+                        data.saved.filter((x) => !DEMO.saved.includes(x)),
+                    );
+
+                $('list').addEventListener('click', (e) => {
+                    const b = e.target.closest('button');
+                    if (!b) return;
+                    const find = (id) => data[tab].find((x) => String(x.id) === id);
+                    if (b.dataset.open) {
+                        const x = find(b.dataset.open);
+                        if (x.tool !== 'JSON')
+                            return P.toast(
+                                `The ${x.tool} page isn’t part of this prototype yet — only JSON is.`,
+                                { tone: 'info' },
+                            );
+                        P.store.set(
+                            x.task === 'compare' ? 'proto-cmp-left' : 'proto-json-input',
+                            x.content,
+                        );
+                        location.href = `index.html#${x.task || 'format'}`;
+                    }
+                    if (b.dataset.copy) P.copy(find(b.dataset.copy).content, 'Content copied');
+                    if (b.dataset.keep) {
+                        const x = find(b.dataset.keep);
+                        const label =
+                            x.tool === 'JSON' && TASK[x.task]
+                                ? `JSON · ${TASK[x.task][0]}`
+                                : x.tool;
+                        data.saved.unshift({
+                            ...x,
+                            id: Date.now(),
+                            title: `${label} · kept from recent`,
+                        });
+                        persistSaved();
+                        render();
+                        P.toast('Saved to your library', {
+                            action: { label: 'View', href: '#saved' },
+                        });
+                    }
+                    if (b.dataset.delete) {
+                        const id = b.dataset.delete,
+                            from = tab;
+                        const item = data[from].find((x) => String(x.id) === id);
+                        const name = item?.title ? `“${item.title}”` : 'this item';
+                        const row = b.closest('li');
+                        confirmAction(
+                            `Delete ${name}?`,
+                            `It will be removed from ${from === 'saved' ? 'Saved' : 'Recent'}.`,
+                            'Delete',
+                            () => {
+                                const fold =
+                                    row && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                if (fold) {
+                                    row.style.overflow = 'hidden';
+                                    row.animate(
+                                        [
+                                            {
+                                                opacity: 1,
+                                                height: `${row.offsetHeight}px`,
+                                                transform: 'none',
+                                            },
+                                            {
+                                                opacity: 0,
+                                                height: '0px',
+                                                marginTop: '0px',
+                                                paddingTop: '0px',
+                                                paddingBottom: '0px',
+                                                transform: 'translateX(-12px)',
+                                            },
+                                        ],
+                                        {
+                                            duration: 260,
+                                            easing: 'cubic-bezier(.22,1,.36,1)',
+                                            fill: 'forwards',
+                                        },
+                                    );
+                                }
+                                setTimeout(
+                                    () => {
+                                        const tab = from;
+                                        const i = data[tab].findIndex((x) => String(x.id) === id);
+                                        if (i < 0) return;
+                                        const [removed] = data[tab].splice(i, 1);
+                                        if (tab === 'saved') persistSaved();
+                                        render();
+                                        const note = P.toast('Item deleted', { tone: 'info' });
+                                        const u = Object.assign(document.createElement('button'), {
+                                            textContent: 'Undo',
+                                            className:
+                                                'font-medium text-brand-600 hover:underline dark:text-brand-400',
+                                        });
+                                        u.onclick = () => {
+                                            data[tab].splice(i, 0, removed);
+                                            if (tab === 'saved') persistSaved();
+                                            render();
+                                            note.remove();
+                                        };
+                                        note.appendChild(u);
+                                    },
+                                    fold ? 240 : 0,
+                                );
+                            },
+                        );
+                    }
+                    if (b.dataset.openLink)
+                        window.open(
+                            `${window.SHARE_BASE || '/'}${b.dataset.openLink}`,
+                            '_blank',
+                            'noopener',
+                        );
+                    if (b.dataset.copyLink)
+                        P.copy(
+                            `${location.origin}${window.SHARE_BASE || '/'}${b.dataset.copyLink}`,
+                            'Link copied',
+                        );
+                    if (b.dataset.revoke)
+                        confirmAction(
+                            'Revoke this link?',
+                            'Anyone who has it will no longer be able to open it. This can’t be undone.',
+                            'Revoke link',
+                            () => {
+                                const x = data.shared.find((s) => s.code === b.dataset.revoke);
+                                x.expires = now - 1;
+                                render();
+                                P.toast('Link revoked');
+                            },
+                        );
+                    if (b.dataset.removeShared) {
+                        data.shared = data.shared.filter((s) => s.code !== b.dataset.removeShared);
+                        render();
+                        P.toast('Removed from the list');
+                    }
+                });
+
+                const cascade = () => {
+                    const l = $('list');
+                    l.setAttribute('data-cascade', '');
+                    clearTimeout(l._c);
+                    l._c = setTimeout(() => l.removeAttribute('data-cascade'), 700);
+                };
+                cascade();
+                document.querySelectorAll('[data-tab]').forEach((b) =>
+                    b.addEventListener('click', () => {
+                        if (tab !== b.dataset.tab) cascade();
+                        tab = b.dataset.tab;
+                        history.replaceState(null, '', `#${tab}`);
+                        render();
+                    }),
+                );
+                window.addEventListener('hashchange', () => {
+                    const h = location.hash.slice(1);
+                    if (data[h]) {
+                        tab = h;
+                        render();
+                    }
+                });
+                $('q').addEventListener('input', render);
+                $('sort').addEventListener('change', render);
+                $('tool').addEventListener('change', render);
+                document.addEventListener('keydown', (e) => {
+                    if (
+                        e.key.toLowerCase() === 'f' &&
+                        !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) &&
+                        !e.metaKey &&
+                        !e.ctrlKey
+                    ) {
+                        e.preventDefault();
+                        $('q').focus();
+                    }
+                });
+                // Global search can deep-link here with a search already filled in: library.html?q=…#saved
+                const q0 = new URLSearchParams(location.search).get('q');
+                if (q0) $('q').value = q0;
+                render();
+            })();
+        </script>
+    </body>
+</html>
