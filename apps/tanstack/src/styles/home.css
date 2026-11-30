@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Landing page (/) and the "All tools" menu — ported from the prototype's
+   prototype.css (Motion section). Shared keyframes (blink, rise, pop, fade,
+   menu-in) live in app.css.
+   ========================================================================== */
+
+/* ---------- Hero demo: typing caret and the sliding task pill ---------- */
+.hero-caret {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 1px;
+    border-radius: 1px;
+    background: #21804f;
+}
+.dark .hero-caret {
+    background: #4ade80;
+}
+.hero-pill {
+    opacity: 0;
+}
+
+@keyframes glow-drift {
+    from {
+        transform: translate(-3%, 2%) scale(1);
+    }
+    to {
+        transform: translate(3%, -3%) scale(1.06);
+    }
+}
+@keyframes line-in {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        filter: none;
+    }
+}
+@keyframes icon-nudge {
+    30% {
+        transform: scale(1.18) rotate(-6deg);
+    }
+    60% {
+        transform: scale(0.96) rotate(3deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* ---- Landing hero demo ---- */
+    .hero-glow {
+        position: absolute;
+        inset: -1.5rem -1rem;
+        z-index: 0;
+        pointer-events: none;
+        filter: blur(36px);
+        opacity: 0.5;
+        background:
+            radial-gradient(60% 55% at 25% 30%, rgb(47 168 102 / 0.35), transparent 70%),
+            radial-gradient(55% 50% at 80% 70%, rgb(14 165 233 / 0.28), transparent 70%);
+        animation: glow-drift 14s ease-in-out infinite alternate;
+    }
+    .dark .hero-glow {
+        opacity: 0.35;
+    }
+    .hero-pill {
+        transition:
+            transform 0.4s var(--ease-out),
+            width 0.4s var(--ease-out),
+            opacity 0.2s ease;
+    }
+    .hero-caret {
+        animation: blink 1s step-end infinite;
+    }
+    .hero-caret.is-typing {
+        animation: none;
+    }
+    .hero-line {
+        opacity: 0;
+        animation: line-in 0.45s var(--ease-out) forwards;
+    }
+    #hero-out {
+        transition: opacity 0.4s ease;
+    }
+    #hero-out.hero-fade {
+        opacity: 0;
+    }
+    .hero-status {
+        opacity: 0;
+    }
+    .hero-status.is-on {
+        animation: pop 0.4s var(--ease-out) 0.25s forwards;
+    }
+
+    /* ---- Scroll reveal (useScrollReveal adds .is-in as items come on screen; --d staggers siblings) ---- */
+    [data-motion] [data-reveal] {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(3px);
+        transition:
+            opacity 0.8s var(--ease-out),
+            transform 0.8s var(--ease-out),
+            filter 0.8s var(--ease-out);
+        transition-delay: var(--d, 0ms);
+    }
+    [data-motion] [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+
+    /* ---- Cards lift a little on hover; their icon gives a small nudge ---- */
+    #tool-groups a,
+    #continue-list button {
+        transition:
+            transform 0.25s var(--ease-out),
+            box-shadow 0.25s ease,
+            border-color 0.2s ease;
+    }
+    #tool-groups a:hover,
+    #continue-list button:hover {
+        transform: translateY(-2px);
+    }
+    #tool-groups a:hover .size-10 svg,
+    #continue-list button:hover .size-10 svg {
+        animation: icon-nudge 0.45s var(--ease-out);
+    }
+
+    /* ---- "All tools" menu: groups cascade in; an item's icon grows on hover ---- */
+    [data-tools-menu][data-state='open'] [data-tools-group] {
+        animation: rise 0.35s var(--ease-out) both;
+    }
+    [data-tools-menu][data-state='open'] [data-tools-group]:nth-child(2) {
+        animation-delay: 30ms;
+    }
+    [data-tools-menu][data-state='open'] [data-tools-group]:nth-child(3) {
+        animation-delay: 60ms;
+    }
+    [data-tools-menu][data-state='open'] [data-tools-group]:nth-child(4) {
+        animation-delay: 90ms;
+    }
+    [data-tools-menu][data-state='open'] [data-tools-group]:nth-child(n + 5) {
+        animation-delay: 120ms;
+    }
+    [data-tool-item] svg {
+        transition: transform 0.25s var(--ease-out);
+    }
+    [data-tool-item]:hover svg {
+        transform: scale(1.12);
+    }
+}
