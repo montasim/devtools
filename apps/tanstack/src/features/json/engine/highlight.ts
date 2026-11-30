@@ -1,6 +1,7 @@
 import { highlightJson } from './format';
 import { escapeHtml } from './types';
 import { highlightXml } from './xml';
+import { highlightYaml } from './yaml';
 
 export type Language = 'json' | 'typescript' | 'yaml' | 'xml' | 'toon' | 'string' | 'text';
 
@@ -18,7 +19,7 @@ export function highlight(text: string, language: Language): string {
                     ': <span class="tok-num">$1</span>',
                 );
         case 'yaml':
-            return plain.replace(/^(\s*-?\s*)([\w."-]+):/gm, '$1<span class="tok-key">$2</span>:');
+            return highlightYaml(text);
         case 'xml':
             return highlightXml(text);
         case 'toon':

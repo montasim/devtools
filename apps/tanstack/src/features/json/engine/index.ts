@@ -9,4 +9,5 @@ export * from './schema';
 export * from './toon';
 export * from './types';
 export * from './xml';
+export * from './yaml';
 export * from './highlight';

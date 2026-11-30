@@ -126,3 +126,55 @@ export const COMPARE_B_XML = `<config app="shop" version="4">
     <region>apac</region>
   </regions>
 </config>`;
+
+// ---------- YAML ----------
+/** The same order as the JSON sample, as YAML (comments, nested maps, a list of items). */
+export const SAMPLE_YAML = `# Sample order
+order:
+  id: ORD-10482
+  placedAt: 2026-11-28T14:32:00Z
+  status: shipped
+  total: 129.5
+  paid: true
+  coupon: null
+customer:
+  name: Ada Lovelace
+  email: ada@example.com
+  newsletter: false
+items:
+  - sku: KB-01
+    name: Mechanical keyboard
+    qty: 1
+    price: 89
+  - sku: MS-07
+    name: Wireless mouse
+    qty: 1
+    price: 29.5
+tags: [priority, gift]`;
+
+/** Compare: an older (A) and newer (B) version of the same YAML config. */
+export const COMPARE_A_YAML = `app: shop
+version: 3
+features:
+  darkMode: true
+  beta: false
+limits:
+  users: 50
+  storageGb: 10
+regions:
+  - eu
+  - us
+owner: Ada`;
+export const COMPARE_B_YAML = `app: shop
+version: 4
+features:
+  darkMode: true
+  beta: true
+  ai: preview
+limits:
+  users: 100
+  storageGb: 10
+regions:
+  - eu
+  - us
+  - apac`;
