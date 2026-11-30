@@ -9,9 +9,10 @@ export interface WorkspaceKeys {
 }
 
 /**
- * Where a tool keeps its documents on this device. Each tool has its own text and settings, and
- * Workspace and Compare each keep their own text, so switching never overwrites the other.
- * (JSON keeps its original keys, so work saved before tools existed is still there.)
+ * Where a tool keeps its documents: the ids of its editor texts in the workspace store (input,
+ * Compare A and B), so switching between Workspace and Compare never overwrites the other.
+ * `options` and `lastTask` are the keys used before the store existed (read once, to bring them over).
+ * (JSON keeps its original ids, so work saved before tools existed is still there.)
  */
 export const workspaceKeys = (tool: ToolId): WorkspaceKeys =>
     tool === 'json'

@@ -1,8 +1,9 @@
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import { useUiStore } from '@/stores/ui-store';
 
 import { type Json, isObject, typeOf } from '../../engine';
 
@@ -13,14 +14,9 @@ const TONE = {
     null: 'tok-null',
 } as const;
 
-/** "Expand all" / "Collapse all" broadcast: a version number plus the target state. */
-export const TreeCommand = createContext<{ version: number; open: boolean }>({
-    version: 0,
-    open: true,
-});
-
 function Node({ name, value, depth }: { name: string | null; value: Json; depth: number }) {
-    const cmd = useContext(TreeCommand);
+    // "Expand all" / "Collapse all" from the result header (the UI store)
+    const cmd = useUiStore((s) => s.tree);
     const [open, setOpen] = useState(depth < 2);
     // A new Expand/Collapse all command applies once (React's "adjust state when a prop changes")
     const [seenCmd, setSeenCmd] = useState(cmd);

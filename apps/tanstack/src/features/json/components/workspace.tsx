@@ -5,14 +5,13 @@ import { toast } from 'sonner';
 
 import { Segmented } from '@/components/ui/segmented';
 import { ShareDialog } from '@/features/share/components/share-dialog';
-import { useLibrary } from '@/features/library/use-library';
 import { useFullScreen } from '@/hooks/use-full-screen';
-import { useStoredState } from '@/hooks/use-stored-state';
+import { useLibraryStore } from '@/stores/library-store';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 import { cn } from '@/lib/utils';
 
 import { useWorkspace } from '../hooks/use-workspace';
 import { TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
-import { workspaceKeys } from '../workspace-keys';
 import type { CodeEditorHandle } from './code-editor';
 import { CompareInputs } from './compare-inputs';
 import { ImportDialog } from './import-dialog';
@@ -32,11 +31,13 @@ const COMPARE_OUTPUT_HEIGHT =
 /** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
-    const { save, addLink } = useLibrary();
+    const save = useLibraryStore((s) => s.save);
+    const addLink = useLibraryStore((s) => s.addLink);
     const tool = toolOf(task);
     // The workspace task to return to from Compare (only one of this tool's own tasks)
-    const [storedLast] = useStoredState<TaskId>(workspaceKeys(tool.id).lastTask, tool.defaultTask);
-    const lastTask = TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
+    const storedLast = useWorkspaceStore((s) => s.lastTask[tool.id]);
+    const lastTask =
+        storedLast && TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
     const refA = useRef<CodeEditorHandle>(null);
     const refB = useRef<CodeEditorHandle>(null);
 

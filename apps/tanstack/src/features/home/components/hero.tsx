@@ -7,7 +7,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 
-import { useShell } from '@/components/layout/app-shell';
+import { openSearch } from '@/stores/ui-store';
 import { useModKey } from '@/components/layout/use-mod-key';
 import { ToolLink } from '@/features/catalog/tool-link';
 import { type CatalogTool, findTool, TOOL_COUNT } from '@/features/catalog/tools';
@@ -20,7 +20,6 @@ const POPULAR = ['JSON', 'Base64', 'Regex tester', 'Hash', 'UUID & IDs']
 
 /** Hero: pitch, search (the fastest way in), main actions, popular tools, and the live demo. */
 export function Hero() {
-    const { openSearch } = useShell();
     const mod = useModKey();
 
     return (

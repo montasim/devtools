@@ -1,9 +1,10 @@
 import { ArrowDown01Icon, ArrowUp01Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { type Dispatch, type SetStateAction, useState } from 'react';
+import { useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
+import { useUiStore } from '@/stores/ui-store';
 
 import {
     CSV_DELIMITERS,
@@ -21,7 +22,6 @@ interface TaskOptionsBarProps {
     task: TaskId;
     options: TaskOptions;
     setOption: SetOption;
-    onTree: Dispatch<SetStateAction<{ version: number; open: boolean }>>;
     /** Compare shows Wrap lines with its other options (it has no status bar). */
     wrap?: boolean;
     onWrapChange?: (wrap: boolean) => void;
@@ -117,7 +117,6 @@ export function TaskOptionsBar({
     task,
     options,
     setOption,
-    onTree,
     wrap,
     onWrapChange,
 }: TaskOptionsBarProps) {
@@ -156,7 +155,7 @@ export function TaskOptionsBar({
         case 'tree':
         case 'xml-tree':
         case 'yaml-tree':
-            return <TreeControls onTree={onTree} />;
+            return <TreeControls />;
         case 'xml-format':
         case 'xml-to-json':
         case 'yaml-to-json':
@@ -316,22 +315,15 @@ function OutputDelimiterControl({
 }
 
 /** Expand / Collapse every branch of a tree. */
-function TreeControls({ onTree }: Pick<TaskOptionsBarProps, 'onTree'>) {
+function TreeControls() {
+    const setTreeOpen = useUiStore((s) => s.setTreeOpen);
     return (
         <>
-            <button
-                type="button"
-                className={linkBtn}
-                onClick={() => onTree((t) => ({ version: t.version + 1, open: true }))}
-            >
+            <button type="button" className={linkBtn} onClick={() => setTreeOpen(true)}>
                 <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
                 Expand
             </button>
-            <button
-                type="button"
-                className={linkBtn}
-                onClick={() => onTree((t) => ({ version: t.version + 1, open: false }))}
-            >
+            <button type="button" className={linkBtn} onClick={() => setTreeOpen(false)}>
                 <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
                 Collapse
             </button>

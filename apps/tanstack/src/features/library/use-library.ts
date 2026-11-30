@@ -1,28 +1,28 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useNow } from '@/hooks/use-now';
-import { useStoredState } from '@/hooks/use-stored-state';
+import { useLibraryStore } from '@/stores/library-store';
 
-import {
-    LIBRARY_KEYS,
-    type OwnedLink,
-    RECENT_DAYS,
-    RECENT_LIMIT,
-    type RecentItem,
-    type SavedItem,
-} from './model';
+import { RECENT_DAYS } from './model';
 
-const newId = () =>
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : String(Date.now() + Math.random());
-
-/** The device-side library: saved items, recent work and the index of links you created. */
+/** The device-side library (the library store), with Recent limited to the last 7 days. */
 export function useLibrary() {
-    const [saved, setSaved] = useStoredState<SavedItem[]>(LIBRARY_KEYS.saved, []);
-    const [storedRecent, setRecent] = useStoredState<RecentItem[]>(LIBRARY_KEYS.recent, []);
-    // Recent work is kept for 7 days
+    const lib = useLibraryStore(
+        useShallow((s) => ({
+            saved: s.saved,
+            storedRecent: s.recent,
+            links: s.links,
+            setSaved: s.setSaved,
+            setRecent: s.setRecent,
+            setLinks: s.setLinks,
+            save: s.save,
+            remember: s.remember,
+            addLink: s.addLink,
+        })),
+    );
     const now = useNow();
+    const { storedRecent, ...rest } = lib;
     const recent = useMemo(
         () =>
             now
@@ -30,40 +30,5 @@ export function useLibrary() {
                 : storedRecent,
         [storedRecent, now],
     );
-    const [links, setLinks] = useStoredState<OwnedLink[]>(LIBRARY_KEYS.links, []);
-
-    const save = useCallback(
-        (item: Omit<SavedItem, 'id' | 'createdAt'>) => {
-            const entry: SavedItem = { ...item, id: newId(), createdAt: Date.now() };
-            setSaved((list) => [entry, ...list]);
-            return entry;
-        },
-        [setSaved],
-    );
-
-    /** Recent keeps the latest work per task; identical content isn't duplicated. */
-    const remember = useCallback(
-        (item: Omit<RecentItem, 'id' | 'createdAt'>) => {
-            if (!item.content.trim()) return;
-            setRecent((list) =>
-                [
-                    { ...item, id: newId(), createdAt: Date.now() },
-                    ...list.filter(
-                        (r) =>
-                            !(r.task === item.task && r.content === item.content) &&
-                            r.createdAt >= Date.now() - RECENT_DAYS * 86_400_000,
-                    ),
-                ].slice(0, RECENT_LIMIT),
-            );
-        },
-        [setRecent],
-    );
-
-    const addLink = useCallback(
-        (link: OwnedLink) =>
-            setLinks((list) => [link, ...list.filter((l) => l.code !== link.code)]),
-        [setLinks],
-    );
-
-    return { saved, setSaved, recent, setRecent, links, setLinks, save, remember, addLink };
+    return { ...rest, recent };
 }

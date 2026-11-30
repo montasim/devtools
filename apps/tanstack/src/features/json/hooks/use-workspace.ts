@@ -2,8 +2,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useDeferredValue, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 
-import { useStoredState } from '@/hooks/use-stored-state';
-import { useLibrary } from '@/features/library/use-library';
+import { useLibraryStore } from '@/stores/library-store';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 
 import {
     COMPARE_A,
@@ -63,26 +63,43 @@ function toastWithUndo(message: string, undo: () => void) {
 /** All workspace state and actions. Components stay presentational. */
 export function useWorkspace(task: TaskId) {
     const navigate = useNavigate();
-    const { remember } = useLibrary();
+    const remember = useLibraryStore((s) => s.remember);
     const def = TASKS[task];
     const tool = toolOf(task);
     const isCompare = !!def.twoInputs;
     // Each tool keeps its own text and settings
     const keys = workspaceKeys(tool.id);
 
-    const [input, setInput] = useStoredState(inputKey(task), '');
-    const [compareA, setCompareA] = useStoredState(keys.compareA, '');
-    const [compareB, setCompareB] = useStoredState(keys.compareB, '');
-    const [options, setOptions] = useStoredState<TaskOptions>(keys.options, DEFAULT_OPTIONS);
-    const [, setLastTask] = useStoredState<TaskId>(keys.lastTask, tool.defaultTask);
+    // Documents and settings live in the workspace store (saved on this device)
+    const inputId = inputKey(task);
+    const input = useWorkspaceStore((s) => s.docs[inputId] ?? '');
+    const compareA = useWorkspaceStore((s) => s.docs[keys.compareA] ?? '');
+    const compareB = useWorkspaceStore((s) => s.docs[keys.compareB] ?? '');
+    const storedOptions = useWorkspaceStore((s) => s.options[tool.id]);
+    const options = useMemo<TaskOptions>(
+        () => ({ ...DEFAULT_OPTIONS, ...storedOptions }),
+        [storedOptions],
+    );
+    const setDoc = useWorkspaceStore((s) => s.setDoc);
+    const setOptions = useWorkspaceStore((s) => s.setOptions);
+    const setLastTask = useWorkspaceStore((s) => s.setLastTask);
+    const setInput = useCallback((v: string) => setDoc(inputId, v), [setDoc, inputId]);
+    const setCompareA = useCallback(
+        (v: string) => setDoc(keys.compareA, v),
+        [setDoc, keys.compareA],
+    );
+    const setCompareB = useCallback(
+        (v: string) => setDoc(keys.compareB, v),
+        [setDoc, keys.compareB],
+    );
 
     // Workspace and Compare keep separate text (switching modes never overwrites the other)
     const text = isCompare ? compareA : input;
     const setText = isCompare ? setCompareA : setInput;
 
     useEffect(() => {
-        if (!isCompare) setLastTask(task);
-    }, [task, isCompare, setLastTask]);
+        if (!isCompare) setLastTask(tool.id, task);
+    }, [task, isCompare, setLastTask, tool.id]);
 
     // Typing stays instant; the result follows a beat behind for big inputs
     const deferredA = useDeferredValue(text);
@@ -254,8 +271,8 @@ export function useWorkspace(task: TaskId) {
 
     const setOption = useCallback(
         <K extends keyof TaskOptions>(key: K, value: TaskOptions[K]) =>
-            setOptions((o) => ({ ...o, [key]: value })),
-        [setOptions],
+            setOptions(tool.id, (o) => ({ ...o, [key]: value }), DEFAULT_OPTIONS),
+        [setOptions, tool.id],
     );
 
     return {

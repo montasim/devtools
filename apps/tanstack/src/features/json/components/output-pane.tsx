@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCopy } from '@/hooks/use-copy';
 import { useFullScreen } from '@/hooks/use-full-screen';
-import { useStoredState } from '@/hooks/use-stored-state';
 import { cn } from '@/lib/utils';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 
 import { FileNameDialog } from '../download/file-name-dialog';
 import { formatsFor } from '../download/formats';
@@ -27,7 +27,6 @@ import { DownloadButton } from './download-button';
 import { DiffSummary } from './result/compare-view';
 import { ResultContent } from './result/result-content';
 import { EmptyState, ErrorState, FailedState, NeedBState } from './result/states';
-import { TreeCommand } from './result/tree-view';
 import { ResultTransition } from './result-transition';
 import { hasTaskOptions, OptionSeg, TaskOptionsBar } from './task-options';
 
@@ -78,8 +77,8 @@ function useResultMotion(task: TaskId, o: TaskOptions) {
 
 export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
     const { task, def, outcome, options, setOption } = ws;
-    const [wrap, setWrap] = useStoredState('workspace:out-wrap', false);
-    const [tree, setTree] = useState({ version: 0, open: true });
+    const wrap = useWorkspaceStore((s) => s.outWrap);
+    const setWrap = useWorkspaceStore((s) => s.setOutWrap);
     const { copy, copied } = useCopy();
     const download = useDownload();
     // Full screen: the result fills the window; Esc (or the same button) brings it back
@@ -162,7 +161,6 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                                 task={task}
                                 options={options}
                                 setOption={setOption}
-                                onTree={setTree}
                                 wrap={wrap}
                                 onWrapChange={
                                     ws.isCompare && options.compare.view === 'side'
@@ -250,7 +248,7 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                 dir={motion.dir}
                 className={cn('min-h-0 flex-1 overflow-auto', ws.isCompare && 'no-scrollbar')}
             >
-                <TreeCommand.Provider value={tree}>{renderBody()}</TreeCommand.Provider>
+                {renderBody()}
             </ResultTransition>
 
             {/* Status bar. Not in Compare: its header already shows the count, and Wrap lines does not apply there */}

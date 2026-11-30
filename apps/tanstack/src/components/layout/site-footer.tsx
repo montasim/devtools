@@ -14,7 +14,7 @@ import { CATALOG, type CatalogTool, TOOL_COUNT } from '@/features/catalog/tools'
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { cn } from '@/lib/utils';
 
-import { useShell } from './app-shell';
+import { openShortcuts } from '@/stores/ui-store';
 import { Logo } from './logo';
 
 const linkClass =
@@ -88,7 +88,6 @@ function FooterToolLink({ tool }: { tool: CatalogTool }) {
 
 /** Footer for the pages that scroll (Home, My library, legal pages). The workspace fills the screen, so it has none. */
 export function SiteFooter({ className }: { className?: string }) {
-    const { openShortcuts } = useShell();
     const ref = useScrollReveal<HTMLElement>();
     const topSpace = useTopSpace();
 

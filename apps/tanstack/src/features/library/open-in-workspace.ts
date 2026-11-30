@@ -1,6 +1,6 @@
 import { TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { documentKey, workspaceKeys } from '@/features/json/workspace-keys';
-import { storage } from '@/lib/storage';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 
 /**
  * Put content into the right workspace document before navigating there.
@@ -11,7 +11,8 @@ export function loadIntoWorkspace(item: {
     content: string;
     contentB?: string | null;
 }) {
-    storage.set(documentKey(item.task), item.content);
+    const { setDoc } = useWorkspaceStore.getState();
+    setDoc(documentKey(item.task), item.content);
     const def = TASKS[item.task];
-    if (def.twoInputs) storage.set(workspaceKeys(def.tool).compareB, item.contentB ?? '');
+    if (def.twoInputs) setDoc(workspaceKeys(def.tool).compareB, item.contentB ?? '');
 }

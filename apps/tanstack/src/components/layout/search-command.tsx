@@ -30,7 +30,7 @@ import type { LibraryTab } from '@/features/library/model';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useLibrary } from '@/features/library/use-library';
 
-import { useTheme } from './theme';
+import { useThemeStore } from '@/stores/theme-store';
 
 interface SearchCommandProps {
     open: boolean;
@@ -143,7 +143,7 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCommandProps) {
     const navigate = useNavigate();
     const { saved, recent, links } = useLibrary();
-    const { toggle } = useTheme();
+    const toggle = useThemeStore((s) => s.toggle);
     const [q, setQ] = useState('');
     const [justOpened, setJustOpened] = useState(false);
 
