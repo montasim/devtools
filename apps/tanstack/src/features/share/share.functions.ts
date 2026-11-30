@@ -1,0 +1,166 @@
+import { createServerFn } from '@tanstack/react-start';
+import { getRequest } from '@tanstack/react-start/server';
+
+import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { sendMail } from '@/server/email/mailer.server';
+import { renderShareLinkEmail } from '@/server/email/share-link-email';
+import { env } from '@/server/env.server';
+
+import {
+    codeSchema,
+    createShareInput,
+    EXPIRY,
+    emailInput,
+    ownerInput,
+    type ShareOptions,
+    statsInput,
+    unlockInput,
+} from './schemas';
+import {
+    countView,
+    findLink,
+    findLinks,
+    hashPassword,
+    insertLink,
+    linkState,
+    newOwnerToken,
+    revokeLink,
+    sha256,
+    verifyPassword,
+} from './share.server';
+
+/** What a viewer receives. Content is only included once the link is open (and unlocked). */
+export type SharedView =
+    | { status: 'not-found' | 'expired' | 'revoked' }
+    | { status: 'locked'; code: string; task: TaskId }
+    | {
+          status: 'open';
+          code: string;
+          task: TaskId;
+          title: string | null;
+          content: string;
+          contentB: string | null;
+          options: ShareOptions;
+          views: number;
+          createdAt: string;
+          expiresAt: string | null;
+          protected: boolean;
+      };
+
+const origin = () => {
+    try {
+        return new URL(getRequest().url).origin;
+    } catch {
+        return env.BASE_URL;
+    }
+};
+
+/** Create a read-only link. Returns the owner token — kept only in the creator's browser. */
+export const createShare = createServerFn({ method: 'POST' })
+    .validator(createShareInput)
+    .handler(async ({ data }) => {
+        const ttl = EXPIRY[data.expiry];
+        const ownerToken = newOwnerToken();
+        const row = await insertLink({
+            task: data.task,
+            title: data.title || null,
+            content: data.content,
+            contentB: data.task === 'compare' ? (data.contentB ?? '') : null,
+            options: data.options,
+            passwordHash: data.password ? await hashPassword(data.password) : null,
+            ownerTokenHash: sha256(ownerToken),
+            expiresAt: ttl ? new Date(Date.now() + ttl) : null,
+        });
+        return {
+            code: row.code,
+            url: `${origin()}/s/${row.code}`,
+            ownerToken,
+            expiresAt: row.expiresAt?.toISOString() ?? null,
+        };
+    });
+
+function openView(link: NonNullable<Awaited<ReturnType<typeof findLink>>>): SharedView {
+    return {
+        status: 'open',
+        code: link.code,
+        task: link.task as TaskId,
+        title: link.title,
+        content: link.content,
+        contentB: link.contentB,
+        options: link.options,
+        views: link.views + 1,
+        createdAt: link.createdAt.toISOString(),
+        expiresAt: link.expiresAt?.toISOString() ?? null,
+        protected: !!link.passwordHash,
+    };
+}
+
+/** Read a link for viewing. Counts a view only when the content is actually shown. */
+export const getShare = createServerFn({ method: 'GET' })
+    .validator(codeSchema)
+    .handler(async ({ data: code }): Promise<SharedView> => {
+        const link = await findLink(code);
+        if (!link) return { status: 'not-found' };
+        const state = linkState(link);
+        if (state !== 'live') return { status: state };
+        if (link.passwordHash) return { status: 'locked', code, task: link.task as TaskId };
+        await countView(code);
+        return openView(link);
+    });
+
+/** Unlock a password-protected link. A wrong password returns `{ ok: false }`. */
+export const unlockShare = createServerFn({ method: 'POST' })
+    .validator(unlockInput)
+    .handler(async ({ data }): Promise<{ ok: true; view: SharedView } | { ok: false }> => {
+        const link = await findLink(data.code);
+        if (!link || linkState(link) !== 'live' || !link.passwordHash) return { ok: false };
+        if (!(await verifyPassword(data.password, link.passwordHash))) return { ok: false };
+        await countView(data.code);
+        return { ok: true, view: openView(link) };
+    });
+
+/** Stop a link from opening. Only the creator (holder of the owner token) can. */
+export const revokeShare = createServerFn({ method: 'POST' })
+    .validator(ownerInput)
+    .handler(async ({ data }) => {
+        const link = await findLink(data.code);
+        if (!link || link.ownerTokenHash !== sha256(data.ownerToken))
+            throw new Error('You can only revoke links you created on this device.');
+        await revokeLink(data.code);
+        return { revoked: true };
+    });
+
+/** Views and status for the links listed in My library. */
+export const getLinkStats = createServerFn({ method: 'POST' })
+    .validator(statsInput)
+    .handler(async ({ data }) => {
+        if (!data.codes.length) return [];
+        const rows = await findLinks(data.codes);
+        return rows.map((r) => ({
+            code: r.code,
+            views: r.views,
+            state: linkState(r),
+            expiresAt: r.expiresAt?.toISOString() ?? null,
+        }));
+    });
+
+/** Email the link to someone (Resend). Owner-only, so the app can't be used to send mail for others. */
+export const emailShare = createServerFn({ method: 'POST' })
+    .validator(emailInput)
+    .handler(async ({ data }) => {
+        const link = await findLink(data.code);
+        if (!link || link.ownerTokenHash !== sha256(data.ownerToken))
+            throw new Error('You can only email links you created on this device.');
+        if (linkState(link) !== 'live')
+            throw new Error('This link no longer opens, so it can’t be sent.');
+        const mail = renderShareLinkEmail({
+            url: `${origin()}/s/${link.code}`,
+            title: link.title,
+            taskLabel: TASKS[link.task as TaskId]?.label ?? 'JSON',
+            expiresAt: link.expiresAt,
+            protectedByPassword: !!link.passwordHash,
+            note: data.note,
+        });
+        await sendMail({ to: data.to, ...mail });
+        return { sent: true };
+    });

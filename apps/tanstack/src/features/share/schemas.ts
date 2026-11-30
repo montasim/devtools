@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+import { TASK_IDS } from '@/features/json/tasks/registry';
+
+/** Input contracts for the share server functions (shared by client and server). */
+export const EXPIRY = {
+    '1h': 3_600_000,
+    '1d': 86_400_000,
+    '7d': 7 * 86_400_000,
+    '30d': 30 * 86_400_000,
+    never: null,
+} as const;
+export type Expiry = keyof typeof EXPIRY;
+
+const MAX_CONTENT = 1_000_000; // 1 MB of text per side
+export const codeSchema = z.string().regex(/^[a-z2-9]{8}$/, 'Invalid link code');
+
+/** Task options travel with the link so the viewer sees the same result (indent, filters…). */
+export const shareOptionsSchema = z
+    .object({
+        indent: z.union([z.literal(2), z.literal(4), z.literal('tab')]),
+        sortKeys: z.boolean(),
+        rootName: z.string().max(60),
+        schemaMode: z.enum(['generate', 'check']),
+        schemaText: z.string().max(100_000),
+        compare: z.object({
+            view: z.enum(['list', 'side']),
+            ignoreOrder: z.boolean(),
+            ignoreCase: z.boolean(),
+        }),
+    })
+    .partial();
+export type ShareOptions = z.infer<typeof shareOptionsSchema>;
+
+export const createShareInput = z.object({
+    task: z.enum(TASK_IDS),
+    title: z.string().trim().max(80).optional(),
+    content: z.string().min(1).max(MAX_CONTENT),
+    contentB: z.string().max(MAX_CONTENT).optional(),
+    options: shareOptionsSchema.default({}),
+    expiry: z.enum(['1h', '1d', '7d', '30d', 'never']),
+    password: z.string().min(1).max(200).optional(),
+});
+
+export const unlockInput = z.object({ code: codeSchema, password: z.string().min(1).max(200) });
+export const ownerInput = z.object({ code: codeSchema, ownerToken: z.string().min(16).max(100) });
+export const statsInput = z.object({ codes: z.array(codeSchema).max(200) });
+export const emailInput = ownerInput.extend({
+    to: z.string().trim().email('Enter a valid email address').max(254),
+    note: z.string().trim().max(500).optional(),
+});
