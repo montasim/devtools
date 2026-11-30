@@ -1,4 +1,4 @@
-import { TASKS, type TaskId, type ToolId } from './tasks/registry';
+import { TASKS, type TaskId, TOOLS, type ToolId } from './tasks/registry';
 
 export interface WorkspaceKeys {
     input: string;
@@ -30,8 +30,18 @@ export const workspaceKeys = (tool: ToolId): WorkspaceKeys =>
               lastTask: `${tool}:last-task`,
           };
 
-/** The key that holds the main editor's text for a task. */
-export const documentKey = (task: TaskId) => {
-    const keys = workspaceKeys(TASKS[task].tool);
-    return TASKS[task].twoInputs ? keys.compareA : keys.input;
+/**
+ * The workspace text a single-input task edits. A task that reads another language than its tool
+ * (YAML's From JSON) keeps its own text, so the YAML stays put. JSON's tasks all share one text.
+ */
+export const inputKey = (task: TaskId) => {
+    const { tool, input } = TASKS[task];
+    const keys = workspaceKeys(tool);
+    return tool !== 'json' && input !== TASKS[TOOLS[tool].defaultTask].input
+        ? `${keys.input}:${input}`
+        : keys.input;
 };
+
+/** The key that holds the main editor's text for a task. */
+export const documentKey = (task: TaskId) =>
+    TASKS[task].twoInputs ? workspaceKeys(TASKS[task].tool).compareA : inputKey(task);

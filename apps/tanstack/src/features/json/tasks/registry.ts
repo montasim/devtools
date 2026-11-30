@@ -21,7 +21,7 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 
 /** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
-export const TOOL_IDS = ['json', 'xml'] as const;
+export const TOOL_IDS = ['json', 'xml', 'yaml'] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
     typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
@@ -49,9 +49,15 @@ export const TASK_IDS = [
     'xml-tree',
     'xml-to-json',
     'xml-compare',
+    'yaml-format',
+    'yaml-validate',
+    'yaml-tree',
+    'yaml-to-json',
+    'yaml-from-json',
+    'yaml-compare',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
-export type InputKind = 'json' | 'toon' | 'text' | 'xml';
+export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml';
 
 export interface TaskDef {
     id: TaskId;
@@ -260,6 +266,63 @@ export const TASKS: Record<TaskId, TaskDef> = {
         input: 'xml',
         twoInputs: true,
     },
+
+    // ---------- YAML (the old YAML tool's Format, YAML → JSON, JSON → YAML and Validate, plus Tree view and Compare) ----------
+    'yaml-format': {
+        id: 'yaml-format',
+        tool: 'yaml',
+        slug: 'format',
+        label: 'Format',
+        description: 'Tidy the indentation (comments are kept)',
+        icon: TextIndentIcon,
+        input: 'yaml',
+    },
+    'yaml-validate': {
+        id: 'yaml-validate',
+        tool: 'yaml',
+        slug: 'validate',
+        label: 'Validate',
+        description: 'Find and explain syntax errors',
+        icon: CheckmarkCircle02Icon,
+        input: 'yaml',
+    },
+    'yaml-tree': {
+        id: 'yaml-tree',
+        tool: 'yaml',
+        slug: 'tree',
+        label: 'Tree view',
+        description: 'Browse nested keys step by step',
+        icon: HierarchySquare01Icon,
+        input: 'yaml',
+    },
+    'yaml-to-json': {
+        id: 'yaml-to-json',
+        tool: 'yaml',
+        slug: 'to-json',
+        label: 'To JSON',
+        description: 'Turn YAML into JSON',
+        icon: Exchange01Icon,
+        input: 'yaml',
+    },
+    'yaml-from-json': {
+        id: 'yaml-from-json',
+        tool: 'yaml',
+        slug: 'from-json',
+        label: 'From JSON',
+        description: 'Turn JSON into YAML',
+        icon: FileScriptIcon,
+        input: 'json',
+    },
+    'yaml-compare': {
+        id: 'yaml-compare',
+        tool: 'yaml',
+        slug: 'compare',
+        label: 'Compare',
+        description: 'See what changed between two versions',
+        icon: GitCompareIcon,
+        input: 'yaml',
+        twoInputs: true,
+    },
 };
 
 export interface TaskGroup {
@@ -322,6 +385,23 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'xml-format',
         compareTask: 'xml-compare',
     },
+    yaml: {
+        id: 'yaml',
+        name: 'YAML',
+        icon: FileScriptIcon,
+        groups: [
+            { name: 'Clean up', tasks: ['yaml-format'] },
+            { name: 'Check', tasks: ['yaml-validate'] },
+            { name: 'Explore', tasks: ['yaml-tree'] },
+            { name: 'Convert YAML to…', tasks: ['yaml-to-json'] },
+            { name: 'Convert to YAML', tasks: ['yaml-from-json'] },
+        ],
+        menuColumns: [['Clean up', 'Check'], ['Explore', 'Convert to YAML'], ['Convert YAML to…']],
+        quick: ['yaml-format', 'yaml-validate', 'yaml-tree', 'yaml-to-json', 'yaml-from-json'],
+        filterHint: 'e.g. “json” or “tree”',
+        defaultTask: 'yaml-format',
+        compareTask: 'yaml-compare',
+    },
 };
 
 /** A tool's tasks in menu order (Compare excluded — it has its own switch). */
@@ -354,6 +434,12 @@ export const INPUT_COPY: Record<
         noun: 'TOON',
     },
     text: { title: 'Your text', icon: TextIcon, placeholder: 'Paste any text here', noun: 'text' },
+    yaml: {
+        title: 'Your YAML',
+        icon: FileScriptIcon,
+        placeholder: 'paste: your YAML here',
+        noun: 'YAML',
+    },
     xml: {
         title: 'Your XML',
         icon: Xml01Icon,

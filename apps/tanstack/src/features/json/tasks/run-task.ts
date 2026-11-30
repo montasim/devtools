@@ -27,7 +27,13 @@ import {
     xmlToJson,
     type XmlDocument,
     type XmlStats,
+    formatYaml,
+    jsonToYaml,
+    parseYaml,
+    type YamlDocument,
 } from '../engine';
+import type { LineCounter } from 'yaml';
+
 import type { TaskOptions } from './options';
 import { type InputKind, TASKS, type TaskId } from './registry';
 
@@ -41,6 +47,10 @@ export type ReadResult =
           value?: Json;
           text: string;
           /** XML input: the parsed document. */ xml?: XmlDocument;
+          /** YAML input: the document and its line positions. */ yaml?: {
+              doc: YamlDocument;
+              lines: LineCounter;
+          };
       };
 
 const byteSize = (s: string) => new TextEncoder().encode(s).length;
@@ -54,6 +64,19 @@ export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(
 export function readInput(text: string, kind: InputKind): ReadResult {
     if (!text.trim()) return { status: 'empty', kind };
     if (kind === 'text') return { status: 'ok', kind, text };
+    if (kind === 'yaml') {
+        const r = parseYaml(text);
+        if (r.ok)
+            return {
+                status: 'ok',
+                kind,
+                text,
+                value: r.value,
+                yaml: { doc: r.doc, lines: r.lines },
+            };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
     if (kind === 'xml') {
         const r = parseXml(text);
         if (r.ok) return { status: 'ok', kind, text, xml: r.doc, value: xmlToJson(r.doc) };
@@ -87,7 +110,11 @@ export function readInput(text: string, kind: InputKind): ReadResult {
 // ---------- Result model (rendered by components/result/*) ----------
 export type ResultView =
     | { kind: 'code'; text: string; language: Language; wrap?: boolean }
-    | { kind: 'validate'; report: InspectReport }
+    | {
+          kind: 'validate';
+          report: InspectReport;
+          /** "YAML"… (default JSON; JSON also offers the schema check). */ noun?: string;
+      }
     | { kind: 'inspect'; report: InspectReport }
     | { kind: 'tree'; value: Json }
     | { kind: 'table'; cols: string[]; rows: Record<string, Json | undefined>[] }
@@ -267,6 +294,59 @@ export function runTask(
             });
             return {
                 view: { kind: 'compare', changes, a: v, b },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+        // ---------- YAML ----------
+        case 'yaml-format': {
+            const s = formatYaml(input.yaml!.doc, options.indent);
+            return code(s, 'yaml', 'formatted.yaml', 'text/yaml', { meta: sizeLabel(s) });
+        }
+        case 'yaml-validate':
+            return {
+                view: { kind: 'validate', report: inspectJson(v, input.text), noun: 'YAML' },
+                copy: null,
+                filename: 'data.yaml',
+                mime: 'text/yaml',
+                meta: 'Checked just now',
+            };
+        case 'yaml-tree':
+            return {
+                view: { kind: 'tree', value: v },
+                copy: formatYaml(input.yaml!.doc, 2),
+                filename: 'data.yaml',
+                mime: 'text/yaml',
+                meta: 'Click a row to open or close it',
+            };
+        case 'yaml-to-json': {
+            const s = formatJson(v, options.indent);
+            return code(s, 'json', 'data.json', 'application/json', { meta: sizeLabel(s) });
+        }
+        case 'yaml-from-json': {
+            const s = jsonToYaml(v, options.indent);
+            return code(s, 'yaml', 'data.yaml', 'text/yaml', { meta: sizeLabel(s) });
+        }
+        case 'yaml-compare': {
+            const b = inputB?.value as Json;
+            const changes = diffJson(v, b, {
+                ignoreOrder: options.compare.ignoreOrder,
+                ignoreCase: options.compare.ignoreCase,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: v,
+                    b,
+                    sides: {
+                        a: formatYaml(input.yaml!.doc, 2),
+                        b: formatYaml(inputB!.yaml!.doc, 2),
+                        language: 'yaml',
+                    },
+                },
                 copy: compareReport(changes),
                 filename: 'differences.txt',
                 mime: 'text/plain',

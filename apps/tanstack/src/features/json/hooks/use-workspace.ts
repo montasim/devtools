@@ -17,12 +17,16 @@ import {
     SAMPLE_TOON,
     SAMPLE_XML,
     xmlPathLines,
+    yamlPathLines,
+    SAMPLE_YAML,
+    COMPARE_A_YAML,
+    COMPARE_B_YAML,
 } from '../engine';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
 import { TASKS, type TaskId, taskParams, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
-import { workspaceKeys } from '../workspace-keys';
+import { inputKey, workspaceKeys } from '../workspace-keys';
 
 export type Outcome =
     | { status: 'empty' }
@@ -47,7 +51,7 @@ export function useWorkspace(task: TaskId) {
     // Each tool keeps its own text and settings
     const keys = workspaceKeys(tool.id);
 
-    const [input, setInput] = useStoredState(keys.input, '');
+    const [input, setInput] = useStoredState(inputKey(task), '');
     const [compareA, setCompareA] = useStoredState(keys.compareA, '');
     const [compareB, setCompareB] = useStoredState(keys.compareB, '');
     const [options, setOptions] = useStoredState<TaskOptions>(keys.options, DEFAULT_OPTIONS);
@@ -95,7 +99,11 @@ export function useWorkspace(task: TaskId) {
         if (outcome.status === 'error-b') b.set(outcome.read.error.line, 'err');
         // Where each path sits in the editors (XML maps its converted paths back to element lines)
         const linesOf = (text: string, r: typeof read | null) =>
-            r?.status === 'ok' && r.xml ? xmlPathLines(r.xml) : pathLines(text);
+            r?.status === 'ok' && r.xml
+                ? xmlPathLines(r.xml)
+                : r?.status === 'ok' && r.yaml
+                  ? yamlPathLines(r.yaml.doc, r.yaml.lines)
+                  : pathLines(text);
         if (outcome.status === 'ok' && outcome.result.view.kind === 'compare') {
             const la = linesOf(deferredA, read);
             const lb = linesOf(deferredB, readB);
@@ -135,9 +143,18 @@ export function useWorkspace(task: TaskId) {
         const prevA = text;
         const prevB = compareB;
         if (isCompare) {
-            const xml = def.input === 'xml';
-            const a = xml ? COMPARE_A_XML : JSON.stringify(COMPARE_A, null, 2);
-            const b = xml ? COMPARE_B_XML : JSON.stringify(COMPARE_B, null, 2);
+            const a =
+                def.input === 'xml'
+                    ? COMPARE_A_XML
+                    : def.input === 'yaml'
+                      ? COMPARE_A_YAML
+                      : JSON.stringify(COMPARE_A, null, 2);
+            const b =
+                def.input === 'xml'
+                    ? COMPARE_B_XML
+                    : def.input === 'yaml'
+                      ? COMPARE_B_YAML
+                      : JSON.stringify(COMPARE_B, null, 2);
             setCompareA(a);
             setCompareB(b);
             const lost = (prevA.trim() && prevA !== a) || (prevB.trim() && prevB !== b);
@@ -151,13 +168,15 @@ export function useWorkspace(task: TaskId) {
         const sample =
             def.input === 'xml'
                 ? SAMPLE_XML
-                : def.input === 'toon'
-                  ? SAMPLE_TOON
-                  : task === 'unescape'
-                    ? SAMPLE_ESCAPED
-                    : def.input === 'text'
-                      ? SAMPLE_TEXT
-                      : JSON.stringify(SAMPLE, null, 2);
+                : def.input === 'yaml'
+                  ? SAMPLE_YAML
+                  : def.input === 'toon'
+                    ? SAMPLE_TOON
+                    : task === 'unescape'
+                      ? SAMPLE_ESCAPED
+                      : def.input === 'text'
+                        ? SAMPLE_TEXT
+                        : JSON.stringify(SAMPLE, null, 2);
         setText(sample);
         if (prevA.trim() && prevA !== sample)
             toastWithUndo('Sample data loaded', () => setText(prevA));
