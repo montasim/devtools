@@ -12,19 +12,21 @@ import { useMemo, useState } from 'react';
 import { formatBytes, type InspectReport, type XmlStats } from '../../engine';
 import { StatCard, SuccessBanner } from './stat-card';
 
-/** Validate: a clear "valid" message plus a few useful facts. */
+/** Validate: a clear "valid" message plus a few useful facts (JSON, or data read from YAML). */
 export function ValidateView({
     report,
+    noun = 'JSON',
     onCheckSchema,
 }: {
     report: InspectReport;
+    noun?: string;
     onCheckSchema?: () => void;
 }) {
     return (
         <div className="p-5">
             <SuccessBanner
                 icon={CheckmarkCircle02Icon}
-                title="This is valid JSON"
+                title={`This is valid ${noun}`}
                 body="No syntax errors found. Ready to use."
             />
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

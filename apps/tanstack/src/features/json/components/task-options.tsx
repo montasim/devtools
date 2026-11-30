@@ -66,6 +66,7 @@ const INDENTS: SegmentedItem<string>[] = [
     { value: '4', label: '4' },
     { value: 'tab', label: 'Tab' },
 ];
+const SPACE_INDENTS = INDENTS.filter((i) => i.value !== 'tab');
 
 /** TypeScript's root type name: typing stays free, an empty name falls back to "Root". */
 function TypeNameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -137,10 +138,15 @@ export function TaskOptionsBar({
             );
         case 'tree':
         case 'xml-tree':
+        case 'yaml-tree':
             return <TreeControls onTree={onTree} />;
         case 'xml-format':
         case 'xml-to-json':
+        case 'yaml-to-json':
             return <IndentControl options={options} setOption={setOption} />;
+        case 'yaml-format':
+        case 'yaml-from-json':
+            return <IndentControl options={options} setOption={setOption} allowTab={false} />;
         case 'csv':
             return (
                 <span
@@ -151,7 +157,8 @@ export function TaskOptionsBar({
                 </span>
             );
         case 'compare':
-        case 'xml-compare': {
+        case 'xml-compare':
+        case 'yaml-compare': {
             const xml = task === 'xml-compare';
             return (
                 <>
@@ -204,17 +211,26 @@ export const hasTaskOptions = (task: TaskId) =>
         'xml-to-json',
         'xml-tree',
         'xml-compare',
+        'yaml-format',
+        'yaml-tree',
+        'yaml-to-json',
+        'yaml-from-json',
+        'yaml-compare',
     ].includes(task);
 
-/** Indent 2 · 4 · Tab (Format, and XML → JSON). */
-function IndentControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+/** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML output has no Tab: it indents with spaces only. */
+function IndentControl({
+    options,
+    setOption,
+    allowTab = true,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'> & { allowTab?: boolean }) {
     return (
         <span className="flex items-center gap-2">
             <span className="text-slate-500 dark:text-slate-400">Indent</span>
             <OptionSeg
                 ariaLabel="indent"
-                items={INDENTS}
-                value={String(options.indent)}
+                items={allowTab ? INDENTS : SPACE_INDENTS}
+                value={!allowTab && options.indent === 'tab' ? '2' : String(options.indent)}
                 onChange={(v) => setOption('indent', (v === 'tab' ? 'tab' : Number(v)) as Indent)}
             />
         </span>

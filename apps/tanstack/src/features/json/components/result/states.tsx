@@ -186,6 +186,14 @@ const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: str
         ],
         rule: 'Exactly one root element wraps everything',
     },
+    yaml: {
+        pairs: [
+            ['No space after colon: ', 'name:Ada→name: Ada'],
+            ['List item without space: ', '-apple→- apple'],
+            ['Unquoted colon: ', 'note: a: b→note: "a: b"'],
+        ],
+        rule: 'Indent with spaces, never tabs',
+    },
 };
 
 /** Validate with an error: what's wrong, how to fix it, and the usual suspects. */

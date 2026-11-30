@@ -299,7 +299,11 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                     <ErrorState
                         error={outcome.read.error}
                         variant={
-                            task === 'validate' || task === 'xml-validate' ? 'validate' : 'default'
+                            task === 'validate' ||
+                            task === 'xml-validate' ||
+                            task === 'yaml-validate'
+                                ? 'validate'
+                                : 'default'
                         }
                         input={def.input}
                         onShowLine={() => showLine(outcome.read.error.line, outcome.read.error.col)}

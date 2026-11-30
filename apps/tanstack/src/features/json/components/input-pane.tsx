@@ -147,7 +147,11 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
             value={ws.text}
             onChange={ws.setText}
             placeholder={copy.placeholder}
-            colour={ws.def.input === 'json' || ws.def.input === 'xml' ? ws.def.input : false}
+            colour={
+                ws.def.input === 'json' || ws.def.input === 'xml' || ws.def.input === 'yaml'
+                    ? ws.def.input
+                    : false
+            }
             status={inputStatus(ws)}
             meta={sizeLabel(ws.text)}
             error={ws.read.status === 'error' ? ws.read.error : null}

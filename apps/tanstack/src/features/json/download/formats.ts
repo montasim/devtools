@@ -81,9 +81,15 @@ export function formatsFor(
     const content = copy ?? '';
     const list: DownloadFormat[] = [];
     const isCompare = view.kind === 'compare';
-    // XML results (Tree view copies XML) are drawn as XML in pages, images and Word
+    // XML and YAML results (their Tree view copies XML / YAML) are drawn as XML in pages, images and Word
     const language: Language =
-        view.kind === 'code' ? view.language : isCompare ? 'text' : e === 'xml' ? 'xml' : 'json';
+        view.kind === 'code'
+            ? view.language
+            : isCompare
+              ? 'text'
+              : e === 'xml' || e === 'yaml'
+                ? e
+                : 'json';
 
     list.push({
         id: 'main',
@@ -253,7 +259,8 @@ export function formatsFor(
             build: text(content, 'text/plain'),
         });
 
-    const codeText = view.kind === 'tree' && e !== 'xml' ? formatJson(view.value, 2) : content;
+    const codeText =
+        view.kind === 'tree' && e !== 'xml' && e !== 'yaml' ? formatJson(view.value, 2) : content;
     list.push({
         id: 'md',
         group: 'Documents',

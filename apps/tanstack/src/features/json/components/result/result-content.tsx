@@ -43,7 +43,14 @@ export function ResultContent({
                 />
             );
         case 'validate':
-            return <ValidateView report={view.report} onCheckSchema={onCheckSchema} />;
+            return (
+                <ValidateView
+                    report={view.report}
+                    noun={view.noun}
+                    // The schema check reads JSON, so only JSON offers it
+                    onCheckSchema={view.noun ? undefined : onCheckSchema}
+                />
+            );
         case 'xml-validate':
             return <XmlValidateView stats={view.stats} size={view.size} />;
         case 'inspect':

@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 import { highlight } from '../engine';
 
-export type EditorColour = 'json' | 'xml' | false;
+export type EditorColour = 'json' | 'xml' | 'yaml' | false;
 
 export type LineMark = 'changed' | 'added' | 'removed' | 'err';
 

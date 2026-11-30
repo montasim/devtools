@@ -105,7 +105,7 @@ export function CompareInputs({
                 value={ws.text}
                 onChange={ws.setText}
                 placeholder='{ "paste": "the older version here" }'
-                colour={ws.def.input === 'xml' ? 'xml' : 'json'}
+                colour={ws.def.input === 'xml' || ws.def.input === 'yaml' ? ws.def.input : 'json'}
                 status={inputStatus(ws)}
                 meta={sizeLabel(ws.text)}
                 error={ws.read.status === 'error' ? ws.read.error : null}
@@ -201,7 +201,7 @@ export function CompareInputs({
                 value={ws.compareB}
                 onChange={ws.setCompareB}
                 placeholder='{ "paste": "the newer version here" }'
-                colour={ws.def.input === 'xml' ? 'xml' : 'json'}
+                colour={ws.def.input === 'xml' || ws.def.input === 'yaml' ? ws.def.input : 'json'}
                 status={statusB}
                 compactStatus
                 meta={sizeLabel(ws.compareB)}
