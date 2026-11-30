@@ -99,7 +99,7 @@ export function ToolsMenu({ current }: { current?: string }) {
                                 aria-label={g.group}
                                 data-tools-group
                                 hidden={!g.items.some((t) => visible(t, g.group))}
-                                className="mb-3 break-inside-avoid"
+                                className="mb-3 break-inside-avoid space-y-1"
                             >
                                 <p className="mb-1 px-2 pt-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
                                     {g.group}
