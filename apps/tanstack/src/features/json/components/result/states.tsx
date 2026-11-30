@@ -186,6 +186,14 @@ const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: str
         ],
         rule: 'Exactly one root element wraps everything',
     },
+    sql: {
+        pairs: [
+            ['Unclosed quote: ', "WHERE name = 'Ada→WHERE name = 'Ada'"],
+            ['Quote inside text: ', "'O'Brien'→'O''Brien'"],
+            ['Unclosed bracket: ', 'COUNT(id→COUNT(id)'],
+        ],
+        rule: 'Pick the dialect your database uses',
+    },
     csv: {
         pairs: [
             ['Unclosed quote: ', 'a,"b,c→a,"b",c'],

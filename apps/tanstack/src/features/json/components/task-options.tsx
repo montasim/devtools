@@ -4,6 +4,13 @@ import { useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useUiStore } from '@/stores/ui-store';
 
 import {
@@ -12,6 +19,9 @@ import {
     type CsvDelimiterOption,
     DELIMITER_NAMES,
     type Indent,
+    type KeywordCase,
+    SQL_DIALECTS,
+    type SqlDialect,
 } from '../engine';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
@@ -182,33 +192,63 @@ export function TaskOptionsBar({
         case 'csv-format':
         case 'csv-from-json':
             return <OutputDelimiterControl options={options} setOption={setOption} />;
-        case 'xml-compare':
-        case 'yaml-compare':
-        case 'csv-compare': {
-            const xml = task === 'xml-compare';
-            const csv = task === 'csv-compare';
+        // SQL: the dialect is read by every SQL task; Format also sets keyword case (2-space indent, as before)
+        case 'sql-format':
             return (
                 <>
-                    <Check
-                        checked={options.compare.ignoreOrder}
-                        onChange={(v) =>
-                            setOption('compare', { ...options.compare, ignoreOrder: v })
-                        }
-                        label={
-                            xml
-                                ? 'Ignore element order'
-                                : csv
-                                  ? 'Ignore column order'
-                                  : 'Ignore key order'
-                        }
-                        title={
-                            xml
-                                ? 'Treat <a/><b/> and <b/><a/> as the same'
-                                : csv
-                                  ? 'Treat name,qty and qty,name as the same'
-                                  : 'Treat {a,b} and {b,a} as the same'
-                        }
+                    <DialectControl options={options} setOption={setOption} />
+                    <OptionSeg
+                        ariaLabel="keyword case"
+                        items={KEYWORD_CASES}
+                        value={options.keywordCase ?? 'upper'}
+                        onChange={(v) => setOption('keywordCase', v)}
                     />
+                </>
+            );
+        case 'sql-minify':
+            return <DialectControl options={options} setOption={setOption} />;
+        case 'xml-compare':
+        case 'yaml-compare':
+        case 'csv-compare':
+        case 'sql-compare':
+        case 'md-compare': {
+            const xml = task === 'xml-compare';
+            const csv = task === 'csv-compare';
+            // SQL and Markdown compare lines: spacing (not order) is what to ignore
+            const lines = task === 'sql-compare' || task === 'md-compare';
+            return (
+                <>
+                    {lines ? (
+                        <Check
+                            checked={!!options.compare.ignoreSpace}
+                            onChange={(v) =>
+                                setOption('compare', { ...options.compare, ignoreSpace: v })
+                            }
+                            label="Ignore spacing"
+                            title="Indentation, extra spaces and blank lines don’t count"
+                        />
+                    ) : (
+                        <Check
+                            checked={options.compare.ignoreOrder}
+                            onChange={(v) =>
+                                setOption('compare', { ...options.compare, ignoreOrder: v })
+                            }
+                            label={
+                                xml
+                                    ? 'Ignore element order'
+                                    : csv
+                                      ? 'Ignore column order'
+                                      : 'Ignore key order'
+                            }
+                            title={
+                                xml
+                                    ? 'Treat <a/><b/> and <b/><a/> as the same'
+                                    : csv
+                                      ? 'Treat name,qty and qty,name as the same'
+                                      : 'Treat {a,b} and {b,a} as the same'
+                            }
+                        />
+                    )}
                     <Check
                         checked={options.compare.ignoreCase}
                         onChange={(v) =>
@@ -257,6 +297,10 @@ export const hasTaskOptions = (task: TaskId) =>
         'csv-to-json',
         'csv-from-json',
         'csv-compare',
+        'sql-format',
+        'sql-minify',
+        'sql-compare',
+        'md-compare',
     ].includes(task);
 
 /** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML output has no Tab: it indents with spaces only. */
@@ -311,6 +355,36 @@ function OutputDelimiterControl({
                 onChange={(v) => setOption('csvOutput', v)}
             />
         </span>
+    );
+}
+
+const KEYWORD_CASES: SegmentedItem<KeywordCase>[] = [
+    { value: 'upper', label: 'ABC', title: 'Keywords in capitals: SELECT' },
+    { value: 'lower', label: 'abc', title: 'Keywords in lower case: select' },
+    { value: 'preserve', label: 'Keep', title: 'Keep keywords as written' },
+];
+
+/** SQL: the dialect to read and format in. */
+function DialectControl({
+    options,
+    setOption,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <Select
+            value={options.sqlDialect ?? 'sql'}
+            onValueChange={(v) => setOption('sqlDialect', v as SqlDialect)}
+        >
+            <SelectTrigger aria-label="SQL dialect" className="h-7 pr-8 pl-2.5 text-xs">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {SQL_DIALECTS.map((d) => (
+                    <SelectItem key={d.value} value={d.value}>
+                        {d.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
     );
 }
 

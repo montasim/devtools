@@ -17,7 +17,16 @@ import type { IconSvgElement } from '@hugeicons/react';
 
 import { fileBase, fileExt } from '@/lib/download';
 
-import { formatJson, type Json, type Language, toJsonPatch, toTable, unifiedDiff } from '../engine';
+import {
+    formatJson,
+    type Json,
+    type Language,
+    markdownPage,
+    toJsonPatch,
+    toTable,
+    unifiedDiff,
+    unifiedTextDiff,
+} from '../engine';
 import type { TaskResult } from '../tasks/run-task';
 import { codePage, compareReportPage } from './documents';
 import { codeSvg, diffSvg, svgToPng } from './images';
@@ -87,7 +96,7 @@ export function formatsFor(
             ? view.language
             : isCompare
               ? 'text'
-              : e === 'xml' || e === 'yaml' || e === 'csv'
+              : e === 'xml' || e === 'yaml' || e === 'csv' || e === 'html'
                 ? e
                 : 'json';
 
@@ -99,10 +108,16 @@ export function formatsFor(
         icon: Download01Icon,
         file: filename,
         isDefault: true,
-        build: text(content, result.mime),
+        // A Markdown preview downloads as a whole page (styles included), not just the fragment
+        build:
+            view.kind === 'html-preview'
+                ? text(markdownPage(view.html, { title: base }), 'text/html')
+                : text(content, result.mime),
     });
 
     if (view.kind === 'compare') {
+        // Line compares (SQL, Markdown) diff the texts themselves; JSON Patch only fits data
+        const lineCompare = !!view.lines;
         list.push({
             id: 'diff',
             group: 'Data',
@@ -111,23 +126,26 @@ export function formatsFor(
             icon: GitCompareIcon,
             file: 'changes.diff',
             build: async () => {
-                const d = unifiedDiff(view.a, view.b);
+                const d = lineCompare
+                    ? unifiedTextDiff(String(view.a), String(view.b))
+                    : unifiedDiff(view.a, view.b);
                 if (d == null) throw new Error('These versions are too large to diff here');
                 return { data: d, mime: 'text/x-diff' };
             },
         });
-        list.push({
-            id: 'patch',
-            group: 'Data',
-            label: 'JSON Patch',
-            hint: 'Machine-readable list of changes (RFC 6902)',
-            icon: CodeIcon,
-            file: 'changes.patch.json',
-            build: text(
-                JSON.stringify(toJsonPatch(view.changes), null, 2),
-                'application/json-patch+json',
-            ),
-        });
+        if (!lineCompare)
+            list.push({
+                id: 'patch',
+                group: 'Data',
+                label: 'JSON Patch',
+                hint: 'Machine-readable list of changes (RFC 6902)',
+                icon: CodeIcon,
+                file: 'changes.patch.json',
+                build: text(
+                    JSON.stringify(toJsonPatch(view.changes), null, 2),
+                    'application/json-patch+json',
+                ),
+            });
         list.push({
             id: 'md',
             group: 'Documents',
