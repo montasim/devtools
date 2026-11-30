@@ -440,7 +440,7 @@
                                     href,
                                 ]) => `<a href="${href}" role="menuitem" data-tool-item data-q="${(n + ' ' + d + ' ' + g.group).toLowerCase()}" title="${d}" ${n === current ? 'aria-current="page"' : ''} class="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-slate-100 focus-visible:bg-slate-100 aria-[current=page]:bg-brand-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:aria-[current=page]:bg-brand-500/10">
                             <i class="hgi-stroke ${i} text-base text-slate-500 group-aria-[current=page]:text-brand-600 dark:text-slate-400 dark:group-aria-[current=page]:text-brand-400"></i>
-                            <span class="min-w-0"><span class="block truncate text-slate-800 group-aria-[current=page]:text-brand-700 dark:text-slate-200 dark:group-aria-[current=page]:text-brand-300">${n}</span></span></a>`,
+                            <span class="min-w-0"><span class="block truncate text-slate-800 group-aria-[current=page]:text-brand-700 dark:text-slate-200 dark:group-aria-[current=page]:text-brand-300">${n}</span><span class="block truncate text-xs text-slate-500 dark:text-slate-400">${d}</span></span></a>`,
                             )
                             .join('')}
                     </div>`,

@@ -242,9 +242,10 @@
                     .map((id) => {
                         const t = TASKS[id];
                         return `
-                <a href="#${id}" role="menuitemradio" data-task="${id}" title="${t.desc}" data-q="${`${t.label} ${t.desc} ${g.name}`.toLowerCase()}" class="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-slate-100 focus-visible:bg-slate-100 aria-checked:bg-brand-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:aria-checked:bg-brand-500/10">
-                    <i class="hgi-stroke ${t.icon} text-base text-slate-500 group-aria-checked:text-brand-600 dark:text-slate-400 dark:group-aria-checked:text-brand-400"></i>
-                    <span class="min-w-0"><span class="block text-slate-800 group-aria-checked:text-brand-700 dark:text-slate-200 dark:group-aria-checked:text-brand-300">${t.label}</span></span></a>`;
+                <a href="#${id}" role="menuitemradio" data-task="${id}" title="${t.desc}" data-q="${`${t.label} ${t.desc} ${g.name}`.toLowerCase()}" class="group flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-slate-100 focus-visible:bg-slate-100 aria-checked:bg-brand-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:aria-checked:bg-brand-500/10">
+                    <i class="hgi-stroke ${t.icon} mt-0.5 text-base text-slate-500 group-aria-checked:text-brand-600 dark:text-slate-400 dark:group-aria-checked:text-brand-400"></i>
+                    <span class="min-w-0"><span class="block text-slate-800 group-aria-checked:text-brand-700 dark:text-slate-200 dark:group-aria-checked:text-brand-300">${t.label}</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">${t.desc}</span></span></a>`;
                     })
                     .join('')}
             </div>`,
@@ -565,8 +566,14 @@
             gutter.textContent = s;
         } else {
             let h = '';
-            for (let i = 1; i <= n; i++)
-                h += marks.has(i) ? `<span class="gm gm-${marks.get(i)}">${i}</span>\n` : i + '\n';
+            for (let i = 1; i <= n; i++) {
+                const k = marks.get(i);
+                // Same kind on the line above/below: join into one block (rounded only at its ends)
+                const join =
+                    (k && marks.get(i - 1) === k ? ' gm-join-up' : '') +
+                    (k && marks.get(i + 1) === k ? ' gm-join-down' : '');
+                h += k ? `<span class="gm gm-${k}${join}">${i}</span>\n` : i + '\n';
+            }
             gutter.innerHTML = h;
         }
         gutter.scrollTop = ta.scrollTop;
@@ -1371,14 +1378,10 @@
             .querySelectorAll('li.is-shown')
             .forEach((x) => x.classList.remove('is-shown'));
         row.classList.add('is-shown');
-        document
-            .getElementById('pane-input')
-            .scrollIntoView({
-                block: 'nearest',
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'auto'
-                    : 'smooth',
-            });
+        document.getElementById('pane-input').scrollIntoView({
+            block: 'nearest',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
     }
     // Tree view: a branch's children ease in when it opens (one click or Expand all)
     $('output').addEventListener(
@@ -2643,8 +2646,8 @@ ${Object.entries(TOK)
                     (i === 0 || f.group !== dlItems[i - 1].group
                         ? `<p class="px-3 pb-1 ${i ? 'mt-1 border-t border-slate-100 pt-2.5 dark:border-white/5' : 'pt-2'} text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">${f.group}</p>`
                         : '') +
-                    `<button type="button" role="menuitem" data-dl="${i}" title="${f.hint}" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5">
-            <i class="hgi-stroke ${f.icon} text-base text-slate-500 dark:text-slate-400"></i>
+                    `<button type="button" role="menuitem" data-dl="${i}" title="${f.hint}" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5">
+            <i class="hgi-stroke ${f.icon} text-sm text-slate-500 dark:text-slate-400"></i>
             <span class="min-w-0 flex-1"><span class="flex items-center gap-2">${f.label}${i === 0 ? '<span class="rounded bg-slate-100 px-1 text-[10px] font-medium text-slate-500 dark:bg-white/10 dark:text-slate-400">Default</span>' : ''}</span></span>
             <code class="shrink-0 font-mono text-[11px] text-slate-400">.${ext(f.file)}</code></button>`,
             )

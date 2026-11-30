@@ -1467,3 +1467,52 @@ html:not([data-variant]) .btn-primary.split-r,
         }
     }
 }
+
+/* Checkboxes (Wrap lines, Sort keys, Ignore case…): drawn by us so they read like
+   the Wrap lines text: the outline is its colour (slate-500, slate-400 in dark). Checked = brand green with a white tick. */
+input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #fff center / 100% no-repeat;
+    box-shadow: inset 0 0 0 1px rgb(148 163 184); /* slate-400: a solid line reads darker than thin text, so one step lighter than the slate-500 Wrap lines text looks the same */
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+input[type='checkbox']:checked {
+    background-color: #21804f;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 0 1px #21804f;
+}
+input[type='checkbox']:focus-visible {
+    outline: 2px solid #2f9e66;
+    outline-offset: 2px;
+}
+input[type='checkbox']:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+.dark input[type='checkbox'] {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px rgb(148 163 184); /* slate-400, its dark-mode text */
+}
+.dark input[type='checkbox']:checked {
+    background-color: #2f9e66;
+    box-shadow: inset 0 0 0 1px #2f9e66;
+}
+
+/* Consecutive gutter markers of the same kind read as one block: only the run's first and last corners are rounded */
+.gm.gm-join-up {
+    border-top-left-radius: 0;
+}
+.gm.gm-join-down {
+    border-bottom-left-radius: 0;
+}
