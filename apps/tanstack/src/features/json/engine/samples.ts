@@ -73,3 +73,56 @@ export const COMPARE_B: Json = {
     limits: { users: 100, storageGb: 10 },
     regions: ['eu', 'us', 'apac'],
 };
+
+// ---------- XML ----------
+/** The same order as the JSON sample, as XML (declaration, attributes, repeated elements, a comment). */
+export const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample order -->
+<order id="ORD-10482" placedAt="2026-11-28T14:32:00Z">
+  <status>shipped</status>
+  <total currency="USD">129.50</total>
+  <paid>true</paid>
+  <customer>
+    <name>Ada Lovelace</name>
+    <email>ada@example.com</email>
+    <newsletter>false</newsletter>
+  </customer>
+  <items>
+    <item sku="KB-01" qty="1">
+      <name>Mechanical keyboard</name>
+      <price>89.00</price>
+    </item>
+    <item sku="MS-07" qty="1">
+      <name>Wireless mouse</name>
+      <price>29.50</price>
+    </item>
+  </items>
+  <note><![CDATA[Leave at the door & ring twice]]></note>
+</order>`;
+
+/** Compare: an older (A) and newer (B) version of the same XML config. */
+export const COMPARE_A_XML = `<config app="shop" version="3">
+  <features>
+    <darkMode>true</darkMode>
+    <beta>false</beta>
+  </features>
+  <limits users="50" storageGb="10" />
+  <regions>
+    <region>eu</region>
+    <region>us</region>
+  </regions>
+  <owner>Ada</owner>
+</config>`;
+export const COMPARE_B_XML = `<config app="shop" version="4">
+  <features>
+    <darkMode>true</darkMode>
+    <beta>true</beta>
+    <ai>preview</ai>
+  </features>
+  <limits users="100" storageGb="10" />
+  <regions>
+    <region>eu</region>
+    <region>us</region>
+    <region>apac</region>
+  </regions>
+</config>`;

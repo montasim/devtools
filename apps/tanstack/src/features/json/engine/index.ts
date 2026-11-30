@@ -8,4 +8,5 @@ export * from './samples';
 export * from './schema';
 export * from './toon';
 export * from './types';
+export * from './xml';
 export * from './highlight';
