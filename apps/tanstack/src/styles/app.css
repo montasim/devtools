@@ -230,7 +230,9 @@
 
 /* ---------- Scrollbars: one style everywhere (slim rounded thumb, no arrow buttons) ----------
    Chrome/Edge/Safari use ::-webkit-scrollbar; setting scrollbar-width/-color there would switch them back
-   to the OS style, so the standard properties are only used where ::-webkit-scrollbar isn't supported. */
+   to the OS style, so the standard properties are only used where ::-webkit-scrollbar isn't supported.
+   Pages without this stylesheet (Markdown preview frame, downloaded HTML) use the same rules from
+   lib/scrollbar-css.ts — change both together. */
 *::-webkit-scrollbar {
     width: 10px;
     height: 10px;

@@ -1,3 +1,5 @@
+import { SCROLLBAR_CSS } from '@/lib/scrollbar-css';
+
 import { type Change, escapeHtml, highlight, type Language } from '../engine';
 
 /** Colours shared by HTML pages, images and Word (same as the result pane). */
@@ -53,7 +55,7 @@ pre{margin:0;padding:16px 0;font:13px/1.7 "JetBrains Mono",ui-monospace,Menlo,Co
 ${Object.entries(TOKEN_COLOURS)
     .map(([k, c]) => `.${k}{color:${c}}`)
     .join('')}${extraCss}
-@media print{body{background:#fff}main{padding:0}.card{border:none}pre{white-space:pre-wrap;overflow:visible}}</style></head><body><main>${body}</main></body></html>`;
+@media print{body{background:#fff}main{padding:0}.card{border:none}pre{white-space:pre-wrap;overflow:visible}}${SCROLLBAR_CSS}</style></head><body><main>${body}</main></body></html>`;
 }
 
 /** A standalone, coloured page of the result. */
