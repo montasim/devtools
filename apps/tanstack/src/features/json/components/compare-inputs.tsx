@@ -13,7 +13,7 @@ import type { RefObject } from 'react';
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import type { TaskId } from '../tasks/registry';
 import { sizeLabel } from '../tasks/run-task';
-import type { CodeEditorHandle } from './code-editor';
+import { type CodeEditorHandle, editorColour } from './code-editor';
 import { EditorPanel, type InputStatus, PaneButton, PaneDivider, SideBadge } from './editor-panel';
 import { inputStatus } from './input-pane';
 
@@ -105,7 +105,7 @@ export function CompareInputs({
                 value={ws.text}
                 onChange={ws.setText}
                 placeholder='{ "paste": "the older version here" }'
-                colour={ws.def.input === 'xml' || ws.def.input === 'yaml' ? ws.def.input : 'json'}
+                colour={editorColour(ws.def.input)}
                 status={inputStatus(ws)}
                 meta={sizeLabel(ws.text)}
                 error={ws.read.status === 'error' ? ws.read.error : null}
@@ -201,7 +201,7 @@ export function CompareInputs({
                 value={ws.compareB}
                 onChange={ws.setCompareB}
                 placeholder='{ "paste": "the newer version here" }'
-                colour={ws.def.input === 'xml' || ws.def.input === 'yaml' ? ws.def.input : 'json'}
+                colour={editorColour(ws.def.input)}
                 status={statusB}
                 compactStatus
                 meta={sizeLabel(ws.compareB)}

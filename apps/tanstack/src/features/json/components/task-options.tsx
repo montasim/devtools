@@ -5,7 +5,13 @@ import { type Dispatch, type SetStateAction, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
 
-import type { Indent } from '../engine';
+import {
+    CSV_DELIMITERS,
+    type CsvDelimiter,
+    type CsvDelimiterOption,
+    DELIMITER_NAMES,
+    type Indent,
+} from '../engine';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
 
@@ -67,6 +73,17 @@ const INDENTS: SegmentedItem<string>[] = [
     { value: 'tab', label: 'Tab' },
 ];
 const SPACE_INDENTS = INDENTS.filter((i) => i.value !== 'tab');
+
+/** CSV delimiters as short marks (the name is the tooltip): , ; Tab | */
+const DELIMITER_ITEMS: SegmentedItem<CsvDelimiter>[] = CSV_DELIMITERS.map((d) => ({
+    value: d,
+    label: d === '\t' ? 'Tab' : d,
+    title: DELIMITER_NAMES[d],
+}));
+const READ_DELIMITERS: SegmentedItem<CsvDelimiterOption>[] = [
+    { value: 'auto', label: 'Auto', title: 'Detect it from the text' },
+    ...DELIMITER_ITEMS,
+];
 
 /** TypeScript's root type name: typing stays free, an empty name falls back to "Root". */
 function TypeNameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -157,9 +174,20 @@ export function TaskOptionsBar({
                 </span>
             );
         case 'compare':
+        // The delimiter to read with is one CSV setting: picked here, used by every CSV task
+        case 'csv-table':
+        case 'csv-validate':
+            return <DelimiterControl options={options} setOption={setOption} />;
+        case 'csv-to-json':
+            return <IndentControl options={options} setOption={setOption} />;
+        case 'csv-format':
+        case 'csv-from-json':
+            return <OutputDelimiterControl options={options} setOption={setOption} />;
         case 'xml-compare':
-        case 'yaml-compare': {
+        case 'yaml-compare':
+        case 'csv-compare': {
             const xml = task === 'xml-compare';
+            const csv = task === 'csv-compare';
             return (
                 <>
                     <Check
@@ -167,11 +195,19 @@ export function TaskOptionsBar({
                         onChange={(v) =>
                             setOption('compare', { ...options.compare, ignoreOrder: v })
                         }
-                        label={xml ? 'Ignore element order' : 'Ignore key order'}
+                        label={
+                            xml
+                                ? 'Ignore element order'
+                                : csv
+                                  ? 'Ignore column order'
+                                  : 'Ignore key order'
+                        }
                         title={
                             xml
                                 ? 'Treat <a/><b/> and <b/><a/> as the same'
-                                : 'Treat {a,b} and {b,a} as the same'
+                                : csv
+                                  ? 'Treat name,qty and qty,name as the same'
+                                  : 'Treat {a,b} and {b,a} as the same'
                         }
                     />
                     <Check
@@ -216,6 +252,12 @@ export const hasTaskOptions = (task: TaskId) =>
         'yaml-to-json',
         'yaml-from-json',
         'yaml-compare',
+        'csv-table',
+        'csv-format',
+        'csv-validate',
+        'csv-to-json',
+        'csv-from-json',
+        'csv-compare',
     ].includes(task);
 
 /** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML output has no Tab: it indents with spaces only. */
@@ -232,6 +274,42 @@ function IndentControl({
                 items={allowTab ? INDENTS : SPACE_INDENTS}
                 value={!allowTab && options.indent === 'tab' ? '2' : String(options.indent)}
                 onChange={(v) => setOption('indent', (v === 'tab' ? 'tab' : Number(v)) as Indent)}
+            />
+        </span>
+    );
+}
+
+/** CSV: the delimiter to read with (Auto detects it). */
+function DelimiterControl({
+    options,
+    setOption,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <span className="flex items-center gap-2">
+            <span className="text-slate-500 dark:text-slate-400">Delimiter</span>
+            <OptionSeg
+                ariaLabel="delimiter"
+                items={READ_DELIMITERS}
+                value={options.csvDelimiter ?? 'auto'}
+                onChange={(v) => setOption('csvDelimiter', v)}
+            />
+        </span>
+    );
+}
+
+/** CSV: the delimiter to write with (Format, From JSON). Tab gives TSV. */
+function OutputDelimiterControl({
+    options,
+    setOption,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <span className="flex items-center gap-2">
+            <span className="text-slate-500 dark:text-slate-400">Separate with</span>
+            <OptionSeg
+                ariaLabel="output delimiter"
+                items={DELIMITER_ITEMS}
+                value={options.csvOutput ?? ','}
+                onChange={(v) => setOption('csvOutput', v)}
             />
         </span>
     );

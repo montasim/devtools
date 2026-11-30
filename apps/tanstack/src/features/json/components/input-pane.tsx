@@ -17,9 +17,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import type { WorkspaceModel } from '../hooks/use-workspace';
-import { INPUT_COPY } from '../tasks/registry';
+import { INPUT_COPY, TASKS } from '../tasks/registry';
 import { sizeLabel } from '../tasks/run-task';
-import type { CodeEditorHandle } from './code-editor';
+import { type CodeEditorHandle, editorColour } from './code-editor';
 import { EditorPanel, type InputStatus, PaneButton, PaneDivider, SideBadge } from './editor-panel';
 
 interface InputPaneProps {
@@ -122,7 +122,8 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
                         />
                         <span>Sample</span>
                     </PaneButton>
-                    {ws.def.input === 'json' && (
+                    {/* Only when Compare reads the same language (not on YAML / CSV "From JSON") */}
+                    {ws.def.input === TASKS[ws.tool.compareTask].input && (
                         <ToCompareMenu noun={ws.tool.name} onPick={ws.sendToCompare} />
                     )}
                     <PaneButton
@@ -147,11 +148,7 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
             value={ws.text}
             onChange={ws.setText}
             placeholder={copy.placeholder}
-            colour={
-                ws.def.input === 'json' || ws.def.input === 'xml' || ws.def.input === 'yaml'
-                    ? ws.def.input
-                    : false
-            }
+            colour={editorColour(ws.def.input)}
             status={inputStatus(ws)}
             meta={sizeLabel(ws.text)}
             error={ws.read.status === 'error' ? ws.read.error : null}

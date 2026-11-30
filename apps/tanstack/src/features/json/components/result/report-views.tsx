@@ -1,5 +1,9 @@
 import {
+    AlertCircleIcon,
     CheckmarkCircle02Icon,
+    DivideSignIcon,
+    GridTableIcon,
+    LayoutTable01Icon,
     File02Icon,
     HierarchySquare01Icon,
     Key01Icon,
@@ -9,7 +13,13 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
-import { formatBytes, type InspectReport, type XmlStats } from '../../engine';
+import {
+    type CsvStats,
+    DELIMITER_NAMES,
+    formatBytes,
+    type InspectReport,
+    type XmlStats,
+} from '../../engine';
 import { StatCard, SuccessBanner } from './stat-card';
 
 /** Validate: a clear "valid" message plus a few useful facts (JSON, or data read from YAML). */
@@ -76,6 +86,51 @@ export function XmlValidateView({ stats, size }: { stats: XmlStats; size: string
                     : ''}
                 .
             </p>
+        </div>
+    );
+}
+
+/** CSV Validate: the "valid" banner, the table's size, and rows whose cell count is off. */
+export function CsvValidateView({ stats, size }: { stats: CsvStats; size: string }) {
+    const extra = stats.unevenCount - stats.uneven.length;
+    return (
+        <div className="p-5">
+            <SuccessBanner
+                icon={CheckmarkCircle02Icon}
+                title="This is valid CSV"
+                body={`${DELIMITER_NAMES[stats.delimiter]}-separated, with the column names in the first row. Every quote is closed.`}
+            />
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Rows" value={stats.rows} icon={LayoutTable01Icon} />
+                <StatCard label="Columns" value={stats.columns} icon={GridTableIcon} />
+                <StatCard label="Empty cells" value={stats.emptyCells} icon={DivideSignIcon} />
+                <StatCard label="Size" value={size} icon={File02Icon} />
+            </div>
+            {stats.unevenCount > 0 ? (
+                <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                    <p className="flex items-center gap-2 font-semibold">
+                        <HugeiconsIcon icon={AlertCircleIcon} size={16} />
+                        {stats.unevenCount} row{stats.unevenCount === 1 ? ' has' : 's have'} a
+                        different number of cells than the header
+                    </p>
+                    <ul className="mt-2 space-y-0.5 pl-6 text-amber-700 dark:text-amber-300">
+                        {stats.uneven.map((u) => (
+                            <li key={u.line}>
+                                Line {u.line}: {u.cells} cell{u.cells === 1 ? '' : 's'}
+                            </li>
+                        ))}
+                        {extra > 0 && <li>…and {extra} more</li>}
+                    </ul>
+                    <p className="mt-2 text-amber-700 dark:text-amber-300">
+                        Missing cells are read as empty; extra cells get their own column.
+                    </p>
+                </div>
+            ) : (
+                <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">
+                    Every row has {stats.columns} cell{stats.columns === 1 ? '' : 's'}, like the
+                    header.
+                </p>
+            )}
         </div>
     );
 }

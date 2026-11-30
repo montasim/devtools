@@ -301,7 +301,8 @@ export function OutputPane({ ws, refA, refB, onShowInput }: OutputPaneProps) {
                         variant={
                             task === 'validate' ||
                             task === 'xml-validate' ||
-                            task === 'yaml-validate'
+                            task === 'yaml-validate' ||
+                            task === 'csv-validate'
                                 ? 'validate'
                                 : 'default'
                         }

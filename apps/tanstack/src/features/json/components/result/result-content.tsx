@@ -3,7 +3,7 @@ import type { TaskOptions } from '../../tasks/options';
 import type { ResultView } from '../../tasks/run-task';
 import { CodeView } from './code-view';
 import { CompareView } from './compare-view';
-import { InspectView, ValidateView, XmlValidateView } from './report-views';
+import { CsvValidateView, InspectView, ValidateView, XmlValidateView } from './report-views';
 import { SchemaCheckView } from './schema-check-view';
 import { TableView } from './table-view';
 import { TreeView } from './tree-view';
@@ -51,6 +51,8 @@ export function ResultContent({
                     onCheckSchema={view.noun ? undefined : onCheckSchema}
                 />
             );
+        case 'csv-validate':
+            return <CsvValidateView stats={view.stats} size={view.size} />;
         case 'xml-validate':
             return <XmlValidateView stats={view.stats} size={view.size} />;
         case 'inspect':
@@ -58,7 +60,14 @@ export function ResultContent({
         case 'tree':
             return <TreeView value={view.value} />;
         case 'table':
-            return <TableView cols={view.cols} rows={view.rows} />;
+            return (
+                <TableView
+                    cols={view.cols}
+                    rows={view.rows}
+                    numbered={view.numbered}
+                    note={view.note}
+                />
+            );
         case 'schema-check':
             return (
                 <SchemaCheckView

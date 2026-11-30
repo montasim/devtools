@@ -186,6 +186,14 @@ const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: str
         ],
         rule: 'Exactly one root element wraps everything',
     },
+    csv: {
+        pairs: [
+            ['Unclosed quote: ', 'a,"b,c→a,"b",c'],
+            ['Quote inside quotes: ', '"27" screen"→"27"" screen"'],
+            ['Comma in a value: ', 'Paris, FR→"Paris, FR"'],
+        ],
+        rule: 'The first row names the columns',
+    },
     yaml: {
         pairs: [
             ['No space after colon: ', 'name:Ada→name: Ada'],

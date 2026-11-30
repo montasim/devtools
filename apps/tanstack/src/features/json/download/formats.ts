@@ -87,7 +87,7 @@ export function formatsFor(
             ? view.language
             : isCompare
               ? 'text'
-              : e === 'xml' || e === 'yaml'
+              : e === 'xml' || e === 'yaml' || e === 'csv'
                 ? e
                 : 'json';
 
