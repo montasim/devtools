@@ -1,6 +1,8 @@
 import {
     CheckmarkCircle02Icon,
     CodeSquareIcon,
+    DatabaseIcon,
+    Html5Icon,
     Exchange01Icon,
     FileScriptIcon,
     GitCompareIcon,
@@ -8,6 +10,7 @@ import {
     Layers01Icon,
     LeftToRightBlockQuoteIcon,
     Minimize01Icon,
+    Note01Icon,
     QuotesIcon,
     SearchList01Icon,
     Shield01Icon,
@@ -17,12 +20,13 @@ import {
     TextIcon,
     TextIndentIcon,
     Typescript01Icon,
+    ViewIcon,
     Xml01Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
 /** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
-export const TOOL_IDS = ['json', 'xml', 'yaml', 'csv'] as const;
+export const TOOL_IDS = ['json', 'xml', 'yaml', 'csv', 'sql', 'markdown'] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
     typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
@@ -62,9 +66,17 @@ export const TASK_IDS = [
     'csv-to-json',
     'csv-from-json',
     'csv-compare',
+    'sql-format',
+    'sql-minify',
+    'sql-escape',
+    'sql-unescape',
+    'sql-compare',
+    'md-preview',
+    'md-to-html',
+    'md-compare',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
-export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml' | 'csv';
+export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml' | 'csv' | 'sql' | 'markdown';
 
 export interface TaskDef {
     id: TaskId;
@@ -387,6 +399,84 @@ export const TASKS: Record<TaskId, TaskDef> = {
         input: 'csv',
         twoInputs: true,
     },
+
+    // ---------- SQL (the old SQL tool's Format, Minify and Escape both ways, plus Compare) ----------
+    'sql-format': {
+        id: 'sql-format',
+        tool: 'sql',
+        slug: 'format',
+        label: 'Format',
+        description: 'Indent clauses and set keyword case, in your dialect',
+        icon: TextIndentIcon,
+        input: 'sql',
+    },
+    'sql-minify': {
+        id: 'sql-minify',
+        tool: 'sql',
+        slug: 'minify',
+        label: 'Minify',
+        description: 'One line, no comments (quoted text is kept)',
+        icon: Minimize01Icon,
+        input: 'sql',
+    },
+    'sql-escape': {
+        id: 'sql-escape',
+        tool: 'sql',
+        slug: 'escape',
+        label: 'Escape',
+        description: "Put text safely inside a SQL string ('')",
+        icon: QuotesIcon,
+        input: 'text',
+    },
+    'sql-unescape': {
+        id: 'sql-unescape',
+        tool: 'sql',
+        slug: 'unescape',
+        label: 'Unescape',
+        description: 'Turn a SQL string back into plain text',
+        icon: LeftToRightBlockQuoteIcon,
+        input: 'text',
+    },
+    'sql-compare': {
+        id: 'sql-compare',
+        tool: 'sql',
+        slug: 'compare',
+        label: 'Compare',
+        description: 'See which lines changed between two queries',
+        icon: GitCompareIcon,
+        input: 'sql',
+        twoInputs: true,
+    },
+
+    // ---------- Markdown (the old Markdown tool's Preview, Copy HTML as its own task, plus Compare) ----------
+    'md-preview': {
+        id: 'md-preview',
+        tool: 'markdown',
+        slug: 'preview',
+        label: 'Preview',
+        description: 'See it rendered as you type',
+        icon: ViewIcon,
+        input: 'markdown',
+    },
+    'md-to-html': {
+        id: 'md-to-html',
+        tool: 'markdown',
+        slug: 'to-html',
+        label: 'To HTML',
+        description: 'Get the HTML for a web page or email',
+        icon: Html5Icon,
+        input: 'markdown',
+    },
+    'md-compare': {
+        id: 'md-compare',
+        tool: 'markdown',
+        slug: 'compare',
+        label: 'Compare',
+        description: 'See which lines changed between two drafts',
+        icon: GitCompareIcon,
+        input: 'markdown',
+        twoInputs: true,
+    },
 };
 
 export interface TaskGroup {
@@ -483,6 +573,34 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'csv-table',
         compareTask: 'csv-compare',
     },
+    sql: {
+        id: 'sql',
+        name: 'SQL',
+        icon: DatabaseIcon,
+        groups: [
+            { name: 'Clean up', tasks: ['sql-format', 'sql-minify'] },
+            { name: 'Strings', tasks: ['sql-escape', 'sql-unescape'] },
+        ],
+        menuColumns: [['Clean up'], ['Strings']],
+        quick: ['sql-format', 'sql-minify', 'sql-escape', 'sql-unescape'],
+        filterHint: 'e.g. “minify” or “escape”',
+        defaultTask: 'sql-format',
+        compareTask: 'sql-compare',
+    },
+    markdown: {
+        id: 'markdown',
+        name: 'Markdown',
+        icon: Note01Icon,
+        groups: [
+            { name: 'View', tasks: ['md-preview'] },
+            { name: 'Convert Markdown to…', tasks: ['md-to-html'] },
+        ],
+        menuColumns: [['View'], ['Convert Markdown to…']],
+        quick: ['md-preview', 'md-to-html'],
+        filterHint: 'e.g. “html”',
+        defaultTask: 'md-preview',
+        compareTask: 'md-compare',
+    },
 };
 
 /** A tool's tasks in menu order (Compare excluded — it has its own switch). */
@@ -515,6 +633,18 @@ export const INPUT_COPY: Record<
         noun: 'TOON',
     },
     text: { title: 'Your text', icon: TextIcon, placeholder: 'Paste any text here', noun: 'text' },
+    sql: {
+        title: 'Your SQL',
+        icon: DatabaseIcon,
+        placeholder: 'SELECT * FROM your_table;',
+        noun: 'SQL',
+    },
+    markdown: {
+        title: 'Your Markdown',
+        icon: Note01Icon,
+        placeholder: '# Write your Markdown here',
+        noun: 'Markdown',
+    },
     csv: {
         title: 'Your CSV',
         icon: Table02Icon,

@@ -39,6 +39,15 @@ import {
     formatCsv,
     parseCsv,
     writeCsv,
+    diffLines,
+    escapeSqlString,
+    formatSql,
+    markdownStats,
+    minifySql,
+    parseSql,
+    renderMarkdown,
+    type SqlDialect,
+    unescapeSqlString,
 } from '../engine';
 import type { LineCounter } from 'yaml';
 
@@ -69,16 +78,24 @@ export const linesLabel = (t: string) => {
 };
 export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(byteSize(t))}` : '');
 
-/** Read the editor text the way the task expects it (JSON, XML, YAML, CSV, TOON or plain text). */
-export function readInput(
-    text: string,
-    kind: InputKind,
-    csvDelimiter: CsvDelimiterOption = 'auto',
-): ReadResult {
+/** How to read languages that need a setting: CSV's delimiter, SQL's dialect. */
+export interface ReadSettings {
+    csvDelimiter?: CsvDelimiterOption;
+    sqlDialect?: SqlDialect;
+}
+
+/** Read the editor text the way the task expects it (JSON, XML, YAML, CSV, SQL, Markdown, TOON or text). */
+export function readInput(text: string, kind: InputKind, settings: ReadSettings = {}): ReadResult {
     if (!text.trim()) return { status: 'empty', kind };
-    if (kind === 'text') return { status: 'ok', kind, text };
+    if (kind === 'text' || kind === 'markdown') return { status: 'ok', kind, text };
+    if (kind === 'sql') {
+        const r = parseSql(text, settings.sqlDialect);
+        if (r.ok) return { status: 'ok', kind, text };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
     if (kind === 'csv') {
-        const r = parseCsv(text, csvDelimiter);
+        const r = parseCsv(text, settings.csvDelimiter ?? 'auto');
         if (r.ok) return { status: 'ok', kind, text, value: r.value, csv: r.table };
         if (r.empty) return { status: 'empty', kind };
         return { status: 'error', kind, error: r.error };
@@ -152,7 +169,10 @@ export type ResultView =
           b: Json;
           /** Side by side shows these texts (e.g. formatted XML) instead of a and b as JSON. */
           sides?: { a: string; b: string; language: Language };
+          /** Line compares (SQL, Markdown): the editor line of each difference in A and B. */
+          lines?: { a: Map<string, number>; b: Map<string, number> };
       }
+    | { kind: 'html-preview'; html: string }
     | { kind: 'xml-validate'; stats: XmlStats; size: string }
     | { kind: 'csv-validate'; stats: CsvStats; size: string };
 
@@ -327,6 +347,114 @@ export function runTask(
                 meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
             };
         }
+        // ---------- SQL ----------
+        case 'sql-format': {
+            const s = formatSql(input.text, {
+                dialect: options.sqlDialect,
+                keywordCase: options.keywordCase,
+            });
+            return code(s, 'sql', 'formatted.sql', 'application/sql', { meta: sizeLabel(s) });
+        }
+        case 'sql-minify': {
+            const s = minifySql(input.text);
+            const before = byteSize(input.text);
+            const after = byteSize(s);
+            const pct = before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+            return {
+                view: { kind: 'code', text: s, language: 'sql', wrap: true },
+                copy: s,
+                filename: 'minified.sql',
+                mime: 'application/sql',
+                meta: `${formatBytes(before)} → ${formatBytes(after)} · `,
+                metaStrong: `${pct}% smaller`,
+            };
+        }
+        case 'sql-escape':
+        case 'sql-unescape': {
+            const s =
+                task === 'sql-escape' ? escapeSqlString(input.text) : unescapeSqlString(input.text);
+            return {
+                view: {
+                    kind: 'code',
+                    text: s,
+                    language: task === 'sql-escape' ? 'string' : 'text',
+                    wrap: true,
+                },
+                copy: s,
+                filename: 'text.txt',
+                mime: 'text/plain',
+                meta:
+                    task === 'sql-escape'
+                        ? "Ready to paste between '…' in SQL"
+                        : `${s.length} characters`,
+            };
+        }
+        case 'sql-compare': {
+            const { changes, linesA, linesB } = diffLines(input.text, inputB?.text ?? '', {
+                ignoreCase: options.compare.ignoreCase,
+                ignoreSpace: options.compare.ignoreSpace,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: input.text,
+                    b: inputB?.text ?? '',
+                    sides: {
+                        a: input.text.trimEnd(),
+                        b: (inputB?.text ?? '').trimEnd(),
+                        language: 'sql',
+                    },
+                    lines: { a: linesA, b: linesB },
+                },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+
+        // ---------- Markdown ----------
+        case 'md-preview': {
+            const st = markdownStats(input.text);
+            const html = renderMarkdown(input.text);
+            return {
+                view: { kind: 'html-preview', html },
+                copy: html,
+                filename: 'document.html',
+                mime: 'text/html',
+                meta: `${st.words} words · ${st.chars} characters · ${linesLabel(input.text)} · ${st.minutes} min read`,
+            };
+        }
+        case 'md-to-html': {
+            const s = renderMarkdown(input.text);
+            return code(s, 'html', 'document.html', 'text/html', { meta: sizeLabel(s) });
+        }
+        case 'md-compare': {
+            const { changes, linesA, linesB } = diffLines(input.text, inputB?.text ?? '', {
+                ignoreCase: options.compare.ignoreCase,
+                ignoreSpace: options.compare.ignoreSpace,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: input.text,
+                    b: inputB?.text ?? '',
+                    sides: {
+                        a: input.text.trimEnd(),
+                        b: (inputB?.text ?? '').trimEnd(),
+                        language: 'markdown',
+                    },
+                    lines: { a: linesA, b: linesB },
+                },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+
         // ---------- CSV ----------
         case 'csv-table': {
             const t = input.csv!;

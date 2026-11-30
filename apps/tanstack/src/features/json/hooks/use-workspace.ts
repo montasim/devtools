@@ -8,10 +8,14 @@ import { useWorkspaceStore } from '@/stores/workspace-store';
 import {
     COMPARE_A,
     COMPARE_A_CSV,
+    COMPARE_A_MARKDOWN,
+    COMPARE_A_SQL,
     COMPARE_A_XML,
     COMPARE_A_YAML,
     COMPARE_B,
     COMPARE_B_CSV,
+    COMPARE_B_MARKDOWN,
+    COMPARE_B_SQL,
     COMPARE_B_XML,
     COMPARE_B_YAML,
     csvPathLines,
@@ -19,6 +23,10 @@ import {
     SAMPLE,
     SAMPLE_CSV,
     SAMPLE_ESCAPED,
+    SAMPLE_MARKDOWN,
+    SAMPLE_SQL,
+    SAMPLE_SQL_ESCAPED,
+    SAMPLE_SQL_TEXT,
     SAMPLE_TEXT,
     SAMPLE_TOON,
     SAMPLE_XML,
@@ -45,6 +53,8 @@ const SAMPLES: Partial<Record<InputKind, string>> = {
     xml: SAMPLE_XML,
     yaml: SAMPLE_YAML,
     csv: SAMPLE_CSV,
+    sql: SAMPLE_SQL,
+    markdown: SAMPLE_MARKDOWN,
     toon: SAMPLE_TOON,
     text: SAMPLE_TEXT,
 };
@@ -53,6 +63,14 @@ const COMPARE_SAMPLES: Partial<Record<InputKind, [string, string]>> = {
     xml: [COMPARE_A_XML, COMPARE_B_XML],
     yaml: [COMPARE_A_YAML, COMPARE_B_YAML],
     csv: [COMPARE_A_CSV, COMPARE_B_CSV],
+    sql: [COMPARE_A_SQL, COMPARE_B_SQL],
+    markdown: [COMPARE_A_MARKDOWN, COMPARE_B_MARKDOWN],
+};
+/** Tasks whose sample differs from their input language's (escaped text to unescape…). */
+const TASK_SAMPLES: Partial<Record<TaskId, string>> = {
+    unescape: SAMPLE_ESCAPED,
+    'sql-escape': SAMPLE_SQL_TEXT,
+    'sql-unescape': SAMPLE_SQL_ESCAPED,
 };
 
 /** Show a toast with an Undo button whenever an action replaces something the user typed. */
@@ -104,15 +122,16 @@ export function useWorkspace(task: TaskId) {
     // Typing stays instant; the result follows a beat behind for big inputs
     const deferredA = useDeferredValue(text);
     const deferredB = useDeferredValue(compareB);
-    // CSV reads with the chosen delimiter (auto-detected by default)
-    const csvDelimiter = options.csvDelimiter ?? 'auto';
+    // CSV reads with the chosen delimiter (auto-detected by default), SQL in the chosen dialect
+    const { csvDelimiter, sqlDialect } = options;
+    const settings = useMemo(() => ({ csvDelimiter, sqlDialect }), [csvDelimiter, sqlDialect]);
     const read = useMemo(
-        () => readInput(deferredA, def.input, csvDelimiter),
-        [deferredA, def.input, csvDelimiter],
+        () => readInput(deferredA, def.input, settings),
+        [deferredA, def.input, settings],
     );
     const readB = useMemo(
-        () => (isCompare ? readInput(deferredB, def.input, csvDelimiter) : null),
-        [isCompare, deferredB, def.input, csvDelimiter],
+        () => (isCompare ? readInput(deferredB, def.input, settings) : null),
+        [isCompare, deferredB, def.input, settings],
     );
 
     const outcome = useMemo<Outcome>(() => {
@@ -146,10 +165,15 @@ export function useWorkspace(task: TaskId) {
             if (r.csv) return csvPathLines(r.csv);
             return pathLines(text);
         };
-        if (outcome.status === 'ok' && outcome.result.view.kind === 'compare') {
-            const la = linesOf(deferredA, read);
-            const lb = linesOf(deferredB, readB);
-            for (const c of outcome.result.view.changes) {
+        // Line compares (SQL, Markdown) bring their own line of each difference
+        const view = outcome.status === 'ok' ? outcome.result.view : null;
+        const own = view?.kind === 'compare' ? view.lines : undefined;
+        const pathsA = isCompare ? (own?.a ?? linesOf(deferredA, read)) : null;
+        const pathsB = isCompare ? (own?.b ?? linesOf(deferredB, readB)) : null;
+        if (view?.kind === 'compare' && pathsA && pathsB) {
+            const la = pathsA;
+            const lb = pathsB;
+            for (const c of view.changes) {
                 if (c.kind === 'moved') continue;
                 const lineA = la.get(c.path);
                 const lineB = lb.get(c.path);
@@ -160,8 +184,8 @@ export function useWorkspace(task: TaskId) {
         return {
             a,
             b,
-            pathsA: isCompare ? linesOf(deferredA, read) : null,
-            pathsB: isCompare ? linesOf(deferredB, readB) : null,
+            pathsA,
+            pathsB,
         };
     }, [outcome, deferredA, deferredB, isCompare, read, readB]);
 
@@ -199,10 +223,7 @@ export function useWorkspace(task: TaskId) {
                   })
                 : toast('Sample versions loaded into A and B');
         }
-        const sample =
-            task === 'unescape'
-                ? SAMPLE_ESCAPED
-                : (SAMPLES[def.input] ?? JSON.stringify(SAMPLE, null, 2));
+        const sample = TASK_SAMPLES[task] ?? SAMPLES[def.input] ?? JSON.stringify(SAMPLE, null, 2);
         setText(sample);
         if (prevA.trim() && prevA !== sample)
             toastWithUndo('Sample data loaded', () => setText(prevA));
