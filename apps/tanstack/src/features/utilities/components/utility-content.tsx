@@ -34,6 +34,24 @@ const CssUnits = lazy(() => import('./css-units'));
 const NumberBase = lazy(() => import('./number-base'));
 const ColorPicker = lazy(() => import('./color-picker'));
 const ColorPalette = lazy(() => import('./color-palette'));
+const Regex = lazy(() => import('./regex'));
+const Playground = lazy(() => import('./playground'));
+const SvgOptimizer = lazy(() => import('./svg-optimizer'));
+const EmailChecker = lazy(() => import('./email-check'));
+const SpamWords = lazy(() => import('./spam-words'));
+const apiPage = () => import('./api-page');
+const TempEmailApi = lazy(() =>
+    apiPage().then((m) => ({
+        default: ({ operation }: Props) => (
+            <m.ApiPage spec={m.TEMP_EMAIL_API} operation={operation} />
+        ),
+    })),
+);
+const SpamApi = lazy(() =>
+    apiPage().then((m) => ({
+        default: ({ operation }: Props) => <m.ApiPage spec={m.SPAM_API} operation={operation} />,
+    })),
+);
 
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
@@ -57,6 +75,18 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'number-base-convert',
     'color-picker',
     'color-palette',
+    'regex-test',
+    'regex-escape',
+    'web-playground',
+    'web-live',
+    'svg-optimize',
+    'svg-preview',
+    'temp-email-check',
+    'temp-email-api',
+    'free-email-check',
+    'spam-check',
+    'spam-browse',
+    'spam-api',
 ]);
 
 const noop = () => () => {};
@@ -113,6 +143,26 @@ export function UtilityContent({ task, operation }: Props) {
             return <ColorPicker {...props} />;
         case 'color-palette':
             return <ColorPalette {...props} />;
+        case 'regex-test':
+        case 'regex-escape':
+            return <Regex {...props} />;
+        case 'web-playground':
+        case 'web-live':
+            return <Playground {...props} />;
+        case 'svg-optimize':
+        case 'svg-preview':
+            return <SvgOptimizer {...props} />;
+        case 'temp-email-check':
+            return <EmailChecker list="temp" operation={operation} />;
+        case 'free-email-check':
+            return <EmailChecker list="free" operation={operation} />;
+        case 'temp-email-api':
+            return <TempEmailApi {...props} />;
+        case 'spam-check':
+        case 'spam-browse':
+            return <SpamWords {...props} />;
+        case 'spam-api':
+            return <SpamApi {...props} />;
         default:
             return null;
     }

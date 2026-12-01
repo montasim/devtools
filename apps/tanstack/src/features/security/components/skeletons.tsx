@@ -597,7 +597,7 @@ const BandSkeleton = () => (
 );
 
 /** A grouped reference: search, category and count in the bar; a band, then cards or rows. */
-function GroupedSkeleton({ cards = false }: { cards?: boolean }) {
+function GroupedSkeleton({ cards = false, chips = false }: { cards?: boolean; chips?: boolean }) {
     return (
         <CardShell>
             <Bar
@@ -614,7 +614,17 @@ function GroupedSkeleton({ cards = false }: { cards?: boolean }) {
             </Bar>
             <div className="min-h-0 flex-1 overflow-hidden">
                 <BandSkeleton />
-                {cards ? (
+                {chips ? (
+                    <div className="flex flex-wrap gap-2 p-4">
+                        {Array.from({ length: 28 }, (_, i) => (
+                            <span
+                                key={i}
+                                className={cn('h-8 rounded-lg border', LINE)}
+                                style={{ width: 64 + ((i * 37) % 90) }}
+                            />
+                        ))}
+                    </div>
+                ) : cards ? (
                     <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 2xl:grid-cols-3">
                         {Array.from({ length: 6 }, (_, i) => (
                             <div key={i} className={cn('rounded-xl border p-4', LINE)}>
@@ -1153,6 +1163,96 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <ColorPickerSkeleton />;
         case 'color-palette':
             return <PaletteSkeleton />;
+        case 'regex-test':
+            return (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={64}
+                        lines={[]}
+                        top={
+                            <div className={cn('grid gap-2 border-b p-3', LINE)}>
+                                <span className="flex items-center gap-2">
+                                    <BarField className="flex-1 sm:max-w-none" />
+                                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                                        <span
+                                            key={i}
+                                            className={cn(
+                                                'size-8 shrink-0 rounded-lg border',
+                                                LINE,
+                                            )}
+                                        />
+                                    ))}
+                                </span>
+                                <BarField className="sm:max-w-none" />
+                            </div>
+                        }
+                    />
+                    <PanelShell titleW={56}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'regex-escape':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={32} lines={[]} />
+                    <PanelShell
+                        titleW={56}
+                        actions={
+                            <span className="flex gap-1.5">
+                                <span className="sk h-7 w-16 rounded-full" />
+                                <span className="sk h-7 w-20 rounded-full" />
+                            </span>
+                        }
+                    >
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'web-playground':
+        case 'web-live':
+            return (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={task === 'web-live' ? 80 : 64}
+                        lines={[]}
+                        top={
+                            task === 'web-live' ? (
+                                <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
+                                    {[52, 44, 86].map((w) => (
+                                        <span
+                                            key={w}
+                                            className="sk h-7 rounded-full"
+                                            style={{ width: w }}
+                                        />
+                                    ))}
+                                </div>
+                            ) : undefined
+                        }
+                    />
+                    <PanelShell titleW={56}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'svg-optimize':
+        case 'svg-preview':
+        case 'spam-check':
+        case 'temp-email-check':
+        case 'free-email-check':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={task === 'spam-check' ? 64 : 120} lines={[]} />
+                    <PanelShell titleW={task === 'svg-preview' ? 56 : 72}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'spam-browse':
+            return <GroupedSkeleton chips />;
+        case 'temp-email-api':
+        case 'spam-api':
+            return <ApiSkeleton />;
         default:
             return null;
     }
