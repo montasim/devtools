@@ -9,6 +9,7 @@ import {
     Link01Icon,
     LinkSquare01Icon,
     Mail01Icon,
+    MailSend01Icon,
     Share08Icon,
     SquareLock02Icon,
     Tick02Icon,
@@ -38,14 +39,22 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { Segmented } from '@/components/ui/segmented';
+import { TASKS, type TaskId, TOOLS } from '@/features/json/tasks/registry';
+import { sizeLabel } from '@/features/json/tasks/run-task';
 import type { OwnedLink } from '@/features/library/model';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
-import { composeUrl, linkDraft, type MailProvider } from '../compose-email';
-import type { Expiry, ShareOptions } from '../schemas';
-import { createShare, emailShare } from '../share.functions';
+import {
+    COMPOSE_LIMIT,
+    composeUrl,
+    contentDraft,
+    linkDraft,
+    type MailProvider,
+} from '../compose-email';
+import { type Expiry, MAX_EMAIL_CONTENT, type ShareOptions } from '../schemas';
+import { createShare, emailContent, emailShare } from '../share.functions';
 
 interface ShareDialogProps {
     open: boolean;
@@ -55,7 +64,11 @@ interface ShareDialogProps {
     contentB?: string;
     options: ShareOptions;
     onCreated: (link: OwnedLink) => void;
+    /** What "Email" sends as the body (the result as text); defaults to `content`. */
+    emailText?: string;
 }
+
+type Mode = 'link' | 'email';
 
 const EXPIRY_LABEL: Record<Expiry, string> = {
     '1h': 'In 1 hour',
@@ -86,6 +99,7 @@ export function ShareDialog({
     contentB,
     options,
     onCreated,
+    emailText = content,
 }: ShareDialogProps) {
     const create = useServerFn(createShare);
     const { copy, copied } = useCopy();
@@ -96,6 +110,7 @@ export function ShareDialog({
     const [showPw, setShowPw] = useState(false);
     const [busy, setBusy] = useState(false);
     const [created, setCreated] = useState<Created | null>(null);
+    const [mode, setMode] = useState<Mode>('link');
 
     useEffect(() => {
         if (!open) return;
@@ -104,6 +119,7 @@ export function ShareDialog({
         setPassword('');
         setShowPw(false);
         setCreated(null);
+        setMode('link');
     }, [open]);
 
     const submit = async (e: React.FormEvent) => {
@@ -148,13 +164,46 @@ export function ShareDialog({
                 <DialogHeader icon={<HugeiconsIcon icon={Share08Icon} size={20} />}>
                     <DialogTitle>Share this result</DialogTitle>
                     <DialogDescription className="text-slate-500 dark:text-slate-400">
-                        Anyone with the link can view it.
+                        {mode === 'email'
+                            ? 'Send it straight to an inbox — no link, nothing stored.'
+                            : 'Anyone with the link can view it.'}
                     </DialogDescription>
                 </DialogHeader>
 
-                <StepIndicator step={step} />
+                {/* A link, or the content itself by email; hidden once a link exists */}
+                {!created && (
+                    <Segmented
+                        variant="tabs"
+                        className="mt-5"
+                        ariaLabel="Share as"
+                        value={mode}
+                        onChange={setMode}
+                        items={[
+                            {
+                                value: 'link',
+                                label: 'Link',
+                                icon: <HugeiconsIcon icon={Link01Icon} size={14} />,
+                            },
+                            {
+                                value: 'email',
+                                label: 'Email',
+                                icon: <HugeiconsIcon icon={Mail01Icon} size={14} />,
+                            },
+                        ]}
+                    />
+                )}
 
-                {!created ? (
+                {mode === 'email' && !created ? (
+                    <EmailContentForm
+                        task={task}
+                        text={emailText}
+                        onSent={() => onOpenChange(false)}
+                    />
+                ) : (
+                    <StepIndicator step={step} />
+                )}
+
+                {mode === 'email' && !created ? null : !created ? (
                     <form
                         id="share-form"
                         onSubmit={submit}
@@ -252,10 +301,10 @@ export function ShareDialog({
                             variant={step === 2 ? 'primary' : 'ghost'}
                             className="h-9 px-3.5"
                         >
-                            {step === 2 ? 'Done' : 'Cancel'}
+                            {step === 2 ? 'Done' : mode === 'email' ? 'Close' : 'Cancel'}
                         </Button>
                     </DialogClose>
-                    {step === 1 && (
+                    {step === 1 && mode === 'link' && (
                         <Button
                             type="submit"
                             form="share-form"
@@ -639,5 +688,180 @@ function EmailLinkForm({ created, taskLabel }: { created: Created; taskLabel: st
                 </form>
             )}
         </div>
+    );
+}
+
+/**
+ * Email the content itself — no link. DevTools sends it now; Gmail, Outlook and the mail app open a
+ * filled-in draft (when it is short enough to fit in one).
+ */
+function EmailContentForm({
+    task,
+    text,
+    onSent,
+}: {
+    task: TaskId;
+    text: string;
+    onSent: () => void;
+}) {
+    const send = useServerFn(emailContent);
+    const [to, setTo] = useState('');
+    const [note, setNote] = useState('');
+    const [title, setTitle] = useState('');
+    const [sending, setSending] = useState(false);
+    const def = TASKS[task];
+    const source = `${TOOLS[def.tool].name} · ${def.label}`;
+    const tooLong = text.length > MAX_EMAIL_CONTENT;
+    const lines = text ? text.split('\n').length : 0;
+
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!to || sending || tooLong) return;
+        setSending(true);
+        try {
+            await send({
+                data: {
+                    to,
+                    task,
+                    content: text,
+                    note: note || undefined,
+                    title: title.trim() || undefined,
+                },
+            });
+            toast.success(`Sent to ${to}`);
+            onSent();
+        } catch (err) {
+            toast.error((err as Error).message || 'Could not send the email');
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const draft = contentDraft({ source, title, note, text }, to);
+    return (
+        <form
+            id="share-email-content"
+            onSubmit={submit}
+            className="share-step-1 mt-5 space-y-4 text-sm"
+        >
+            <label className="block">
+                <span className="font-medium">Send to</span>
+                <Input
+                    type="email"
+                    required
+                    autoFocus
+                    autoComplete="email"
+                    placeholder="name@example.com (your own address works too)"
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                    className={cn(FIELD, 'px-3')}
+                />
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                    <span className="font-medium">
+                        Subject <span className="font-normal text-slate-500">(optional)</span>
+                    </span>
+                    <Input
+                        type="text"
+                        maxLength={80}
+                        autoComplete="off"
+                        placeholder={`${source} result`}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className={cn(FIELD, 'px-3')}
+                    />
+                </label>
+                <label className="block">
+                    <span className="font-medium">
+                        Note <span className="font-normal text-slate-500">(optional)</span>
+                    </span>
+                    <Input
+                        type="text"
+                        maxLength={500}
+                        autoComplete="off"
+                        placeholder="A line above the content"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        className={cn(FIELD, 'px-3')}
+                    />
+                </label>
+            </div>
+            <div>
+                <p id="share-content-with" className="font-medium">
+                    Send with
+                </p>
+                <div
+                    role="group"
+                    aria-labelledby="share-content-with"
+                    className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                >
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        className="h-9 w-full px-3"
+                        disabled={sending || !to || tooLong}
+                        title={
+                            tooLong
+                                ? 'Too long to email: download it or share a link'
+                                : to
+                                  ? `DevTools emails it to ${to} now`
+                                  : 'Type an address in “Send to” first'
+                        }
+                    >
+                        <HugeiconsIcon icon={MailSend01Icon} size={14} />
+                        {sending ? 'Sending…' : 'DevTools'}
+                    </Button>
+                    {OWN_MAIL.map((m) => {
+                        const href = composeUrl(m.id, draft);
+                        return href.length <= COMPOSE_LIMIT[m.id] ? (
+                            <Button
+                                key={m.id}
+                                asChild
+                                variant="primary"
+                                className="h-9 w-full px-3"
+                            >
+                                <a
+                                    href={href}
+                                    {...(m.id === 'mailto'
+                                        ? {}
+                                        : { target: '_blank', rel: 'noopener noreferrer' })}
+                                    title={m.hint}
+                                >
+                                    <HugeiconsIcon icon={m.icon} size={14} />
+                                    {m.label}
+                                </a>
+                            </Button>
+                        ) : (
+                            <Button
+                                key={m.id}
+                                type="button"
+                                variant="primary"
+                                className="h-9 w-full px-3"
+                                disabled
+                                title={`Too long for a ${m.label} draft: send with DevTools instead`}
+                            >
+                                <HugeiconsIcon icon={m.icon} size={14} />
+                                {m.label}
+                            </Button>
+                        );
+                    })}
+                </div>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    {tooLong ? (
+                        <span className="font-medium text-rose-600 dark:text-rose-400">
+                            {sizeLabel(text)} is too long to email. Download it or share a link
+                            instead.
+                        </span>
+                    ) : (
+                        <>
+                            Sends the result as text ({lines.toLocaleString('en-US')}{' '}
+                            {lines === 1 ? 'line' : 'lines'}). DevTools emails it now · the others
+                            open a draft in your mailbox.
+                        </>
+                    )}
+                </p>
+            </div>
+        </form>
     );
 }

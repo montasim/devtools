@@ -61,3 +61,16 @@ export const emailInput = ownerInput.extend({
     to: z.string().trim().email('Enter a valid email address').max(254),
     note: z.string().trim().max(500).optional(),
 });
+
+/** Emailing the content itself (no link): kept small, it goes into the body of the email. */
+export const MAX_EMAIL_CONTENT = 100_000;
+export const emailContentInput = z.object({
+    to: z.string().trim().email('Enter a valid email address').max(254),
+    note: z.string().trim().max(500).optional(),
+    title: z.string().trim().max(80).optional(),
+    task: z.enum(TASK_IDS),
+    content: z
+        .string()
+        .min(1)
+        .max(MAX_EMAIL_CONTENT, 'This is too long to email — download it or share a link instead'),
+});

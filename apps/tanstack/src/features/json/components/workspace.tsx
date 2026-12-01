@@ -269,6 +269,10 @@ export function Workspace({ task }: { task: TaskId }) {
                 contentB={ws.isCompare ? ws.compareB : undefined}
                 options={ws.options}
                 onCreated={addLink}
+                // Email sends what you see: the result as text (or your input before there is one)
+                emailText={
+                    ws.outcome.status === 'ok' ? (ws.outcome.result.copy ?? ws.text) : ws.text
+                }
             />
             <ImportDialog
                 open={importTarget !== null}

@@ -66,3 +66,25 @@ export function composeUrl(provider: MailProvider, d: Draft): string {
             return `mailto:${encodeURIComponent(d.to)}?${q({ subject: d.subject, body: d.body })}`;
     }
 }
+
+/** The content itself as a draft: an optional note, then the text. */
+export function contentDraft(
+    m: { source: string; title?: string; note?: string; text: string },
+    to = '',
+): Draft {
+    return {
+        to: to.trim(),
+        subject: m.title?.trim() || `${m.source} result`,
+        body: [...(m.note?.trim() ? [m.note.trim(), ''] : []), m.text].join('\n'),
+    };
+}
+
+/**
+ * Longest compose address each service reliably opens. A longer draft gets cut off or refused,
+ * so the button says so instead.
+ */
+export const COMPOSE_LIMIT: Record<MailProvider, number> = {
+    gmail: 8000,
+    outlook: 8000,
+    mailto: 2000,
+};

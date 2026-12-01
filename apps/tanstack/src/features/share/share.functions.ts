@@ -1,15 +1,19 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 
-import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId, TOOLS } from '@/features/json/tasks/registry';
 import { sendMail } from '@/server/email/mailer.server';
+import { renderContentEmail } from '@/server/email/content-email';
 import { renderShareLinkEmail } from '@/server/email/share-link-email';
 import { env } from '@/server/env.server';
+
+import { rateLimit } from '../../../../../lib/rate-limit';
 
 import {
     codeSchema,
     createShareInput,
     EXPIRY,
+    emailContentInput,
     emailInput,
     ownerInput,
     type ShareOptions,
@@ -160,6 +164,25 @@ export const emailShare = createServerFn({ method: 'POST' })
             expiresAt: link.expiresAt,
             protectedByPassword: !!link.passwordHash,
             note: data.note,
+        });
+        await sendMail({ to: data.to, ...mail });
+        return { sent: true };
+    });
+
+/** Email the content itself — no link, nothing stored. Small and rate-limited, so it can't be used for spam. */
+export const emailContent = createServerFn({ method: 'POST' })
+    .validator(emailContentInput)
+    .handler(async ({ data }) => {
+        const address =
+            getRequest().headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+        if (!rateLimit(`${address}:email-content`, { limit: 5, windowMs: 10 * 60_000 }).success)
+            throw new Error('Too many emails for now — try again in a few minutes.');
+        const def = TASKS[data.task];
+        const mail = renderContentEmail({
+            source: `${TOOLS[def.tool].name} · ${def.label}`,
+            title: data.title,
+            note: data.note,
+            content: data.content,
         });
         await sendMail({ to: data.to, ...mail });
         return { sent: true };
