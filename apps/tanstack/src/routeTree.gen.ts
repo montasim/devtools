@@ -22,6 +22,8 @@ import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
 import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ApiPasswordCheckLeakedRouteImport } from './routes/api/password/check-leaked'
+import { Route as ApiSpamWordsCheckRouteImport } from './routes/api/spam-words/check'
+import { Route as ApiTempEmailCheckRouteImport } from './routes/api/temp-email/check'
 import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
 import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
 
@@ -90,6 +92,16 @@ const ApiPasswordCheckLeakedRoute = ApiPasswordCheckLeakedRouteImport.update({
   path: '/api/password/check-leaked',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSpamWordsCheckRoute = ApiSpamWordsCheckRouteImport.update({
+  id: '/api/spam-words/check',
+  path: '/api/spam-words/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTempEmailCheckRoute = ApiTempEmailCheckRouteImport.update({
+  id: '/api/temp-email/check',
+  path: '/api/temp-email/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsToolIndexRoute = ToolsToolIndexRouteImport.update({
   id: '/tools/$tool/',
   path: '/tools/$tool/',
@@ -115,6 +127,8 @@ export interface FileRoutesByFullPath {
   '/password-hash/': typeof PasswordHashIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
+  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
+  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
 }
@@ -132,6 +146,8 @@ export interface FileRoutesByTo {
   '/password-hash': typeof PasswordHashIndexRoute
   '/tools': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
+  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
+  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool': typeof ToolsToolIndexRoute
 }
@@ -150,6 +166,8 @@ export interface FileRoutesById {
   '/password-hash/': typeof PasswordHashIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
+  '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
+  '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
 }
@@ -169,6 +187,8 @@ export interface FileRouteTypes {
     | '/password-hash/'
     | '/tools/'
     | '/api/password/check-leaked'
+    | '/api/spam-words/check'
+    | '/api/temp-email/check'
     | '/tools/$tool/$task'
     | '/tools/$tool/'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +206,8 @@ export interface FileRouteTypes {
     | '/password-hash'
     | '/tools'
     | '/api/password/check-leaked'
+    | '/api/spam-words/check'
+    | '/api/temp-email/check'
     | '/tools/$tool/$task'
     | '/tools/$tool'
   id:
@@ -203,6 +225,8 @@ export interface FileRouteTypes {
     | '/password-hash/'
     | '/tools/'
     | '/api/password/check-leaked'
+    | '/api/spam-words/check'
+    | '/api/temp-email/check'
     | '/tools/$tool/$task'
     | '/tools/$tool/'
   fileRoutesById: FileRoutesById
@@ -221,6 +245,8 @@ export interface RootRouteChildren {
   PasswordHashIndexRoute: typeof PasswordHashIndexRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
   ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
+  ApiSpamWordsCheckRoute: typeof ApiSpamWordsCheckRoute
+  ApiTempEmailCheckRoute: typeof ApiTempEmailCheckRoute
   ToolsToolTaskRoute: typeof ToolsToolTaskRoute
   ToolsToolIndexRoute: typeof ToolsToolIndexRoute
 }
@@ -318,6 +344,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPasswordCheckLeakedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/spam-words/check': {
+      id: '/api/spam-words/check'
+      path: '/api/spam-words/check'
+      fullPath: '/api/spam-words/check'
+      preLoaderRoute: typeof ApiSpamWordsCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/temp-email/check': {
+      id: '/api/temp-email/check'
+      path: '/api/temp-email/check'
+      fullPath: '/api/temp-email/check'
+      preLoaderRoute: typeof ApiTempEmailCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/$tool/': {
       id: '/tools/$tool/'
       path: '/tools/$tool'
@@ -349,6 +389,8 @@ const rootRouteChildren: RootRouteChildren = {
   PasswordHashIndexRoute: PasswordHashIndexRoute,
   ToolsIndexRoute: ToolsIndexRoute,
   ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,
+  ApiSpamWordsCheckRoute: ApiSpamWordsCheckRoute,
+  ApiTempEmailCheckRoute: ApiTempEmailCheckRoute,
   ToolsToolTaskRoute: ToolsToolTaskRoute,
   ToolsToolIndexRoute: ToolsToolIndexRoute,
 }
