@@ -39,6 +39,17 @@ const Playground = lazy(() => import('./playground'));
 const SvgOptimizer = lazy(() => import('./svg-optimizer'));
 const EmailChecker = lazy(() => import('./email-check'));
 const SpamWords = lazy(() => import('./spam-words'));
+const ApiBuilder = lazy(() => import('@/features/network/components/api-builder'));
+const CurlPage = lazy(() => import('@/features/network/components/curl-page'));
+const WebSocketTester = lazy(() => import('@/features/network/components/websocket'));
+const WebhookInbox = lazy(() => import('@/features/network/components/webhook'));
+const CorsChecker = lazy(() => import('@/features/network/components/cors'));
+const DnsLookup = lazy(() => import('@/features/network/components/dns'));
+const IpTools = lazy(() => import('@/features/network/components/ip-tools'));
+const HeadersPage = lazy(() => import('@/features/network/components/headers-page'));
+const UserAgentPage = lazy(() => import('@/features/network/components/user-agent'));
+const StunTurn = lazy(() => import('@/features/network/components/stun-turn'));
+const RssPage = lazy(() => import('@/features/network/components/rss'));
 const apiPage = () => import('./api-page');
 const TempEmailApi = lazy(() =>
     apiPage().then((m) => ({
@@ -87,6 +98,23 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'spam-check',
     'spam-browse',
     'spam-api',
+    'api-request',
+    'api-load',
+    'curl-convert',
+    'curl-run',
+    'ws-test',
+    'webhook-inbox',
+    'cors-check',
+    'dns-lookup',
+    'ip-analyze',
+    'ip-cidr',
+    'headers-parse',
+    'ua-analyze',
+    'ua-samples',
+    'stun-check',
+    'turn-check',
+    'rss-analyze',
+    'rss-url',
 ]);
 
 const noop = () => () => {};
@@ -163,6 +191,34 @@ export function UtilityContent({ task, operation }: Props) {
             return <SpamWords {...props} />;
         case 'spam-api':
             return <SpamApi {...props} />;
+        case 'api-request':
+        case 'api-load':
+            return <ApiBuilder {...props} />;
+        case 'curl-convert':
+        case 'curl-run':
+            return <CurlPage {...props} />;
+        case 'ws-test':
+            return <WebSocketTester {...props} />;
+        case 'webhook-inbox':
+            return <WebhookInbox {...props} />;
+        case 'cors-check':
+            return <CorsChecker {...props} />;
+        case 'dns-lookup':
+            return <DnsLookup {...props} />;
+        case 'ip-analyze':
+        case 'ip-cidr':
+            return <IpTools {...props} />;
+        case 'headers-parse':
+            return <HeadersPage {...props} />;
+        case 'ua-analyze':
+        case 'ua-samples':
+            return <UserAgentPage {...props} />;
+        case 'stun-check':
+        case 'turn-check':
+            return <StunTurn {...props} />;
+        case 'rss-analyze':
+        case 'rss-url':
+            return <RssPage {...props} />;
         default:
             return null;
     }
