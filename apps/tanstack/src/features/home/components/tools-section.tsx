@@ -105,13 +105,21 @@ export function ToolsSection() {
                     );
                 })}
             </div>
-            <p
+            <div
                 id="tool-empty"
                 hidden={shown > 0}
-                className="mt-6 rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500 dark:border-white/15 dark:text-slate-400"
+                className="mt-6 rounded-xl border border-dashed border-slate-300 px-4 py-12 text-center dark:border-white/15"
             >
-                No tools match that. Try a shorter word.
-            </p>
+                <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+                    <HugeiconsIcon icon={Search01Icon} size={22} />
+                </span>
+                <p className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+                    No tools match
+                </p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Try a shorter word, like “json”, “base64” or “hash”.
+                </p>
+            </div>
         </section>
     );
 }

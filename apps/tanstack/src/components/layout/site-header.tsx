@@ -66,7 +66,9 @@ function useBreadcrumb(): Crumb[] {
     if (legal) return [{ label: legal }];
     // Tool pages: /json/…, /xml/…
     const seg = path.split('/')[1];
-    const name = isToolId(seg) ? TOOLS[seg].name : 'JSON';
+    // An address that isn't a tool is the not-found page: say that, not a tool's name
+    if (!isToolId(seg)) return [{ menu: true }, { label: 'Page not found' }];
+    const name = TOOLS[seg].name;
     return [{ menu: true, current: name }, { label: name }];
 }
 

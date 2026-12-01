@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router';
 
+import { ErrorPage, NotFoundPage } from './components/layout/page-states';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -7,16 +8,9 @@ export function getRouter() {
         routeTree,
         scrollRestoration: true,
         defaultPreload: 'intent',
-        defaultNotFoundComponent: () => (
-            <div className="grid flex-1 place-items-center p-8 text-center">
-                <div>
-                    <h1 className="text-xl font-semibold">Page not found</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        That address doesn’t exist. Try the search (Ctrl K).
-                    </p>
-                </div>
-            </div>
-        ),
+        // An address that doesn't exist, or a page that breaks: a proper state with ways forward
+        defaultNotFoundComponent: NotFoundPage,
+        defaultErrorComponent: ErrorPage,
     });
 }
 

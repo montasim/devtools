@@ -136,9 +136,18 @@ export function ToolsMenu({ current }: { current?: string }) {
                             </div>
                         ))}
                     </div>
-                    <p hidden={any} className="px-3 py-8 text-center text-sm text-slate-500">
-                        No tools match that search.
-                    </p>
+                    {/* Nothing matches: the same state as elsewhere, sized for the menu */}
+                    <div hidden={any} className="px-3 py-8 text-center">
+                        <span className="mx-auto grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+                            <HugeiconsIcon icon={Search01Icon} size={18} />
+                        </span>
+                        <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+                            No tools match
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            Try a shorter word, like “json” or “hash”.
+                        </p>
+                    </div>
                 </div>
             </PopoverContent>
         </Popover>
