@@ -31,7 +31,6 @@ import {
     Link01Icon,
     LinkSquare01Icon,
     Location01Icon,
-    LockPasswordIcon,
     Mail01Icon,
     MailBlock01Icon,
     MagicWand01Icon,
@@ -206,26 +205,44 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Security',
-        items: (
-            [
-                ['Hash', 'MD5, SHA and HMAC', FingerPrintScanIcon, ['Generate', 'HMAC']],
-                [
-                    'Password generator',
-                    'Strong random passwords',
-                    Key01Icon,
-                    ['Generate', 'Strength checker', 'Sample data', 'API reference'],
-                ],
-                [
-                    'Passphrase',
-                    'Memorable word passwords',
-                    KeyGeneratorFobIcon,
-                    ['Generate', 'Sample data'],
-                ],
-                ['Password hash', 'bcrypt and Argon2', LockPasswordIcon, ['Hash', 'Verify']],
-                ['RSA keys', 'Generate key pairs', ShieldKeyIcon, ['Generate']],
-                ['Certificate decoder', 'Read SSL/TLS certificates', Certificate01Icon, ['Decode']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'Hash',
+                description: 'MD5, SHA and HMAC',
+                icon: FingerPrintScanIcon,
+                route: taskLink(TOOLS['hash'].defaultTask),
+                tabs: [],
+            },
+            {
+                // One tool, one card: generating, checking, hashing (bcrypt, Argon2) and verifying
+                name: 'Password',
+                description: 'Generate, check, hash and verify (bcrypt, Argon2)',
+                icon: Key01Icon,
+                route: taskLink(TOOLS['password'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Passphrase',
+                description: 'Memorable word passwords',
+                icon: KeyGeneratorFobIcon,
+                route: taskLink(TOOLS['passphrase'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'RSA keys',
+                description: 'Generate key pairs',
+                icon: ShieldKeyIcon,
+                route: taskLink(TOOLS['rsa-key'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Certificate decoder',
+                description: 'Read SSL/TLS certificates',
+                icon: Certificate01Icon,
+                route: taskLink(TOOLS['cert-decoder'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Generators',

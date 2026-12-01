@@ -1,4 +1,10 @@
 import {
+    FingerPrintScanIcon,
+    Key01Icon,
+    KeyGeneratorFobIcon,
+    LockPasswordIcon,
+    ShieldKeyIcon,
+    Certificate01Icon,
     CheckmarkCircle02Icon,
     CodeSquareIcon,
     DatabaseIcon,
@@ -55,6 +61,11 @@ export const TOOL_IDS = [
     'fancy-text',
     'leet-text',
     'text-art',
+    'hash',
+    'password',
+    'passphrase',
+    'rsa-key',
+    'cert-decoder',
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
@@ -123,6 +134,18 @@ export const TASK_IDS = [
     'art-generate',
     'art-decode',
     'art-styles',
+    'hash-generate',
+    'hash-hmac',
+    'password-generate',
+    'password-strength',
+    'password-samples',
+    'password-api',
+    'passphrase-generate',
+    'passphrase-samples',
+    'password-hash',
+    'password-verify',
+    'rsa-generate',
+    'cert-decode',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 export type InputKind =
@@ -762,6 +785,114 @@ export const TASKS: Record<TaskId, TaskDef> = {
         browse: true,
         stacked: true,
     },
+    'hash-generate': {
+        id: 'hash-generate',
+        tool: 'hash',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Generate MD5 and SHA digests',
+        icon: FingerPrintScanIcon,
+        input: 'text',
+    },
+    'hash-hmac': {
+        id: 'hash-hmac',
+        tool: 'hash',
+        slug: 'hmac',
+        label: 'HMAC',
+        description: 'Compute keyed SHA message authentication codes',
+        icon: FingerPrintScanIcon,
+        input: 'text',
+    },
+    'password-generate': {
+        id: 'password-generate',
+        tool: 'password',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Create random passwords and passphrases',
+        icon: Key01Icon,
+        input: 'text',
+    },
+    'password-strength': {
+        id: 'password-strength',
+        tool: 'password',
+        slug: 'strength-checker',
+        label: 'Strength checker',
+        description: 'Check password strength and common patterns',
+        icon: Key01Icon,
+        input: 'text',
+    },
+    'password-samples': {
+        id: 'password-samples',
+        tool: 'password',
+        slug: 'sample-data',
+        label: 'Common passwords',
+        description: 'Browse common-password statistics and samples',
+        icon: Key01Icon,
+        input: 'text',
+    },
+    'password-api': {
+        id: 'password-api',
+        tool: 'password',
+        slug: 'api-ref',
+        label: 'API reference',
+        description: 'Try and integrate the password leak checker API',
+        icon: Key01Icon,
+        input: 'text',
+    },
+    'passphrase-generate': {
+        id: 'passphrase-generate',
+        tool: 'passphrase',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Create memorable word passphrases',
+        icon: KeyGeneratorFobIcon,
+        input: 'text',
+    },
+    'passphrase-samples': {
+        id: 'passphrase-samples',
+        tool: 'passphrase',
+        slug: 'sample-data',
+        label: 'Word list',
+        description: 'Browse the passphrase word list',
+        icon: KeyGeneratorFobIcon,
+        input: 'text',
+    },
+    'password-hash': {
+        id: 'password-hash',
+        tool: 'password',
+        slug: 'hash',
+        label: 'Hash',
+        description: 'Hash passwords with bcrypt or Argon2',
+        icon: LockPasswordIcon,
+        input: 'text',
+    },
+    'password-verify': {
+        id: 'password-verify',
+        tool: 'password',
+        slug: 'verify',
+        label: 'Verify',
+        description: 'Verify a password against an encoded hash',
+        icon: LockPasswordIcon,
+        input: 'text',
+    },
+    'rsa-generate': {
+        id: 'rsa-generate',
+        tool: 'rsa-key',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Generate RSA public and private keys',
+        icon: ShieldKeyIcon,
+        input: 'text',
+    },
+    'cert-decode': {
+        id: 'cert-decode',
+        tool: 'cert-decoder',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Inspect a PEM-encoded SSL or TLS certificate',
+        icon: Certificate01Icon,
+        input: 'text',
+    },
 };
 
 export interface TaskGroup {
@@ -786,6 +917,7 @@ export interface ToolDef {
     defaultTask: TaskId;
     /** Tools without one (Encode & decode) hide the Workspace · Compare switch. */
     compareTask?: TaskId;
+    workspace?: 'security';
     /** false: quick lookups and generators — nothing worth saving, sharing or listing in Recent. */
     library?: false;
 }
@@ -986,12 +1118,88 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         filterHint: 'e.g. “decode”',
         defaultTask: 'art-generate',
     },
+    hash: {
+        id: 'hash',
+        name: 'Hash',
+        icon: FingerPrintScanIcon,
+        groups: [{ name: 'Security', tasks: ['hash-generate', 'hash-hmac'] }],
+        menuColumns: [['Security']],
+        quick: ['hash-generate', 'hash-hmac'],
+        filterHint: 'Hash',
+        defaultTask: 'hash-generate',
+        workspace: 'security',
+    },
+    password: {
+        id: 'password',
+        name: 'Password',
+        icon: Key01Icon,
+        groups: [
+            {
+                name: 'Security',
+                tasks: [
+                    'password-generate',
+                    'password-strength',
+                    'password-hash',
+                    'password-verify',
+                    'password-samples',
+                    'password-api',
+                ],
+            },
+        ],
+        menuColumns: [['Security']],
+        quick: [
+            'password-generate',
+            'password-strength',
+            'password-hash',
+            'password-verify',
+            'password-samples',
+            'password-api',
+        ],
+        filterHint: 'Password',
+        defaultTask: 'password-generate',
+        workspace: 'security',
+    },
+    passphrase: {
+        id: 'passphrase',
+        name: 'Passphrase',
+        icon: KeyGeneratorFobIcon,
+        groups: [{ name: 'Security', tasks: ['passphrase-generate', 'passphrase-samples'] }],
+        menuColumns: [['Security']],
+        quick: ['passphrase-generate', 'passphrase-samples'],
+        filterHint: 'Passphrase',
+        defaultTask: 'passphrase-generate',
+        workspace: 'security',
+    },
+    'rsa-key': {
+        id: 'rsa-key',
+        name: 'RSA keys',
+        icon: ShieldKeyIcon,
+        groups: [{ name: 'Security', tasks: ['rsa-generate'] }],
+        menuColumns: [['Security']],
+        quick: ['rsa-generate'],
+        filterHint: 'RSA keys',
+        defaultTask: 'rsa-generate',
+        workspace: 'security',
+    },
+    'cert-decoder': {
+        id: 'cert-decoder',
+        name: 'Certificate decoder',
+        icon: Certificate01Icon,
+        groups: [{ name: 'Security', tasks: ['cert-decode'] }],
+        menuColumns: [['Security']],
+        quick: ['cert-decode'],
+        filterHint: 'Certificate decoder',
+        defaultTask: 'cert-decode',
+        workspace: 'security',
+    },
 };
 
 /** A tool's tasks in menu order (Compare excluded — it has its own switch). */
 export const toolOrder = (tool: ToolId): TaskId[] => TOOLS[tool].groups.flatMap((g) => g.tasks);
 /** The tool a task belongs to. */
 export const toolOf = (task: TaskId): ToolDef => TOOLS[TASKS[task].tool];
+export const isSecurityTask = (task: TaskId) => toolOf(task).workspace === 'security';
+
 /** /xml/format → 'xml-format'; null when the tool has no such task. */
 export const taskBySlug = (tool: ToolId, slug: string): TaskId | null =>
     TASK_IDS.find((t) => TASKS[t].tool === tool && TASKS[t].slug === slug) ?? null;

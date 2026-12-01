@@ -33,7 +33,7 @@ import {
     unescapeSqlString,
 } from '@/features/json/engine';
 import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
-import { type InputKind, TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { type InputKind, isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { readInput, type ResultView, runTask } from '@/features/json/tasks/run-task';
 
 import type { ShareOptions } from '../schemas';
@@ -323,6 +323,15 @@ function computeInPlace(task: TaskId, text: string, opts: ShareOptions): SharedR
 }
 
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    if (isSecurityTask(task))
+        return {
+            kind: 'code',
+            text,
+            language: 'text',
+            forceWrap: true,
+            copy: text,
+            file: 'security-result.txt',
+        };
     if (RUNS_IN_PLACE.has(TASKS[task].tool)) return computeInPlace(task, text, opts);
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);

@@ -1,7 +1,14 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
-import { Workspace } from '@/features/json/components/workspace';
-import { isSingleTask, isToolId, taskBySlug, TASKS, TOOLS } from '@/features/json/tasks/registry';
+import { ToolWorkspace } from '@/features/security/components/tool-workspace';
+import {
+    isSecurityTask,
+    isSingleTask,
+    isToolId,
+    taskBySlug,
+    TASKS,
+    TOOLS,
+} from '@/features/json/tasks/registry';
 
 /**
  * One route for every task of every tool: /json/format, /json/yaml, /xml/format, /xml/compare…
@@ -31,11 +38,13 @@ export const Route = createFileRoute('/$tool/$task')({
         // One-task tools (Emoji) are just the tool
         const title = isSingleTask(def.tool)
             ? tool
-            : /^(To|From) /.test(def.label)
-              ? `${tool} ${def.label.replace(/^(To|From) /, (m) => m.toLowerCase())}`
-              : / view$/.test(def.label) || ['Characters', 'Styles', 'Lookup'].includes(def.label)
-                ? `${tool} ${def.label.toLowerCase()}`
-                : `${def.label} ${tool}`;
+            : isSecurityTask(id)
+              ? `${tool} · ${def.label}`
+              : /^(To|From) /.test(def.label)
+                ? `${tool} ${def.label.replace(/^(To|From) /, (m) => m.toLowerCase())}`
+                : / view$/.test(def.label) || ['Characters', 'Styles', 'Lookup'].includes(def.label)
+                  ? `${tool} ${def.label.toLowerCase()}`
+                  : `${def.label} ${tool}`;
         return {
             meta: [
                 { title: `${title} · DevTools` },
@@ -48,5 +57,5 @@ export const Route = createFileRoute('/$tool/$task')({
 
 function WorkspaceRoute() {
     const { tool, task } = Route.useParams();
-    return <Workspace task={taskBySlug(tool, task)!} />;
+    return <ToolWorkspace task={taskBySlug(tool, task)!} />;
 }

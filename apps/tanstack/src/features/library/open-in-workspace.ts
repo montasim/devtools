@@ -1,4 +1,5 @@
-import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { useSecuritySnapshot } from '@/features/security/snapshot';
+import { isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { documentKey, workspaceKeys } from '@/features/json/workspace-keys';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 
@@ -11,6 +12,10 @@ export function loadIntoWorkspace(item: {
     content: string;
     contentB?: string | null;
 }) {
+    if (isSecurityTask(item.task)) {
+        useSecuritySnapshot.getState().open({ task: item.task, content: item.content });
+        return;
+    }
     const { setDoc } = useWorkspaceStore.getState();
     setDoc(documentKey(item.task), item.content);
     const def = TASKS[item.task];

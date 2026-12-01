@@ -17,7 +17,10 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolIndexRouteImport } from './routes/$tool/index'
 import { Route as ToolTaskRouteImport } from './routes/$tool/$task'
+import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
+import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as ApiPasswordCheckLeakedRouteImport } from './routes/api/password/check-leaked'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,9 +62,24 @@ const ToolTaskRoute = ToolTaskRouteImport.update({
   path: '/$tool/$task',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
+  id: '/password-hash/',
+  path: '/password-hash/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasswordHashSplatRoute = PasswordHashSplatRouteImport.update({
+  id: '/password-hash/$',
+  path: '/password-hash/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPasswordCheckLeakedRoute = ApiPasswordCheckLeakedRouteImport.update({
+  id: '/api/password/check-leaked',
+  path: '/api/password/check-leaked',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -73,8 +91,11 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$tool/$task': typeof ToolTaskRoute
+  '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$tool/': typeof ToolIndexRoute
+  '/password-hash/': typeof PasswordHashIndexRoute
+  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,8 +105,11 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$tool/$task': typeof ToolTaskRoute
+  '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$tool': typeof ToolIndexRoute
+  '/password-hash': typeof PasswordHashIndexRoute
+  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,8 +120,11 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$tool/$task': typeof ToolTaskRoute
+  '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$tool/': typeof ToolIndexRoute
+  '/password-hash/': typeof PasswordHashIndexRoute
+  '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,8 +136,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/$tool/$task'
+    | '/password-hash/$'
     | '/s/$code'
     | '/$tool/'
+    | '/password-hash/'
+    | '/api/password/check-leaked'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,8 +150,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/$tool/$task'
+    | '/password-hash/$'
     | '/s/$code'
     | '/$tool'
+    | '/password-hash'
+    | '/api/password/check-leaked'
   id:
     | '__root__'
     | '/'
@@ -131,8 +164,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/$tool/$task'
+    | '/password-hash/$'
     | '/s/$code'
     | '/$tool/'
+    | '/password-hash/'
+    | '/api/password/check-leaked'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,8 +179,11 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ToolTaskRoute: typeof ToolTaskRoute
+  PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
   ToolIndexRoute: typeof ToolIndexRoute
+  PasswordHashIndexRoute: typeof PasswordHashIndexRoute
+  ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,11 +244,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolTaskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/password-hash/': {
+      id: '/password-hash/'
+      path: '/password-hash'
+      fullPath: '/password-hash/'
+      preLoaderRoute: typeof PasswordHashIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/password-hash/$': {
+      id: '/password-hash/$'
+      path: '/password-hash/$'
+      fullPath: '/password-hash/$'
+      preLoaderRoute: typeof PasswordHashSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$code': {
       id: '/s/$code'
       path: '/s/$code'
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/password/check-leaked': {
+      id: '/api/password/check-leaked'
+      path: '/api/password/check-leaked'
+      fullPath: '/api/password/check-leaked'
+      preLoaderRoute: typeof ApiPasswordCheckLeakedRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -223,8 +283,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ToolTaskRoute: ToolTaskRoute,
+  PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
   ToolIndexRoute: ToolIndexRoute,
+  PasswordHashIndexRoute: PasswordHashIndexRoute,
+  ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

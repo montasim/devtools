@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
-import { Workspace } from '@/features/json/components/workspace';
+import { ToolWorkspace } from '@/features/security/components/tool-workspace';
 import { isSingleTask, isToolId, taskParams, TASKS, TOOLS } from '@/features/json/tasks/registry';
 
 /**
@@ -28,5 +28,5 @@ export const Route = createFileRoute('/$tool/')({
 
 function SingleTaskTool() {
     const { tool } = Route.useParams();
-    return isToolId(tool) ? <Workspace task={TOOLS[tool].defaultTask} /> : null;
+    return isToolId(tool) ? <ToolWorkspace task={TOOLS[tool].defaultTask} /> : null;
 }

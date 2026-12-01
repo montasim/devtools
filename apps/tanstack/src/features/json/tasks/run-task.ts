@@ -905,6 +905,7 @@ export function runTask(
             };
         }
     }
+    throw new Error(`Task ${task} uses its own workspace.`);
 }
 
 const KIND_LABEL: Record<Change['kind'], string> = {

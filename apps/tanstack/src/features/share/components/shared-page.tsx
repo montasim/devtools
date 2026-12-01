@@ -37,6 +37,7 @@ import { TreeView } from '@/features/json/components/result/tree-view';
 import { parseCsv, parseJson, parseXml, parseYaml } from '@/features/json/engine';
 import {
     INPUT_COPY,
+    isSecurityTask,
     type InputKind,
     resultActions,
     TASKS,
@@ -289,6 +290,7 @@ function SharedContent({ view }: { view: OpenView }) {
     const { copy: copyResult } = useCopy();
     const def = TASKS[view.task];
     const isCompare = !!def.twoInputs;
+    const isSecurity = isSecurityTask(view.task);
     const toolName = TOOLS[def.tool].name;
     const kind = inputKindOf(view.task);
     const res = useMemo(
@@ -406,12 +408,16 @@ function SharedContent({ view }: { view: OpenView }) {
                         </Button>
                         <Button
                             size="sm"
-                            title={`Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`}
+                            title={
+                                isSecurity
+                                    ? 'Open the result in the workspace'
+                                    : `Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`
+                            }
                             onClick={editCopy}
                             className="px-3"
                         >
                             <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
-                            Edit a copy
+                            {isSecurity ? 'Open in workspace' : 'Edit a copy'}
                         </Button>
                     </div>
                 </div>
@@ -424,7 +430,18 @@ function SharedContent({ view }: { view: OpenView }) {
                 className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
             >
                 <div className="space-y-3">
-                    {isCompare ? (
+                    {isSecurity ? (
+                        <ResultPane
+                            id="r"
+                            title={`${toolName} result`}
+                            badge={<PaneIcon icon={def.icon} />}
+                            res={res}
+                            actions={resultActionsNode}
+                            status={resultStatus}
+                            meta={resultMeta}
+                            className="h-[calc(100dvh-8rem-2px)]"
+                        />
+                    ) : isCompare ? (
                         <>
                             <div className="grid gap-3 md:grid-cols-2">
                                 <InputPane
