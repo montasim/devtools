@@ -8,7 +8,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
-import { taskParams } from '@/features/json/tasks/registry';
+import { taskLink } from '@/features/json/tasks/registry';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -175,7 +175,7 @@ export function LibraryPage() {
 
     const open = (item: SavedItem | RecentItem) => {
         loadIntoWorkspace(item);
-        navigate({ to: '/$tool/$task', params: taskParams(item.task) });
+        navigate(taskLink(item.task));
     };
 
     const askDelete = (kind: 'saved' | 'recent', item: SavedItem | RecentItem) => {

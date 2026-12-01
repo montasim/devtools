@@ -58,13 +58,10 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
-import type { ToolId } from '@/features/json/tasks/registry';
+import { taskLink, TOOLS } from '@/features/json/tasks/registry';
 
-/** Where a built tool lives in this app (JSON and XML so far): its default task's page. */
-export interface ToolRoute {
-    to: '/$tool/$task';
-    params: { tool: ToolId; task: string };
-}
+/** Where a built tool lives in this app: its default task's page (just /emoji for a one-task tool). */
+export type ToolRoute = ReturnType<typeof taskLink>;
 
 export interface CatalogTool {
     name: string;
@@ -148,33 +145,64 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Encode & decode',
-        items: (
-            [
-                [
-                    'Base64',
-                    'Encode and decode text and files',
-                    Exchange01Icon,
-                    ['Media to Base64', 'Base64 to Media'],
-                ],
-                ['URL encode', 'Encode and decode URLs', Link01Icon, ['Encode', 'Decode']],
-                ['HTML entities', 'Escape and unescape HTML', CodeIcon, ['Encode', 'Decode']],
-                ['Unicode', 'Look up any character', TextFontIcon, ['Lookup']],
-                ['Emoji', 'Browse and copy emoji', SmileIcon, ['Browse']],
-                [
-                    'Fancy text',
-                    'Stylish Unicode text',
-                    MagicWand01Icon,
-                    ['Generate', 'Decode', 'Characters'],
-                ],
-                [
-                    'Leet text',
-                    'Convert to and from 1337',
-                    CursorTextIcon,
-                    ['Encode', 'Decode', 'Characters'],
-                ],
-                ['Text art', 'ASCII art banners', ArtboardIcon, ['Generate', 'Decode', 'Styles']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'Base64',
+                description: 'Encode and decode text and files',
+                icon: Exchange01Icon,
+                route: { to: '/$tool/$task', params: { tool: 'base64', task: 'encode' } },
+                tabs: [],
+            },
+            {
+                name: 'URL encode',
+                description: 'Encode and decode URLs',
+                icon: Link01Icon,
+                route: { to: '/$tool/$task', params: { tool: 'url-encode', task: 'encode' } },
+                tabs: [],
+            },
+            {
+                name: 'HTML entities',
+                description: 'Escape and unescape HTML',
+                icon: CodeIcon,
+                route: { to: '/$tool/$task', params: { tool: 'html-entity', task: 'encode' } },
+                tabs: [],
+            },
+            {
+                name: 'Unicode',
+                description: 'Look up any character',
+                icon: TextFontIcon,
+                route: { to: '/$tool/$task', params: { tool: 'unicode', task: 'lookup' } },
+                tabs: [],
+            },
+            {
+                name: 'Emoji',
+                description: 'Browse and copy emoji',
+                icon: SmileIcon,
+                route: taskLink(TOOLS.emoji.defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Fancy text',
+                description: 'Stylish Unicode text',
+                icon: MagicWand01Icon,
+                route: { to: '/$tool/$task', params: { tool: 'fancy-text', task: 'generate' } },
+                tabs: [],
+            },
+            {
+                name: 'Leet text',
+                description: 'Convert to and from 1337',
+                icon: CursorTextIcon,
+                route: { to: '/$tool/$task', params: { tool: 'leet-text', task: 'encode' } },
+                tabs: [],
+            },
+            {
+                name: 'Text art',
+                description: 'ASCII art banners',
+                icon: ArtboardIcon,
+                route: { to: '/$tool/$task', params: { tool: 'text-art', task: 'generate' } },
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Security',

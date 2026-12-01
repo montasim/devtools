@@ -100,6 +100,25 @@ export function formatsFor(
                 ? e
                 : 'json';
 
+    // Base64 → file saves the file itself
+    if (result.file) {
+        const { dataUrl, mime } = result.file;
+        return [
+            {
+                id: 'main',
+                group: 'Data',
+                label: `${e.toUpperCase()} file`,
+                hint: 'The file inside the Base64',
+                icon: File01Icon,
+                file: filename,
+                isDefault: true,
+                build: async () => ({ data: await (await fetch(dataUrl)).blob(), mime }),
+            },
+        ];
+    }
+    // Style lists, characters, emoji and file facts: the text is all there is to save
+    const textOnly = view.kind === 'cards' || view.kind === 'unicode' || view.kind === 'media';
+
     list.push({
         id: 'main',
         group: 'Data',
@@ -114,6 +133,7 @@ export function formatsFor(
                 ? text(markdownPage(view.html, { title: base }), 'text/html')
                 : text(content, result.mime),
     });
+    if (textOnly) return list;
 
     if (view.kind === 'compare') {
         // Line compares (SQL, Markdown) diff the texts themselves; JSON Patch only fits data

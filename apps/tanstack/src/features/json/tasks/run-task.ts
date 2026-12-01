@@ -51,6 +51,29 @@ import {
 } from '../engine';
 import type { LineCounter } from 'yaml';
 
+import {
+    artCards,
+    artStyles,
+    base64Decode,
+    base64Encode,
+    type Card,
+    decodeArt,
+    decodeFancy,
+    decodeLeet,
+    describeChar,
+    fancyCards,
+    fancyChart,
+    htmlDecode,
+    htmlEncode,
+    leetCards,
+    leetChart,
+    type MediaInfo,
+    mediaInfo,
+    searchUnicode,
+    type UnicodeEntry,
+    urlDecode,
+    urlEncode,
+} from '../engine/encode';
 import type { TaskOptions } from './options';
 import { type InputKind, TASKS, type TaskId } from './registry';
 
@@ -78,6 +101,20 @@ export const linesLabel = (t: string) => {
 };
 export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(byteSize(t))}` : '');
 
+/** Inputs taken as they are (the task checks them). */
+const TEXT_KINDS = new Set<InputKind>([
+    'text',
+    'markdown',
+    'base64',
+    'file',
+    'url-encoded',
+    'html-encoded',
+    'fancy',
+    'leet',
+    'art',
+    'search',
+]);
+
 /** How to read languages that need a setting: CSV's delimiter, SQL's dialect. */
 export interface ReadSettings {
     csvDelimiter?: CsvDelimiterOption;
@@ -87,7 +124,7 @@ export interface ReadSettings {
 /** Read the editor text the way the task expects it (JSON, XML, YAML, CSV, SQL, Markdown, TOON or text). */
 export function readInput(text: string, kind: InputKind, settings: ReadSettings = {}): ReadResult {
     if (!text.trim()) return { status: 'empty', kind };
-    if (kind === 'text' || kind === 'markdown') return { status: 'ok', kind, text };
+    if (TEXT_KINDS.has(kind)) return { status: 'ok', kind, text };
     if (kind === 'sql') {
         const r = parseSql(text, settings.sqlDialect);
         if (r.ok) return { status: 'ok', kind, text };
@@ -173,6 +210,12 @@ export type ResultView =
           lines?: { a: Map<string, number>; b: Map<string, number> };
       }
     | { kind: 'html-preview'; html: string }
+    /** Named results with their own Copy: every style of Fancy / Leet / Text art, charts. */
+    | { kind: 'cards'; cards: Card[]; layout: 'list' | 'grid'; empty: string }
+    | { kind: 'unicode'; entries: UnicodeEntry[]; empty: string }
+    | { kind: 'emoji'; query: string; category: string; tone: string }
+    /** A file inside Base64: preview, facts, and (From file) the Base64 to copy. */
+    | { kind: 'media'; info: MediaInfo; code?: string }
     | { kind: 'xml-validate'; stats: XmlStats; size: string }
     | { kind: 'csv-validate'; stats: CsvStats; size: string };
 
@@ -185,6 +228,8 @@ export interface TaskResult {
     meta?: string;
     /** A short highlighted part of the meta line ("62% smaller"). */
     metaStrong?: string;
+    /** Download saves this file instead of the copy text (Base64 → file). */
+    file?: { dataUrl: string; mime: string };
 }
 
 const code = (
@@ -347,6 +392,199 @@ export function runTask(
                 meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
             };
         }
+        // ---------- Base64 ----------
+        case 'b64-encode': {
+            const s = base64Encode(input.text, options.b64UrlSafe);
+            return {
+                view: { kind: 'code', text: s, language: 'text', wrap: true },
+                copy: s,
+                filename: 'encoded.txt',
+                mime: 'text/plain',
+                meta: `${formatBytes(byteSize(input.text))} → ${formatBytes(s.length)}`,
+            };
+        }
+        case 'b64-decode': {
+            const s = base64Decode(input.text);
+            return code(s, 'text', 'decoded.txt', 'text/plain', { meta: sizeLabel(s) });
+        }
+        case 'b64-from-file':
+        case 'b64-to-file': {
+            const info = mediaInfo(input.text);
+            const toFile = task === 'b64-to-file';
+            const out = options.b64Output === 'dataurl' ? info.dataUrl : info.base64;
+            return {
+                view: { kind: 'media', info, code: toFile ? undefined : out },
+                copy: toFile ? info.base64 : out,
+                filename: toFile ? `file.${info.extension}` : 'base64.txt',
+                mime: toFile ? info.mime : 'text/plain',
+                meta: `${info.mime} · ${formatBytes(info.bytes)}`,
+                file: toFile ? { dataUrl: info.dataUrl, mime: info.mime } : undefined,
+            };
+        }
+        // ---------- URL and HTML entities ----------
+        case 'url-encode':
+        case 'html-encode': {
+            const s =
+                task === 'url-encode'
+                    ? urlEncode(input.text, options.urlMode)
+                    : htmlEncode(input.text, options.entityMode);
+            return {
+                view: { kind: 'code', text: s, language: 'text', wrap: true },
+                copy: s,
+                filename: task === 'url-encode' ? 'encoded.txt' : 'encoded.html',
+                mime: 'text/plain',
+                meta: `${s.length} characters`,
+            };
+        }
+        case 'url-decode':
+        case 'html-decode': {
+            const s = task === 'url-decode' ? urlDecode(input.text) : htmlDecode(input.text);
+            return {
+                view: { kind: 'code', text: s, language: 'text', wrap: true },
+                copy: s,
+                filename: 'decoded.txt',
+                mime: 'text/plain',
+                meta: `${s.length} characters`,
+            };
+        }
+        // ---------- Unicode and emoji ----------
+        case 'uni-lookup':
+        case 'uni-inspect': {
+            const all =
+                task === 'uni-lookup'
+                    ? searchUnicode(input.text)
+                    : Array.from(input.text).map(describeChar);
+            const group = options.group ?? 'all';
+            const entries =
+                task === 'uni-lookup' && group !== 'all'
+                    ? all.filter((e) => e.category === group)
+                    : all;
+            return {
+                view: {
+                    kind: 'unicode',
+                    entries,
+                    empty: 'No character matches. Try a name (“arrow”), the character itself, or a code like U+2192.',
+                },
+                copy: entries.map((e) => e.char).join('') || null,
+                filename: 'characters.txt',
+                mime: 'text/plain',
+                meta: `${entries.length} character${entries.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'emoji-browse':
+            return {
+                view: {
+                    kind: 'emoji',
+                    query: input.text.trim(),
+                    category: options.group ?? 'all',
+                    tone: options.skinTone ?? 'default',
+                },
+                copy: null,
+                filename: 'emoji.txt',
+                mime: 'text/plain',
+                meta: 'Click an emoji to copy it',
+            };
+        // ---------- Fancy text, Leet text, Text art ----------
+        case 'fancy-generate': {
+            const cards = fancyCards(input.text, options.group ?? 'all');
+            return {
+                view: { kind: 'cards', cards, layout: 'list', empty: 'No style in this group.' },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'fancy-text.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'leet-encode': {
+            const cards = leetCards(input.text, options.group ?? 'all');
+            return {
+                view: { kind: 'cards', cards, layout: 'list', empty: 'No style in this group.' },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'leet-text.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'art-generate': {
+            const cards = artCards(input.text, options.group ?? 'all');
+            return {
+                view: { kind: 'cards', cards, layout: 'list', empty: 'No style in this group.' },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'text-art.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'fancy-chars': {
+            const cards = fancyChart(input.text, options.group ?? 'all');
+            return {
+                view: {
+                    kind: 'cards',
+                    cards,
+                    layout: 'grid',
+                    empty: 'No style matches your search.',
+                },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'fancy-characters.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'leet-chars': {
+            const cards = leetChart(input.text, options.group ?? 'all');
+            return {
+                view: {
+                    kind: 'cards',
+                    cards,
+                    layout: 'grid',
+                    empty: 'No level matches your search.',
+                },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'leet-characters.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'art-styles': {
+            const cards = artStyles(input.text, options.group ?? 'all');
+            return {
+                view: {
+                    kind: 'cards',
+                    cards,
+                    layout: 'grid',
+                    empty: 'No style matches your search.',
+                },
+                copy: cards.map((c) => `${c.name}\n${c.text}`).join('\n\n') || null,
+                filename: 'text-art-styles.txt',
+                mime: 'text/plain',
+                meta: `${cards.length} style${cards.length === 1 ? '' : 's'}`,
+            };
+        }
+        case 'fancy-decode': {
+            const r = decodeFancy(input.text);
+            return code(r.text, 'text', 'decoded.txt', 'text/plain', {
+                meta: r.found
+                    ? `Detected: ${r.found} · ${Math.round(Math.min(1, r.confidence) * 100)}% sure`
+                    : 'No fancy style found — shown as is',
+            });
+        }
+        case 'leet-decode': {
+            const r = decodeLeet(input.text);
+            return code(r.text, 'text', 'decoded.txt', 'text/plain', {
+                meta: r.found
+                    ? `Detected: ${r.found} · ${Math.round(Math.min(1, r.confidence) * 100)}% sure`
+                    : 'No leet style found — shown as is',
+            });
+        }
+        case 'art-decode': {
+            const r = decodeArt(input.text);
+            return code(r.text, 'text', 'decoded.txt', 'text/plain', {
+                meta: r.found
+                    ? `Detected: ${r.found} · ${Math.round(Math.min(1, r.confidence) * 100)}% sure`
+                    : 'No text art style found — shown as is',
+            });
+        }
+
         // ---------- SQL ----------
         case 'sql-format': {
             const s = formatSql(input.text, {

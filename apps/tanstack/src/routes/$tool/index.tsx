@@ -1,11 +1,32 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
-import { isToolId, taskParams, TOOLS } from '@/features/json/tasks/registry';
+import { Workspace } from '@/features/json/components/workspace';
+import { isSingleTask, isToolId, taskParams, TASKS, TOOLS } from '@/features/json/tasks/registry';
 
-/** /json → /json/format, /xml → /xml/format (each tool's default task). */
+/**
+ * /json → /json/format, /xml → /xml/format (each tool's default task). A tool with one task (Emoji)
+ * lives right here, at /emoji: there is no task to name in the address.
+ */
 export const Route = createFileRoute('/$tool/')({
     beforeLoad: ({ params }) => {
         if (!isToolId(params.tool)) throw notFound();
+        if (isSingleTask(params.tool)) return;
         throw redirect({ to: '/$tool/$task', params: taskParams(TOOLS[params.tool].defaultTask) });
     },
+    head: ({ params }) => {
+        if (!isToolId(params.tool) || !isSingleTask(params.tool)) return {};
+        const def = TASKS[TOOLS[params.tool].defaultTask];
+        return {
+            meta: [
+                { title: `${TOOLS[params.tool].name} · DevTools` },
+                { name: 'description', content: `${def.description}. Free, in your browser.` },
+            ],
+        };
+    },
+    component: SingleTaskTool,
 });
+
+function SingleTaskTool() {
+    const { tool } = Route.useParams();
+    return isToolId(tool) ? <Workspace task={TOOLS[tool].defaultTask} /> : null;
+}

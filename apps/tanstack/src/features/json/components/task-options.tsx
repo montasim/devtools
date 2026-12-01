@@ -23,6 +23,17 @@ import {
     SQL_DIALECTS,
     type SqlDialect,
 } from '../engine';
+import {
+    ART_GROUPS,
+    EMOJI_CATEGORIES,
+    ENTITY_MODES,
+    type EntityMode,
+    FANCY_GROUPS,
+    LEET_GROUPS,
+    SKIN_TONE_CHOICES,
+    UNICODE_CATEGORIES,
+    type UrlMode,
+} from '../engine/encode';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
 
@@ -205,6 +216,126 @@ export function TaskOptionsBar({
                     />
                 </>
             );
+        // ---------- Encode & decode ----------
+        case 'b64-encode':
+            return (
+                <Check
+                    checked={!!options.b64UrlSafe}
+                    onChange={(v) => setOption('b64UrlSafe', v)}
+                    label="URL-safe"
+                    title="Use - and _ instead of + and /, without = padding (for addresses and file names)"
+                />
+            );
+        case 'b64-from-file':
+            return (
+                <OptionSeg
+                    ariaLabel="output"
+                    items={[
+                        { value: 'base64', label: 'Base64', title: 'The Base64 text alone' },
+                        {
+                            value: 'dataurl',
+                            label: 'Data URL',
+                            title: 'data:…;base64,… — ready for HTML and CSS',
+                        },
+                    ]}
+                    value={options.b64Output ?? 'base64'}
+                    onChange={(v) => setOption('b64Output', v)}
+                />
+            );
+        case 'url-encode':
+            return (
+                <OptionSeg<UrlMode>
+                    ariaLabel="encode as"
+                    items={[
+                        {
+                            value: 'component',
+                            label: 'Value',
+                            title: 'encodeURIComponent — for one query value: also encodes / ? & =',
+                        },
+                        {
+                            value: 'uri',
+                            label: 'Full URL',
+                            title: 'encodeURI — for a whole address: keeps / ? & = as they are',
+                        },
+                    ]}
+                    value={options.urlMode ?? 'component'}
+                    onChange={(v) => setOption('urlMode', v)}
+                />
+            );
+        case 'html-encode':
+            return (
+                <OptionSeg<EntityMode>
+                    ariaLabel="entities"
+                    items={ENTITY_MODES.map((m) => ({
+                        value: m.value,
+                        label:
+                            m.value === 'named'
+                                ? 'Named'
+                                : m.value === 'decimal'
+                                  ? '&#…;'
+                                  : '&#x…;',
+                        title: m.label,
+                    }))}
+                    value={options.entityMode ?? 'named'}
+                    onChange={(v) => setOption('entityMode', v)}
+                />
+            );
+        case 'uni-lookup':
+            return (
+                <GroupControl
+                    options={options}
+                    setOption={setOption}
+                    groups={UNICODE_CATEGORIES.filter((c) => c !== 'all')}
+                    all="All categories"
+                />
+            );
+        case 'emoji-browse':
+            return (
+                <>
+                    <GroupControl
+                        options={options}
+                        setOption={setOption}
+                        groups={EMOJI_CATEGORIES}
+                        all="All emoji"
+                    />
+                    <OptionSeg
+                        ariaLabel="skin tone"
+                        items={SKIN_TONE_CHOICES.map((t) => ({ ...t }))}
+                        value={options.skinTone ?? 'default'}
+                        onChange={(v) => setOption('skinTone', v)}
+                    />
+                </>
+            );
+        case 'fancy-generate':
+        case 'fancy-chars':
+            return (
+                <GroupControl
+                    options={options}
+                    setOption={setOption}
+                    groups={FANCY_GROUPS}
+                    all="All styles"
+                />
+            );
+        case 'leet-encode':
+        case 'leet-chars':
+            return (
+                <GroupControl
+                    options={options}
+                    setOption={setOption}
+                    groups={LEET_GROUPS}
+                    all="All levels"
+                />
+            );
+        case 'art-generate':
+        case 'art-styles':
+            return (
+                <GroupControl
+                    options={options}
+                    setOption={setOption}
+                    groups={ART_GROUPS}
+                    all="All styles"
+                />
+            );
         case 'sql-minify':
             return <DialectControl options={options} setOption={setOption} />;
         case 'xml-compare':
@@ -301,6 +432,18 @@ export const hasTaskOptions = (task: TaskId) =>
         'sql-minify',
         'sql-compare',
         'md-compare',
+        'b64-encode',
+        'b64-from-file',
+        'url-encode',
+        'html-encode',
+        'uni-lookup',
+        'emoji-browse',
+        'fancy-generate',
+        'fancy-chars',
+        'leet-encode',
+        'leet-chars',
+        'art-generate',
+        'art-styles',
     ].includes(task);
 
 /** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML output has no Tab: it indents with spaces only. */
@@ -363,6 +506,34 @@ const KEYWORD_CASES: SegmentedItem<KeywordCase>[] = [
     { value: 'lower', label: 'abc', title: 'Keywords in lower case: select' },
     { value: 'preserve', label: 'Keep', title: 'Keep keywords as written' },
 ];
+
+/** Which group of styles (or category of characters) to show. One setting per tool. */
+function GroupControl({
+    options,
+    setOption,
+    groups,
+    all,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'> & {
+    groups: readonly string[];
+    all: string;
+}) {
+    const value = options.group && groups.includes(options.group) ? options.group : 'all';
+    return (
+        <Select value={value} onValueChange={(v) => setOption('group', v)}>
+            <SelectTrigger aria-label="Group" className="h-7 pr-8 pl-2.5 text-xs">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">{all}</SelectItem>
+                {groups.map((g) => (
+                    <SelectItem key={g} value={g}>
+                        {g}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
 
 /** SQL: the dialect to read and format in. */
 function DialectControl({

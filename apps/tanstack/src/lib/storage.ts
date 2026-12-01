@@ -96,3 +96,15 @@ export function storageUsage(): number {
     }
     return n;
 }
+
+/**
+ * Keep a saved store the same in every open tab: when another tab saves it, load that version.
+ * (Each tab keeps the whole store and saves all of it, so without this an older tab would write
+ * back what it had and undo the other tab's work.)
+ */
+export function syncAcrossTabs(name: string, rehydrate: () => unknown) {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('storage', (e) => {
+        if (e.key === PREFIX + name) void rehydrate();
+    });
+}

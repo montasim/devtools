@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
-import { TASK_IDS, TASKS, type TaskId, taskParams, TOOLS } from '@/features/json/tasks/registry';
+import { TASK_IDS, TASKS, type TaskId, taskLink, TOOLS } from '@/features/json/tasks/registry';
 import { toolLabel } from '@/features/library/format';
 import type { LibraryTab } from '@/features/library/model';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
@@ -169,13 +169,12 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
             onOpenChange(false);
             fn();
         };
-        const openTask = (task: TaskId) =>
-            go(() => navigate({ to: '/$tool/$task', params: taskParams(task) }));
+        const openTask = (task: TaskId) => go(() => navigate(taskLink(task)));
         const openLibrary = (tab: LibraryTab) => go(() => navigate({ to: '/library', hash: tab }));
         const openItem = (item: { task: TaskId; content: string; contentB?: string }) =>
             go(() => {
                 loadIntoWorkspace(item);
-                navigate({ to: '/$tool/$task', params: taskParams(item.task) });
+                navigate(taskLink(item.task));
             });
         const host = typeof window === 'undefined' ? '' : window.location.host;
         // Tools not built yet keep the prototype's behaviour: they say so instead of navigating
@@ -320,7 +319,22 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                     count: null,
                     extra: null,
                     items: [
-                        ...pick('Tools', ['JSON', 'XML', 'YAML', 'CSV', 'SQL', 'Markdown']),
+                        ...pick('Tools', [
+                            'JSON',
+                            'XML',
+                            'YAML',
+                            'CSV',
+                            'SQL',
+                            'Markdown',
+                            'Base64',
+                            'URL encode',
+                            'HTML entities',
+                            'Unicode',
+                            'Emoji',
+                            'Fancy text',
+                            'Leet text',
+                            'Text art',
+                        ]),
                         ...pick('Tabs', ['Compare']),
                         ...pick('Pages & actions', ['My library']),
                     ],

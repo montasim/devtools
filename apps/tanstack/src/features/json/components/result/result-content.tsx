@@ -2,7 +2,11 @@ import type { ChangeKind } from '../../engine';
 import type { TaskOptions } from '../../tasks/options';
 import type { ResultView } from '../../tasks/run-task';
 import { CodeView } from './code-view';
+import { CardsView } from './cards-view';
 import { CompareView } from './compare-view';
+import { EmojiView } from './emoji-view';
+import { MediaView } from './media-view';
+import { UnicodeView } from './unicode-view';
 import { HtmlPreview } from './html-preview';
 import { CsvValidateView, InspectView, ValidateView, XmlValidateView } from './report-views';
 import { SchemaCheckView } from './schema-check-view';
@@ -52,6 +56,14 @@ export function ResultContent({
                     onCheckSchema={view.noun ? undefined : onCheckSchema}
                 />
             );
+        case 'cards':
+            return <CardsView cards={view.cards} layout={view.layout} empty={view.empty} />;
+        case 'unicode':
+            return <UnicodeView entries={view.entries} empty={view.empty} />;
+        case 'emoji':
+            return <EmojiView query={view.query} category={view.category} tone={view.tone} />;
+        case 'media':
+            return <MediaView info={view.info} code={view.code} />;
         case 'html-preview':
             return <HtmlPreview html={view.html} />;
         case 'csv-validate':

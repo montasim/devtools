@@ -30,12 +30,17 @@ interface InputPaneProps {
 }
 
 export function inputStatus(ws: WorkspaceModel): InputStatus {
-    if (ws.read.status === 'empty') return { tone: 'idle', label: 'Waiting for input' };
+    if (ws.read.status === 'empty')
+        return {
+            tone: 'idle',
+            label: ws.def.browse ? 'Showing everything — type to search' : 'Waiting for input',
+        };
     if (ws.read.status === 'error')
         return { tone: 'err', label: `Problem on line ${ws.read.error.line}` };
+    // Only languages that are actually checked say "Valid …"; text-like inputs are just ready
     return {
         tone: 'ok',
-        label: ws.read.kind === 'text' ? 'Ready' : `Valid ${INPUT_COPY[ws.read.kind].noun}`,
+        label: editorColour(ws.read.kind) ? `Valid ${INPUT_COPY[ws.read.kind].noun}` : 'Ready',
     };
 }
 
@@ -123,7 +128,7 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
                         <span>Sample</span>
                     </PaneButton>
                     {/* Only when Compare reads the same language (not on YAML / CSV "From JSON") */}
-                    {ws.def.input === TASKS[ws.tool.compareTask].input && (
+                    {ws.tool.compareTask && ws.def.input === TASKS[ws.tool.compareTask].input && (
                         <ToCompareMenu noun={ws.tool.name} onPick={ws.sendToCompare} />
                     )}
                     <PaneButton

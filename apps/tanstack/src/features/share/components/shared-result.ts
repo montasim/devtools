@@ -32,7 +32,9 @@ import {
     renderMarkdown,
     unescapeSqlString,
 } from '@/features/json/engine';
+import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
 import { type InputKind, TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { readInput, type ResultView, runTask } from '@/features/json/tasks/run-task';
 
 import type { ShareOptions } from '../schemas';
 
@@ -50,6 +52,8 @@ export type SharedResult =
           file: string;
       }
     | { kind: 'tree'; value: Json; copy: string; file: string }
+    /** Encode & decode results shown with the workspace's own views (style cards, characters, emoji, files). */
+    | { kind: 'view'; view: ResultView; copy: string; file: string }
     /** Markdown Preview: rendered in a sandboxed frame. */
     | { kind: 'html'; html: string; copy: string; file: string }
     | { kind: 'compare'; changes: Change[]; copy: string; file: string }
@@ -282,7 +286,44 @@ const report = (changes: Change[]) =>
         })
         .join('\n');
 
+/** Tools whose shared result is the workspace's own (Encode & decode). */
+const RUNS_IN_PLACE = new Set([
+    'base64',
+    'url-encode',
+    'html-entity',
+    'unicode',
+    'emoji',
+    'fancy-text',
+    'leet-text',
+    'text-art',
+]);
+
+/** Run the workspace task itself; code stays code, everything else keeps its view. */
+function computeInPlace(task: TaskId, text: string, opts: ShareOptions): SharedResult {
+    const def = TASKS[task];
+    const read = readInput(text, def.input);
+    if (read.status === 'error') throw new Error(`Line ${read.error.line}: ${read.error.message}`);
+    const input =
+        read.status === 'ok' ? read : { status: 'ok' as const, kind: def.input, text: '' };
+    const r = runTask(task, input, {
+        ...DEFAULT_OPTIONS,
+        ...opts,
+        compare: { ...DEFAULT_OPTIONS.compare, ...opts.compare },
+    });
+    if (r.view.kind === 'code')
+        return {
+            kind: 'code',
+            text: r.view.text,
+            language: r.view.language,
+            forceWrap: r.view.wrap,
+            copy: r.copy ?? '',
+            file: r.filename,
+        };
+    return { kind: 'view', view: r.view, copy: r.copy ?? '', file: r.filename };
+}
+
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    if (RUNS_IN_PLACE.has(TASKS[task].tool)) return computeInPlace(task, text, opts);
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);

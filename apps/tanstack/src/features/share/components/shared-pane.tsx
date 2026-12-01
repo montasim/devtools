@@ -57,7 +57,12 @@ export function SharedPane({
                 </h2>
                 {actions}
             </div>
-            <div className="min-h-0 flex-1 overflow-auto" tabIndex={0} aria-label={title}>
+            {/* Opaque, so the browser can scroll it on the GPU instead of repainting every frame */}
+            <div
+                className="min-h-0 flex-1 overflow-auto bg-white dark:bg-zinc-900"
+                tabIndex={0}
+                aria-label={title}
+            >
                 {children}
             </div>
             <div className="flex shrink-0 items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">

@@ -108,7 +108,11 @@ export function EmptyState({ def, onSample }: { def: TaskDef; onSample: () => vo
                     </>
                 ) : (
                     <>
-                        <Step n={1}>Paste, type or drop your {noun} on the left</Step>
+                        <Step n={1}>
+                            {def.stacked
+                                ? `Type or drop your ${noun} in the bar above`
+                                : `Paste, type or drop your ${noun} on the left`}
+                        </Step>
                         <Step n={2}>
                             Pick a task in the bar at the top (more under “More”) — switch any time
                         </Step>

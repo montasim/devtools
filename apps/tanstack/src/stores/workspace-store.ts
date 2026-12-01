@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 import type { TaskOptions } from '@/features/json/tasks/options';
 import { TOOL_IDS, type TaskId, type ToolId } from '@/features/json/tasks/registry';
 import { workspaceKeys } from '@/features/json/workspace-keys';
-import { deviceStorage, legacyKeys, readLegacy } from '@/lib/storage';
+import { deviceStorage, legacyKeys, readLegacy, syncAcrossTabs } from '@/lib/storage';
 
 type Next<T> = T | ((prev: T) => T);
 const apply = <T>(next: Next<T>, prev: T) =>
@@ -97,3 +97,5 @@ export const useWorkspaceStore = create<WorkspaceData & WorkspaceActions>()(
         },
     ),
 );
+
+syncAcrossTabs('workspace', () => useWorkspaceStore.persist.rehydrate());

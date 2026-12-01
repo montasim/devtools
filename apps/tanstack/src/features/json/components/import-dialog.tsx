@@ -38,12 +38,35 @@ interface ImportDialogProps {
     /** Where it goes, e.g. "your input" or "the changed version". */
     into: string;
     onImport: (text: string, from: string) => void;
+    /** File types the picker offers (default: text files). */
+    accept?: string;
+    /** Read the file as a data: URL (Base64 From file) instead of text. */
+    binary?: boolean;
 }
+
+/** A file's contents: text, or a data: URL for binary tools. */
+export const readFileAs = (file: Blob, binary = false): Promise<string> =>
+    binary
+        ? new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.onerror = () => reject(new Error('Couldn’t read that file.'));
+              reader.readAsDataURL(file);
+          })
+        : file.text();
 
 type Source = 'file' | 'url';
 
 /** Bring JSON in from your computer or from a URL (CORS permitting). 5 MB limit. */
-export function ImportDialog({ open, onOpenChange, title, into, onImport }: ImportDialogProps) {
+export function ImportDialog({
+    open,
+    onOpenChange,
+    title,
+    into,
+    onImport,
+    accept = '.txt,text/plain',
+    binary = false,
+}: ImportDialogProps) {
     const [source, setSource] = useState<Source>('file');
     const [file, setFile] = useState<File | null>(null);
     const [url, setUrl] = useState('');
@@ -89,7 +112,7 @@ export function ImportDialog({ open, onOpenChange, title, into, onImport }: Impo
         setError('');
         if (source === 'file') {
             if (!file) return;
-            onImport(await file.text(), file.name);
+            onImport(await readFileAs(file, binary), file.name);
             return onOpenChange(false);
         }
         let target: URL;
@@ -108,7 +131,7 @@ export function ImportDialog({ open, onOpenChange, title, into, onImport }: Impo
                 throw new Error(
                     `${`The site answered with ${res.status} ${res.statusText || ''}`.trim()}. Check the address.`,
                 );
-            const text = await res.text();
+            const text = binary ? await readFileAs(await res.blob(), true) : await res.text();
             if (text.length > MAX_BYTES)
                 throw new Error('That response is over 5 MB — try a smaller one.');
             onImport(text, target.hostname + target.pathname);
@@ -193,7 +216,13 @@ export function ImportDialog({ open, onOpenChange, title, into, onImport }: Impo
                                 </span>
                             </span>
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                                .json, .txt or .toon · up to 5 MB
+                                {binary
+                                    ? 'Any file'
+                                    : accept
+                                          .split(',')
+                                          .filter((a) => a.startsWith('.'))
+                                          .join(', ')}{' '}
+                                · up to 5 MB
                             </span>
                         </label>
                         <input
@@ -201,7 +230,7 @@ export function ImportDialog({ open, onOpenChange, title, into, onImport }: Impo
                             id="imp-file"
                             type="file"
                             className="sr-only"
-                            accept=".json,.txt,.toon,application/json,text/plain"
+                            accept={binary ? undefined : accept}
                             onChange={(e) => choose(e.target.files?.[0])}
                         />
                         {/* Chosen file */}

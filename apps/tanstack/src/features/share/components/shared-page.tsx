@@ -27,14 +27,20 @@ import {
     ChangeKindLabel,
     changeBar,
 } from '@/features/json/components/result/compare-view';
+import { editorColour } from '@/features/json/components/code-editor';
+import { CardsView } from '@/features/json/components/result/cards-view';
+import { EmojiView } from '@/features/json/components/result/emoji-view';
 import { HtmlPreview } from '@/features/json/components/result/html-preview';
+import { MediaView } from '@/features/json/components/result/media-view';
+import { UnicodeView } from '@/features/json/components/result/unicode-view';
 import { TreeView } from '@/features/json/components/result/tree-view';
 import { parseCsv, parseJson, parseXml, parseYaml } from '@/features/json/engine';
 import {
     INPUT_COPY,
     type InputKind,
+    resultActions,
     TASKS,
-    taskParams,
+    taskLink,
     TOOLS,
 } from '@/features/json/tasks/registry';
 import { sizeLabel } from '@/features/json/tasks/run-task';
@@ -310,15 +316,23 @@ function SharedContent({ view }: { view: OpenView }) {
 
     const editCopy = () => {
         loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
-        navigate({ to: '/$tool/$task', params: taskParams(view.task) });
+        navigate(taskLink(view.task));
     };
 
-    const resultActions = (
-        <>
-            <PaneCopyButton text={res.copy} what="Result copied" />
-            <PaneDownloadButton onClick={() => saveFile(res.copy, res.file, 'text/plain')} />
-        </>
-    );
+    // Same rule as the workspace; Base64 → file has no file to save here, so nothing for it
+    const act = resultActions(view.task);
+    const canSave = act.download && res.kind !== 'view';
+    const resultActionsNode =
+        act.copy || canSave ? (
+            <>
+                {act.copy && <PaneCopyButton text={res.copy} what="Result copied" />}
+                {canSave && (
+                    <PaneDownloadButton
+                        onClick={() => saveFile(res.copy, res.file, 'text/plain')}
+                    />
+                )}
+            </>
+        ) : null;
     const resultStatus =
         res.kind === 'failed' ? (
             <PaneStatus tone="err">Couldn’t process</PaneStatus>
@@ -447,7 +461,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                 title="Compare"
                                 badge={<PaneIcon icon={GitCompareIcon} />}
                                 res={res}
-                                actions={resultActions}
+                                actions={resultActionsNode}
                                 status={resultStatus}
                                 meta={resultMeta}
                                 className="h-[55dvh]"
@@ -469,7 +483,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                 title={def.label}
                                 badge={<PaneIcon icon={def.icon} />}
                                 res={res}
-                                actions={resultActions}
+                                actions={resultActionsNode}
                                 status={resultStatus}
                                 meta={resultMeta}
                                 className="h-[calc(100dvh-8rem-2px)]"
@@ -491,7 +505,7 @@ function inputStatus(text: string, kind: InputKind) {
         );
     if (kind === 'toon') return <PaneStatus tone="ok">Valid TOON</PaneStatus>;
     // SQL depends on the dialect and Markdown is always readable: just name the language
-    if (kind === 'sql' || kind === 'markdown')
+    if (!editorColour(kind) || kind === 'sql' || kind === 'markdown')
         return (
             <PaneStatus tone="info" icon={TextIcon}>
                 {INPUT_COPY[kind].noun}
@@ -536,11 +550,7 @@ function InputPane({ id, title, badge, text, kind, className, wrapByDefault }: I
             meta={sizeLabel(text)}
             wrap={{ on: wrap, set: setWrap }}
         >
-            <CodeView
-                text={text}
-                language={kind !== 'text' && kind !== 'toon' ? kind : 'text'}
-                wrap={wrap}
-            />
+            <CodeView text={text} language={editorColour(kind) || 'text'} wrap={wrap} />
         </SharedPane>
     );
 }
@@ -589,6 +599,16 @@ function ResultBody({ res, wrap }: { res: SharedResult; wrap: boolean }) {
             return <TreeView value={res.value} />;
         case 'html':
             return <HtmlPreview html={res.html} />;
+        case 'view': {
+            const v = res.view;
+            if (v.kind === 'cards')
+                return <CardsView cards={v.cards} layout={v.layout} empty={v.empty} />;
+            if (v.kind === 'unicode') return <UnicodeView entries={v.entries} empty={v.empty} />;
+            if (v.kind === 'emoji')
+                return <EmojiView query={v.query} category={v.category} tone={v.tone} />;
+            if (v.kind === 'media') return <MediaView info={v.info} code={v.code} />;
+            return null;
+        }
         case 'failed':
             return (
                 <p className="p-6 text-sm text-rose-600 dark:text-rose-400">

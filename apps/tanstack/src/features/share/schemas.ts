@@ -34,6 +34,12 @@ export const shareOptionsSchema = z
         csvOutput: z.enum([',', ';', '\t', '|']),
         sqlDialect: z.enum(SQL_DIALECTS.map((d) => d.value) as [SqlDialect, ...SqlDialect[]]),
         keywordCase: z.enum(['upper', 'lower', 'preserve']),
+        b64UrlSafe: z.boolean(),
+        b64Output: z.enum(['base64', 'dataurl']),
+        urlMode: z.enum(['component', 'uri']),
+        entityMode: z.enum(['named', 'decimal', 'hexadecimal']),
+        group: z.string().max(60),
+        skinTone: z.string().max(20),
     })
     .partial();
 export type ShareOptions = z.infer<typeof shareOptionsSchema>;

@@ -34,9 +34,17 @@ import {
     xmlPathLines,
     yamlPathLines,
 } from '../engine';
+import { ENCODE_SAMPLES } from '../engine/encode/samples';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
-import { type InputKind, TASKS, type TaskId, taskParams, toolOf } from '../tasks/registry';
+import {
+    type InputKind,
+    keepsInLibrary,
+    TASKS,
+    type TaskId,
+    taskLink,
+    toolOf,
+} from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
 import { inputKey, workspaceKeys } from '../workspace-keys';
 
@@ -135,6 +143,12 @@ export function useWorkspace(task: TaskId) {
     );
 
     const outcome = useMemo<Outcome>(() => {
+        // Browse tasks (Unicode lookup, emoji, charts) show everything while the search is empty
+        if (read.status === 'empty' && def.browse)
+            return {
+                status: 'ok',
+                result: runTask(task, { status: 'ok', kind: def.input, text: '' }, options),
+            };
         if (read.status === 'empty') return { status: 'empty' };
         if (read.status === 'error') return { status: 'error', read };
         if (isCompare) {
@@ -149,7 +163,7 @@ export function useWorkspace(task: TaskId) {
         } catch (e) {
             return { status: 'failed', message: (e as Error).message };
         }
-    }, [read, readB, isCompare, task, options]);
+    }, [read, readB, isCompare, task, options, def.browse, def.input]);
 
     // Line markers: the error line, or every Compare difference in A and B
     const marks = useMemo(() => {
@@ -191,7 +205,7 @@ export function useWorkspace(task: TaskId) {
 
     // Remember successful work for My library → Recent (a quiet moment after typing stops)
     useEffect(() => {
-        if (outcome.status !== 'ok') return;
+        if (outcome.status !== 'ok' || !keepsInLibrary(task)) return;
         const t = window.setTimeout(
             () => remember({ task, content: text, contentB: isCompare ? compareB : undefined }),
             2500,
@@ -200,10 +214,7 @@ export function useWorkspace(task: TaskId) {
     }, [outcome.status, task, text, compareB, isCompare, remember]);
 
     // ---------- Actions ----------
-    const goTo = useCallback(
-        (next: TaskId) => navigate({ to: '/$tool/$task', params: taskParams(next) }),
-        [navigate],
-    );
+    const goTo = useCallback((next: TaskId) => navigate(taskLink(next)), [navigate]);
 
     const loadSample = useCallback(() => {
         const prevA = text;
@@ -223,7 +234,11 @@ export function useWorkspace(task: TaskId) {
                   })
                 : toast('Sample versions loaded into A and B');
         }
-        const sample = TASK_SAMPLES[task] ?? SAMPLES[def.input] ?? JSON.stringify(SAMPLE, null, 2);
+        const sample =
+            TASK_SAMPLES[task] ??
+            ENCODE_SAMPLES[task]?.() ??
+            SAMPLES[def.input] ??
+            JSON.stringify(SAMPLE, null, 2);
         setText(sample);
         if (prevA.trim() && prevA !== sample)
             toastWithUndo('Sample data loaded', () => setText(prevA));
@@ -271,6 +286,7 @@ export function useWorkspace(task: TaskId) {
     /** Workspace → Compare: your JSON becomes the original (A) or the changed version (B). */
     const sendToCompare = useCallback(
         (as: 'a' | 'b') => {
+            if (!tool.compareTask) return;
             const prevA = compareA;
             const prevB = compareB;
             (as === 'a' ? setCompareA : setCompareB)(input);

@@ -22,11 +22,40 @@ import {
     Typescript01Icon,
     ViewIcon,
     Xml01Icon,
+    ArtboardIcon,
+    CharacterPhoneticIcon,
+    CodeIcon,
+    CursorTextIcon,
+    Download04Icon,
+    GridViewIcon,
+    Link01Icon,
+    MagicWand01Icon,
+    Search01Icon,
+    SmileIcon,
+    SquareLock02Icon,
+    SquareUnlock02Icon,
+    TextFontIcon,
+    Upload04Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
 /** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
-export const TOOL_IDS = ['json', 'xml', 'yaml', 'csv', 'sql', 'markdown'] as const;
+export const TOOL_IDS = [
+    'json',
+    'xml',
+    'yaml',
+    'csv',
+    'sql',
+    'markdown',
+    'base64',
+    'url-encode',
+    'html-entity',
+    'unicode',
+    'emoji',
+    'fancy-text',
+    'leet-text',
+    'text-art',
+] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
     typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
@@ -74,9 +103,48 @@ export const TASK_IDS = [
     'md-preview',
     'md-to-html',
     'md-compare',
+    'b64-encode',
+    'b64-decode',
+    'b64-from-file',
+    'b64-to-file',
+    'url-encode',
+    'url-decode',
+    'html-encode',
+    'html-decode',
+    'uni-lookup',
+    'uni-inspect',
+    'emoji-browse',
+    'fancy-generate',
+    'fancy-decode',
+    'fancy-chars',
+    'leet-encode',
+    'leet-decode',
+    'leet-chars',
+    'art-generate',
+    'art-decode',
+    'art-styles',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
-export type InputKind = 'json' | 'toon' | 'text' | 'xml' | 'yaml' | 'csv' | 'sql' | 'markdown';
+export type InputKind =
+    | 'json'
+    | 'toon'
+    | 'text'
+    | 'xml'
+    | 'yaml'
+    | 'csv'
+    | 'sql'
+    | 'markdown'
+    /** Base64 text (or a data: URL). */
+    | 'base64'
+    /** A file, read as a data: URL. */
+    | 'file'
+    | 'url-encoded'
+    | 'html-encoded'
+    | 'fancy'
+    | 'leet'
+    | 'art'
+    /** A search box: the task also runs with nothing typed (browse everything). */
+    | 'search';
 
 export interface TaskDef {
     id: TaskId;
@@ -89,6 +157,12 @@ export interface TaskDef {
     input: InputKind;
     /** Compare takes two inputs (Original A, Changed B). */
     twoInputs?: boolean;
+    /** The input is an optional search: with nothing typed the task shows everything. */
+    browse?: boolean;
+    /** A short input (search, a few words, one file) in a bar above a full-width result, not side by side. */
+    stacked?: boolean;
+    /** false: no Save / Share / Recent for this task (a file too big to store). */
+    library?: false;
 }
 
 export const TASKS: Record<TaskId, TaskDef> = {
@@ -477,6 +551,217 @@ export const TASKS: Record<TaskId, TaskDef> = {
         input: 'markdown',
         twoInputs: true,
     },
+
+    // ---------- Base64 (the old tool’s Media ↔ Base64, plus text Encode / Decode) ----------
+    'b64-encode': {
+        id: 'b64-encode',
+        tool: 'base64',
+        slug: 'encode',
+        label: 'Encode',
+        description: 'Turn text into Base64',
+        icon: SquareLock02Icon,
+        input: 'text',
+    },
+    'b64-decode': {
+        id: 'b64-decode',
+        tool: 'base64',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Turn Base64 back into text',
+        icon: SquareUnlock02Icon,
+        input: 'base64',
+    },
+    'b64-from-file': {
+        id: 'b64-from-file',
+        tool: 'base64',
+        slug: 'from-file',
+        label: 'From file',
+        description: 'Turn an image, PDF or any file into Base64',
+        icon: Upload04Icon,
+        input: 'file',
+        stacked: true,
+        library: false,
+    },
+    'b64-to-file': {
+        id: 'b64-to-file',
+        tool: 'base64',
+        slug: 'to-file',
+        label: 'To file',
+        description: 'Preview and download the file inside Base64',
+        icon: Download04Icon,
+        input: 'base64',
+    },
+
+    // ---------- URL encode ----------
+    'url-encode': {
+        id: 'url-encode',
+        tool: 'url-encode',
+        slug: 'encode',
+        label: 'Encode',
+        description: 'Make text safe to put in a web address',
+        icon: SquareLock02Icon,
+        input: 'text',
+    },
+    'url-decode': {
+        id: 'url-decode',
+        tool: 'url-encode',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Turn %20-style codes back into text',
+        icon: SquareUnlock02Icon,
+        input: 'url-encoded',
+    },
+
+    // ---------- HTML entities ----------
+    'html-encode': {
+        id: 'html-encode',
+        tool: 'html-entity',
+        slug: 'encode',
+        label: 'Encode',
+        description: 'Turn < > & and symbols into HTML entities',
+        icon: SquareLock02Icon,
+        input: 'text',
+    },
+    'html-decode': {
+        id: 'html-decode',
+        tool: 'html-entity',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Turn &amp;-style entities back into text',
+        icon: SquareUnlock02Icon,
+        input: 'html-encoded',
+    },
+
+    // ---------- Unicode (Lookup, plus Inspect text) ----------
+    'uni-lookup': {
+        id: 'uni-lookup',
+        tool: 'unicode',
+        slug: 'lookup',
+        label: 'Lookup',
+        description: 'Find a character by name, symbol or code',
+        icon: Search01Icon,
+        input: 'search',
+        browse: true,
+        stacked: true,
+    },
+    'uni-inspect': {
+        id: 'uni-inspect',
+        tool: 'unicode',
+        slug: 'inspect',
+        label: 'Inspect text',
+        description: 'See every character in your text and its codes',
+        icon: CharacterPhoneticIcon,
+        input: 'text',
+    },
+
+    // ---------- Emoji ----------
+    'emoji-browse': {
+        id: 'emoji-browse',
+        tool: 'emoji',
+        slug: 'browse',
+        label: 'Browse',
+        description: 'Find an emoji and copy it',
+        icon: SmileIcon,
+        input: 'search',
+        browse: true,
+        stacked: true,
+    },
+
+    // ---------- Fancy text ----------
+    'fancy-generate': {
+        id: 'fancy-generate',
+        tool: 'fancy-text',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Your text in every fancy Unicode style',
+        icon: MagicWand01Icon,
+        input: 'text',
+        stacked: true,
+    },
+    'fancy-decode': {
+        id: 'fancy-decode',
+        tool: 'fancy-text',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Turn fancy text back into plain text',
+        icon: SquareUnlock02Icon,
+        input: 'fancy',
+    },
+    'fancy-chars': {
+        id: 'fancy-chars',
+        tool: 'fancy-text',
+        slug: 'characters',
+        label: 'Characters',
+        description: 'Every style’s character chart',
+        icon: GridViewIcon,
+        input: 'search',
+        browse: true,
+        stacked: true,
+    },
+
+    // ---------- Leet text ----------
+    'leet-encode': {
+        id: 'leet-encode',
+        tool: 'leet-text',
+        slug: 'encode',
+        label: 'Encode',
+        description: 'Your text in every 1337 style',
+        icon: CursorTextIcon,
+        input: 'text',
+        stacked: true,
+    },
+    'leet-decode': {
+        id: 'leet-decode',
+        tool: 'leet-text',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Turn 1337 back into plain text',
+        icon: SquareUnlock02Icon,
+        input: 'leet',
+    },
+    'leet-chars': {
+        id: 'leet-chars',
+        tool: 'leet-text',
+        slug: 'characters',
+        label: 'Characters',
+        description: 'Every level’s character chart',
+        icon: GridViewIcon,
+        input: 'search',
+        browse: true,
+        stacked: true,
+    },
+
+    // ---------- Text art ----------
+    'art-generate': {
+        id: 'art-generate',
+        tool: 'text-art',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Your text as ASCII banners, boxes and blocks',
+        icon: ArtboardIcon,
+        input: 'text',
+        stacked: true,
+    },
+    'art-decode': {
+        id: 'art-decode',
+        tool: 'text-art',
+        slug: 'decode',
+        label: 'Decode',
+        description: 'Read the text inside text art',
+        icon: SquareUnlock02Icon,
+        input: 'art',
+    },
+    'art-styles': {
+        id: 'art-styles',
+        tool: 'text-art',
+        slug: 'styles',
+        label: 'Styles',
+        description: 'Browse every text art style',
+        icon: GridViewIcon,
+        input: 'search',
+        browse: true,
+        stacked: true,
+    },
 };
 
 export interface TaskGroup {
@@ -499,7 +784,10 @@ export interface ToolDef {
     /** Example words for the More menu's filter. */
     filterHint: string;
     defaultTask: TaskId;
-    compareTask: TaskId;
+    /** Tools without one (Encode & decode) hide the Workspace · Compare switch. */
+    compareTask?: TaskId;
+    /** false: quick lookups and generators — nothing worth saving, sharing or listing in Recent. */
+    library?: false;
 }
 
 export const TOOLS: Record<ToolId, ToolDef> = {
@@ -601,6 +889,103 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'md-preview',
         compareTask: 'md-compare',
     },
+    base64: {
+        id: 'base64',
+        name: 'Base64',
+        icon: Exchange01Icon,
+        groups: [
+            { name: 'Text', tasks: ['b64-encode', 'b64-decode'] },
+            { name: 'Files', tasks: ['b64-from-file', 'b64-to-file'] },
+        ],
+        menuColumns: [['Text'], ['Files']],
+        quick: ['b64-encode', 'b64-decode', 'b64-from-file', 'b64-to-file'],
+        filterHint: 'e.g. “file” or “decode”',
+        defaultTask: 'b64-encode',
+    },
+    'url-encode': {
+        id: 'url-encode',
+        name: 'URL',
+        icon: Link01Icon,
+        groups: [{ name: 'Convert', tasks: ['url-encode', 'url-decode'] }],
+        menuColumns: [['Convert']],
+        quick: ['url-encode', 'url-decode'],
+        filterHint: 'e.g. “decode”',
+        defaultTask: 'url-encode',
+    },
+    'html-entity': {
+        id: 'html-entity',
+        name: 'HTML entities',
+        icon: CodeIcon,
+        groups: [{ name: 'Convert', tasks: ['html-encode', 'html-decode'] }],
+        menuColumns: [['Convert']],
+        quick: ['html-encode', 'html-decode'],
+        filterHint: 'e.g. “decode”',
+        defaultTask: 'html-encode',
+    },
+    unicode: {
+        id: 'unicode',
+        library: false,
+        name: 'Unicode',
+        icon: TextFontIcon,
+        groups: [{ name: 'Find', tasks: ['uni-lookup', 'uni-inspect'] }],
+        menuColumns: [['Find']],
+        quick: ['uni-lookup', 'uni-inspect'],
+        filterHint: 'e.g. “inspect”',
+        defaultTask: 'uni-lookup',
+    },
+    emoji: {
+        id: 'emoji',
+        library: false,
+        name: 'Emoji',
+        icon: SmileIcon,
+        groups: [{ name: 'Find', tasks: ['emoji-browse'] }],
+        menuColumns: [['Find']],
+        quick: ['emoji-browse'],
+        filterHint: 'e.g. “browse”',
+        defaultTask: 'emoji-browse',
+    },
+    'fancy-text': {
+        id: 'fancy-text',
+        library: false,
+        name: 'Fancy text',
+        icon: MagicWand01Icon,
+        groups: [
+            { name: 'Convert', tasks: ['fancy-generate', 'fancy-decode'] },
+            { name: 'Reference', tasks: ['fancy-chars'] },
+        ],
+        menuColumns: [['Convert'], ['Reference']],
+        quick: ['fancy-generate', 'fancy-decode', 'fancy-chars'],
+        filterHint: 'e.g. “decode”',
+        defaultTask: 'fancy-generate',
+    },
+    'leet-text': {
+        id: 'leet-text',
+        library: false,
+        name: 'Leet text',
+        icon: CursorTextIcon,
+        groups: [
+            { name: 'Convert', tasks: ['leet-encode', 'leet-decode'] },
+            { name: 'Reference', tasks: ['leet-chars'] },
+        ],
+        menuColumns: [['Convert'], ['Reference']],
+        quick: ['leet-encode', 'leet-decode', 'leet-chars'],
+        filterHint: 'e.g. “decode”',
+        defaultTask: 'leet-encode',
+    },
+    'text-art': {
+        id: 'text-art',
+        library: false,
+        name: 'Text art',
+        icon: ArtboardIcon,
+        groups: [
+            { name: 'Convert', tasks: ['art-generate', 'art-decode'] },
+            { name: 'Reference', tasks: ['art-styles'] },
+        ],
+        menuColumns: [['Convert'], ['Reference']],
+        quick: ['art-generate', 'art-decode', 'art-styles'],
+        filterHint: 'e.g. “decode”',
+        defaultTask: 'art-generate',
+    },
 };
 
 /** A tool's tasks in menu order (Compare excluded — it has its own switch). */
@@ -618,19 +1003,81 @@ export const isTaskId = (v: unknown): v is TaskId =>
 
 export const INPUT_COPY: Record<
     InputKind,
-    { title: string; icon: IconSvgElement; placeholder: string; noun: string }
+    {
+        title: string;
+        icon: IconSvgElement;
+        placeholder: string;
+        noun: string;
+        /** Files Import offers (the picker's accept list). */
+        accept?: string;
+        /** Import and drop read the file as a data: URL instead of text. */
+        binary?: boolean;
+    }
 > = {
+    base64: {
+        title: 'Your Base64',
+        icon: Exchange01Icon,
+        placeholder: 'Paste Base64 or a data: URL here',
+        noun: 'Base64',
+        accept: '.txt,.b64,text/plain',
+    },
+    file: {
+        title: 'Your file',
+        icon: Upload04Icon,
+        placeholder: 'Drop a file here, or use Import (images, PDF, audio, video… up to 5 MB)',
+        noun: 'file',
+        binary: true,
+    },
+    'url-encoded': {
+        title: 'Encoded text',
+        icon: Link01Icon,
+        placeholder: 'Paste encoded text, e.g. hello%20world',
+        noun: 'encoded text',
+    },
+    'html-encoded': {
+        title: 'Encoded HTML',
+        icon: CodeIcon,
+        placeholder: 'Paste text with entities, e.g. &lt;b&gt;',
+        noun: 'encoded HTML',
+        accept: '.html,.htm,.txt,text/html,text/plain',
+    },
+    fancy: {
+        title: 'Fancy text',
+        icon: MagicWand01Icon,
+        placeholder: 'Paste fancy text, e.g. 𝐇𝐞𝐥𝐥𝐨',
+        noun: 'fancy text',
+    },
+    leet: {
+        title: 'Leet text',
+        icon: CursorTextIcon,
+        placeholder: 'Paste 1337 text, e.g. h3ll0',
+        noun: 'leet text',
+    },
+    art: {
+        title: 'Text art',
+        icon: ArtboardIcon,
+        placeholder: 'Paste text art here',
+        noun: 'text art',
+    },
+    search: {
+        title: 'Search',
+        icon: Search01Icon,
+        placeholder: 'Type to search, or leave empty to see everything',
+        noun: 'search',
+    },
     json: {
         title: 'Your JSON',
         icon: SourceCodeIcon,
         placeholder: '{ "paste": "your JSON here" }',
         noun: 'JSON',
+        accept: '.json,.txt,application/json,text/plain',
     },
     toon: {
         title: 'Your TOON',
         icon: Layers01Icon,
         placeholder: 'name: Ada\ntags[2]: admin,editor',
         noun: 'TOON',
+        accept: '.toon,.txt,text/plain',
     },
     text: { title: 'Your text', icon: TextIcon, placeholder: 'Paste any text here', noun: 'text' },
     sql: {
@@ -638,29 +1085,82 @@ export const INPUT_COPY: Record<
         icon: DatabaseIcon,
         placeholder: 'SELECT * FROM your_table;',
         noun: 'SQL',
+        accept: '.sql,.txt,text/plain',
     },
     markdown: {
         title: 'Your Markdown',
         icon: Note01Icon,
         placeholder: '# Write your Markdown here',
         noun: 'Markdown',
+        accept: '.md,.markdown,.txt,text/markdown,text/plain',
     },
     csv: {
         title: 'Your CSV',
         icon: Table02Icon,
         placeholder: 'paste,your,CSV\nfirst row,names,the columns',
         noun: 'CSV',
+        accept: '.csv,.tsv,.txt,text/csv,text/plain',
     },
     yaml: {
         title: 'Your YAML',
         icon: FileScriptIcon,
         placeholder: 'paste: your YAML here',
         noun: 'YAML',
+        accept: '.yaml,.yml,.txt,text/yaml,text/plain',
     },
     xml: {
         title: 'Your XML',
         icon: Xml01Icon,
         placeholder: '<note>paste your XML here</note>',
         noun: 'XML',
+        accept: '.xml,.svg,.rss,.txt,application/xml,text/xml,text/plain',
     },
 };
+
+/** Save, Share and My library → Recent: off for quick utilities and for files too big to keep. */
+export const keepsInLibrary = (task: TaskId) =>
+    TASKS[task].library !== false && TOOLS[TASKS[task].tool].library !== false;
+/** A tool with just one task and no Compare needs no task bar. */
+export const isSingleTask = (tool: ToolId) =>
+    toolOrder(tool).length === 1 && !TOOLS[tool].compareTask;
+
+/** Results copied one item at a time (each card / character / emoji has its own Copy). */
+const PER_ITEM_COPY = new Set<TaskId>([
+    'uni-lookup',
+    'uni-inspect',
+    'emoji-browse',
+    'fancy-generate',
+    'fancy-chars',
+    'leet-encode',
+    'leet-chars',
+    'art-generate',
+    'art-styles',
+]);
+/** Short "this is valid" reports: nothing to copy, save or enlarge. */
+const REPORTS = new Set<TaskId>(['validate', 'xml-validate', 'yaml-validate', 'csv-validate']);
+
+/**
+ * Which result actions mean something for a task: whole-result Copy / Download only when the result
+ * is one thing to take away, Full screen only when there is more to see than the page already shows.
+ */
+export function resultActions(task: TaskId) {
+    const none = PER_ITEM_COPY.has(task) || REPORTS.has(task);
+    return {
+        // Base64 → file: copying would give back your own input; the file is what you download
+        copy: !none && task !== 'b64-to-file',
+        download: !none,
+        // Single-card pages already fill the page
+        fullScreen: !none && !TASKS[task].stacked,
+    };
+}
+
+/**
+ * Where a task's page is: just /emoji for a tool with one task (no task bar, so no task in the address),
+ * /json/format for the rest. Every link to a tool goes through this.
+ */
+export function taskLink(task: TaskId) {
+    const tool = TASKS[task].tool;
+    return isSingleTask(tool)
+        ? { to: '/$tool' as const, params: { tool } }
+        : { to: '/$tool/$task' as const, params: taskParams(task) };
+}

@@ -1,7 +1,7 @@
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { taskParams } from '@/features/json/tasks/registry';
+import { taskLink } from '@/features/json/tasks/registry';
 import { useMemo } from 'react';
 
 import { TASKS } from '@/features/json/tasks/registry';
@@ -31,7 +31,7 @@ export function ContinueSection() {
 
     const open = (x: Item) => {
         loadIntoWorkspace(x);
-        navigate({ to: '/$tool/$task', params: taskParams(x.task) });
+        navigate(taskLink(x.task));
     };
 
     return (

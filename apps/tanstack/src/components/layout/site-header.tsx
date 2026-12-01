@@ -11,7 +11,7 @@ import {
     isToolId,
     TASKS,
     type TaskId,
-    taskParams,
+    taskLink,
     type ToolId,
     TOOLS,
 } from '@/features/json/tasks/registry';
@@ -92,8 +92,7 @@ export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
                                     <ToolsMenu current={c.current} />
                                 ) : c.link && i < crumbs.length - 1 ? (
                                     <Link
-                                        to="/$tool/$task"
-                                        params={taskParams(TOOLS[c.link].defaultTask)}
+                                        {...taskLink(TOOLS[c.link].defaultTask)}
                                         className="rounded-md px-1.5 py-1 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white"
                                     >
                                         {c.label}

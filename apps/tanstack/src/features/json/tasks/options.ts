@@ -1,4 +1,5 @@
 import type { CsvDelimiter, CsvDelimiterOption, Indent, KeywordCase, SqlDialect } from '../engine';
+import type { EntityMode, UrlMode } from '../engine/encode';
 
 /** Per-task settings shown in the result header. Persisted so the workspace reopens as you left it. */
 export interface TaskOptions {
@@ -17,6 +18,18 @@ export interface TaskOptions {
     sqlDialect: SqlDialect;
     /** SQL Format: SELECT, select, or as written. */
     keywordCase: KeywordCase;
+    /** Base64 Encode: - and _ instead of + and /, no = padding. */
+    b64UrlSafe: boolean;
+    /** Base64 From file: the Base64 alone, or a data: URL ready for HTML and CSS. */
+    b64Output: 'base64' | 'dataurl';
+    /** URL Encode: a value (encodeURIComponent) or a whole address (encodeURI). */
+    urlMode: UrlMode;
+    /** HTML entities Encode: &copy; / &#169; / &#xA9;. */
+    entityMode: EntityMode;
+    /** Style groups, Unicode and emoji categories: which one to show ('all'). */
+    group: string;
+    /** Emoji: skin tone for the emoji that support one. */
+    skinTone: string;
 }
 
 export interface CompareOptions {
@@ -38,4 +51,10 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     csvOutput: ',',
     sqlDialect: 'sql',
     keywordCase: 'upper',
+    b64UrlSafe: false,
+    b64Output: 'base64',
+    urlMode: 'component',
+    entityMode: 'named',
+    group: 'all',
+    skinTone: 'default',
 };

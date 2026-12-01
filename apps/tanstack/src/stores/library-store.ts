@@ -9,7 +9,7 @@ import {
     type RecentItem,
     type SavedItem,
 } from '@/features/library/model';
-import { deviceStorage, readLegacy } from '@/lib/storage';
+import { deviceStorage, readLegacy, syncAcrossTabs } from '@/lib/storage';
 
 type Next<T> = T | ((prev: T) => T);
 const apply = <T>(next: Next<T>, prev: T) =>
@@ -89,3 +89,5 @@ export const useLibraryStore = create<LibraryData & LibraryActions>()(
         },
     ),
 );
+
+syncAcrossTabs('library', () => useLibraryStore.persist.rehydrate());
