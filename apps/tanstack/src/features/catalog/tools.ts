@@ -325,31 +325,50 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Code & text',
-        items: (
-            [
-                ['Regex tester', 'Build and test patterns', SearchReplaceIcon, ['Test', 'Escape']],
-                ['CSS', 'Format and minify CSS', PaintBoardIcon, ['Format', 'Minify']],
-                [
-                    'HTML',
-                    'Format, minify and validate',
-                    BrowserIcon,
-                    ['Format', 'Minify', 'Validate'],
-                ],
-                [
-                    'Web playground',
-                    'HTML, CSS and JS live',
-                    PlayListIcon,
-                    ['Playground', 'Live editor'],
-                ],
-                [
-                    'SVG optimizer',
-                    'Shrink and preview SVG',
-                    Layers01Icon,
-                    ['Optimizer', 'Previewer'],
-                ],
-                ['Text tools', 'Case, clean up and diff', TextIcon, ['Diff', 'Convert', 'Clean']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'Regex tester',
+                description: 'Build and test patterns',
+                icon: SearchReplaceIcon,
+                route: taskLink(TOOLS['regex'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'CSS',
+                description: 'Format and minify CSS',
+                icon: PaintBoardIcon,
+                route: taskLink(TOOLS['css'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'HTML',
+                description: 'Format, minify and validate',
+                icon: BrowserIcon,
+                route: taskLink(TOOLS['html'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Web playground',
+                description: 'HTML, CSS and JS live',
+                icon: PlayListIcon,
+                route: taskLink(TOOLS['web-playground'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'SVG optimizer',
+                description: 'Shrink and preview SVG',
+                icon: Layers01Icon,
+                route: taskLink(TOOLS['svg-optimizer'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Text tools',
+                description: 'Case, clean up and diff',
+                icon: TextIcon,
+                route: taskLink(TOOLS['text'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Convert & time',
@@ -433,28 +452,29 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Email',
-        items: (
-            [
-                [
-                    'Temp email checker',
-                    'Spot disposable addresses',
-                    MailBlock01Icon,
-                    ['Checker', 'Sample data', 'API reference'],
-                ],
-                [
-                    'Free email checker',
-                    'Gmail, Outlook and others',
-                    Mail01Icon,
-                    ['Checker', 'Sample data'],
-                ],
-                [
-                    'Spam words',
-                    'Check copy for spam triggers',
-                    SpamIcon,
-                    ['Checker', 'Browser', 'API reference'],
-                ],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'Temp email checker',
+                description: 'Spot disposable addresses',
+                icon: MailBlock01Icon,
+                route: taskLink(TOOLS['temp-email'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Free email checker',
+                description: 'Gmail, Outlook and others',
+                icon: Mail01Icon,
+                route: taskLink(TOOLS['free-email'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Spam words',
+                description: 'Check copy for spam triggers',
+                icon: SpamIcon,
+                route: taskLink(TOOLS['spam-words'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
 ];
 

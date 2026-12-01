@@ -38,7 +38,8 @@ export const Route = createFileRoute('/tools/$tool/$task')({
         // One-task tools (Emoji) are just the tool
         const title = isSingleTask(def.tool)
             ? tool
-            : isSecurityTask(id)
+            : // Text tools · Clean up (not 'Clean up Text tools')
+              isSecurityTask(id) || def.tool === 'text'
               ? `${tool} · ${def.label}`
               : /^(To|From) /.test(def.label)
                 ? `${tool} ${def.label.replace(/^(To|From) /, (m) => m.toLowerCase())}`
