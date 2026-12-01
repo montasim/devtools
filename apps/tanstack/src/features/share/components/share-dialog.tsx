@@ -1,5 +1,9 @@
 import {
+    AiChat02Icon,
     ArrowDown01Icon,
+    ChatGptIcon,
+    ClaudeIcon,
+    GoogleGeminiIcon,
     CheckmarkCircle02Icon,
     GoogleIcon,
     MicrosoftIcon,
@@ -46,6 +50,7 @@ import type { OwnedLink } from '@/features/library/model';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
+import { aiLaunch, aiPrompt, type AiProvider } from '../ai-prompt';
 import {
     COMPOSE_LIMIT,
     composeUrl,
@@ -68,7 +73,7 @@ interface ShareDialogProps {
     emailText?: string;
 }
 
-type Mode = 'link' | 'email';
+type Mode = 'link' | 'email' | 'ai';
 
 const EXPIRY_LABEL: Record<Expiry, string> = {
     '1h': 'In 1 hour',
@@ -166,7 +171,9 @@ export function ShareDialog({
                     <DialogDescription className="text-slate-500 dark:text-slate-400">
                         {mode === 'email'
                             ? 'Send it straight to an inbox — no link, nothing stored.'
-                            : 'Anyone with the link can view it.'}
+                            : mode === 'ai'
+                              ? 'Open it in an AI assistant with what you want done.'
+                              : 'Anyone with the link can view it.'}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -189,6 +196,11 @@ export function ShareDialog({
                                 label: 'Email',
                                 icon: <HugeiconsIcon icon={Mail01Icon} size={14} />,
                             },
+                            {
+                                value: 'ai',
+                                label: 'Work with AI',
+                                icon: <HugeiconsIcon icon={AiChat02Icon} size={14} />,
+                            },
                         ]}
                     />
                 )}
@@ -199,11 +211,13 @@ export function ShareDialog({
                         text={emailText}
                         onSent={() => onOpenChange(false)}
                     />
+                ) : mode === 'ai' && !created ? (
+                    <AiForm task={task} text={emailText} />
                 ) : (
                     <StepIndicator step={step} />
                 )}
 
-                {mode === 'email' && !created ? null : !created ? (
+                {mode !== 'link' && !created ? null : !created ? (
                     <form
                         id="share-form"
                         onSubmit={submit}
@@ -301,7 +315,7 @@ export function ShareDialog({
                             variant={step === 2 ? 'primary' : 'ghost'}
                             className="h-9 px-3.5"
                         >
-                            {step === 2 ? 'Done' : mode === 'email' ? 'Close' : 'Cancel'}
+                            {step === 2 ? 'Done' : mode === 'link' ? 'Cancel' : 'Close'}
                         </Button>
                     </DialogClose>
                     {step === 1 && mode === 'link' && (
@@ -863,5 +877,117 @@ function EmailContentForm({
                 </p>
             </div>
         </form>
+    );
+}
+
+const AI_PROVIDERS: { id: AiProvider; label: string; icon: typeof Mail01Icon }[] = [
+    { id: 'chatgpt', label: 'ChatGPT', icon: ChatGptIcon },
+    { id: 'claude', label: 'Claude', icon: ClaudeIcon },
+    { id: 'gemini', label: 'Gemini', icon: GoogleGeminiIcon },
+];
+/** One-click requests; the field below takes anything else. */
+const AI_ASKS = ['Explain this', 'Find problems', 'Summarize it', 'Suggest improvements'];
+
+/**
+ * Work with AI: the result, with what to do with it, opened in ChatGPT, Claude or Gemini (a new tab).
+ * Where the provider can't take the prompt in its address, it is copied for pasting.
+ */
+function AiForm({ task, text }: { task: TaskId; text: string }) {
+    const def = TASKS[task];
+    const source = `${TOOLS[def.tool].name} · ${def.label}`;
+    const [ask, setAsk] = useState(AI_ASKS[0]);
+    const prompt = aiPrompt(ask, source, text);
+    const lines = text ? text.split('\n').length : 0;
+
+    const open = (provider: AiProvider, label: string) => {
+        const { url, paste } = aiLaunch(provider, prompt);
+        // Copy before opening: once the new tab has focus, the browser refuses clipboard writes here.
+        // Both happen inside the click, so neither the copy nor the new tab is blocked.
+        const copied = paste ? navigator.clipboard.writeText(prompt) : null;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        copied?.then(
+            () => toast.success(`Prompt copied — paste it into ${label} (Ctrl+V)`),
+            () => toast.error('Could not copy the prompt — use Copy on the result instead'),
+        );
+    };
+
+    return (
+        <div className="share-step-1 mt-5 space-y-4 text-sm">
+            <div>
+                <label htmlFor="ai-ask" className="font-medium">
+                    What should the AI do?
+                </label>
+                <div
+                    className="mt-1.5 flex flex-wrap gap-1.5"
+                    role="group"
+                    aria-label="Quick requests"
+                >
+                    {AI_ASKS.map((a) => (
+                        <button
+                            key={a}
+                            type="button"
+                            aria-pressed={ask === a}
+                            onClick={() => setAsk(a)}
+                            className="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:aria-pressed:border-brand-500/40 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
+                        >
+                            {a}
+                        </button>
+                    ))}
+                </div>
+                <Input
+                    id="ai-ask"
+                    type="text"
+                    maxLength={500}
+                    autoComplete="off"
+                    placeholder="Or ask anything, e.g. “Turn this into TypeScript types”"
+                    value={ask}
+                    onChange={(e) => setAsk(e.target.value)}
+                    className={cn(FIELD, 'px-3')}
+                />
+            </div>
+            <div>
+                <p id="ai-open-in" className="font-medium">
+                    Open in
+                </p>
+                <div
+                    role="group"
+                    aria-labelledby="ai-open-in"
+                    className="mt-1.5 grid grid-cols-3 gap-2"
+                >
+                    {AI_PROVIDERS.map((p) => {
+                        const paste = aiLaunch(p.id, prompt).paste;
+                        return (
+                            <Button
+                                key={p.id}
+                                type="button"
+                                variant="primary"
+                                className="h-10 w-full px-3"
+                                disabled={!text}
+                                onClick={() => open(p.id, p.label)}
+                                title={
+                                    paste
+                                        ? `Opens ${p.label} in a new tab and copies the prompt for you to paste`
+                                        : `Opens ${p.label} in a new tab with the prompt filled in`
+                                }
+                            >
+                                <HugeiconsIcon icon={p.icon} size={16} />
+                                {p.label}
+                            </Button>
+                        );
+                    })}
+                </div>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    {text ? (
+                        <>
+                            Sends your request with the result ({lines.toLocaleString('en-US')}{' '}
+                            {lines === 1 ? 'line' : 'lines'}) to the assistant you pick, in a new
+                            tab. Gemini, and very long results, get the prompt copied for pasting.
+                        </>
+                    ) : (
+                        'Make a result first — there is nothing to send yet.'
+                    )}
+                </p>
+            </div>
+        </div>
     );
 }

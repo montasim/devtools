@@ -1,0 +1,37 @@
+/**
+ * "Work with AI": the current result, with what the person wants done, opened in an AI assistant.
+ * ChatGPT and Claude take the prompt in their address; Gemini has no such address, so the prompt is
+ * copied and pasted there. Nothing goes through DevTools: the browser opens the provider directly.
+ */
+
+export type AiProvider = 'chatgpt' | 'claude' | 'gemini';
+
+/** The longest address a provider reliably opens with the prompt in it. */
+const PREFILL_LIMIT = 8000;
+
+/** Request + where it came from + the content, fenced so the AI reads it as data. */
+export function aiPrompt(request: string, source: string, text: string): string {
+    const ask = request.trim() || 'Explain this.';
+    return `${ask}\n\nIt is a ${source} result from DevTools:\n\n\`\`\`\n${text}\n\`\`\`\n`;
+}
+
+/**
+ * Where to send the prompt. `url` already holds the prompt when the provider can take it there;
+ * otherwise `paste` is true and the prompt has to be copied and pasted.
+ */
+export function aiLaunch(provider: AiProvider, prompt: string): { url: string; paste: boolean } {
+    const q = encodeURIComponent(prompt);
+    const fits = q.length <= PREFILL_LIMIT;
+    switch (provider) {
+        case 'chatgpt':
+            return fits
+                ? { url: `https://chatgpt.com/?q=${q}`, paste: false }
+                : { url: 'https://chatgpt.com/', paste: true };
+        case 'claude':
+            return fits
+                ? { url: `https://claude.ai/new?q=${q}`, paste: false }
+                : { url: 'https://claude.ai/new', paste: true };
+        case 'gemini':
+            return { url: 'https://gemini.google.com/app', paste: true };
+    }
+}

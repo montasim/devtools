@@ -72,7 +72,7 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
   its result to the shell with `operation.run(…)` (work) or `operation.publish(…)` (live results).
 - My library: a saved item must reopen. Pages that can't re-run a saved item show it read-only
   (`SavedReport`).
-- Share: Link and Email both work (`emailText` is what an email contains).
+- Share: Link, Email and Work with AI all work (`emailText` is what Email and the AI tab send).
 - **Never put secrets in a save, share or email** — passwords, private keys, the checked password.
 - Search: ⌘K finds the tool and each of its tasks by name.
 
