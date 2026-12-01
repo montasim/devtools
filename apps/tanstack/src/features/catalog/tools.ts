@@ -97,42 +97,42 @@ export const CATALOG: CatalogGroup[] = [
                 name: 'JSON',
                 description: 'Format, validate, convert and explore JSON',
                 icon: SourceCodeIcon,
-                route: { to: '/$tool/$task', params: { tool: 'json', task: 'format' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'json', task: 'format' } },
                 tabs: [],
             },
             {
                 name: 'XML',
                 description: 'Format, minify, validate, convert and compare XML',
                 icon: CodeSquareIcon,
-                route: { to: '/$tool/$task', params: { tool: 'xml', task: 'format' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'xml', task: 'format' } },
                 tabs: [],
             },
             {
                 name: 'YAML',
                 description: 'Format, validate, convert and compare YAML',
                 icon: FileScriptIcon,
-                route: { to: '/$tool/$task', params: { tool: 'yaml', task: 'format' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'yaml', task: 'format' } },
                 tabs: [],
             },
             {
                 name: 'CSV',
                 description: 'Preview, format, validate, convert and compare CSV',
                 icon: Table02Icon,
-                route: { to: '/$tool/$task', params: { tool: 'csv', task: 'table' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'csv', task: 'table' } },
                 tabs: [],
             },
             {
                 name: 'SQL',
                 description: 'Format, minify, escape and compare SQL',
                 icon: DatabaseIcon,
-                route: { to: '/$tool/$task', params: { tool: 'sql', task: 'format' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'sql', task: 'format' } },
                 tabs: [],
             },
             {
                 name: 'Markdown',
                 description: 'Preview Markdown and turn it into HTML',
                 icon: Note01Icon,
-                route: { to: '/$tool/$task', params: { tool: 'markdown', task: 'preview' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'markdown', task: 'preview' } },
                 tabs: [],
             },
             ...(
@@ -149,28 +149,31 @@ export const CATALOG: CatalogGroup[] = [
                 name: 'Base64',
                 description: 'Encode and decode text and files',
                 icon: Exchange01Icon,
-                route: { to: '/$tool/$task', params: { tool: 'base64', task: 'encode' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'base64', task: 'encode' } },
                 tabs: [],
             },
             {
                 name: 'URL encode',
                 description: 'Encode and decode URLs',
                 icon: Link01Icon,
-                route: { to: '/$tool/$task', params: { tool: 'url-encode', task: 'encode' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'url-encode', task: 'encode' } },
                 tabs: [],
             },
             {
                 name: 'HTML entities',
                 description: 'Escape and unescape HTML',
                 icon: CodeIcon,
-                route: { to: '/$tool/$task', params: { tool: 'html-entity', task: 'encode' } },
+                route: {
+                    to: '/tools/$tool/$task',
+                    params: { tool: 'html-entity', task: 'encode' },
+                },
                 tabs: [],
             },
             {
                 name: 'Unicode',
                 description: 'Look up any character',
                 icon: TextFontIcon,
-                route: { to: '/$tool/$task', params: { tool: 'unicode', task: 'lookup' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'unicode', task: 'lookup' } },
                 tabs: [],
             },
             {
@@ -184,21 +187,24 @@ export const CATALOG: CatalogGroup[] = [
                 name: 'Fancy text',
                 description: 'Stylish Unicode text',
                 icon: MagicWand01Icon,
-                route: { to: '/$tool/$task', params: { tool: 'fancy-text', task: 'generate' } },
+                route: {
+                    to: '/tools/$tool/$task',
+                    params: { tool: 'fancy-text', task: 'generate' },
+                },
                 tabs: [],
             },
             {
                 name: 'Leet text',
                 description: 'Convert to and from 1337',
                 icon: CursorTextIcon,
-                route: { to: '/$tool/$task', params: { tool: 'leet-text', task: 'encode' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'leet-text', task: 'encode' } },
                 tabs: [],
             },
             {
                 name: 'Text art',
                 description: 'ASCII art banners',
                 icon: ArtboardIcon,
-                route: { to: '/$tool/$task', params: { tool: 'text-art', task: 'generate' } },
+                route: { to: '/tools/$tool/$task', params: { tool: 'text-art', task: 'generate' } },
                 tabs: [],
             },
         ],
@@ -246,15 +252,43 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Generators',
-        items: (
-            [
-                ['UUID & IDs', 'UUID, ULID and Nano ID', SparklesIcon, ['UUID', 'ULID', 'NanoID']],
-                ['QR code', 'Create QR codes', QrCodeIcon, ['Create']],
-                ['Git branch name', 'From a ticket title', GitBranchIcon, ['Generator']],
-                ['Cron builder', 'Build cron schedules', Calendar03Icon, ['Builder']],
-                ['URL shortener', 'Short, shareable links', LinkSquare01Icon, ['Shorten']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'UUID & IDs',
+                description: 'UUID, ULID and Nano ID',
+                icon: SparklesIcon,
+                route: taskLink(TOOLS['ids'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'QR code',
+                description: 'Create QR codes',
+                icon: QrCodeIcon,
+                route: taskLink(TOOLS['qr-code'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Git branch name',
+                description: 'From a ticket title',
+                icon: GitBranchIcon,
+                route: taskLink(TOOLS['git-branch'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Cron builder',
+                description: 'Build cron schedules',
+                icon: Calendar03Icon,
+                route: taskLink(TOOLS['cron'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'URL shortener',
+                description: 'Short, shareable links',
+                icon: LinkSquare01Icon,
+                route: taskLink(TOOLS['url-shortener'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Web & network',
@@ -319,27 +353,83 @@ export const CATALOG: CatalogGroup[] = [
     },
     {
         group: 'Convert & time',
-        items: (
-            [
-                ['Timestamp', 'Unix time ⇄ dates', Clock01Icon, ['Convert']],
-                ['Timezones', 'World clock and converter', EarthIcon, ['World clock', 'Browser']],
-                ['Units', 'Length, data, time…', CalculatorIcon, ['Data size', 'Time', 'Timezone']],
-                ['CSS units', 'px, rem, em, vw', RulerIcon, ['Convert']],
-                ['Number base', 'Binary, hex, decimal', BinaryCodeIcon, ['Convert']],
-                ['Color', 'Pick and convert colors', ColorPickerIcon, ['Picker', 'Palette']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'Timestamp',
+                description: 'Unix time ⇄ dates',
+                icon: Clock01Icon,
+                route: taskLink(TOOLS['timestamp'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Timezones',
+                description: 'World clock and converter',
+                icon: EarthIcon,
+                route: taskLink(TOOLS['timezones'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Units',
+                description: 'Data size, time, timezones',
+                icon: CalculatorIcon,
+                route: taskLink(TOOLS['units'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'CSS units',
+                description: 'px, rem, em, vw',
+                icon: RulerIcon,
+                route: taskLink(TOOLS['css-units'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Number base',
+                description: 'Binary, hex, decimal',
+                icon: BinaryCodeIcon,
+                route: taskLink(TOOLS['number-base'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Color',
+                description: 'Pick and convert colors',
+                icon: ColorPickerIcon,
+                route: taskLink(TOOLS['color'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Reference',
-        items: (
-            [
-                ['HTTP status codes', 'What each code means', DashboardSpeed01Icon, ['Reference']],
-                ['MIME types', 'File extensions and types', FileAttachmentIcon, ['Reference']],
-                ['Content types', 'Common Content-Type values', File01Icon, ['Reference']],
-                ['ASCII table', 'Codes for every character', GridTableIcon, ['Reference']],
-            ] satisfies Row[]
-        ).map(soon),
+        items: [
+            {
+                name: 'HTTP status codes',
+                description: 'What each code means',
+                icon: DashboardSpeed01Icon,
+                route: taskLink(TOOLS['http-status'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'MIME types',
+                description: 'File extensions and types',
+                icon: FileAttachmentIcon,
+                route: taskLink(TOOLS['mime-types'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Content types',
+                description: 'Common Content-Type values',
+                icon: File01Icon,
+                route: taskLink(TOOLS['content-types'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'ASCII table',
+                description: 'Codes for every character',
+                icon: GridTableIcon,
+                route: taskLink(TOOLS['ascii-table'].defaultTask),
+                tabs: [],
+            },
+        ],
     },
     {
         group: 'Email',
@@ -379,4 +469,4 @@ export const findTool = (name: string) => ALL_TOOLS.find((t) => t.name === name)
 
 /** What a not-yet-built tool says when it's picked (prototype: an info toast instead of a dead link). */
 export const notBuiltMessage = (name: string, page = false) =>
-    `${page ? `The ${name} page` : name} isn’t available yet — only JSON is.`;
+    `${page ? `The ${name} page` : name} isn’t available yet.`;

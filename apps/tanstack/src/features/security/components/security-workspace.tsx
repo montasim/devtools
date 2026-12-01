@@ -16,6 +16,7 @@ import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useLibraryStore } from '@/stores/library-store';
 import { useSecuritySnapshot } from '../snapshot';
 import { MAIN, SecuritySkeleton } from './skeletons';
+import { UTILITY_LIVE, UtilityContent } from '@/features/utilities/components/utility-content';
 
 const DigestTool = lazy(() => import('./digest-tool'));
 const PasswordHashTool = lazy(() => import('./password-hash-tool'));
@@ -63,6 +64,7 @@ export interface Operation {
 
 /** Pages that publish a live report rather than running something. */
 const LIVE = new Set<TaskId>([
+    ...UTILITY_LIVE,
     'password-strength',
     'password-samples',
     'passphrase-samples',
@@ -95,7 +97,8 @@ function SecurityContent({ task, operation }: { task: TaskId; operation: Operati
         case 'cert-decode':
             return <CertificateTool operation={operation} />;
         default:
-            return null;
+            // Generators, converters and references
+            return <UtilityContent task={task} operation={operation} />;
     }
 }
 
