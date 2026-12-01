@@ -3,6 +3,7 @@ import {
     CursorEdit02Icon,
     GitCompareIcon,
     InformationCircleIcon,
+    Search01Icon,
     SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -18,6 +19,7 @@ const TONES = {
     brand: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400',
     rose: 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400',
     amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+    slate: 'bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400',
 } as const;
 
 const SAMPLE_BUTTON =
@@ -68,7 +70,8 @@ const Step = ({ n, children }: { n: number; children: ReactNode }) => (
     </li>
 );
 
-const SampleButton = ({
+/** "Try it with sample data": the same button in every empty result. */
+export const SampleButton = ({
     onClick,
     className,
     children,
@@ -291,6 +294,21 @@ export function FailedState({ message }: { message: string }) {
     return (
         <Centered icon={InformationCircleIcon} tone="amber" title="Can’t do this with your data">
             <Body>{message}</Body>
+        </Centered>
+    );
+}
+
+/** A search or filter that matches nothing: what happened, and what to try instead. */
+export function NoMatches({
+    title = 'No matches',
+    children,
+}: {
+    title?: string;
+    children: ReactNode;
+}) {
+    return (
+        <Centered icon={Search01Icon} tone="slate" title={title}>
+            <Body>{children}</Body>
         </Centered>
     );
 }

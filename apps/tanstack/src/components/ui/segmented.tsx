@@ -27,9 +27,10 @@ const LOOKS: Record<
     { host: string; pill: string; item: string; idle: string; active: string; icon: string }
 > = {
     options: {
-        host: 'inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-white/10 dark:bg-white/5',
-        pill: 'rounded-sm bg-white shadow-xs dark:bg-zinc-700',
-        item: 'rounded-sm px-2 py-1 font-medium',
+        host: 'inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-white/10 dark:bg-white/5',
+        pill: 'rounded-md bg-white shadow-xs dark:bg-zinc-700',
+        // 32px tall, like the action buttons beside it
+        item: 'rounded-md px-2 py-[5px] font-medium',
         idle: 'text-slate-600 dark:text-slate-400',
         active: 'text-slate-900 dark:text-white',
         icon: '[&_svg]:size-3.5',

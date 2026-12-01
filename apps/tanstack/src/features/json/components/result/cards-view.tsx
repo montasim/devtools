@@ -2,39 +2,42 @@ import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { memo, useCallback, useMemo, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
 import type { Card } from '../../engine/encode';
+import { NoMatches } from './states';
 
-/** A small copy button that shows a tick for a moment after copying. */
+/** Copy, the same size and style as the app's other action buttons; a tick shows for a moment after. */
 export function CopyChip({
     text,
     what,
     className,
     iconOnly = false,
+    labelClassName,
 }: {
     text: string;
     what: string;
     className?: string;
     /** Just the icon (tight cards); the tooltip and screen readers still say what it copies. */
     iconOnly?: boolean;
+    /** E.g. hide the word on phones, where a bar has no room for it. */
+    labelClassName?: string;
 }) {
     const { copy, copied: done } = useCopy();
     return (
-        <button
-            type="button"
+        <Button
+            variant="primary"
+            size={iconOnly ? 'icon-sm' : 'sm'}
             title={`Copy ${what}`}
             aria-label={`Copy ${what}`}
             onClick={() => void copy(text, what)}
-            className={cn(
-                'inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-slate-200 px-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white',
-                className,
-            )}
+            className={cn(!iconOnly && 'px-3', done && 'copied', className)}
         >
-            <HugeiconsIcon icon={done ? Tick02Icon : Copy01Icon} size={13} />
-            {!iconOnly && (done ? 'Copied' : 'Copy')}
-        </button>
+            <HugeiconsIcon key={String(done)} icon={done ? Tick02Icon : Copy01Icon} size={14} />
+            {!iconOnly && <span className={labelClassName}>{done ? 'Copied' : 'Copy'}</span>}
+        </Button>
     );
 }
 
@@ -88,10 +91,7 @@ export function CardsView({
     // Half the grid (minus its padding and gap), against the widest art plus the card's padding and border
     const half = (width - 32 - 12) / 2;
     const artFitsTwo = !width || widest + 26 <= half;
-    if (!cards.length)
-        return (
-            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">{empty}</p>
-        );
+    if (!cards.length) return <NoMatches>{empty}</NoMatches>;
     return (
         <ul
             ref={measure}

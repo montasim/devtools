@@ -33,6 +33,8 @@ interface TaskToolbarProps {
     inputEmpty: boolean;
     /** Save and Share exist for this task (not for quick lookups, generators or big files). */
     library: boolean;
+    /** Tooltip while there is nothing to save or share (tools whose "input" is settings, not text). */
+    emptyHint?: string;
     onPick: (task: TaskId) => void;
     onSave: () => void;
     onShare: () => void;
@@ -49,6 +51,7 @@ export function TaskToolbar({
     canShare,
     inputEmpty,
     library,
+    emptyHint,
     onPick,
     onSave,
     onShare,
@@ -78,10 +81,10 @@ export function TaskToolbar({
     }, [task]);
 
     const saveTitle = inputEmpty
-        ? 'Add some input to save it'
+        ? (emptyHint ?? 'Add some input to save it')
         : 'Save your input, task and settings to My library (Ctrl+S)';
     const shareTitle = inputEmpty
-        ? 'Add some input to share it'
+        ? (emptyHint ?? 'Add some input to share it')
         : !canShare
           ? 'Fix the error in your input to share it'
           : 'Share a read-only link to your input and result';

@@ -1,4 +1,7 @@
+import { TableIcon } from '@hugeicons/core-free-icons';
+
 import type { Json } from '../../engine';
+import { Centered } from './states';
 
 /** Big tables show this many rows; Copy and Download still include every row. */
 const MAX_ROWS = 500;
@@ -19,6 +22,17 @@ export function TableView({
     note?: string;
 }) {
     const shown = rows.length > MAX_ROWS ? rows.slice(0, MAX_ROWS) : rows;
+    // An object with no fields ({} or [{}]) has nothing to make columns from: say so, not an empty grid
+    if (!cols.length)
+        return (
+            <Centered icon={TableIcon} tone="slate" title="No columns to show">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    {numbered
+                        ? 'The first row is empty, so there are no column names. Put the headers on the first line.'
+                        : 'The objects have no fields, so there is nothing to turn into columns. Add some fields, like {"name": "Ada"}.'}
+                </p>
+            </Centered>
+        );
     return (
         <div className="p-4">
             {shown.length < rows.length && (

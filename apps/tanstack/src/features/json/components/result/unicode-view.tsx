@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 import type { UnicodeEntry } from '../../engine/encode';
 import { CopyChip } from './cards-view';
+import { NoMatches } from './states';
 import { useVirtualRows } from './use-virtual-rows';
 
 const hex = (cp: number) => `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`;
@@ -30,10 +31,7 @@ export function UnicodeView({ entries, empty }: { entries: UnicodeEntry[]; empty
     const fit = width >= 1300 ? 4 : width >= 1000 ? 3 : width >= 600 ? 2 : 1;
     if (width && fit !== cols) setCols(fit);
 
-    if (!entries.length)
-        return (
-            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">{empty}</p>
-        );
+    if (!entries.length) return <NoMatches>{empty}</NoMatches>;
     const margin = virtualizer.options.scrollMargin;
     return (
         <div className="p-4">

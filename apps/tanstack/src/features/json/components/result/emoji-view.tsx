@@ -3,6 +3,7 @@ import { memo, type MouseEvent, useEffect, useMemo, useState } from 'react';
 import { useCopy } from '@/hooks/use-copy';
 
 import { scrollParent } from './use-virtual-rows';
+import { NoMatches } from './states';
 
 type EmojiData = typeof import('../../engine/encode/emoji-data');
 type Group = EmojiData['ALL_GROUPS'][number];
@@ -53,17 +54,12 @@ export function EmojiView({
         [data, category, query],
     );
 
-    if (!data)
-        return (
-            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                Loading emoji…
-            </p>
-        );
+    if (!data) return <EmojiSkeleton />;
     if (!groups.length)
         return (
-            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                No emoji matches “{query}”. Try a word like “heart”, “cat” or “party”.
-            </p>
+            <NoMatches title={`No emoji for “${query}”`}>
+                Try a word like “heart”, “cat” or “party”, or pick another category.
+            </NoMatches>
         );
 
     // One click handler for the whole grid (no function per button); each button carries its emoji
@@ -144,3 +140,33 @@ const EmojiGroup = memo(function EmojiGroup({
         </section>
     );
 });
+
+/**
+ * While the emoji data loads: the grid in outline, built like the real one — a category heading
+ * (16px line) over 40px cells in the same auto-fill grid, each with a placeholder where the emoji sits.
+ */
+function EmojiSkeleton() {
+    return (
+        <div role="status" className="space-y-4 p-4">
+            <span className="sr-only">Loading emoji…</span>
+            {[
+                [132, 160],
+                [96, 72],
+            ].map(([labelW, cells], g) => (
+                <section key={g} aria-hidden>
+                    <span className="mb-1.5 flex h-4 items-center gap-2">
+                        <span className="sk block h-2.5 rounded-full" style={{ width: labelW }} />
+                        <span className="sk block h-2 w-6 rounded-full" />
+                    </span>
+                    <ul className="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-1">
+                        {Array.from({ length: cells }, (_, i) => (
+                            <li key={i} className="grid size-10 place-items-center">
+                                <span className="sk block size-7 rounded-lg" />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    );
+}

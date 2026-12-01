@@ -520,7 +520,7 @@ function GroupControl({
     const value = options.group && groups.includes(options.group) ? options.group : 'all';
     return (
         <Select value={value} onValueChange={(v) => setOption('group', v)}>
-            <SelectTrigger aria-label="Group" className="h-7 pr-8 pl-2.5 text-xs">
+            <SelectTrigger aria-label="Group" className="h-8 pr-8 pl-2.5 text-xs">
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -545,7 +545,7 @@ function DialectControl({
             value={options.sqlDialect ?? 'sql'}
             onValueChange={(v) => setOption('sqlDialect', v as SqlDialect)}
         >
-            <SelectTrigger aria-label="SQL dialect" className="h-7 pr-8 pl-2.5 text-xs">
+            <SelectTrigger aria-label="SQL dialect" className="h-8 pr-8 pl-2.5 text-xs">
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
