@@ -7,6 +7,8 @@ import { renderContentEmail } from '@/server/email/content-email';
 import { renderShareLinkEmail } from '@/server/email/share-link-email';
 import { env } from '@/server/env.server';
 
+import { safeDestination } from './destination';
+
 import { rateLimit } from '../../../../../lib/rate-limit';
 
 import {
@@ -64,20 +66,34 @@ export const createShare = createServerFn({ method: 'POST' })
     .validator(createShareInput)
     .handler(async ({ data }) => {
         const ttl = EXPIRY[data.expiry];
+        // A short link is a redirect: only a safe web address, and not too many per visitor
+        let content = data.content;
+        if (data.task === 'url-shorten') {
+            const address =
+                getRequest().headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+            if (!rateLimit(`${address}:url-shorten`, { limit: 30, windowMs: 10 * 60_000 }).success)
+                throw new Error('Too many short links for now — try again in a few minutes.');
+            const checked = safeDestination(data.content);
+            if ('error' in checked) throw new Error(checked.error);
+            content = checked.url;
+        }
         const ownerToken = newOwnerToken();
         const row = await insertLink({
             task: data.task,
             title: data.title || null,
-            content: data.content,
+            content,
             contentB: TASKS[data.task].twoInputs ? (data.contentB ?? '') : null,
             options: data.options,
-            passwordHash: data.password ? await hashPassword(data.password) : null,
+            passwordHash:
+                data.password && data.task !== 'url-shorten'
+                    ? await hashPassword(data.password)
+                    : null,
             ownerTokenHash: sha256(ownerToken),
             expiresAt: ttl ? new Date(Date.now() + ttl) : null,
         });
         return {
             code: row.code,
-            url: `${origin()}/s/${row.code}`,
+            url: `${origin()}/${row.code}`,
             ownerToken,
             expiresAt: row.expiresAt?.toISOString() ?? null,
         };
@@ -158,7 +174,7 @@ export const emailShare = createServerFn({ method: 'POST' })
         if (linkState(link) !== 'live')
             throw new Error('This link no longer opens, so it can’t be sent.');
         const mail = renderShareLinkEmail({
-            url: `${origin()}/s/${link.code}`,
+            url: `${origin()}/${link.code}`,
             title: link.title,
             taskLabel: TASKS[link.task as TaskId]?.label ?? 'JSON',
             expiresAt: link.expiresAt,
