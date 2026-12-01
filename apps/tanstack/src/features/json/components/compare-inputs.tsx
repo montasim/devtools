@@ -180,7 +180,7 @@ export function CompareInputs({
                                 size={14}
                                 className="nudge nudge-up"
                             />
-                            <span className="hidden sm:inline">Import</span>
+                            <span>Import</span>
                         </PaneButton>
                         <PaneDivider />
                         <PaneButton

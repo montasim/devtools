@@ -2,6 +2,7 @@ import {
     Delete02Icon,
     Download01Icon,
     File01Icon,
+    FileUploadIcon,
     LockPasswordIcon,
     SparklesIcon,
     ViewIcon,
@@ -378,7 +379,19 @@ export function TextPane({
                                 Sample
                             </PaneButton>
                         )}
-                        {onImport && <PaneButton onClick={onImport}>Import</PaneButton>}
+                        {onImport && (
+                            <PaneButton
+                                onClick={onImport}
+                                title="Import from your computer or a URL"
+                            >
+                                <HugeiconsIcon
+                                    icon={FileUploadIcon}
+                                    size={14}
+                                    className="nudge nudge-up"
+                                />
+                                Import
+                            </PaneButton>
+                        )}
                         <PaneButton danger onClick={() => setText('')} disabled={!text}>
                             <HugeiconsIcon
                                 icon={Delete02Icon}

@@ -123,7 +123,7 @@ export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
                                 size={14}
                                 className="nudge nudge-up"
                             />
-                            <span className="sr-only">Import</span>
+                            <span>Import</span>
                         </PaneButton>
                         <PaneDivider className="hidden sm:block" />
                         <PaneButton
