@@ -24,6 +24,7 @@ import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ApiPasswordCheckLeakedRouteImport } from './routes/api/password/check-leaked'
 import { Route as ApiSpamWordsCheckRouteImport } from './routes/api/spam-words/check'
 import { Route as ApiTempEmailCheckRouteImport } from './routes/api/temp-email/check'
+import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
 import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
 import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
 
@@ -102,6 +103,11 @@ const ApiTempEmailCheckRoute = ApiTempEmailCheckRouteImport.update({
   path: '/api/temp-email/check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
+  id: '/api/webhook/$id',
+  path: '/api/webhook/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsToolIndexRoute = ToolsToolIndexRouteImport.update({
   id: '/tools/$tool/',
   path: '/tools/$tool/',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool': typeof ToolsToolIndexRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
 }
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/webhook/$id'
     | '/tools/$tool/$task'
     | '/tools/$tool/'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/webhook/$id'
     | '/tools/$tool/$task'
     | '/tools/$tool'
   id:
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/webhook/$id'
     | '/tools/$tool/$task'
     | '/tools/$tool/'
   fileRoutesById: FileRoutesById
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
   ApiSpamWordsCheckRoute: typeof ApiSpamWordsCheckRoute
   ApiTempEmailCheckRoute: typeof ApiTempEmailCheckRoute
+  ApiWebhookIdRoute: typeof ApiWebhookIdRoute
   ToolsToolTaskRoute: typeof ToolsToolTaskRoute
   ToolsToolIndexRoute: typeof ToolsToolIndexRoute
 }
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTempEmailCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhook/$id': {
+      id: '/api/webhook/$id'
+      path: '/api/webhook/$id'
+      fullPath: '/api/webhook/$id'
+      preLoaderRoute: typeof ApiWebhookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/$tool/': {
       id: '/tools/$tool/'
       path: '/tools/$tool'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,
   ApiSpamWordsCheckRoute: ApiSpamWordsCheckRoute,
   ApiTempEmailCheckRoute: ApiTempEmailCheckRoute,
+  ApiWebhookIdRoute: ApiWebhookIdRoute,
   ToolsToolTaskRoute: ToolsToolTaskRoute,
   ToolsToolIndexRoute: ToolsToolIndexRoute,
 }
