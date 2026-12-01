@@ -8,7 +8,13 @@ import { EmojiView } from './emoji-view';
 import { MediaView } from './media-view';
 import { UnicodeView } from './unicode-view';
 import { HtmlPreview } from './html-preview';
-import { CsvValidateView, InspectView, ValidateView, XmlValidateView } from './report-views';
+import {
+    CsvValidateView,
+    InspectView,
+    ValidateView,
+    HtmlValidateView,
+    XmlValidateView,
+} from './report-views';
 import { SchemaCheckView } from './schema-check-view';
 import { TableView } from './table-view';
 import { TreeView } from './tree-view';
@@ -68,6 +74,8 @@ export function ResultContent({
             return <HtmlPreview html={view.html} />;
         case 'csv-validate':
             return <CsvValidateView stats={view.stats} size={view.size} />;
+        case 'html-validate':
+            return <HtmlValidateView report={view.report} size={view.size} />;
         case 'xml-validate':
             return <XmlValidateView stats={view.stats} size={view.size} />;
         case 'inspect':

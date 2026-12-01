@@ -27,7 +27,14 @@ import {
     parseYaml,
     diffLines,
     escapeSqlString,
+    checkHtml,
+    cleanText,
+    convertCase,
+    formatCss,
+    formatHtml,
     formatSql,
+    minifyCss,
+    minifyHtml,
     minifySql,
     renderMarkdown,
     unescapeSqlString,
@@ -107,7 +114,7 @@ function computeXml(task: TaskId, text: string, textB: string, opts: ShareOption
     }
 }
 
-/** SQL and Markdown tasks on the shared page: the same results as the workspace, read-only. */
+/** SQL, Markdown, CSS, HTML and text tasks on the shared page: the same results as the workspace, read-only. */
 function computeText(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
     const code = (
         s: string,
@@ -138,6 +145,27 @@ function computeText(task: TaskId, text: string, textB: string, opts: ShareOptio
             return code(escapeSqlString(text), 'string', 'text.txt', true);
         case 'sql-unescape':
             return code(unescapeSqlString(text), 'text', 'text.txt', true);
+        case 'css-format':
+            return code(formatCss(text, opts.indent ?? 2), 'css', 'formatted.css');
+        case 'css-minify':
+            return code(minifyCss(text), 'css', 'minified.css', true);
+        case 'html-format':
+            return code(formatHtml(text, opts.indent ?? 2), 'html', 'formatted.html');
+        case 'html-minify':
+            return code(minifyHtml(text), 'html', 'minified.html', true);
+        case 'html-validate': {
+            const { issues } = checkHtml(text);
+            const s = issues.length
+                ? issues
+                      .map((i) => `Line ${i.line}:${i.col} ${i.severity}: ${i.message}. ${i.hint}.`)
+                      .join('\n')
+                : 'Well formed: every tag opens and closes in order.';
+            return code(s, 'text', 'html-check.txt', true);
+        }
+        case 'text-case':
+            return code(convertCase(text, opts.textCase ?? 'title'), 'text', 'text.txt');
+        case 'text-clean':
+            return code(cleanText(text, opts.textClean ?? []), 'text', 'cleaned.txt');
         case 'md-preview': {
             const html = renderMarkdown(text);
             return { kind: 'html', html, copy: html, file: 'document.html' };
@@ -145,7 +173,7 @@ function computeText(task: TaskId, text: string, textB: string, opts: ShareOptio
         case 'md-to-html':
             return code(renderMarkdown(text), 'html', 'document.html');
         default: {
-            // sql-compare, md-compare
+            // sql-compare, md-compare, css-compare, html-compare, text-diff
             const { changes } = diffLines(text, textB, {
                 ignoreCase: !!opts.compare?.ignoreCase,
                 ignoreSpace: !!opts.compare?.ignoreSpace,
@@ -336,7 +364,7 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);
-    if (TASKS[task].tool === 'sql' || TASKS[task].tool === 'markdown')
+    if (['sql', 'markdown', 'css', 'html', 'text'].includes(TASKS[task].tool))
         return computeText(task, text, textB, opts);
     if (task === 'escape') {
         const s = escapeAsJsonString(text);

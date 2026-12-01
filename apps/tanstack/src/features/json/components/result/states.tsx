@@ -193,6 +193,14 @@ const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: str
         ],
         rule: 'Exactly one root element wraps everything',
     },
+    css: {
+        pairs: [
+            ['Unclosed block: ', '.a { color: red→.a { color: red }'],
+            ['Unclosed quote: ', "content: 'hi;→content: 'hi';"],
+            ['Unclosed bracket: ', 'calc(100% - 2px→calc(100% - 2px)'],
+        ],
+        rule: 'Every { needs its }',
+    },
     sql: {
         pairs: [
             ['Unclosed quote: ', "WHERE name = 'Ada→WHERE name = 'Ada'"],

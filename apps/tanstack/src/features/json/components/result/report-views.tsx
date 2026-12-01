@@ -17,6 +17,7 @@ import {
     type CsvStats,
     DELIMITER_NAMES,
     formatBytes,
+    type HtmlReport,
     type InspectReport,
     type XmlStats,
 } from '../../engine';
@@ -212,6 +213,77 @@ export function InspectView({ report }: { report: InspectReport }) {
                     ))}
                 </tbody>
             </table>
+        </div>
+    );
+}
+
+/** HTML Validate: valid, or each problem with its line; then the page's size and shape. */
+export function HtmlValidateView({ report, size }: { report: HtmlReport; size: string }) {
+    const errors = report.issues.filter((i) => i.severity === 'error');
+    const warnings = report.issues.length - errors.length;
+    const what = report.document ? 'page' : 'fragment';
+    return (
+        <div className="p-5">
+            {errors.length === 0 ? (
+                <SuccessBanner
+                    icon={CheckmarkCircle02Icon}
+                    title={`This HTML ${what} is well formed`}
+                    body={
+                        warnings
+                            ? `Every tag opens and closes in order. ${warnings} thing${warnings === 1 ? '' : 's'} worth fixing below.`
+                            : 'Every tag opens and closes in order, ids are unique and images have alt text.'
+                    }
+                />
+            ) : (
+                <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm dark:border-rose-500/30 dark:bg-rose-500/10">
+                    <HugeiconsIcon
+                        icon={AlertCircleIcon}
+                        size={18}
+                        className="mt-0.5 shrink-0 text-rose-600 dark:text-rose-300"
+                    />
+                    <div>
+                        <p className="font-semibold text-rose-800 dark:text-rose-200">
+                            {errors.length} error{errors.length === 1 ? '' : 's'}
+                            {warnings ? ` and ${warnings} warning${warnings === 1 ? '' : 's'}` : ''}
+                        </p>
+                        <p className="mt-0.5 text-rose-700 dark:text-rose-300">
+                            Browsers guess around broken markup, and each guesses differently.
+                        </p>
+                    </div>
+                </div>
+            )}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Elements" value={report.elements} icon={Layers01Icon} />
+                <StatCard label="Nesting depth" value={report.depth} icon={HierarchySquare01Icon} />
+                <StatCard label="ids" value={report.ids} icon={Key01Icon} />
+                <StatCard label="Size" value={size} icon={File02Icon} />
+            </div>
+            {report.issues.length > 0 && (
+                <ul className="sec-cascade mt-5 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 dark:divide-white/10 dark:border-white/10">
+                    {report.issues.map((issue, i) => (
+                        <li key={i} className="sec-row flex items-start gap-3 px-4 py-3 text-sm">
+                            <span
+                                className={
+                                    issue.severity === 'error'
+                                        ? 'mt-0.5 shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200 ring-inset dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30'
+                                        : 'mt-0.5 shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-200 ring-inset dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30'
+                                }
+                            >
+                                {issue.severity === 'error' ? 'Error' : 'Warning'}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                <p className="font-medium text-slate-900 dark:text-white">
+                                    {issue.message}
+                                </p>
+                                <p className="text-slate-500 dark:text-slate-400">{issue.hint}.</p>
+                            </div>
+                            <span className="shrink-0 font-mono text-xs text-slate-400 tabular-nums">
+                                Line {issue.line}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }

@@ -278,3 +278,76 @@ We shipped the new search and the library.
 - Plan the beta
 
 Thanks, Ada and Grace`;
+
+export const SAMPLE_CSS = `/* Card */
+.card{display:flex;gap:12px;padding:16px 20px;border:1px solid #e2e8f0;border-radius:12px;background:#fff url("bg.svg") no-repeat right top}
+.card:hover,.card:focus-within{border-color:#80d2a6;box-shadow:0 4px 12px rgb(15 23 42 / .08)}
+.card .title{font:600 1rem/1.4 system-ui,sans-serif;color:#0f172a}
+@media (max-width:640px){.card{flex-direction:column;padding:12px}}`;
+
+export const COMPARE_A_CSS = `.button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #2f9e66;
+  color: #fff;
+}
+
+.button:hover {
+  background: #21804f;
+}`;
+export const COMPARE_B_CSS = `.button {
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: #2f9e66;
+  color: #fff;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: #1c6642;
+}`;
+
+export const SAMPLE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Order #10482</title>
+<style>body{font-family:system-ui}</style></head>
+<body><header><h1>Thanks, Ada!</h1><nav><a href="/orders">Orders</a> <a href="/help">Help</a></nav></header>
+<main><p>Your order <strong>ORD-10482</strong> has shipped.</p>
+<ul><li>Mechanical keyboard × 1</li><li>Wireless mouse × 1</li></ul>
+<img src="parcel.png"><form><input type="email" placeholder="Email me updates"><button>Subscribe</button></form></main>
+<script>document.querySelector('h1').title='Shipped'</script></body></html>`;
+
+export const COMPARE_A_HTML = `<ul class="menu">
+  <li><a href="/">Home</a></li>
+  <li><a href="/docs">Docs</a></li>
+  <li><a href="/blog">Blog</a></li>
+</ul>`;
+export const COMPARE_B_HTML = `<ul class="menu" role="list">
+  <li><a href="/">Home</a></li>
+  <li><a href="/docs/start">Docs</a></li>
+  <li><a href="/changelog">Changelog</a></li>
+</ul>`;
+
+export const SAMPLE_CASE_TEXT = `user id
+firstName
+order_total_amount
+The quick brown fox jumps over the lazy dog
+HTTPRequestHandler`;
+
+export const SAMPLE_MESSY_TEXT = `  3. banana
+1.   apple
+
+2. cherry   pie
+  3. banana
+“Fresh” fruit…
+<b>kiwi</b>`;
+
+export const COMPARE_A_TEXT = `Dear team,
+
+The release is planned for Monday.
+Please review the notes by Friday.
+Thanks!`;
+export const COMPARE_B_TEXT = `Dear team,
+
+The release is planned for Tuesday.
+Please review the notes by Thursday.
+Questions? Ask in #release.
+Thanks!`;

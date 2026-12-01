@@ -1,5 +1,6 @@
 import type { CsvDelimiter, CsvDelimiterOption, Indent, KeywordCase, SqlDialect } from '../engine';
 import type { EntityMode, UrlMode } from '../engine/encode';
+import type { CleanStep, TextCase } from '../engine/text';
 
 /** Per-task settings shown in the result header. Persisted so the workspace reopens as you left it. */
 export interface TaskOptions {
@@ -30,6 +31,10 @@ export interface TaskOptions {
     group: string;
     /** Emoji: skin tone for the emoji that support one. */
     skinTone: string;
+    /** Text tools Change case: the case to convert to. */
+    textCase: TextCase;
+    /** Text tools Clean up: the steps to apply (always run in their listed order). */
+    textClean: CleanStep[];
 }
 
 export interface CompareOptions {
@@ -57,4 +62,6 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     entityMode: 'named',
     group: 'all',
     skinTone: 'default',
+    textCase: 'title',
+    textClean: ['trim-lines', 'spaces', 'empty'],
 };

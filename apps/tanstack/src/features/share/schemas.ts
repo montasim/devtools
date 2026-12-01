@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { SQL_DIALECTS, type SqlDialect } from '@/features/json/engine';
+import {
+    CLEAN_STEPS,
+    type CleanStep,
+    SQL_DIALECTS,
+    type SqlDialect,
+    TEXT_CASES,
+    type TextCase,
+} from '@/features/json/engine';
 import { TASK_IDS } from '@/features/json/tasks/registry';
 
 /** Input contracts for the share server functions (shared by client and server). */
@@ -40,6 +47,8 @@ export const shareOptionsSchema = z
         entityMode: z.enum(['named', 'decimal', 'hexadecimal']),
         group: z.string().max(60),
         skinTone: z.string().max(20),
+        textCase: z.enum(TEXT_CASES.map((c) => c.value) as [TextCase, ...TextCase[]]),
+        textClean: z.array(z.enum(CLEAN_STEPS.map((c) => c.value) as [CleanStep, ...CleanStep[]])),
     })
     .partial();
 export type ShareOptions = z.infer<typeof shareOptionsSchema>;

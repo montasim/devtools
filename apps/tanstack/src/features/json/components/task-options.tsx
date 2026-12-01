@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
 import {
     Select,
@@ -34,6 +35,7 @@ import {
     UNICODE_CATEGORIES,
     type UrlMode,
 } from '../engine/encode';
+import { CLEAN_STEPS, type CleanStep, TEXT_CASES, type TextCase } from '../engine/text';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
 
@@ -177,6 +179,8 @@ export function TaskOptionsBar({
         case 'xml-tree':
         case 'yaml-tree':
             return <TreeControls />;
+        case 'css-format':
+        case 'html-format':
         case 'xml-format':
         case 'xml-to-json':
         case 'yaml-to-json':
@@ -336,17 +340,30 @@ export function TaskOptionsBar({
                     all="All styles"
                 />
             );
+        case 'text-case':
+            return <CaseControl options={options} setOption={setOption} />;
+        case 'text-clean':
+            return <CleanControl options={options} setOption={setOption} />;
         case 'sql-minify':
             return <DialectControl options={options} setOption={setOption} />;
         case 'xml-compare':
         case 'yaml-compare':
         case 'csv-compare':
         case 'sql-compare':
+        case 'css-compare':
+        case 'html-compare':
+        case 'text-diff':
         case 'md-compare': {
             const xml = task === 'xml-compare';
             const csv = task === 'csv-compare';
             // SQL and Markdown compare lines: spacing (not order) is what to ignore
-            const lines = task === 'sql-compare' || task === 'md-compare';
+            const lines = [
+                'sql-compare',
+                'md-compare',
+                'css-compare',
+                'html-compare',
+                'text-diff',
+            ].includes(task);
             return (
                 <>
                     {lines ? (
@@ -432,6 +449,13 @@ export const hasTaskOptions = (task: TaskId) =>
         'sql-minify',
         'sql-compare',
         'md-compare',
+        'css-format',
+        'css-compare',
+        'html-format',
+        'html-compare',
+        'text-case',
+        'text-clean',
+        'text-diff',
         'b64-encode',
         'b64-from-file',
         'url-encode',
@@ -573,5 +597,70 @@ function TreeControls() {
                 Collapse
             </button>
         </>
+    );
+}
+
+/** Text tools Change case: the case to convert each line to. */
+function CaseControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <Select
+            value={options.textCase ?? 'title'}
+            onValueChange={(v) => setOption('textCase', v as TextCase)}
+        >
+            <SelectTrigger aria-label="Case" className="h-8 pr-8 pl-2.5 text-xs">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {TEXT_CASES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                        {c.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+/** Text tools Clean up: which steps to apply, in a menu (eight checkboxes don't fit a header). */
+function CleanControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    const steps = options.textClean ?? [];
+    const toggle = (step: CleanStep, on: boolean) =>
+        setOption(
+            'textClean',
+            CLEAN_STEPS.map((s) => s.value).filter((v) => (v === step ? on : steps.includes(v))),
+        );
+    return (
+        <Popover>
+            <PopoverTrigger
+                aria-label="Clean-up steps"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:border-slate-300 dark:border-white/15 dark:bg-transparent dark:text-slate-200"
+            >
+                Steps
+                <span className="rounded-full bg-brand-50 px-1.5 text-[11px] text-brand-700 tabular-nums dark:bg-brand-500/10 dark:text-brand-300">
+                    {steps.length}
+                </span>
+                <HugeiconsIcon icon={ArrowDown01Icon} size={12} className="text-slate-400" />
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-64 p-2">
+                <p className="px-2 pt-1 pb-2 text-xs text-slate-500 dark:text-slate-400">
+                    Applied top to bottom
+                </p>
+                <div className="grid gap-0.5">
+                    {CLEAN_STEPS.map((s) => (
+                        <label
+                            key={s.value}
+                            title={s.title}
+                            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50 dark:hover:bg-white/5"
+                        >
+                            <Checkbox
+                                checked={steps.includes(s.value)}
+                                onCheckedChange={(c) => toggle(s.value, c === true)}
+                            />
+                            {s.label}
+                        </label>
+                    ))}
+                </div>
+            </PopoverContent>
+        </Popover>
     );
 }

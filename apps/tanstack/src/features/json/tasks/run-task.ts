@@ -45,6 +45,15 @@ import {
     markdownStats,
     minifySql,
     parseSql,
+    parseCss,
+    formatCss,
+    minifyCss,
+    formatHtml,
+    minifyHtml,
+    checkHtml,
+    type HtmlReport,
+    convertCase,
+    cleanText,
     renderMarkdown,
     type SqlDialect,
     unescapeSqlString,
@@ -105,6 +114,7 @@ export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(
 const TEXT_KINDS = new Set<InputKind>([
     'text',
     'markdown',
+    'html',
     'base64',
     'file',
     'url-encoded',
@@ -127,6 +137,12 @@ export function readInput(text: string, kind: InputKind, settings: ReadSettings 
     if (TEXT_KINDS.has(kind)) return { status: 'ok', kind, text };
     if (kind === 'sql') {
         const r = parseSql(text, settings.sqlDialect);
+        if (r.ok) return { status: 'ok', kind, text };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
+    if (kind === 'css') {
+        const r = parseCss(text);
         if (r.ok) return { status: 'ok', kind, text };
         if (r.empty) return { status: 'empty', kind };
         return { status: 'error', kind, error: r.error };
@@ -217,7 +233,8 @@ export type ResultView =
     /** A file inside Base64: preview, facts, and (From file) the Base64 to copy. */
     | { kind: 'media'; info: MediaInfo; code?: string }
     | { kind: 'xml-validate'; stats: XmlStats; size: string }
-    | { kind: 'csv-validate'; stats: CsvStats; size: string };
+    | { kind: 'csv-validate'; stats: CsvStats; size: string }
+    | { kind: 'html-validate'; report: HtmlReport; size: string };
 
 export interface TaskResult {
     view: ResultView;
@@ -642,6 +659,105 @@ export function runTask(
                         a: input.text.trimEnd(),
                         b: (inputB?.text ?? '').trimEnd(),
                         language: 'sql',
+                    },
+                    lines: { a: linesA, b: linesB },
+                },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+
+        // ---------- CSS ----------
+        case 'css-format': {
+            const s = formatCss(input.text, options.indent);
+            return code(s, 'css', 'formatted.css', 'text/css', { meta: sizeLabel(s) });
+        }
+        case 'css-minify':
+        case 'html-minify': {
+            const css = task === 'css-minify';
+            const s = css ? minifyCss(input.text) : minifyHtml(input.text);
+            const before = byteSize(input.text);
+            const after = byteSize(s);
+            const pct = before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+            return {
+                view: { kind: 'code', text: s, language: css ? 'css' : 'html', wrap: true },
+                copy: s,
+                filename: css ? 'minified.css' : 'minified.html',
+                mime: css ? 'text/css' : 'text/html',
+                meta: `${formatBytes(before)} → ${formatBytes(after)} · `,
+                metaStrong: `${pct}% smaller`,
+            };
+        }
+
+        // ---------- HTML ----------
+        case 'html-format': {
+            const s = formatHtml(input.text, options.indent);
+            return code(s, 'html', 'formatted.html', 'text/html', { meta: sizeLabel(s) });
+        }
+        case 'html-validate': {
+            const report = checkHtml(input.text);
+            const errors = report.issues.filter((i) => i.severity === 'error').length;
+            const warnings = report.issues.length - errors;
+            return {
+                view: { kind: 'html-validate', report, size: formatBytes(byteSize(input.text)) },
+                copy: report.issues.length
+                    ? report.issues
+                          .map(
+                              (i) =>
+                                  `Line ${i.line}:${i.col} ${i.severity}: ${i.message}. ${i.hint}.`,
+                          )
+                          .join('\n')
+                    : null,
+                filename: 'html-check.txt',
+                mime: 'text/plain',
+                meta: report.issues.length
+                    ? `${errors} error${errors === 1 ? '' : 's'} · ${warnings} warning${warnings === 1 ? '' : 's'}`
+                    : 'Checked just now',
+            };
+        }
+
+        // ---------- Text tools ----------
+        case 'text-case': {
+            const s = convertCase(input.text, options.textCase);
+            return code(s, 'text', 'text.txt', 'text/plain', { meta: sizeLabel(s) });
+        }
+        case 'text-clean': {
+            const s = cleanText(input.text, options.textClean);
+            const before = input.text.split('\n').length;
+            const after = s ? s.split('\n').length : 0;
+            return code(s, 'text', 'cleaned.txt', 'text/plain', {
+                meta:
+                    before === after
+                        ? sizeLabel(s)
+                        : `${before} → ${after} line${after === 1 ? '' : 's'}`,
+            });
+        }
+
+        // ---------- Line compares: CSS, HTML, text ----------
+        case 'css-compare':
+        case 'html-compare':
+        case 'text-diff': {
+            const { changes, linesA, linesB } = diffLines(input.text, inputB?.text ?? '', {
+                ignoreCase: options.compare.ignoreCase,
+                ignoreSpace: options.compare.ignoreSpace,
+            });
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: input.text,
+                    b: inputB?.text ?? '',
+                    sides: {
+                        a: input.text.trimEnd(),
+                        b: (inputB?.text ?? '').trimEnd(),
+                        language:
+                            task === 'css-compare'
+                                ? 'css'
+                                : task === 'html-compare'
+                                  ? 'html'
+                                  : 'text',
                     },
                     lines: { a: linesA, b: linesB },
                 },

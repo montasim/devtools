@@ -1,3 +1,4 @@
+import { highlightCss } from './css';
 import { highlightCsv } from './csv';
 import { highlightJson } from './format';
 import { highlightMarkdown } from './markdown';
@@ -14,6 +15,7 @@ export type Language =
     | 'toon'
     | 'csv'
     | 'sql'
+    | 'css'
     | 'markdown'
     | 'html'
     | 'string'
@@ -38,6 +40,8 @@ export function highlight(text: string, language: Language): string {
             return highlightXml(text);
         case 'html':
             return highlightXml(text);
+        case 'css':
+            return highlightCss(text);
         case 'sql':
             return highlightSql(text);
         case 'markdown':
