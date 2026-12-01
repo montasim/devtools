@@ -14,7 +14,7 @@ import {
  * One route for every task of every tool: /json/format, /json/yaml, /xml/format, /xml/compare…
  * Each tool gets the same workspace UI; unknown tools or tasks are a 404.
  */
-export const Route = createFileRoute('/$tool/$task')({
+export const Route = createFileRoute('/tools/$tool/$task')({
     params: {
         parse: ({ tool, task }) => {
             if (!isToolId(tool) || !taskBySlug(tool, task)) throw notFound();
@@ -25,7 +25,7 @@ export const Route = createFileRoute('/$tool/$task')({
     // A one-task tool lives at /emoji: its old /emoji/browse address forwards there
     beforeLoad: ({ params }) => {
         if (isSingleTask(params.tool))
-            throw redirect({ to: '/$tool', params: { tool: params.tool } });
+            throw redirect({ to: '/tools/$tool', params: { tool: params.tool } });
     },
     head: ({ params }) => {
         // head() also runs for an unknown tool/task (before the 404 shows): keep the default title then

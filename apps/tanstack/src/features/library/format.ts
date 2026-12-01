@@ -34,4 +34,4 @@ export const fmtBytes = (n: number) =>
           ? `${(n / 1024).toFixed(1)} KB`
           : `${(n / 1_048_576).toFixed(2)} MB`;
 
-export const shareUrl = (code: string) => `${window.location.origin}/s/${code}`;
+export const shareUrl = (code: string) => `${window.location.origin}/${code}`;

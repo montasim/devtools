@@ -62,7 +62,7 @@ export function Hero() {
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                         <Link
-                            to="/$tool/$task"
+                            to="/tools/$tool/$task"
                             params={{ tool: 'json', task: 'format' }}
                             className="btn-primary inline-flex h-10 items-center gap-2 rounded-lg bg-brand-50 px-4 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 ring-inset hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
                         >

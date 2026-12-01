@@ -179,7 +179,7 @@ export function LinkRow({ link, url, host, state, views, onRevoke, onRemove }: L
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     <code className="font-mono">
-                        {host}/s/{link.code}
+                        {host}/{link.code}
                     </code>{' '}
                     · {toolLabel(link.task)} · created {ago(link.createdAt)}
                     {views != null && ` · ${views} view${views === 1 ? '' : 's'}`}

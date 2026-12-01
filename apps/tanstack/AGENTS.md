@@ -12,8 +12,8 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
       `workspace: 'security'` for security-style pages);
     - add each task to `TASK_IDS` and `TASKS` (`id`, `tool`, `slug`, `label`, `description`,
       `icon`, `input`).
-- **Address** — tasks live at `/<tool>/<slug>`; a one-task tool lives at `/<tool>`. Group a task
-  under the tool it belongs to (password hashing is `/password/hash`, not `/password-hash/hash`).
+- **Address** — tasks live at `/tools/<tool>/<slug>`; a one-task tool lives at `/tools/<tool>`. Group a task
+  under the tool it belongs to (password hashing is `/tools/password/hash`, not `/tools/password-hash/hash`).
   If you move a page, add a redirect route for the old address (see `src/routes/password-hash/`).
 - **Catalogue** — add a card to `src/features/catalog/tools.ts`. It feeds the Home tools list,
   the All tools menu **and ⌘K search**: a page without a card can't be found by search.

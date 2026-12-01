@@ -8,7 +8,7 @@ export const Route = createFileRoute('/password-hash/$')({
     beforeLoad: ({ params }) => {
         const task = params._splat === 'verify' ? 'verify' : 'hash';
         throw redirect({
-            to: '/$tool/$task',
+            to: '/tools/$tool/$task',
             params: { tool: 'password', task },
             replace: true,
             statusCode: 301,

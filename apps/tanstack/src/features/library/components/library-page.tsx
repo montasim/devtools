@@ -286,7 +286,7 @@ export function LibraryPage() {
             <LinkRow
                 key={l.code}
                 link={l}
-                url={`${window.location.origin}/s/${l.code}`}
+                url={`${window.location.origin}/${l.code}`}
                 host={host}
                 state={linkState(l)}
                 views={viewsOf(l)}
@@ -409,7 +409,10 @@ export function LibraryPage() {
                                       : 'Use Save on any result in the workspace and it will show up here.'}
                             </p>
                             <Button asChild className="mt-5 h-9 gap-2 px-4 text-sm">
-                                <Link to="/$tool/$task" params={{ tool: 'json', task: 'format' }}>
+                                <Link
+                                    to="/tools/$tool/$task"
+                                    params={{ tool: 'json', task: 'format' }}
+                                >
                                     <HugeiconsIcon icon={Wrench01Icon} size={14} />
                                     Go to the workspace
                                 </Link>

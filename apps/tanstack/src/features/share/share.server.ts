@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 
 import { eq, inArray, sql } from 'drizzle-orm';
 
+import { isToolId } from '@/features/json/tasks/registry';
 import { db } from '@/server/db/client.server';
 import { type SharedLink, sharedLinks } from '@/server/db/schema';
 
@@ -15,8 +16,13 @@ const ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'; // no look-alikes (l, 1, 0
 
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 export const newOwnerToken = () => randomBytes(24).toString('base64url');
-const newCode = () =>
+const randomCode = () =>
     Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+/** A share code: never one that spells a tool (/markdown is that tool's old address). */
+const newCode = (): string => {
+    const code = randomCode();
+    return isToolId(code) ? newCode() : code;
+};
 
 export async function hashPassword(password: string): Promise<string> {
     const salt = randomBytes(16);

@@ -4,7 +4,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 export const Route = createFileRoute('/password-hash/')({
     beforeLoad: () => {
         throw redirect({
-            to: '/$tool/$task',
+            to: '/tools/$tool/$task',
             params: { tool: 'password', task: 'hash' },
             replace: true,
             statusCode: 301,

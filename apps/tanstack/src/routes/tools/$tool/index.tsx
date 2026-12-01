@@ -7,11 +7,14 @@ import { isSingleTask, isToolId, taskParams, TASKS, TOOLS } from '@/features/jso
  * /json → /json/format, /xml → /xml/format (each tool's default task). A tool with one task (Emoji)
  * lives right here, at /emoji: there is no task to name in the address.
  */
-export const Route = createFileRoute('/$tool/')({
+export const Route = createFileRoute('/tools/$tool/')({
     beforeLoad: ({ params }) => {
         if (!isToolId(params.tool)) throw notFound();
         if (isSingleTask(params.tool)) return;
-        throw redirect({ to: '/$tool/$task', params: taskParams(TOOLS[params.tool].defaultTask) });
+        throw redirect({
+            to: '/tools/$tool/$task',
+            params: taskParams(TOOLS[params.tool].defaultTask),
+        });
     },
     head: ({ params }) => {
         if (!isToolId(params.tool) || !isSingleTask(params.tool)) return {};

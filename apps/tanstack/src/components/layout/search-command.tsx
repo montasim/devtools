@@ -229,7 +229,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                 }),
             ),
             ...links.map((l): Entry => {
-                const url = `${host}/s/${l.code}`;
+                const url = `${host}/${l.code}`;
                 const state = l.revoked
                     ? 'turned off'
                     : l.expiresAt != null && l.expiresAt < now
