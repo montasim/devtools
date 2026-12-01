@@ -4,12 +4,15 @@ export interface PassphraseConfig {
     wordCount: number;
     separator: string;
     caseMode: 'lower' | 'upper' | 'capitalize';
+    /** Adds one random digit (0–9) to the end of one random word. */
+    includeNumber?: boolean;
 }
 
 export const DEFAULT_PASSPHRASE_CONFIG: PassphraseConfig = {
     wordCount: 4,
     separator: '-',
     caseMode: 'lower',
+    includeNumber: false,
 };
 
 function pickWords(count: number): string[] {
@@ -36,7 +39,12 @@ function applyCase(word: string, mode: PassphraseConfig['caseMode']): string {
 export function generatePassphrase(config: PassphraseConfig): string {
     const words = pickWords(config.wordCount || 4);
     const sep = config.separator || '-';
-    return words.map((w) => applyCase(w, config.caseMode)).join(sep);
+    const cased = words.map((w) => applyCase(w, config.caseMode));
+    if (config.includeNumber) {
+        const [at, digit] = crypto.getRandomValues(new Uint32Array(2));
+        cased[at % cased.length] += String(digit % 10);
+    }
+    return cased.join(sep);
 }
 
 export function generatePassphrases(config: PassphraseConfig, count: number): string[] {
@@ -64,7 +72,9 @@ export function evaluatePassphraseStrength(passphrase: string): PassphraseStreng
         return { score: 0, label: 'None', color: 'bg-muted', entropy: 0, wordCount: 0 };
 
     const wordCount = passphrase.split(/[-._ ]/).length;
-    const entropy = Math.round(wordCount * Math.log2(WORD_LIST.length));
+    // A digit (the word list has none) adds its value and which word carries it
+    const digitBits = /\d/.test(passphrase) ? Math.log2(10) + Math.log2(wordCount) : 0;
+    const entropy = Math.round(wordCount * Math.log2(WORD_LIST.length) + digitBits);
 
     let score = 0;
     if (wordCount >= 3) score++;
