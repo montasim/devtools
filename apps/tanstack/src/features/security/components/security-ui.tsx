@@ -135,7 +135,7 @@ export function SecretBox({
             <HugeiconsIcon icon={LockPasswordIcon} size={16} className="shrink-0 text-slate-400" />
             <input
                 aria-label={label}
-                className={cn(FIELD, 'h-9 font-mono')}
+                className={cn(FIELD, 'h-[30px] font-mono')}
                 type={visible ? 'text' : 'password'}
                 value={value}
                 placeholder={placeholder}
@@ -188,12 +188,15 @@ export function Panel({
     children,
     className,
     fill,
+    flush,
 }: {
     title: string;
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
     fill?: boolean;
+    /** Edge-to-edge rows that scroll themselves: no reserved scrollbar strip on the right. */
+    flush?: boolean;
 }) {
     return (
         <section
@@ -209,7 +212,10 @@ export function Panel({
             <div
                 className={cn(
                     'min-w-0',
-                    fill && 'ws-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto',
+                    fill &&
+                        (flush
+                            ? 'relative flex min-h-0 flex-1 flex-col'
+                            : 'ws-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto'),
                     className,
                 )}
             >
@@ -339,6 +345,7 @@ export function TextPane({
     onFileDrop,
     top,
     footer,
+    action,
     className,
 }: {
     title: string;
@@ -346,6 +353,8 @@ export function TextPane({
     setText: (value: string) => void;
     placeholder: string;
     sample?: () => void;
+    /** The pane's main button (Send, Run…), last in its header. */
+    action?: ReactNode;
     onImport?: () => void;
     onFileDrop?: (file: File) => void;
     /** Above the editor (the HMAC secret key). */
@@ -400,6 +409,7 @@ export function TextPane({
                             />
                             Clear
                         </PaneButton>
+                        {action}
                     </>
                 }
                 value={text}

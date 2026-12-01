@@ -16,9 +16,12 @@ export function CopyChip({
     className,
     iconOnly = false,
     labelClassName,
+    label = 'Copy',
 }: {
     text: string;
     what: string;
+    /** The button's word, when "Copy" alone wouldn't say what (Copy as cURL). */
+    label?: string;
     className?: string;
     /** Just the icon (tight cards); the tooltip and screen readers still say what it copies. */
     iconOnly?: boolean;
@@ -36,7 +39,7 @@ export function CopyChip({
             className={cn(!iconOnly && 'px-3', done && 'copied', className)}
         >
             <HugeiconsIcon key={String(done)} icon={done ? Tick02Icon : Copy01Icon} size={14} />
-            {!iconOnly && <span className={labelClassName}>{done ? 'Copied' : 'Copy'}</span>}
+            {!iconOnly && <span className={labelClassName}>{done ? 'Copied' : label}</span>}
         </Button>
     );
 }

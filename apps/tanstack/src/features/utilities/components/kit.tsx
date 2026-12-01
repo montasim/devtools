@@ -153,7 +153,7 @@ export function TextBox({
                         onEnter();
                     }
                 }}
-                className={cn(FIELD, 'h-9', mono && 'font-mono')}
+                className={cn(FIELD, 'h-[30px]', mono && 'font-mono')}
             />
             {invalid && (
                 <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
