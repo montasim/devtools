@@ -97,121 +97,124 @@ export function SiteFooter({ className }: { className?: string }) {
             data-site-footer
             data-motion
             className={cn(
-                'relative border-t border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900',
+                // A card like the header: 12px (16px from sm) from the sides and the bottom
+                'relative px-3 pb-3 sm:px-4',
                 topSpace,
                 className,
             )}
         >
-            <div data-reveal className="mx-auto max-w-6xl px-4 sm:px-6">
-                <div className="grid gap-10 py-12 lg:grid-cols-12">
-                    <div className="lg:col-span-4">
-                        <Logo alwaysShowName className="inline-flex" />
-                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                            {TOOL_COUNT} free developer tools that run in your browser. No installs,
-                            no sign-ups.
-                        </p>
-                        <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">
-                            <HugeiconsIcon icon={Shield01Icon} size={12} />
-                            Your data never leaves your device
-                        </p>
-                        <div className="mt-5 flex items-center gap-2">
-                            <a
-                                href="https://github.com/montasim/devtools"
-                                target="_blank"
-                                rel="noopener"
-                                className={iconLinkClass}
-                                title="Source on GitHub"
-                            >
-                                <HugeiconsIcon icon={GithubIcon} size={18} />
-                                <span className="sr-only">GitHub</span>
-                            </a>
-                            <a
-                                href="https://montasim.dev/projects/devtools/contact"
-                                target="_blank"
-                                rel="noopener"
-                                className={iconLinkClass}
-                                title="Send feedback"
-                            >
-                                <HugeiconsIcon icon={Message01Icon} size={18} />
-                                <span className="sr-only">Feedback</span>
-                            </a>
+            <div className="rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
+                <div data-reveal className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <div className="grid gap-10 py-12 lg:grid-cols-12">
+                        <div className="lg:col-span-4">
+                            <Logo alwaysShowName className="inline-flex" />
+                            <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                                {TOOL_COUNT} free developer tools that run in your browser. No
+                                installs, no sign-ups.
+                            </p>
+                            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">
+                                <HugeiconsIcon icon={Shield01Icon} size={12} />
+                                Your data never leaves your device
+                            </p>
+                            <div className="mt-5 flex items-center gap-2">
+                                <a
+                                    href="https://github.com/montasim/devtools"
+                                    target="_blank"
+                                    rel="noopener"
+                                    className={iconLinkClass}
+                                    title="Source on GitHub"
+                                >
+                                    <HugeiconsIcon icon={GithubIcon} size={18} />
+                                    <span className="sr-only">GitHub</span>
+                                </a>
+                                <a
+                                    href="https://montasim.dev/projects/devtools/contact"
+                                    target="_blank"
+                                    rel="noopener"
+                                    className={iconLinkClass}
+                                    title="Send feedback"
+                                >
+                                    <HugeiconsIcon icon={Message01Icon} size={18} />
+                                    <span className="sr-only">Feedback</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+                            {GROUP_COLUMNS.map((c) => (
+                                <Column key={c.group} title={c.group} icon={c.icon}>
+                                    {(CATALOG.find((g) => g.group === c.group)?.items ?? [])
+                                        .slice(0, 5)
+                                        .map((t) => (
+                                            <li key={t.name}>
+                                                <FooterToolLink tool={t} />
+                                            </li>
+                                        ))}
+                                </Column>
+                            ))}
+                            <Column title="Product" icon={GridViewIcon}>
+                                <li>
+                                    <Link
+                                        to="/"
+                                        hash="tools"
+                                        activeOptions={{ exact: true, includeHash: true }}
+                                        className={linkClass}
+                                    >
+                                        All {TOOL_COUNT} tools
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to="/tools/$tool/$task"
+                                        params={{ tool: 'json', task: 'format' }}
+                                        className={linkClass}
+                                    >
+                                        JSON workspace
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to="/tools/$tool/$task"
+                                        params={{ tool: 'json', task: 'compare' }}
+                                        className={linkClass}
+                                    >
+                                        Compare JSON
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link to="/library" className={linkClass}>
+                                        My library
+                                    </Link>
+                                </li>
+                                <li>
+                                    <a
+                                        href="#"
+                                        className={linkClass}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            openShortcuts();
+                                        }}
+                                    >
+                                        Keyboard shortcuts
+                                    </a>
+                                </li>
+                            </Column>
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
-                        {GROUP_COLUMNS.map((c) => (
-                            <Column key={c.group} title={c.group} icon={c.icon}>
-                                {(CATALOG.find((g) => g.group === c.group)?.items ?? [])
-                                    .slice(0, 5)
-                                    .map((t) => (
-                                        <li key={t.name}>
-                                            <FooterToolLink tool={t} />
-                                        </li>
-                                    ))}
-                            </Column>
-                        ))}
-                        <Column title="Product" icon={GridViewIcon}>
-                            <li>
-                                <Link
-                                    to="/"
-                                    hash="tools"
-                                    activeOptions={{ exact: true, includeHash: true }}
-                                    className={linkClass}
-                                >
-                                    All {TOOL_COUNT} tools
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to="/$tool/$task"
-                                    params={{ tool: 'json', task: 'format' }}
-                                    className={linkClass}
-                                >
-                                    JSON workspace
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to="/$tool/$task"
-                                    params={{ tool: 'json', task: 'compare' }}
-                                    className={linkClass}
-                                >
-                                    Compare JSON
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/library" className={linkClass}>
-                                    My library
-                                </Link>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className={linkClass}
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        openShortcuts();
-                                    }}
-                                >
-                                    Keyboard shortcuts
-                                </a>
-                            </li>
-                        </Column>
+                    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 text-sm text-slate-500 sm:flex-row dark:border-white/10 dark:text-slate-400">
+                        <p>© {new Date().getFullYear()} DevTools. Free and open source.</p>
+                        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            {LEGAL.map((l) => (
+                                <li key={l.to}>
+                                    <Link
+                                        to={l.to}
+                                        className="hover:text-slate-900 dark:hover:text-white"
+                                    >
+                                        {l.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-                </div>
-                <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 text-sm text-slate-500 sm:flex-row dark:border-white/10 dark:text-slate-400">
-                    <p>© {new Date().getFullYear()} DevTools. Free and open source.</p>
-                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        {LEGAL.map((l) => (
-                            <li key={l.to}>
-                                <Link
-                                    to={l.to}
-                                    className="hover:text-slate-900 dark:hover:text-white"
-                                >
-                                    {l.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             </div>
         </footer>

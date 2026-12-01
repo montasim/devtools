@@ -29,12 +29,12 @@ import { SAVE_FORM_ID, SaveDialog } from './save-dialog';
 import { TaskToolbar } from './task-toolbar';
 
 const MAX_FILE = 5 * 1024 * 1024;
-const PANE_HEIGHT = 'h-[calc(100dvh-11rem-8px)] min-h-[360px] xl:h-[calc(100dvh-8rem-2px)]';
+const PANE_HEIGHT = 'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[calc(100dvh-8rem-26px)]';
 /** Compare at xl: Original | Changed take 75% of the screen height; the differences follow below (scroll down to them). */
 const COMPARE_INPUT_HEIGHT =
-    'h-[calc(100dvh-11rem-8px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
+    'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
 const COMPARE_OUTPUT_HEIGHT =
-    'h-[calc(100dvh-11rem-8px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
+    'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
 
 /** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
 export function Workspace({ task }: { task: TaskId }) {

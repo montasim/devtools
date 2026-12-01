@@ -46,17 +46,17 @@ const LEGAL_TITLES: Record<string, string> = {
 function useBreadcrumb(): Crumb[] {
     const path = useRouterState({ select: (s) => s.location.pathname });
     // A shared link names the tool it was made with (known once its data has loaded)
-    const sharedTask = useRouterState({
+    const shared = useRouterState({
         select: (s) => {
-            const data = s.matches.find((m) => m.routeId === '/s/$code')?.loaderData as
-                | { task?: TaskId }
-                | undefined;
-            return data?.task;
+            const match = s.matches.find((m) => m.routeId === '/$code/' && m.status !== 'notFound');
+            const data = match?.loaderData as { task?: TaskId } | undefined;
+            return match ? { task: data?.task } : null;
         },
     });
+    const sharedTask = shared?.task;
     if (path === '/') return [];
     if (path.startsWith('/library')) return [{ label: 'My library' }];
-    if (path.startsWith('/s/')) {
+    if (shared) {
         const tool = sharedTask ? TOOLS[TASKS[sharedTask].tool] : null;
         return tool
             ? [{ menu: true }, { label: tool.name, link: tool.id }, { label: 'Shared link' }]
@@ -64,23 +64,24 @@ function useBreadcrumb(): Crumb[] {
     }
     const legal = LEGAL_TITLES[path.replace(/\/$/, '')];
     if (legal) return [{ label: legal }];
-    // Tool pages: /json/…, /xml/…
-    const seg = path.split('/')[1];
+    // Tool pages: /tools/json/…, /tools/xml/…
+    const seg = path.startsWith('/tools/') ? path.split('/')[2] : '';
     // An address that isn't a tool is the not-found page: say that, not a tool's name
     if (!isToolId(seg)) return [{ menu: true }, { label: 'Page not found' }];
     const name = TOOLS[seg].name;
     return [{ menu: true, current: name }, { label: name }];
 }
 
-/** The prototype's global header: 56px, white/85 with blur, logo · breadcrumb · search · My library · shortcuts · theme. */
+/** The global header: a 56px card (logo · breadcrumb · search · My library · shortcuts · theme). */
 export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
     const crumbs = useBreadcrumb();
     const onLibrary = useRouterState({ select: (s) => s.location.pathname.startsWith('/library') });
     const mod = useModKey();
 
     return (
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-950/85">
-            <div className="flex h-14 items-center gap-3 px-3 sm:px-4">
+        // A card like the page's own, 12px (16px from sm) from the edges; the task bar card sits 12px below
+        <header className="relative z-40 shrink-0 px-3 pt-3 sm:px-4">
+            <div className="flex h-14 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 dark:border-white/10 dark:bg-zinc-900">
                 <Logo />
                 {crumbs.length > 0 && (
                     <nav
@@ -125,31 +126,36 @@ export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
                     </kbd>
                 </button>
 
-                <Link
-                    to="/library"
-                    aria-label="My library"
-                    aria-current={onLibrary ? 'page' : undefined}
-                    title="Saved, shared and recent work from every tool"
-                    className={cn(
-                        'flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium',
-                        onLibrary
-                            ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
-                            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5',
-                    )}
-                >
-                    <HugeiconsIcon icon={FolderLibraryIcon} size={18} />
-                    <span className="hidden lg:inline">My library</span>
-                </Link>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onShortcuts}
-                    aria-label="Keyboard shortcuts"
-                    title="Keyboard shortcuts (?)"
-                >
-                    <HugeiconsIcon icon={KeyboardIcon} size={18} className="hint-scale" />
-                </Button>
-                <ThemeToggle />
+                {/* Ghost icon buttons carry their own padding: 4px apart reads as one set */}
+                <div className="flex shrink-0 items-center gap-1">
+                    <Link
+                        to="/library"
+                        aria-label="My library"
+                        aria-current={onLibrary ? 'page' : undefined}
+                        title="Saved, shared and recent work from every tool"
+                        className={cn(
+                            'flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium',
+                            onLibrary
+                                ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5',
+                        )}
+                    >
+                        <HugeiconsIcon icon={FolderLibraryIcon} size={18} />
+                        <span className="hidden lg:inline">My library</span>
+                    </Link>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={onShortcuts}
+                        aria-label="Keyboard shortcuts"
+                        title="Keyboard shortcuts (?)"
+                        // No keyboard on a phone, and no room in the header there
+                        className="hidden sm:inline-flex"
+                    >
+                        <HugeiconsIcon icon={KeyboardIcon} size={18} className="hint-scale" />
+                    </Button>
+                    <ThemeToggle />
+                </div>
             </div>
         </header>
     );

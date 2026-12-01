@@ -129,7 +129,7 @@ const HomeButton = () => (
     </Button>
 );
 
-/** /s/:code — a read-only copy of someone's JSON and result. */
+/** /:code — a read-only copy of someone's JSON and result. */
 export function SharedPage({ initial, code }: { initial: SharedView; code: string }) {
     const [view, setView] = useState(initial);
     const host = useHost();
@@ -143,7 +143,7 @@ export function SharedPage({ initial, code }: { initial: SharedView; code: strin
                     <>
                         Check that{' '}
                         <code className="font-mono">
-                            {host}/s/{code}
+                            {host}/{code}
                         </code>{' '}
                         was copied correctly. It may also have been removed by the person who shared
                         it.
@@ -348,7 +348,7 @@ function SharedContent({ view }: { view: OpenView }) {
 
     return (
         <>
-            <section className="sticky top-14 z-30 border-b border-slate-200 bg-white motion-safe:animate-[fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+            <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
                 <div className="flex h-12 items-center gap-3 px-3 sm:px-4">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                         <h1
@@ -439,7 +439,7 @@ function SharedContent({ view }: { view: OpenView }) {
                             actions={resultActionsNode}
                             status={resultStatus}
                             meta={resultMeta}
-                            className="h-[calc(100dvh-8rem-2px)]"
+                            className="h-[calc(100dvh-8rem-26px)]"
                         />
                     ) : isCompare ? (
                         <>
@@ -492,7 +492,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                 badge={<PaneIcon icon={INPUT_COPY[kind].icon} />}
                                 text={view.content}
                                 kind={kind}
-                                className="h-[calc(100dvh-8rem-2px)]"
+                                className="h-[calc(100dvh-8rem-26px)]"
                                 wrapByDefault
                             />
                             <ResultPane
@@ -503,7 +503,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                 actions={resultActionsNode}
                                 status={resultStatus}
                                 meta={resultMeta}
-                                className="h-[calc(100dvh-8rem-2px)]"
+                                className="h-[calc(100dvh-8rem-26px)]"
                             />
                         </div>
                     )}
