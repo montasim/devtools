@@ -340,11 +340,7 @@ function Analyze({ operation }: { operation: Operation }) {
             </Bar>
             <Motion motionKey={info ? ua : 'empty'} className="min-h-0 flex-1 overflow-y-auto">
                 {!info ? (
-                    <Empty
-                        task="ua-analyze"
-                        title="Browser, system and device will appear here"
-                        onSample={() => setUa(navigator.userAgent)}
-                    >
+                    <Empty task="ua-analyze" title="Browser, system and device will appear here">
                         Paste a user agent string above, or use Mine for this browser’s. Samples has
                         common browsers and bots to try.
                     </Empty>

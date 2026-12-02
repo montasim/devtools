@@ -93,7 +93,6 @@ function Analyze({ operation }: { operation: Operation }) {
         );
     }, [kind, publish, rows]);
 
-    const sample = () => setInput('2606:4700:4700::1111');
     return (
         <Card label="IP address analyzer">
             <Bar
@@ -123,11 +122,7 @@ function Analyze({ operation }: { operation: Operation }) {
                 className="min-h-0 flex-1 overflow-y-auto"
             >
                 {!input.trim() ? (
-                    <Empty
-                        task="ip-analyze"
-                        title="What an address is will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="ip-analyze" title="What an address is will appear here">
                         Type an IPv4 or IPv6 address above, or use My IP. You’ll see its kind
                         (public, private, carrier-grade NAT…) and every way to write it.
                     </Empty>
@@ -209,7 +204,6 @@ function Cidr({ operation }: { operation: Operation }) {
     }, [input, publish, rows]);
 
     const total = ok ? (ok.family === 4 ? 32 : 128) : 0;
-    const sample = () => setInput('192.168.10.37/26');
     return (
         <Card label="CIDR calculator">
             <Bar
@@ -236,11 +230,7 @@ function Cidr({ operation }: { operation: Operation }) {
                 className="min-h-0 flex-1 overflow-y-auto"
             >
                 {!input.trim() ? (
-                    <Empty
-                        task="ip-cidr"
-                        title="The subnet’s range will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="ip-cidr" title="The subnet’s range will appear here">
                         Type an address with a prefix (10.0.0.0/16) or a mask (10.0.0.0
                         255.255.0.0), IPv4 or IPv6.
                     </Empty>

@@ -20,14 +20,6 @@ import {
 } from '../spam';
 import { GroupedReference, type RefGroup } from './reference-page';
 
-const SAMPLE = `Subject: ACT NOW — you've been selected!
-
-Dear friend,
-
-Congratulations! You are a winner. Click here to claim your 100% free gift card.
-This is a limited time offer with no credit check and no obligation.
-Earn extra cash from home — risk-free. Order now before it expires!`;
-
 const RISK: Record<SpamRisk, { title: string; body: string; tone: string }> = {
     none: {
         title: 'No trigger words found',
@@ -117,7 +109,6 @@ function SpamCheck({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="Paste a subject line or an email, newsletter or ad"
-                sample={() => setText(SAMPLE)}
                 onFileDrop={(file) => void file.text().then(setText)}
             />
             <Panel
@@ -127,11 +118,7 @@ function SpamCheck({ operation }: { operation: Operation }) {
             >
                 <Motion motionKey={risk ?? 'empty'} className="flex min-h-0 flex-1 flex-col">
                     {!risk ? (
-                        <Empty
-                            task="spam-check"
-                            title="Trigger words will be highlighted here"
-                            onSample={() => setText(SAMPLE)}
-                        >
+                        <Empty task="spam-check" title="Trigger words will be highlighted here">
                             Paste your copy on the left. It is checked against {SPAM_WORDS.length}{' '}
                             phrases that spam filters watch for, in your browser.
                         </Empty>

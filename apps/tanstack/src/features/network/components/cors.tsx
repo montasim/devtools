@@ -255,21 +255,6 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
         );
     }, [publish, result, verdict]);
 
-    const sample = () => {
-        const s = {
-            url: 'https://httpbin.org/get',
-            origin: 'https://example.com',
-            method: 'GET' as Method,
-            headers: 'Authorization',
-            credentials: false,
-        };
-        setUrl(s.url);
-        setOrigin(s.origin);
-        setMethod(s.method);
-        setHeaders(s.headers);
-        setCredentials(false);
-        void run(s);
-    };
     return (
         <Card label="CORS checker">
             <Bar
@@ -365,11 +350,7 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                         />
                     </div>
                 ) : !result || !verdict ? (
-                    <Empty
-                        task="cors-check"
-                        title="Whether a page could read it will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="cors-check" title="Whether a page could read it will appear here">
                         Type an API URL and the origin of the page that calls it. The check sends
                         the OPTIONS preflight and the request with that Origin, as a browser would.
                     </Empty>

@@ -4,7 +4,6 @@ import {
     ArrowShrink01Icon,
     Delete02Icon,
     FileUploadIcon,
-    SparklesIcon,
     Wrench01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -139,15 +138,6 @@ export function CompareInputs({
                     aria-label={full ? 'Exit full screen' : 'Full screen'}
                 >
                     <HugeiconsIcon icon={full ? ArrowShrink01Icon : ArrowExpand01Icon} size={16} />
-                </button>
-                <button
-                    type="button"
-                    className={roundBtn}
-                    onClick={ws.loadSample}
-                    title="Load example versions into A and B"
-                    aria-label="Load sample data"
-                >
-                    <HugeiconsIcon icon={SparklesIcon} size={16} className="nudge nudge-sparkle" />
                 </button>
             </div>
 

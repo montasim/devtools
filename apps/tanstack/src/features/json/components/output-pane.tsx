@@ -388,7 +388,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
     function renderBody() {
         switch (outcome.status) {
             case 'empty':
-                return <EmptyState def={def} onSample={ws.loadSample} />;
+                return <EmptyState def={def} />;
             case 'error':
                 return (
                     <ErrorState
@@ -406,7 +406,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     />
                 );
             case 'need-b':
-                return <NeedBState onSample={ws.loadSample} noun={ws.tool.name} />;
+                return <NeedBState noun={ws.tool.name} />;
             case 'error-b':
                 return (
                     <ErrorState

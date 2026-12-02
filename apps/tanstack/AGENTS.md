@@ -57,10 +57,9 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 
 ## 5. States: no section is ever blank
 
-- Before input: the "will appear here" state (`Empty` / `Centered`) saying what to do, **with the
-  "Try it with sample data" button** (`onSample`, the shared `SampleButton`) whenever there is
-  something to try. The sample must produce a real result (a real hash, a matching verify…), and
-  the page's skeleton shows the button's outline too.
+- Before input: the "will appear here" state (`Empty` / `Centered`) saying what to do.
+  **No sample-data buttons**: no "Sample" in input headers and no "Try it with sample data" in
+  empty states (removed app-wide on purpose; don't add them back).
 - Search or filter with no matches: `NoMatches` with what to try instead.
 - Errors: `ToolError` in place, or the error state of the workspace; unknown addresses and crashes
   are handled by `NotFoundPage` / `ErrorPage` (`src/components/layout/page-states.tsx`).

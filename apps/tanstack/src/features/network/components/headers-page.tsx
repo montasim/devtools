@@ -18,20 +18,6 @@ import { cn } from '@/lib/utils';
 import { auditResponse, type Finding, type HeaderGroup, parseHeaders } from '../headers';
 import { statusTone } from './response-view';
 
-const SAMPLE = `HTTP/2 200 OK
-date: Tue, 01 Dec 2026 16:20:00 GMT
-content-type: text/html; charset=utf-8
-cache-control: public, max-age=600
-etag: "33a64df551425fcc55e4d42a148795d9f25f89d4"
-server: nginx
-x-powered-by: Express
-access-control-allow-origin: *
-strict-transport-security: max-age=63072000; includeSubDomains
-x-content-type-options: nosniff
-set-cookie: session=abc123; Path=/; HttpOnly
-vary: Accept-Encoding
-x-request-id: 8f14e45f-ceea-467a`;
-
 const ORDER: HeaderGroup[] = [
     'General',
     'Request',
@@ -211,7 +197,6 @@ export default function HeadersPage({ operation }: { operation: Operation }) {
                 placeholder={
                     'Paste a request or a response, e.g.\nGET /api HTTP/1.1\nHost: example.com\nAccept: application/json'
                 }
-                sample={() => setText(SAMPLE)}
             />
             <Panel
                 fill
@@ -231,7 +216,6 @@ export default function HeadersPage({ operation }: { operation: Operation }) {
                         <Empty
                             task="headers-parse"
                             title="Each header, explained, will appear here"
-                            onSample={() => setText(SAMPLE)}
                         >
                             Paste raw headers from your browser’s network panel, curl -i or a log. A
                             response also gets a security check.

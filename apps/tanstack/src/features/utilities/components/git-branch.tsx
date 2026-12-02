@@ -70,11 +70,6 @@ export default function GitBranch({ operation }: { operation: Operation }) {
         publish(rows.length ? { ...rowsReport(rows), text: name } : undefined);
     }, [name, publish, rows]);
 
-    const sample = () => {
-        setType('fix');
-        setTicket('PROJ-142');
-        setTitle('Login button does nothing on Safari 17');
-    };
     return (
         <Card label="Git branch name">
             <Bar
@@ -119,11 +114,7 @@ export default function GitBranch({ operation }: { operation: Operation }) {
                 ) : slug ? (
                     <ValueRows rows={rows} />
                 ) : (
-                    <Empty
-                        task="git-branch-name"
-                        title="Your branch name will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="git-branch-name" title="Your branch name will appear here">
                         Type the ticket title in the bar above. Pick a type and add the ticket ID if
                         your team uses them.
                     </Empty>

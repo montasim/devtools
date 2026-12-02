@@ -15,9 +15,6 @@ import { cn } from '@/lib/utils';
 import type { Operation, Report } from './security-workspace';
 import { Bar, Card, Empty, Motion, SecretBox } from './security-ui';
 
-/** An example worth checking: common-word based, so a few checks fail and the report has something to say. */
-const SAMPLE_PASSWORD = 'Tr0ub4dor&3';
-
 /** Everything the checker shows, worked out from the password. */
 function analyse(password: string) {
     const strength = evaluateStrength(password);
@@ -105,11 +102,7 @@ export default function PasswordStrength({ operation }: { operation: Operation }
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!password ? (
-                    <Empty
-                        task="password-strength"
-                        title="The strength check will appear here"
-                        onSample={() => setPassword(SAMPLE_PASSWORD)}
-                    >
+                    <Empty task="password-strength" title="The strength check will appear here">
                         Type a password in the bar above. It is checked in your browser and never
                         sent anywhere.
                     </Empty>

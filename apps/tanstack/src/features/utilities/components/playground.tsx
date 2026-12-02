@@ -13,48 +13,6 @@ import { cn } from '@/lib/utils';
 import { usePreference } from '../preferences';
 import { Chips } from './kit';
 
-const PAGE_SAMPLE = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Counter</title>
-  <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; background: #f8fafc; }
-    .card { padding: 2rem 2.5rem; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(15 23 42 / .08); text-align: center; }
-    button { font: inherit; padding: .5rem 1.25rem; border: 0; border-radius: 999px; background: #2f9e66; color: #fff; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Hello, playground</h1>
-    <p>Clicked <strong id="count">0</strong> times</p>
-    <button id="add">Click me</button>
-  </div>
-  <script>
-    let n = 0;
-    document.getElementById('add').onclick = () => {
-      document.getElementById('count').textContent = ++n;
-      console.log('clicks:', n);
-    };
-  </script>
-</body>
-</html>`;
-const LIVE_SAMPLE = {
-    html: `<main class="card">
-  <h1>Live editor</h1>
-  <p>Edit HTML, CSS and JavaScript; the preview follows.</p>
-  <button id="theme">Toggle theme</button>
-</main>`,
-    css: `body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; background: #f8fafc; color: #0f172a; transition: background .3s, color .3s; }
-body.dark { background: #0f172a; color: #f8fafc; }
-.card { padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; }
-button { font: inherit; padding: .5rem 1rem; border-radius: 8px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }`,
-    js: `document.getElementById('theme').addEventListener('click', () => {
-  document.body.classList.toggle('dark');
-  console.log('dark mode:', document.body.classList.contains('dark'));
-});`,
-};
-
 /** Sends console output and errors from the frame to this page (the frame has no other way out). */
 const CONSOLE_BRIDGE = `<script>(()=>{const send=(level,args)=>{try{parent.postMessage({playground:1,level,text:args.map(a=>{try{return typeof a==='string'?a:JSON.stringify(a)}catch{return String(a)}}).join(' ')},'*')}catch{}};for(const level of ['log','info','warn','error']){const orig=console[level];console[level]=(...a)=>{send(level,a);orig.apply(console,a)}}addEventListener('error',e=>send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')]));addEventListener('unhandledrejection',e=>send('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)]));})()</script>`;
 
@@ -242,18 +200,13 @@ function SinglePage({ operation }: { operation: Operation }) {
                 text={page}
                 setText={setPage}
                 placeholder="<!doctype html> … a whole page: HTML, <style> and <script>"
-                sample={() => setPage(PAGE_SAMPLE)}
                 onFileDrop={(file) => void file.text().then(setPage)}
             />
             {page.trim() ? (
                 <Preview page={page} filename="page.html" />
             ) : (
                 <Panel fill title="Preview">
-                    <Empty
-                        task="web-playground"
-                        title="Your page will run here"
-                        onSample={() => setPage(PAGE_SAMPLE)}
-                    >
+                    <Empty task="web-playground" title="Your page will run here">
                         Write or paste a whole HTML page on the left. It runs in a sandbox as you
                         type; console output shows below it.
                     </Empty>
@@ -280,11 +233,6 @@ function LiveEditor({ operation }: { operation: Operation }) {
     const empty = !html.trim() && !css.trim() && !js.trim();
     const page = useMemo(() => compose(html, css, js), [css, html, js]);
     usePublishPage(operation, page, empty);
-    const sample = () => {
-        setHtml(LIVE_SAMPLE.html);
-        setCss(LIVE_SAMPLE.css);
-        setJs(LIVE_SAMPLE.js);
-    };
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -298,7 +246,6 @@ function LiveEditor({ operation }: { operation: Operation }) {
                           ? 'body { … }'
                           : "console.log('hello')"
                 }
-                sample={sample}
                 top={
                     <div className="border-b border-slate-200 px-3 py-2 dark:border-white/10">
                         <Chips
@@ -326,7 +273,7 @@ function LiveEditor({ operation }: { operation: Operation }) {
             />
             {empty ? (
                 <Panel fill title="Preview">
-                    <Empty task="web-live" title="Your page will run here" onSample={sample}>
+                    <Empty task="web-live" title="Your page will run here">
                         Write HTML, CSS and JavaScript in their own tabs on the left. They run
                         together in a sandbox as you type.
                     </Empty>

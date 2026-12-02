@@ -4,7 +4,6 @@ import {
     File02Icon,
     FileUploadIcon,
     Search01Icon,
-    SparklesIcon,
     Upload04Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -49,12 +48,6 @@ export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
     if (kind === 'file') return <FileDrop ws={ws} onFile={onFile} actions={actions} />;
     const copy = INPUT_COPY[kind];
     const search = kind === 'search';
-    const sample = (
-        <PaneButton onClick={ws.loadSample} title="Load an example">
-            <HugeiconsIcon icon={SparklesIcon} size={14} className="nudge nudge-sparkle" />
-            <span className="hidden sm:inline">Sample</span>
-        </PaneButton>
-    );
     return (
         <div className={cn(BAR, !search && 'sm:items-start')}>
             {/* Sized for what people type: a search is a few words, generator text a sentence */}
@@ -113,7 +106,6 @@ export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
             {!search && (
                 <div className="flex min-h-[38px] shrink-0 items-center gap-0.5 sm:gap-1">
                     <>
-                        {sample}
                         <PaneButton
                             onClick={onImport}
                             title="Import from your computer or a URL (Ctrl+O)"
@@ -275,10 +267,6 @@ function FileDrop({
                 )}
             </div>
             <div className="flex min-h-[38px] shrink-0 items-center gap-0.5 sm:gap-1">
-                <PaneButton onClick={ws.loadSample} title="Load an example file">
-                    <HugeiconsIcon icon={SparklesIcon} size={14} className="nudge nudge-sparkle" />
-                    <span className="hidden sm:inline">Sample</span>
-                </PaneButton>
                 {info && (
                     <PaneButton onClick={browse} title="Choose another file">
                         <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />

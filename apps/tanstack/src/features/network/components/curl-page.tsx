@@ -19,11 +19,6 @@ import { type CurlRequest, type Language, LANGUAGES, parseCurl, toCode } from '.
 import { sendRequest } from '../network.functions';
 import { type ResponseData, ResponseView } from './response-view';
 
-const SAMPLE = `curl -X POST 'https://httpbin.org/post?source=devtools' \\
-  -H 'Content-Type: application/json' \\
-  -H 'Accept: application/json' \\
-  --data-raw '{"name":"Ada","roles":["admin","editor"]}'`;
-
 export const METHOD_TONE: Record<string, string> = {
     GET: 'text-brand-700 dark:text-brand-300',
     POST: 'text-sky-700 dark:text-sky-300',
@@ -100,7 +95,6 @@ function Convert({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="curl https://api.example.com -H 'Accept: application/json'"
-                sample={() => setText(SAMPLE)}
             />
             <Panel
                 fill
@@ -121,7 +115,6 @@ function Convert({ operation }: { operation: Operation }) {
                         <Empty
                             task="curl-convert"
                             title="The same request in code will appear here"
-                            onSample={() => setText(SAMPLE)}
                         >
                             Paste a cURL command (Copy as cURL in your browser’s network panel gives
                             one). Pick fetch, axios, Python, Go, HTTPie or PowerShell.
@@ -212,10 +205,6 @@ function Test({ operation }: { operation: Operation }) {
         );
     }, [publish, response]);
 
-    const sample = () => {
-        setText(SAMPLE);
-        void run(SAMPLE);
-    };
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -223,7 +212,6 @@ function Test({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="curl https://api.example.com -H 'Accept: application/json'"
-                sample={() => setText(SAMPLE)}
                 action={
                     <Button
                         variant="primary"
@@ -268,11 +256,7 @@ function Test({ operation }: { operation: Operation }) {
                     ) : response ? (
                         <ResponseView response={response} />
                     ) : (
-                        <Empty
-                            task="curl-run"
-                            title="The response will appear here"
-                            onSample={sample}
-                        >
+                        <Empty task="curl-run" title="The response will appear here">
                             Paste a cURL command and press Send. It is sent from this site’s server
                             (so CORS doesn’t get in the way), to public addresses only.
                         </Empty>

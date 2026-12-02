@@ -4,7 +4,6 @@ import {
     GitCompareIcon,
     InformationCircleIcon,
     Search01Icon,
-    SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
@@ -21,9 +20,6 @@ const TONES = {
     amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
     slate: 'bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400',
 } as const;
-
-const SAMPLE_BUTTON =
-    'inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5';
 
 /** Icon tile + title + body, centred in the result pane (empty, error and "can't do this" states). */
 export function Centered({
@@ -70,23 +66,7 @@ const Step = ({ n, children }: { n: number; children: ReactNode }) => (
     </li>
 );
 
-/** "Try it with sample data": the same button in every empty result. */
-export const SampleButton = ({
-    onClick,
-    className,
-    children,
-}: {
-    onClick: () => void;
-    className: string;
-    children: ReactNode;
-}) => (
-    <button type="button" onClick={onClick} className={cn(SAMPLE_BUTTON, className)}>
-        <HugeiconsIcon icon={SparklesIcon} size={14} className="hv-icon hv-sparkles" />
-        {children}
-    </button>
-);
-
-export function EmptyState({ def, onSample }: { def: TaskDef; onSample: () => void }) {
+export function EmptyState({ def }: { def: TaskDef }) {
     const noun = INPUT_COPY[def.input].noun;
     return (
         <Centered
@@ -123,9 +103,6 @@ export function EmptyState({ def, onSample }: { def: TaskDef; onSample: () => vo
                     </>
                 )}
             </ol>
-            <SampleButton onClick={onSample} className="mt-6">
-                Try it with sample data
-            </SampleButton>
         </Centered>
     );
 }
@@ -284,16 +261,13 @@ function ValidateErrorView({
     );
 }
 
-export function NeedBState({ onSample, noun = 'JSON' }: { onSample: () => void; noun?: string }) {
+export function NeedBState({ noun = 'JSON' }: { noun?: string }) {
     return (
         <Centered icon={GitCompareIcon} tone="brand" title="Now add the changed version">
             <Body>
                 Paste the newer {noun} into <strong>B · Changed version</strong> (next to the
                 original) to see every difference.
             </Body>
-            <SampleButton onClick={onSample} className="mt-5">
-                Try with sample data
-            </SampleButton>
         </Centered>
     );
 }

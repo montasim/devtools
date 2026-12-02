@@ -352,11 +352,6 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
         );
     }, [publish, result]);
 
-    const sample = () => {
-        setName('github.com');
-        setType('all');
-        void run('github.com', 'all');
-    };
     const anyFound = result?.results.some((r) => r.records.length) ?? false;
     return (
         <Card label="DNS lookup">
@@ -416,11 +411,7 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                         <ToolError message={error} />
                     </div>
                 ) : !result ? (
-                    <Empty
-                        task="dns-lookup"
-                        title="The domain’s records will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="dns-lookup" title="The domain’s records will appear here">
                         Type a domain and press Look up. Records come from public resolvers
                         (Cloudflare 1.1.1.1, then Google 8.8.8.8), not from your network.
                     </Empty>

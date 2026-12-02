@@ -361,7 +361,6 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                             <Empty
                                 task="webhook-inbox"
                                 title="Requests sent to your address will appear here"
-                                onSample={() => void sendTest()}
                             >
                                 Give the address to the service that sends webhooks, or call it with
                                 curl. Any method works. Requests are kept 24 hours, the last 100.

@@ -207,11 +207,7 @@ export function ApiPage({ spec, operation }: { spec: ApiSpec; operation: Operati
                         {busy ? (
                             <WorkSkeleton kind="response" label="Sending the request…" />
                         ) : (
-                            <Empty
-                                task={spec.task}
-                                title="The response will appear here"
-                                onSample={() => void run()}
-                            >
+                            <Empty task={spec.task} title="The response will appear here">
                                 Send the request to see what the API returns.
                             </Empty>
                         )}

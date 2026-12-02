@@ -205,11 +205,7 @@ export default function WorldClock({ operation }: { operation: Operation }) {
                         })}
                     </ul>
                 ) : (
-                    <Empty
-                        task="tz-world-clock"
-                        title="Your clocks will appear here"
-                        onSample={() => setCities(DEFAULT_CITIES)}
-                    >
+                    <Empty task="tz-world-clock" title="Your clocks will appear here">
                         Add cities or zones with the search in the bar above. Your list stays on
                         this device.
                     </Empty>

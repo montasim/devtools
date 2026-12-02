@@ -48,7 +48,6 @@ function NumberConverter({
     extra,
     operation,
     filename,
-    sample,
     title,
     hint,
 }: {
@@ -61,7 +60,6 @@ function NumberConverter({
     extra?: ValueRow[];
     operation: Operation;
     filename: string;
-    sample: () => void;
     title: string;
     hint: string;
 }) {
@@ -97,7 +95,7 @@ function NumberConverter({
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!input.trim() ? (
-                    <Empty task={task} title={title} onSample={sample}>
+                    <Empty task={task} title={title}>
                         {hint}
                     </Empty>
                 ) : !valid ? (
@@ -164,7 +162,6 @@ function DataUnits({ operation }: { operation: Operation }) {
             rows={rows}
             operation={operation}
             filename="data-sizes.txt"
-            sample={() => setInput('1.5')}
             title="Every size will appear here"
             hint="Type a size in the bar above, pick its unit, and choose decimal (1 KB = 1,000 bytes) or binary (1 KiB = 1,024 bytes)."
             controls={
@@ -252,7 +249,6 @@ function TimeUnits({ operation }: { operation: Operation }) {
             extra={extra}
             operation={operation}
             filename="durations.txt"
-            sample={() => setInput('90')}
             title="Every unit of time will appear here"
             hint="Type a duration in the bar above and pick its unit. Months count as 30 days and years as 365."
             controls={
@@ -417,11 +413,7 @@ function ZoneUnits({ operation }: { operation: Operation }) {
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!view ? (
-                    <Empty
-                        task="unit-timezone"
-                        title="The time in each zone will appear here"
-                        onSample={() => setLocal(nowIn(from))}
-                    >
+                    <Empty task="unit-timezone" title="The time in each zone will appear here">
                         Pick a date and time in the bar above, the zone it is in, and the zone to
                         convert it to.
                     </Empty>

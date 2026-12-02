@@ -3,7 +3,6 @@ import {
     Delete02Icon,
     FileUploadIcon,
     GitCompareIcon,
-    SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { RefObject } from 'react';
@@ -119,14 +118,6 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
             }
             actions={
                 <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1">
-                    <PaneButton onClick={ws.loadSample} title="Load example data">
-                        <HugeiconsIcon
-                            icon={SparklesIcon}
-                            size={14}
-                            className="nudge nudge-sparkle"
-                        />
-                        <span>Sample</span>
-                    </PaneButton>
                     {/* Only when Compare reads the same language (not on YAML / CSV "From JSON") */}
                     {ws.tool.compareTask && ws.def.input === TASKS[ws.tool.compareTask].input && (
                         <ToCompareMenu noun={ws.tool.name} onPick={ws.sendToCompare} />

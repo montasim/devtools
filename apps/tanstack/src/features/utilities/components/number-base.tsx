@@ -154,11 +154,7 @@ export default function NumberBase({ operation }: { operation: Operation }) {
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!input.trim() ? (
-                    <Empty
-                        task="number-base-convert"
-                        title="Every base will appear here"
-                        onSample={() => setInput('0xff')}
-                    >
+                    <Empty task="number-base-convert" title="Every base will appear here">
                         Type a number in the bar above. Prefixes work too: 0x for hex, 0b for
                         binary, 0o for octal; underscores are ignored.
                     </Empty>

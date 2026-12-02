@@ -166,22 +166,6 @@ function Request({ operation }: { operation: Operation }) {
         );
     }, [body, fullUrl, headers, method, publish, response, sendsBody]);
 
-    const sample = () => {
-        const target = 'https://httpbin.org/anything';
-        setMethod('POST');
-        setUrl(target);
-        setParams([{ on: true, key: 'source', value: 'devtools' }, emptyPair()]);
-        setBodyType('json');
-        const json = '{\n  "name": "Ada",\n  "roles": ["admin", "editor"]\n}';
-        setBody(json);
-        setSection('body');
-        void run({
-            method: 'POST',
-            url: `${target}?source=devtools`,
-            headers: [...activePairs(headers), ['Content-Type', 'application/json']],
-            body: json,
-        });
-    };
     const count = (p: Pair[]) => activePairs(p).length;
     return (
         <div data-enter-group className={SPLIT}>
@@ -383,11 +367,7 @@ function Request({ operation }: { operation: Operation }) {
                     ) : response ? (
                         <ResponseView response={response} />
                     ) : (
-                        <Empty
-                            task="api-request"
-                            title="The response will appear here"
-                            onSample={sample}
-                        >
+                        <Empty task="api-request" title="The response will appear here">
                             Pick a method, type the URL, add params, headers or a body, and press
                             Send.
                         </Empty>
@@ -545,17 +525,6 @@ function LoadTest({ operation }: { operation: Operation }) {
         );
     }, [algorithm, c, hits.length, publish, running, stats]);
 
-    const sample = () => {
-        const list = [
-            { url: 'https://httpbin.org/get', weight: 3 },
-            { url: 'https://postman-echo.com/get', weight: 1 },
-        ];
-        setTargets(list);
-        setAlgorithm('weighted');
-        setTotal(40);
-        setConcurrency(4);
-        void run({ live: list, algorithm: 'weighted', n: 40, c: 4 });
-    };
     return (
         <div data-enter-group className={SPLIT}>
             <Panel
@@ -704,11 +673,7 @@ function LoadTest({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!hits.length ? (
-                        <Empty
-                            task="api-load"
-                            title="Latency and spread will appear here"
-                            onSample={sample}
-                        >
+                        <Empty task="api-load" title="Latency and spread will appear here">
                             Add the servers to spread requests over, pick a routing rule, and press
                             Run.
                         </Empty>

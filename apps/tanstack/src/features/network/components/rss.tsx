@@ -31,40 +31,6 @@ import { cn } from '@/lib/utils';
 import { activity, cadence, type Feed, feedChecks, parseFeed } from '../feed';
 import { sendRequest } from '../network.functions';
 
-const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
-  <channel>
-    <title>Devtools changelog</title>
-    <link>https://example.com/changelog</link>
-    <description>What changed in the tools, week by week.</description>
-    <language>en</language>
-    <item>
-      <title>Web &amp; network tools</title>
-      <link>https://example.com/changelog/web-network</link>
-      <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
-      <dc:creator>Devtools team</dc:creator>
-      <category>Release</category>
-      <description>&lt;p&gt;An API builder, a CORS checker, DNS lookup and a webhook inbox.&lt;/p&gt;</description>
-      <guid>web-network</guid>
-    </item>
-    <item>
-      <title>Email checker</title>
-      <link>https://example.com/changelog/email</link>
-      <pubDate>Tue, 24 Nov 2026 09:00:00 GMT</pubDate>
-      <category>Release</category>
-      <description>Spot disposable addresses and spam words before you send.</description>
-      <guid>email</guid>
-    </item>
-    <item>
-      <title>SVG optimizer</title>
-      <link>https://example.com/changelog/svg</link>
-      <pubDate>Tue, 17 Nov 2026 09:00:00 GMT</pubDate>
-      <description>Smaller SVGs, with a before and after view.</description>
-    </item>
-  </channel>
-</rss>`;
-const SAMPLE_URL = 'https://feeds.bbci.co.uk/news/rss.xml';
-
 /** Feeds carry any URL: only web links become links. */
 const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
 const day = (d: Date | null) =>
@@ -365,7 +331,6 @@ function Analyze({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder='<rss version="2.0">…'
-                sample={() => setText(SAMPLE)}
             />
             <Panel
                 fill
@@ -382,11 +347,7 @@ function Analyze({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!parsed ? (
-                        <Empty
-                            task="rss-analyze"
-                            title="The feed, read, will appear here"
-                            onSample={() => setText(SAMPLE)}
-                        >
+                        <Empty task="rss-analyze" title="The feed, read, will appear here">
                             Paste RSS 2.0, RSS 1.0 or Atom XML, or drop the file. You get the items,
                             how often it posts and what readers may stumble on.
                         </Empty>
@@ -443,10 +404,6 @@ function FromUrl({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
-    const sample = () => {
-        setUrl(SAMPLE_URL);
-        void run(SAMPLE_URL);
-    };
     return (
         <Card label="Feed from URL">
             <Bar
@@ -500,7 +457,7 @@ function FromUrl({ operation }: { operation: Operation }) {
                 ) : feed ? (
                     <FeedView feed={feed} />
                 ) : (
-                    <Empty task="rss-url" title="The feed will appear here" onSample={sample}>
+                    <Empty task="rss-url" title="The feed will appear here">
                         Type the address of an RSS or Atom feed. It’s fetched by this site’s server
                         (public addresses only), so CORS doesn’t matter.
                     </Empty>

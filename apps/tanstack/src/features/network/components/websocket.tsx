@@ -18,8 +18,6 @@ interface Message {
     data: string;
     at: number;
 }
-const SAMPLE_URL = 'wss://ws.postman-echo.com/raw';
-const SAMPLE_MESSAGE = '{"type":"hello","from":"devtools"}';
 const time = (t: number) =>
     new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const pretty = (s: string) => {
@@ -123,11 +121,6 @@ export default function WebSocketTester({ operation }: { operation: Operation })
         );
     }, [log, publish]);
 
-    const sample = () => {
-        setUrl(SAMPLE_URL);
-        setDraft(SAMPLE_MESSAGE);
-        connect(SAMPLE_URL, SAMPLE_MESSAGE);
-    };
     const counts = {
         out: log.filter((m) => m.dir === 'out').length,
         in: log.filter((m) => m.dir === 'in').length,
@@ -215,7 +208,7 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                 className="min-h-0 flex-1 overflow-y-auto"
             >
                 {!log.length ? (
-                    <Empty task="ws-test" title="Messages will appear here" onSample={sample}>
+                    <Empty task="ws-test" title="Messages will appear here">
                         Type a ws:// or wss:// address and connect. It connects from your browser,
                         so it can reach local servers too.
                     </Empty>

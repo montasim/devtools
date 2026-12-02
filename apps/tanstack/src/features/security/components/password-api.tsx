@@ -157,11 +157,7 @@ export default function PasswordApi({ operation }: { operation: Operation }) {
                         {busy ? (
                             <WorkSkeleton kind="response" label="Sending the request…" />
                         ) : (
-                            <Empty
-                                task="password-api"
-                                title="The response will appear here"
-                                onSample={() => void run()}
-                            >
+                            <Empty task="password-api" title="The response will appear here">
                                 Send the request to see what the API returns: a JSON body with{' '}
                                 <code>leaked</code> set to true or false.
                             </Empty>

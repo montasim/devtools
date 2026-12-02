@@ -198,7 +198,6 @@ export default function EmailChecker({
                 text={text}
                 setText={setText}
                 placeholder={'One per line, e.g.\nada@mailinator.com\ngmail.com'}
-                sample={() => setText(copy.sample)}
                 onFileDrop={(file) => void file.text().then(setText)}
                 footer={
                     <p className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
@@ -231,7 +230,7 @@ export default function EmailChecker({
                             ))}
                         </div>
                     ) : !results.length ? (
-                        <Empty task={task} title={copy.title} onSample={() => setText(copy.sample)}>
+                        <Empty task={task} title={copy.title}>
                             Paste a list of addresses or domains on the left, one per line, or drop
                             a .txt or .csv file.
                         </Empty>

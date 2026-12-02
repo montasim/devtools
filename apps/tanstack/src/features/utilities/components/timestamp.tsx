@@ -131,11 +131,7 @@ export default function Timestamp({ operation }: { operation: Operation }) {
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!parsed ? (
-                    <Empty
-                        task="timestamp-convert"
-                        title="The converted time will appear here"
-                        onSample={() => nowAs('s')}
-                    >
+                    <Empty task="timestamp-convert" title="The converted time will appear here">
                         Type a Unix time (seconds or milliseconds) or any date in the bar above, or
                         use one of the Now buttons.
                     </Empty>

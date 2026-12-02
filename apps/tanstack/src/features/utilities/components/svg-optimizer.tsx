@@ -1,6 +1,7 @@
 import {
     AlertCircleIcon,
     ArrowExpand01Icon,
+    Cancel01Icon,
     CheckmarkCircle02Icon,
     Download01Icon,
 } from '@hugeicons/core-free-icons';
@@ -14,7 +15,14 @@ import {
 } from '@legacy/svg-optimizer/utils/optimizer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Segmented } from '@/components/ui/segmented';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { formatBytes, highlight } from '@/features/json/engine';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -26,18 +34,6 @@ import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
 import { Chips, NumberField, Section, ValueRows, type ValueRow } from './kit';
-
-const SAMPLE = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Generator: Adobe Illustrator 27.0.0, SVG Export Plug-In -->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="120" height="120" viewBox="0 0 120 120" inkscape:version="1.3">
-  <metadata>Created with Inkscape</metadata>
-  <defs></defs>
-  <g id="layer1" inkscape:label="Layer 1">
-    <circle cx="60.000000" cy="60.000000" r="52.500000" fill="#2f9e66"/>
-    <path d="M 38.123456 61.987654 L 53.000001 76.499999 L 83.876543 43.500001" fill="none" stroke="#ffffff" stroke-width="10.000000" stroke-linecap="round" stroke-linejoin="round"/>
-    <g></g>
-  </g>
-</svg>`;
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 /** As an image (scripts in an SVG never run in an <img>). */
@@ -146,7 +142,6 @@ function Optimize({ operation }: { operation: Operation }) {
                 text={svg}
                 setText={setSvg}
                 placeholder="Paste SVG markup, or drop an .svg file"
-                sample={() => setSvg(SAMPLE)}
                 onFileDrop={(file) => void file.text().then(setSvg)}
                 footer={
                     <div className="grid gap-2 px-4 py-3 text-xs">
@@ -219,11 +214,7 @@ function Optimize({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!result ? (
-                        <Empty
-                            task="svg-optimize"
-                            title="The smaller SVG will appear here"
-                            onSample={() => setSvg(SAMPLE)}
-                        >
+                        <Empty task="svg-optimize" title="The smaller SVG will appear here">
                             Paste SVG markup on the left or drop a file. Editor leftovers, comments
                             and long decimals are removed; the drawing stays the same.
                         </Empty>
@@ -291,7 +282,6 @@ function Preview({ operation }: { operation: Operation }) {
                 text={svg}
                 setText={setSvg}
                 placeholder="Paste SVG markup, or drop an .svg file"
-                sample={() => setSvg(SAMPLE)}
                 onFileDrop={(file) => void file.text().then(setSvg)}
             />
             <Panel
@@ -339,11 +329,7 @@ function Preview({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!info ? (
-                        <Empty
-                            task="svg-preview"
-                            title="Your drawing will appear here"
-                            onSample={() => setSvg(SAMPLE)}
-                        >
+                        <Empty task="svg-preview" title="Your drawing will appear here">
                             Paste SVG markup on the left or drop a file, then check it on light,
                             dark and transparent backgrounds. Save it as PNG or SVG.
                         </Empty>
@@ -626,26 +612,72 @@ function FullScreenDrawing({
                     <span className="max-sm:sr-only">Full screen</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="flex h-[min(92dvh,960px)] w-[min(96vw,1280px)] max-w-none flex-col gap-3 p-4">
-                <div className="flex flex-wrap items-center gap-2 pr-10">
-                    <DialogTitle>
-                        {shown === 'Drawing' ? 'Drawing' : `Drawing · ${shown}`}
+            <DialogContent
+                showClose={false}
+                data-parts="custom"
+                className="flex h-[min(92dvh,960px)] w-[min(96vw,1280px)] max-w-none flex-col overflow-hidden p-0"
+            >
+                {/* One bar: what you're looking at, how to look at it, and ✕, all on one line */}
+                <div className="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 pr-2 pl-4 dark:border-white/10">
+                    <DialogTitle className="flex min-w-0 items-baseline gap-2">
+                        <span className="truncate">Drawing</span>
+                        <span className="text-xs font-normal text-slate-500 tabular-nums max-sm:hidden dark:text-slate-400">
+                            {formatBytes(bytes(versions[shown]))}
+                        </span>
                     </DialogTitle>
-                    <span className="ml-auto flex flex-wrap items-center gap-2">
-                        {names.length > 1 && (
-                            <Chips
-                                label="Show"
-                                value={shown}
-                                onChange={setShown}
-                                items={names.map((n) => ({ value: n, label: n }))}
-                            />
-                        )}
-                        <Chips label="Background" value={bg} onChange={setBg} items={BACKGROUNDS} />
-                    </span>
+                    <span className="flex-1" />
+                    {names.length > 1 && (
+                        <Segmented
+                            variant="options"
+                            ariaLabel="Show"
+                            value={shown}
+                            onChange={setShown}
+                            items={names.map((n) => ({ value: n, label: n }))}
+                        />
+                    )}
+                    <div
+                        role="radiogroup"
+                        aria-label="Background"
+                        className="flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-white/10 dark:bg-white/5"
+                    >
+                        {BACKGROUNDS.map((b) => (
+                            <button
+                                key={b.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={bg === b.value}
+                                aria-label={`${b.label} background`}
+                                title={`${b.label} background`}
+                                onClick={() => setBg(b.value)}
+                                className="grid size-7 place-items-center rounded-md hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-500 aria-checked:bg-white aria-checked:shadow-xs dark:hover:bg-zinc-700 dark:aria-checked:bg-zinc-700"
+                            >
+                                <span
+                                    className={cn(
+                                        'size-4 rounded-full ring-1 ring-slate-300 dark:ring-white/20',
+                                        b.value === 'checker'
+                                            ? 'bg-[length:6px_6px] bg-[linear-gradient(45deg,#cbd5e1_25%,transparent_25%,transparent_75%,#cbd5e1_75%),linear-gradient(45deg,#cbd5e1_25%,transparent_25%,transparent_75%,#cbd5e1_75%)] bg-[position:0_0,3px_3px] bg-white'
+                                            : b.value === 'light'
+                                              ? 'bg-white'
+                                              : 'bg-zinc-900',
+                                    )}
+                                />
+                            </button>
+                        ))}
+                    </div>
+                    <span
+                        aria-hidden
+                        className="h-5 w-px bg-slate-200 max-sm:hidden dark:bg-white/10"
+                    />
+                    <DialogClose
+                        aria-label="Close"
+                        className="grid size-9 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5 dark:hover:text-white"
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} size={18} />
+                    </DialogClose>
                 </div>
                 <div
                     className={cn(
-                        'relative min-h-0 flex-1 overflow-hidden rounded-lg border border-slate-200 dark:border-white/10',
+                        'relative min-h-0 flex-1 overflow-hidden',
                         bg === 'checker' ? CHECKER : bg === 'light' ? 'bg-white' : 'bg-zinc-900',
                     )}
                 >
@@ -654,7 +686,7 @@ function FullScreenDrawing({
                         src={dataUrl(versions[shown])}
                         alt={`The drawing${shown === 'Drawing' ? '' : `, ${shown.toLowerCase()}`}`}
                         // Fills the stage, scaled to fit (an SVG without a size fills it all)
-                        className="sec-swap absolute inset-0 h-full w-full object-contain p-6"
+                        className="sec-swap absolute inset-0 h-full w-full object-contain p-8"
                     />
                 </div>
             </DialogContent>

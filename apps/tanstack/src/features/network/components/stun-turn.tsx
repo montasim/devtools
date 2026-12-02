@@ -12,11 +12,7 @@ import {
     type IceCandidateInfo,
     type StunResult,
 } from '@legacy/stun/utils/stun-checker';
-import {
-    checkTurnServer,
-    DEFAULT_TURN_SERVERS,
-    type TurnResult,
-} from '@legacy/turn/utils/turn-checker';
+import { checkTurnServer, type TurnResult } from '@legacy/turn/utils/turn-checker';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -202,7 +198,6 @@ function Stun({ operation }: { operation: Operation }) {
                     <Empty
                         task="stun-check"
                         title="Which servers answer, and how fast, will appear here"
-                        onSample={() => void run(DEFAULT_STUN_SERVERS)}
                     >
                         Type a stun: address, or check all the well-known public ones. It runs
                         WebRTC in your browser, so it shows what your network allows.
@@ -380,13 +375,6 @@ function Turn({ operation }: { operation: Operation }) {
         );
     }, [publish, result]);
 
-    const sample = () => {
-        const s = DEFAULT_TURN_SERVERS[0];
-        setUrl(s.url);
-        setUsername(s.username);
-        setCredential(s.credential);
-        void run(s.url, s.username, s.credential);
-    };
     return (
         <Card label="TURN checker">
             <Bar
@@ -442,11 +430,7 @@ function Turn({ operation }: { operation: Operation }) {
                 {busy ? (
                     <WorkSkeleton kind="turn" label="Asking the server for a relay…" />
                 ) : !result ? (
-                    <Empty
-                        task="turn-check"
-                        title="Whether the server relays will appear here"
-                        onSample={sample}
-                    >
+                    <Empty task="turn-check" title="Whether the server relays will appear here">
                         Type a turn: or turns: address with its username and credential. The
                         credential stays in this tab: it isn’t saved or shared.
                     </Empty>

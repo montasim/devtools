@@ -26,7 +26,6 @@ const LEVELS = [
     { value: 'H', label: 'High · 30%' },
 ] as const;
 type Level = (typeof LEVELS)[number]['value'];
-const SAMPLE = 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status';
 
 /** A color swatch that opens the color picker. */
 function ColorSwatch({
@@ -117,7 +116,6 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="A link, some text, a phone number (tel:+44…), an email (mailto:…)"
-                sample={() => setText(SAMPLE)}
                 footer={
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                         <BarSelect
@@ -190,11 +188,7 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!text.trim() ? (
-                        <Empty
-                            task="qr-create"
-                            title="Your QR code will appear here"
-                            onSample={() => setText(SAMPLE)}
-                        >
+                        <Empty task="qr-create" title="Your QR code will appear here">
                             Type or paste a link or some text on the left. The code updates as you
                             type; download it as PNG or SVG.
                         </Empty>

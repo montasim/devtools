@@ -5,56 +5,10 @@ import { toast } from 'sonner';
 import { useLibraryStore } from '@/stores/library-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 
-import {
-    COMPARE_A,
-    COMPARE_A_CSV,
-    COMPARE_A_MARKDOWN,
-    COMPARE_A_SQL,
-    COMPARE_A_CSS,
-    COMPARE_A_HTML,
-    COMPARE_A_TEXT,
-    COMPARE_A_XML,
-    COMPARE_A_YAML,
-    COMPARE_B,
-    COMPARE_B_CSV,
-    COMPARE_B_MARKDOWN,
-    COMPARE_B_SQL,
-    COMPARE_B_CSS,
-    COMPARE_B_HTML,
-    COMPARE_B_TEXT,
-    COMPARE_B_XML,
-    COMPARE_B_YAML,
-    csvPathLines,
-    pathLines,
-    SAMPLE,
-    SAMPLE_CSV,
-    SAMPLE_ESCAPED,
-    SAMPLE_MARKDOWN,
-    SAMPLE_SQL,
-    SAMPLE_CSS,
-    SAMPLE_HTML,
-    SAMPLE_CASE_TEXT,
-    SAMPLE_MESSY_TEXT,
-    SAMPLE_SQL_ESCAPED,
-    SAMPLE_SQL_TEXT,
-    SAMPLE_TEXT,
-    SAMPLE_TOON,
-    SAMPLE_XML,
-    SAMPLE_YAML,
-    xmlPathLines,
-    yamlPathLines,
-} from '../engine';
-import { ENCODE_SAMPLES } from '../engine/encode/samples';
+import { csvPathLines, pathLines, xmlPathLines, yamlPathLines } from '../engine';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
-import {
-    type InputKind,
-    keepsInLibrary,
-    TASKS,
-    type TaskId,
-    taskLink,
-    toolOf,
-} from '../tasks/registry';
+import { keepsInLibrary, TASKS, type TaskId, taskLink, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
 import { inputKey, workspaceKeys } from '../workspace-keys';
 
@@ -65,38 +19,6 @@ export type Outcome =
     | { status: 'error-b'; read: Extract<ReadResult, { status: 'error' }> }
     | { status: 'failed'; message: string }
     | { status: 'ok'; result: TaskResult };
-
-/** Sample text per input language (JSON's comes from the sample data). */
-const SAMPLES: Partial<Record<InputKind, string>> = {
-    xml: SAMPLE_XML,
-    yaml: SAMPLE_YAML,
-    csv: SAMPLE_CSV,
-    sql: SAMPLE_SQL,
-    css: SAMPLE_CSS,
-    html: SAMPLE_HTML,
-    markdown: SAMPLE_MARKDOWN,
-    toon: SAMPLE_TOON,
-    text: SAMPLE_TEXT,
-};
-/** Compare's sample A and B per input language. */
-const COMPARE_SAMPLES: Partial<Record<InputKind, [string, string]>> = {
-    xml: [COMPARE_A_XML, COMPARE_B_XML],
-    yaml: [COMPARE_A_YAML, COMPARE_B_YAML],
-    csv: [COMPARE_A_CSV, COMPARE_B_CSV],
-    sql: [COMPARE_A_SQL, COMPARE_B_SQL],
-    css: [COMPARE_A_CSS, COMPARE_B_CSS],
-    html: [COMPARE_A_HTML, COMPARE_B_HTML],
-    text: [COMPARE_A_TEXT, COMPARE_B_TEXT],
-    markdown: [COMPARE_A_MARKDOWN, COMPARE_B_MARKDOWN],
-};
-/** Tasks whose sample differs from their input language's (escaped text to unescape…). */
-const TASK_SAMPLES: Partial<Record<TaskId, string>> = {
-    unescape: SAMPLE_ESCAPED,
-    'sql-escape': SAMPLE_SQL_TEXT,
-    'sql-unescape': SAMPLE_SQL_ESCAPED,
-    'text-case': SAMPLE_CASE_TEXT,
-    'text-clean': SAMPLE_MESSY_TEXT,
-};
 
 /** Show a toast with an Undo button whenever an action replaces something the user typed. */
 function toastWithUndo(message: string, undo: () => void) {
@@ -233,35 +155,6 @@ export function useWorkspace(task: TaskId) {
     // ---------- Actions ----------
     const goTo = useCallback((next: TaskId) => navigate(taskLink(next)), [navigate]);
 
-    const loadSample = useCallback(() => {
-        const prevA = text;
-        const prevB = compareB;
-        if (isCompare) {
-            const [a, b] = COMPARE_SAMPLES[def.input] ?? [
-                JSON.stringify(COMPARE_A, null, 2),
-                JSON.stringify(COMPARE_B, null, 2),
-            ];
-            setCompareA(a);
-            setCompareB(b);
-            const lost = (prevA.trim() && prevA !== a) || (prevB.trim() && prevB !== b);
-            return lost
-                ? toastWithUndo('Sample versions loaded into A and B', () => {
-                      setCompareA(prevA);
-                      setCompareB(prevB);
-                  })
-                : toast('Sample versions loaded into A and B');
-        }
-        const sample =
-            TASK_SAMPLES[task] ??
-            ENCODE_SAMPLES[task]?.() ??
-            SAMPLES[def.input] ??
-            JSON.stringify(SAMPLE, null, 2);
-        setText(sample);
-        if (prevA.trim() && prevA !== sample)
-            toastWithUndo('Sample data loaded', () => setText(prevA));
-        else toast('Sample data loaded');
-    }, [text, compareB, isCompare, def.input, task, setText, setCompareA, setCompareB]);
-
     const clear = useCallback(
         (which: 'a' | 'b' = 'a') => {
             const prev = which === 'b' ? compareB : text;
@@ -345,7 +238,6 @@ export function useWorkspace(task: TaskId) {
         options,
         setOption,
         goTo,
-        loadSample,
         clear,
         swap,
         openInWorkspace,

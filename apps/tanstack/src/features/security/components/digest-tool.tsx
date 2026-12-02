@@ -50,10 +50,6 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
         set(value);
     };
     const changeText = change(setText);
-    const loadSample = () => {
-        changeText('The quick brown fox jumps over the lazy dog');
-        if (hmac) setSecret('example-key');
-    };
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -61,7 +57,6 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                 text={text}
                 setText={changeText}
                 placeholder="Paste, type or drop the message to hash"
-                sample={loadSample}
                 onImport={() => setImportOpen(true)}
                 onFileDrop={(file) => {
                     if (file.size > 5 * 1024 * 1024) {
@@ -114,7 +109,6 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                     ) : (
                         <Empty
                             task={hmac ? 'hash-hmac' : 'hash-generate'}
-                            onSample={loadSample}
                             title={
                                 hmac ? 'HMAC digests will appear here' : 'Digests will appear here'
                             }

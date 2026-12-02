@@ -28,8 +28,6 @@ import {
 } from './security-ui';
 import { WorkSkeleton } from './skeletons';
 
-const SAMPLE_PASSWORD = 'correct horse battery staple';
-
 export default function PasswordHashTool({
     verify,
     operation,
@@ -100,23 +98,6 @@ export default function PasswordHashTool({
                 ],
             };
         });
-    /**
-     * "Try it with sample data": a sample password, hashed — or, on Verify, a real bcrypt hash of it
-     * made here and then checked, so the example always matches.
-     */
-    const loadSample = async () => {
-        operation.clear();
-        setPassword(SAMPLE_PASSWORD);
-        if (!verify) return run(SAMPLE_PASSWORD);
-        const { hash } = await hashPassword(
-            SAMPLE_PASSWORD,
-            'bcrypt',
-            { rounds: DEFAULT_BCRYPT_OPTIONS.rounds },
-            DEFAULT_ARGON2_OPTIONS,
-        );
-        setEncoded(hash);
-        run(SAMPLE_PASSWORD, hash);
-    };
     const { result, error } = operation;
     return (
         <div data-enter-group className={SPLIT}>
@@ -292,7 +273,6 @@ export default function PasswordHashTool({
                         )
                     ) : (
                         <Empty
-                            onSample={() => void loadSample()}
                             task={verify ? 'password-verify' : 'password-hash'}
                             title={
                                 verify

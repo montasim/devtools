@@ -169,11 +169,7 @@ export default function RsaTool({ operation }: { operation: Operation }) {
                         )}
                     </div>
                 ) : (
-                    <Empty
-                        task="rsa-generate"
-                        title="Your key pair will appear here"
-                        onSample={generate}
-                    >
+                    <Empty task="rsa-generate" title="Your key pair will appear here">
                         Pick a key size and format, then Generate key pair. Keys are made in your
                         browser and never uploaded.
                     </Empty>

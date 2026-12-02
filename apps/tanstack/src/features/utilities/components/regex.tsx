@@ -22,15 +22,6 @@ const FLAGS = [
 /** Marks drawn in the text; past this the list still counts every match. */
 const MARK_LIMIT = 1000;
 
-const SAMPLE = {
-    pattern: String.raw`(?<user>[\w.+-]+)@(?<domain>[\w-]+(?:\.[\w-]+)+)`,
-    flags: 'gi',
-    replace: '$<user> at $<domain>',
-    text: `Contact ada@example.com or ops+alerts@status.example.org.
-Old address: grace.hopper@navy.mil (no longer read).
-Not an email: @handle, user@, a@b`,
-};
-
 interface Match {
     text: string;
     index: number;
@@ -153,12 +144,6 @@ function RegexTest({ operation }: { operation: Operation }) {
                 .filter((x) => (x === f ? !flags.includes(x) : flags.includes(x)))
                 .join(''),
         );
-    const sample = () => {
-        setPattern(SAMPLE.pattern);
-        setFlags(SAMPLE.flags);
-        setReplace(SAMPLE.replace);
-        setText(SAMPLE.text);
-    };
 
     return (
         <div data-enter-group className={SPLIT}>
@@ -167,7 +152,6 @@ function RegexTest({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="The text to search"
-                sample={sample}
                 onFileDrop={(file) => void file.text().then(setText)}
                 top={
                     <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
@@ -237,11 +221,7 @@ function RegexTest({ operation }: { operation: Operation }) {
                             <ToolError message={`This pattern doesn’t compile: ${error}`} />
                         </div>
                     ) : !p || !t ? (
-                        <Empty
-                            task="regex-test"
-                            title="Matches will be highlighted here"
-                            onSample={sample}
-                        >
+                        <Empty task="regex-test" title="Matches will be highlighted here">
                             Type a pattern above the text on the left, pick flags, and paste the
                             text to search. Add a replacement to see the result.
                         </Empty>
@@ -363,10 +343,6 @@ function RegexEscape({ operation }: { operation: Operation }) {
         );
     }, [publish, rows]);
 
-    const sample = () => {
-        setMode('escape');
-        setText('Price: $9.99 (incl. VAT) [EU]?');
-    };
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -378,7 +354,6 @@ function RegexEscape({ operation }: { operation: Operation }) {
                         ? 'Text to find exactly, e.g. $9.99 (VAT)'
                         : String.raw`e.g. \$9\.99 \(VAT\)`
                 }
-                sample={sample}
             />
             <Panel
                 fill
@@ -402,11 +377,7 @@ function RegexEscape({ operation }: { operation: Operation }) {
                     {rows.length ? (
                         <ValueRows rows={rows} />
                     ) : (
-                        <Empty
-                            task="regex-escape"
-                            title="The escaped pattern will appear here"
-                            onSample={sample}
-                        >
+                        <Empty task="regex-escape" title="The escaped pattern will appear here">
                             Type text on the left: every character with a meaning in a pattern (. *
                             + ? $ ( ) [ ] {'{ }'} | \ ^) gets a backslash, so it matches literally.
                         </Empty>

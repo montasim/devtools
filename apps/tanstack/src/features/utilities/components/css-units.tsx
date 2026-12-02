@@ -139,11 +139,7 @@ export default function CssUnits({ operation }: { operation: Operation }) {
                 className="ws-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {!input.trim() ? (
-                    <Empty
-                        task="css-unit-convert"
-                        title="Every CSS unit will appear here"
-                        onSample={() => setInput('24')}
-                    >
+                    <Empty task="css-unit-convert" title="Every CSS unit will appear here">
                         Type a size in the bar above and pick its unit. Change the root font size or
                         the viewport to match your page.
                     </Empty>
