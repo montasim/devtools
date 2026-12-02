@@ -1,0 +1,17 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "prototype",
+            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v24.22.2\\node.exe",
+            "runtimeArgs": ["prototype/serve.mjs", "4321"],
+            "port": 4321
+        },
+        {
+            "name": "tanstack",
+            "runtimeExecutable": "cmd.exe",
+            "runtimeArgs": ["/c", ".claude\\tanstack-dev.cmd"],
+            "port": 3100
+        }
+    ]
+}

@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Colorful variant (json-color/*). Loaded after prototype.css and only on
+   pages with <html data-variant="color">, so the classic pages are untouched.
+   Idea: keep the working surfaces (editors, results) neutral and calm, and
+   bring colour in through soft pastel gradients, grainy washes, tinted icon
+   tiles and tinted pills. Neutral dark primary buttons let the colour pop.
+   ========================================================================== */
+
+html[data-variant='color'] {
+    --cf-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --cf-aurora:
+        radial-gradient(48rem 22rem at 6% -6rem, #ffc7a8 0%, transparent 72%),
+        radial-gradient(44rem 20rem at 46% -8rem, #d9c4ff 0%, transparent 72%),
+        radial-gradient(48rem 22rem at 94% -6rem, #b5dbff 0%, transparent 72%);
+    --cf-ink: #18181b;
+    --cf-surface: #ffffff;
+    --cf-page: #f4f4f5;
+}
+html[data-variant='color'].dark {
+    --cf-aurora:
+        radial-gradient(40rem 18rem at 8% -4rem, rgb(255 140 90 / 0.18) 0%, transparent 70%),
+        radial-gradient(36rem 16rem at 45% -6rem, rgb(160 120 255 / 0.2) 0%, transparent 70%),
+        radial-gradient(40rem 18rem at 92% -4rem, rgb(80 160 255 / 0.18) 0%, transparent 70%);
+    --cf-ink: #fafafa;
+    --cf-surface: #18181b;
+    --cf-page: #09090b;
+}
+
+/* ---------- Page: light grey with a pastel aurora behind the header ---------- */
+html[data-variant='color'] body {
+    background: var(--cf-aurora), var(--cf-page);
+    background-attachment: fixed;
+}
+html[data-variant='color'] body > header {
+    background: rgb(255 255 255 / 0.55);
+    border-bottom-color: transparent;
+    position: sticky;
+}
+html[data-variant='color'].dark body > header {
+    background: rgb(9 9 11 / 0.55);
+}
+/* hairline in the three aurora colours instead of a grey border */
+html[data-variant='color'] body > header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffb58f 20%,
+        #b79cff 50%,
+        #8cc8ff 80%,
+        transparent
+    );
+    opacity: 0.8;
+}
+/* toolbars sit on the aurora too */
+html[data-variant='color'] body > section.sticky,
+html[data-variant='color'] #shared-bar {
+    background: rgb(255 255 255 / 0.6);
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgb(0 0 0 / 0.05);
+}
+html[data-variant='color'].dark body > section.sticky,
+html[data-variant='color'].dark #shared-bar {
+    background: rgb(24 24 27 / 0.6);
+    border-bottom-color: rgb(255 255 255 / 0.06);
+}
+
+/* ---------- Cards: whiter, rounder, softer ---------- */
+html[data-variant='color'] #panes > section,
+html[data-variant='color'] #shared section.rounded-xl,
+html[data-variant='color'] #list > li {
+    border-radius: 1.25rem;
+    border-color: rgb(0 0 0 / 0.05);
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.04),
+        0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+html[data-variant='color'].dark #panes > section,
+html[data-variant='color'].dark #shared section.rounded-xl,
+html[data-variant='color'].dark #list > li {
+    border-color: rgb(255 255 255 / 0.07);
+}
+
+/* ---------- Primary buttons: neutral ink, so the colour around them pops ---------- */
+html[data-variant='color'] button.bg-brand-600,
+html[data-variant='color'] a.bg-brand-600,
+html[data-variant='color'] .btn-primary {
+    background: var(--cf-ink);
+    color: var(--cf-surface);
+    box-shadow: none;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+}
+html[data-variant='color'] button.bg-brand-600:hover:not(:disabled),
+html[data-variant='color'] a.bg-brand-600:hover,
+html[data-variant='color'] .btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--cf-ink) 85%, #888);
+}
+html[data-variant='color'] button.bg-brand-600:disabled {
+    background: var(--cf-ink);
+}
+/* outline/secondary buttons become soft pills too */
+html[data-variant='color'] #btn-save,
+html[data-variant='color'] #btn-share {
+    border-radius: 9999px;
+    padding-inline: 0.8rem;
+}
+
+/* ---------- Icon tiles (set up by colorful.js: --c1 / --c2 per tool or task) ---------- */
+html[data-variant='color'] .cf-tile {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.6rem;
+    font-size: 0.95rem;
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1) 24%, white),
+        color-mix(in oklab, var(--c2) 24%, white)
+    );
+    color: color-mix(in oklab, var(--c1) 70%, black) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c1) 18%, transparent);
+}
+html[data-variant='color'].dark .cf-tile {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1) 26%, transparent),
+        color-mix(in oklab, var(--c2) 26%, transparent)
+    );
+    color: color-mix(in oklab, var(--c1) 55%, white) !important;
+}
+html[data-variant='color'] .cf-tile.cf-lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.8rem;
+    font-size: 1.15rem;
+}
+html[data-variant='color'] .cf-tile.cf-sm {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* Task chips: coloured icon; the active chip gets a pastel gradient of its own hue */
+html[data-variant='color'] #task-chips a[data-task] {
+    border-radius: 9999px;
+}
+html[data-variant='color'] #task-chips a[data-task] i {
+    color: color-mix(in oklab, var(--c1) 75%, black);
+}
+html[data-variant='color'].dark #task-chips a[data-task] i {
+    color: color-mix(in oklab, var(--c1) 60%, white);
+}
+html[data-variant='color'] #task-chips a[aria-current='true'] {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1) 20%, white),
+        color-mix(in oklab, var(--c2) 20%, white)
+    );
+    color: color-mix(in oklab, var(--c1) 55%, black);
+    --tw-ring-color: color-mix(in oklab, var(--c1) 30%, transparent);
+}
+html[data-variant='color'].dark #task-chips a[aria-current='true'] {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1) 22%, transparent),
+        color-mix(in oklab, var(--c2) 22%, transparent)
+    );
+    color: color-mix(in oklab, var(--c1) 45%, white);
+}
+/* "More" menu: the checked task tinted in its hue */
+html[data-variant='color'] #task-menu a[aria-checked='true'] {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1) 14%, white),
+        color-mix(in oklab, var(--c2) 14%, white)
+    );
+}
+html[data-variant='color'].dark #task-menu a[aria-checked='true'] {
+    background: color-mix(in oklab, var(--c1) 14%, transparent);
+}
+
+/* Mode switch: active segment with a soft gradient ring */
+html[data-variant='color'] #mode-switch {
+    border-radius: 9999px;
+}
+html[data-variant='color'] #mode-switch a {
+    border-radius: 9999px;
+}
+html[data-variant='color'] #mode-switch a[aria-current='page'] {
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.04),
+        0 2px 8px -2px rgb(150 110 255 / 0.35);
+}
+
+/* ---------- Grainy gradient: dialog badges, drop zones, empty states ---------- */
+html[data-variant='color'] .cf-grain {
+    background: var(--cf-grain), linear-gradient(135deg, #3b5bff 0%, #9d6bff 45%, #ff7ab6 100%);
+    background-blend-mode: soft-light, normal;
+    color: #fff !important;
+    box-shadow: 0 6px 16px -6px rgb(120 90 255 / 0.55);
+}
+html[data-variant='color'] .cf-grain.cf-warm {
+    background: var(--cf-grain), linear-gradient(135deg, #ff8a3d 0%, #ff5f7e 55%, #a66bff 100%);
+    box-shadow: 0 6px 16px -6px rgb(255 110 90 / 0.5);
+}
+html[data-variant='color'] .cf-grain.cf-cool {
+    background: var(--cf-grain), linear-gradient(135deg, #14b8a6 0%, #38bdf8 50%, #6366f1 100%);
+    box-shadow: 0 6px 16px -6px rgb(56 160 248 / 0.5);
+}
+html[data-variant='color'] .cf-grain.cf-danger {
+    background: var(--cf-grain), linear-gradient(135deg, #fb7185 0%, #f43f5e 60%, #e11d48 100%);
+    box-shadow: 0 6px 16px -6px rgb(244 63 94 / 0.5);
+}
+
+/* Import drop zone: pastel mesh instead of a grey dashed box */
+html[data-variant='color'] #imp-drop {
+    border-style: solid;
+    border-width: 1px;
+    border-color: rgb(0 0 0 / 0.06);
+    background:
+        var(--cf-grain), radial-gradient(14rem 8rem at 15% 20%, #ffe1cf, transparent 70%),
+        radial-gradient(14rem 8rem at 85% 30%, #dcd0ff, transparent 70%),
+        radial-gradient(16rem 9rem at 50% 110%, #cfe8ff, transparent 70%), #fff;
+    background-blend-mode: soft-light, normal, normal, normal, normal;
+}
+html[data-variant='color'] #imp-drop:hover,
+html[data-variant='color'] #imp-drop[data-over='true'] {
+    border-color: #b79cff;
+}
+html[data-variant='color'].dark #imp-drop {
+    border-color: rgb(255 255 255 / 0.08);
+    background:
+        radial-gradient(14rem 8rem at 15% 20%, rgb(255 140 90 / 0.16), transparent 70%),
+        radial-gradient(14rem 8rem at 85% 30%, rgb(160 120 255 / 0.18), transparent 70%),
+        radial-gradient(16rem 9rem at 50% 110%, rgb(80 160 255 / 0.16), transparent 70%), #18181b;
+}
+
+/* Segmented tabs inside dialogs (Your computer / From a URL) and the library tabs */
+html[data-variant='color'] [role='tablist'] {
+    border-radius: 9999px;
+}
+html[data-variant='color'] [role='tablist'] > [role='tab'] {
+    border-radius: 9999px;
+}
+
+/* Share stepper: gradient progress + active dot */
+html[data-variant='color'] #share-progress {
+    background: linear-gradient(90deg, #ff9a6b, #a67bff, #5aa9ff);
+}
+html[data-variant='color'] .step-dot.bg-brand-50 {
+    background: linear-gradient(135deg, #9d6bff, #ff7ab6);
+    color: #fff;
+    box-shadow: none;
+}
+
+/* Inputs: pill-ish rounding and a violet focus ring */
+html[data-variant='color'] dialog input[type='text'],
+html[data-variant='color'] dialog input[type='url'],
+html[data-variant='color'] dialog input[type='password'],
+html[data-variant='color'] dialog button[aria-haspopup='listbox'] {
+    border-radius: 0.75rem;
+}
+html[data-variant='color'] dialog input:focus {
+    border-color: #a78bfa;
+    --tw-ring-color: rgb(167 139 250 / 0.3);
+}
+
+/* Dialogs: rounder */
+html[data-variant='color'] dialog {
+    border-radius: 1.5rem;
+}
+
+/* Live-update hint: a little amber spark */
+html[data-variant='color'] .hgi-zap.text-brand-500 {
+    color: #f59e0b;
+}
+
+/* Search: rounder dialog, coloured result tiles come from colorful.js */
+html[data-variant='color'] #search-results [aria-selected='true'] {
+    background: linear-gradient(90deg, rgb(167 139 250 / 0.12), rgb(255 122 182 / 0.08));
+}
+
+/* Tiles must still respect Tailwind's .hidden (e.g. the input icon in Compare mode) */
+html[data-variant='color'] .cf-tile.hidden {
+    display: none;
+}
+
+/* Sliding highlights (app.js setupPill): take the chip's own hue and the variant's pill shape */
+html[data-variant='color'] .pill-host > .pill {
+    border-radius: 9999px;
+}
+html[data-variant='color'] #task-chips > .pill {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1, #21804f) 20%, white),
+        color-mix(in oklab, var(--c2, #21804f) 20%, white)
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c1, #21804f) 30%, transparent);
+}
+html[data-variant='color'].dark #task-chips > .pill {
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--c1, #21804f) 22%, transparent),
+        color-mix(in oklab, var(--c2, #21804f) 22%, transparent)
+    );
+}
+html[data-variant='color'] #mode-switch > .pill {
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.04),
+        0 2px 8px -2px rgb(150 110 255 / 0.35);
+}
+/* Download ▾ split button keeps its joined shape in the pill style */
+html[data-variant='color'] .btn-primary.split-l {
+    border-radius: 9999px 0 0 9999px;
+    padding-right: 0.75rem;
+}
+html[data-variant='color'] .btn-primary.split-r {
+    border-radius: 0 9999px 9999px 0;
+    padding-left: 0.5rem;
+    padding-right: 0.6rem;
+    border-left: 1px solid rgb(255 255 255 / 0.2);
+}

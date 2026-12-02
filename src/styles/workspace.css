@@ -1,0 +1,200 @@
+/* Workspace-specific styles ported from prototype/assets/prototype.css */
+
+/* The scrolling content area keeps its right edge in line with the toolbar above:
+   always reserve the 10px scrollbar track, and take those 10px out of the right padding (16px → 6px). */
+@media (pointer: fine) {
+    .ws-scroll {
+        scrollbar-gutter: stable;
+    }
+    @media (min-width: 640px) {
+        .ws-scroll {
+            padding-right: calc(1rem - 10px);
+        }
+    }
+    /* 12px side padding on small screens */
+    @media (max-width: 639px) {
+        .ws-scroll {
+            padding-right: 2px;
+        }
+    }
+}
+
+/* Line-number markers in dark mode (light colours live in app.css) */
+.dark .gm-changed {
+    color: #fcd34d;
+}
+.dark .gm-removed,
+.dark .gm-err {
+    color: #fda4af;
+}
+.dark .gm-added {
+    color: #86efac;
+}
+
+/* Editable editors: the coloured copy sits over the textarea (see code-editor.tsx) */
+.editor-hl {
+    color: rgb(30 41 59);
+}
+.dark .editor-hl {
+    color: rgb(241 245 249);
+}
+.dark textarea.has-hl::selection {
+    background: rgb(76 184 128 / 0.28);
+}
+
+/* Download ▾ split button: the chevron turns while the menu is open */
+.dl-chevron {
+    transition: transform 0.2s ease;
+}
+[aria-expanded='true'] > .dl-chevron {
+    transform: rotate(180deg);
+}
+
+@keyframes ws-drop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes ws-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes ws-menu-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes ws-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Things that appear settle in instead of popping */
+    .ws-drop-in {
+        animation: ws-drop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ws-pop {
+        animation: pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ws-rise {
+        animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gm {
+        animation: ws-fade 0.3s ease-out;
+    }
+    #drop-overlay {
+        animation: pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #result-dot {
+        animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Menus open with a short drop; their groups rise in */
+    #task-menu,
+    #to-compare-menu[data-state='open'],
+    #actions-menu[data-state='open'],
+    #dl-menu[data-state='open'] {
+        animation: ws-menu-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transform-origin: top;
+    }
+    #to-compare-menu[data-state='open'],
+    #actions-menu[data-state='open'],
+    #dl-menu[data-state='open'] {
+        transform-origin: top right;
+    }
+    #dl-menu[data-state='open'] {
+        animation-duration: 0.2s;
+    }
+    #dl-menu[data-state='open'][data-side='top'] {
+        animation-name: ws-menu-in-up;
+        transform-origin: bottom right;
+    }
+    #task-menu [role='group'],
+    #task-menu > div > div {
+        animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #to-compare-menu[data-state='open'] [role='menuitem'] {
+        animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #to-compare-menu[data-state='open'] [role='menuitem']:nth-of-type(2) {
+        animation-delay: 40ms;
+    }
+    #dl-menu[data-state='open'] [data-dl] {
+        animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Compare: the middle strip and B arrive after A */
+    #cmp-middle,
+    #b-block {
+        animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #cmp-middle {
+        animation-delay: 60ms;
+    }
+    #b-block {
+        animation-delay: 120ms;
+    }
+
+    /* Hover: icons hint at what the button does */
+    .nudge {
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :is(a, button):hover > .nudge-down {
+        transform: translateY(1.5px);
+    }
+    :is(a, button):hover > .nudge-up {
+        transform: translateY(-1.5px);
+    }
+    :is(a, button):hover > .nudge-sparkle {
+        transform: rotate(-12deg) scale(1.12);
+    }
+    :is(a, button):hover > .nudge-share {
+        transform: rotate(-8deg) scale(1.06);
+    }
+    :is(a, button):hover > .nudge-tilt {
+        transform: rotate(-8deg);
+    }
+    :is(a, button):hover > .nudge-lift {
+        transform: translateY(-1px);
+    }
+    :is(a, button):hover > .nudge-spin {
+        transform: rotate(180deg);
+        transition-duration: 0.45s;
+    }
+}
+
+/* Phones: the input header keeps its text labels by tightening padding and dropping the decorative icon */
+@media (max-width: 639px) {
+    #a-block > div:first-child {
+        padding-left: 0.75rem;
+        padding-right: 0.25rem;
+    }
+    #a-block > div:first-child button {
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
+    }
+    #input-icon {
+        display: none;
+    }
+}

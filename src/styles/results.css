@@ -1,0 +1,259 @@
+/* Result, share and library styles ported from prototype/assets/prototype.css */
+
+/* ---------- Result: tree view ---------- */
+.tree-chev {
+    transition: transform 0.15s ease;
+}
+.tree-chev.is-open {
+    transform: rotate(90deg);
+}
+/* The row behaves like the prototype's <summary>: no press-in */
+.tree-row:active {
+    transform: none !important;
+}
+
+/* ---------- Result: Compare list ---------- */
+/* The difference you clicked stays highlighted */
+.diff-row.is-shown {
+    background: rgb(241 245 249);
+}
+.dark .diff-row.is-shown {
+    background: rgb(255 255 255 / 0.05);
+}
+/* A/B line hint shows on hover, focus and for the row you clicked */
+.diff-row .diff-where {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.diff-row:hover .diff-where,
+.diff-row:focus-visible .diff-where,
+.diff-row.is-shown .diff-where {
+    opacity: 1;
+}
+@media (hover: none) {
+    .diff-row .diff-where {
+        opacity: 1;
+    }
+}
+
+/* ---------- Loading placeholder (shared page) ---------- */
+.sk {
+    border-radius: 0.375rem;
+    background: rgb(226 232 240);
+}
+.dark .sk {
+    background: rgb(255 255 255 / 0.08);
+}
+
+/* ---------- "Copied" confirmation on copy buttons ---------- */
+.copied {
+    color: #1c6642 !important;
+}
+.dark .copied {
+    color: #6ee7a0 !important;
+}
+
+@keyframes tree-open {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bar-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Tree: a branch's children ease in when it opens */
+    .tree-children {
+        animation: tree-open 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Icons hint at what their button does */
+    .hv-icon {
+        transition: transform 0.25s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    :is(a, button):hover > .hv-sparkles {
+        transform: rotate(-12deg) scale(1.12);
+    }
+    :is(a, button):hover > .hv-arrow,
+    :is(a, button):hover .hv-link-out {
+        transform: translateX(2px);
+    }
+    :is(a, button):hover > .hv-download {
+        transform: translateY(1.5px);
+    }
+    :is(a, button):hover > .hv-delete {
+        transform: rotate(-8deg);
+    }
+    :is(a, button):hover > .hv-bookmark {
+        transform: translateY(-1px);
+    }
+    :is(a, button):hover > .hv-share {
+        transform: rotate(-8deg) scale(1.06);
+    }
+
+    /* Share dialog: progress dots, then the "link ready" step pops in */
+    .step-dot {
+        transition:
+            background-color 0.3s ease,
+            color 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+    .step-dot .step-tick {
+        animation: pop 0.35s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .share-step-1 {
+        animation: rise 0.3s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .share-step-2 {
+        animation: rise 0.3s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .share-step-2 > :first-child {
+        animation: pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    .share-step-2 > :nth-child(n + 2) {
+        animation: part-in 0.4s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) both;
+        animation-delay: 120ms;
+    }
+    .share-step-2 > :nth-child(n + 3) {
+        animation-delay: 180ms;
+    }
+    .share-step-2 .share-ok-icon {
+        animation: badge-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 80ms both;
+    }
+
+    /* Shared page: wrong-password message settles in */
+    .pw-error {
+        animation: drop-in 0.3s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+
+    /* Library: the storage bar fills */
+    .stat-bar {
+        animation: bar-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+        transform-origin: left;
+    }
+
+    /* My library: rows cascade in (on load and when switching tabs), lift on hover */
+    .lib-list[data-cascade] > li {
+        animation: enter 0.5s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) both;
+        animation-delay: 40ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(2) {
+        animation-delay: 85ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(3) {
+        animation-delay: 130ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(4) {
+        animation-delay: 175ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(5) {
+        animation-delay: 220ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(6) {
+        animation-delay: 265ms;
+    }
+    .lib-list[data-cascade] > li:nth-child(n + 7) {
+        animation-delay: 310ms;
+    }
+    .lib-row {
+        transition:
+            transform 0.25s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)),
+            box-shadow 0.25s ease,
+            border-color 0.2s ease,
+            opacity 0.26s ease;
+    }
+    .lib-row .lib-tile {
+        transition: transform 0.25s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .lib-row:hover .lib-tile {
+        transform: scale(1.06);
+    }
+}
+
+/* ==========================================================================
+   Security tools: the same motion language as the workspace — lists cascade in,
+   changed values settle, tiles lift on hover, Generate turns once per new set.
+   ========================================================================== */
+@keyframes sec-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sec-cascade > * {
+        animation: enter 0.45s var(--ease-out) both;
+        animation-delay: 30ms;
+    }
+    .sec-cascade > :nth-child(2) {
+        animation-delay: 70ms;
+    }
+    .sec-cascade > :nth-child(3) {
+        animation-delay: 110ms;
+    }
+    .sec-cascade > :nth-child(4) {
+        animation-delay: 150ms;
+    }
+    .sec-cascade > :nth-child(5) {
+        animation-delay: 190ms;
+    }
+    .sec-cascade > :nth-child(n + 6) {
+        animation-delay: 230ms;
+    }
+    /* A value that changed in place (digests while typing, the strength verdict) */
+    .sec-swap {
+        animation: rise 0.3s var(--ease-out);
+    }
+    .sec-pop {
+        animation: pop 0.3s var(--ease-out);
+    }
+    .sec-turn {
+        animation: sec-turn 0.55s var(--ease-out);
+    }
+    .sec-seg {
+        transition: background-color 0.35s ease;
+    }
+    .sec-row {
+        transition: background-color 0.2s ease;
+    }
+    .sec-tile {
+        transition:
+            transform 0.2s var(--ease-out),
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+    .sec-tile:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -6px rgb(15 23 42 / 0.18);
+    }
+    .sec-tile:active {
+        transform: scale(0.98);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    /* The loading outline fades in after a beat, so a fast load never flashes it */
+    .sec-skeleton {
+        animation: fade 0.25s ease-out 120ms both;
+    }
+}
+
+/* Library activity: the day bars rise from the baseline */
+@keyframes col-rise {
+    from {
+        transform: scaleY(0);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .lib-col {
+        transform-origin: bottom;
+        animation: col-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+}

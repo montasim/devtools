@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en" data-variant="color">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Terms of Service · DevTools (colorful)</title>
+        <meta
+            name="description"
+            content="The straightforward rules for using our free tools — written for humans, not lawyers"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+        <link rel="stylesheet" href="../assets/colorful.css" />
+        <script>
+            window.SHARE_BASE = '/c/';
+        </script>
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#content"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to content</a
+        >
+
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <nav
+                    aria-label="Breadcrumb"
+                    class="hidden items-center gap-1.5 text-sm text-slate-500 md:flex dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <span class="font-medium text-slate-900 dark:text-white" aria-current="page"
+                        >Terms of Service</span
+                    >
+                </nav>
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i
+                    ><span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the header -->
+        <main id="legal-page" class="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            <!-- Page header -->
+            <section
+                class="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            >
+                <div class="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6">
+                    <div class="flex items-start gap-4">
+                        <span
+                            data-enter
+                            style="--i: 0"
+                            class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/30"
+                            ><i class="hgi-stroke hgi-legal-document-01 text-2xl"></i
+                        ></span>
+                        <div data-enter-group style="--g: 1">
+                            <h1
+                                class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+                            >
+                                Terms of Service
+                            </h1>
+                            <p class="mt-1 text-slate-600 dark:text-slate-300">
+                                The straightforward rules for using our free tools — written for
+                                humans, not lawyers
+                            </p>
+                            <p
+                                class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                <span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-calendar-03"></i>Last updated November
+                                    30, 2026</span
+                                ><span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-clock-01"></i
+                                    ><span data-read></span> min read</span
+                                ><span class="inline-flex items-center gap-1"
+                                    ><i class="hgi-stroke hgi-list-view"></i>8 sections</span
+                                >
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div
+                class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]"
+            >
+                <!-- On this page: sticky on wide screens, a dropdown on small ones -->
+                <aside data-enter style="--i: 4" class="lg:sticky lg:top-6 lg:self-start">
+                    <details
+                        class="group rounded-xl border border-slate-200 bg-white lg:hidden dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <summary
+                            class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium"
+                        >
+                            On this page<i
+                                class="hgi-stroke hgi-arrow-down-01 transition-transform group-open:rotate-180"
+                            ></i>
+                        </summary>
+                        <ol class="space-y-0.5 border-t border-slate-200 p-2 dark:border-white/10">
+                            <li>
+                                <a
+                                    href="#agreement"
+                                    data-toc="agreement"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >1</span
+                                    >Agreement to Terms</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#service"
+                                    data-toc="service"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >2</span
+                                    >What We Provide</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#responsibilities"
+                                    data-toc="responsibilities"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >3</span
+                                    >Your Responsibilities</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#intellectual-property"
+                                    data-toc="intellectual-property"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >4</span
+                                    >Intellectual Property</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#disclaimer"
+                                    data-toc="disclaimer"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >5</span
+                                    >Disclaimer of Warranties</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#liability"
+                                    data-toc="liability"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >6</span
+                                    >Limitation of Liability</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#termination"
+                                    data-toc="termination"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >7</span
+                                    >Termination</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#contact"
+                                    data-toc="contact"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >8</span
+                                    >Contact Us</a
+                                >
+                            </li>
+                        </ol>
+                    </details>
+                    <div class="hidden lg:block">
+                        <p
+                            class="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                        >
+                            On this page
+                        </p>
+                        <ol class="space-y-0.5">
+                            <li>
+                                <a
+                                    href="#agreement"
+                                    data-toc="agreement"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >1</span
+                                    >Agreement to Terms</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#service"
+                                    data-toc="service"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >2</span
+                                    >What We Provide</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#responsibilities"
+                                    data-toc="responsibilities"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >3</span
+                                    >Your Responsibilities</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#intellectual-property"
+                                    data-toc="intellectual-property"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >4</span
+                                    >Intellectual Property</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#disclaimer"
+                                    data-toc="disclaimer"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >5</span
+                                    >Disclaimer of Warranties</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#liability"
+                                    data-toc="liability"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >6</span
+                                    >Limitation of Liability</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#termination"
+                                    data-toc="termination"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >7</span
+                                    >Termination</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="#contact"
+                                    data-toc="contact"
+                                    class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=true]:bg-brand-50 aria-[current=true]:font-medium aria-[current=true]:text-brand-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white dark:aria-[current=true]:bg-brand-500/10 dark:aria-[current=true]:text-brand-300"
+                                    ><span
+                                        class="w-4 text-right text-xs tabular-nums text-slate-400"
+                                        >8</span
+                                    >Contact Us</a
+                                >
+                            </li>
+                        </ol>
+                        <a
+                            href="https://montasim.dev/projects/devtools/contact"
+                            target="_blank"
+                            rel="noopener"
+                            class="mt-6 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm hover:border-brand-300 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand-500/40"
+                        >
+                            <i
+                                class="hgi-stroke hgi-message-01 mt-0.5 text-lg text-brand-600 dark:text-brand-400"
+                            ></i>
+                            <span
+                                ><span class="block font-medium text-slate-900 dark:text-white"
+                                    >Questions?</span
+                                ><span class="block text-slate-500 dark:text-slate-400"
+                                    >Get in touch, we reply within 30 days.</span
+                                ></span
+                            >
+                        </a>
+                    </div>
+                </aside>
+
+                <div id="content" class="min-w-0 space-y-4">
+                    <section
+                        id="agreement"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">1.</span
+                            >Agreement to Terms
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Using our tools means you're okay with these straightforward rules.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    By using DevTools, you&apos;re agreeing to a simple deal: we
+                                    provide free tools that respect your privacy, and you use them
+                                    responsibly. That&apos;s it.
+                                </p>
+                                <p>
+                                    These terms exist to protect both of us. If any part
+                                    doesn&apos;t work for you, you&apos;re free to stop using the
+                                    service at any time.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="service"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">2.</span
+                            >What We Provide
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Free, browser-based developer tools — no installs, no accounts, no
+                            catch.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    DevTools is a free suite of 56 browser-based utilities for
+                                    developers. Everything runs locally in your browser:
+                                </p>
+                                <ul>
+                                    <li>
+                                        JSON formatting, validation, diffing, and transformation
+                                    </li>
+                                    <li>Text comparison, cleaning, and case conversion</li>
+                                    <li>Base64, URL, and HTML entity encoding/decoding</li>
+                                    <li>Hashing, password generation, and cryptography</li>
+                                    <li>Network tools, reference tables, and more</li>
+                                </ul>
+                                <p>
+                                    We do our best to keep things running smoothly, but like any
+                                    free service, we can&apos;t promise 100% uptime. We may
+                                    occasionally update, pause, or change features as we improve
+                                    things.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="responsibilities"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">3.</span
+                            >Your Responsibilities
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            A short, reasonable list — mostly common sense.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    We keep the rules simple because we trust you to use good
+                                    judgment. Just:
+                                </p>
+                                <ul>
+                                    <li>
+                                        <strong>Use the tools lawfully</strong> &mdash; don&apos;t
+                                        do anything illegal with them
+                                    </li>
+                                    <li>
+                                        <strong>Play fair</strong> &mdash; don&apos;t try to break,
+                                        overload, or hack the service
+                                    </li>
+                                    <li>
+                                        <strong>Be respectful</strong> &mdash; these tools are
+                                        shared by everyone
+                                    </li>
+                                </ul>
+                                <p>
+                                    In short: use DevTools the way you&apos;d want others to use a
+                                    service you built.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="intellectual-property"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">4.</span
+                            >Intellectual Property
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Your data is yours. Our code is ours. Simple.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    The DevTools platform, its design, and its source code belong to
+                                    DevTools and are protected by copyright and intellectual
+                                    property laws.
+                                </p>
+                                <div class="legal-box tone-info">
+                                    <p>
+                                        What you put in, stays yours. Any text, JSON, files, or
+                                        other data you input into our tools remains 100% your
+                                        property. We process it only to give you the result you
+                                        asked for &mdash; nothing more.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="disclaimer"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">5.</span
+                            >Disclaimer of Warranties
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            We built these tools carefully, but use professional judgment for
+                            critical work.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    We build these tools with care and test them thoroughly, but
+                                    they&apos;re provided &quot;as is&quot; and &quot;as
+                                    available&quot; &mdash; without formal warranties. Specifically:
+                                </p>
+                                <ul>
+                                    <li>Results are not guaranteed to be error-free</li>
+                                    <li>Tools may not fit every specific use case</li>
+                                    <li>Service may occasionally be unavailable</li>
+                                </ul>
+                                <p>
+                                    <strong>Practical advice:</strong> For production code,
+                                    security-sensitive operations, or legal/compliance work, always
+                                    double-check results with your own verification. These tools are
+                                    a fast starting point, not a substitute for professional review.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="liability"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">6.</span
+                            >Limitation of Liability
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Free tools come with reasonable limits on our liability.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    Since DevTools is free and all processing happens in your
+                                    browser, our liability is limited to the maximum extent
+                                    permitted by law. We&apos;re not liable for indirect,
+                                    incidental, or consequential damages.
+                                </p>
+                                <p>
+                                    In plain terms: we give you free tools that run on your machine.
+                                    If something goes wrong, we&apos;ll do our best to help &mdash;
+                                    but we can&apos;t be held responsible for losses beyond our
+                                    control.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="termination"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">7.</span
+                            >Termination
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            You can stop anytime. We can too, if the rules are broken.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    You can stop using DevTools at any time &mdash; no notice
+                                    needed, no strings attached.
+                                </p>
+                                <p>
+                                    On our end, we may restrict access if these terms are violated,
+                                    but that&apos;s a last resort we&apos;ve never needed to use.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="contact"
+                        data-reveal
+                        class="legal-section scroll-mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <h2
+                            class="flex items-baseline gap-3 text-lg font-semibold text-slate-900 dark:text-white"
+                        >
+                            <span class="text-sm font-medium tabular-nums text-slate-400">8.</span
+                            >Contact Us
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Questions about these terms? We're happy to clarify.
+                        </p>
+                        <div class="legal mt-4">
+                            <div>
+                                <p>
+                                    If anything in these terms is unclear or you want to discuss
+                                    them, reach out:
+                                </p>
+                                <div class="legal-box">
+                                    <p class="font-medium">
+                                        <a
+                                            href="https://montasim.dev/projects/devtools/contact"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Contact us</a
+                                        >
+                                    </p>
+                                    <p>We respond to every inquiry within 30 days.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ============ Footer (rendered by app.js) ============ -->
+            <footer
+                data-site-footer
+                class="mt-8 border-t border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            ></footer>
+        </main>
+
+        <!-- ============ Shared dialogs ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script src="../assets/colorful.js"></script>
+        <script src="../assets/legal.js"></script>
+    </body>
+</html>

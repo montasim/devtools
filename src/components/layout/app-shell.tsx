@@ -1,0 +1,72 @@
+import { type ReactNode, useEffect } from 'react';
+
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { startClock } from '@/stores/clock-store';
+import { connectTheme } from '@/stores/theme-store';
+import { openSearch, openShortcuts, useUiStore } from '@/stores/ui-store';
+
+import { SearchCommand } from './search-command';
+import { ShortcutsDialog } from './shortcuts-dialog';
+import { SiteHeader } from './site-header';
+
+const isTyping = (el: Element | null) =>
+    !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el as HTMLElement).isContentEditable);
+
+/** Header, global dialogs (⌘K search, shortcuts), toasts and app-wide keyboard shortcuts. */
+export function AppShell({ children }: { children: ReactNode }) {
+    const searchOpen = useUiStore((s) => s.searchOpen);
+    const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
+    const setSearchOpen = useUiStore((s) => s.setSearchOpen);
+    const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
+
+    // Browser-only stores: the theme (follows the system until one is picked) and the clock
+    useEffect(() => {
+        const stopTheme = connectTheme();
+        const stopClock = startClock();
+        return () => {
+            stopTheme();
+            stopClock();
+        };
+    }, []);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const typing = isTyping(document.activeElement);
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openSearch();
+            } else if (!typing && e.key === '/') {
+                e.preventDefault();
+                openSearch();
+            } else if (!typing && e.key === '?') {
+                e.preventDefault();
+                openShortcuts();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    return (
+        <TooltipProvider>
+            <div className="flex h-dvh flex-col overflow-hidden">
+                <a
+                    href="#main"
+                    className="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+                >
+                    Skip to content
+                </a>
+                <SiteHeader onSearch={openSearch} onShortcuts={openShortcuts} />
+                {children}
+            </div>
+            <SearchCommand
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+                onShowShortcuts={openShortcuts}
+            />
+            <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+            <Toaster />
+        </TooltipProvider>
+    );
+}

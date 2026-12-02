@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Legal pages (Privacy, Terms, Cookies, Disclaimer): readable prose from plain tags.
+   Ported from prototype.css. Kept in the components layer so utilities still win,
+   as they did over the prototype's stylesheet.
+   ========================================================================== */
+@layer components {
+    .legal {
+        color: rgb(71 85 105);
+        font-size: 0.9375rem;
+        line-height: 1.7;
+    }
+    .dark .legal {
+        color: rgb(203 213 225);
+    }
+    .legal > * + * {
+        margin-top: 0.9rem;
+    }
+    .legal div > * + * {
+        margin-top: 0.75rem;
+    }
+    .legal h3 {
+        margin-top: 1.25rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: rgb(15 23 42);
+    }
+    .dark .legal h3 {
+        color: #fff;
+    }
+    .legal strong {
+        font-weight: 600;
+        color: rgb(30 41 59);
+    }
+    .dark .legal strong {
+        color: rgb(241 245 249);
+    }
+    .legal ul {
+        padding-left: 1.25rem;
+        list-style: disc;
+    }
+    .legal ul > li + li {
+        margin-top: 0.35rem;
+    }
+    .legal li::marker {
+        color: #21804f;
+    }
+    .legal a {
+        color: #1c6642;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .dark .legal a {
+        color: #6ee7a0;
+    }
+
+    .legal-box {
+        border: 1px solid rgb(226 232 240);
+        background: rgb(248 250 252);
+        border-radius: 0.75rem;
+        padding: 1rem;
+    }
+    .dark .legal-box {
+        border-color: rgb(255 255 255 / 0.1);
+        background: rgb(255 255 255 / 0.03);
+    }
+    .legal-box.tone-ok {
+        border-color: rgb(187 236 205);
+        background: rgb(240 250 244);
+    }
+    .legal-box.tone-info {
+        border-color: rgb(191 219 254);
+        background: rgb(239 246 255);
+    }
+    .dark .legal-box.tone-ok {
+        border-color: rgb(47 168 102 / 0.3);
+        background: rgb(47 168 102 / 0.08);
+    }
+    .dark .legal-box.tone-info {
+        border-color: rgb(59 130 246 / 0.3);
+        background: rgb(59 130 246 / 0.08);
+    }
+    .legal-box p {
+        margin: 0;
+    }
+    .legal-box p + p {
+        margin-top: 0.35rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Section cards lift slightly on hover */
+    .legal-section {
+        transition:
+            box-shadow 0.25s ease,
+            border-color 0.25s ease;
+    }
+    .legal-section:hover {
+        box-shadow: 0 6px 20px -12px rgb(15 23 42 / 0.2);
+    }
+
+    /* Scroll reveal (useReveal adds .motion to the scroll area and .is-in as items come on screen; --d staggers) */
+    .motion [data-reveal] {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(3px);
+        transition:
+            opacity 0.8s var(--ease-out),
+            transform 0.8s var(--ease-out),
+            filter 0.8s var(--ease-out);
+        transition-delay: var(--d, 0ms);
+    }
+    .motion [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}

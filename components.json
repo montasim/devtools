@@ -1,27 +1,21 @@
 {
     "$schema": "https://ui.shadcn.com/schema.json",
-    "style": "radix-nova",
-    "rsc": true,
+    "style": "new-york",
+    "rsc": false,
     "tsx": true,
     "tailwind": {
         "config": "",
-        "css": "app/globals.css",
-        "baseColor": "neutral",
+        "css": "src/styles/app.css",
+        "baseColor": "slate",
         "cssVariables": true,
         "prefix": ""
     },
-    "iconLibrary": "tabler",
-    "rtl": false,
-    "menuColor": "default",
-    "menuAccent": "bold",
+    "iconLibrary": "lucide",
     "aliases": {
         "components": "@/components",
         "utils": "@/lib/utils",
         "ui": "@/components/ui",
         "lib": "@/lib",
         "hooks": "@/hooks"
-    },
-    "registries": {
-        "@shadcnblocks": "https://shadcnblocks.com/r/{name}.json"
     }
 }

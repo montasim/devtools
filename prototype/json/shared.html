@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Served at /<shortcode>: resolve every relative link from /json/ -->
+        <base href="/json/" />
+        <title>Shared link · DevTools</title>
+        <meta name="description" content="A read-only copy of JSON someone shared with you." />
+        <meta name="robots" content="noindex" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#shared"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to content</a
+        >
+
+        <!-- ============ Global header (same as every page) ============ -->
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <nav
+                    aria-label="Breadcrumb"
+                    class="hidden items-center gap-1.5 text-sm text-slate-500 md:flex dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <div class="relative">
+                        <button
+                            type="button"
+                            data-tools-trigger=""
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            class="inline-flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5 dark:hover:text-white"
+                            title="Open a tool"
+                        >
+                            All tools<i
+                                class="hgi-stroke hgi-arrow-down-01 text-xs text-slate-400"
+                            ></i>
+                        </button>
+                        <div
+                            data-tools-menu
+                            hidden
+                            role="menu"
+                            aria-label="All tools"
+                            class="absolute left-0 top-9 z-50 w-[min(calc(100vw-1.5rem),1040px)] rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                        ></div>
+                    </div>
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <a
+                        href="index.html"
+                        class="rounded-md px-1.5 py-1 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white"
+                        >JSON</a
+                    >
+                    <i class="hgi-stroke hgi-arrow-right-01 text-xs"></i>
+                    <span class="font-medium text-slate-900 dark:text-white" aria-current="page"
+                        >Shared link</span
+                    >
+                </nav>
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i
+                    ><span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toolbar for the shared item (same slim bar as the workspace toolbar); filled in by shared.js -->
+        <section
+            id="shared-bar"
+            hidden
+            class="sticky top-14 z-30 border-b border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+        ></section>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the header -->
+        <main
+            id="shared"
+            data-enter-group
+            class="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+            aria-live="polite"
+        >
+            <!-- Loading placeholder: replaced as soon as the shared item is read -->
+            <div
+                class="skeleton grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+                aria-label="Loading the shared item"
+            >
+                <div
+                    class="h-[calc(100dvh-8rem-2px)] min-h-[320px] rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900"
+                >
+                    <div class="sk h-4 w-32"></div>
+                    <div class="sk mt-6 h-3 w-3/4"></div>
+                    <div class="sk mt-3 h-3 w-2/3"></div>
+                    <div class="sk mt-3 h-3 w-1/2"></div>
+                </div>
+                <div
+                    class="hidden h-[calc(100dvh-8rem-2px)] min-h-[320px] rounded-xl border border-slate-200 bg-white p-4 xl:block dark:border-white/10 dark:bg-zinc-900"
+                >
+                    <div class="sk h-4 w-24"></div>
+                    <div class="sk mt-6 h-3 w-1/3"></div>
+                    <div class="sk mt-3 h-3 w-1/2"></div>
+                    <div class="sk mt-3 h-3 w-2/5"></div>
+                    <div class="sk mt-3 h-3 w-1/2"></div>
+                    <div class="sk mt-3 h-3 w-1/4"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ============ Shared dialogs ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Copy result</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd>
+                        <kbd class="kbd">Shift</kbd> <kbd class="kbd">C</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script src="../assets/shared.js"></script>
+    </body>
+</html>

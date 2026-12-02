@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>DevTools · Free developer tools that run in your browser</title>
+        <meta
+            name="description"
+            content="Format JSON, encode Base64, test a regex and more. Free developer tools that run in your browser: no installs, no sign-ups, your data stays on your device."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://cdn.hugeicons.com/font/hgi-stroke-rounded.css" />
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script src="../assets/tailwind.config.js"></script>
+        <link rel="stylesheet" href="../assets/prototype.css" />
+    </head>
+    <body
+        class="flex h-[100dvh] flex-col overflow-hidden bg-slate-50 font-sans text-slate-800 dark:bg-zinc-950 dark:text-slate-100"
+    >
+        <a
+            href="#tools"
+            class="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+            >Skip to tools</a
+        >
+
+        <!-- ============ Global header (same as every page) ============ -->
+        <header
+            class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-zinc-950/85"
+        >
+            <div class="flex h-14 items-center gap-3 px-3 sm:px-4">
+                <a
+                    href="home.html"
+                    class="logo flex shrink-0 items-center gap-2"
+                    aria-label="DevTools home"
+                    aria-current="page"
+                >
+                    <svg class="logo-mark size-8" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor" />
+                        <path
+                            d="m9 10.5 5.5 5.5L9 21.5"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            class="logo-cursor"
+                            d="M17.5 21.5H23"
+                            stroke="#fff"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                    <span class="logo-text hidden text-lg font-semibold tracking-tight sm:inline"
+                        >DevTools</span
+                    >
+                </a>
+                <button
+                    type="button"
+                    data-action="open-search"
+                    class="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                >
+                    <i class="hgi-stroke hgi-search-01"></i
+                    ><span class="flex-1 truncate text-left">Search everything…</span>
+                    <kbd
+                        class="hidden rounded border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900"
+                        ><span data-mod>Ctrl</span> K</kbd
+                    >
+                </button>
+                <a
+                    href="library.html"
+                    class="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Saved, shared and recent work from every tool"
+                    aria-label="My library"
+                    ><i class="hgi-stroke hgi-folder-library text-lg"></i
+                    ><span class="hidden lg:inline">My library</span></a
+                >
+                <button
+                    type="button"
+                    data-action="open-shortcuts"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    aria-label="Keyboard shortcuts"
+                    title="Keyboard shortcuts (?)"
+                >
+                    <i class="hgi-stroke hgi-keyboard text-lg"></i>
+                </button>
+                <button
+                    type="button"
+                    data-action="toggle-theme"
+                    class="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    title="Switch theme"
+                >
+                    <i data-theme-icon class="hgi-stroke hgi-moon-02 text-lg"></i
+                    ><span class="sr-only" data-theme-label>Dark mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Only this area scrolls, so the scrollbar starts below the header -->
+        <main id="home" class="scroll-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+            <!-- ============ Hero ============ -->
+            <section
+                class="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            >
+                <div
+                    class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20"
+                >
+                    <div data-enter-group>
+                        <p
+                            class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1 pr-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                        >
+                            <span
+                                class="rounded-full bg-brand-50 px-2 py-0.5 font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30"
+                                ><span data-total></span> tools</span
+                            >
+                            Free · no sign-up · runs in your browser
+                        </p>
+                        <h1
+                            class="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+                        >
+                            Developer tools that just work.
+                        </h1>
+                        <p
+                            class="mt-4 max-w-lg text-lg leading-relaxed text-slate-600 dark:text-slate-300"
+                        >
+                            Paste, get the result, copy. Format JSON, encode Base64, test a regex
+                            and more, without installing anything.
+                        </p>
+
+                        <!-- The fastest way in: search -->
+                        <button
+                            type="button"
+                            data-action="open-search"
+                            class="mt-7 flex h-12 w-full max-w-lg items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-left text-slate-500 shadow-soft hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-zinc-950 dark:text-slate-400"
+                        >
+                            <i class="hgi-stroke hgi-search-01 text-lg"></i
+                            ><span class="flex-1 truncate"
+                                >What do you need? Try “json”, “base64”, “uuid”…</span
+                            >
+                            <kbd
+                                class="hidden rounded border border-slate-200 px-1.5 text-[11px] font-medium sm:inline dark:border-white/10"
+                                ><span data-mod>Ctrl</span> K</kbd
+                            >
+                        </button>
+
+                        <div class="mt-4 flex flex-wrap items-center gap-2">
+                            <a
+                                href="index.html"
+                                class="btn-primary inline-flex h-10 items-center gap-2 rounded-lg bg-brand-50 px-4 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30 dark:hover:bg-brand-500/20"
+                                ><i class="hgi-stroke hgi-source-code"></i>Open the JSON
+                                workspace</a
+                            >
+                            <a
+                                href="#tools"
+                                class="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5"
+                                >Browse all tools<i class="hgi-stroke hgi-arrow-down-01"></i
+                            ></a>
+                        </div>
+
+                        <p
+                            class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs text-slate-500 dark:text-slate-400"
+                        >
+                            Popular:
+                            <span id="popular" class="contents"></span>
+                        </p>
+                    </div>
+
+                    <!-- Live demo: JSON is typed in, then the result appears for a few tasks in turn -->
+                    <figure
+                        id="hero-demo"
+                        data-enter
+                        style="--i: 3"
+                        class="relative min-w-0"
+                        aria-label="Example: one JSON input, three results"
+                    >
+                        <div class="hero-glow" aria-hidden="true"></div>
+                        <div
+                            class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-950"
+                        >
+                            <div
+                                class="flex h-11 items-center gap-2 border-b border-slate-200 px-3 text-xs dark:border-white/10"
+                            >
+                                <i
+                                    class="hgi-stroke hgi-source-code ml-1 text-sm text-brand-600 dark:text-brand-400"
+                                ></i
+                                ><span class="font-semibold text-slate-900 dark:text-white"
+                                    >JSON</span
+                                >
+                                <!-- Task tabs; the pill slides to the active one -->
+                                <div
+                                    id="hero-tabs"
+                                    role="tablist"
+                                    aria-label="Example task"
+                                    class="relative ml-2 flex rounded-lg bg-slate-100 p-0.5 dark:bg-white/5"
+                                >
+                                    <span
+                                        id="hero-pill"
+                                        class="hero-pill absolute inset-y-0.5 left-0.5 rounded-md bg-white shadow-sm ring-1 ring-brand-200 dark:bg-zinc-800 dark:ring-brand-500/30"
+                                        aria-hidden="true"
+                                    ></span>
+                                </div>
+                                <span
+                                    class="ml-auto hidden items-center gap-1 text-slate-500 lg:inline-flex dark:text-slate-400"
+                                    ><i class="hgi-stroke hgi-zap text-brand-500"></i>Updates as you
+                                    type</span
+                                >
+                            </div>
+                            <div
+                                class="border-b border-dashed border-slate-200 bg-slate-50 px-4 py-3 font-mono text-[12px] leading-5 text-slate-600 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-300"
+                            >
+                                <span
+                                    class="mb-1 block font-sans text-[11px] font-medium uppercase tracking-wider text-slate-400"
+                                    >You paste</span
+                                >
+                                <span class="flex min-w-0 items-center"
+                                    ><span id="hero-in" class="truncate"></span
+                                    ><span
+                                        id="hero-caret"
+                                        class="hero-caret"
+                                        aria-hidden="true"
+                                    ></span
+                                ></span>
+                            </div>
+                            <div class="px-4 py-3">
+                                <span
+                                    class="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-slate-400"
+                                    >You get<span
+                                        id="hero-status"
+                                        class="hero-status ml-auto inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 font-sans text-[10px] normal-case tracking-normal text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30"
+                                        ><i class="hgi-stroke hgi-checkmark-circle-02"></i
+                                        ><span></span></span
+                                ></span>
+                                <pre
+                                    id="hero-out"
+                                    class="h-[11.5rem] overflow-hidden font-mono text-[12px] leading-5"
+                                ></pre>
+                            </div>
+                        </div>
+                        <figcaption
+                            class="mt-3 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+                        >
+                            <i
+                                class="hgi-stroke hgi-shield-01 text-brand-600 dark:text-brand-400"
+                            ></i
+                            >Runs on your device. Nothing is uploaded.
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- ============ Continue where you left off (only if there is something) ============ -->
+            <section id="continue" hidden data-reveal class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+                <div class="flex items-end justify-between gap-4">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                        Pick up where you left off
+                    </h2>
+                    <a
+                        href="library.html"
+                        class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
+                        >Open My library</a
+                    >
+                </div>
+                <ul
+                    id="continue-list"
+                    data-stagger
+                    class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                ></ul>
+            </section>
+
+            <!-- ============ All tools ============ -->
+            <section id="tools" class="mx-auto max-w-6xl scroll-mt-4 px-4 py-10 sm:px-6">
+                <div
+                    data-reveal
+                    class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+                >
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                            All tools
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Grouped by what you are working on.
+                        </p>
+                    </div>
+                    <label class="relative w-full sm:w-72">
+                        <span class="sr-only">Filter tools</span>
+                        <i
+                            class="hgi-stroke hgi-search-01 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        ></i>
+                        <input
+                            id="tool-filter"
+                            type="search"
+                            placeholder="Filter tools"
+                            autocomplete="off"
+                            class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-zinc-900"
+                        />
+                    </label>
+                </div>
+                <div id="tool-groups" class="mt-6 space-y-8"></div>
+                <p
+                    id="tool-empty"
+                    hidden
+                    class="mt-6 rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500 dark:border-white/15 dark:text-slate-400"
+                >
+                    No tools match that. Try a shorter word.
+                </p>
+            </section>
+
+            <!-- ============ How it works ============ -->
+            <section
+                class="border-y border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            >
+                <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+                    <h2 data-reveal class="text-lg font-semibold text-slate-900 dark:text-white">
+                        How it works
+                    </h2>
+                    <ol data-stagger class="mt-6 grid gap-6 sm:grid-cols-3">
+                        <li class="flex gap-4">
+                            <span
+                                class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                                ><i class="hgi-stroke hgi-file-upload text-xl"></i
+                            ></span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 dark:text-white">
+                                    1. Paste or import
+                                </h3>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Type, paste, drop a file or load it from a URL.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <span
+                                class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                                ><i class="hgi-stroke hgi-magic-wand-01 text-xl"></i
+                            ></span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 dark:text-white">
+                                    2. Pick a task
+                                </h3>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Format, convert, validate. The result updates as you type.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <span
+                                class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                                ><i class="hgi-stroke hgi-share-08 text-xl"></i
+                            ></span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 dark:text-white">
+                                    3. Copy, save or share
+                                </h3>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Keep it in My library, or send a read-only link.
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ============ Why ============ -->
+            <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+                <h2 data-reveal class="text-lg font-semibold text-slate-900 dark:text-white">
+                    Why DevTools
+                </h2>
+                <ul data-stagger class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <li
+                        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <i
+                            class="hgi-stroke hgi-shield-01 text-2xl text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Private</h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Everything runs in your browser. Your data isn’t uploaded.
+                        </p>
+                    </li>
+                    <li
+                        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <i
+                            class="hgi-stroke hgi-zap text-2xl text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">Instant</h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            No loading spinners. Results appear as you type.
+                        </p>
+                    </li>
+                    <li
+                        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <i
+                            class="hgi-stroke hgi-user-block-01 text-2xl text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">
+                            No account
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Free to use. Nothing to sign up for.
+                        </p>
+                    </li>
+                    <li
+                        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-900"
+                    >
+                        <i
+                            class="hgi-stroke hgi-keyboard text-2xl text-brand-600 dark:text-brand-400"
+                        ></i>
+                        <h3 class="mt-3 font-semibold text-slate-900 dark:text-white">
+                            Keyboard-first
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Press <kbd class="kbd"><span data-mod>Ctrl</span></kbd>
+                            <kbd class="kbd">K</kbd> to jump to any tool.
+                        </p>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- ============ Footer (rendered by app.js) ============ -->
+            <footer
+                data-site-footer
+                class="border-t border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+            ></footer>
+        </main>
+
+        <!-- ============ Shared dialogs ============ -->
+        <dialog
+            id="search-dialog"
+            class="mt-[10vh] w-[min(94vw,640px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-label="Search tools"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10"
+            >
+                <i class="hgi-stroke hgi-search-01 text-lg text-slate-400"></i>
+                <input
+                    type="search"
+                    placeholder="Search tools, tabs, saved items, shared links…"
+                    class="h-14 flex-1 bg-transparent text-sm outline-none"
+                    aria-label="Search everything"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="search-results"
+                    autocomplete="off"
+                />
+                <kbd
+                    class="rounded border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10"
+                    >Esc</kbd
+                >
+            </div>
+            <ul
+                data-results
+                id="search-results"
+                role="listbox"
+                aria-label="Results"
+                class="scroll-thin max-h-[60vh] overflow-auto px-2 pb-2"
+            ></ul>
+            <div
+                class="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+            >
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span
+                ><span><kbd class="kbd">Enter</kbd> open</span
+                ><span><kbd class="kbd">Esc</kbd> close</span
+                ><span class="ml-auto">Searches tools, tabs and your library</span>
+            </div>
+        </dialog>
+        <dialog
+            id="shortcuts-dialog"
+            class="w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+            aria-labelledby="sc-title"
+        >
+            <div
+                class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10"
+            >
+                <h2 id="sc-title" class="text-base font-semibold">Keyboard shortcuts</h2>
+                <button
+                    type="button"
+                    data-action="close-dialog"
+                    class="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                    aria-label="Close"
+                >
+                    <i class="hgi-stroke hgi-cancel-01"></i>
+                </button>
+            </div>
+            <dl class="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Search everything</dt>
+                    <dd>
+                        <kbd class="kbd"><span data-mod>Ctrl</span></kbd> <kbd class="kbd">K</kbd>
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between py-2.5">
+                    <dt>Show this list</dt>
+                    <dd><kbd class="kbd">?</kbd></dd>
+                </div>
+            </dl>
+        </dialog>
+        <style>
+            .kbd {
+                display: inline-block;
+                min-width: 1.5rem;
+                border-radius: 0.375rem;
+                border: 1px solid rgb(203 213 225);
+                padding: 0 0.375rem;
+                text-align: center;
+                font-size: 11px;
+                font-weight: 500;
+                line-height: 1.5rem;
+            }
+            .dark .kbd {
+                border-color: rgb(255 255 255 / 0.12);
+            }
+        </style>
+
+        <script src="../assets/json-lib.js"></script>
+        <script src="../assets/library-data.js"></script>
+        <script src="../assets/app.js"></script>
+        <script>
+            (() => {
+                const P = window.Proto,
+                    J = window.JsonLib,
+                    L = window.LibraryData,
+                    $ = (id) => document.getElementById(id);
+                const CATALOG = P.CATALOG;
+                const total = CATALOG.reduce((n, g) => n + g.items.length, 0);
+                document.querySelectorAll('[data-total]').forEach((el) => {
+                    el.textContent = total;
+                });
+
+                // ---------- Hero demo: type the JSON in, then show the result for each task in turn ----------
+                (() => {
+                    const messy =
+                        '{"order":{"id":"ORD-10482","total":129.5,"paid":true,"coupon":null}}';
+                    const value = JSON.parse(messy);
+                    const esc = J.escHtml;
+                    const tsLine = (l) =>
+                        esc(l)
+                            .replace(/\b(export|interface)\b/g, '<span class="tok-bool">$1</span>')
+                            .replace(
+                                /^(\s+)(\w+)(\??:)/,
+                                '$1<span class="tok-key">$2</span><span class="tok-punc">$3</span>',
+                            )
+                            .replace(
+                                /\b(string|number|boolean|unknown)\b/g,
+                                '<span class="tok-str">$1</span>',
+                            );
+                    const yamlLine = (l) => {
+                        const m = l.match(/^(\s*)([\w-]+):(?: (.*))?$/);
+                        if (!m) return esc(l);
+                        const [, ind, key, val] = m;
+                        const v =
+                            val === undefined
+                                ? ''
+                                : /^-?\d+(\.\d+)?$/.test(val)
+                                  ? `<span class="tok-num">${val}</span>`
+                                  : /^(true|false)$/.test(val)
+                                    ? `<span class="tok-bool">${val}</span>`
+                                    : val === 'null'
+                                      ? '<span class="tok-null">null</span>'
+                                      : `<span class="tok-str">${esc(val)}</span>`;
+                        return `${ind}<span class="tok-key">${esc(key)}</span><span class="tok-punc">:</span>${val === undefined ? '' : ' ' + v}`;
+                    };
+                    const DEMOS = [
+                        {
+                            label: 'Format',
+                            icon: 'hgi-text-indent',
+                            text: J.format(value, 2),
+                            line: (l) => J.highlight(l),
+                        },
+                        {
+                            label: 'TypeScript',
+                            icon: 'hgi-typescript-01',
+                            text: J.toTypeScript(value, 'Root'),
+                            line: tsLine,
+                        },
+                        {
+                            label: 'YAML',
+                            icon: 'hgi-file-script',
+                            text: J.toYAML(value).trimEnd(),
+                            line: yamlLine,
+                        },
+                    ];
+                    const tabs = $('hero-tabs'),
+                        pill = $('hero-pill'),
+                        out = $('hero-out'),
+                        inp = $('hero-in'),
+                        caret = $('hero-caret'),
+                        status = $('hero-status');
+                    tabs.insertAdjacentHTML(
+                        'beforeend',
+                        DEMOS.map(
+                            (d, i) =>
+                                `<button type="button" role="tab" data-demo="${i}" aria-selected="false" class="relative z-10 inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-slate-500 transition-colors hover:text-slate-800 aria-selected:text-brand-700 dark:text-slate-400 dark:hover:text-white dark:aria-selected:text-brand-300"><i class="hgi-stroke ${d.icon}"></i>${d.label}</button>`,
+                        ).join(''),
+                    );
+                    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    let cur = -1,
+                        timers = [],
+                        auto = !reduce,
+                        running = false;
+                    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+                    const stop = () => {
+                        timers.forEach(clearTimeout);
+                        timers = [];
+                        running = false;
+                    };
+                    const placePill = () => {
+                        const btn = tabs.querySelector(`[data-demo="${cur}"]`);
+                        if (!btn) return;
+                        pill.style.width = btn.offsetWidth + 'px';
+                        pill.style.transform = `translateX(${btn.offsetLeft - 2}px)`;
+                        pill.style.opacity = '1';
+                    };
+
+                    function select(i, animate = true) {
+                        cur = i;
+                        tabs.querySelectorAll('[data-demo]').forEach((b) =>
+                            b.setAttribute('aria-selected', String(+b.dataset.demo === i)),
+                        );
+                        placePill();
+                        const d = DEMOS[i],
+                            lines = d.text.split('\n');
+                        out.innerHTML = lines
+                            .map(
+                                (l, k) =>
+                                    `<span class="${animate ? 'hero-line' : ''}" style="animation-delay:${k * 45}ms">${d.line(l) || ' '}\n</span>`,
+                            )
+                            .join('');
+                        status.querySelector('span').textContent =
+                            i === 0 ? 'Valid JSON' : `${lines.length} lines`;
+                        status.classList.remove('is-on');
+                        void status.offsetWidth;
+                        status.classList.add('is-on');
+                    }
+                    function type(done) {
+                        inp.textContent = '';
+                        out.innerHTML = '';
+                        status.classList.remove('is-on');
+                        caret.classList.add('is-typing');
+                        pill.style.opacity = '0';
+                        tabs.querySelectorAll('[data-demo]').forEach((b) =>
+                            b.setAttribute('aria-selected', 'false'),
+                        );
+                        let k = 0;
+                        const step = () => {
+                            k = Math.min(messy.length, k + 2 + Math.round(Math.random() * 2));
+                            inp.textContent = messy.slice(0, k);
+                            if (k < messy.length) later(step, 30);
+                            else {
+                                caret.classList.remove('is-typing');
+                                later(done, 300);
+                            }
+                        };
+                        step();
+                    }
+                    function cycle() {
+                        if (!auto || running) return;
+                        running = true;
+                        type(() => {
+                            select(0);
+                            later(() => select(1), 3000);
+                            later(() => select(2), 6000);
+                            later(() => out.classList.add('hero-fade'), 8800);
+                            later(() => {
+                                out.classList.remove('hero-fade');
+                                running = false;
+                                cycle();
+                            }, 9300);
+                        });
+                    }
+                    // Clicking a tab stops the autoplay and shows that result
+                    tabs.addEventListener('click', (e) => {
+                        const b = e.target.closest('[data-demo]');
+                        if (!b) return;
+                        auto = false;
+                        stop();
+                        out.classList.remove('hero-fade');
+                        caret.classList.remove('is-typing');
+                        inp.textContent = messy;
+                        select(+b.dataset.demo);
+                    });
+                    // Start when the demo first comes on screen (browsers already slow timers in background tabs)
+                    const io = new IntersectionObserver(
+                        ([en]) => {
+                            if (en.isIntersecting) {
+                                io.disconnect();
+                                cycle();
+                            }
+                        },
+                        { threshold: 0.3 },
+                    );
+                    if (!reduce) io.observe($('hero-demo'));
+                    addEventListener('resize', placePill);
+                    if (reduce) {
+                        inp.textContent = messy;
+                        select(0, false);
+                    }
+                })();
+
+                // Popular tools
+                const all = CATALOG.flatMap((g) =>
+                    g.items.map(([n, d, i, href]) => ({ n, d, i, href, g: g.group })),
+                );
+                const popular = ['JSON', 'Base64', 'Regex tester', 'Hash', 'UUID & IDs'];
+                $('popular').innerHTML = popular
+                    .map((n) => all.find((t) => t.n === n))
+                    .filter(Boolean)
+                    .map(
+                        (t) =>
+                            `<a href="${t.href}" data-tool="${t.n}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"><i class="hgi-stroke ${t.i}"></i>${t.n}</a>`,
+                    )
+                    .join('');
+
+                // All tools, grouped
+                const card = (
+                    t,
+                ) => `<li data-q="${`${t.n} ${t.d} ${t.g}`.toLowerCase()}"><a href="${t.href}" data-tool="${t.n}" class="group flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-brand-300 hover:shadow-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand-500/40">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 group-hover:bg-brand-50 group-hover:text-brand-600 dark:bg-white/5 dark:text-slate-300 dark:group-hover:bg-brand-500/10 dark:group-hover:text-brand-400"><i class="hgi-stroke ${t.i} text-lg"></i></span>
+            <span class="min-w-0"><span class="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">${t.n}${t.href === '#' ? '' : '<span class="rounded-full bg-brand-50 px-1.5 text-[10px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">Try it</span>'}</span><span class="mt-0.5 block text-sm text-slate-500 dark:text-slate-400">${t.d}</span></span></a></li>`;
+                $('tool-groups').innerHTML = CATALOG.map(
+                    (
+                        g,
+                    ) => `<div data-group data-reveal><h3 class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${g.group}<span class="rounded-full bg-slate-100 px-1.5 text-[11px] font-medium normal-case tracking-normal dark:bg-white/10">${g.items.length}</span></h3>
+            <ul data-stagger class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">${g.items.map(([n, d, i, href]) => card({ n, d, i, href, g: g.group })).join('')}</ul></div>`,
+                ).join('');
+
+                $('tool-filter').addEventListener('input', (e) => {
+                    const words = e.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+                    let shown = 0;
+                    document.querySelectorAll('#tool-groups [data-group]').forEach((g) => {
+                        let n = 0;
+                        g.querySelectorAll('li[data-q]').forEach((li) => {
+                            const ok = words.every((w) => li.dataset.q.includes(w));
+                            li.hidden = !ok;
+                            n += ok;
+                        });
+                        g.hidden = !n;
+                        shown += n;
+                    });
+                    $('tool-empty').hidden = shown > 0;
+                });
+                P.reveal();
+
+                // Only JSON is built in this prototype; say so instead of a dead link
+                document.addEventListener('click', (e) => {
+                    const a = e.target.closest?.('a[data-tool]');
+                    if (a && a.getAttribute('href') === '#') {
+                        e.preventDefault();
+                        P.toast(
+                            `${a.dataset.tool} isn’t part of this prototype yet — only JSON is.`,
+                            { tone: 'info' },
+                        );
+                    }
+                });
+
+                // Continue where you left off: the 3 newest saved or recent items
+                const { data } = L.load(P.store, Date.now());
+                const items = [
+                    ...data.saved.map((x) => ({ ...x, kind: 'Saved' })),
+                    ...data.recent.map((x) => ({ ...x, kind: 'Recent' })),
+                ]
+                    .sort(
+                        (a, b) =>
+                            (b.updated || b.created || b.id) - (a.updated || a.created || a.id),
+                    )
+                    .slice(0, 3);
+                if (items.length) {
+                    $('continue').hidden = false;
+                    $('continue-list').innerHTML = items
+                        .map(
+                            (
+                                x,
+                                k,
+                            ) => `<li><button type="button" data-continue="${k}" class="flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-brand-300 hover:shadow-soft dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand-500/40">
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"><i class="hgi-stroke ${L.icon(x)} text-lg"></i></span>
+                <span class="min-w-0 flex-1"><span class="block truncate font-semibold text-slate-900 dark:text-white">${J.escHtml(x.title || L.label(x))}</span><span class="mt-0.5 block truncate font-mono text-xs text-slate-500 dark:text-slate-400">${J.escHtml(String(x.content || '').slice(0, 80))}</span><span class="mt-1 block text-xs text-slate-400">${x.kind} · ${J.escHtml(L.label(x))}</span></span>
+                <i class="hgi-stroke hgi-arrow-right-02 mt-1 text-slate-400"></i></button></li>`,
+                        )
+                        .join('');
+                    $('continue-list').addEventListener('click', (e) => {
+                        const b = e.target.closest('[data-continue]');
+                        if (!b) return;
+                        const x = items[+b.dataset.continue];
+                        if (x.tool !== 'JSON')
+                            return P.toast(
+                                `The ${x.tool} page isn’t part of this prototype yet — only JSON is.`,
+                                { tone: 'info' },
+                            );
+                        P.store.set(
+                            x.task === 'compare' ? 'proto-cmp-left' : 'proto-json-input',
+                            x.content,
+                        );
+                        location.href = `index.html#${x.task || 'format'}`;
+                    });
+                    P.reveal();
+                }
+            })();
+        </script>
+    </body>
+</html>

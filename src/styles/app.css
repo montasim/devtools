@@ -1,0 +1,1156 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './workspace.css';
+@import './results.css';
+@import './legal.css';
+@import './home.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Design tokens (shadcn) mapped to the approved prototype ---------- */
+:root {
+    --radius: 0.5rem;
+    --background: oklch(0.984 0.003 247.858); /* slate-50 */
+    --foreground: oklch(0.279 0.041 260.031); /* slate-800 */
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.279 0.041 260.031);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.279 0.041 260.031);
+    --primary: oklch(0.52 0.12 152); /* brand-600 #21804f */
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.968 0.007 247.896);
+    --secondary-foreground: oklch(0.279 0.041 260.031);
+    --muted: oklch(0.968 0.007 247.896);
+    --muted-foreground: oklch(0.554 0.046 257.417); /* slate-500 */
+    --accent: oklch(0.968 0.007 247.896); /* slate-100 */
+    --accent-foreground: oklch(0.208 0.042 265.755);
+    --destructive: oklch(0.586 0.253 17.585); /* rose-600 */
+    --border: oklch(0.929 0.013 255.508); /* slate-200 */
+    --input: oklch(0.929 0.013 255.508);
+    --ring: oklch(0.65 0.15 152);
+    /* Prototype motion curve: a soft "ease-out-quint" so things settle instead of bounce */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+    --background: oklch(0.141 0.005 285.823); /* zinc-950 */
+    --foreground: oklch(0.968 0.007 247.896); /* slate-100 */
+    --card: oklch(0.21 0.006 285.885); /* zinc-900 */
+    --card-foreground: oklch(0.968 0.007 247.896);
+    --popover: oklch(0.21 0.006 285.885);
+    --popover-foreground: oklch(0.968 0.007 247.896);
+    --primary: oklch(0.72 0.15 152);
+    --primary-foreground: oklch(0.21 0.006 285.885);
+    --secondary: oklch(1 0 0 / 0.05);
+    --secondary-foreground: oklch(0.968 0.007 247.896);
+    --muted: oklch(1 0 0 / 0.05);
+    --muted-foreground: oklch(0.704 0.04 256.788); /* slate-400 */
+    --accent: oklch(1 0 0 / 0.05);
+    --accent-foreground: oklch(0.968 0.007 247.896);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 0.1);
+    --input: oklch(1 0 0 / 0.12);
+    --ring: oklch(0.72 0.15 152);
+}
+
+/* Radii stay on Tailwind's default scale (rounded-md 6px, -lg 8px, -xl 12px, -2xl 16px) like the prototype. */
+@theme inline {
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    /* Brand green (same scale as the prototype) */
+    --color-brand-50: #effaf3;
+    --color-brand-100: #d8f3e2;
+    --color-brand-200: #b3e6c8;
+    --color-brand-300: #80d2a6;
+    --color-brand-400: #4cb880;
+    --color-brand-500: #2f9e66;
+    --color-brand-600: #21804f;
+    --color-brand-700: #1c6642;
+    --color-brand-800: #195137;
+    --color-brand-900: #16432f;
+    --color-brand-950: #0a251a;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px -4px rgb(0 0 0 / 0.08);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-enter: enter 0.65s var(--ease-out-quint) both;
+    --animate-rise: rise 0.35s var(--ease-out-quint) both;
+    --animate-pop: pop 0.35s var(--ease-out-quint) both;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    html {
+        scroll-behavior: smooth;
+        color-scheme: light;
+    }
+    html.dark {
+        color-scheme: dark; /* dark native scrollbars, inputs and checkboxes */
+    }
+    html,
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+    }
+    /* Tailwind v3 (the prototype) gave placeholders gray-400 */
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    /* Buttons and links: smooth colour changes and a small press (prototype). In the base layer so
+     utilities on a component can still override them, as they did in the prototype's Tailwind v3. */
+    @media (prefers-reduced-motion: no-preference) {
+        button,
+        a {
+            transition-property:
+                color, background-color, border-color, box-shadow, transform, opacity;
+            transition-duration: 0.15s;
+            transition-timing-function: ease-out;
+        }
+        button:not(:disabled):active,
+        a.inline-flex:active,
+        a.flex:active {
+            transform: scale(0.97);
+        }
+        button svg,
+        a svg {
+            transition: transform 0.25s var(--ease-out);
+        }
+        input[type='checkbox'] {
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+    }
+}
+
+/* ---------- Syntax colours (editors, results, exports) ---------- */
+.tok-key {
+    color: #1d4ed8;
+}
+.tok-str {
+    color: #15803d;
+}
+.tok-num {
+    color: #b45309;
+}
+.tok-bool {
+    color: #7c3aed;
+}
+.tok-null {
+    color: #be123c;
+}
+.tok-punc {
+    color: #64748b;
+}
+.dark .tok-key {
+    color: #93c5fd;
+}
+.dark .tok-str {
+    color: #86efac;
+}
+.dark .tok-num {
+    color: #fcd34d;
+}
+.dark .tok-bool {
+    color: #c4b5fd;
+}
+.dark .tok-null {
+    color: #fda4af;
+}
+.dark .tok-punc {
+    color: #94a3b8;
+}
+
+/* Line-number markers: Compare differences and JSON errors */
+.gm {
+    display: inline-block;
+    width: calc(100% + 0.5rem);
+    margin-right: -0.5rem;
+    padding-right: 0.5rem;
+    font-weight: 600;
+    border-radius: 4px 0 0 4px;
+}
+.gm-changed {
+    color: #b45309;
+    background: rgb(245 158 11 / 0.16);
+    box-shadow: inset 2px 0 #f59e0b;
+}
+.gm-removed,
+.gm-err {
+    color: #be123c;
+    background: rgb(244 63 94 / 0.14);
+    box-shadow: inset 2px 0 #f43f5e;
+}
+.gm-added {
+    color: #1c6642;
+    background: rgb(47 158 102 / 0.16);
+    box-shadow: inset 2px 0 #2f9e66;
+}
+/* Consecutive lines of the same kind read as one block: only the run's first and last corners are rounded */
+.gm.gm-join-up {
+    border-top-left-radius: 0;
+}
+.gm.gm-join-down {
+    border-bottom-left-radius: 0;
+}
+.dark .gm-changed {
+    color: #fcd34d;
+}
+.dark .gm-removed,
+.dark .gm-err {
+    color: #fda4af;
+}
+.dark .gm-added {
+    color: #86efac;
+}
+
+/* ---------- Scrollbars: one style everywhere (slim rounded thumb, no arrow buttons) ----------
+   Chrome/Edge/Safari use ::-webkit-scrollbar; setting scrollbar-width/-color there would switch them back
+   to the OS style, so the standard properties are only used where ::-webkit-scrollbar isn't supported.
+   Pages without this stylesheet (Markdown preview frame, downloaded HTML) use the same rules from
+   lib/scrollbar-css.ts — change both together. */
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+*::-webkit-scrollbar-button {
+    display: none;
+}
+*::-webkit-scrollbar-thumb {
+    background-color: #c1c1c1;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #a8a8a8;
+}
+*::-webkit-scrollbar-thumb:active {
+    background-color: #787878;
+}
+.dark *::-webkit-scrollbar-thumb {
+    background-color: #686868;
+}
+.dark *::-webkit-scrollbar-thumb:hover {
+    background-color: #7b7b7b;
+}
+.dark *::-webkit-scrollbar-thumb:active {
+    background-color: #9e9e9e;
+}
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #c1c1c1 transparent;
+    }
+    .dark * {
+        scrollbar-color: #686868 transparent;
+    }
+}
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- Logo: primary green, blinking cursor, shimmering wordmark ---------- */
+.logo {
+    --logo: oklch(0.6487 0.1538 150.3071);
+    color: var(--logo);
+}
+.logo-cursor {
+    animation: blink 1s step-end infinite;
+}
+.logo-text {
+    background-image: linear-gradient(
+        to right,
+        var(--logo),
+        color-mix(in oklch, var(--logo) 70%, transparent),
+        var(--logo)
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 3s ease-in-out infinite;
+}
+
+/* ---------- Keyboard key (shortcuts dialog, ⌘K footer) ---------- */
+.kbd {
+    display: inline-block;
+    min-width: 1.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgb(203 213 225);
+    padding: 0 0.375rem;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5rem;
+}
+.dark .kbd {
+    border-color: rgb(255 255 255 / 0.12);
+}
+
+/* ---------- Primary action: the toolbar Save-button look (white, slate-200 outline, small shadow) ---------- */
+.btn-primary {
+    background-color: #fff;
+    color: rgb(51 65 85);
+    font-weight: 500;
+    border-radius: 0.5rem;
+    box-shadow:
+        inset 0 0 0 1px rgb(226 232 240),
+        0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+.btn-primary:hover:not(:disabled) {
+    background-color: rgb(248 250 252);
+    color: rgb(15 23 42);
+    box-shadow:
+        inset 0 0 0 1px rgb(203 213 225),
+        0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+.btn-primary:disabled {
+    box-shadow: inset 0 0 0 1px rgb(226 232 240);
+}
+.dark .btn-primary {
+    background-color: transparent;
+    color: rgb(226 232 240);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+.dark .btn-primary:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.05);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.btn-primary.copied {
+    color: #1c6642;
+}
+.dark .btn-primary.copied {
+    color: #6ee7a0;
+}
+/* Split button (Download ▾): two halves joined, one shared outline */
+.btn-primary.split-l {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.btn-primary.split-r {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: -1px;
+}
+.btn-primary.split-l:hover,
+.btn-primary.split-r:hover {
+    position: relative;
+    z-index: 1;
+}
+
+/* "Copied" confirmation */
+.copied {
+    color: #1c6642;
+}
+.dark .copied {
+    color: #6ee7a0;
+}
+
+/* Editable editor with a coloured layer behind transparent text */
+.editor-area {
+    tab-size: 2;
+    resize: none;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+.editor-area.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.editor-hl {
+    white-space: pre;
+    overflow-wrap: normal;
+}
+.editor-hl.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+textarea.has-hl {
+    color: transparent;
+    caret-color: var(--foreground);
+}
+textarea.has-hl::selection {
+    background: rgb(47 158 102 / 0.22);
+    color: transparent;
+}
+
+/* Loading placeholder */
+.sk {
+    border-radius: 0.375rem;
+    background: rgb(226 232 240);
+}
+.dark .sk {
+    background: rgb(255 255 255 / 0.08);
+}
+
+/* Whole-page colour cross-fade while switching theme */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+    transition:
+        background-color 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease,
+        fill 0.35s ease !important;
+}
+
+/* ---------- Themed select: chevron turns while the list is open ---------- */
+[data-slot='select-trigger'] .sel-chevron {
+    transition: transform 0.18s ease;
+}
+[data-slot='select-trigger'][data-state='open'] .sel-chevron {
+    transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   Keyframes (shared)
+   ========================================================================== */
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+@keyframes shimmer {
+    0%,
+    100% {
+        background-position: 0% center;
+    }
+    50% {
+        background-position: 100% center;
+    }
+}
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes part-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes drop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes from-right {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes from-left {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes shake {
+    20%,
+    60% {
+        transform: translateX(-5px);
+    }
+    40%,
+    80% {
+        transform: translateX(5px);
+    }
+}
+@keyframes sk-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes menu-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+        filter: blur(6px);
+    }
+    60% {
+        filter: none;
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+@keyframes dialog-out {
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+}
+@keyframes backdrop-in {
+    from {
+        background-color: rgb(2 6 23 / 0);
+        backdrop-filter: blur(0);
+    }
+}
+@keyframes badge-in {
+    from {
+        opacity: 0;
+        transform: scale(0.5) rotate(-12deg);
+    }
+    70% {
+        transform: scale(1.06) rotate(2deg);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes sel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.94);
+        filter: blur(2px);
+    }
+}
+@keyframes sel-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+        filter: blur(2px);
+    }
+}
+@keyframes sel-out {
+    to {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.94);
+        filter: blur(2px);
+    }
+}
+@keyframes sel-out-up {
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+        filter: blur(2px);
+    }
+}
+@keyframes opt-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes opt-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes result-in {
+    from {
+        opacity: 0;
+        transform: translate(var(--dx, 0), 6px);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+/* ==========================================================================
+   Motion. Everything lives inside no-preference, so people who ask for reduced
+   motion get the plain, fully visible UI (and the rule at the end of the file).
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+    /* ---- Page entrance: [data-enter] one element (--i = its place), [data-enter-group] each child in turn ---- */
+    [data-enter],
+    [data-enter-group] > * {
+        animation: enter 0.65s var(--ease-out) backwards; /* backwards, not both: a held transform would trap position:fixed children (full-screen result) */
+    }
+    [data-enter] {
+        animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+    }
+    [data-enter-group] > :nth-child(1) {
+        animation-delay: calc(var(--g, 0) * 70ms + 40ms);
+    }
+    [data-enter-group] > :nth-child(2) {
+        animation-delay: calc(var(--g, 0) * 70ms + 110ms);
+    }
+    [data-enter-group] > :nth-child(3) {
+        animation-delay: calc(var(--g, 0) * 70ms + 180ms);
+    }
+    [data-enter-group] > :nth-child(4) {
+        animation-delay: calc(var(--g, 0) * 70ms + 250ms);
+    }
+    [data-enter-group] > :nth-child(5) {
+        animation-delay: calc(var(--g, 0) * 70ms + 320ms);
+    }
+    [data-enter-group] > :nth-child(6) {
+        animation-delay: calc(var(--g, 0) * 70ms + 390ms);
+    }
+    [data-enter-group] > :nth-child(n + 7) {
+        animation-delay: calc(var(--g, 0) * 70ms + 460ms);
+    }
+
+    .shake {
+        animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    .status-pop {
+        animation: pop 0.35s var(--ease-out);
+    }
+    .sk {
+        animation: sk-pulse 1.2s ease-in-out infinite;
+    }
+    .swap-in {
+        animation: rise 0.3s var(--ease-out);
+    }
+    .swap-next {
+        animation: from-right 0.32s var(--ease-out);
+    }
+    .swap-prev {
+        animation: from-left 0.32s var(--ease-out);
+    }
+    .copied svg {
+        animation: pop 0.35s var(--ease-out);
+    }
+
+    /* ---- Hover: icons hint at what the button does (put the class on the icon) ---- */
+    :is(a, button):hover > .hint-right,
+    :is(a, button):hover .hint-link {
+        transform: translateX(2px);
+    }
+    :is(a, button):hover > .hint-down {
+        transform: translateY(1.5px);
+    }
+    :is(a, button):hover > .hint-up {
+        transform: translateY(-1.5px);
+    }
+    :is(a, button):hover > .hint-sparkle {
+        transform: rotate(-12deg) scale(1.12);
+    }
+    :is(a, button):hover > .hint-share {
+        transform: rotate(-8deg) scale(1.06);
+    }
+    :is(a, button):hover > .hint-delete {
+        transform: rotate(-8deg);
+    }
+    :is(a, button):hover > .hint-lift {
+        transform: translateY(-1px);
+    }
+    :is(a, button):hover > .hint-scale {
+        transform: scale(1.1);
+    }
+    :is(a, button):hover > .hint-turn {
+        transform: rotate(180deg);
+        transition-duration: 0.45s;
+    }
+    .logo-mark {
+        transition: transform 0.3s var(--ease-out);
+    }
+    .logo:hover .logo-mark {
+        transform: rotate(-4deg) scale(1.04);
+    }
+
+    /* ---- Header search button lifts on hover ---- */
+    [data-action='open-search']:hover {
+        box-shadow: 0 2px 10px -4px rgb(15 23 42 / 0.15);
+    }
+
+    /* ---- Footer links: an underline that draws in from the left ---- */
+    [data-site-footer] a:not(.logo):not(.grid) {
+        background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+        transition:
+            background-size 0.3s var(--ease-out),
+            color 0.15s ease;
+        padding-bottom: 1px;
+    }
+    [data-site-footer] a:not(.logo):not(.grid):hover {
+        background-size: 100% 1px;
+    }
+
+    /* ---- Dialogs: the panel springs up from slightly below and smaller, unblurring as it lands;
+          the backdrop dims and blurs in. Closing is quick and eases in. ---- */
+    [data-slot='dialog-content'][data-state='open'] {
+        animation: dialog-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-slot='dialog-content'][data-state='closed'] {
+        animation: dialog-out 0.16s ease-in forwards;
+    }
+    [data-slot='dialog-overlay'][data-state='open'] {
+        animation: backdrop-in 0.35s ease-out;
+    }
+    [data-slot='dialog-overlay'][data-state='closed'] {
+        animation: fade-out 0.16s ease-in forwards;
+    }
+    /* Its parts arrive in reading order after the panel: header → controls → fields → actions */
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > *,
+    [data-slot='dialog-content'][data-state='open'] [data-slot='command'] > * {
+        animation: part-in 0.45s var(--ease-out) both;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(1),
+    [data-slot='dialog-content'][data-state='open'] [data-slot='command'] > :nth-child(1) {
+        animation-delay: 90ms;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(2),
+    [data-slot='dialog-content'][data-state='open'] [data-slot='command'] > :nth-child(2) {
+        animation-delay: 150ms;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(3),
+    [data-slot='dialog-content'][data-state='open'] [data-slot='command'] > :nth-child(3) {
+        animation-delay: 210ms;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(4) {
+        animation-delay: 260ms;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(5) {
+        animation-delay: 300ms;
+    }
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom']) > :nth-child(n + 6) {
+        animation-delay: 340ms;
+    }
+    /* The close button sits in the header row in the prototype, so it arrives with the header */
+    [data-slot='dialog-content'][data-state='open']:not([data-parts='custom'])
+        > [data-slot='dialog-x']:nth-child(n) {
+        animation-delay: 90ms;
+    }
+    /* The header badge pops with a small turn */
+    [data-slot='dialog-content'][data-state='open'] [data-slot='dialog-icon'] {
+        animation: badge-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 140ms both;
+    }
+    /* Field groups and summary tiles cascade */
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > *,
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > .grid > * {
+        animation: part-in 0.4s var(--ease-out) both;
+    }
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > :nth-child(1) {
+        animation-delay: 200ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > :nth-child(2) {
+        animation-delay: 250ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > :nth-child(n + 3) {
+        animation-delay: 300ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > .grid > :nth-child(1) {
+        animation-delay: 260ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] .space-y-4 > .grid > :nth-child(2) {
+        animation-delay: 310ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] dl.grid > div {
+        animation: pop 0.4s var(--ease-out) both;
+    }
+    [data-slot='dialog-content'][data-state='open'] dl.grid > div:nth-child(1) {
+        animation-delay: 280ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] dl.grid > div:nth-child(2) {
+        animation-delay: 330ms;
+    }
+    [data-slot='dialog-content'][data-state='open'] dl.grid > div:nth-child(3) {
+        animation-delay: 380ms;
+    }
+    /* Keyboard shortcuts: rows tick in one by one */
+    [data-shortcuts][data-state='open'] dl > div {
+        animation: part-in 0.35s var(--ease-out) both;
+    }
+    [data-shortcuts][data-state='open'] dl > div:nth-child(1) {
+        animation-delay: 160ms;
+    }
+    [data-shortcuts][data-state='open'] dl > div:nth-child(2) {
+        animation-delay: 200ms;
+    }
+    [data-shortcuts][data-state='open'] dl > div:nth-child(3) {
+        animation-delay: 240ms;
+    }
+    [data-shortcuts][data-state='open'] dl > div:nth-child(4) {
+        animation-delay: 280ms;
+    }
+    [data-shortcuts][data-state='open'] dl > div:nth-child(n + 5) {
+        animation-delay: 320ms;
+    }
+
+    /* ---- Search (⌘K): the first results slide in after the field, only as the dialog opens ---- */
+    [data-just-opened] [cmdk-item] {
+        animation: part-in 0.35s var(--ease-out) both;
+        animation-delay: 120ms;
+    }
+    [data-just-opened] [cmdk-group]:first-child [cmdk-item]:nth-child(1) {
+        animation-delay: 30ms;
+    }
+    [data-just-opened] [cmdk-group]:first-child [cmdk-item]:nth-child(2) {
+        animation-delay: 60ms;
+    }
+    [data-just-opened] [cmdk-group]:first-child [cmdk-item]:nth-child(3) {
+        animation-delay: 90ms;
+    }
+    [data-slot='command-item'] {
+        transition: background-color 0.15s ease;
+    }
+    [data-slot='command-item'] .cmd-tile {
+        transition: transform 0.25s var(--ease-out);
+    }
+    [data-slot='command-item'][data-selected='true'] .cmd-tile {
+        transform: scale(1.12);
+    }
+
+    /* ---- Menus and popovers drop in from their trigger; flagged menus cascade their items ---- */
+    [data-slot='dropdown-menu-content'][data-state='open'],
+    [data-slot='popover-content'][data-state='open'] {
+        animation: menu-in 0.18s var(--ease-out);
+    }
+    [data-slot='dropdown-menu-content'][data-side='top'][data-state='open'],
+    [data-slot='popover-content'][data-side='top'][data-state='open'] {
+        animation-name: menu-in-up;
+    }
+    [data-cascade][data-state='open'] > [role^='menuitem'] {
+        animation: rise 0.3s var(--ease-out) both;
+    }
+    [data-cascade][data-state='open'] > [role^='menuitem']:nth-child(2) {
+        animation-delay: 30ms;
+    }
+    [data-cascade][data-state='open'] > [role^='menuitem']:nth-child(3) {
+        animation-delay: 60ms;
+    }
+    [data-cascade][data-state='open'] > [role^='menuitem']:nth-child(4) {
+        animation-delay: 90ms;
+    }
+    [data-cascade][data-state='open'] > [role^='menuitem']:nth-child(n + 5) {
+        animation-delay: 120ms;
+    }
+
+    /* ---- Themed select: the list grows out of the button (scale + slide + fade, springy ease),
+          then the options cascade in; closing is quicker and eases in ---- */
+    [data-slot='select-content'][data-state='open'] {
+        animation: sel-in 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-slot='select-content'][data-side='top'][data-state='open'] {
+        animation-name: sel-in-up;
+    }
+    [data-slot='select-content'][data-state='closed'] {
+        animation: sel-out 0.12s ease-in forwards;
+    }
+    [data-slot='select-content'][data-side='top'][data-state='closed'] {
+        animation-name: sel-out-up;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item'] {
+        animation: opt-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    [data-slot='select-content'][data-side='top'][data-state='open'] [data-slot='select-item'] {
+        animation-name: opt-in-up;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item']:nth-child(2) {
+        animation-delay: 25ms;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item']:nth-child(3) {
+        animation-delay: 50ms;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item']:nth-child(4) {
+        animation-delay: 75ms;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item']:nth-child(5) {
+        animation-delay: 100ms;
+    }
+    [data-slot='select-content'][data-state='open'] [data-slot='select-item']:nth-child(n + 6) {
+        animation-delay: 120ms;
+    }
+    /* The selected option's tick pops */
+    [data-slot='select-content'][data-state='open']
+        [data-slot='select-item'][data-state='checked']
+        .sel-tick {
+        animation: pop 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s both;
+    }
+    /* Hover/keyboard highlight glides rather than snaps */
+    [data-slot='select-item'] {
+        transition:
+            background-color 0.12s ease,
+            color 0.12s ease;
+    }
+    /* The button itself presses in slightly while its list is open */
+    [data-slot='select-trigger'] {
+        transition:
+            border-color 0.15s ease,
+            box-shadow 0.2s ease,
+            background-color 0.15s ease;
+    }
+    [data-slot='select-trigger'][data-state='open'] {
+        box-shadow: 0 0 0 3px rgb(47 158 102 / 0.18);
+    }
+}
+
+/* Honour reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@layer base {
+    /* Checkboxes (Wrap lines, Sort keys, Ignore case…): drawn by us so they read like
+     the Wrap lines text: the outline is its colour (slate-500, slate-400 in dark). Checked = brand green with a white tick. */
+    input[type='checkbox'] {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-block;
+        flex-shrink: 0;
+        width: 0.875rem;
+        height: 0.875rem;
+        margin: 0;
+        border: 0;
+        border-radius: 4px;
+        background: #fff center / 100% no-repeat;
+        box-shadow: inset 0 0 0 1px rgb(148 163 184); /* slate-400: a solid line reads darker than thin text, so one step lighter than the slate-500 Wrap lines text looks the same */
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+    input[type='checkbox']:checked {
+        background-color: #21804f;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+        box-shadow: inset 0 0 0 1px #21804f;
+    }
+    input[type='checkbox']:focus-visible {
+        outline: 2px solid #2f9e66;
+        outline-offset: 2px;
+    }
+    input[type='checkbox']:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+    .dark input[type='checkbox'] {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 1px rgb(148 163 184); /* slate-400, its dark-mode text */
+    }
+    .dark input[type='checkbox']:checked {
+        background-color: #2f9e66;
+        box-shadow: inset 0 0 0 1px #2f9e66;
+    }
+}
+
+/* Phone menu: slides in from the right, its rows follow */
+@keyframes drawer-in {
+    from {
+        transform: translateX(calc(100% + 12px));
+    }
+}
+@keyframes drawer-out {
+    to {
+        transform: translateX(calc(100% + 12px));
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    [data-slot='nav-drawer'][data-state='open'] {
+        animation: drawer-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-slot='nav-drawer'][data-state='closed'] {
+        animation: drawer-out 0.2s ease-in forwards;
+    }
+    [data-slot='nav-drawer'][data-state='open'] nav > * {
+        animation: part-in 0.4s var(--ease-out) both;
+        animation-delay: calc(80ms + var(--n, 0) * 40ms);
+    }
+    [data-slot='nav-drawer'][data-state='open'] nav > :nth-child(2) {
+        --n: 1;
+    }
+    [data-slot='nav-drawer'][data-state='open'] nav > :nth-child(3) {
+        --n: 2;
+    }
+    [data-slot='nav-drawer'][data-state='open'] nav > :nth-child(4) {
+        --n: 3;
+    }
+}
+
+/* 404: the digits rise in, the magnifying glass sweeps looking for the page, its shadow follows */
+@keyframes nf-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+@keyframes nf-search {
+    0%,
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+        transform: translate(-14px, -6px) rotate(-10deg);
+    }
+    50% {
+        transform: translate(0, 4px) rotate(0deg);
+    }
+    75% {
+        transform: translate(14px, -6px) rotate(10deg);
+    }
+}
+@keyframes nf-shadow {
+    0%,
+    100%,
+    50% {
+        transform: translateX(0) scaleX(1);
+    }
+    25% {
+        transform: translateX(-14px) scaleX(0.8);
+    }
+    75% {
+        transform: translateX(14px) scaleX(0.8);
+    }
+}
+@keyframes nf-q {
+    0%,
+    70%,
+    100% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 0.35;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .nf-art .nf-digit {
+        transform-box: fill-box;
+        animation: nf-rise 0.6s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    }
+    .nf-art .nf-digit-2 {
+        animation-delay: 0.12s;
+    }
+    .nf-art .nf-lens {
+        transform-box: fill-box;
+        transform-origin: 40% 40%;
+        animation:
+            nf-rise 0.6s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 0.06s both,
+            nf-search 5s ease-in-out 0.7s infinite;
+    }
+    .nf-art .nf-shadow {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: nf-shadow 5s ease-in-out 0.7s infinite;
+    }
+    .nf-art .nf-q {
+        animation: nf-q 2.5s ease-in-out infinite;
+    }
+}

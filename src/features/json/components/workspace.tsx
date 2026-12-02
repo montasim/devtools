@@ -1,0 +1,310 @@
+import { CheckmarkCircle02Icon, NoteEditIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import { Segmented } from '@/components/ui/segmented';
+import { ShareDialog } from '@/features/share/components/share-dialog';
+import { useFullScreen } from '@/hooks/use-full-screen';
+import { useLibraryStore } from '@/stores/library-store';
+import { useWorkspaceStore } from '@/stores/workspace-store';
+import { cn } from '@/lib/utils';
+
+import { useWorkspace } from '../hooks/use-workspace';
+import {
+    INPUT_COPY,
+    keepsInLibrary,
+    TASKS,
+    type TaskId,
+    toolOf,
+    toolOrder,
+} from '../tasks/registry';
+import type { CodeEditorHandle } from './code-editor';
+import { CompareInputs } from './compare-inputs';
+import { ImportDialog, readFileAs } from './import-dialog';
+import { InputPane } from './input-pane';
+import { OutputPane } from './output-pane';
+import { QuickInput } from './quick-input';
+import { SAVE_FORM_ID, SaveDialog } from './save-dialog';
+import { TaskToolbar } from './task-toolbar';
+
+const MAX_FILE = 5 * 1024 * 1024;
+const PANE_HEIGHT = 'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[calc(100dvh-8rem-26px)]';
+/** Compare at xl: Original | Changed take 75% of the screen height; the differences follow below (scroll down to them). */
+const COMPARE_INPUT_HEIGHT =
+    'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
+const COMPARE_OUTPUT_HEIGHT =
+    'h-[calc(100dvh-11rem-32px)] min-h-[360px] xl:h-[75dvh] xl:min-h-[320px]';
+
+/** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
+export function Workspace({ task }: { task: TaskId }) {
+    const ws = useWorkspace(task);
+    const save = useLibraryStore((s) => s.save);
+    const addLink = useLibraryStore((s) => s.addLink);
+    const tool = toolOf(task);
+    // The workspace task to return to from Compare (only one of this tool's own tasks)
+    const storedLast = useWorkspaceStore((s) => s.lastTask[tool.id]);
+    const lastTask =
+        storedLast && TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
+    const refA = useRef<CodeEditorHandle>(null);
+    const refB = useRef<CodeEditorHandle>(null);
+
+    const [pane, setPane] = useState<'input' | 'output'>('input');
+    const [saveOpen, setSaveOpen] = useState(false);
+    const [shareOpen, setShareOpen] = useState(false);
+    // Compare: Original | Changed full screen (only exists in Compare, so leaving it exits)
+    const { full: inputsFull, toggle: toggleInputsFull, exit: exitInputsFull } = useFullScreen();
+    useEffect(() => {
+        if (!ws.isCompare) exitInputsFull();
+    }, [ws.isCompare, exitInputsFull]);
+    const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
+
+    const stacked = !!ws.def.stacked && !ws.isCompare;
+    const inputEmpty = !ws.text.trim();
+    // Quick utilities and big files have no Save / Share (see keepsInLibrary)
+    const library = keepsInLibrary(task);
+    const canSave = library && !inputEmpty; // any input can be saved, even with an error to fix later
+    const canShare = library && ws.read.status === 'ok'; // sharing needs input that works
+    const hasResult = ws.outcome.status === 'ok' && !!ws.outcome.result.copy;
+
+    // Keyboard: Ctrl+S save (again inside the dialog: confirm), Ctrl+O import, Alt+↓/↑ step through tasks, Alt+S swap A and B
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const mod = e.metaKey || e.ctrlKey;
+            if (mod && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                if (saveOpen)
+                    (
+                        document.getElementById(SAVE_FORM_ID) as HTMLFormElement | null
+                    )?.requestSubmit();
+                else if (canSave) setSaveOpen(true);
+            } else if (mod && e.key.toLowerCase() === 'o') {
+                e.preventDefault();
+                setImportTarget('a');
+            } else if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                const order = toolOrder(tool.id);
+                const i = order.indexOf(task) + (e.key === 'ArrowDown' ? 1 : -1);
+                ws.goTo(order[(i + order.length) % order.length]);
+            } else if (e.altKey && e.key.toLowerCase() === 's' && ws.isCompare) {
+                e.preventDefault();
+                ws.swap();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [canSave, saveOpen, task, ws, tool.id]);
+
+    // Dropping a file straight onto the editor still works
+    const openFile = async (file: File) => {
+        if (file.size > MAX_FILE)
+            return void toast.error('That file is over 5 MB — try a smaller one');
+        ws.setText(await readFileAs(file, INPUT_COPY[ws.def.input].binary));
+        toast(`Opened ${file.name}`);
+    };
+
+    return (
+        <>
+            <TaskToolbar
+                task={task}
+                lastTask={lastTask}
+                canSave={canSave}
+                canShare={canShare}
+                inputEmpty={inputEmpty}
+                library={library}
+                onPick={ws.goTo}
+                onSave={() => setSaveOpen(true)}
+                onShare={() => setShareOpen(true)}
+            />
+
+            {/* Only this area scrolls, so the scrollbar starts below the toolbar */}
+            <main
+                id="main"
+                className={cn(
+                    'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4',
+                    // Single-card pages: the same gap on every side (16px; 12px on phones)
+                    stacked && 'sm:py-4',
+                )}
+            >
+                {/* Short inputs (search, a few words, one file): a bar above a full-width result */}
+                {stacked ? (
+                    // Fills the space under the header, whether or not there is a task bar
+                    <div id="panes" data-enter-group className="flex h-full min-h-[360px] flex-col">
+                        <OutputPane
+                            ws={ws}
+                            refA={refA}
+                            refB={refB}
+                            onShowInput={() => {}}
+                            bar={(actions) => (
+                                <QuickInput
+                                    ws={ws}
+                                    onImport={() => setImportTarget('a')}
+                                    onFile={openFile}
+                                    actions={actions}
+                                />
+                            )}
+                        />
+                    </div>
+                ) : (
+                    <div className="min-w-0">
+                        {/* Small screens: switch between input and result */}
+                        <Segmented
+                            variant="tabs"
+                            className="mb-3 border border-slate-200 xl:hidden dark:border-white/10"
+                            itemClassName="text-slate-800 dark:text-slate-100"
+                            ariaLabel="Show"
+                            items={[
+                                {
+                                    value: 'input',
+                                    label: 'Input',
+                                    icon: <HugeiconsIcon icon={NoteEditIcon} size={14} />,
+                                },
+                                {
+                                    value: 'output',
+                                    label: (
+                                        <>
+                                            Result
+                                            {hasResult && (
+                                                <span
+                                                    id="result-dot"
+                                                    className="size-2 rounded-full bg-brand-500"
+                                                />
+                                            )}
+                                        </>
+                                    ),
+                                    icon: <HugeiconsIcon icon={CheckmarkCircle02Icon} size={14} />,
+                                },
+                            ]}
+                            value={pane}
+                            onChange={setPane}
+                        />
+
+                        {/* In Compare: A | B side by side on top, differences full width below */}
+                        <div
+                            id="panes"
+                            data-enter-group
+                            className={cn('grid gap-3', !ws.isCompare && 'xl:grid-cols-2')}
+                        >
+                            <section
+                                id="pane-input"
+                                aria-labelledby="input-heading"
+                                className={cn(
+                                    'flex flex-col overflow-hidden border-slate-200 bg-white xl:flex dark:border-white/10 dark:bg-zinc-900',
+                                    // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
+                                    inputsFull
+                                        ? 'fixed inset-0 z-40 md:flex-row'
+                                        : cn(
+                                              'rounded-xl border shadow-soft',
+                                              ws.isCompare
+                                                  ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
+                                                  : PANE_HEIGHT,
+                                          ),
+                                    pane === 'output' && !inputsFull && 'hidden',
+                                )}
+                            >
+                                {ws.isCompare ? (
+                                    <CompareInputs
+                                        ws={ws}
+                                        lastTask={lastTask}
+                                        refA={refA}
+                                        refB={refB}
+                                        onImport={setImportTarget}
+                                        full={inputsFull}
+                                        onToggleFull={toggleInputsFull}
+                                    />
+                                ) : (
+                                    <InputPane
+                                        ws={ws}
+                                        editorRef={refA}
+                                        onImport={() => setImportTarget('a')}
+                                        onFileDrop={openFile}
+                                    />
+                                )}
+                            </section>
+                            <div
+                                className={cn(
+                                    'flex min-h-0 xl:flex',
+                                    ws.isCompare ? COMPARE_OUTPUT_HEIGHT : PANE_HEIGHT,
+                                    pane === 'input' && 'hidden',
+                                )}
+                            >
+                                <OutputPane
+                                    ws={ws}
+                                    refA={refA}
+                                    refB={refB}
+                                    onShowInput={() => setPane('input')}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </main>
+
+            <SaveDialog
+                open={saveOpen}
+                onOpenChange={setSaveOpen}
+                task={task}
+                onSave={(title) => {
+                    save({
+                        title,
+                        task,
+                        content: ws.text,
+                        contentB: ws.isCompare ? ws.compareB : undefined,
+                    });
+                    setSaveOpen(false);
+                    toast(`Saved “${title}”`, {
+                        action: {
+                            label: 'View',
+                            onClick: () => window.location.assign('/library#saved'),
+                        },
+                    });
+                }}
+            />
+            <ShareDialog
+                open={shareOpen}
+                onOpenChange={setShareOpen}
+                task={task}
+                content={ws.text}
+                contentB={ws.isCompare ? ws.compareB : undefined}
+                options={ws.options}
+                onCreated={addLink}
+                // Email sends what you see: the result as text (or your input before there is one)
+                emailText={
+                    ws.outcome.status === 'ok' ? (ws.outcome.result.copy ?? ws.text) : ws.text
+                }
+            />
+            <ImportDialog
+                open={importTarget !== null}
+                onOpenChange={(o) => !o && setImportTarget(null)}
+                title={
+                    importTarget === 'b'
+                        ? 'Import changed version (B)'
+                        : ws.isCompare
+                          ? 'Import original version (A)'
+                          : `Import ${tool.name}`
+                }
+                into={
+                    importTarget === 'b'
+                        ? 'the changed version'
+                        : ws.isCompare
+                          ? 'the original version'
+                          : 'your input'
+                }
+                accept={INPUT_COPY[ws.def.input].accept}
+                binary={INPUT_COPY[ws.def.input].binary}
+                onImport={(text, from) => {
+                    const setter = importTarget === 'b' ? ws.setCompareB : ws.setText;
+                    const prev = importTarget === 'b' ? ws.compareB : ws.text;
+                    setter(text);
+                    // Replacing something: offer Undo
+                    if (prev.trim())
+                        toast(`Imported ${from}`, {
+                            action: { label: 'Undo', onClick: () => setter(prev) },
+                        });
+                    else toast(`Imported ${from}`);
+                    (importTarget === 'b' ? refB : refA).current?.focus();
+                }}
+            />
+        </>
+    );
+}

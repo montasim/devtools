@@ -17,10 +17,10 @@ network checks use server-side APIs.
 inside the app to jump directly to a tool.
 
 > **Project status:** the public tool suite is actively deployed. Local-only
-> transforms work without an account; authentication, sync, sharing, short
-> links, and server-assisted network tools depend on the production APIs and
-> PostgreSQL configuration. CI validates lint, TypeScript, and a production
-> build for changes targeting `main`.
+> transforms need nothing but the browser; sharing, short links, the webhook
+> inbox and server-assisted network tools depend on the server APIs and
+> PostgreSQL. CI validates lint, TypeScript, and a production build for changes
+> targeting `main`.
 
 ## Why DevTools?
 
@@ -31,17 +31,19 @@ makes the local-versus-network processing boundary explicit.
 
 ## Tool collection
 
-| Area | Included workflows |
-| --- | --- |
-| Structured data | JSON, XML, SVG, HTML, CSS, SQL, YAML, and CSV formatting or transformation |
-| Text and encoding | Text cleanup and diff, Base64, URL encoding, HTML entities, cURL conversion, fancy/leet text, and text art |
-| Generators | UUID/ULID/NanoID, hashes, bcrypt/Argon2, RSA keys, passwords, passphrases, QR codes, sample data, and Git branch names |
-| Network and APIs | Request builder, header parser, WebSocket tester, CORS checker, DNS lookup, STUN/TURN checks, webhook inbox, certificate decoding, and IP/CIDR tools |
-| References | Regex, HTTP status, MIME and Content-Type, Unicode, ASCII, emoji, time zones, and cron expressions |
-| Browser utilities | Markdown preview, color and unit conversion, web playground, email-domain checks, spam-word checks, and RSS analysis |
+| Area              | Included workflows                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structured data   | JSON, XML, SVG, HTML, CSS, SQL, YAML, and CSV formatting or transformation                                                                           |
+| Text and encoding | Text cleanup and diff, Base64, URL encoding, HTML entities, cURL conversion, fancy/leet text, and text art                                           |
+| Generators        | UUID/ULID/NanoID, hashes, bcrypt/Argon2, RSA keys, passwords, passphrases, QR codes, sample data, and Git branch names                               |
+| Network and APIs  | Request builder, header parser, WebSocket tester, CORS checker, DNS lookup, STUN/TURN checks, webhook inbox, certificate decoding, and IP/CIDR tools |
+| References        | Regex, HTTP status, MIME and Content-Type, Unicode, ASCII, emoji, time zones, and cron expressions                                                   |
+| Browser utilities | Markdown preview, color and unit conversion, web playground, email-domain checks, spam-word checks, and RSS analysis                                 |
 
-The navigation registry in [`config/navigation.tsx`](config/navigation.tsx) is
-the source of truth for the current catalog.
+The task registry in [`src/features/json/tasks/registry.ts`](src/features/json/tasks/registry.ts)
+is the source of truth for the tools and their tasks; the catalogue in
+[`src/features/catalog/tools.ts`](src/features/catalog/tools.ts) feeds the
+Tools menu, the All tools page and search.
 
 ## Using DevTools
 
@@ -65,10 +67,9 @@ the source of truth for the current catalog.
 
 ### Save or share work
 
-Sign in with email OTP to sync supported saved items. Creating a share or short
-link persists content or destination metadata on the server; set an expiration
-and password where supported, and remove saved material when it is no longer
-needed.
+Save keeps a result in your Library, in this browser only. Share creates a
+read-only link (optionally expiring and password-protected), stored on the
+server; links can be revoked from the Library at any time.
 
 ## Privacy boundary
 
@@ -79,11 +80,11 @@ needed.
 - API, WebSocket, DNS, CORS, IP, STUN/TURN, email-domain, leaked-password, RSS,
   and webhook utilities necessarily contact the selected target or a server
   endpoint.
-- Creating a share link, saved item, account, or shortened URL stores the
-  submitted state in PostgreSQL. Password-protected shares store a password
-  hash, but their content is still held server-side.
-- Tool history and preferences that use local storage remain on that browser
-  unless the user explicitly invokes an account-backed feature.
+- Creating a share link or a shortened URL stores the submitted state in
+  PostgreSQL. Password-protected shares store a password hash, but their
+  content is still held server-side.
+- The Library (saved items and recent work) and preferences stay in local
+  storage in that browser.
 
 Do not paste credentials, production private keys, personal data, or classified
 content into a networked workflow. Inspect the destination before sending an
@@ -91,93 +92,75 @@ API or WebSocket request.
 
 ## Technology
 
-| Area | Technology |
-| --- | --- |
-| Application | Next.js 16, React 19, TypeScript 5 |
-| Interface | Tailwind CSS 4, shadcn/ui, Radix UI, CodeMirror 6 |
-| Client data | TanStack React Query, local storage |
-| Server data | PostgreSQL, Prisma 7 |
-| Authentication | Better Auth email OTP, bcrypt |
-| Validation and formatting | Zod, AJV, Shiki, SQL Formatter |
-| Testing and quality | Vitest, Testing Library, ESLint, Prettier, GitHub Actions |
-| Deployment | Vercel |
+| Area        | Technology                                                   |
+| ----------- | ------------------------------------------------------------ |
+| Application | TanStack Start (React 19, TanStack Router, Vite), TypeScript |
+| Interface   | Tailwind CSS 4, Radix UI, cmdk, Hugeicons                    |
+| Client data | Zustand, local storage                                       |
+| Server data | PostgreSQL, Drizzle ORM                                      |
+| Email       | Resend                                                       |
+| Secrets     | Infisical                                                    |
+| Quality     | ESLint, Prettier, Husky, commitlint, GitHub Actions          |
+| Deployment  | Vercel                                                       |
 
 ## Platform features
 
-- Command palette and global right-click menu for navigation and actions
-- Local input history and reusable saved state
-- Optional email-OTP accounts with cross-device saved items
-- Expiring and optionally password-protected share links
-- URL shortening with click tracking
+- Command palette (`Ctrl+K` / `Cmd+K`) across tools, tasks and the Library
+- Library of saved items, shared links and recent work, with stats
+- Expiring, optionally password-protected share links
+- URL shortening with click counts
 - Webhook request capture and inspection
+- Branded share emails, sent by DevTools or copied into your own mailbox
 - Light/dark themes and responsive layouts
-- Keyboard-accessible tool tabs and controls
 
 ## Run locally
 
 ### Requirements
 
-- Node.js 24.12.0, matching [`.nvmrc`](.nvmrc)
-- pnpm 10, matching the CI workflow
-- PostgreSQL for authentication, shares, saved items, and short URLs
+- Node.js 24, matching [`.nvmrc`](.nvmrc)
+- pnpm 10
+- The [Infisical CLI](https://infisical.com/docs/cli/overview), logged in to
+  the project that holds the secrets (there is no `.env` file)
+- PostgreSQL for shares, short links and the webhook inbox
 
 ```bash
 git clone https://github.com/montasim/devtools.git
 cd devtools
 nvm use
 pnpm install
-cp .env.example .env
-```
-
-Replace `DATABASE_URL` and every secret placeholder before schema setup:
-
-```bash
-pnpm exec prisma generate
-pnpm exec prisma db push
+infisical login
+infisical init   # pick the DevTools project, if .infisical.yaml doesn't link it for you
+pnpm db:migrate
 pnpm dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3100>.
 
-`prisma db push` changes the configured database schema. Point
-`DATABASE_URL` at a disposable development database first; use reviewed Prisma
-migrations rather than schema push for production change management.
+### Configuration
 
-### Active configuration
+Secrets come from Infisical: `pnpm dev` and the `db:*` scripts run under
+`infisical run`, which passes them in as environment variables. In production
+the host provides the same variables. [`.env.example`](.env.example) lists them:
 
-The application code currently reads these settings:
-
-| Variable | Required for | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | Server-backed features | PostgreSQL connection used by Prisma |
-| `BETTER_AUTH_SECRET` | Authentication | Better Auth signing secret; falls back to `JWT_SECRET` |
-| `JWT_SECRET` | Authentication fallback | Fallback signing secret when `BETTER_AUTH_SECRET` is absent |
-| `BETTER_AUTH_URL` | Authentication | Canonical auth origin; falls back to `BASE_URL` |
-| `BASE_URL` | Authentication fallback | Server-side fallback application origin |
-| `OTP_HMAC_SECRET` | Email OTP | HMAC secret used for OTP handling |
-| `RESEND_API_KEY` | Email OTP | Resend API key; without it, email delivery is skipped |
-| `FROM_EMAIL` | Email OTP | Verified sender address |
-| `NEXT_PUBLIC_APP_URL` | Browser links | Public origin for auth and generated short URLs |
-| `NEXT_PUBLIC_BASE_URL` | Browser auth fallback | Browser-visible fallback origin for the auth client |
-
-Replace every placeholder with a development-safe value and never commit the
-result. [`.env.example`](.env.example) also contains infrastructure notes and
-reserved settings; the table above is intentionally limited to variables
-referenced by the current application.
+| Variable         | Purpose                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| `DATABASE_URL`   | PostgreSQL connection (Drizzle)                             |
+| `RESEND_API_KEY` | Resend key for share emails                                 |
+| `FROM_EMAIL`     | Verified sender address                                     |
+| `BASE_URL`       | Public site address; emails load their header image from it |
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start the Next.js development server |
-| `pnpm build` | Generate Prisma Client and create a production build |
-| `pnpm start` | Serve the production build |
-| `pnpm lint` | Run ESLint |
-| `pnpm lint:fix` | Run ESLint and apply safe fixes |
-| `pnpm typecheck` | Check TypeScript without emitting files |
-| `pnpm test --run` | Run the Vitest suite once |
-| `pnpm format:check` | Check Prettier formatting |
-| `pnpm format` | Rewrite files with Prettier |
+| Command                                                   | Purpose                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                                                | Start the development server (secrets from Infisical)       |
+| `pnpm build`                                              | Create a production build                                   |
+| `pnpm start`                                              | Serve the production build                                  |
+| `pnpm lint` / `pnpm lint:fix`                             | Run ESLint / apply safe fixes                               |
+| `pnpm typecheck`                                          | Check TypeScript without emitting files                     |
+| `pnpm format` / `pnpm format:check`                       | Rewrite / check formatting with Prettier                    |
+| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations and studio                               |
+| `pnpm email:art`                                          | Redraw the animated email header (`public/email/share.gif`) |
 
 `pnpm prepare` installs the repository's Husky hooks and normally runs as an
 install lifecycle step.
@@ -189,40 +172,38 @@ and the production build for pushes and pull requests targeting `main`.
 
 ```mermaid
 flowchart LR
-  Browser[Tool interface] --> Local[Local transforms and storage]
-  Browser --> API[Next.js route handlers]
+  Browser[Tool interface] --> Local[Local transforms and Library]
+  Browser --> API[Server functions and API routes]
   API --> External[DNS / email / target services]
-  API --> DB[(PostgreSQL / Prisma)]
-  DB --> Accounts[Accounts, shares, saved items, short URLs]
+  API --> DB[(PostgreSQL / Drizzle)]
+  DB --> Shares[Shares, short URLs, webhook inbox]
 ```
 
 ```text
-app/(tools)/           Tool pages and route-level metadata
-features/tools/        Individual tools, tabs, hooks, data, and utilities
-features/auth/         Account-facing hooks and components
-app/api/               Auth, DNS, saved, share, URL, and webhook endpoints
-config/navigation.tsx  Searchable tool catalog and navigation
-lib/                   Auth, Prisma, API client, storage, and shared helpers
-prisma/schema.prisma   Server-backed data model
+src/routes/            Pages and API routes (TanStack Router file routes)
+src/features/          Each area: tools, share, library, catalog, home…
+src/features/json/tasks/registry.ts   Every tool and task
+src/legacy/            Tool logic and data carried over from the first version
+src/server/            Database, email templates, rate limiting, environment
+src/components/        Layout and UI building blocks
+drizzle/               Database migrations
+prototype/             Static design prototype the pages were ported from
 ```
 
 ## Documentation
 
-- [In-app documentation](https://devtoolsn.vercel.app/docs)
-- [Tool registry](config/navigation.tsx)
-- [Environment template](.env.example)
-- [Database schema](prisma/schema.prisma)
+- [Page checklist for contributors](AGENTS.md)
+- [Tool registry](src/features/json/tasks/registry.ts)
+- [Environment variables](.env.example)
+- [Database schema](src/server/db/schema.ts)
 - [CI workflow](.github/workflows/ci.yml)
-- [Privacy boundary](#privacy-boundary)
-- [Local development](#run-locally)
 
 ## Deployment
 
 The maintained deployment runs at
-[devtoolsn.vercel.app](https://devtoolsn.vercel.app). A self-hosted deployment
-needs a PostgreSQL database and production values for the active configuration
-above. Use HTTPS for auth and shared-content flows, set the canonical public
-origin consistently, and apply the Prisma schema before serving traffic.
+[devtoolsn.vercel.app](https://devtoolsn.vercel.app). A deployment needs a
+PostgreSQL database and the variables above. Use HTTPS, set `BASE_URL` to the
+public origin, and run the Drizzle migrations before serving traffic.
 
 ## Limitations
 
@@ -233,9 +214,7 @@ origin consistently, and apply the Prisma schema before serving traffic.
 - Cryptographic utilities are convenience tools, not a substitute for a
   reviewed key-management or password-storage design.
 - Share and URL-shortener availability depends on the deployment and database;
-  local-only utilities remain useful without an account.
-- The current CI workflow does not execute the Vitest suite; run
-  `pnpm test --run` explicitly when changing tool behavior.
+  local-only utilities keep working without them.
 
 ## Contributing and security
 

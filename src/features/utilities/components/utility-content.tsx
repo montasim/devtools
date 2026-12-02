@@ -1,0 +1,235 @@
+import { lazy, useSyncExternalStore } from 'react';
+
+import type { TaskId } from '@/features/json/tasks/registry';
+import type { Operation } from '@/features/security/components/security-workspace';
+import { PageSkeleton } from '@/features/security/components/skeletons';
+import { TASKS } from '@/features/json/tasks/registry';
+
+/*
+ * The generator, converter and reference pages, each loaded when first opened. They share the
+ * security tools' page shell (task bar, Save · Share, My library, skeletons).
+ */
+const named = <K extends string>(
+    load: () => Promise<Record<K, React.ComponentType<Props>>>,
+    name: K,
+) => lazy(() => load().then((m) => ({ default: m[name] })));
+type Props = { operation: Operation; task: TaskId };
+
+const reference = () => import('./reference-tools');
+const HttpStatus = named(reference, 'HttpStatusReference');
+const MimeTypes = named(reference, 'MimeTypesReference');
+const ContentTypes = named(reference, 'ContentTypesReference');
+const Ascii = named(() => import('./ascii-table'), 'AsciiReference');
+
+const Ids = lazy(() => import('./ids'));
+const QrCode = lazy(() => import('./qr-code'));
+const GitBranch = lazy(() => import('./git-branch'));
+const Cron = lazy(() => import('./cron'));
+const UrlShortener = lazy(() => import('./url-shortener'));
+const Timestamp = lazy(() => import('./timestamp'));
+const WorldClock = lazy(() => import('./world-clock'));
+const TimezoneBrowser = lazy(() => import('./timezone-browser'));
+const Units = lazy(() => import('./units'));
+const CssUnits = lazy(() => import('./css-units'));
+const NumberBase = lazy(() => import('./number-base'));
+const ColorPicker = lazy(() => import('./color-picker'));
+const ColorPalette = lazy(() => import('./color-palette'));
+const Regex = lazy(() => import('./regex'));
+const Playground = lazy(() => import('./playground'));
+const SvgOptimizer = lazy(() => import('./svg-optimizer'));
+const EmailChecker = lazy(() => import('./email-check'));
+const SpamWords = lazy(() => import('./spam-words'));
+const ApiBuilder = lazy(() => import('@/features/network/components/api-builder'));
+const CurlPage = lazy(() => import('@/features/network/components/curl-page'));
+const WebSocketTester = lazy(() => import('@/features/network/components/websocket'));
+const WebhookInbox = lazy(() => import('@/features/network/components/webhook'));
+const CorsChecker = lazy(() => import('@/features/network/components/cors'));
+const DnsLookup = lazy(() => import('@/features/network/components/dns'));
+const IpTools = lazy(() => import('@/features/network/components/ip-tools'));
+const HeadersPage = lazy(() => import('@/features/network/components/headers-page'));
+const UserAgentPage = lazy(() => import('@/features/network/components/user-agent'));
+const StunTurn = lazy(() => import('@/features/network/components/stun-turn'));
+const RssPage = lazy(() => import('@/features/network/components/rss'));
+const SamplePage = lazy(() => import('@/features/sample/components/sample-page'));
+const ShareText = lazy(() => import('@/features/share/components/share-text'));
+const apiPage = () => import('./api-page');
+const TempEmailApi = lazy(() =>
+    apiPage().then((m) => ({
+        default: ({ operation }: Props) => (
+            <m.ApiPage spec={m.TEMP_EMAIL_API} operation={operation} />
+        ),
+    })),
+);
+const SpamApi = lazy(() =>
+    apiPage().then((m) => ({
+        default: ({ operation }: Props) => <m.ApiPage spec={m.SPAM_API} operation={operation} />,
+    })),
+);
+
+/** Pages whose result follows what you type or pick (they publish it; no Run step). */
+export const UTILITY_LIVE = new Set<TaskId>([
+    'http-status-ref',
+    'mime-ref',
+    'content-type-ref',
+    'ascii-ref',
+    'id-uuid',
+    'id-ulid',
+    'id-nanoid',
+    'qr-create',
+    'git-branch-name',
+    'cron-build',
+    'timestamp-convert',
+    'tz-world-clock',
+    'tz-browse',
+    'unit-data',
+    'unit-time',
+    'unit-timezone',
+    'css-unit-convert',
+    'number-base-convert',
+    'color-picker',
+    'color-palette',
+    'regex-test',
+    'regex-escape',
+    'web-playground',
+    'web-live',
+    'svg-optimize',
+    'svg-preview',
+    'temp-email-check',
+    'temp-email-api',
+    'free-email-check',
+    'spam-check',
+    'spam-browse',
+    'spam-api',
+    'api-request',
+    'api-load',
+    'curl-convert',
+    'curl-run',
+    'ws-test',
+    'webhook-inbox',
+    'cors-check',
+    'dns-lookup',
+    'ip-analyze',
+    'ip-cidr',
+    'headers-parse',
+    'ua-analyze',
+    'ua-samples',
+    'stun-check',
+    'turn-check',
+    'rss-analyze',
+    'rss-url',
+    'sample-generate',
+    'sample-library',
+    'text-share',
+]);
+
+const noop = () => () => {};
+/** False on the server and while hydrating, true after: these pages only render in the browser. */
+const useInBrowser = () =>
+    useSyncExternalStore(
+        noop,
+        () => true,
+        () => false,
+    );
+
+export function UtilityContent({ task, operation }: Props) {
+    // IDs, clocks and "3 minutes ago" differ between the server and the browser: show the page's
+    // skeleton until the browser takes over, rather than HTML that React would have to throw away
+    const inBrowser = useInBrowser();
+    const props = { task, operation };
+    if (!inBrowser) return <PageSkeleton task={task} label={TASKS[task].label} />;
+    switch (task) {
+        case 'http-status-ref':
+            return <HttpStatus {...props} />;
+        case 'mime-ref':
+            return <MimeTypes {...props} />;
+        case 'content-type-ref':
+            return <ContentTypes {...props} />;
+        case 'ascii-ref':
+            return <Ascii {...props} />;
+        case 'id-uuid':
+        case 'id-ulid':
+        case 'id-nanoid':
+            return <Ids {...props} />;
+        case 'qr-create':
+            return <QrCode {...props} />;
+        case 'git-branch-name':
+            return <GitBranch {...props} />;
+        case 'cron-build':
+            return <Cron {...props} />;
+        case 'url-shorten':
+            return <UrlShortener />;
+        case 'timestamp-convert':
+            return <Timestamp {...props} />;
+        case 'tz-world-clock':
+            return <WorldClock {...props} />;
+        case 'tz-browse':
+            return <TimezoneBrowser {...props} />;
+        case 'unit-data':
+        case 'unit-time':
+        case 'unit-timezone':
+            return <Units {...props} />;
+        case 'css-unit-convert':
+            return <CssUnits {...props} />;
+        case 'number-base-convert':
+            return <NumberBase {...props} />;
+        case 'color-picker':
+            return <ColorPicker {...props} />;
+        case 'color-palette':
+            return <ColorPalette {...props} />;
+        case 'regex-test':
+        case 'regex-escape':
+            return <Regex {...props} />;
+        case 'web-playground':
+        case 'web-live':
+            return <Playground {...props} />;
+        case 'svg-optimize':
+        case 'svg-preview':
+            return <SvgOptimizer {...props} />;
+        case 'temp-email-check':
+            return <EmailChecker list="temp" operation={operation} />;
+        case 'free-email-check':
+            return <EmailChecker list="free" operation={operation} />;
+        case 'temp-email-api':
+            return <TempEmailApi {...props} />;
+        case 'spam-check':
+        case 'spam-browse':
+            return <SpamWords {...props} />;
+        case 'spam-api':
+            return <SpamApi {...props} />;
+        case 'api-request':
+        case 'api-load':
+            return <ApiBuilder {...props} />;
+        case 'curl-convert':
+        case 'curl-run':
+            return <CurlPage {...props} />;
+        case 'ws-test':
+            return <WebSocketTester {...props} />;
+        case 'webhook-inbox':
+            return <WebhookInbox {...props} />;
+        case 'cors-check':
+            return <CorsChecker {...props} />;
+        case 'dns-lookup':
+            return <DnsLookup {...props} />;
+        case 'ip-analyze':
+        case 'ip-cidr':
+            return <IpTools {...props} />;
+        case 'headers-parse':
+            return <HeadersPage {...props} />;
+        case 'ua-analyze':
+        case 'ua-samples':
+            return <UserAgentPage {...props} />;
+        case 'stun-check':
+        case 'turn-check':
+            return <StunTurn {...props} />;
+        case 'rss-analyze':
+        case 'rss-url':
+            return <RssPage {...props} />;
+        case 'sample-generate':
+        case 'sample-library':
+            return <SamplePage {...props} />;
+        case 'text-share':
+            return <ShareText {...props} />;
+        default:
+            return null;
+    }
+}

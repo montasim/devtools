@@ -1,0 +1,2061 @@
+import type { ReactNode } from 'react';
+
+import {
+    isSingleTask,
+    keepsInLibrary,
+    TASKS,
+    type TaskId,
+    toolOf,
+    toolOrder,
+} from '@/features/json/tasks/registry';
+import { cn } from '@/lib/utils';
+
+import { Bar, SPLIT } from './layout';
+
+/*
+ * Loading outlines for the security pages. Each page gets its own, built from the same parts as the
+ * real page at the real sizes (measured at 1440px): outlined buttons are outlined boxes, dropdowns
+ * have their chevron, the editor has its gutter and status line — so nothing moves when the page lands.
+ */
+
+const LINE = 'border-slate-200 dark:border-white/10';
+const SHELL = cn(
+    'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-soft dark:bg-zinc-900',
+    LINE,
+);
+
+/** One grey placeholder shape. Width and height in px (or any CSS length). */
+function Bone({ w, h = 10, className }: { w?: number | string; h?: number; className?: string }) {
+    return (
+        <span
+            aria-hidden
+            className={cn('sk block shrink-0 rounded-full', className)}
+            style={{ width: w, height: h }}
+        />
+    );
+}
+
+/** An outlined action button (Copy, Download, Generate…), or a quiet one (Sample, Import, Clear). */
+function Btn({
+    w,
+    h = 32,
+    icon = true,
+    quiet = false,
+}: {
+    w: number;
+    h?: number;
+    icon?: boolean;
+    quiet?: boolean;
+}) {
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                'flex shrink-0 items-center gap-1.5 px-2.5',
+                quiet ? 'rounded-md' : cn('rounded-lg border', LINE),
+            )}
+            style={{ width: w, height: h }}
+        >
+            {icon && <Bone w={14} h={14} className="rounded" />}
+            <Bone h={8} className="flex-1" />
+        </span>
+    );
+}
+
+/** Download with its ▾ for more formats, one outline in two halves. */
+function SplitBtn() {
+    return (
+        <span aria-hidden className={cn('flex h-8 shrink-0 rounded-lg border', LINE)}>
+            <span className="flex w-[100px] items-center gap-1.5 px-2.5">
+                <Bone w={14} h={14} className="rounded" />
+                <Bone h={8} className="flex-1" />
+            </span>
+            <span className={cn('grid w-[26px] place-items-center border-l', LINE)}>
+                <Bone w={8} h={6} />
+            </span>
+        </span>
+    );
+}
+
+const Divider = () => <span aria-hidden className="mx-1 h-5 w-px bg-slate-200 dark:bg-white/10" />;
+
+/** A labelled dropdown as in the bars: the label, then the outlined box with its text and chevron. */
+function Select({ label, w }: { label?: number; w: number }) {
+    return (
+        <span aria-hidden className="flex shrink-0 items-center gap-2">
+            {label && <Bone w={label} h={8} />}
+            <span
+                className={cn('flex h-8 items-center gap-2 rounded-lg border px-3', LINE)}
+                style={{ width: w }}
+            >
+                <Bone h={8} className="flex-1" />
+                <Bone w={8} h={6} />
+            </span>
+        </span>
+    );
+}
+
+/** A checkbox and its label. */
+function Check({ w }: { w: number }) {
+    return (
+        <span aria-hidden className="flex shrink-0 items-center gap-1.5">
+            <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+            <Bone w={w} h={8} />
+        </span>
+    );
+}
+
+/** A slider: its label, the track and the number. */
+function Range({ labelW }: { labelW: number }) {
+    return (
+        <span aria-hidden className="flex shrink-0 items-center gap-2">
+            <Bone w={labelW} h={8} />
+            <span className="relative flex w-36 items-center">
+                <Bone h={4} className="w-full" />
+                <span className="sk absolute left-2 size-3.5 rounded-full" />
+            </span>
+            <Bone w={16} h={8} />
+        </span>
+    );
+}
+
+/** The tinted search / password box of a bar: icon, placeholder, and the eye for passwords. */
+function Field({ className, eye = false }: { className?: string; eye?: boolean }) {
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                'flex h-8 min-w-0 flex-1 basis-full items-center gap-2 rounded-lg border bg-slate-50 px-2.5 sm:basis-auto dark:bg-white/5',
+                LINE,
+                className,
+            )}
+        >
+            <Bone w={16} h={16} className="rounded" />
+            <Bone h={8} className="w-2/5" />
+            {eye && <Bone w={16} h={12} className="ml-auto rounded" />}
+        </span>
+    );
+}
+
+/** A card that fills the page, starting with a Bar. */
+function CardShell({ children }: { children: ReactNode }) {
+    return <div className={cn(SHELL, 'h-full min-h-[360px]')}>{children}</div>;
+}
+
+/** A titled panel: the 44px header (title, then actions at the right) over its body. */
+function PanelShell({
+    titleW,
+    actions,
+    children,
+}: {
+    titleW: number;
+    actions?: ReactNode;
+    children: ReactNode;
+}) {
+    return (
+        <div className={SHELL}>
+            <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b px-4', LINE)}>
+                <Bone w={titleW} h={10} />
+                {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
+            </div>
+            <div className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+        </div>
+    );
+}
+
+/**
+ * The "will appear here" state, element for element: a 56px icon tile, the title on its 24px line
+ * (16px below), then the text lines (20px each, 4px below), centred in a box of max-w-sm. In a card
+ * it sits in the same scrolling area as the real one, so the centre (and its scrollbar room) match.
+ */
+function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolean }) {
+    const state = (
+        <div className="grid min-h-0 flex-1 place-items-center p-8">
+            <div className="flex w-full max-w-sm flex-col items-center">
+                <span className="sk size-14 rounded-2xl" />
+                <span className="mt-4 flex h-6 w-full items-center justify-center">
+                    <Bone w={240} h={14} />
+                </span>
+                <span className="mt-1 grid w-full">
+                    {Array.from({ length: lines }, (_, i) => (
+                        <span key={i} className="flex h-5 items-center justify-center">
+                            <Bone
+                                h={9}
+                                className={
+                                    i === 0 ? 'w-full' : i === lines - 1 ? 'w-1/2' : 'w-11/12'
+                                }
+                            />
+                        </span>
+                    ))}
+                </span>
+            </div>
+        </div>
+    );
+    return card ? (
+        <div className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{state}</div>
+    ) : (
+        state
+    );
+}
+
+/** The input editor: title and quiet buttons, a gutter beside the placeholder, then the status line. */
+function Editor({
+    titleW,
+    lines,
+    top,
+    action,
+}: {
+    titleW: number;
+    lines: number[];
+    top?: ReactNode;
+    /** The pane's main button after Clear (Send…). */
+    action?: ReactNode;
+}) {
+    return (
+        <div className={SHELL}>
+            {top}
+            <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4', LINE)}>
+                <Bone w={titleW} h={10} />
+                <span className="ml-auto flex items-center gap-2">
+                    <Btn w={58} quiet icon={false} />
+                    <Btn w={70} quiet />
+                    {action}
+                </span>
+            </div>
+            <div className="flex min-h-0 flex-1">
+                <div className={cn('w-11 shrink-0 border-r pt-3.5 pr-3', LINE)}>
+                    <Bone w={7} h={8} className="ml-auto" />
+                </div>
+                <div className="grid flex-1 content-start gap-3 px-3 pt-3.5">
+                    {lines.map((w, i) => (
+                        <Bone key={i} h={8} w={`${w}%`} />
+                    ))}
+                </div>
+            </div>
+            <div className={cn('flex h-[33px] shrink-0 items-center gap-3 border-t px-4', LINE)}>
+                <Bone w={14} h={14} className="rounded" />
+                <Bone w={64} h={8} />
+                <span className="ml-auto flex items-center gap-2">
+                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+                    <Bone w={56} h={8} />
+                </span>
+            </div>
+        </div>
+    );
+}
+
+/** One line of 14px text (20px tall), as a bone of the text's width. */
+const TextLine = ({ w }: { w: number }) => (
+    <span className="flex h-5 items-center">
+        <Bone w={w} h={10} />
+    </span>
+);
+
+/** A form field of the panels: its label, then a 40px box (with Show for passwords). */
+function FormField({
+    labelW,
+    h = 40,
+    show = false,
+    select = false,
+}: {
+    labelW: number;
+    h?: number;
+    show?: boolean;
+    /** A dropdown: its value and chevron inside the box. */
+    select?: boolean;
+}) {
+    return (
+        <div className="grid gap-1.5">
+            <TextLine w={labelW} />
+            {/* Passwords use the tinted box with its lock and eye, like every password field */}
+            {show ? (
+                <Field eye className="sm:basis-full" />
+            ) : (
+                <div className="flex items-center gap-2">
+                    <span
+                        className={cn(
+                            'flex flex-1 items-center gap-2 rounded-lg border px-3',
+                            LINE,
+                        )}
+                        style={{ height: h }}
+                    >
+                        {select && (
+                            <>
+                                <Bone w={52} h={8} />
+                                <Bone w={8} h={6} className="ml-auto" />
+                            </>
+                        )}
+                    </span>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** A grey code block (request and response examples). */
+const CodeBlock = ({ h }: { h: number }) => (
+    <div
+        className="grid content-center gap-2.5 rounded-lg bg-slate-100 px-3 dark:bg-black/25"
+        style={{ height: h }}
+    >
+        <Bone h={8} className="w-3/5" />
+        <Bone h={8} className="w-2/5" />
+        {h > 70 && <Bone h={8} className="w-1/2" />}
+    </div>
+);
+
+/* ---------------------------------------------------------------------------------------------- */
+
+function HashSkeleton({ hmac }: { hmac: boolean }) {
+    return (
+        <div className={SPLIT}>
+            <Editor
+                titleW={62}
+                lines={[46]}
+                top={
+                    hmac && (
+                        <div className={cn('shrink-0 border-b px-3 py-2', LINE)}>
+                            <Field eye className="sm:basis-full" />
+                        </div>
+                    )
+                }
+            />
+            <PanelShell titleW={hmac ? 96 : 52}>
+                <EmptyState />
+            </PanelShell>
+        </div>
+    );
+}
+
+function CertificateSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <Editor titleW={103} lines={[38, 44, 36]} />
+            <PanelShell titleW={72}>
+                <EmptyState lines={3} />
+            </PanelShell>
+        </div>
+    );
+}
+
+function PasswordHashSkeleton({ verify }: { verify: boolean }) {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={verify ? 132 : 163}>
+                <div className="grid content-start gap-4 p-4">
+                    <FormField labelW={64} show />
+                    {verify ? (
+                        <FormField labelW={92} h={78} />
+                    ) : (
+                        <>
+                            <FormField labelW={68} select />
+                            <TextLine w={231} />
+                            <FormField labelW={80} select />
+                        </>
+                    )}
+                    <Btn w={verify ? 137 : 132} h={36} icon={false} />
+                </div>
+            </PanelShell>
+            <PanelShell titleW={verify ? 78 : 103}>
+                <EmptyState />
+            </PanelShell>
+        </div>
+    );
+}
+
+function ApiSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={60} actions={<Btn w={74} />}>
+                <div className="grid content-start gap-5 p-4">
+                    <div className="flex items-center gap-2">
+                        <span className="sk h-6 w-[45px] rounded-md" />
+                        <Bone w={218} h={10} />
+                    </div>
+                    <div className="grid gap-2.5">
+                        <Bone h={9} className="w-full" />
+                        <Bone h={9} className="w-1/3" />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {[90, 96].map((w) => (
+                            <div key={w} className={cn('grid gap-3 rounded-lg border p-3', LINE)}>
+                                <Bone w={w} h={10} />
+                                <Bone w={140} h={8} />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="grid gap-2">
+                        <div className="flex items-center gap-2">
+                            <Bone w={112} h={10} />
+                            <span
+                                className={cn(
+                                    'ml-auto flex h-8 w-[129px] items-center gap-2 rounded-lg border px-1',
+                                    LINE,
+                                )}
+                            >
+                                <span className="sk h-6 w-11 rounded-md" />
+                                <Bone h={8} className="flex-1" />
+                            </span>
+                            <span className={cn('size-8 rounded-lg border', LINE)} />
+                        </div>
+                        <CodeBlock h={83} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Bone w={120} h={10} />
+                        <CodeBlock h={62} />
+                    </div>
+                </div>
+            </PanelShell>
+            <PanelShell titleW={35}>
+                <div className="grid content-start justify-items-start gap-4 p-4">
+                    <div className="w-full">
+                        <FormField labelW={110} show />
+                    </div>
+                    <TextLine w={361} />
+                    <Btn w={117} h={36} icon={false} />
+                </div>
+            </PanelShell>
+        </div>
+    );
+}
+
+function GeneratorSkeleton({ phrase, phraseOnly }: { phrase: boolean; phraseOnly: boolean }) {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-4 gap-y-2"
+                actions={
+                    <>
+                        <Btn w={74} />
+                        <SplitBtn />
+                        <Divider />
+                        <Btn w={93} />
+                    </>
+                }
+            >
+                {phrase ? (
+                    <>
+                        <Range labelW={36} />
+                        <Select label={58} w={106} />
+                        {phraseOnly && <Select label={28} w={102} />}
+                        <Check w={98} />
+                    </>
+                ) : (
+                    <>
+                        <Select label={28} w={154} />
+                        <Range labelW={42} />
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            {[62, 62, 52, 49].map((w, i) => (
+                                <Check key={i} w={w} />
+                            ))}
+                        </span>
+                        <Check w={83} />
+                    </>
+                )}
+            </Bar>
+            <div className="ws-scroll min-h-0 flex-1 divide-y divide-slate-200 overflow-y-auto dark:divide-white/10">
+                {[0, 1, 2, 3, 4].map((i) => (
+                    <div key={i} className="flex items-center gap-4 px-4 py-4">
+                        <div className="min-w-0 flex-1">
+                            {/* The value's 28px line, then the strength pill and entropy */}
+                            <span className="flex h-7 items-center">
+                                <Bone h={16} w={phrase ? 290 + (i % 3) * 30 : 176} />
+                            </span>
+                            <span className="mt-1 flex h-5 items-center gap-2">
+                                <span className="sk h-5 w-[46px] rounded-full" />
+                                <Bone w={104} h={8} />
+                            </span>
+                        </div>
+                        <Btn w={74} />
+                    </div>
+                ))}
+            </div>
+        </CardShell>
+    );
+}
+
+function StrengthSkeleton() {
+    return (
+        <CardShell>
+            <Bar>
+                <Field eye className="sm:max-w-xl" />
+            </Bar>
+            <EmptyState card />
+        </CardShell>
+    );
+}
+
+function RsaSkeleton() {
+    return (
+        <CardShell>
+            <Bar className="gap-x-4" actions={<Btn w={141} />}>
+                <Select label={48} w={94} />
+                <Select label={40} w={70} />
+            </Bar>
+            <EmptyState />
+        </CardShell>
+    );
+}
+
+function ListSkeleton({ words }: { words: boolean }) {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-3"
+                actions={
+                    <>
+                        <Bone w={92} h={8} className="mr-1" />
+                        <Btn w={97} />
+                        <Divider />
+                        <Select label={52} w={68} />
+                        <Btn w={102} />
+                    </>
+                }
+            >
+                <Field className="sm:max-w-md" />
+                <Select label={40} w={103} />
+                {words && <Select label={64} w={98} />}
+            </Bar>
+            <div className="ws-scroll min-h-0 flex-1 overflow-y-auto">
+                <div className="grid grid-cols-2 gap-3 p-4 min-[480px]:grid-cols-3 min-[760px]:grid-cols-4 min-[1000px]:grid-cols-5 min-[1280px]:grid-cols-6">
+                    {Array.from({ length: 48 }, (_, i) => (
+                        <span
+                            key={i}
+                            aria-hidden
+                            className={cn(
+                                'flex h-[52px] items-start gap-2 rounded-lg border px-3 pt-2.5',
+                                LINE,
+                            )}
+                        >
+                            <span className="grid flex-1 gap-2">
+                                <Bone h={10} className={i % 3 ? 'w-1/2' : 'w-2/3'} />
+                                <Bone h={7} className="w-4/5" />
+                            </span>
+                            {!words && <Bone w={22} h={7} />}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        </CardShell>
+    );
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Generators, converters and references                                                          */
+
+/** A text box for a bar (tinted, icon, placeholder), at the width the page gives it. */
+const BarField = ({ className }: { className?: string }) => <Field className={className} />;
+
+/** Rows of a converter or generator: name and note on the left, the value, its Copy. */
+function ValueRowsSkeleton({ rows = 6, wide = false }: { rows?: number; wide?: boolean }) {
+    return (
+        <div className="ws-scroll min-h-0 flex-1 divide-y divide-slate-200 overflow-y-auto dark:divide-white/10">
+            {Array.from({ length: rows }, (_, i) => (
+                <div key={i} className="flex items-center gap-4 px-4 py-3">
+                    <span className="grid w-36 shrink-0 gap-1.5 sm:w-44">
+                        <Bone w={64 + (i % 3) * 12} h={10} />
+                        <Bone w={88} h={7} />
+                    </span>
+                    <Bone h={10} className={wide ? 'w-3/4' : i % 2 ? 'w-2/5' : 'w-1/2'} />
+                    <span className={cn('ml-auto size-8 shrink-0 rounded-lg border', LINE)} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/** A sticky group band: name and count. */
+const BandSkeleton = () => (
+    <div
+        className={cn(
+            'flex h-10 items-center gap-3 border-b bg-slate-50 px-4 dark:bg-zinc-800/60',
+            LINE,
+        )}
+    >
+        <Bone w={72} h={8} />
+        <Bone w={16} h={7} />
+    </div>
+);
+
+/** A grouped reference: search, category and count in the bar; a band, then cards or rows. */
+function GroupedSkeleton({
+    cards = false,
+    chips = false,
+    table = false,
+}: {
+    cards?: boolean;
+    chips?: boolean;
+    /** Column header and dense rows (the user agent samples). */
+    table?: boolean;
+}) {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-3"
+                actions={
+                    <>
+                        <Bone w={88} h={8} className="mr-1" />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <BarField className="sm:max-w-md" />
+                <Select label={52} w={112} />
+            </Bar>
+            <div className="min-h-0 flex-1 overflow-hidden">
+                <BandSkeleton />
+                {table ? (
+                    <>
+                        <div className="hidden h-[29px] grid-cols-[minmax(0,9rem)_minmax(0,10rem)_5.5rem_minmax(0,1fr)] items-center gap-x-4 px-4 lg:grid">
+                            {[56, 52, 48, 72].map((w, i) => (
+                                <Bone key={i} w={w} h={7} />
+                            ))}
+                        </div>
+                        <NRows n={16} cols={[90, 110, 62, 0]} />
+                    </>
+                ) : chips ? (
+                    <div className="flex flex-wrap gap-2 p-4">
+                        {Array.from({ length: 28 }, (_, i) => (
+                            <span
+                                key={i}
+                                className={cn('h-8 rounded-lg border', LINE)}
+                                style={{ width: 64 + ((i * 37) % 90) }}
+                            />
+                        ))}
+                    </div>
+                ) : cards ? (
+                    <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 2xl:grid-cols-3">
+                        {Array.from({ length: 6 }, (_, i) => (
+                            <div key={i} className={cn('rounded-xl border p-4', LINE)}>
+                                <div className="flex items-start gap-3">
+                                    <Bone w={44} h={22} className="rounded" />
+                                    <Bone w={110 + (i % 3) * 24} h={10} className="mt-1.5" />
+                                    <span
+                                        className={cn(
+                                            'ml-auto size-8 shrink-0 rounded-lg border',
+                                            LINE,
+                                        )}
+                                    />
+                                </div>
+                                <Bone h={8} className="mt-3 w-full" />
+                                <Bone h={8} className="mt-2 w-2/3" />
+                                <Bone w={160} h={7} className="mt-4" />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    // Two columns from xl, like the MIME and content type lists
+                    <div className="grid xl:grid-cols-2">
+                        {Array.from({ length: 24 }, (_, i) => (
+                            <div
+                                key={i}
+                                className={cn(
+                                    'flex items-center gap-4 border-b px-4 py-2.5 xl:odd:border-r',
+                                    LINE,
+                                )}
+                            >
+                                <span className="grid flex-1 gap-1.5">
+                                    <Bone h={10} className={i % 3 ? 'w-1/4' : 'w-1/3'} />
+                                    <Bone h={7} className={i % 2 ? 'w-1/3' : 'w-2/5'} />
+                                </span>
+                                <Bone w={40} h={16} className="rounded-md" />
+                                <span className={cn('size-8 shrink-0 rounded-lg border', LINE)} />
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </CardShell>
+    );
+}
+
+/** ASCII: the 16-wide chart of character tiles, and the picked character's panel. */
+function AsciiSkeleton() {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-3"
+                actions={
+                    <>
+                        <Bone w={80} h={8} className="mr-1" />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <BarField className="sm:max-w-md" />
+                <Select label={52} w={112} />
+            </Bar>
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+                <div className="min-h-0 flex-1 overflow-hidden p-4">
+                    <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-16">
+                        {Array.from({ length: 128 }, (_, i) => (
+                            <span key={i} className={cn('h-14 rounded-lg border', LINE)} />
+                        ))}
+                    </div>
+                </div>
+                <div
+                    className={cn(
+                        'shrink-0 border-t lg:w-80 lg:border-t-0 lg:border-l xl:w-96',
+                        LINE,
+                    )}
+                >
+                    <div className="flex items-center gap-4 p-4">
+                        <span className="sk size-16 shrink-0 rounded-xl" />
+                        <span className="grid gap-1.5">
+                            <Bone w={120} h={10} />
+                            <Bone w={70} h={7} />
+                        </span>
+                    </div>
+                    <div className={cn('border-t', LINE)}>
+                        {Array.from({ length: 8 }, (_, i) => (
+                            <div
+                                key={i}
+                                className={cn('flex items-center gap-4 border-b px-4 py-3', LINE)}
+                            >
+                                <span className="w-24 shrink-0">
+                                    <Bone w={56} h={9} />
+                                </span>
+                                <Bone w={70 + (i % 3) * 20} h={9} />
+                                <span
+                                    className={cn(
+                                        'ml-auto size-8 shrink-0 rounded-lg border',
+                                        LINE,
+                                    )}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </CardShell>
+    );
+}
+
+/** CSS units: the actual-size bar, then a band and unit tiles. */
+function CssUnitsBody() {
+    return (
+        <div className="min-h-0 flex-1 overflow-hidden">
+            <div className={cn('border-b px-4 py-4', LINE)}>
+                <Bone w={140} h={8} />
+                <span className="sk mt-2 block h-8 w-24 rounded-md" />
+            </div>
+            <BandSkeleton />
+            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+                {Array.from({ length: 5 }, (_, i) => (
+                    <div
+                        key={i}
+                        className={cn('flex items-start gap-3 rounded-xl border px-4 py-3', LINE)}
+                    >
+                        <span className="grid flex-1 gap-2">
+                            <Bone w={80 + (i % 2) * 20} h={18} />
+                            <Bone w={70} h={7} />
+                        </span>
+                        <span className={cn('size-8 shrink-0 rounded-lg border', LINE)} />
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** One-card converter: its bar (a value box and the page's controls), then rows or its empty state. */
+function ConverterSkeleton({
+    fieldWidth,
+    controls,
+    actions,
+    rows,
+    body,
+    empty = false,
+}: {
+    fieldWidth: string;
+    controls?: ReactNode;
+    actions?: ReactNode;
+    rows?: number;
+    /** The page's own result outline, in place of value rows. */
+    body?: ReactNode;
+    empty?: boolean;
+}) {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-4 gap-y-2"
+                actions={actions ?? (empty ? undefined : <SplitBtn />)}
+            >
+                <BarField className={fieldWidth} />
+                {controls}
+            </Bar>
+            {empty ? <EmptyState card /> : (body ?? <ValueRowsSkeleton rows={rows} />)}
+        </CardShell>
+    );
+}
+
+function IdsSkeleton({ nano }: { nano: boolean }) {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-4 gap-y-2"
+                actions={
+                    <>
+                        <Btn w={74} />
+                        <SplitBtn />
+                        <Divider />
+                        <Btn w={93} />
+                    </>
+                }
+            >
+                {nano ? (
+                    <>
+                        <Select label={44} w={96} />
+                        <Select label={56} w={170} />
+                    </>
+                ) : (
+                    <Select label={46} w={140} />
+                )}
+                <Select label={64} w={58} />
+                <BarField className="sm:max-w-sm" />
+            </Bar>
+            <ValueRowsSkeleton rows={5} wide />
+        </CardShell>
+    );
+}
+
+function QrSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <Editor titleW={56} lines={[52]} />
+            <PanelShell titleW={56}>
+                <EmptyState />
+            </PanelShell>
+        </div>
+    );
+}
+
+function CronSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={64}>
+                <div
+                    className={cn(
+                        'flex h-10 items-center border-b bg-slate-50 px-4 dark:bg-zinc-800/60',
+                        LINE,
+                    )}
+                >
+                    <Bone w={60} h={8} />
+                </div>
+                <div className="flex flex-wrap gap-1.5 px-4 py-3">
+                    {[88, 112, 118, 118, 90, 104, 96, 120, 84].map((w, i) => (
+                        <span key={i} className="sk h-7 rounded-full" style={{ width: w }} />
+                    ))}
+                </div>
+                {[0, 1, 2, 3, 4].map((i) => (
+                    <div key={i} className={cn('border-t', LINE)}>
+                        <div className="flex h-10 items-center gap-2 bg-slate-50 px-4 dark:bg-zinc-800/60">
+                            <Bone w={70} h={8} />
+                            <span className="ml-auto flex items-center gap-2">
+                                <Bone w={20} h={10} />
+                                <Select label={34} w={92} />
+                            </span>
+                        </div>
+                        <div className="px-4 py-3">
+                            <Bone w={140} h={9} />
+                        </div>
+                    </div>
+                ))}
+            </PanelShell>
+            <PanelShell titleW={84} actions={<SplitBtn />}>
+                <div className="grid gap-3 p-4">
+                    <div className="flex gap-2">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <span
+                                key={i}
+                                className={cn(
+                                    'grid h-[54px] w-16 place-items-center gap-1 rounded-lg border py-2',
+                                    LINE,
+                                )}
+                            >
+                                <Bone w={16} h={14} />
+                                <Bone w={40} h={7} />
+                            </span>
+                        ))}
+                    </div>
+                    <Bone h={10} className="w-2/3" />
+                    <BarField className="sm:basis-full" />
+                </div>
+                <ValueRowsSkeleton rows={6} />
+            </PanelShell>
+        </div>
+    );
+}
+
+function ColorPickerSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={40}>
+                <div className="grid content-start gap-5 p-4">
+                    <span className="sk h-40 rounded-xl" />
+                    <div className="flex items-center gap-2">
+                        <BarField className="sm:basis-full" />
+                        <Btn w={140} />
+                    </div>
+                    <div className="grid gap-3">
+                        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                            <span
+                                key={i}
+                                className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3"
+                            >
+                                <Bone w={56} h={8} />
+                                <Bone h={8} className="w-full" />
+                                <Bone w={20} h={8} className="ml-auto" />
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </PanelShell>
+            <PanelShell titleW={60} actions={<Btn w={74} />}>
+                <ValueRowsSkeleton rows={7} />
+            </PanelShell>
+        </div>
+    );
+}
+
+function PaletteSkeleton() {
+    return (
+        <CardShell>
+            <Bar className="gap-x-3" actions={<SplitBtn />}>
+                <span className="sk size-9 shrink-0 rounded-lg" />
+                <BarField className="sm:max-w-48" />
+                <Select label={52} w={120} />
+            </Bar>
+            <div className="ws-scroll min-h-0 flex-1 overflow-y-auto">
+                <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-5">
+                    {Array.from({ length: 10 }, (_, i) => (
+                        <span key={i} className="sk h-28 rounded-xl" />
+                    ))}
+                </div>
+            </div>
+        </CardShell>
+    );
+}
+
+function WorldClockSkeleton() {
+    return (
+        <CardShell>
+            <Bar
+                actions={
+                    <>
+                        <Bone w={60} h={8} className="mr-1" />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <BarField className="sm:max-w-md" />
+            </Bar>
+            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className={cn('rounded-xl border p-4', LINE)}>
+                        <div className="flex items-start gap-3">
+                            <Bone w={20} h={20} className="rounded" />
+                            <span className="grid gap-1.5">
+                                <Bone w={90} h={10} />
+                                <Bone w={120} h={7} />
+                            </span>
+                        </div>
+                        <Bone w={150} h={26} className="mt-4 rounded-md" />
+                        <Bone w={130} h={8} className="mt-3" />
+                    </div>
+                ))}
+            </div>
+        </CardShell>
+    );
+}
+
+/** Time zones: search, region and grouping in the bar; a region band, then country tiles. */
+function TimezoneSkeleton() {
+    return (
+        <CardShell>
+            <Bar
+                className="gap-x-3"
+                actions={
+                    <>
+                        <Bone w={72} h={8} className="mr-1" />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <BarField className="sm:max-w-md" />
+                <Select label={40} w={104} />
+                <Select label={36} w={110} />
+            </Bar>
+            <div className="min-h-0 flex-1 overflow-hidden">
+                <div
+                    className={cn(
+                        'flex h-10 items-center gap-3 border-b bg-slate-50 px-4 dark:bg-zinc-800/60',
+                        LINE,
+                    )}
+                >
+                    <Bone w={52} h={8} />
+                    <Bone w={70} h={7} />
+                </div>
+                <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                    {Array.from({ length: 8 }, (_, i) => (
+                        <div key={i} className={cn('rounded-xl border', LINE)}>
+                            <div className="flex items-start gap-3 p-4 pb-3">
+                                <span className="sk h-8 w-10 shrink-0 rounded-md" />
+                                <span className="grid flex-1 gap-1.5">
+                                    <Bone w={90 + (i % 3) * 20} h={10} />
+                                    <Bone w={64} h={7} />
+                                </span>
+                                <Bone w={18} h={18} className="rounded" />
+                            </div>
+                            <div className="px-4">
+                                <Bone w={i % 4 === 3 ? 150 : 76} h={24} className="rounded-md" />
+                                <Bone w={170} h={8} className="mt-2.5" />
+                            </div>
+                            <div
+                                className={cn(
+                                    'mt-3 flex items-center gap-2 border-t py-1.5 pr-2 pl-4',
+                                    LINE,
+                                )}
+                            >
+                                <Bone h={8} className="w-1/2" />
+                                <span className="ml-auto size-8 shrink-0" />
+                                <span className={cn('size-8 shrink-0 rounded-lg border', LINE)} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </CardShell>
+    );
+}
+
+function ShortenerSkeleton() {
+    return (
+        <CardShell>
+            <Bar className="gap-x-3" actions={<Btn w={96} />}>
+                <BarField className="sm:max-w-2xl" />
+                <Select label={64} w={92} />
+            </Bar>
+            <EmptyState card />
+        </CardShell>
+    );
+}
+
+/** The outline of a generator, converter or reference page, or null for other tasks. */
+function utilitySkeleton(task: TaskId): ReactNode {
+    switch (task) {
+        case 'http-status-ref':
+            return <GroupedSkeleton cards />;
+        case 'ascii-ref':
+            return <AsciiSkeleton />;
+        case 'tz-browse':
+            return <TimezoneSkeleton />;
+        case 'mime-ref':
+        case 'content-type-ref':
+            return <GroupedSkeleton />;
+        case 'id-uuid':
+        case 'id-ulid':
+            return <IdsSkeleton nano={false} />;
+        case 'id-nanoid':
+            return <IdsSkeleton nano />;
+        case 'qr-create':
+            return <QrSkeleton />;
+        case 'git-branch-name':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-44"
+                    controls={
+                        <>
+                            <Select label={30} w={110} />
+                            <BarField className="sm:max-w-xl" />
+                        </>
+                    }
+                    empty
+                />
+            );
+        case 'cron-build':
+            return <CronSkeleton />;
+        case 'url-shorten':
+            return <ShortenerSkeleton />;
+        case 'timestamp-convert':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-xl"
+                    actions={
+                        <>
+                            <Btn w={58} icon={false} />
+                            <Btn w={86} icon={false} />
+                            <Btn w={90} icon={false} />
+                        </>
+                    }
+                    empty
+                />
+            );
+        case 'tz-world-clock':
+            return <WorldClockSkeleton />;
+        case 'unit-data':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-48"
+                    controls={
+                        <>
+                            <Select label={24} w={140} />
+                            <Select label={44} w={150} />
+                        </>
+                    }
+                    rows={7}
+                />
+            );
+        case 'unit-time':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-48"
+                    controls={<Select label={24} w={120} />}
+                    rows={10}
+                />
+            );
+        case 'unit-timezone':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-64"
+                    controls={
+                        <>
+                            <Select label={14} w={150} />
+                            <Select label={16} w={190} />
+                        </>
+                    }
+                    actions={<Btn w={58} icon={false} />}
+                    empty
+                />
+            );
+        case 'css-unit-convert':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-40"
+                    controls={
+                        <>
+                            <Select label={24} w={130} />
+                            <Select label={56} w={96} />
+                            <Select label={52} w={96} />
+                            <Select w={96} />
+                        </>
+                    }
+                    body={<CssUnitsBody />}
+                />
+            );
+        case 'number-base-convert':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-sm"
+                    controls={
+                        <>
+                            <Select label={46} w={96} />
+                            <Select label={24} w={76} />
+                            <Check w={40} />
+                            <Select label={70} w={58} />
+                        </>
+                    }
+                    empty
+                />
+            );
+        case 'color-picker':
+            return <ColorPickerSkeleton />;
+        case 'color-palette':
+            return <PaletteSkeleton />;
+        case 'regex-test':
+            return (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={64}
+                        lines={[]}
+                        top={
+                            <div className={cn('grid gap-2 border-b p-3', LINE)}>
+                                <span className="flex items-center gap-2">
+                                    <BarField className="flex-1 sm:max-w-none" />
+                                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                                        <span
+                                            key={i}
+                                            className={cn(
+                                                'size-8 shrink-0 rounded-lg border',
+                                                LINE,
+                                            )}
+                                        />
+                                    ))}
+                                </span>
+                                <BarField className="sm:max-w-none" />
+                            </div>
+                        }
+                    />
+                    <PanelShell titleW={56}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'regex-escape':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={32} lines={[]} />
+                    <PanelShell
+                        titleW={56}
+                        actions={
+                            <span className="flex gap-1.5">
+                                <span className="sk h-7 w-16 rounded-full" />
+                                <span className="sk h-7 w-20 rounded-full" />
+                            </span>
+                        }
+                    >
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'web-playground':
+        case 'web-live':
+            return (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={task === 'web-live' ? 80 : 64}
+                        lines={[]}
+                        top={
+                            task === 'web-live' ? (
+                                <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
+                                    {[52, 44, 86].map((w) => (
+                                        <span
+                                            key={w}
+                                            className="sk h-7 rounded-full"
+                                            style={{ width: w }}
+                                        />
+                                    ))}
+                                </div>
+                            ) : undefined
+                        }
+                    />
+                    <PanelShell titleW={56}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'svg-optimize':
+        case 'svg-preview':
+        case 'spam-check':
+        case 'temp-email-check':
+        case 'free-email-check':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={task === 'spam-check' ? 64 : 120} lines={[]} />
+                    <PanelShell titleW={task === 'svg-preview' ? 56 : 72}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
+        case 'spam-browse':
+            return <GroupedSkeleton chips />;
+        case 'temp-email-api':
+        case 'spam-api':
+            return <ApiSkeleton />;
+        default:
+            return networkSkeleton(task);
+    }
+}
+
+/** Web & network pages: a bar over a card, or an editor beside a panel, at their own sizes. */
+function networkSkeleton(task: TaskId): ReactNode {
+    const split = (titleW: number, panelW: number, top?: ReactNode) => (
+        <div className={SPLIT}>
+            {top ?? <Editor titleW={titleW} lines={[]} />}
+            <PanelShell titleW={panelW}>
+                <EmptyState />
+            </PanelShell>
+        </div>
+    );
+    switch (task) {
+        case 'api-request':
+            return split(
+                0,
+                64,
+                <PanelShell titleW={56}>
+                    <div className={cn('grid gap-2 border-b p-3', LINE)}>
+                        <span className="flex gap-2">
+                            <Select label={40} w={90} />
+                            <BarField className="sm:max-w-none" />
+                        </span>
+                        <span className="flex gap-2">
+                            <Select label={52} w={200} />
+                            <span className="ml-auto">
+                                <Btn w={70} />
+                            </span>
+                        </span>
+                    </div>
+                    <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
+                        {[60, 70, 44, 40].map((w) => (
+                            <span key={w} className="sk h-7 rounded-full" style={{ width: w }} />
+                        ))}
+                    </div>
+                    <div className="grid gap-1.5 p-3">
+                        {[0, 1].map((i) => (
+                            <span key={i} className="flex items-center gap-1.5">
+                                <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+                                <span className={cn('h-8 flex-1 rounded-md border', LINE)} />
+                                <span className={cn('h-8 flex-[1.4] rounded-md border', LINE)} />
+                            </span>
+                        ))}
+                    </div>
+                </PanelShell>,
+            );
+        case 'api-load':
+            return split(
+                0,
+                56,
+                <PanelShell titleW={52} actions={<Btn w={64} />}>
+                    <div className="grid gap-2 p-3">
+                        <BarField className="sm:max-w-none" />
+                        <Btn w={92} quiet />
+                    </div>
+                    <div className="flex flex-wrap gap-4 p-3">
+                        <Select label={40} w={70} />
+                        <Select label={46} w={110} />
+                        <Select label={52} w={80} />
+                    </div>
+                </PanelShell>,
+            );
+        case 'curl-convert':
+            return split(90, 36);
+        case 'curl-run':
+            return split(90, 64, <Editor titleW={90} lines={[]} action={<Btn w={66} />} />);
+        case 'headers-parse':
+            return split(80, 56);
+        case 'rss-analyze':
+            return split(64, 36);
+        case 'webhook-inbox':
+            return (
+                <div className="flex h-full min-h-[480px] flex-col gap-3">
+                    <div className={cn(SHELL, 'flex-row! items-center gap-2 p-3')}>
+                        <Bone w={80} h={8} />
+                        <span className={cn('h-7 flex-1 rounded-md border', LINE)} />
+                        <Btn w={64} />
+                        <Btn w={106} />
+                        <Btn w={110} quiet />
+                    </div>
+                    <div className="grid min-h-0 flex-1 gap-3 *:last:min-h-[360px] max-lg:flex-none lg:grid-cols-[20rem_minmax(0,1fr)]">
+                        <PanelShell titleW={84} actions={<Bone w={60} h={8} />}>
+                            <span className="flex justify-center py-6">
+                                <Bone w={100} h={8} />
+                            </span>
+                        </PanelShell>
+                        <PanelShell titleW={60}>
+                            <EmptyState />
+                        </PanelShell>
+                    </div>
+                </div>
+            );
+        case 'ws-test':
+            return (
+                <CardShell>
+                    <Bar className="gap-x-3" actions={<Btn w={76} icon={false} />}>
+                        <BarField className="sm:max-w-md" />
+                        <Bone w={90} h={8} />
+                    </Bar>
+                    <EmptyState card />
+                    <div className={cn('flex items-end gap-2 border-t p-3', LINE)}>
+                        <span className={cn('h-12 flex-1 rounded-lg border', LINE)} />
+                        <Btn w={64} />
+                    </div>
+                </CardShell>
+            );
+        case 'cors-check':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-md"
+                    controls={
+                        <>
+                            <BarField className="sm:max-w-56" />
+                            <Select label={40} w={80} />
+                            <BarField className="sm:max-w-56" />
+                            <Check w={90} />
+                        </>
+                    }
+                    actions={<Btn w={70} />}
+                    empty
+                />
+            );
+        case 'dns-lookup':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-md"
+                    controls={<Select label={46} w={110} />}
+                    actions={<Btn w={84} />}
+                    empty
+                />
+            );
+        case 'ip-analyze':
+            return <ConverterSkeleton fieldWidth="sm:max-w-md" actions={<Btn w={70} />} empty />;
+        case 'ip-cidr':
+            return <ConverterSkeleton fieldWidth="sm:max-w-md" empty />;
+        case 'ua-analyze':
+            return <ConverterSkeleton fieldWidth="sm:max-w-none" actions={<Btn w={66} />} empty />;
+        case 'ua-samples':
+            return <GroupedSkeleton table />;
+        case 'stun-check':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-md"
+                    actions={
+                        <>
+                            <Btn w={120} icon={false} />
+                            <Btn w={70} />
+                        </>
+                    }
+                    empty
+                />
+            );
+        case 'turn-check':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-sm"
+                    controls={
+                        <>
+                            <BarField className="sm:max-w-44" />
+                            <Field className="sm:max-w-56" eye />
+                        </>
+                    }
+                    actions={<Btn w={70} />}
+                    empty
+                />
+            );
+        case 'rss-url':
+            return <ConverterSkeleton fieldWidth="sm:max-w-lg" actions={<Btn w={70} />} empty />;
+        case 'sample-generate':
+            // Rows and the view switch; the field list beside the table of people
+            return (
+                <CardShell>
+                    <Bar
+                        className="gap-x-4"
+                        actions={
+                            <>
+                                <Btn w={104} />
+                                <Btn w={64} />
+                                <SplitBtn />
+                            </>
+                        }
+                    >
+                        <span className="flex items-center gap-2">
+                            <Bone w={30} h={8} />
+                            <span className={cn('h-8 w-20 rounded-lg border', LINE)} />
+                        </span>
+                        <span className="flex gap-1.5">
+                            {[52, 48, 44, 44].map((w, i) => (
+                                <span
+                                    key={i}
+                                    className="sk h-7 rounded-full"
+                                    style={{ width: w }}
+                                />
+                            ))}
+                        </span>
+                    </Bar>
+                    <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                        <div
+                            className={cn(
+                                'grid content-start gap-2.5 border-b px-4 py-3 lg:border-r lg:border-b-0',
+                                LINE,
+                            )}
+                        >
+                            {Array.from({ length: 12 }, (_, i) => (
+                                <span key={i} className="flex items-center gap-2">
+                                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+                                    <Bone w={60 + ((i * 23) % 50)} h={8} />
+                                </span>
+                            ))}
+                        </div>
+                        <div>
+                            <div
+                                className={cn(
+                                    'flex h-[33px] items-center gap-8 border-b bg-slate-50 px-4 dark:bg-zinc-800',
+                                    LINE,
+                                )}
+                            >
+                                {[20, 70, 110, 80, 90, 50, 60].map((w, i) => (
+                                    <Bone key={i} w={w} h={7} />
+                                ))}
+                            </div>
+                            <NRows n={14} cols={[20, 90, 150, 80, 110, 60, 70]} />
+                        </div>
+                    </div>
+                </CardShell>
+            );
+        case 'text-share':
+            // The text pad beside your shared texts
+            return (
+                <div className="grid h-full min-h-[360px] gap-3 *:min-h-[320px] lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <Editor titleW={32} lines={[]} />
+                    <PanelShell titleW={130}>
+                        <EmptyState lines={3} />
+                    </PanelShell>
+                </div>
+            );
+        case 'sample-library':
+            // Search and type; snippets by kind beside the open one
+            return (
+                <CardShell>
+                    <Bar className="gap-x-3" actions={<SplitBtn />}>
+                        <BarField className="sm:max-w-sm" />
+                        <Select label={30} w={110} />
+                    </Bar>
+                    <div className="grid min-h-0 flex-1 lg:grid-cols-[20rem_minmax(0,1fr)]">
+                        <div className={cn('border-b lg:border-r lg:border-b-0', LINE)}>
+                            {[0, 1].map((g) => (
+                                <div key={g}>
+                                    <NBand w={40} />
+                                    {[0, 1, 2, 3].map((i) => (
+                                        <div key={i} className="grid gap-1.5 px-4 py-2.5">
+                                            <Bone w={130 + ((i * 29) % 60)} h={10} />
+                                            <Bone w={180} h={7} />
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div>
+                            <div className={cn('flex items-start gap-3 border-b px-4 py-3', LINE)}>
+                                <div className="grid flex-1 gap-2">
+                                    <Bone w={170} h={11} />
+                                    <Bone w={260} h={8} />
+                                </div>
+                                <Btn w={112} />
+                                <Btn w={64} />
+                            </div>
+                            <div className="grid gap-2.5 px-4 py-3">
+                                {[20, 40, 55, 35, 60, 45, 30, 50, 25].map((w, i) => (
+                                    <Bone key={i} h={8} w={`${w}%`} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </CardShell>
+            );
+        default:
+            return null;
+    }
+}
+
+/** The loading outline for a security page: its own layout, at its own sizes. */
+export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
+    let page: ReactNode;
+    switch (task) {
+        case 'hash-generate':
+        case 'hash-hmac':
+            page = <HashSkeleton hmac={task === 'hash-hmac'} />;
+            break;
+        case 'cert-decode':
+            page = <CertificateSkeleton />;
+            break;
+        case 'password-hash':
+        case 'password-verify':
+            page = <PasswordHashSkeleton verify={task === 'password-verify'} />;
+            break;
+        case 'password-api':
+            page = <ApiSkeleton />;
+            break;
+        case 'password-generate':
+        case 'passphrase-generate':
+            page = (
+                <GeneratorSkeleton
+                    phrase={task === 'passphrase-generate'}
+                    phraseOnly={task === 'passphrase-generate'}
+                />
+            );
+            break;
+        case 'password-strength':
+            page = <StrengthSkeleton />;
+            break;
+        case 'password-samples':
+        case 'passphrase-samples':
+            page = <ListSkeleton words={task === 'passphrase-samples'} />;
+            break;
+        case 'rsa-generate':
+            page = <RsaSkeleton />;
+            break;
+        default:
+            page = utilitySkeleton(task) ?? <EmptyState />;
+    }
+    return (
+        <div role="status" className="sec-skeleton h-full">
+            <span className="sr-only">Loading {label}…</span>
+            <div aria-hidden className="h-full">
+                {page}
+            </div>
+        </div>
+    );
+}
+
+/** How wide a chip label renders (12px, medium; semibold when active) in the page's own font. */
+let ruler: CanvasRenderingContext2D | null = null;
+function labelWidth(text: string, bold: boolean) {
+    if (typeof document !== 'undefined') {
+        ruler ??= document.createElement('canvas').getContext('2d');
+        if (ruler) {
+            ruler.font = `${bold ? 600 : 500} 12px ${getComputedStyle(document.body).fontFamily}`;
+            return ruler.measureText(text).width;
+        }
+    }
+    return Math.ceil(text.length * 6.4);
+}
+
+/**
+ * The task bar in outline: one chip per task (the current one tinted, as in the real bar), "More"
+ * when some tasks live in its menu, and Save · Share at the right when the page has them.
+ */
+export function ToolbarSkeleton({ task, library }: { task: TaskId; library: boolean }) {
+    const tool = toolOf(task);
+    const single = isSingleTask(tool.id);
+    if (single && !library) return null;
+    const chips = tool.quick.includes(task) ? tool.quick : [...tool.quick, task];
+    const more = toolOrder(tool.id).some((id) => !tool.quick.includes(id));
+    return (
+        <div
+            aria-hidden
+            className={cn(
+                'relative z-30 mx-3 mt-3 shrink-0 rounded-xl border bg-white sm:mx-4 dark:bg-zinc-900',
+                LINE,
+            )}
+        >
+            <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                {!single && (
+                    <div className="flex min-w-0 items-center gap-1 overflow-hidden">
+                        {chips.map((id) => {
+                            const active = id === task;
+                            return (
+                                <span
+                                    key={id}
+                                    className={cn(
+                                        'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5',
+                                        active &&
+                                            'bg-brand-50 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:ring-brand-500/30',
+                                    )}
+                                >
+                                    <Bone w={14} h={14} className="rounded" />
+                                    <Bone w={labelWidth(TASKS[id].label, active)} h={8} />
+                                </span>
+                            );
+                        })}
+                        {more && (
+                            <span className="flex h-8 w-[66px] shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 dark:border-white/15">
+                                <Bone h={8} className="flex-1" />
+                                <Bone w={10} h={6} />
+                            </span>
+                        )}
+                    </div>
+                )}
+                {library && (
+                    <span className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+                        <Btn w={70} />
+                        <Btn w={75} />
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** The page area under the task bar (the same classes as the real one). */
+export const MAIN = 'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4';
+
+/** A security page while its code loads: the task bar and the page, both in outline. */
+export function SecuritySkeleton({ task }: { task: TaskId }) {
+    return (
+        <>
+            <ToolbarSkeleton task={task} library={keepsInLibrary(task)} />
+            <main id="main" className={MAIN}>
+                <PageSkeleton task={task} label={TASKS[task].label} />
+            </main>
+        </>
+    );
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Work in progress (bcrypt, Argon2, RSA, reading a certificate): the result it will produce, in outline */
+
+/** One result row as ResultValue draws it: label and detail, its buttons, then the value's lines. */
+function ValueRow({
+    labelW,
+    detailW,
+    lines,
+    buttons,
+}: {
+    labelW: number;
+    detailW?: number;
+    lines: number[];
+    buttons: ReactNode;
+}) {
+    return (
+        <div className="p-4">
+            <div className="flex items-start justify-between gap-2">
+                <div>
+                    <span className="flex h-5 items-center">
+                        <Bone w={labelW} h={10} />
+                    </span>
+                    {detailW && (
+                        <span className="mt-0.5 flex h-4 items-center">
+                            <Bone w={detailW} h={8} />
+                        </span>
+                    )}
+                </div>
+                <span className="flex items-center gap-2">{buttons}</span>
+            </div>
+            <div className="mt-2 grid">
+                {lines.map((w, i) => (
+                    <span key={i} className="flex h-[23px] items-center">
+                        <Bone h={9} w={`${w}%`} />
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** One key column of the RSA result: name, detail, Copy and Download, then the key's lines. */
+function KeyColumn({ labelW }: { labelW: number }) {
+    return (
+        <div className={cn('flex min-h-64 min-w-0 flex-col border-b lg:border-b-0', LINE)}>
+            <div className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-1">
+                <Bone w={labelW} h={10} />
+                <Bone w={64} h={8} />
+                <span className="ml-auto flex items-center gap-2">
+                    <Btn w={74} />
+                    <Btn w={102} />
+                </span>
+            </div>
+            <div className="grid content-start px-4 pt-1 pb-3">
+                {Array.from({ length: 14 }, (_, i) => (
+                    <span key={i} className="flex h-[19.5px] items-center">
+                        <Bone h={7} className={i === 0 || i === 13 ? 'w-2/5' : 'w-full'} />
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** A heading of the certificate report (Identity, Details…) and its rows. */
+function ReportGroup({ titleW, rows }: { titleW: number; rows: number[][] }) {
+    return (
+        <section>
+            <div
+                className={cn(
+                    'flex h-[29px] items-center border-y bg-slate-50 px-4 dark:bg-zinc-800',
+                    LINE,
+                )}
+            >
+                <Bone w={titleW} h={8} />
+            </div>
+            <div className="divide-y divide-slate-200 dark:divide-white/10">
+                {rows.map((lines, i) => (
+                    <ValueRow
+                        key={i}
+                        labelW={56 + ((i * 23) % 40)}
+                        lines={lines}
+                        buttons={<span className={cn('size-8 rounded-lg border', LINE)} />}
+                    />
+                ))}
+            </div>
+        </section>
+    );
+}
+
+export type WorkKind =
+    | 'hash'
+    | 'verify'
+    | 'keys'
+    | 'report'
+    | 'response'
+    | 'http'
+    | 'cors'
+    | 'dns'
+    | 'stun'
+    | 'turn'
+    | 'feed'
+    | 'inbox';
+
+/* Network results, part for part: bands, dense rows, banners and tiles at the pages' sizes. */
+const NBand = ({ w = 60 }: { w?: number }) => (
+    <div
+        className={cn(
+            'flex h-10 shrink-0 items-center gap-3 border-y bg-slate-50 px-4 dark:bg-zinc-800/60',
+            LINE,
+        )}
+    >
+        <Bone w={w} h={8} />
+        <Bone w={18} h={8} />
+    </div>
+);
+const NRows = ({ n, cols = [48, 0] }: { n: number; cols?: number[] }) => (
+    <div className="divide-y divide-slate-100 dark:divide-white/5">
+        {Array.from({ length: n }, (_, i) => (
+            <div key={i} className="flex h-[35px] items-center gap-3 px-4">
+                {cols.map((w, j) => (
+                    <Bone
+                        key={j}
+                        w={w || undefined}
+                        h={8}
+                        className={w ? undefined : i % 2 ? 'w-1/2' : 'w-2/3'}
+                    />
+                ))}
+            </div>
+        ))}
+    </div>
+);
+const NBanner = () => (
+    <div className="flex items-center gap-3 bg-slate-50 px-4 py-3 dark:bg-white/[0.03]">
+        <span className="sk size-[22px] shrink-0 rounded-full" />
+        <div className="grid gap-2">
+            <Bone w={220} h={12} />
+            <Bone w={300} h={8} />
+        </div>
+        <span className="sk ml-auto h-5 w-9 rounded-md" />
+    </div>
+);
+const NTiles = ({ n }: { n: number }) => (
+    <div
+        className={cn(
+            'grid grid-cols-2 gap-px border-y bg-slate-200 sm:grid-cols-4 dark:bg-white/10',
+            LINE,
+        )}
+    >
+        {Array.from({ length: n }, (_, i) => (
+            <div key={i} className="grid gap-2 bg-white px-4 py-3 dark:bg-zinc-900">
+                <Bone w={44} h={8} />
+                <Bone w={64} h={12} />
+            </div>
+        ))}
+    </div>
+);
+
+function networkWork(kind: WorkKind): ReactNode {
+    switch (kind) {
+        case 'http':
+            // Status, time and size; the Body / Headers switch; the body
+            return (
+                <>
+                    <div className={cn('flex h-[45px] items-center gap-3 border-b px-4', LINE)}>
+                        <span className="sk h-5 w-14 rounded-md" />
+                        <Bone w={44} h={8} />
+                        <Bone w={40} h={8} />
+                        <span className="ml-auto flex gap-1.5">
+                            <span className="sk h-7 w-12 rounded-full" />
+                            <span className="sk h-7 w-20 rounded-full" />
+                        </span>
+                    </div>
+                    <div className="grid content-start gap-2.5 p-4">
+                        {[30, 55, 70, 45, 62, 25].map((w, i) => (
+                            <Bone key={i} h={8} w={`${w}%`} />
+                        ))}
+                    </div>
+                </>
+            );
+        case 'cors':
+            return (
+                <>
+                    <NBanner />
+                    <NRows n={7} cols={[90, 140, 0, 16]} />
+                    <NBand w={90} />
+                    <div className="grid gap-2 p-4 sm:grid-cols-2">
+                        {[0, 1].map((c) => (
+                            <div key={c} className="grid gap-2">
+                                {[70, 55, 80, 60].map((w, i) => (
+                                    <Bone key={i} h={8} w={`${w}%`} />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </>
+            );
+        case 'dns':
+            // What the records say, beside every record
+            return (
+                <div className="grid min-h-0 flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
+                    <div className={cn('border-b lg:border-r lg:border-b-0', LINE)}>
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <div
+                                key={i}
+                                className="grid gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/5"
+                            >
+                                <Bone w={70} h={8} />
+                                <Bone w={140} h={11} />
+                                <Bone w={200} h={8} />
+                            </div>
+                        ))}
+                    </div>
+                    <div>
+                        <div className={cn('flex gap-1.5 border-b px-4 py-2', LINE)}>
+                            {[52, 40, 44, 52, 44].map((w, i) => (
+                                <span
+                                    key={i}
+                                    className="sk h-7 rounded-full"
+                                    style={{ width: w }}
+                                />
+                            ))}
+                        </div>
+                        <NRows n={10} cols={[32, 0, 28]} />
+                    </div>
+                </div>
+            );
+        case 'stun':
+            return (
+                <>
+                    <NBand w={56} />
+                    <NRows n={8} cols={[8, 0, 80, 64]} />
+                    <NBanner />
+                    <NBand w={90} />
+                    <NRows n={3} cols={[48, 0, 28]} />
+                </>
+            );
+        case 'turn':
+            return (
+                <>
+                    <NBanner />
+                    <div className={cn('grid border-b sm:grid-cols-3', LINE)}>
+                        {[0, 1, 2].map((i) => (
+                            <div
+                                key={i}
+                                className={cn(
+                                    'flex items-start gap-3 px-4 py-3',
+                                    i < 2 && 'sm:border-r',
+                                    LINE,
+                                )}
+                            >
+                                <span className="sk size-6 shrink-0 rounded-full" />
+                                <div className="grid gap-2">
+                                    <Bone w={90} h={10} />
+                                    <Bone w={150} h={8} />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <NBand w={90} />
+                    <NRows n={4} cols={[48, 0, 28]} />
+                </>
+            );
+        case 'feed':
+            // Header, four numbers, activity and health, then items by day
+            return (
+                <>
+                    <div className="flex items-start gap-3 px-4 py-3">
+                        <span className="sk size-10 shrink-0 rounded-md" />
+                        <div className="grid gap-2">
+                            <Bone w={140} h={12} />
+                            <Bone w={220} h={8} />
+                            <Bone w={110} h={8} />
+                        </div>
+                    </div>
+                    <NTiles n={4} />
+                    <div className={cn('grid gap-4 border-b px-4 py-3 sm:grid-cols-2', LINE)}>
+                        <div className="flex h-[92px] items-end gap-1">
+                            {[3, 20, 45, 30, 60, 10, 50, 70, 35, 55, 25, 80, 40, 65].map((h, i) => (
+                                <span
+                                    key={i}
+                                    className="sk flex-1 rounded-t-sm rounded-b-none"
+                                    style={{ height: `${h}%` }}
+                                />
+                            ))}
+                        </div>
+                        <div className="grid grid-cols-3 content-start gap-2">
+                            {Array.from({ length: 9 }, (_, i) => (
+                                <Bone key={i} h={8} className="w-4/5" />
+                            ))}
+                        </div>
+                    </div>
+                    <NBand w={70} />
+                    <NRows n={5} cols={[32, 0]} />
+                </>
+            );
+        case 'inbox':
+            return <NRows n={4} cols={[36, 0, 40]} />;
+        default:
+            return null;
+    }
+}
+
+/** The result being worked out, in outline, with what is happening for screen readers. */
+export function WorkSkeleton({ kind, label }: { kind: WorkKind; label: string }) {
+    let shape: ReactNode;
+    switch (kind) {
+        case 'hash':
+            shape = (
+                <ValueRow labelW={92} detailW={120} lines={[100, 38]} buttons={<Btn w={74} />} />
+            );
+            break;
+        case 'verify':
+            shape = (
+                <div className="p-4">
+                    <div className={cn('flex items-start gap-3 rounded-xl border p-4', LINE)}>
+                        <span className="sk size-6 shrink-0 rounded-full" />
+                        <div className="grid gap-2 pt-0.5">
+                            <Bone w={150} h={12} />
+                            <Bone w={210} h={9} />
+                        </div>
+                    </div>
+                </div>
+            );
+            break;
+        case 'keys':
+            shape = (
+                <div className="flex min-h-0 flex-1 flex-col">
+                    <div className="grid min-h-0 flex-1 lg:grid-cols-2 lg:divide-x lg:divide-slate-200 dark:lg:divide-white/10">
+                        <KeyColumn labelW={72} />
+                        <KeyColumn labelW={76} />
+                    </div>
+                    <div
+                        className={cn(
+                            'flex h-[41px] shrink-0 items-center gap-3 border-t px-4',
+                            LINE,
+                        )}
+                    >
+                        <Bone w={150} h={8} />
+                        <Bone h={8} className="flex-1" />
+                        <span className={cn('size-8 rounded-lg border', LINE)} />
+                    </div>
+                </div>
+            );
+            break;
+        case 'response':
+            // The API's reply: its heading and Copy, then the JSON block
+            shape = (
+                <div className="grid content-start gap-3 p-4">
+                    <div className="flex items-center justify-between">
+                        <Bone w={64} h={10} />
+                        <Btn w={74} />
+                    </div>
+                    <CodeBlock h={83} />
+                </div>
+            );
+            break;
+        case 'report':
+            shape = (
+                <>
+                    <ReportGroup
+                        titleW={52}
+                        rows={[
+                            [30, 34, 28],
+                            [30, 34, 28],
+                        ]}
+                    />
+                    <ReportGroup
+                        titleW={46}
+                        rows={[
+                            [42, 40],
+                            [50, 46, 52],
+                        ]}
+                    />
+                </>
+            );
+            break;
+        default:
+            shape = networkWork(kind);
+    }
+    return (
+        <div role="status" className="flex min-h-0 flex-1 flex-col">
+            <span className="sr-only">{label}</span>
+            <div aria-hidden className="flex min-h-0 flex-1 flex-col">
+                {shape}
+            </div>
+        </div>
+    );
+}
