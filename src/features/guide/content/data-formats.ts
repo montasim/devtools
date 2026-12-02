@@ -187,7 +187,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'japi-try',
                 title: 'Send it with your key',
-                body: 'Paste your API key and press Send request (or Ctrl+Enter in the body). The key is used for this request only: it is not saved, shared or kept after you leave.',
+                body: 'Paste your API key and press Send (or Ctrl+Enter in the body). The key is used for this request only: it is not saved, shared or kept after you leave.',
             },
             {
                 target: 'japi-response',

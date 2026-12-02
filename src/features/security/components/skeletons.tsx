@@ -434,11 +434,10 @@ function JsonApiSkeleton() {
                         <span className="sk h-[22px] w-[42px] rounded-md" />
                         <Bone h={9} className="w-1/2" />
                     </div>
-                    <TextLine w={380} />
                     <div className="grid gap-2">
                         <div className="flex items-center gap-2">
                             <Field eye />
-                            <Btn w={116} />
+                            <Btn w={69} />
                         </div>
                         <span className="flex h-4 items-center gap-3">
                             <Bone w={300} h={8} />
@@ -481,7 +480,7 @@ function JsonApiSkeleton() {
                     ))}
                 </div>
             </PanelShell>
-            <PanelShell titleW={64}>
+            <PanelShell titleW={64} actions={<SplitBtn />}>
                 <TabBarSkeleton widths={[73, 55, 40, 62]} />
                 <EmptyState lines={1} />
             </PanelShell>

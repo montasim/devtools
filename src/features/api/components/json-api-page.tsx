@@ -1,4 +1,12 @@
-import { Key01Icon, LinkSquare02Icon, RefreshIcon, SentIcon } from '@hugeicons/core-free-icons';
+import {
+    CodeIcon,
+    File01Icon,
+    Key01Icon,
+    LinkSquare02Icon,
+    Note01Icon,
+    RefreshIcon,
+    SentIcon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,8 +14,12 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
+import { DownloadButton } from '@/features/json/components/download-button';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { FileNameDialog } from '@/features/json/download/file-name-dialog';
+import type { DownloadFormat } from '@/features/json/download/formats';
+import { useDownload } from '@/features/json/download/use-download';
 import type { Language } from '@/features/json/engine';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { sizeLabel } from '@/features/json/tasks/run-task';
@@ -131,6 +143,17 @@ const OUTPUT: Record<string, Language> = {
     xml: 'xml',
     toon: 'toon',
 };
+/** File extension and type for each output language. */
+const FILE: Partial<Record<Language, [string, string]>> = {
+    json: ['json', 'application/json'],
+    yaml: ['yaml', 'application/yaml'],
+    typescript: ['ts', 'text/typescript'],
+    csv: ['csv', 'text/csv'],
+    xml: ['xml', 'application/xml'],
+    toon: ['toon', 'text/plain'],
+};
+const fileOf = (language: Language) => FILE[language] ?? ['txt', 'text/plain'];
+
 const languageOfMime = (mime: string): Language =>
     /json/.test(mime)
         ? 'json'
@@ -497,6 +520,39 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                 ? (output?.text ?? '')
                 : (reply?.text ?? '');
 
+    // Download: the reply, its output, the raw output (once fetched), the schema, and the whole call as a page
+    const download = useDownload();
+    const formats: DownloadFormat[] = [];
+    const add = (id: string, label: string, hint: string, text: string, language: Language) => {
+        const [ext, mime] = fileOf(language);
+        formats.push({
+            id,
+            group: 'Data',
+            label,
+            hint,
+            icon: id === 'report' ? Note01Icon : language === 'json' ? CodeIcon : File01Icon,
+            file: `${slug}-${id}.${ext}`,
+            build: async () => ({ data: text, mime: `${mime};charset=utf-8` }),
+        });
+    };
+    if (reply?.text)
+        add('response', 'Response', 'The reply exactly as the API sent it', reply.text, 'json');
+    if (output)
+        add('output', 'Output', 'Only the result, in its own format', output.text, output.language);
+    if (raw && raw.id === rawId && raw.status === 200)
+        add('raw', 'Raw output', `What ?raw=${rawKind} returns`, raw.text, raw.language);
+    add('schema', 'Response schema', 'The JSON Schema of the reply', responseSchemaText, 'json');
+    add(
+        'report',
+        'Call reference',
+        'Endpoint, cURL, JavaScript and the last reply (never your key)',
+        operation.text,
+        'text',
+    );
+    // The tab on screen downloads first
+    const first = formats.findIndex((f) => f.id === responseTab);
+    if (first > 0) formats.unshift(...formats.splice(first, 1));
+
     const waiting = (
         <Empty task="json-api" title="The response will appear here">
             {key.trim() ? (
@@ -587,9 +643,6 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                                 </span>
                             </code>
                         </div>
-                        <p className="text-sm text-slate-600 dark:text-slate-300">
-                            {endpoint.description}
-                        </p>
                     </Motion>
                     <form
                         data-guide="japi-try"
@@ -613,7 +666,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                                     size={14}
                                     className="nudge nudge-up"
                                 />
-                                {busy ? 'Sending…' : 'Send request'}
+                                {busy ? 'Sending…' : 'Send'}
                             </Button>
                         </div>
                         <p className={cn(muted, 'flex flex-wrap items-center gap-x-3 gap-y-1')}>
@@ -745,7 +798,17 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                 flush
                 title="Response"
                 guide="japi-response"
-                actions={copyText ? <CopyChip text={copyText} what="response" /> : undefined}
+                actions={
+                    <>
+                        {copyText && <CopyChip text={copyText} what="response" />}
+                        <DownloadButton formats={formats} disabled={busy} onPick={download.start} />
+                        <FileNameDialog
+                            request={download.pending}
+                            onCancel={download.cancel}
+                            onConfirm={download.confirm}
+                        />
+                    </>
+                }
             >
                 <TabBar
                     label="Response"

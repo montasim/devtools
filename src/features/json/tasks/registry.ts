@@ -488,7 +488,6 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Do all of this from your own code',
         icon: ApiIcon,
         input: 'json',
-        library: false,
         workspace: 'security',
     },
 
