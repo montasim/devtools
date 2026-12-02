@@ -1,7 +1,8 @@
 import {
     Bookmark01Icon,
+    ChartBarLineIcon,
     Clock01Icon,
-    FolderLibraryIcon,
+    Delete02Icon,
     Link01Icon,
     Search01Icon,
     Wrench01Icon,
@@ -10,14 +11,14 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { taskLink } from '@/features/json/tasks/registry';
 import { useServerFn } from '@tanstack/react-start';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useNow } from '@/hooks/use-now';
 import { toast } from 'sonner';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
-import { Segmented } from '@/components/ui/segmented';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Select,
     SelectContent,
@@ -28,30 +29,31 @@ import {
 import { TASK_IDS, type TaskId } from '@/features/json/tasks/registry';
 import { revokeShare } from '@/features/share/share.functions';
 import { useStorageUsage } from '@/hooks/use-storage-usage';
+import { cn } from '@/lib/utils';
 
 import { toolLabel } from '../format';
 import { useLinkStats } from '../hooks/use-link-stats';
-import type { LibraryTab, OwnedLink, RecentItem, SavedItem } from '../model';
+import { type LibraryTab, type OwnedLink, type RecentItem, type SavedItem } from '../model';
 import { loadIntoWorkspace } from '../open-in-workspace';
 import { useLibrary } from '../use-library';
 import { type ConfirmRequest, ConfirmDialog } from './confirm-delete-dialog';
+import { LibraryStatsView } from './library-stats-view';
 import { ItemRow, LinkRow } from './library-row';
-import { LibraryStats } from './library-stats';
 
 type Sort = 'new' | 'old' | 'name';
 type LinkState = 'live' | 'expired' | 'revoked';
 
-const TABS: { value: LibraryTab; label: string; icon: IconSvgElement }[] = [
+/** The tabs: three lists, then the numbers behind them. */
+type View = LibraryTab | 'stats';
+const TABS: { value: View; label: string; icon: IconSvgElement }[] = [
     { value: 'saved', label: 'Saved', icon: Bookmark01Icon },
     { value: 'shared', label: 'Shared links', icon: Link01Icon },
     { value: 'recent', label: 'Recent', icon: Clock01Icon },
+    { value: 'stats', label: 'Stats', icon: ChartBarLineIcon },
 ];
-const HELP: Record<LibraryTab, string> = {
-    saved: 'Things you saved with the Save button. Open one to continue where you left off.',
-    shared: 'Read-only links you created. Revoke a link to stop anyone from opening it.',
-    recent: 'Your last few inputs in any tool, kept automatically on this device for 7 days.',
-};
-const isTab = (h: string): h is LibraryTab => h === 'saved' || h === 'shared' || h === 'recent';
+const DAY = 86_400_000;
+const isTab = (h: string): h is View =>
+    h === 'saved' || h === 'shared' || h === 'recent' || h === 'stats';
 const reducedMotion = () =>
     typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -85,7 +87,7 @@ export function LibraryPage() {
     const search = useRef<HTMLInputElement>(null);
     const list = useRef<HTMLUListElement>(null);
 
-    const [tab, setTab] = useState<LibraryTab>(() => (isTab(hash) ? hash : 'saved'));
+    const [tab, setTab] = useState<View>(() => (isTab(hash) ? hash : 'saved'));
     // Global search can deep-link here with a search already filled in: /library?q=…#saved
     const [query, setQuery] = useState(() =>
         typeof window === 'undefined'
@@ -94,6 +96,15 @@ export function LibraryPage() {
     );
     const [toolChoice, setTool] = useState<TaskId | 'all'>('all');
     const [sort, setSort] = useState<Sort>('new');
+    // Rows picked for a bulk delete (ids, or codes for links); cleared when the tab changes
+    const [picked, setPicked] = useState<Set<string>>(() => new Set());
+    const pick = (id: string, on: boolean) =>
+        setPicked((p) => {
+            const n = new Set(p);
+            if (on) n.add(id);
+            else n.delete(id);
+            return n;
+        });
     const [confirm, setConfirm] = useState<(ConfirmRequest & { run: () => void }) | null>(null);
     const bytes = useStorageUsage();
     // The page renders only in the browser (ssr: false), so the address is always there
@@ -117,8 +128,11 @@ export function LibraryPage() {
         );
     };
     useEffect(cascade, []);
-    const switchTab = (t: LibraryTab) => {
-        if (t !== tab) cascade();
+    const switchTab = (t: View) => {
+        if (t !== tab) {
+            cascade();
+            setPicked(new Set());
+        }
         setTab(t);
         history.replaceState(null, '', `#${t}`);
     };
@@ -246,46 +260,80 @@ export function LibraryPage() {
         });
     };
 
-    const counts: Record<LibraryTab, number> = {
+    const counts: Record<View, number | null> = {
+        stats: null,
         saved: lib.saved.length,
         shared: lib.links.length,
         recent: lib.recent.length,
     };
-    const rows = (() => {
+
+    // The numbers that used to be tiles, each next to what it is about
+    const savedWeek = lib.saved.filter((x) => x.createdAt >= now - 7 * DAY).length;
+    const live = lib.links.filter((l) => linkState(l) === 'live');
+    const soon = live.filter((l) => l.expiresAt != null && l.expiresAt - now < DAY).length;
+    const viewsLoaded = stats != null;
+    const views = lib.links.reduce((n, l) => n + (viewsOf(l) ?? 0), 0);
+
+    /** Rows in labelled groups: by day (Saved, Recent) or by state (Shared); A–Z is one group. */
+    // Ids of the rows on screen (after search and filter): what Select all and Delete act on
+    const visible: string[] = [];
+    const groups: { label: string; rows: ReactNode[] }[] = (() => {
+        const byDay = <T extends { createdAt: number }>(items: T[], row: (x: T) => ReactNode) => {
+            if (sort === 'name') return [{ label: '', rows: items.map(row) }];
+            const out = new Map<string, ReactNode[]>();
+            items.forEach((x) => {
+                const k = dayGroup(x.createdAt, now);
+                out.set(k, [...(out.get(k) ?? []), row(x)]);
+            });
+            return [...out].map(([label, rows]) => ({ label, rows }));
+        };
         if (tab === 'saved')
-            return order(
-                lib.saved.filter((s) => matches(s.task, s.title, s.content)),
-                (s) => s.title,
-            ).map((s) => (
-                <ItemRow
-                    key={s.id}
-                    kind="saved"
-                    item={s}
-                    onOpen={() => open(s)}
-                    onDelete={() => askDelete('saved', s)}
-                />
-            ));
+            return byDay(
+                order(
+                    lib.saved.filter((s) => matches(s.task, s.title, s.content)),
+                    (s) => s.title,
+                ),
+                (s) => (
+                    <ItemRow
+                        key={(visible.push(s.id), s.id)}
+                        kind="saved"
+                        item={s}
+                        picked={picked.has(s.id)}
+                        onPick={(on) => pick(s.id, on)}
+                        onOpen={() => open(s)}
+                        onDelete={() => askDelete('saved', s)}
+                    />
+                ),
+            );
         if (tab === 'recent')
-            return order(
-                lib.recent.filter((r) => matches(r.task, r.content)),
-                (r) => r.content,
-            ).map((r) => (
-                <ItemRow
-                    key={r.id}
-                    kind="recent"
-                    item={r}
-                    onOpen={() => open(r)}
-                    onKeep={() => keep(r)}
-                    onDelete={() => askDelete('recent', r)}
-                />
-            ));
-        return order(
+            return byDay(
+                order(
+                    lib.recent.filter((r) => matches(r.task, r.content)),
+                    (r) => r.content,
+                ),
+                (r) => (
+                    <ItemRow
+                        key={(visible.push(r.id), r.id)}
+                        kind="recent"
+                        item={r}
+                        picked={picked.has(r.id)}
+                        onPick={(on) => pick(r.id, on)}
+                        onOpen={() => open(r)}
+                        onKeep={() => keep(r)}
+                        onDelete={() => askDelete('recent', r)}
+                    />
+                ),
+            );
+        const links = order(
             lib.links.filter((l) => matches(l.task, l.title, l.code)),
             (l) => l.title || l.code,
-        ).map((l) => (
+        );
+        const row = (l: OwnedLink) => (
             <LinkRow
-                key={l.code}
+                key={(visible.push(l.code), l.code)}
                 link={l}
+                picked={picked.has(l.code)}
+                onPick={(on) => pick(l.code, on)}
                 url={`${window.location.origin}/${l.code}`}
                 host={host}
                 state={linkState(l)}
@@ -296,130 +344,331 @@ export function LibraryPage() {
                     toast.success('Removed from the list');
                 }}
             />
-        ));
+        );
+        return [
+            { label: 'Live', rows: links.filter((l) => linkState(l) === 'live').map(row) },
+            { label: 'Ended', rows: links.filter((l) => linkState(l) !== 'live').map(row) },
+        ].filter((g) => g.rows.length);
     })();
+    const shown = groups.reduce((n, g) => n + g.rows.length, 0);
+    const sel = visible.filter((id) => picked.has(id));
+    const allPicked = sel.length > 0 && sel.length === visible.length;
+    const items = (n: number) => `${n} ${tab === 'shared' ? 'link' : 'item'}${n === 1 ? '' : 's'}`;
+
+    /** Delete what is picked: Saved and Recent can be undone; links are revoked (if live) first. */
+    const deleteSelected = () => {
+        const ids = new Set(sel);
+        if (tab === 'shared') {
+            const chosen = lib.links.filter((l) => ids.has(l.code));
+            const liveOnes = chosen.filter((l) => linkState(l) === 'live');
+            setConfirm({
+                title: `Delete ${items(chosen.length)}?`,
+                body: liveOnes.length
+                    ? `${liveOnes.length} still live will be revoked first, so nobody can open them any more. This can’t be undone.`
+                    : 'They will be removed from this list.',
+                okLabel: 'Delete',
+                run: async () => {
+                    const results = await Promise.allSettled(
+                        liveOnes.map((l) =>
+                            revoke({ data: { code: l.code, ownerToken: l.ownerToken } }),
+                        ),
+                    );
+                    const failed = new Set(
+                        liveOnes
+                            .filter((_, i) => results[i].status === 'rejected')
+                            .map((l) => l.code),
+                    );
+                    lib.setLinks((list) =>
+                        list.filter((x) => !ids.has(x.code) || failed.has(x.code)),
+                    );
+                    setPicked(failed);
+                    if (failed.size)
+                        toast.error(
+                            `Couldn’t revoke ${items(failed.size)}; they are still in the list`,
+                        );
+                    else toast.success(`Deleted ${items(chosen.length)}`);
+                },
+            });
+            return;
+        }
+        const setter = (tab === 'saved' ? lib.setSaved : lib.setRecent) as (
+            fn: (l: (SavedItem | RecentItem)[]) => (SavedItem | RecentItem)[],
+        ) => void;
+        setConfirm({
+            title: `Delete ${items(ids.size)}?`,
+            body: `They will be removed from ${tab === 'saved' ? 'Saved' : 'Recent'}. You can undo this straight after.`,
+            okLabel: 'Delete',
+            run: () => {
+                let gone: (SavedItem | RecentItem)[] = [];
+                setter((l) => {
+                    gone = l.filter((x) => ids.has(x.id));
+                    return l.filter((x) => !ids.has(x.id));
+                });
+                setPicked(new Set());
+                const id = toast.info(`Deleted ${items(ids.size)}`, {
+                    // Long enough to notice and undo a bigger delete
+                    duration: 10_000,
+                    action: {
+                        label: 'Undo',
+                        onClick: () => {
+                            // Back in beside anything added since; the list sorts itself
+                            setter((l) => [
+                                ...gone.filter((x) => !l.some((y) => y.id === x.id)),
+                                ...l,
+                            ]);
+                            toast.dismiss(id);
+                        },
+                    },
+                });
+            },
+        });
+    };
 
     const filterWord = query.trim() || (tool !== 'all' ? toolLabel(tool) : '');
-    const emptyIcon = filterWord ? Search01Icon : TABS.find((t) => t.value === tab)!.icon;
+    const current = TABS.find((t) => t.value === tab)!;
+    const emptyIcon = filterWord ? Search01Icon : current.icon;
 
     return (
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
-            <div data-enter-group className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-                <div className="mb-6 flex items-start gap-4">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/30">
-                        <HugeiconsIcon icon={FolderLibraryIcon} size={24} />
-                    </span>
-                    <div>
+        // Same frame as All tools: the content lines up with the header card on both sides
+        <main
+            id="main"
+            className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
+        >
+            <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
+                <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-4">
+                    <div className="min-w-0 flex-1">
                         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                            My library
+                            Library
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Saved, shared and recent work from every tool. Stored on this device
-                            only.
+                            What you saved, shared and worked on lately. Kept in this browser only.
                         </p>
                     </div>
-                </div>
-
-                <LibraryStats
-                    saved={lib.saved}
-                    links={lib.links.map((l) => ({
-                        title: l.title,
-                        live: linkState(l) === 'live',
-                        expiresAt: l.expiresAt,
-                        views: viewsOf(l),
-                    }))}
-                    storageBytes={bytes}
-                />
-
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <Segmented
-                        variant="library"
-                        ariaLabel="Library sections"
-                        items={TABS.map((t) => ({
-                            value: t.value,
-                            label: t.label,
-                            icon: <HugeiconsIcon icon={t.icon} size={14} />,
-                            count: counts[t.value],
-                        }))}
-                        value={tab}
-                        onChange={switchTab}
-                    />
-                    <div className="flex flex-1 gap-2 sm:justify-end">
-                        <label className="relative flex-1 sm:max-w-xs">
-                            <span className="sr-only">Search the library</span>
-                            <HugeiconsIcon
-                                icon={Search01Icon}
-                                size={16}
-                                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
-                            />
-                            <input
-                                ref={search}
-                                type="search"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search by name or content"
-                                className="h-10 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900"
-                            />
-                        </label>
-                        <Select value={tool} onValueChange={(v) => setTool(v as TaskId | 'all')}>
-                            <SelectTrigger aria-label="Tool" className="min-w-40">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All tools</SelectItem>
-                                {tools.map((t) => (
-                                    <SelectItem key={t} value={t}>
-                                        {toolLabel(t)} ({toolCounts.get(t)})
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-                            <SelectTrigger aria-label="Sort" className="min-w-[8.5rem]">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="new">Newest first</SelectItem>
-                                <SelectItem value="old">Oldest first</SelectItem>
-                                <SelectItem value="name">Name A–Z</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{HELP[tab]}</p>
-
-                <ul ref={list} className="lib-list mt-3 space-y-2" aria-live="polite">
-                    {rows.length ? (
-                        rows
-                    ) : (
-                        <li className="rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-white/15">
-                            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                                <HugeiconsIcon icon={emptyIcon} size={20} />
-                            </span>
-                            <p className="mt-3 font-semibold text-slate-900 dark:text-white">
-                                {filterWord
-                                    ? `Nothing matches “${filterWord}”`
-                                    : `No ${tab === 'shared' ? 'shared links' : tab === 'recent' ? 'recent work' : 'saved items'} yet`}
-                            </p>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                {filterWord
-                                    ? 'Try a different word, or set the tool filter back to “All tools”.'
-                                    : tab === 'shared'
-                                      ? 'Use Share on any result to create a read-only link.'
-                                      : 'Use Save on any result in the workspace and it will show up here.'}
-                            </p>
-                            <Button asChild className="mt-5 h-9 gap-2 px-4 text-sm">
-                                <Link
-                                    to="/tools/$tool/$task"
-                                    params={{ tool: 'json', task: 'format' }}
+                    {/* Search and filters for the list tabs; Stats has nothing to filter */}
+                    {tab !== 'stats' && (
+                        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                            <label className="relative min-w-0 flex-1 max-sm:basis-full sm:w-56 sm:flex-none">
+                                <span className="sr-only">Search the library</span>
+                                <HugeiconsIcon
+                                    icon={Search01Icon}
+                                    size={14}
+                                    className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400"
+                                />
+                                <input
+                                    ref={search}
+                                    type="search"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Search name or content"
+                                    title="Search (F)"
+                                    className="h-8 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900"
+                                />
+                            </label>
+                            <Select
+                                value={tool}
+                                onValueChange={(v) => setTool(v as TaskId | 'all')}
+                            >
+                                <SelectTrigger
+                                    aria-label="Tool"
+                                    className="h-8 min-w-36 pr-9 pl-3 max-sm:flex-1"
                                 >
-                                    <HugeiconsIcon icon={Wrench01Icon} size={14} />
-                                    Go to the workspace
-                                </Link>
-                            </Button>
-                        </li>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All tools</SelectItem>
+                                    {tools.map((t) => (
+                                        <SelectItem key={t} value={t}>
+                                            {toolLabel(t)} ({toolCounts.get(t)})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
+                                <SelectTrigger
+                                    aria-label="Sort"
+                                    className="h-8 min-w-32 pr-9 pl-3 max-sm:flex-1"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="new">Newest first</SelectItem>
+                                    <SelectItem value="old">Oldest first</SelectItem>
+                                    <SelectItem value="name">Name A–Z</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     )}
-                </ul>
+                </header>
+
+                <section
+                    aria-label="Library"
+                    className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900"
+                >
+                    {/* Tabs along the top of the list, each with its count */}
+                    <div
+                        role="tablist"
+                        aria-label="Library sections"
+                        className="no-scrollbar flex gap-1 overflow-x-auto border-b border-slate-200 px-2 dark:border-white/10"
+                    >
+                        {TABS.map((t) => {
+                            const on = t.value === tab;
+                            return (
+                                <button
+                                    key={t.value}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={on}
+                                    onClick={() => switchTab(t.value)}
+                                    className={cn(
+                                        'relative flex h-12 shrink-0 items-center gap-2 px-3 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500',
+                                        on
+                                            ? 'text-brand-700 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand-600 dark:text-brand-300 dark:after:bg-brand-400'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                                    )}
+                                >
+                                    <HugeiconsIcon
+                                        icon={t.icon}
+                                        size={16}
+                                        className="max-sm:hidden"
+                                    />
+                                    {t.label}
+                                    {counts[t.value] != null && (
+                                        <span
+                                            className={cn(
+                                                'rounded-full px-1.5 py-px text-[11px] tabular-nums',
+                                                on
+                                                    ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                                                    : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-400',
+                                            )}
+                                        >
+                                            {counts[t.value]}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    {tab === 'stats' ? (
+                        <LibraryStatsView
+                            items={[...lib.saved, ...lib.links, ...lib.recent]}
+                            now={now}
+                            saved={lib.saved.length}
+                            savedWeek={savedWeek}
+                            live={live.length}
+                            soon={soon}
+                            views={viewsLoaded ? views : null}
+                            bytes={bytes}
+                        />
+                    ) : (
+                        <>
+                            {shown > 0 && (
+                                // Select all, how many are picked, and Delete for them
+                                <div className="flex h-11 items-center gap-3 border-b border-slate-200 px-4 text-sm dark:border-white/10">
+                                    <Checkbox
+                                        checked={allPicked}
+                                        ref={(el: HTMLInputElement | null) => {
+                                            if (el) el.indeterminate = sel.length > 0 && !allPicked;
+                                        }}
+                                        onCheckedChange={(on) =>
+                                            setPicked(
+                                                new Set(
+                                                    on
+                                                        ? [...picked, ...visible]
+                                                        : [...picked].filter(
+                                                              (id) => !visible.includes(id),
+                                                          ),
+                                                ),
+                                            )
+                                        }
+                                        aria-label="Select all"
+                                        className="size-4 cursor-pointer"
+                                    />
+                                    <span
+                                        className={cn(
+                                            'tabular-nums',
+                                            sel.length
+                                                ? 'font-medium text-slate-900 dark:text-white'
+                                                : 'text-slate-500 dark:text-slate-400',
+                                        )}
+                                    >
+                                        {sel.length
+                                            ? `${sel.length} selected`
+                                            : `Select all ${items(visible.length)}`}
+                                    </span>
+                                    {sel.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPicked(new Set())}
+                                            className="text-xs text-slate-500 hover:text-slate-900 hover:underline dark:text-slate-400 dark:hover:text-white"
+                                        >
+                                            Clear
+                                        </button>
+                                    )}
+                                    <span className="flex-1" />
+                                    {sel.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={deleteSelected}
+                                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 text-xs font-medium text-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 dark:border-rose-500/30 dark:bg-transparent dark:text-rose-400 dark:hover:bg-rose-500/10"
+                                        >
+                                            <HugeiconsIcon icon={Delete02Icon} size={14} />
+                                            Delete {sel.length}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                            <ul ref={list} className="lib-list" aria-live="polite">
+                                {shown ? (
+                                    groups.flatMap((g) => [
+                                        ...(g.label
+                                            ? [
+                                                  <li
+                                                      key={`g-${g.label}`}
+                                                      role="presentation"
+                                                      className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-white/5 dark:bg-white/[0.02] dark:text-slate-400"
+                                                  >
+                                                      {g.label}
+                                                      <span className="font-normal tabular-nums">
+                                                          {g.rows.length}
+                                                      </span>
+                                                  </li>,
+                                              ]
+                                            : []),
+                                        ...g.rows,
+                                    ])
+                                ) : (
+                                    <li className="px-6 py-16 text-center">
+                                        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+                                            <HugeiconsIcon icon={emptyIcon} size={20} />
+                                        </span>
+                                        <p className="mt-3 font-semibold text-slate-900 dark:text-white">
+                                            {filterWord
+                                                ? `Nothing matches “${filterWord}”`
+                                                : `No ${tab === 'shared' ? 'shared links' : tab === 'recent' ? 'recent work' : 'saved items'} yet`}
+                                        </p>
+                                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                            {filterWord
+                                                ? 'Try a different word, or set the tool filter back to “All tools”.'
+                                                : tab === 'shared'
+                                                  ? 'Use Share on any result to create a read-only link.'
+                                                  : tab === 'recent'
+                                                    ? 'What you paste into a tool shows up here for a week.'
+                                                    : 'Use Save on any result and it will show up here.'}
+                                        </p>
+                                        {!filterWord && (
+                                            <Button asChild className="mt-5 h-9 gap-2 px-4 text-sm">
+                                                <Link to="/tools">
+                                                    <HugeiconsIcon icon={Wrench01Icon} size={14} />
+                                                    Browse the tools
+                                                </Link>
+                                            </Button>
+                                        )}
+                                    </li>
+                                )}
+                            </ul>
+                        </>
+                    )}
+                </section>
             </div>
             <SiteFooter />
             <ConfirmDialog
@@ -432,4 +681,15 @@ export function LibraryPage() {
             />
         </main>
     );
+}
+
+/** "Today", "Yesterday", "This week", "Earlier": for grouping by when something was made. */
+function dayGroup(ms: number, now: number) {
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    const t = start.getTime();
+    if (ms >= t) return 'Today';
+    if (ms >= t - DAY) return 'Yesterday';
+    if (ms >= t - 6 * DAY) return 'This week';
+    return 'Earlier';
 }

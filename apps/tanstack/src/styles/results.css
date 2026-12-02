@@ -53,15 +53,6 @@
     color: #6ee7a0 !important;
 }
 
-/* ---------- My library: rows lift a little on hover ---------- */
-.lib-row:hover {
-    border-color: rgb(203 213 225);
-    box-shadow: 0 6px 18px -10px rgb(15 23 42 / 0.22);
-}
-.dark .lib-row:hover {
-    border-color: rgb(255 255 255 / 0.16);
-}
-
 @keyframes tree-open {
     from {
         opacity: 0;
@@ -143,20 +134,8 @@
         animation: drop-in 0.3s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
     }
 
-    /* My library: stat tiles cascade in, the storage bar fills */
-    .lib-stats > div {
-        animation: enter 0.55s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) both;
-    }
-    .lib-stats > div:nth-child(2) {
-        animation-delay: 60ms;
-    }
-    .lib-stats > div:nth-child(3) {
-        animation-delay: 120ms;
-    }
-    .lib-stats > div:nth-child(4) {
-        animation-delay: 180ms;
-    }
-    .lib-stats .stat-bar {
+    /* Library: the storage bar fills */
+    .stat-bar {
         animation: bar-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
         transform-origin: left;
     }
@@ -263,5 +242,18 @@
     /* The loading outline fades in after a beat, so a fast load never flashes it */
     .sec-skeleton {
         animation: fade 0.25s ease-out 120ms both;
+    }
+}
+
+/* Library activity: the day bars rise from the baseline */
+@keyframes col-rise {
+    from {
+        transform: scaleY(0);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .lib-col {
+        transform-origin: bottom;
+        animation: col-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
     }
 }
