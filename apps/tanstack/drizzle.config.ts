@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { defineConfig } from 'drizzle-kit';
 
 // Tables live in their own Postgres schema ("json_tools") so they never touch the main app's tables.

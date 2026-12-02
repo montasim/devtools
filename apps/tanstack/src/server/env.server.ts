@@ -1,8 +1,8 @@
-import 'dotenv/config';
 import { z } from 'zod';
 
 /**
- * Server-only environment, validated once at startup.
+ * Server-only environment, validated once at startup. The values come from Infisical
+ * (`infisical run` in the dev and db scripts; the host's environment in production).
  * The `.server.ts` suffix keeps this module out of client bundles.
  */
 const schema = z.object({
