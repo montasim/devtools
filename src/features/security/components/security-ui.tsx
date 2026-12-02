@@ -211,7 +211,7 @@ export function Panel({
                     fill &&
                         (flush
                             ? 'relative flex min-h-0 flex-1 flex-col'
-                            : 'ws-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto'),
+                            : 'panel-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto'),
                     className,
                 )}
             >

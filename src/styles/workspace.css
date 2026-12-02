@@ -19,6 +19,18 @@
     }
 }
 
+/* A card's scrolling body (Panel): its content brings its own padding, so let that padding run
+   under the reserved 10px track instead of adding to it; the right gap then matches the left. */
+@media (pointer: fine) {
+    .panel-scroll {
+        scrollbar-gutter: stable;
+        overflow-x: hidden;
+    }
+    .panel-scroll > * {
+        margin-right: -10px;
+    }
+}
+
 /* Line-number markers in dark mode (light colours live in app.css) */
 .dark .gm-changed {
     color: #fcd34d;
