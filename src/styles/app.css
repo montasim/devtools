@@ -1155,6 +1155,81 @@ textarea.has-hl::selection {
     }
 }
 
+/* Share / short-link loading: the item travels from the link to its page, which fills in */
+@keyframes ld-pulse {
+    0%,
+    60%,
+    100% {
+        transform: scale(0.6);
+        opacity: 0.35;
+    }
+    25% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+@keyframes ld-march {
+    to {
+        stroke-dashoffset: -22;
+    }
+}
+@keyframes ld-fill {
+    0%,
+    100% {
+        transform: scaleX(0.25);
+        opacity: 0.4;
+    }
+    40%,
+    70% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+@keyframes ld-bob {
+    50% {
+        transform: translateY(-4px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ld-art .ld-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ld-pulse 1.2s ease-in-out infinite both;
+    }
+    .ld-art .ld-dot-2 {
+        animation-delay: 0.2s;
+    }
+    .ld-art .ld-dot-3 {
+        animation-delay: 0.4s;
+    }
+    .ld-art .ld-trail {
+        animation: ld-march 0.8s linear infinite;
+    }
+    .ld-art .ld-link {
+        animation: ld-bob 1.6s ease-in-out infinite;
+    }
+    .ld-art .ld-page {
+        animation: ld-bob 1.6s ease-in-out 0.8s infinite;
+    }
+    .ld-art .ld-line {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: ld-fill 1.6s ease-in-out infinite;
+    }
+    .ld-art .ld-l2 {
+        animation-delay: 0.12s;
+    }
+    .ld-art .ld-l3 {
+        animation-delay: 0.24s;
+    }
+    .ld-art .ld-l4 {
+        animation-delay: 0.36s;
+    }
+    .ld-art .ld-l5 {
+        animation-delay: 0.48s;
+    }
+}
+
 /* Guided tour: the spotlight glides from control to control; each step's card fades up */
 @media (prefers-reduced-motion: no-preference) {
     .guide-spot {
