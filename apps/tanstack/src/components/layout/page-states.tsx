@@ -1,17 +1,14 @@
 import {
-    AlertCircleIcon,
     ArrowReloadHorizontalIcon,
     DashboardSquare01Icon,
     Home01Icon,
     Search01Icon,
-    UnavailableIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useLocation, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { type ReactNode, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Centered } from '@/features/json/components/result/states';
 import { openSearch } from '@/stores/ui-store';
 
 /** A whole page with nothing else on it: the state, centred, with ways forward under it. */
@@ -29,6 +26,86 @@ const Actions = ({ children }: { children: ReactNode }) => (
     </div>
 );
 
+/**
+ * 4 · 0 · 4, where the 0 is a magnifying glass sweeping back and forth looking for the page, its
+ * shadow following it. The digits rise in; everything holds still with reduced motion (app.css).
+ */
+function LostIllustration({
+    digits = ['4', '4'],
+    mark = '?',
+}: {
+    /** The numbers either side of the glass: 4 · 4, or 5 · 0. */
+    digits?: [string, string];
+    /** What the glass shows: ? (not found) or ! (broke). */
+    mark?: string;
+}) {
+    return (
+        <svg
+            viewBox="0 0 320 150"
+            aria-hidden="true"
+            className="nf-art mx-auto h-auto w-64 overflow-visible sm:w-80"
+        >
+            <text
+                x="58"
+                y="122"
+                textAnchor="middle"
+                className="nf-digit fill-slate-300 text-[124px] font-extrabold dark:fill-white/20"
+            >
+                {digits[0]}
+            </text>
+            <text
+                x="262"
+                y="122"
+                textAnchor="middle"
+                className="nf-digit nf-digit-2 fill-slate-300 text-[124px] font-extrabold dark:fill-white/20"
+            >
+                {digits[1]}
+            </text>
+            <ellipse
+                cx="160"
+                cy="138"
+                rx="34"
+                ry="5"
+                className="nf-shadow fill-slate-200 dark:fill-white/[0.06]"
+            />
+            <g className="nf-lens">
+                <line
+                    x1="186"
+                    y1="96"
+                    x2="210"
+                    y2="120"
+                    strokeWidth="11"
+                    strokeLinecap="round"
+                    className="stroke-slate-400 dark:stroke-slate-500"
+                />
+                <circle
+                    cx="160"
+                    cy="70"
+                    r="36"
+                    strokeWidth="8"
+                    className="fill-brand-50 stroke-brand-500 dark:fill-brand-500/10 dark:stroke-brand-400"
+                />
+                {/* A glint on the glass */}
+                <path
+                    d="M140 56a24 24 0 0 1 14-12"
+                    fill="none"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    className="stroke-white/80 dark:stroke-white/30"
+                />
+                <text
+                    x="160"
+                    y="84"
+                    textAnchor="middle"
+                    className="nf-q fill-brand-600 text-[40px] font-bold dark:fill-brand-300"
+                >
+                    {mark}
+                </text>
+            </g>
+        </svg>
+    );
+}
+
 /** An address that doesn't exist: say so, show the address, and offer search, the tools and home. */
 export function NotFoundPage() {
     const { pathname } = useLocation();
@@ -37,8 +114,12 @@ export function NotFoundPage() {
     }, [pathname]);
     return (
         <PageState>
-            <Centered icon={UnavailableIcon} tone="amber" title="Page not found">
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <div className="max-w-sm text-center">
+                <LostIllustration />
+                <h1 className="mt-6 text-xl font-semibold text-slate-900 dark:text-white">
+                    Page not found
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                     Nothing lives at{' '}
                     <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs break-all dark:bg-white/10">
                         {pathname}
@@ -54,7 +135,7 @@ export function NotFoundPage() {
                         </kbd>
                     </Button>
                     <Button asChild variant="primary" className="h-9 px-3.5">
-                        <Link to="/" hash="tools">
+                        <Link to="/tools">
                             <HugeiconsIcon icon={DashboardSquare01Icon} size={14} />
                             Browse all tools
                         </Link>
@@ -66,7 +147,7 @@ export function NotFoundPage() {
                         </Link>
                     </Button>
                 </Actions>
-            </Centered>
+            </div>
         </PageState>
     );
 }
@@ -83,8 +164,12 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
     const message = error instanceof Error ? error.message : String(error ?? '');
     return (
         <PageState>
-            <Centered icon={AlertCircleIcon} tone="rose" title="Something went wrong">
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <div className="max-w-sm text-center">
+                <LostIllustration digits={['5', '0']} mark="!" />
+                <h1 className="mt-6 text-xl font-semibold text-slate-900 dark:text-white">
+                    Something went wrong
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                     This page ran into an unexpected problem. Your work is saved on this device, so
                     trying again usually brings it back.
                 </p>
@@ -112,7 +197,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
                         </Link>
                     </Button>
                 </Actions>
-            </Centered>
+            </div>
         </PageState>
     );
 }
