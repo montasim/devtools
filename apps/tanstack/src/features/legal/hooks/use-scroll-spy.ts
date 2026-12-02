@@ -18,9 +18,9 @@ export function useScrollSpy(
         const main = scrollRef.current;
         const content = contentRef.current;
         if (!main || !content) return;
-        const sections = [...content.querySelectorAll<HTMLElement>('section[id]')];
-
         const update = () => {
+            // Read the sections each time: a page may filter them (Tools search) and render new ones
+            const sections = [...content.querySelectorAll<HTMLElement>('section[id]')];
             const line = main.getBoundingClientRect().top + main.clientHeight / 3;
             let current: string | undefined = sections[0]?.id;
             for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;

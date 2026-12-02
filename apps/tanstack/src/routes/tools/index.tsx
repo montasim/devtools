@@ -1,8 +1,18 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
-/** /tools on its own: the list of every tool, on Home. */
+import { ToolsPage } from '@/features/catalog/components/tools-page';
+import { CATALOG, TOOL_COUNT } from '@/features/catalog/tools';
+
+/** /tools: every tool, by category, with search over tools and their tasks. */
 export const Route = createFileRoute('/tools/')({
-    beforeLoad: () => {
-        throw redirect({ to: '/', hash: 'tools', replace: true });
-    },
+    head: () => ({
+        meta: [
+            { title: 'All tools · DevTools' },
+            {
+                name: 'description',
+                content: `${TOOL_COUNT} free developer tools in ${CATALOG.length} categories, running in your browser.`,
+            },
+        ],
+    }),
+    component: ToolsPage,
 });
