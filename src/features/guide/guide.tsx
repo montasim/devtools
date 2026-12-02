@@ -261,22 +261,95 @@ function Section({
                     {count}
                 </span>
             </h3>
-            <ul className="mt-1.5">{children}</ul>
+            {children}
         </section>
     );
 }
 
-/** One line to scan; its detail opens under it. */
-function Row({
+/** Opens and closes its content smoothly (height from 0 to its own). */
+function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+    return (
+        <div
+            className="grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200"
+            style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+        >
+            <div className="overflow-hidden" inert={!open}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+/** A step on the "How to use it" timeline: numbered dots joined by a line; its detail opens under it. */
+function Step({
     n,
+    last,
     title,
     body,
     open,
     onToggle,
 }: {
-    n?: number;
+    n: number;
+    last: boolean;
     title: string;
     body: string;
+    open: boolean;
+    onToggle: () => void;
+}) {
+    return (
+        <li className="relative">
+            {/* The line to the next step */}
+            {!last && (
+                <span
+                    aria-hidden
+                    className="absolute top-[30px] -bottom-1.5 left-[19.5px] w-px bg-slate-200 dark:bg-white/10"
+                />
+            )}
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={onToggle}
+                className="group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-brand-500"
+            >
+                <span
+                    className={cn(
+                        'relative grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums motion-safe:transition-colors',
+                        open
+                            ? 'bg-brand-500 text-white dark:bg-brand-500 dark:text-white'
+                            : 'bg-white text-slate-500 ring-1 ring-slate-200 group-hover:text-brand-700 group-hover:ring-brand-300 dark:bg-zinc-900 dark:text-slate-400 dark:ring-white/15 dark:group-hover:text-brand-300',
+                    )}
+                >
+                    {n}
+                </span>
+                <span
+                    className={cn(
+                        'min-w-0 flex-1',
+                        open
+                            ? 'font-medium text-slate-900 dark:text-white'
+                            : 'text-slate-700 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white',
+                    )}
+                >
+                    {title}
+                </span>
+            </button>
+            <Reveal open={open}>
+                <p className="pr-2 pb-2 pl-11 text-[13px] text-slate-600 dark:text-slate-400">
+                    {body}
+                </p>
+            </Reveal>
+        </li>
+    );
+}
+
+/** A setting: its name and the start of what it does; the rest opens on tap. */
+function Setting({
+    name,
+    about,
+    open,
+    onToggle,
+}: {
+    name: string;
+    about: string;
     open: boolean;
     onToggle: () => void;
 }) {
@@ -286,40 +359,30 @@ function Row({
                 type="button"
                 aria-expanded={open}
                 onClick={onToggle}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/[0.04]"
+                className="flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-white/[0.03]"
             >
-                {n != null && (
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-                        {n}
+                <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-medium text-slate-900 dark:text-white">
+                        {name}
                     </span>
-                )}
-                <span className="min-w-0 flex-1 font-medium text-slate-900 dark:text-white">
-                    {title}
+                    <span
+                        className={cn(
+                            'block text-xs text-slate-500 dark:text-slate-400',
+                            !open && 'truncate',
+                        )}
+                    >
+                        {about}
+                    </span>
                 </span>
                 <HugeiconsIcon
                     icon={ArrowDown01Icon}
                     size={14}
                     className={cn(
-                        'shrink-0 text-slate-400 motion-safe:transition-transform',
+                        'mt-0.5 shrink-0 text-slate-400 motion-safe:transition-transform',
                         open && 'rotate-180',
                     )}
                 />
             </button>
-            <div
-                className="grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200"
-                style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
-            >
-                <div className="overflow-hidden" inert={!open}>
-                    <p
-                        className={cn(
-                            'pr-2 pb-2 text-slate-600 dark:text-slate-300',
-                            n != null ? 'pl-11' : 'pl-2',
-                        )}
-                    >
-                        {body}
-                    </p>
-                </div>
-            </div>
         </li>
     );
 }
@@ -397,29 +460,34 @@ function Panel({
                         </div>
 
                         <Section title="How to use it" count={guide.steps.length}>
-                            {guide.steps.map((st, n) => (
-                                <Row
-                                    key={st.title}
-                                    n={n + 1}
-                                    title={st.title}
-                                    body={st.body}
-                                    open={openRow === `step-${n}`}
-                                    onToggle={() => toggle(`step-${n}`)}
-                                />
-                            ))}
+                            <ol className="mt-1.5">
+                                {guide.steps.map((st, n) => (
+                                    <Step
+                                        key={st.title}
+                                        n={n + 1}
+                                        last={n === guide.steps.length - 1}
+                                        title={st.title}
+                                        body={st.body}
+                                        open={openRow === `step-${n}`}
+                                        onToggle={() => toggle(`step-${n}`)}
+                                    />
+                                ))}
+                            </ol>
                         </Section>
 
                         {settings.length > 0 && (
                             <Section title="Settings" count={settings.length}>
-                                {settings.map((st) => (
-                                    <Row
-                                        key={st.name}
-                                        title={st.name}
-                                        body={st.about}
-                                        open={openRow === st.name}
-                                        onToggle={() => toggle(st.name)}
-                                    />
-                                ))}
+                                <ul className="mt-2 divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 dark:divide-white/5 dark:border-white/10">
+                                    {settings.map((st) => (
+                                        <Setting
+                                            key={st.name}
+                                            name={st.name}
+                                            about={st.about}
+                                            open={openRow === st.name}
+                                            onToggle={() => toggle(st.name)}
+                                        />
+                                    ))}
+                                </ul>
                             </Section>
                         )}
 
