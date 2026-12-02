@@ -166,6 +166,68 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'json-api': {
+        intro: 'Everything the JSON page does, from your own code: one REST endpoint per task, with the same settings.',
+        steps: [
+            {
+                target: 'japi-task',
+                title: 'Pick a task',
+                body: 'Task switches between the endpoints: Format, Minify, Validate, Compare, Schema, Tree view, Inspect, TypeScript, YAML, CSV, XML, TOON and the string tasks. Copy copies its address.',
+            },
+            {
+                target: 'japi-example',
+                title: 'Copy the call',
+                body: 'The call for cURL or JavaScript, ready to paste into your own code. It reads your key from DEVTOOLS_API_KEY, so set that in your environment first.',
+            },
+            {
+                target: 'japi-tabs',
+                title: 'Read and edit the request',
+                body: 'Body is the request you will send, ready to edit. Parameters lists every field with its type and default, and Schema gives the same as JSON Schema.',
+            },
+            {
+                target: 'japi-try',
+                title: 'Send it with your key',
+                body: 'Paste your API key and press Send request (or Ctrl+Enter in the body). The key is used for this request only: it is not saved, shared or kept after you leave.',
+            },
+            {
+                target: 'japi-response',
+                title: 'Read the response',
+                body: 'Response is the full reply, Output is the result itself in its own format, Raw is what ?raw returns, and Schema describes the reply. The status, time and calls left sit beside the tabs.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Task',
+                about: 'Which endpoint both cards are for. Each lives at /api/v1/tools/json/<task>.',
+            },
+            {
+                name: 'Body · Parameters · Schema',
+                about: 'The request: the body to send, its fields with types and defaults, and its JSON Schema.',
+            },
+            {
+                name: 'cURL · JavaScript',
+                about: 'The language of the example call above the tabs. It reads your key from DEVTOOLS_API_KEY.',
+            },
+            {
+                name: 'Reset (Body)',
+                about: 'Puts the example body back.',
+            },
+            {
+                name: 'API key',
+                about: 'Your dtk_… key, sent as Authorization: Bearer. Get one, or revoke one, on the API keys page.',
+            },
+            {
+                name: 'Response · Output · Raw · Schema',
+                about: 'The reply as JSON, the result on its own, the ?raw output (Compare also offers Diff, Patch and Markdown), and the reply’s JSON Schema.',
+            },
+        ],
+        tips: [
+            'Add ?raw=1 to get the output itself (formatted JSON, YAML, CSV…) instead of JSON. Raw asks the API a second time, which counts as a call.',
+            'Validate answers bad JSON with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
+            'Each key can make 300 calls a minute. Nothing you send is stored.',
+            'The OpenAPI spec at /api/v1/openapi.json imports into Postman, Insomnia or a code generator.',
+        ],
+    },
     compare: {
         intro: 'See what changed between two versions of the same JSON: what was added, removed or changed, and where.',
         steps: [

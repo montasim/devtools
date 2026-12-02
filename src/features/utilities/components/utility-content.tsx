@@ -60,6 +60,7 @@ const TempEmailApi = lazy(() =>
         ),
     })),
 );
+const JsonApiPage = lazy(() => import('@/features/api/components/json-api-page'));
 const SpamApi = lazy(() =>
     apiPage().then((m) => ({
         default: ({ operation }: Props) => <m.ApiPage spec={m.SPAM_API} operation={operation} />,
@@ -101,6 +102,7 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'spam-check',
     'spam-browse',
     'spam-api',
+    'json-api',
     'api-request',
     'api-load',
     'curl-convert',
@@ -197,6 +199,8 @@ export function UtilityContent({ task, operation }: Props) {
             return <SpamWords {...props} />;
         case 'spam-api':
             return <SpamApi {...props} />;
+        case 'json-api':
+            return <JsonApiPage {...props} />;
         case 'api-request':
         case 'api-load':
             return <ApiBuilder {...props} />;

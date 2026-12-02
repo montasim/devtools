@@ -3,7 +3,7 @@
     "configurations": [
         {
             "name": "prototype",
-            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v24.22.2\\node.exe",
+            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v26.13.0\\node.exe",
             "runtimeArgs": ["prototype/serve.mjs", "4321"],
             "port": 4321
         },

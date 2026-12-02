@@ -62,9 +62,14 @@ export function TaskToolbar({
     const compareTask = tool.compareTask;
     const isCompare = !!TASKS[task].twoInputs;
     // The tool's common tasks, plus the active task when it was picked from "More" (shown exactly once, highlighted)
-    const chips = tool.quick.includes(task) || isCompare ? tool.quick : [...tool.quick, task];
+    // The tool's API tab gets its own button beside Guide, never a chip
+    const apiTask = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
+    const chips =
+        tool.quick.includes(task) || isCompare || task === apiTask
+            ? tool.quick
+            : [...tool.quick, task];
     // "More" only when some task has no chip (YAML and XML show all of theirs)
-    const hasMore = toolOrder(tool.id).some((id) => !tool.quick.includes(id));
+    const hasMore = toolOrder(tool.id).some((id) => id !== apiTask && !tool.quick.includes(id));
     // One task and no Compare: no task bar to show
     const single = isSingleTask(tool.id);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -107,6 +112,25 @@ export function TaskToolbar({
                                 <span data-guide="app-guide" className="-ml-1 shrink-0">
                                     <GuideButton task={task} />
                                 </span>
+                                {apiTask && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-pressed={task === apiTask}
+                                        onClick={() => onPick(apiTask)}
+                                        title={TASKS[apiTask].description}
+                                        className="-ml-1 shrink-0 aria-pressed:bg-brand-50 aria-pressed:font-semibold aria-pressed:text-brand-700 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
+                                    >
+                                        <HugeiconsIcon
+                                            icon={TASKS[apiTask].icon}
+                                            size={14}
+                                            className="nudge"
+                                        />
+                                        <span className="hidden sm:inline">
+                                            {TASKS[apiTask].label}
+                                        </span>
+                                    </Button>
+                                )}
                                 {!single && (
                                     <span
                                         className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
@@ -197,8 +221,10 @@ export function TaskToolbar({
                                 </Button>
                             </div>
                         )}
+                        {/* Without Save / Share, the switch still sits at the right end */}
+                        {!library && <span className="ml-auto hidden sm:block" aria-hidden />}
                         {/* Divides Save / Share from the Workspace · Compare switch (none without Compare) */}
-                        {compareTask && (
+                        {library && compareTask && (
                             <span
                                 className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10"
                                 aria-hidden

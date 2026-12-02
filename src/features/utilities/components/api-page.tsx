@@ -29,7 +29,7 @@ export interface ApiSpec {
     rateLimit: string;
 }
 
-function Snippet({ text }: { text: string }) {
+export function Snippet({ text }: { text: string }) {
     return (
         <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 font-mono text-xs leading-relaxed dark:bg-black/25">
             <code>{text}</code>

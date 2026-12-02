@@ -8,6 +8,7 @@ import {
     toolOf,
     toolOrder,
 } from '@/features/json/tasks/registry';
+import { guideFor } from '@/features/guide/guides';
 import { cn } from '@/lib/utils';
 
 import { Bar, SPLIT } from './layout';
@@ -154,11 +155,18 @@ function PanelShell({
 }) {
     return (
         <div className={SHELL}>
-            <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b px-4', LINE)}>
+            <div
+                className={cn(
+                    'flex min-h-11 shrink-0 items-center gap-2 border-b px-4 py-1.5',
+                    LINE,
+                )}
+            >
                 <Bone w={titleW} h={10} />
                 {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
             </div>
-            <div className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+            <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+                {children}
+            </div>
         </div>
     );
 }
@@ -363,6 +371,125 @@ function PasswordHashSkeleton({ verify }: { verify: boolean }) {
     );
 }
 
+/** A row of tabs (Segmented, options look): the outlined host, the active pill, then the labels. */
+function TabsSkeleton({ widths }: { widths: number[] }) {
+    return (
+        <span
+            className={cn(
+                'flex h-8 shrink-0 items-center rounded-lg border bg-slate-50 p-0.5 dark:bg-white/5',
+                LINE,
+            )}
+        >
+            {widths.map((w, i) => (
+                <span
+                    key={i}
+                    className={cn(
+                        'flex h-[26px] items-center justify-center rounded-md px-2',
+                        i === 0 && 'bg-white shadow-xs dark:bg-zinc-700',
+                    )}
+                    style={{ width: w }}
+                >
+                    <Bone h={8} className="w-full" />
+                </span>
+            ))}
+        </span>
+    );
+}
+
+/** The strip under a card's header: tabs on the left, the tab's controls on the right. */
+function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode }) {
+    return (
+        <div
+            className={cn(
+                'flex min-h-11 shrink-0 items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                LINE,
+            )}
+        >
+            <TabsSkeleton widths={widths} />
+            {right && <span className="ml-auto flex items-center gap-2">{right}</span>}
+        </div>
+    );
+}
+
+/** The JSON tool's API tab: Request (endpoint, tabs, body, key + Send) | Response (tabs, empty state). */
+function JsonApiSkeleton() {
+    return (
+        <div className={cn(SPLIT, 'max-xl:h-auto')}>
+            <PanelShell
+                titleW={60}
+                actions={
+                    <>
+                        <Select label={24} w={90} />
+                        <Btn w={74} />
+                    </>
+                }
+            >
+                <div className={cn('grid shrink-0 gap-3 border-b p-4', LINE)}>
+                    <div
+                        className={cn(
+                            'flex h-10 items-center gap-2.5 rounded-lg border bg-slate-50 pr-3 pl-1.5 dark:bg-white/[0.03]',
+                            LINE,
+                        )}
+                    >
+                        <span className="sk h-[22px] w-[42px] rounded-md" />
+                        <Bone h={9} className="w-1/2" />
+                    </div>
+                    <TextLine w={380} />
+                    <div className="grid gap-2">
+                        <div className="flex items-center gap-2">
+                            <Field eye />
+                            <Btn w={116} />
+                        </div>
+                        <span className="flex h-4 items-center gap-3">
+                            <Bone w={300} h={8} />
+                            <Bone w={90} h={8} />
+                            <Bone w={88} h={8} />
+                        </span>
+                    </div>
+                </div>
+                <div className={cn('shrink-0 border-b', LINE)}>
+                    <TabBarSkeleton
+                        widths={[46, 77]}
+                        right={
+                            <>
+                                <Bone w={192} h={8} />
+                                <span className={cn('size-8 rounded-lg border', LINE)} />
+                            </>
+                        }
+                    />
+                    <div className="flex h-[120px]">
+                        <div className={cn('w-11 shrink-0 border-r', LINE)} />
+                        <div className="grid flex-1 content-start gap-4 px-3 pt-4">
+                            {[62, 50, 46, 84].map((w) => (
+                                <Bone key={w} h={8} w={`${w}%`} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <TabBarSkeleton
+                    widths={[46, 82, 62]}
+                    right={
+                        <>
+                            <Bone w={76} h={8} />
+                            <Btn w={72} quiet />
+                        </>
+                    }
+                />
+                <div className="grid min-h-72 flex-1 content-start gap-4 px-4 pt-4 xl:min-h-0">
+                    {[8, 22, 30, 26, 14, 8].map((w, i) => (
+                        <Bone key={i} h={8} w={`${w}%`} />
+                    ))}
+                </div>
+            </PanelShell>
+            <PanelShell titleW={64}>
+                <TabBarSkeleton widths={[73, 55, 40, 62]} />
+                <EmptyState lines={1} />
+            </PanelShell>
+        </div>
+    );
+}
+
+/** An API tab (password, temporary email, spam words): reference | Try it form. */
 function ApiSkeleton() {
     return (
         <div className={SPLIT}>
@@ -1252,6 +1379,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'temp-email-api':
         case 'spam-api':
             return <ApiSkeleton />;
+        case 'json-api':
+            return <JsonApiSkeleton />;
         default:
             return networkSkeleton(task);
     }
@@ -1607,8 +1736,21 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
     const tool = toolOf(task);
     const single = isSingleTask(tool.id);
     if (single && !library) return null;
-    const chips = tool.quick.includes(task) ? tool.quick : [...tool.quick, task];
-    const more = toolOrder(tool.id).some((id) => !tool.quick.includes(id));
+    const api = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
+    const chips = tool.quick.includes(task) || task === api ? tool.quick : [...tool.quick, task];
+    const more = toolOrder(tool.id).some((id) => id !== api && !tool.quick.includes(id));
+    const quiet = (w: number, active = false) => (
+        <span
+            className={cn(
+                '-ml-1 flex h-8 w-8 shrink-0 items-center gap-1.5 rounded-md px-2.5',
+                w === 74 ? 'sm:w-[74px]' : 'sm:w-[60px]',
+                active && 'bg-brand-50 dark:bg-brand-500/10',
+            )}
+        >
+            <Bone w={14} h={14} className="rounded" />
+            <Bone h={8} className="hidden flex-1 sm:block" />
+        </span>
+    );
     return (
         <div
             aria-hidden
@@ -1618,6 +1760,15 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
             )}
         >
             <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                {guideFor(task) && (
+                    <>
+                        {quiet(74)}
+                        {api && quiet(60, task === api)}
+                        {!single && (
+                            <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
+                        )}
+                    </>
+                )}
                 {!single && (
                     <div className="flex min-w-0 items-center gap-1 overflow-hidden">
                         {chips.map((id) => {
@@ -1644,11 +1795,27 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                         )}
                     </div>
                 )}
-                {library && (
+                {library ? (
                     <span className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
                         <Btn w={70} />
                         <Btn w={75} />
                     </span>
+                ) : (
+                    <span className="ml-auto hidden sm:block" />
+                )}
+                {tool.compareTask && (
+                    <>
+                        {library && (
+                            <span className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10" />
+                        )}
+                        <span className="hidden h-8 w-[201px] shrink-0 items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 sm:flex dark:bg-white/5">
+                            <span className="h-7 w-[105px] rounded-md bg-white shadow-xs dark:bg-white/10" />
+                            <span className="flex h-7 flex-1 items-center gap-1.5 px-2.5">
+                                <Bone w={14} h={14} className="rounded" />
+                                <Bone h={8} className="flex-1" />
+                            </span>
+                        </span>
+                    </>
                 )}
             </div>
         </div>

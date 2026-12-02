@@ -85,6 +85,21 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
   tour starts from Guide → Take the tour; only the app tour starts by itself, once.
 - When you change a page's controls or labels, update its guide in the same change.
 
+## 8. REST API
+
+Every tool page gets a REST API that does everything the page does (the JSON tool is the model).
+
+- **Endpoints** — one list per tool in `src/features/api/<tool>-endpoints.ts` (see `json-endpoints.ts`):
+  each task's slug, options as a zod schema with the page's defaults, the `result` shape, `raws`
+  for extra outputs, and an example. Run the page's own engine (`runTask`); never a second copy.
+- **Route** — `src/routes/api/v1/tools/<tool>/$slug.ts`, using `authorize` / `readBody` / `reply` from
+  `src/server/api-v1.server.ts` (API key, rate limit, CORS, one error shape). Add the tool's list
+  to `openApiDocument` so `/api/v1/openapi.json` describes it.
+- **API tab** — a `<tool>-api` task (`workspace: 'security'`, `library: false`) with the tool's API
+  page, its guide entry, tour and `ApiSkeleton`. The key typed there is never saved or shared.
+- **Check** — a self-check like `scripts/check-json-api.mjs`: every documented example must give
+  exactly its documented result, plus the error cases.
+
 ## Definition of done
 
 - [ ] `node node_modules/typescript/bin/tsc --noEmit -p .` and ESLint (from the repo root) are clean.

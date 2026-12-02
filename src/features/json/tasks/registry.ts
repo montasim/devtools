@@ -175,6 +175,7 @@ export const TASK_IDS = [
     'escape',
     'from-toon',
     'unescape',
+    'json-api',
     'xml-format',
     'xml-minify',
     'xml-validate',
@@ -338,6 +339,8 @@ export interface TaskDef {
     stacked?: boolean;
     /** false: no Save / Share / Recent for this task (a file too big to store). */
     library?: false;
+    /** This task alone uses the card layout of security-style pages (an API tab in the JSON tool). */
+    workspace?: 'security';
 }
 
 export const TASKS: Record<TaskId, TaskDef> = {
@@ -476,6 +479,17 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Turn \\n and \\" back into plain text',
         icon: LeftToRightBlockQuoteIcon,
         input: 'text',
+    },
+    'json-api': {
+        id: 'json-api',
+        tool: 'json',
+        slug: 'api',
+        label: 'API',
+        description: 'Do all of this from your own code',
+        icon: ApiIcon,
+        input: 'json',
+        library: false,
+        workspace: 'security',
     },
 
     // ---------- XML (the old XML tool's Diff, Format, Minify, Viewer and Parser, plus Validate) ----------
@@ -1661,8 +1675,13 @@ export const TOOLS: Record<ToolId, ToolDef> = {
                 tasks: ['typescript', 'yaml', 'csv', 'xml', 'toon', 'escape'],
             },
             { name: 'Convert to JSON', tasks: ['from-toon', 'unescape'] },
+            { name: 'Use from code', tasks: ['json-api'] },
         ],
-        menuColumns: [['Clean up', 'Check'], ['Convert JSON to…'], ['Explore', 'Convert to JSON']],
+        menuColumns: [
+            ['Clean up', 'Check'],
+            ['Convert JSON to…'],
+            ['Explore', 'Convert to JSON', 'Use from code'],
+        ],
         quick: ['format', 'minify', 'validate', 'tree', 'typescript', 'yaml'],
         filterHint: 'e.g. “csv” or “types”',
         defaultTask: 'format',
@@ -2333,7 +2352,8 @@ export const TOOLS: Record<ToolId, ToolDef> = {
 export const toolOrder = (tool: ToolId): TaskId[] => TOOLS[tool].groups.flatMap((g) => g.tasks);
 /** The tool a task belongs to. */
 export const toolOf = (task: TaskId): ToolDef => TOOLS[TASKS[task].tool];
-export const isSecurityTask = (task: TaskId) => toolOf(task).workspace === 'security';
+export const isSecurityTask = (task: TaskId) =>
+    (TASKS[task].workspace ?? toolOf(task).workspace) === 'security';
 
 /** /xml/format → 'xml-format'; null when the tool has no such task. */
 export const taskBySlug = (tool: ToolId, slug: string): TaskId | null =>
