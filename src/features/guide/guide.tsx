@@ -519,20 +519,14 @@ function Panel({
 
 /**
  * "Guide" in the task bar of pages that have one: opens the reference panel, which can start the
- * tour. On a page's first visit the tour starts by itself, once its controls are on screen.
+ * tour. Only the app tour starts by itself (once, ever); page tours run when asked for.
  */
 export function GuideButton({ task, className }: { task: TaskId; className?: string }) {
     const guide = guideFor(task);
-    const [seen, setSeen] = usePreference<boolean>(`guide.seen.${task}`, false);
-    const [appSeen] = usePreference<boolean>(APP_SEEN, false);
     const [panel, setPanel] = useState(false);
-    // The page's own tour comes after the app tour, never on top of it
-    const [tour, setTour] = useFirstVisit(guide?.steps, seen, appSeen);
-
-    const closeTour = useCallback(() => {
-        setTour(false);
-        setSeen(true);
-    }, [setSeen, setTour]);
+    // A page's tour only runs when asked for (Guide → Take the tour); only the app tour starts by itself
+    const [tour, setTour] = useState(false);
+    const closeTour = useCallback(() => setTour(false), []);
 
     if (!guide) return null;
     return (

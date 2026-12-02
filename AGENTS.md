@@ -82,8 +82,7 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
   code: nothing it doesn't do. A task that works differently gets its own entry (`tasks`).
 - Pages with real setup (several settings that interact, a connection, a server) also get a tour:
   give those steps a `target` and put `data-guide="<target>"` on visible elements of the page. The
-  first target must be on screen when the page loads. It runs once on first visit, after the app
-  tour.
+  tour starts from Guide → Take the tour; only the app tour starts by itself, once.
 - When you change a page's controls or labels, update its guide in the same change.
 
 ## Definition of done

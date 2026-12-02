@@ -180,7 +180,7 @@ export const APP_TOUR: GuideStep[] = [
 
 /**
  * Every tool has a guide (the Guide panel); a task has its own where it differs from its tool's.
- * Guides whose steps have targets also get a tour, shown once on the page's first visit.
+ * Guides whose steps have targets also get a tour, started from the Guide panel.
  */
 export const TASK_GUIDES: Partial<Record<TaskId, Guide>> = {
     ...API_GUIDES,
