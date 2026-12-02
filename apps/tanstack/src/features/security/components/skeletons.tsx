@@ -85,7 +85,7 @@ function Select({ label, w }: { label?: number; w: number }) {
         <span aria-hidden className="flex shrink-0 items-center gap-2">
             {label && <Bone w={label} h={8} />}
             <span
-                className={cn('flex h-8 items-center gap-2 rounded-lg border px-2.5', LINE)}
+                className={cn('flex h-8 items-center gap-2 rounded-lg border px-3', LINE)}
                 style={{ width: w }}
             >
                 <Bone h={8} className="flex-1" />
@@ -168,16 +168,7 @@ function PanelShell({
  * (16px below), then the text lines (20px each, 4px below), centred in a box of max-w-sm. In a card
  * it sits in the same scrolling area as the real one, so the centre (and its scrollbar room) match.
  */
-function EmptyState({
-    lines = 2,
-    card = false,
-    sample = true,
-}: {
-    lines?: number;
-    card?: boolean;
-    /** The "Try it with sample data" button (207×36, 24px below), as every security empty state has. */
-    sample?: boolean;
-}) {
+function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolean }) {
     const state = (
         <div className="grid min-h-0 flex-1 place-items-center p-8">
             <div className="flex w-full max-w-sm flex-col items-center">
@@ -197,17 +188,6 @@ function EmptyState({
                         </span>
                     ))}
                 </span>
-                {sample && (
-                    <span
-                        className={cn(
-                            'mt-6 flex h-9 w-[207px] items-center gap-2 rounded-lg border px-4',
-                            LINE,
-                        )}
-                    >
-                        <Bone w={14} h={14} className="rounded" />
-                        <Bone h={8} className="flex-1" />
-                    </span>
-                )}
             </div>
         </div>
     );
@@ -223,13 +203,11 @@ function Editor({
     titleW,
     lines,
     top,
-    sample = true,
     action,
 }: {
     titleW: number;
     lines: number[];
     top?: ReactNode;
-    sample?: boolean;
     /** The pane's main button after Clear (Send…). */
     action?: ReactNode;
 }) {
@@ -239,7 +217,6 @@ function Editor({
             <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4', LINE)}>
                 <Bone w={titleW} h={10} />
                 <span className="ml-auto flex items-center gap-2">
-                    {sample && <Btn w={83} quiet />}
                     <Btn w={58} quiet icon={false} />
                     <Btn w={70} quiet />
                     {action}
@@ -1446,6 +1423,114 @@ function networkSkeleton(task: TaskId): ReactNode {
             );
         case 'rss-url':
             return <ConverterSkeleton fieldWidth="sm:max-w-lg" actions={<Btn w={70} />} empty />;
+        case 'sample-generate':
+            // Rows and the view switch; the field list beside the table of people
+            return (
+                <CardShell>
+                    <Bar
+                        className="gap-x-4"
+                        actions={
+                            <>
+                                <Btn w={104} />
+                                <Btn w={64} />
+                                <SplitBtn />
+                            </>
+                        }
+                    >
+                        <span className="flex items-center gap-2">
+                            <Bone w={30} h={8} />
+                            <span className={cn('h-8 w-20 rounded-lg border', LINE)} />
+                        </span>
+                        <span className="flex gap-1.5">
+                            {[52, 48, 44, 44].map((w, i) => (
+                                <span
+                                    key={i}
+                                    className="sk h-7 rounded-full"
+                                    style={{ width: w }}
+                                />
+                            ))}
+                        </span>
+                    </Bar>
+                    <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                        <div
+                            className={cn(
+                                'grid content-start gap-2.5 border-b px-4 py-3 lg:border-r lg:border-b-0',
+                                LINE,
+                            )}
+                        >
+                            {Array.from({ length: 12 }, (_, i) => (
+                                <span key={i} className="flex items-center gap-2">
+                                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+                                    <Bone w={60 + ((i * 23) % 50)} h={8} />
+                                </span>
+                            ))}
+                        </div>
+                        <div>
+                            <div
+                                className={cn(
+                                    'flex h-[33px] items-center gap-8 border-b bg-slate-50 px-4 dark:bg-zinc-800',
+                                    LINE,
+                                )}
+                            >
+                                {[20, 70, 110, 80, 90, 50, 60].map((w, i) => (
+                                    <Bone key={i} w={w} h={7} />
+                                ))}
+                            </div>
+                            <NRows n={14} cols={[20, 90, 150, 80, 110, 60, 70]} />
+                        </div>
+                    </div>
+                </CardShell>
+            );
+        case 'text-share':
+            // The text pad beside your shared texts
+            return (
+                <div className="grid h-full min-h-[360px] gap-3 *:min-h-[320px] lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <Editor titleW={32} lines={[]} />
+                    <PanelShell titleW={130}>
+                        <EmptyState lines={3} />
+                    </PanelShell>
+                </div>
+            );
+        case 'sample-library':
+            // Search and type; snippets by kind beside the open one
+            return (
+                <CardShell>
+                    <Bar className="gap-x-3" actions={<SplitBtn />}>
+                        <BarField className="sm:max-w-sm" />
+                        <Select label={30} w={110} />
+                    </Bar>
+                    <div className="grid min-h-0 flex-1 lg:grid-cols-[20rem_minmax(0,1fr)]">
+                        <div className={cn('border-b lg:border-r lg:border-b-0', LINE)}>
+                            {[0, 1].map((g) => (
+                                <div key={g}>
+                                    <NBand w={40} />
+                                    {[0, 1, 2, 3].map((i) => (
+                                        <div key={i} className="grid gap-1.5 px-4 py-2.5">
+                                            <Bone w={130 + ((i * 29) % 60)} h={10} />
+                                            <Bone w={180} h={7} />
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div>
+                            <div className={cn('flex items-start gap-3 border-b px-4 py-3', LINE)}>
+                                <div className="grid flex-1 gap-2">
+                                    <Bone w={170} h={11} />
+                                    <Bone w={260} h={8} />
+                                </div>
+                                <Btn w={112} />
+                                <Btn w={64} />
+                            </div>
+                            <div className="grid gap-2.5 px-4 py-3">
+                                {[20, 40, 55, 35, 60, 45, 30, 50, 25].map((w, i) => (
+                                    <Bone key={i} h={8} w={`${w}%`} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </CardShell>
+            );
         default:
             return null;
     }

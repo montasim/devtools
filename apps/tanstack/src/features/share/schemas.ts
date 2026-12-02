@@ -10,6 +10,8 @@ import {
 } from '@/features/json/engine';
 import { TASK_IDS } from '@/features/json/tasks/registry';
 
+import { SHARE_FORMATS } from './format';
+
 /** Input contracts for the share server functions (shared by client and server). */
 export const EXPIRY = {
     '1h': 3_600_000,
@@ -46,6 +48,8 @@ export const shareOptionsSchema = z
         urlMode: z.enum(['component', 'uri']),
         entityMode: z.enum(['named', 'decimal', 'hexadecimal']),
         group: z.string().max(60),
+        // Share: how the recipient sees the text (JSON pretty, Markdown rendered…)
+        shareFormat: z.enum(SHARE_FORMATS),
         skinTone: z.string().max(20),
         textCase: z.enum(TEXT_CASES.map((c) => c.value) as [TextCase, ...TextCase[]]),
         textClean: z.array(z.enum(CLEAN_STEPS.map((c) => c.value) as [CleanStep, ...CleanStep[]])),

@@ -1,7 +1,17 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 
 import { ToolWorkspace } from '@/features/security/components/tool-workspace';
-import { isSingleTask, isToolId, taskParams, TASKS, TOOLS } from '@/features/json/tasks/registry';
+import {
+    isSingleTask,
+    isToolId,
+    taskParams,
+    TASKS,
+    type ToolId,
+    TOOLS,
+} from '@/features/json/tasks/registry';
+
+/** Tools that moved to a new address: old links and bookmarks forward there. */
+const MOVED: Record<string, ToolId> = { 'share-text': 'share' };
 
 /**
  * /json → /json/format, /xml → /xml/format (each tool's default task). A tool with one task (Emoji)
@@ -9,6 +19,14 @@ import { isSingleTask, isToolId, taskParams, TASKS, TOOLS } from '@/features/jso
  */
 export const Route = createFileRoute('/tools/$tool/')({
     beforeLoad: ({ params }) => {
+        const moved = MOVED[params.tool];
+        if (moved)
+            throw redirect({
+                to: '/tools/$tool',
+                params: { tool: moved },
+                replace: true,
+                statusCode: 301,
+            });
         if (!isToolId(params.tool)) throw notFound();
         if (isSingleTask(params.tool)) return;
         throw redirect({

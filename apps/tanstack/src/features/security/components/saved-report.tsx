@@ -27,7 +27,7 @@ export default function SavedReport({ text, onClear }: { text: string; onClear: 
             >
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                     <span className="font-medium text-slate-900 dark:text-white">Saved result</span>{' '}
-                    · opened from My library
+                    · opened from Library
                 </p>
             </Bar>
             <pre className="ws-scroll sec-swap min-h-0 flex-1 overflow-auto p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap text-slate-800 dark:text-slate-100">

@@ -244,7 +244,6 @@ export function Workspace({ task }: { task: TaskId }) {
                 open={saveOpen}
                 onOpenChange={setSaveOpen}
                 task={task}
-                content={ws.text}
                 onSave={(title) => {
                     save({
                         title,

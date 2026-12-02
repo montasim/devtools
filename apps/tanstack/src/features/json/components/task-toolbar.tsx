@@ -82,7 +82,7 @@ export function TaskToolbar({
 
     const saveTitle = inputEmpty
         ? (emptyHint ?? 'Add some input to save it')
-        : 'Save your input, task and settings to My library (Ctrl+S)';
+        : 'Save your input, task and settings to Library (Ctrl+S)';
     const shareTitle = inputEmpty
         ? (emptyHint ?? 'Add some input to share it')
         : !canShare
@@ -201,7 +201,7 @@ export function TaskToolbar({
                                         className={menuItem}
                                     >
                                         <HugeiconsIcon icon={Bookmark01Icon} size={16} />
-                                        Save to My library
+                                        Save to Library
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         disabled={!canShare}

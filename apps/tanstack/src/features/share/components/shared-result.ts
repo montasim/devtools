@@ -43,6 +43,7 @@ import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
 import { type InputKind, isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { readInput, type ResultView, runTask } from '@/features/json/tasks/run-task';
 
+import { FORMAT } from '../format';
 import type { ShareOptions } from '../schemas';
 
 /**
@@ -350,7 +351,31 @@ function computeInPlace(task: TaskId, text: string, opts: ShareOptions): SharedR
     return { kind: 'view', view: r.view, copy: r.copy ?? '', file: r.filename };
 }
 
+/** Share: the text as its format — JSON pretty-printed, Markdown rendered, the rest coloured. */
+function computeShare(text: string, opts: ShareOptions): SharedResult {
+    const format = opts.shareFormat ?? 'text';
+    const file = `shared.${FORMAT[format].ext}`;
+    if (format === 'markdown')
+        return { kind: 'html', html: renderMarkdown(text), copy: text, file };
+    let shown = text;
+    if (format === 'json')
+        try {
+            shown = JSON.stringify(JSON.parse(text), null, 2);
+        } catch {
+            /* not valid JSON after all: shown as it was written */
+        }
+    return {
+        kind: 'code',
+        text: shown,
+        language: FORMAT[format].language,
+        forceWrap: format === 'text',
+        copy: text,
+        file,
+    };
+}
+
 function compute(task: TaskId, text: string, textB: string, opts: ShareOptions): SharedResult {
+    if (task === 'text-share') return computeShare(text, opts);
     if (isSecurityTask(task))
         return {
             kind: 'code',

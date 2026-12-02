@@ -260,7 +260,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
             {
                 id: 'page-library',
                 group: 'Pages & actions',
-                title: 'My library',
+                title: 'Library',
                 sub: 'Saved items, shared links and recent work',
                 icon: FolderLibraryIcon,
                 kw: 'library saved',
@@ -336,7 +336,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                             'Text art',
                         ]),
                         ...pick('Tabs', ['Compare']),
-                        ...pick('Pages & actions', ['My library']),
+                        ...pick('Pages & actions', ['Library']),
                     ],
                 },
                 { name: 'Recent', count: null, extra: null, items: pick('Recent').slice(0, 3) },
@@ -363,7 +363,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                             }}
                             className="tracking-normal text-brand-600 normal-case hover:underline dark:text-brand-400"
                         >
-                            See all {inGroup.length} in My library
+                            See all {inGroup.length} in Library
                         </button>
                     ) : more > 0 ? (
                         <span className="tracking-normal normal-case">

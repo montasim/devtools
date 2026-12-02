@@ -30,6 +30,10 @@ export interface OwnedLink {
     protected: boolean;
     ownerToken: string;
     revoked?: boolean;
+    /** Epoch ms when it was stopped here. */
+    endedAt?: number;
+    /** Share: the format the text was shared as. */
+    format?: string;
 }
 
 export const LIBRARY_KEYS = {

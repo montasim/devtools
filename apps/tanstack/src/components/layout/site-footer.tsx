@@ -153,12 +153,7 @@ export function SiteFooter({ className }: { className?: string }) {
                             ))}
                             <Column title="Product" icon={GridViewIcon}>
                                 <li>
-                                    <Link
-                                        to="/"
-                                        hash="tools"
-                                        activeOptions={{ exact: true, includeHash: true }}
-                                        className={linkClass}
-                                    >
+                                    <Link to="/tools" className={linkClass}>
                                         All {TOOL_COUNT} tools
                                     </Link>
                                 </li>
@@ -182,7 +177,7 @@ export function SiteFooter({ className }: { className?: string }) {
                                 </li>
                                 <li>
                                     <Link to="/library" className={linkClass}>
-                                        My library
+                                        Library
                                     </Link>
                                 </li>
                                 <li>

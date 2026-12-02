@@ -50,6 +50,7 @@ import { useCopy } from '@/hooks/use-copy';
 import { saveFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 
+import { FORMAT } from '../format';
 import { type SharedView, unlockShare } from '../share.functions';
 import { PasswordToggle } from './share-dialog';
 import {
@@ -363,7 +364,9 @@ function SharedContent({ view }: { view: OpenView }) {
                                 tone="border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
                                 tip="The tool and task used for the result"
                             >
-                                {def.label}
+                                {view.task === 'text-share' && view.options.shareFormat
+                                    ? FORMAT[view.options.shareFormat].label
+                                    : def.label}
                             </Tag>
                             <Tag
                                 icon={ViewIcon}

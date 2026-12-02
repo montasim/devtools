@@ -50,6 +50,8 @@ const HeadersPage = lazy(() => import('@/features/network/components/headers-pag
 const UserAgentPage = lazy(() => import('@/features/network/components/user-agent'));
 const StunTurn = lazy(() => import('@/features/network/components/stun-turn'));
 const RssPage = lazy(() => import('@/features/network/components/rss'));
+const SamplePage = lazy(() => import('@/features/sample/components/sample-page'));
+const ShareText = lazy(() => import('@/features/share/components/share-text'));
 const apiPage = () => import('./api-page');
 const TempEmailApi = lazy(() =>
     apiPage().then((m) => ({
@@ -115,6 +117,9 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'turn-check',
     'rss-analyze',
     'rss-url',
+    'sample-generate',
+    'sample-library',
+    'text-share',
 ]);
 
 const noop = () => () => {};
@@ -219,6 +224,11 @@ export function UtilityContent({ task, operation }: Props) {
         case 'rss-analyze':
         case 'rss-url':
             return <RssPage {...props} />;
+        case 'sample-generate':
+        case 'sample-library':
+            return <SamplePage {...props} />;
+        case 'text-share':
+            return <ShareText {...props} />;
         default:
             return null;
     }

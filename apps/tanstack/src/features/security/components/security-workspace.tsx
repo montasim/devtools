@@ -13,6 +13,7 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { ShareDialog } from '@/features/share/components/share-dialog';
+import type { ShareOptions } from '@/features/share/schemas';
 import { useLibraryStore } from '@/stores/library-store';
 import { useSecuritySnapshot } from '../snapshot';
 import { MAIN, SecuritySkeleton } from './skeletons';
@@ -45,6 +46,10 @@ export interface Report {
     text?: string;
     file?: string;
     shareText?: string;
+    /** Options a share link keeps (Share: the text's format). */
+    shareOptions?: ShareOptions;
+    /** The page's own name for the result: Save and Share start with it. */
+    title?: string;
 }
 
 export interface Operation {
@@ -234,7 +239,7 @@ function SecurityTask({ task }: { task: TaskId }) {
                         open={saveOpen}
                         onOpenChange={setSaveOpen}
                         task={task}
-                        content={text}
+                        defaultTitle={result?.title}
                         onSave={(title) => {
                             save({ task, title, content: text });
                             setSaveOpen(false);
@@ -246,7 +251,8 @@ function SecurityTask({ task }: { task: TaskId }) {
                         onOpenChange={setShareOpen}
                         task={task}
                         content={shareText}
-                        options={{}}
+                        options={result?.shareOptions ?? {}}
+                        defaultTitle={result?.title}
                         onCreated={addLink}
                     />
                 </>

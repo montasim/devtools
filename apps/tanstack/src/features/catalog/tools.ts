@@ -15,6 +15,7 @@ import {
     DashboardSpeed01Icon,
     DatabaseIcon,
     DiceIcon,
+    Share08Icon,
     EarthIcon,
     Exchange01Icon,
     File01Icon,
@@ -78,16 +79,6 @@ export interface CatalogGroup {
     items: CatalogTool[];
 }
 
-type Row = [name: string, description: string, icon: IconSvgElement, tabs: readonly string[]];
-
-const soon = ([name, description, icon, tabs]: Row): CatalogTool => ({
-    name,
-    description,
-    icon,
-    route: null,
-    tabs,
-});
-
 /** Every tool, grouped by what you're working on (prototype app.js → CATALOG + TABS). */
 export const CATALOG: CatalogGroup[] = [
     {
@@ -135,11 +126,13 @@ export const CATALOG: CatalogGroup[] = [
                 route: { to: '/tools/$tool/$task', params: { tool: 'markdown', task: 'preview' } },
                 tabs: [],
             },
-            ...(
-                [
-                    ['Sample data', 'Fake names, emails and more', DiceIcon, ['Reference']],
-                ] satisfies Row[]
-            ).map(soon),
+            {
+                name: 'Sample data',
+                description: 'Fake names, emails and more',
+                icon: DiceIcon,
+                route: taskLink(TOOLS['sample'].defaultTask),
+                tabs: [],
+            },
         ],
     },
     {
@@ -286,6 +279,13 @@ export const CATALOG: CatalogGroup[] = [
                 description: 'Short, shareable links',
                 icon: LinkSquare01Icon,
                 route: taskLink(TOOLS['url-shortener'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Share',
+                description: 'Share text and snippets as a link',
+                icon: Share08Icon,
+                route: taskLink(TOOLS['share'].defaultTask),
                 tabs: [],
             },
         ],

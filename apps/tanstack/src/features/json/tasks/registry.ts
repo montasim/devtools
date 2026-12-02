@@ -83,6 +83,9 @@ import {
     SmartPhone01Icon,
     Radar01Icon,
     RssIcon,
+    DiceIcon,
+    LibraryIcon,
+    Share08Icon,
     SentIcon,
     NetworkIcon,
     ServerStack01Icon,
@@ -148,6 +151,8 @@ export const TOOL_IDS = [
     'user-agent',
     'stun-turn',
     'rss',
+    'sample',
+    'share',
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
@@ -288,6 +293,9 @@ export const TASK_IDS = [
     'turn-check',
     'rss-analyze',
     'rss-url',
+    'sample-generate',
+    'sample-library',
+    'text-share',
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 export type InputKind =
@@ -1584,6 +1592,33 @@ export const TASKS: Record<TaskId, TaskDef> = {
         icon: Globe02Icon,
         input: 'text',
     },
+    'sample-generate': {
+        id: 'sample-generate',
+        tool: 'sample',
+        slug: 'generate',
+        label: 'Generate',
+        description: 'Fake people and companies as a table, JSON, CSV or SQL',
+        icon: DiceIcon,
+        input: 'text',
+    },
+    'sample-library': {
+        id: 'sample-library',
+        tool: 'sample',
+        slug: 'library',
+        label: 'Library',
+        description: 'Ready-made JSON, XML, CSV, SQL, YAML and more to copy',
+        icon: LibraryIcon,
+        input: 'text',
+    },
+    'text-share': {
+        id: 'text-share',
+        tool: 'share',
+        slug: 'text',
+        label: 'Text',
+        description: 'Write or paste text, then share it as a link, with a password and expiry',
+        icon: Share08Icon,
+        input: 'text',
+    },
 };
 
 export interface TaskGroup {
@@ -2269,6 +2304,28 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         quick: ['rss-analyze', 'rss-url'],
         filterHint: 'RSS',
         defaultTask: 'rss-analyze',
+        workspace: 'security',
+    },
+    sample: {
+        id: 'sample',
+        name: 'Sample data',
+        icon: DiceIcon,
+        groups: [{ name: 'Sample data', tasks: ['sample-generate', 'sample-library'] }],
+        menuColumns: [['Sample data']],
+        quick: ['sample-generate', 'sample-library'],
+        filterHint: 'sample data',
+        defaultTask: 'sample-generate',
+        workspace: 'security',
+    },
+    share: {
+        id: 'share',
+        name: 'Share',
+        icon: Share08Icon,
+        groups: [{ name: 'Formats', tasks: ['text-share'] }],
+        menuColumns: [['Formats']],
+        quick: ['text-share'],
+        filterHint: 'share',
+        defaultTask: 'text-share',
         workspace: 'security',
     },
 };

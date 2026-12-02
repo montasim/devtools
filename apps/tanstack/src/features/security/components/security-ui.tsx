@@ -4,7 +4,6 @@ import {
     File01Icon,
     FileUploadIcon,
     LockPasswordIcon,
-    SparklesIcon,
     ViewIcon,
     ViewOffSlashIcon,
 } from '@hugeicons/core-free-icons';
@@ -20,9 +19,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import type { EditorColour } from '@/features/json/components/code-editor';
 import { EditorPanel, PaneButton } from '@/features/json/components/editor-panel';
 import { BOX, FIELD } from '@/features/json/components/quick-input';
-import { Centered, SampleButton } from '@/features/json/components/result/states';
+import { Centered } from '@/features/json/components/result/states';
 import { ResultTransition } from '@/features/json/components/result-transition';
 import { TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
@@ -99,7 +99,7 @@ export function BarSelect<T extends string>({
             >
                 <SelectTrigger
                     aria-label={label}
-                    className="h-8 pr-8 pl-2.5 text-xs text-slate-800 dark:text-slate-100"
+                    className="h-8 pr-9 pl-3 text-xs text-slate-800 dark:text-slate-100"
                 >
                     <SelectValue />
                 </SelectTrigger>
@@ -162,22 +162,14 @@ export function Empty({
     task,
     title,
     children,
-    onSample,
 }: {
     task: TaskId;
     title: string;
     children: ReactNode;
-    /** Fills in a working example and shows its result — the same button as every other tool. */
-    onSample?: () => void;
 }) {
     return (
         <Centered icon={TASKS[task].icon} tone="brand" title={title}>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{children}</p>
-            {onSample && (
-                <SampleButton onClick={onSample} className="mt-6">
-                    Try it with sample data
-                </SampleButton>
-            )}
         </Centered>
     );
 }
@@ -340,11 +332,13 @@ export function TextPane({
     text,
     setText,
     placeholder,
-    sample,
     onImport,
     onFileDrop,
     top,
     footer,
+    meta,
+    colour,
+    heading,
     action,
     className,
 }: {
@@ -352,7 +346,6 @@ export function TextPane({
     text: string;
     setText: (value: string) => void;
     placeholder: string;
-    sample?: () => void;
     /** The pane's main button (Send, Run…), last in its header. */
     action?: ReactNode;
     onImport?: () => void;
@@ -360,6 +353,12 @@ export function TextPane({
     /** Above the editor (the HMAC secret key). */
     top?: ReactNode;
     footer?: ReactNode;
+    /** The status bar's right-hand text, in place of lines and size. */
+    meta?: string;
+    /** Syntax colours for the text (plain by default). */
+    colour?: EditorColour;
+    /** In place of the title in the header (a field for the title, say); the title still names the pane. */
+    heading?: ReactNode;
     className?: string;
 }) {
     const id = useId();
@@ -375,19 +374,9 @@ export function TextPane({
                 block="a"
                 id={id}
                 label={title}
-                heading={<h2 className="mr-auto text-sm font-semibold">{title}</h2>}
+                heading={heading ?? <h2 className="mr-auto text-sm font-semibold">{title}</h2>}
                 actions={
                     <>
-                        {sample && (
-                            <PaneButton onClick={sample}>
-                                <HugeiconsIcon
-                                    icon={SparklesIcon}
-                                    size={14}
-                                    className="nudge nudge-sparkle"
-                                />
-                                Sample
-                            </PaneButton>
-                        )}
                         {onImport && (
                             <PaneButton
                                 onClick={onImport}
@@ -409,15 +398,16 @@ export function TextPane({
                             />
                             Clear
                         </PaneButton>
-                        {action}
+                        {/* The header keeps 8px on the right for quiet buttons; a boxed main control gets 8px more, matching the left */}
+                        {action && <span className="mr-2 flex items-center">{action}</span>}
                     </>
                 }
                 value={text}
                 onChange={setText}
                 placeholder={placeholder}
-                colour={false}
+                colour={colour ?? false}
                 status={{ tone: 'idle', label: title }}
-                meta={sizeLabel(text)}
+                meta={meta ?? sizeLabel(text)}
                 onFileDrop={onFileDrop}
             />
             {footer && (
