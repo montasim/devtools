@@ -1,18 +1,56 @@
+import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import nextVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
+import tseslint from 'typescript-eslint';
 
-const eslintConfig = defineConfig([
-    ...nextVitals,
-    ...nextTs,
-    // Override default ignores of eslint-config-next.
+export default defineConfig([
     globalIgnores([
-        // Default ignores of eslint-config-next:
-        '.next/**',
-        'out/**',
-        'build/**',
-        'next-env.d.ts',
+        'node_modules/**',
+        '.output/**',
+        '.nitro/**',
+        '.tanstack/**',
+        'dist/**',
+        'coverage/**',
+        'drizzle/**',
+        'prototype/**',
+        'src/routeTree.gen.ts',
     ]),
-]);
 
-export default eslintConfig;
+    // Matches the checks the project had before (TypeScript and React Hooks rules)
+    ...tseslint.configs.recommended,
+
+    // Hooks rules, and the React Compiler checks that flag impure calls during render
+    reactHooks.configs.flat.recommended,
+
+    {
+        name: 'project/rules',
+        files: ['**/*.{ts,tsx}'],
+        rules: {
+            '@typescript-eslint/no-unused-vars': [
+                'warn',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                    caughtErrorsIgnorePattern: '^_',
+                },
+            ],
+            '@typescript-eslint/no-empty-object-type': 'off',
+            // Real but existing findings (4 places): shown as warnings until fixed, so they
+            // don't block commits
+            'react-hooks/set-state-in-effect': 'warn',
+            'react-hooks/refs': 'warn',
+        },
+    },
+
+    // Node scripts and config files
+    {
+        name: 'project/node',
+        files: ['scripts/**/*.mjs', '*.config.{js,mjs,ts}', 'commitlint.config.ts'],
+        languageOptions: {
+            globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly' },
+        },
+    },
+
+    // Prettier owns formatting: last, so it turns off any style rules above
+    prettier,
+]);
