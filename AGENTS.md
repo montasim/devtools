@@ -75,6 +75,17 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 - **Never put secrets in a save, share or email** — passwords, private keys, the checked password.
 - Search: ⌘K finds the tool and each of its tasks by name.
 
+## 7. Guide
+
+- Every tool has a guide in `src/features/guide/content/<area>.ts` (`tools`): one-line intro, how
+  to use it in steps, every setting by its on-screen label, and tips. Write it from the page's
+  code: nothing it doesn't do. A task that works differently gets its own entry (`tasks`).
+- Pages with real setup (several settings that interact, a connection, a server) also get a tour:
+  give those steps a `target` and put `data-guide="<target>"` on visible elements of the page. The
+  first target must be on screen when the page loads. It runs once on first visit, after the app
+  tour.
+- When you change a page's controls or labels, update its guide in the same change.
+
 ## Definition of done
 
 - [ ] `node node_modules/typescript/bin/tsc --noEmit -p .` and ESLint (from the repo root) are clean.
@@ -84,4 +95,5 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 - [ ] Empty, no-match and error states seen; no blank section (also after odd inputs).
 - [ ] Save → appears in My library → reopens; Share link and Email open with the right content.
 - [ ] ⌘K finds the tool and each task.
+- [ ] Guide opens with the right content; a tour (if any) points at every step's control.
 - [ ] Download offers every format, and the files open.

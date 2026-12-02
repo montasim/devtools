@@ -1,8 +1,15 @@
-import type { TaskId } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId, type ToolId } from '@/features/json/tasks/registry';
+
+import { TASK_GUIDES_CONTENT, TOOL_GUIDES } from './content';
 
 export interface GuideStep {
-    /** The `data-guide` value of the element this step points at. */
-    target: string;
+    /**
+     * The `data-guide` value of the element this step points at. Steps with one make the page's
+     * tour; steps without are listed in the Guide panel only.
+     */
+    target?: string;
+    /** On the JSON-style workspace, the pane the control is on: the tour shows it first (on small screens only one pane shows at a time). */
+    pane?: 'input' | 'output';
     title: string;
     body: string;
 }
@@ -10,18 +17,17 @@ export interface GuideStep {
 export interface Guide {
     /** One line: what the page is for. */
     intro: string;
-    /** The tour, in order; also the "Steps" list in the panel. */
+    /** How to use the page, in order: the panel's "Steps", and the tour where steps have targets. */
     steps: GuideStep[];
     /** Reference for the panel: each setting and what its choices mean. */
     settings: { name: string; about: string }[];
     tips: string[];
 }
 
-/**
- * Guides for pages with real configuration. A page gets the tour on its first visit and a Guide
- * button in the task bar; adding a page means adding an entry here and `data-guide` marks.
- */
-export const GUIDES: Partial<Record<TaskId, Guide>> = {
+export type { ToolId };
+
+/** Task guides written here (the API builder's); the rest live in ./content by area. */
+const API_GUIDES: Partial<Record<TaskId, Guide>> = {
     'api-request': {
         intro: 'Send one HTTP request to any API and read the response: status, time, body and headers.',
         steps: [
@@ -135,4 +141,57 @@ export const GUIDES: Partial<Record<TaskId, Guide>> = {
     },
 };
 
-export const guideFor = (task: TaskId): Guide | undefined => GUIDES[task];
+/**
+ * The tour of what every tool page shares, shown once on the first tool page. Steps whose part
+ * isn't on the page (no task bar, no Save) are left out.
+ */
+export const APP_TOUR: GuideStep[] = [
+    {
+        target: 'app-tasks',
+        title: 'Each tool does a few jobs',
+        body: 'Switch between them here; More lists the rest. Your input stays when you switch.',
+    },
+    {
+        target: 'app-main',
+        title: 'Input in, result out',
+        body: 'Paste, type or drop a file, and the result appears as you go. Copy and Download sit in the result’s header.',
+    },
+    {
+        target: 'app-save',
+        title: 'Keep it or send it',
+        body: 'Save keeps your input and settings in My library. Share makes a read-only link, or sends it by email.',
+    },
+    {
+        target: 'app-guide',
+        title: 'How this page works',
+        body: 'Guide explains the page you are on: how to use it, every setting, and tips. Pages with more to set up also have a short tour.',
+    },
+    {
+        target: 'app-library',
+        title: 'My library',
+        body: 'Everything you saved, shared or opened recently, from every tool, in one place. On a phone it’s in the menu.',
+    },
+    {
+        target: 'app-search',
+        title: 'Find any tool',
+        body: 'Search finds every tool and task by name. Press Ctrl K (⌘K on a Mac) from anywhere.',
+    },
+];
+
+/**
+ * Every tool has a guide (the Guide panel); a task has its own where it differs from its tool's.
+ * Guides whose steps have targets also get a tour, shown once on the page's first visit.
+ */
+export const TASK_GUIDES: Partial<Record<TaskId, Guide>> = {
+    ...API_GUIDES,
+    ...TASK_GUIDES_CONTENT,
+};
+
+export const guideFor = (task: TaskId): Guide | undefined =>
+    TASK_GUIDES[task] ?? TOOL_GUIDES[TASKS[task].tool];
+
+/** Sent with the pane a tour step needs; the workspace listens and shows it. */
+export const GUIDE_PANE_EVENT = 'devtools:guide-pane';
+
+/** Whether the guide has a tour: some step points at a control. */
+export const hasTour = (guide: Guide) => guide.steps.some((s) => s.target);

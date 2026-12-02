@@ -190,6 +190,9 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
             <section
                 aria-labelledby="output-heading"
                 id="pane-output"
+                data-guide={
+                    ws.isCompare ? 'cmp-result' : task === 'schema' ? 'schema-result' : undefined
+                }
                 className={cn(
                     'flex min-h-0 flex-1 flex-col overflow-hidden border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900',
                     full ? 'fixed inset-0 z-40' : 'relative rounded-xl border shadow-soft',
@@ -223,7 +226,10 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                             </h2>
                             <p className="sr-only">{def.description}</p>
                             {hasTaskOptions(task) && !optionsInBar(def) && (
-                                <div className="no-scrollbar flex min-w-0 items-center gap-x-4 overflow-x-auto text-xs whitespace-nowrap">
+                                <div
+                                    data-guide={task === 'schema' ? 'schema-mode' : undefined}
+                                    className="no-scrollbar flex min-w-0 items-center gap-x-4 overflow-x-auto text-xs whitespace-nowrap"
+                                >
                                     <TaskOptionsBar
                                         task={task}
                                         options={options}
@@ -306,7 +312,10 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                                         className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
                                         aria-hidden
                                     />
-                                    <div className="flex shrink-0 items-center text-xs">
+                                    <div
+                                        data-guide="cmp-view"
+                                        className="flex shrink-0 items-center text-xs"
+                                    >
                                         <OptionSeg
                                             ariaLabel="cmpView"
                                             items={[

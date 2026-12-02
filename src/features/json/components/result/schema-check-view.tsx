@@ -22,7 +22,10 @@ export function SchemaCheckView({ value, schemaText, onSchemaChange }: SchemaChe
 
     return (
         <div className="flex h-full flex-col">
-            <div className="border-b border-slate-200 p-4 dark:border-white/10">
+            <div
+                data-guide="schema-paste"
+                className="border-b border-slate-200 p-4 dark:border-white/10"
+            >
                 <label
                     htmlFor="schema-input"
                     className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300"

@@ -226,7 +226,7 @@ export default function Cron({ operation }: { operation: Operation }) {
         <div data-enter-group className={SPLIT}>
             <Panel fill title="Schedule">
                 <Section title="Presets">
-                    <div className="px-4 py-3">
+                    <div data-guide="cron-presets" className="px-4 py-3">
                         <Chips
                             label="Presets"
                             items={PRESETS.map((p) => ({
@@ -242,14 +242,19 @@ export default function Cron({ operation }: { operation: Operation }) {
                         />
                     </div>
                 </Section>
-                {CRON_FIELDS.map((f) => (
-                    <FieldEditor
-                        key={f.key}
-                        field={f}
-                        config={config[f.key]}
-                        onChange={(c) => setField(f.key, c)}
-                    />
-                ))}
+                <div
+                    data-guide="cron-fields"
+                    className="border-t border-slate-200 dark:border-white/10"
+                >
+                    {CRON_FIELDS.map((f) => (
+                        <FieldEditor
+                            key={f.key}
+                            field={f}
+                            config={config[f.key]}
+                            onChange={(c) => setField(f.key, c)}
+                        />
+                    ))}
+                </div>
             </Panel>
             <Panel
                 fill
@@ -264,7 +269,7 @@ export default function Cron({ operation }: { operation: Operation }) {
                     )
                 }
             >
-                <div className="grid gap-3 p-4">
+                <div data-guide="cron-expression" className="grid gap-3 p-4">
                     <div className="flex flex-wrap gap-2" aria-label="Expression by field">
                         {expr
                             .trim()
@@ -311,17 +316,22 @@ export default function Cron({ operation }: { operation: Operation }) {
                         invalid={typed.trim() && !typedCheck.valid ? typedCheck.error : undefined}
                     />
                 </div>
-                <Section title="Next runs">
-                    {runs.length ? (
-                        <ValueRows rows={runs} />
-                    ) : (
-                        <p className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                            {check.valid
-                                ? 'It doesn’t run in the next four years.'
-                                : 'Fix the expression to see when it runs.'}
-                        </p>
-                    )}
-                </Section>
+                <div
+                    data-guide="cron-runs"
+                    className="border-t border-slate-200 dark:border-white/10"
+                >
+                    <Section title="Next runs">
+                        {runs.length ? (
+                            <ValueRows rows={runs} />
+                        ) : (
+                            <p className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                                {check.valid
+                                    ? 'It doesn’t run in the next four years.'
+                                    : 'Fix the expression to see when it runs.'}
+                            </p>
+                        )}
+                    </Section>
+                </div>
             </Panel>
         </div>
     );

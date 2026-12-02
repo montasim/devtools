@@ -147,58 +147,67 @@ function RegexTest({ operation }: { operation: Operation }) {
 
     return (
         <div data-enter-group className={SPLIT}>
-            <TextPane
-                title="Test text"
-                text={text}
-                setText={setText}
-                placeholder="The text to search"
-                onFileDrop={(file) => void file.text().then(setText)}
-                top={
-                    <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <TextBox
-                                label="Pattern"
-                                icon={RegexIcon}
-                                value={pattern}
-                                onChange={setPattern}
-                                placeholder="e.g. \d{3}-\d{4}"
-                                mono
-                                invalid={error ? 'Invalid' : undefined}
-                                className="min-w-56 flex-1 sm:max-w-none"
-                            />
+            <div data-guide="regex-text" className="flex min-h-0 min-w-0 flex-col">
+                <TextPane
+                    title="Test text"
+                    text={text}
+                    setText={setText}
+                    placeholder="The text to search"
+                    onFileDrop={(file) => void file.text().then(setText)}
+                    top={
+                        <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
                             <div
-                                role="group"
-                                aria-label="Flags"
-                                className="flex items-center gap-1"
+                                data-guide="regex-pattern"
+                                className="flex flex-wrap items-center gap-2"
                             >
-                                {FLAGS.map((f) => (
-                                    <button
-                                        key={f.value}
-                                        type="button"
-                                        title={f.title}
-                                        aria-pressed={flags.includes(f.value)}
-                                        onClick={() => toggle(f.value)}
-                                        className="size-8 rounded-lg border border-slate-200 font-mono text-sm text-slate-500 hover:bg-slate-50 aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:border-white/10 dark:hover:bg-white/5 dark:aria-pressed:border-brand-500/40 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
-                                    >
-                                        {f.label}
-                                    </button>
-                                ))}
+                                <TextBox
+                                    label="Pattern"
+                                    icon={RegexIcon}
+                                    value={pattern}
+                                    onChange={setPattern}
+                                    placeholder="e.g. \d{3}-\d{4}"
+                                    mono
+                                    invalid={error ? 'Invalid' : undefined}
+                                    className="min-w-56 flex-1 sm:max-w-none"
+                                />
+                                <div
+                                    role="group"
+                                    aria-label="Flags"
+                                    data-guide="regex-flags"
+                                    className="flex items-center gap-1"
+                                >
+                                    {FLAGS.map((f) => (
+                                        <button
+                                            key={f.value}
+                                            type="button"
+                                            title={f.title}
+                                            aria-pressed={flags.includes(f.value)}
+                                            onClick={() => toggle(f.value)}
+                                            className="size-8 rounded-lg border border-slate-200 font-mono text-sm text-slate-500 hover:bg-slate-50 aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:border-white/10 dark:hover:bg-white/5 dark:aria-pressed:border-brand-500/40 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
+                                        >
+                                            {f.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div data-guide="regex-replace" className="flex">
+                                <TextBox
+                                    label="Replace with"
+                                    icon={SearchReplaceIcon}
+                                    value={replace}
+                                    onChange={setReplace}
+                                    placeholder="Replace with (optional): $1, $<name>, $&"
+                                    mono
+                                    className="sm:max-w-none"
+                                />
                             </div>
                         </div>
-                        <TextBox
-                            label="Replace with"
-                            icon={SearchReplaceIcon}
-                            value={replace}
-                            onChange={setReplace}
-                            placeholder="Replace with (optional): $1, $<name>, $&"
-                            mono
-                            className="sm:max-w-none"
-                        />
-                    </div>
-                }
-            />
+                    }
+                />
+            </div>
             <Panel
                 fill
+                guide="regex-matches"
                 title="Matches"
                 actions={
                     p && !error && t ? (

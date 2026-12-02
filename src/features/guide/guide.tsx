@@ -1,45 +1,115 @@
 import {
+    ArrowDown01Icon,
     ArrowLeft01Icon,
     ArrowRight01Icon,
+    BulbIcon,
     Cancel01Icon,
     HelpCircleIcon,
     PlayIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 import { DialogOverlay } from '@/components/ui/dialog';
-import { TASKS, type TaskId, toolOf } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId, toolOf, toolOrder, TOOLS } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
 import { cn } from '@/lib/utils';
 
-import { type Guide, type GuideStep, guideFor } from './guides';
+import {
+    APP_TOUR,
+    GUIDE_PANE_EVENT,
+    type Guide,
+    type GuideStep,
+    guideFor,
+    hasTour,
+} from './guides';
 
-const find = (s: GuideStep) => document.querySelector<HTMLElement>(`[data-guide="${s.target}"]`);
+/** The step's control as shown now: phones and desktops can mark different copies of it. */
+const find = (s: GuideStep) =>
+    !s.target
+        ? null
+        : ([...document.querySelectorAll<HTMLElement>(`[data-guide="${s.target}"]`)].find((el) => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.height > 0;
+          }) ?? null);
+
+const APP_SEEN = 'guide.seen.app';
+/** Anything can replay the app tour (the Guide panel does) without sharing state with it. */
+const APP_TOUR_EVENT = 'devtools:app-tour';
+
+/**
+ * A tour that starts once by itself: it waits for the page's controls (pages load in parts), then
+ * opens. `when` holds it back, e.g. a page's tour until the app tour has been seen. `ready` is the
+ * part whose arrival means the page is in (default: the first step's).
+ */
+function useFirstVisit(steps: GuideStep[] | undefined, seen: boolean, when = true, ready?: string) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        const first = ready ?? steps?.find((s) => s.target)?.target;
+        if (!first || seen || !when) return;
+        const mark = { target: first, title: '', body: '' };
+        let tries = 0;
+        const t = window.setInterval(() => {
+            if (find(mark) || ++tries > 30) {
+                window.clearInterval(t);
+                if (tries <= 30) setOpen(true);
+            }
+        }, 200);
+        return () => window.clearInterval(t);
+    }, [steps, seen, when, ready]);
+    return [open, setOpen] as const;
+}
 
 /**
  * The tour: a spotlight on one control at a time with a card beside it (step n of m, Back / Next,
  * Skip). Steps whose control isn't on screen are left out. Esc closes; ← → step through.
  */
-function Tour({ guide, onClose }: { guide: Guide; onClose: () => void }) {
-    const [steps] = useState(() => guide.steps.filter((s) => find(s)));
+function Tour({ steps: all, onClose }: { steps: GuideStep[]; onClose: () => void }) {
+    // Steps on a pane that is switched in on the way stay; others need their control on screen
+    const [steps] = useState(() => all.filter((s) => s.pane || find(s)));
     const [i, setI] = useState(0);
     const [rect, setRect] = useState<DOMRect | null>(null);
     const card = useRef<HTMLDivElement>(null);
+    // Which way the tour is moving, to step past a control that turns out not to be there
+    const dir = useRef(1);
+    const go = useCallback(
+        (by: 1 | -1) => {
+            dir.current = by;
+            setI((n) => Math.max(0, Math.min(steps.length - 1, n + by)));
+        },
+        [steps.length],
+    );
     const step = steps[i];
 
-    // Follow the control as the page scrolls or resizes
+    // Show the step's pane, then follow its control as the page scrolls or resizes
     useLayoutEffect(() => {
         if (!step) return;
-        const el = find(step);
-        el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (step.pane)
+            window.dispatchEvent(new CustomEvent(GUIDE_PANE_EVENT, { detail: step.pane }));
         let raf = 0;
+        let first = true;
         const measure = () => {
             cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => setRect(find(step)?.getBoundingClientRect() ?? null));
+            // Two frames, so a pane switch has rendered before measuring
+            raf = requestAnimationFrame(() => {
+                raf = requestAnimationFrame(() => {
+                    const el = find(step);
+                    if (first) {
+                        first = false;
+                        if (!el) {
+                            const next = i + dir.current;
+                            if (next < 0 || next >= steps.length) onClose();
+                            else setI(next);
+                            return;
+                        }
+                        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                    }
+                    setRect(el?.getBoundingClientRect() ?? null);
+                });
+            });
         };
         measure();
         window.addEventListener('resize', measure);
@@ -49,19 +119,19 @@ function Tour({ guide, onClose }: { guide: Guide; onClose: () => void }) {
             window.removeEventListener('resize', measure);
             window.removeEventListener('scroll', measure, true);
         };
-    }, [step]);
+    }, [step, i, steps.length, onClose]);
 
     useEffect(() => card.current?.focus(), [i]);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
-            if (e.key === 'ArrowRight') setI((n) => Math.min(steps.length - 1, n + 1));
-            if (e.key === 'ArrowLeft') setI((n) => Math.max(0, n - 1));
+            if (e.key === 'ArrowRight') go(1);
+            if (e.key === 'ArrowLeft') go(-1);
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [onClose, steps.length]);
+    }, [onClose, go]);
 
     if (!step || !rect) return null;
     const pad = 6;
@@ -138,16 +208,12 @@ function Tour({ guide, onClose }: { guide: Guide; onClose: () => void }) {
                     )}
                     <span className="flex-1" />
                     {i > 0 && (
-                        <Button size="sm" variant="ghost" onClick={() => setI(i - 1)}>
+                        <Button size="sm" variant="ghost" onClick={() => go(-1)}>
                             <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
                             Back
                         </Button>
                     )}
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => (last ? onClose() : setI(i + 1))}
-                    >
+                    <Button size="sm" variant="primary" onClick={() => (last ? onClose() : go(1))}>
                         {last ? 'Done' : 'Next'}
                         {!last && <HugeiconsIcon icon={ArrowRight01Icon} size={14} />}
                     </Button>
@@ -155,6 +221,106 @@ function Tour({ guide, onClose }: { guide: Guide; onClose: () => void }) {
             </div>
         </div>,
         document.body,
+    );
+}
+
+/**
+ * A tool guide lists every task's settings, tagged like "Indent (Format, From JSON)". Show only
+ * the ones for this task, without the task names; untagged ones and other notes stay.
+ */
+function settingsFor(settings: Guide['settings'], task: TaskId) {
+    const tool = TOOLS[TASKS[task].tool];
+    const ids = [...toolOrder(tool.id), ...(tool.compareTask ? [tool.compareTask] : [])];
+    const labels = new Set(ids.map((id) => TASKS[id].label));
+    return settings.flatMap((st) => {
+        const m = /^(.*?)\s*\(([^)]*)\)$/.exec(st.name);
+        if (!m) return [st];
+        const parts = m[2].split(',').map((p) => p.trim());
+        const tasks = parts.filter((p) => labels.has(p));
+        if (!tasks.length) return [st];
+        if (!tasks.includes(TASKS[task].label)) return [];
+        const rest = parts.filter((p) => !labels.has(p));
+        return [{ ...st, name: rest.length ? `${m[1]} (${rest.join(', ')})` : m[1] }];
+    });
+}
+
+function Section({
+    title,
+    count,
+    children,
+}: {
+    title: string;
+    count: number;
+    children: ReactNode;
+}) {
+    return (
+        <section className="mt-6">
+            <h3 className="flex items-center gap-2 px-2 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+                {title}
+                <span className="rounded-full bg-slate-100 px-1.5 text-[11px] tracking-normal text-slate-500 tabular-nums dark:bg-white/5 dark:text-slate-400">
+                    {count}
+                </span>
+            </h3>
+            <ul className="mt-1.5">{children}</ul>
+        </section>
+    );
+}
+
+/** One line to scan; its detail opens under it. */
+function Row({
+    n,
+    title,
+    body,
+    open,
+    onToggle,
+}: {
+    n?: number;
+    title: string;
+    body: string;
+    open: boolean;
+    onToggle: () => void;
+}) {
+    return (
+        <li>
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={onToggle}
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/[0.04]"
+            >
+                {n != null && (
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+                        {n}
+                    </span>
+                )}
+                <span className="min-w-0 flex-1 font-medium text-slate-900 dark:text-white">
+                    {title}
+                </span>
+                <HugeiconsIcon
+                    icon={ArrowDown01Icon}
+                    size={14}
+                    className={cn(
+                        'shrink-0 text-slate-400 motion-safe:transition-transform',
+                        open && 'rotate-180',
+                    )}
+                />
+            </button>
+            <div
+                className="grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200"
+                style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+            >
+                <div className="overflow-hidden" inert={!open}>
+                    <p
+                        className={cn(
+                            'pr-2 pb-2 text-slate-600 dark:text-slate-300',
+                            n != null ? 'pl-11' : 'pl-2',
+                        )}
+                    >
+                        {body}
+                    </p>
+                </div>
+            </div>
+        </li>
     );
 }
 
@@ -170,8 +336,12 @@ function Panel({
     guide: Guide;
     open: boolean;
     onOpenChange: (on: boolean) => void;
-    onTour: () => void;
+    /** `true`: the tour of the app (task bar, Save, Library, search) rather than this page's. */
+    onTour: (app?: boolean) => void;
 }) {
+    const [openRow, setOpenRow] = useState<string | null>(null);
+    const toggle = (key: string) => setOpenRow((k) => (k === key ? null : key));
+    const settings = settingsFor(guide.settings, task);
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
@@ -204,61 +374,74 @@ function Panel({
                         </DialogPrimitive.Close>
                     </div>
                     <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-                        <Button variant="primary" className="h-9 w-full" onClick={onTour}>
-                            <HugeiconsIcon icon={PlayIcon} size={14} />
-                            Take the tour
-                        </Button>
-
-                        <h3 className="mt-6 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
-                            Steps
-                        </h3>
-                        <ol className="mt-2 space-y-3">
-                            {guide.steps.map((s, n) => (
-                                <li key={s.target} className="flex gap-3">
-                                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
-                                        {n + 1}
-                                    </span>
-                                    <span>
-                                        <span className="block font-medium text-slate-900 dark:text-white">
-                                            {s.title}
-                                        </span>
-                                        <span className="text-slate-600 dark:text-slate-300">
-                                            {s.body}
-                                        </span>
-                                    </span>
-                                </li>
-                            ))}
-                        </ol>
-
-                        <h3 className="mt-6 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
-                            Settings
-                        </h3>
-                        <dl className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-white/5 dark:border-white/10">
-                            {guide.settings.map((s) => (
-                                <div key={s.name} className="px-3 py-2">
-                                    <dt className="font-medium text-slate-900 dark:text-white">
-                                        {s.name}
-                                    </dt>
-                                    <dd className="text-slate-600 dark:text-slate-300">
-                                        {s.about}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-
-                        <h3 className="mt-6 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
-                            Tips
-                        </h3>
-                        <ul className="mt-2 space-y-2">
-                            {guide.tips.map((t) => (
-                                <li
-                                    key={t}
-                                    className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"
+                        <div className="flex gap-2">
+                            {hasTour(guide) && (
+                                <Button
+                                    variant="primary"
+                                    className="h-9 flex-1"
+                                    onClick={() => onTour()}
                                 >
-                                    {t}
-                                </li>
+                                    <HugeiconsIcon icon={PlayIcon} size={14} />
+                                    Take the tour
+                                </Button>
+                            )}
+                            <Button
+                                variant={hasTour(guide) ? 'ghost' : 'primary'}
+                                className={cn('h-9', !hasTour(guide) && 'flex-1')}
+                                onClick={() => onTour(true)}
+                                title="The parts every tool shares: tasks, Save and Share, Library, search"
+                            >
+                                {!hasTour(guide) && <HugeiconsIcon icon={PlayIcon} size={14} />}
+                                App tour
+                            </Button>
+                        </div>
+
+                        <Section title="How to use it" count={guide.steps.length}>
+                            {guide.steps.map((st, n) => (
+                                <Row
+                                    key={st.title}
+                                    n={n + 1}
+                                    title={st.title}
+                                    body={st.body}
+                                    open={openRow === `step-${n}`}
+                                    onToggle={() => toggle(`step-${n}`)}
+                                />
                             ))}
-                        </ul>
+                        </Section>
+
+                        {settings.length > 0 && (
+                            <Section title="Settings" count={settings.length}>
+                                {settings.map((st) => (
+                                    <Row
+                                        key={st.name}
+                                        title={st.name}
+                                        body={st.about}
+                                        open={openRow === st.name}
+                                        onToggle={() => toggle(st.name)}
+                                    />
+                                ))}
+                            </Section>
+                        )}
+
+                        {guide.tips.length > 0 && (
+                            <aside className="mt-6 rounded-lg bg-brand-50/70 p-3 dark:bg-brand-500/10">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300">
+                                    <HugeiconsIcon icon={BulbIcon} size={14} />
+                                    {guide.tips.length === 1 ? 'Tip' : 'Tips'}
+                                </p>
+                                <ul className="mt-1.5 space-y-1.5 text-[13px] text-slate-700 dark:text-slate-300">
+                                    {guide.tips.map((t) => (
+                                        <li key={t} className="flex gap-2">
+                                            <span
+                                                aria-hidden
+                                                className="mt-[7px] size-1 shrink-0 rounded-full bg-brand-500"
+                                            />
+                                            {t}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </aside>
+                        )}
                     </div>
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
@@ -273,26 +456,15 @@ function Panel({
 export function GuideButton({ task, className }: { task: TaskId; className?: string }) {
     const guide = guideFor(task);
     const [seen, setSeen] = usePreference<boolean>(`guide.seen.${task}`, false);
+    const [appSeen] = usePreference<boolean>(APP_SEEN, false);
     const [panel, setPanel] = useState(false);
-    const [tour, setTour] = useState(false);
+    // The page's own tour comes after the app tour, never on top of it
+    const [tour, setTour] = useFirstVisit(guide?.steps, seen, appSeen);
 
     const closeTour = useCallback(() => {
         setTour(false);
         setSeen(true);
-    }, [setSeen]);
-
-    // First visit: wait for the page's controls (pages load in parts), then show the tour once
-    useEffect(() => {
-        if (!guide || seen) return;
-        let tries = 0;
-        const t = window.setInterval(() => {
-            if (guide.steps.some((s) => find(s)) || ++tries > 30) {
-                window.clearInterval(t);
-                if (tries <= 30) setTour(true);
-            }
-        }, 200);
-        return () => window.clearInterval(t);
-    }, [guide, seen]);
+    }, [setSeen, setTour]);
 
     if (!guide) return null;
     return (
@@ -313,13 +485,40 @@ export function GuideButton({ task, className }: { task: TaskId; className?: str
                 guide={guide}
                 open={panel}
                 onOpenChange={setPanel}
-                onTour={() => {
+                onTour={(app) => {
                     setPanel(false);
                     // After the panel's closing slide, so the spotlight measures the settled page
-                    window.setTimeout(() => setTour(true), 250);
+                    window.setTimeout(
+                        () =>
+                            app ? window.dispatchEvent(new Event(APP_TOUR_EVENT)) : setTour(true),
+                        250,
+                    );
                 }}
             />
-            {tour && <Tour guide={guide} onClose={closeTour} />}
+            {tour && <Tour steps={guide.steps} onClose={closeTour} />}
         </>
     );
+}
+
+/**
+ * The app tour: once, on the first tool page someone opens, the parts every tool shares. Lives in
+ * the task bar's place so every tool page has it, with or without a task bar.
+ */
+export function AppTour() {
+    const [seen, setSeen] = usePreference<boolean>(APP_SEEN, false);
+    // Header parts are there at once; wait for the page itself (its task bar comes with it)
+    const [open, setOpen] = useFirstVisit(APP_TOUR, seen, true, 'app-main');
+
+    useEffect(() => {
+        const replay = () => setOpen(true);
+        window.addEventListener(APP_TOUR_EVENT, replay);
+        return () => window.removeEventListener(APP_TOUR_EVENT, replay);
+    }, [setOpen]);
+
+    const close = useCallback(() => {
+        setOpen(false);
+        setSeen(true);
+    }, [setOpen, setSeen]);
+
+    return open ? <Tour steps={APP_TOUR} onClose={close} /> : null;
 }
