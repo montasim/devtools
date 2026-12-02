@@ -153,7 +153,7 @@ export default function PasswordApi({ operation }: { operation: Operation }) {
                 </WorkForm>
                 {/* Before the first request: what will show up here, instead of an empty panel */}
                 {!error && !output && (
-                    <div className="flex flex-1 border-t border-slate-200 dark:border-white/10">
+                    <div className="grid flex-1 border-t border-slate-200 dark:border-white/10">
                         {busy ? (
                             <WorkSkeleton kind="response" label="Sending the request…" />
                         ) : (
