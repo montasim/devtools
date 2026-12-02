@@ -146,6 +146,7 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                         )}
                         {status === 'closed' ? (
                             <Button
+                                data-guide="ws-connect"
                                 variant="primary"
                                 size="sm"
                                 className="px-3"
@@ -156,6 +157,7 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                             </Button>
                         ) : (
                             <Button
+                                data-guide="ws-connect"
                                 variant="outline"
                                 size="sm"
                                 className="px-3"
@@ -167,16 +169,20 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     </>
                 }
             >
-                <TextBox
-                    label="WebSocket URL"
-                    icon={Link01Icon}
-                    value={url}
-                    onChange={setUrl}
-                    onEnter={() => status === 'closed' && connect()}
-                    placeholder="wss://echo.example.com/socket"
-                    mono
-                    className="sm:max-w-md"
-                />
+                <div
+                    data-guide="ws-url"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-md sm:basis-auto"
+                >
+                    <TextBox
+                        label="WebSocket URL"
+                        icon={Link01Icon}
+                        value={url}
+                        onChange={setUrl}
+                        onEnter={() => status === 'closed' && connect()}
+                        placeholder="wss://echo.example.com/socket"
+                        mono
+                    />
+                </div>
                 <span
                     className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"
                     aria-live="polite"
@@ -203,60 +209,63 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     )}
                 </span>
             </Bar>
-            <Motion
-                motionKey={log.length ? 'log' : 'empty'}
-                className="min-h-0 flex-1 overflow-y-auto"
-            >
-                {!log.length ? (
-                    <Empty task="ws-test" title="Messages will appear here">
-                        Type a ws:// or wss:// address and connect. It connects from your browser,
-                        so it can reach local servers too.
-                    </Empty>
-                ) : (
-                    <ol className="flex flex-col gap-2 p-4" aria-label="Messages">
-                        {log.map((m) =>
-                            m.dir === 'note' ? (
-                                <li
-                                    key={m.id}
-                                    className="sec-row self-center text-center text-xs text-slate-500 dark:text-slate-400"
-                                >
-                                    {m.data} · {time(m.at)}
-                                </li>
-                            ) : (
-                                <li
-                                    key={m.id}
-                                    className={cn(
-                                        'sec-row group flex max-w-[85%] flex-col gap-1',
-                                        m.dir === 'out'
-                                            ? 'self-end items-end'
-                                            : 'self-start items-start',
-                                    )}
-                                >
-                                    <pre
+            <div data-guide="ws-log" className="flex min-h-0 flex-1 flex-col">
+                <Motion
+                    motionKey={log.length ? 'log' : 'empty'}
+                    className="min-h-0 flex-1 overflow-y-auto"
+                >
+                    {!log.length ? (
+                        <Empty task="ws-test" title="Messages will appear here">
+                            Type a ws:// or wss:// address and connect. It connects from your
+                            browser, so it can reach local servers too.
+                        </Empty>
+                    ) : (
+                        <ol className="flex flex-col gap-2 p-4" aria-label="Messages">
+                            {log.map((m) =>
+                                m.dir === 'note' ? (
+                                    <li
+                                        key={m.id}
+                                        className="sec-row self-center text-center text-xs text-slate-500 dark:text-slate-400"
+                                    >
+                                        {m.data} · {time(m.at)}
+                                    </li>
+                                ) : (
+                                    <li
+                                        key={m.id}
                                         className={cn(
-                                            'max-h-72 overflow-auto rounded-xl px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all',
+                                            'sec-row group flex max-w-[85%] flex-col gap-1',
                                             m.dir === 'out'
-                                                ? 'bg-brand-600 text-white'
-                                                : 'bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white',
+                                                ? 'self-end items-end'
+                                                : 'self-start items-start',
                                         )}
                                     >
-                                        {pretty(m.data)}
-                                    </pre>
-                                    <span className="flex items-center gap-2 text-[11px] text-slate-400 tabular-nums">
-                                        {m.dir === 'out' ? 'Sent' : 'Received'} · {time(m.at)} ·{' '}
-                                        {new TextEncoder().encode(m.data).length} B
-                                        <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                                            <CopyChip text={m.data} what="message" iconOnly />
+                                        <pre
+                                            className={cn(
+                                                'max-h-72 overflow-auto rounded-xl px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all',
+                                                m.dir === 'out'
+                                                    ? 'bg-brand-600 text-white'
+                                                    : 'bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white',
+                                            )}
+                                        >
+                                            {pretty(m.data)}
+                                        </pre>
+                                        <span className="flex items-center gap-2 text-[11px] text-slate-400 tabular-nums">
+                                            {m.dir === 'out' ? 'Sent' : 'Received'} · {time(m.at)} ·{' '}
+                                            {new TextEncoder().encode(m.data).length} B
+                                            <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                                                <CopyChip text={m.data} what="message" iconOnly />
+                                            </span>
                                         </span>
-                                    </span>
-                                </li>
-                            ),
-                        )}
-                        <div ref={end} />
-                    </ol>
-                )}
-            </Motion>
+                                    </li>
+                                ),
+                            )}
+                            <div ref={end} />
+                        </ol>
+                    )}
+                </Motion>
+            </div>
             <form
+                data-guide="ws-send"
                 className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10"
                 onSubmit={(e) => {
                     e.preventDefault();

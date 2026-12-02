@@ -1,0 +1,362 @@
+import type { TaskId, ToolId } from '@/features/json/tasks/registry';
+
+import type { Guide } from '../guides';
+
+export const tools: Partial<Record<ToolId, Guide>> = {
+    password: {
+        intro: 'Make strong passwords, check how strong one is, hash and verify it, and look up the most common ones.',
+        steps: [
+            {
+                title: 'Generate',
+                body: 'Five new passwords appear as soon as the page opens and whenever you change a setting. Pick Random characters or Memorable words, set the length and the characters, or press Generate for a fresh set.',
+            },
+            {
+                title: 'Strength checker',
+                body: 'Type a password in the bar. The verdict, a five-step meter, its length, unique characters, estimated entropy and nine checks update as you type.',
+            },
+            {
+                title: 'Hash',
+                body: 'Enter a password, pick bcrypt or one of the Argon2 types and its cost, then press Hash password. The result is an encoded hash you can store.',
+            },
+            {
+                title: 'Verify',
+                body: 'Enter the password and paste its encoded bcrypt or Argon2 hash; the detected algorithm shows under it. Press Verify password to see Match or No match.',
+            },
+            {
+                title: 'Common passwords and the API',
+                body: 'Common passwords lists 100,000 of the most used passwords by rank, to search, filter and export. API reference shows how to check a password against that list from your own code, with a form to try it.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Type (Generate)',
+                about: 'Random characters makes classic passwords; Memorable words joins random words instead.',
+            },
+            {
+                name: 'Length (Generate)',
+                about: 'Characters per password, 4 to 128 (16 to start).',
+            },
+            {
+                name: 'Uppercase · Lowercase · Numbers · Symbols (Generate)',
+                about: 'The kinds of characters used. Tick at least one.',
+            },
+            {
+                name: 'No look-alikes (Generate)',
+                about: 'Leaves out characters that are easy to confuse: I, l, 1, O, 0 and o.',
+            },
+            {
+                name: 'Words · Separator · Include a number (Generate, Memorable words)',
+                about: '3 to 12 words, joined by a hyphen, dot, underscore or space; Include a number adds one digit to one of the words.',
+            },
+            {
+                name: 'Algorithm (Hash)',
+                about: 'bcrypt, or Argon2id (recommended for passwords), Argon2i or Argon2d.',
+            },
+            {
+                name: 'Cost factor (Hash, bcrypt)',
+                about: '4 to 12, 10 to start. Each step doubles the work, for you and for an attacker.',
+            },
+            {
+                name: 'Iterations · Memory (KiB) (Hash, Argon2)',
+                about: 'Passes over memory, 1 to 100 (3 to start), and memory used, 1,024 to 262,144 KiB (65,536 to start).',
+            },
+            {
+                name: 'Length (Common passwords)',
+                about: 'Only passwords of 5 characters or fewer, 6 to 8, or 9 or more. Each choice shows how many match.',
+            },
+            {
+                name: 'Export as (Common passwords)',
+                about: 'Text or JSON for the download, with every match: password, category, length and (in JSON) rank.',
+            },
+            {
+                name: 'cURL · JavaScript (API reference)',
+                about: 'The language of the example request.',
+            },
+        ],
+        tips: [
+            'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password, and generated passwords are not added to Recent.',
+            'bcrypt only uses the first 72 bytes, so longer passwords are refused: choose Argon2 for those.',
+            'The API reference’s Try it sends the password to the server, so use a sample value. It answers whether the password is in the common-passwords list, up to 100 requests a minute.',
+        ],
+    },
+    passphrase: {
+        intro: 'Make passphrases from random words, and browse the word list they come from.',
+        steps: [
+            {
+                title: 'Generate',
+                body: 'Five passphrases appear as soon as the page opens and whenever you change a setting. Each shows its strength and its entropy in bits.',
+            },
+            {
+                title: 'Adjust them',
+                body: 'Set how many words, the separator between them, the letter case and whether to add a number. Press Generate for a fresh set.',
+            },
+            {
+                title: 'Word list',
+                body: 'Search the words passphrases are picked from, filter by length or first letter, and click a word to copy it. Statistics shows how the list is made up.',
+            },
+        ],
+        settings: [
+            { name: 'Words (Generate)', about: 'Words per passphrase, 3 to 12 (4 to start).' },
+            {
+                name: 'Separator (Generate)',
+                about: 'What goes between the words: Hyphen, Dot, Underscore or Space.',
+            },
+            {
+                name: 'Case (Generate)',
+                about: 'lowercase, UPPERCASE or Capitalize (each word starts with a capital).',
+            },
+            {
+                name: 'Include a number (Generate)',
+                about: 'Adds one random digit to the end of one random word.',
+            },
+            {
+                name: 'Length (Word list)',
+                about: 'Only words of a length group, from Short (1–3 letters) to Maximum (13+).',
+            },
+            { name: 'Starts with (Word list)', about: 'Only words starting with that letter.' },
+            {
+                name: 'Export as (Word list)',
+                about: 'Text or JSON for the download of every matching word.',
+            },
+        ],
+        tips: [
+            'Words are picked in your browser with a secure random source; more words add more strength than a number does.',
+            'Your settings are remembered on this device. Generated passphrases are not added to Recent.',
+        ],
+    },
+    hash: {
+        intro: 'Work out the MD5, SHA-1, SHA-256 and SHA-512 digests of a message, or keyed HMAC digests.',
+        steps: [
+            {
+                title: 'Enter the message',
+                body: 'Type or paste it on the left, drop a text file (up to 5 MB), or use Import.',
+            },
+            {
+                title: 'Add a key for HMAC',
+                body: 'On HMAC, also enter the secret key above the message. Both are needed before anything is worked out.',
+            },
+            {
+                title: 'Read the digests',
+                body: 'Generate shows MD5, SHA-1, SHA-256 and SHA-512; HMAC shows HMAC-SHA256, HMAC-SHA1 and HMAC-SHA512. They update as you type, each with its own Copy.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'MD5 and SHA-1 are fine for checksums but not for security; use SHA-256 or SHA-512.',
+            'Do not use these to store passwords: use Password › Hash (bcrypt or Argon2) instead.',
+            'The HMAC secret key is never part of the result, so it is not saved or shared.',
+        ],
+    },
+    'rsa-key': {
+        intro: 'Make a new RSA key pair, in your browser, as PEM or Base64 DER.',
+        steps: [
+            {
+                title: 'Pick size and format',
+                body: 'Choose the key size and the format in the bar.',
+            },
+            {
+                title: 'Generate',
+                body: 'Press Generate key pair. Larger keys take a few seconds; the bar then shows the size and how long it took.',
+            },
+            {
+                title: 'Take the keys',
+                body: 'The public key (SPKI) and the private key (PKCS#8) sit side by side, each with Copy and Download, and the public key’s SHA-256 fingerprint below. New key pair makes another; Clear removes them.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Key size',
+                about: '2048-bit (standard), 3072-bit or 4096-bit. Bigger is stronger but slower to make and use.',
+            },
+            {
+                name: 'Format',
+                about: 'PEM (text with BEGIN and END lines) or DER (Base64). Switching it converts the keys you already have.',
+            },
+        ],
+        tips: [
+            'Keys are made in your browser and never uploaded.',
+            'Save, Share and Recent only ever hold the public key. Download the private key and keep it to yourself.',
+        ],
+    },
+    'cert-decoder': {
+        intro: 'Read what is inside a PEM SSL/TLS certificate: who it is for, who issued it, when it expires, fingerprints and extensions.',
+        steps: [
+            {
+                title: 'Add the certificate',
+                body: 'Paste it on the left, from -----BEGIN CERTIFICATE----- to -----END CERTIFICATE-----, drop a file or use Import (.pem, .crt, .cer or .txt).',
+            },
+            {
+                title: 'Read the report',
+                body: 'It decodes as soon as the whole certificate is there. The header shows Valid, Expired or Not yet valid.',
+            },
+            {
+                title: 'Look through the groups',
+                body: 'Identity (subject and issuer), Details (validity, version, serial, signature and public key), Fingerprints (SHA-256 and SHA-1) and every extension with its OID.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Only PEM text is read. Convert a binary DER file to PEM first.',
+            'A certificate is public, so it is safe to paste. Never paste the private key that goes with it.',
+        ],
+    },
+    ids: {
+        intro: 'Generate UUIDs, ULIDs and Nano IDs, and check whether an ID you were given is valid.',
+        steps: [
+            {
+                title: 'Pick the kind',
+                body: 'UUID, ULID or Nano ID, from the task bar. A new batch appears straight away.',
+            },
+            {
+                title: 'Set it up',
+                body: 'Pick the UUID version, or the Nano ID length and alphabet, and how many to make. Press Generate for a fresh batch.',
+            },
+            {
+                title: 'Read the times',
+                body: 'ULIDs and UUID v7s carry the moment they were made; it shows next to each one.',
+            },
+            {
+                title: 'Check an ID',
+                body: 'Paste one into the Check box in the bar. A UUID shows its version, a ULID its time, a Nano ID whether it fits the current length and alphabet.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Version (UUID)',
+                about: 'v4 is random; v7 starts with the time, so IDs sort by when they were made; v1 is time plus a node value.',
+            },
+            {
+                name: 'Length (Nano ID)',
+                about: '8, 10, 16, 21 (standard), 32 or 48 characters.',
+            },
+            {
+                name: 'Alphabet (Nano ID)',
+                about: 'Alphanumeric (default), Lowercase + Digits, Uppercase + Digits, Numbers Only, No Look-alikes or Hexadecimal.',
+            },
+            { name: 'How many', about: '1, 5, 10, 25 or 50 at a time.' },
+        ],
+        tips: [
+            'Use v7 or a ULID for database keys you want in creation order.',
+            'Shorter Nano IDs and smaller alphabets make clashes more likely.',
+            'Your settings are remembered on this device.',
+        ],
+    },
+    'qr-code': {
+        intro: 'Make a QR code for a link or any text, and download it as PNG or SVG.',
+        steps: [
+            {
+                title: 'Enter the content',
+                body: 'Type or paste a link or text on the left. A phone number works as tel:+44…, an email as mailto:….',
+            },
+            {
+                title: 'Adjust the look',
+                body: 'Under the content, set error correction, the PNG size, the margin and the code and background colours. The code updates as you go.',
+            },
+            {
+                title: 'Download',
+                body: 'Use PNG or SVG in the QR code header.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Error correction',
+                about: 'How much of the code can be damaged and still scan: Low 7%, Medium 15%, Quartile 25%, High 30%. Higher makes a denser code.',
+            },
+            {
+                name: 'PNG size',
+                about: 'Width of the PNG download, 64 to 2,048 px. The SVG scales to any size.',
+            },
+            { name: 'Margin', about: 'The quiet border around the code, 0 to 10 modules.' },
+            {
+                name: 'Code · Background',
+                about: 'The two colours. Keep strong contrast, dark on light, so scanners can read it.',
+            },
+        ],
+        tips: [
+            'If the content is too long for one code, shorten it or lower the error correction.',
+            'Test the code with a phone before you print it.',
+            'The content and settings are remembered on this device.',
+        ],
+    },
+    'temp-email': {
+        intro: 'Find out whether email addresses or domains belong to a disposable (temporary) email provider.',
+        steps: [
+            {
+                title: 'Paste addresses or domains',
+                body: 'One per line on the left (commas, semicolons and spaces also separate them), or drop a .txt or .csv file.',
+            },
+            {
+                title: 'Read the results',
+                body: 'Each entry is sorted into Disposable, Real inbox or Not an address, with a count and a bar for each group.',
+            },
+            {
+                title: 'Filter and keep',
+                body: 'Click a group in the legend to show only it. Copy N real addresses copies just those, one per line; Download gives a CSV of everything.',
+            },
+            {
+                title: 'From your own code',
+                body: 'The API task documents POST /api/temp-email/check, with examples in cURL and JavaScript and a form to try it.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'The Check task runs in your browser against a list of over 53,000 disposable domains; subdomains count as their parent.',
+            'The API answers up to 100 requests a minute from one address and stores nothing. If you send both email and domain, the domain is checked.',
+        ],
+    },
+    'free-email': {
+        intro: 'Find out whether email addresses use a free provider such as Gmail, Outlook or Yahoo, or a company domain.',
+        steps: [
+            {
+                title: 'Paste addresses or domains',
+                body: 'One per line on the left (commas, semicolons and spaces also separate them), or drop a .txt or .csv file.',
+            },
+            {
+                title: 'Read the results',
+                body: 'Each entry is sorted into Free provider, Company or other, or Not an address, with a count and a bar for each group.',
+            },
+            {
+                title: 'Filter and keep',
+                body: 'Click a group in the legend to show only it. Copy N company addresses copies just those, one per line; Download gives a CSV of everything.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Checked in your browser against about 4,700 free provider domains; subdomains count as their parent.',
+            'The list you paste is remembered on this device.',
+        ],
+    },
+    'spam-words': {
+        intro: 'Find the words in your email or ad copy that spam filters watch for, and browse the full list.',
+        steps: [
+            {
+                title: 'Paste your copy',
+                body: 'On Check, paste a subject line, an email, a newsletter or an ad on the left, or drop a text file.',
+            },
+            {
+                title: 'Read the risk',
+                body: 'The risk level (none, low, medium or high) comes from how many different triggers there are and how close together.',
+            },
+            {
+                title: 'Fix the triggers',
+                body: 'Each trigger is highlighted in your copy and listed with its category and how often it appears. Reword the ones you can.',
+            },
+            {
+                title: 'Browse or use the API',
+                body: 'Browse lists every phrase by category; click one to copy it. API documents POST /api/spam-words/check for your own code.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Category (Browse)',
+                about: 'Only the phrases of one category, such as Urgency, Financial or Health / Pharma. Each shows how many it has.',
+            },
+        ],
+        tips: [
+            'A clean result is not a guarantee: filters also weigh links, images and sender reputation.',
+            'Check runs in your browser. The API takes up to 100,000 characters, answers up to 100 requests a minute and stores nothing.',
+        ],
+    },
+};
+
+export const tasks: Partial<Record<TaskId, Guide>> = {};

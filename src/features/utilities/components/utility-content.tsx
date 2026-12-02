@@ -68,6 +68,7 @@ const SpamApi = lazy(() =>
 
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
+    'url-shorten',
     'http-status-ref',
     'mime-ref',
     'content-type-ref',
@@ -157,7 +158,7 @@ export function UtilityContent({ task, operation }: Props) {
         case 'cron-build':
             return <Cron {...props} />;
         case 'url-shorten':
-            return <UrlShortener />;
+            return <UrlShortener operation={operation} />;
         case 'timestamp-convert':
             return <Timestamp {...props} />;
         case 'tz-world-clock':

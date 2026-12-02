@@ -1107,7 +1107,6 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Make a short, shareable link',
         icon: LinkSquare01Icon,
         input: 'text',
-        library: false,
     },
     'timestamp-convert': {
         id: 'timestamp-convert',

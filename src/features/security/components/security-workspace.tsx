@@ -229,7 +229,7 @@ function SecurityTask({ task }: { task: TaskId }) {
                     onSave={() => setSaveOpen(true)}
                     onShare={() => setShareOpen(true)}
                 />
-                <main id="main" className={MAIN}>
+                <main id="main" data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
                 </main>
             </Suspense>
@@ -241,7 +241,8 @@ function SecurityTask({ task }: { task: TaskId }) {
                         task={task}
                         defaultTitle={result?.title}
                         onSave={(title) => {
-                            save({ task, title, content: text });
+                            // What may leave the page (no private keys), as Share and Recent keep
+                            save({ task, title, content: result?.shareText ?? text });
                             setSaveOpen(false);
                             toast.success(`Saved “${title}”`);
                         }}

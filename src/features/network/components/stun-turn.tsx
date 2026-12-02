@@ -157,6 +157,7 @@ function Stun({ operation }: { operation: Operation }) {
                             <ResultActions operation={operation} filename="stun-check.txt" />
                         )}
                         <Button
+                            data-guide="stun-all"
                             variant="outline"
                             size="sm"
                             disabled={busy}
@@ -165,6 +166,7 @@ function Stun({ operation }: { operation: Operation }) {
                             Check all {DEFAULT_STUN_SERVERS.length} known
                         </Button>
                         <Button
+                            data-guide="stun-check"
                             variant="primary"
                             size="sm"
                             className="px-3"
@@ -177,102 +179,115 @@ function Stun({ operation }: { operation: Operation }) {
                     </>
                 }
             >
-                <TextBox
-                    label="STUN server"
-                    icon={Link01Icon}
-                    value={url}
-                    onChange={setUrl}
-                    onEnter={() => void run([url])}
-                    placeholder="stun:stun.l.google.com:19302"
-                    mono
-                    className="sm:max-w-md"
-                />
+                <div
+                    data-guide="stun-url"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-md sm:basis-auto"
+                >
+                    <TextBox
+                        label="STUN server"
+                        icon={Link01Icon}
+                        value={url}
+                        onChange={setUrl}
+                        onEnter={() => void run([url])}
+                        placeholder="stun:stun.l.google.com:19302"
+                        mono
+                    />
+                </div>
             </Bar>
-            <Motion
-                motionKey={busy ? 'busy' : sorted ? sorted.map((r) => r.timestamp).join() : 'empty'}
-                className="min-h-0 flex-1 overflow-y-auto"
-            >
-                {busy ? (
-                    <WorkSkeleton kind="stun" label="Asking the servers for your address…" />
-                ) : !sorted || !current ? (
-                    <Empty
-                        task="stun-check"
-                        title="Which servers answer, and how fast, will appear here"
-                    >
-                        Type a stun: address, or check all the well-known public ones. It runs
-                        WebRTC in your browser, so it shows what your network allows.
-                    </Empty>
-                ) : (
-                    <>
-                        {sorted.length > 1 && (
-                            <section aria-label="Servers">
-                                <GroupBand title="Servers" count={`${up} of ${sorted.length} up`} />
-                                <ul className="divide-y divide-slate-100 dark:divide-white/5">
-                                    {sorted.map((r) => (
-                                        <li key={r.stunUrl}>
-                                            <button
-                                                type="button"
-                                                onClick={() => setPicked(r.stunUrl)}
-                                                aria-current={r === current}
-                                                className={cn(
-                                                    'sec-row flex w-full items-center gap-3 px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5',
-                                                    r === current &&
-                                                        'bg-brand-50/70 dark:bg-brand-500/10',
-                                                )}
-                                            >
-                                                <span
+            <div data-guide="stun-result" className="flex min-h-0 flex-1 flex-col">
+                <Motion
+                    motionKey={
+                        busy ? 'busy' : sorted ? sorted.map((r) => r.timestamp).join() : 'empty'
+                    }
+                    className="min-h-0 flex-1 overflow-y-auto"
+                >
+                    {busy ? (
+                        <WorkSkeleton kind="stun" label="Asking the servers for your address…" />
+                    ) : !sorted || !current ? (
+                        <Empty
+                            task="stun-check"
+                            title="Which servers answer, and how fast, will appear here"
+                        >
+                            Type a stun: address, or check all the well-known public ones. It runs
+                            WebRTC in your browser, so it shows what your network allows.
+                        </Empty>
+                    ) : (
+                        <>
+                            {sorted.length > 1 && (
+                                <section aria-label="Servers">
+                                    <GroupBand
+                                        title="Servers"
+                                        count={`${up} of ${sorted.length} up`}
+                                    />
+                                    <ul className="divide-y divide-slate-100 dark:divide-white/5">
+                                        {sorted.map((r) => (
+                                            <li key={r.stunUrl}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPicked(r.stunUrl)}
+                                                    aria-current={r === current}
                                                     className={cn(
-                                                        'size-2 shrink-0 rounded-full',
-                                                        r.success ? 'bg-brand-500' : 'bg-rose-500',
+                                                        'sec-row flex w-full items-center gap-3 px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5',
+                                                        r === current &&
+                                                            'bg-brand-50/70 dark:bg-brand-500/10',
                                                     )}
-                                                />
-                                                <span className="min-w-0 flex-1 truncate font-mono text-slate-900 dark:text-white">
-                                                    {r.stunUrl}
-                                                </span>
-                                                <span className="hidden font-mono text-slate-500 sm:inline">
-                                                    {r.publicIps[0]}
-                                                </span>
-                                                {/* response-time bar: the slowest of all fills it */}
-                                                <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                                                >
                                                     <span
                                                         className={cn(
-                                                            'block h-full rounded-full',
+                                                            'size-2 shrink-0 rounded-full',
                                                             r.success
-                                                                ? 'bg-sky-500'
-                                                                : 'bg-rose-300',
+                                                                ? 'bg-brand-500'
+                                                                : 'bg-rose-500',
                                                         )}
-                                                        style={{
-                                                            width: `${(r.responseTime / Math.max(...sorted.map((x) => x.responseTime), 1)) * 100}%`,
-                                                        }}
                                                     />
-                                                </span>
-                                                <span className="w-14 shrink-0 text-right text-slate-500 tabular-nums">
-                                                    {r.responseTime} ms
-                                                </span>
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
-                        <Verdict
-                            ok={current.success}
-                            title={
-                                current.success
-                                    ? `${current.stunUrl} answers`
-                                    : `${current.stunUrl} didn’t answer`
-                            }
-                            detail={
-                                current.success
-                                    ? `In ${current.responseTime} ms. Your public address: ${current.publicIps.join(', ')}`
-                                    : (current.error ??
-                                      'No server-reflexive candidate: the server is down, or UDP is blocked here.')
-                            }
-                        />
-                        <Candidates list={current.candidates} />
-                    </>
-                )}
-            </Motion>
+                                                    <span className="min-w-0 flex-1 truncate font-mono text-slate-900 dark:text-white">
+                                                        {r.stunUrl}
+                                                    </span>
+                                                    <span className="hidden font-mono text-slate-500 sm:inline">
+                                                        {r.publicIps[0]}
+                                                    </span>
+                                                    {/* response-time bar: the slowest of all fills it */}
+                                                    <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                                                        <span
+                                                            className={cn(
+                                                                'block h-full rounded-full',
+                                                                r.success
+                                                                    ? 'bg-sky-500'
+                                                                    : 'bg-rose-300',
+                                                            )}
+                                                            style={{
+                                                                width: `${(r.responseTime / Math.max(...sorted.map((x) => x.responseTime), 1)) * 100}%`,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                    <span className="w-14 shrink-0 text-right text-slate-500 tabular-nums">
+                                                        {r.responseTime} ms
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+                            <Verdict
+                                ok={current.success}
+                                title={
+                                    current.success
+                                        ? `${current.stunUrl} answers`
+                                        : `${current.stunUrl} didn’t answer`
+                                }
+                                detail={
+                                    current.success
+                                        ? `In ${current.responseTime} ms. Your public address: ${current.publicIps.join(', ')}`
+                                        : (current.error ??
+                                          'No server-reflexive candidate: the server is down, or UDP is blocked here.')
+                                }
+                            />
+                            <Candidates list={current.candidates} />
+                        </>
+                    )}
+                </Motion>
+            </div>
         </Card>
     );
 }
@@ -385,6 +400,7 @@ function Turn({ operation }: { operation: Operation }) {
                             <ResultActions operation={operation} filename="turn-check.txt" />
                         )}
                         <Button
+                            data-guide="turn-check"
                             variant="primary"
                             size="sm"
                             className="px-3"
@@ -397,64 +413,78 @@ function Turn({ operation }: { operation: Operation }) {
                     </>
                 }
             >
-                <TextBox
-                    label="TURN server"
-                    icon={Link01Icon}
-                    value={url}
-                    onChange={setUrl}
-                    onEnter={() => void run()}
-                    placeholder="turn:turn.example.com:3478"
-                    mono
-                    className="sm:max-w-sm"
-                />
-                <TextBox
-                    label="Username"
-                    icon={UserIcon}
-                    value={username}
-                    onChange={setUsername}
-                    placeholder="Username"
-                    className="sm:max-w-44"
-                />
-                <SecretBox
-                    label="Credential"
-                    value={credential}
-                    onChange={setCredential}
-                    placeholder="Credential (kept in this tab)"
-                    className="sm:max-w-56"
-                />
+                <div
+                    data-guide="turn-url"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-sm sm:basis-auto"
+                >
+                    <TextBox
+                        label="TURN server"
+                        icon={Link01Icon}
+                        value={url}
+                        onChange={setUrl}
+                        onEnter={() => void run()}
+                        placeholder="turn:turn.example.com:3478"
+                        mono
+                    />
+                </div>
+                <div
+                    data-guide="turn-username"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-44 sm:basis-auto"
+                >
+                    <TextBox
+                        label="Username"
+                        icon={UserIcon}
+                        value={username}
+                        onChange={setUsername}
+                        placeholder="Username"
+                    />
+                </div>
+                <div
+                    data-guide="turn-credential"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-56 sm:basis-auto"
+                >
+                    <SecretBox
+                        label="Credential"
+                        value={credential}
+                        onChange={setCredential}
+                        placeholder="Credential (kept in this tab)"
+                    />
+                </div>
             </Bar>
-            <Motion
-                motionKey={busy ? 'busy' : result ? String(result.timestamp) : 'empty'}
-                className="min-h-0 flex-1 overflow-y-auto"
-            >
-                {busy ? (
-                    <WorkSkeleton kind="turn" label="Asking the server for a relay…" />
-                ) : !result ? (
-                    <Empty task="turn-check" title="Whether the server relays will appear here">
-                        Type a turn: or turns: address with its username and credential. The
-                        credential stays in this tab: it isn’t saved or shared.
-                    </Empty>
-                ) : result.error && !result.candidates.length ? (
-                    <div className="p-4">
-                        <ToolError message={result.error} />
-                    </div>
-                ) : (
-                    <>
-                        <Verdict
-                            ok={result.allocationSuccess}
-                            title={result.allocationSuccess ? 'Relay allocated' : 'No relay'}
-                            detail={
-                                result.allocationSuccess
-                                    ? `${result.turnUrl} relays traffic for these credentials.`
-                                    : (result.error ??
-                                      'Wrong credentials, a blocked port, or the server is down.')
-                            }
-                        />
-                        <Steps result={result} />
-                        <Candidates list={result.candidates} />
-                    </>
-                )}
-            </Motion>
+            <div data-guide="turn-result" className="flex min-h-0 flex-1 flex-col">
+                <Motion
+                    motionKey={busy ? 'busy' : result ? String(result.timestamp) : 'empty'}
+                    className="min-h-0 flex-1 overflow-y-auto"
+                >
+                    {busy ? (
+                        <WorkSkeleton kind="turn" label="Asking the server for a relay…" />
+                    ) : !result ? (
+                        <Empty task="turn-check" title="Whether the server relays will appear here">
+                            Type a turn: or turns: address with its username and credential. The
+                            credential stays in this tab: it isn’t saved or shared.
+                        </Empty>
+                    ) : result.error && !result.candidates.length ? (
+                        <div className="p-4">
+                            <ToolError message={result.error} />
+                        </div>
+                    ) : (
+                        <>
+                            <Verdict
+                                ok={result.allocationSuccess}
+                                title={result.allocationSuccess ? 'Relay allocated' : 'No relay'}
+                                detail={
+                                    result.allocationSuccess
+                                        ? `${result.turnUrl} relays traffic for these credentials.`
+                                        : (result.error ??
+                                          'Wrong credentials, a blocked port, or the server is down.')
+                                }
+                            />
+                            <Steps result={result} />
+                            <Candidates list={result.candidates} />
+                        </>
+                    )}
+                </Motion>
+            </div>
         </Card>
     );
 }

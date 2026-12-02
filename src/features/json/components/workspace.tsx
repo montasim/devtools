@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Segmented } from '@/components/ui/segmented';
+import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useLibraryStore } from '@/stores/library-store';
@@ -50,6 +51,12 @@ export function Workspace({ task }: { task: TaskId }) {
     const refB = useRef<CodeEditorHandle>(null);
 
     const [pane, setPane] = useState<'input' | 'output'>('input');
+    // A guided tour shows the pane its step points at (on small screens only one pane shows)
+    useEffect(() => {
+        const show = (e: Event) => setPane((e as CustomEvent<'input' | 'output'>).detail);
+        window.addEventListener(GUIDE_PANE_EVENT, show);
+        return () => window.removeEventListener(GUIDE_PANE_EVENT, show);
+    }, []);
     const [saveOpen, setSaveOpen] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
     // Compare: Original | Changed full screen (only exists in Compare, so leaving it exits)
@@ -120,6 +127,7 @@ export function Workspace({ task }: { task: TaskId }) {
             {/* Only this area scrolls, so the scrollbar starts below the toolbar */}
             <main
                 id="main"
+                data-guide="app-main"
                 className={cn(
                     'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4',
                     // Single-card pages: the same gap on every side (16px; 12px on phones)
@@ -187,6 +195,13 @@ export function Workspace({ task }: { task: TaskId }) {
                         >
                             <section
                                 id="pane-input"
+                                data-guide={
+                                    ws.isCompare
+                                        ? 'cmp-inputs'
+                                        : task === 'schema'
+                                          ? 'schema-input'
+                                          : undefined
+                                }
                                 aria-labelledby="input-heading"
                                 className={cn(
                                     'flex flex-col overflow-hidden border-slate-200 bg-white xl:flex dark:border-white/10 dark:bg-zinc-900',

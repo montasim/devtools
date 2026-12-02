@@ -1,0 +1,419 @@
+import type { TaskId, ToolId } from '@/features/json/tasks/registry';
+
+import type { Guide } from '../guides';
+
+const IGNORE_CASE = { name: 'Ignore case (Compare)', about: 'Treat “Ada” and “ada” as the same.' };
+const IGNORE_SPACING = {
+    name: 'Ignore spacing (Compare)',
+    about: 'Indentation, extra spaces and blank lines don’t count as changes.',
+};
+const COMPARE_VIEW = {
+    name: 'List · Side by side (Compare)',
+    about: 'List shows each change on its own; Side by side shows both versions with the changes marked.',
+};
+const WRAP = {
+    name: 'Wrap lines (Compare)',
+    about: 'Wraps long lines in Side by side (the line numbers are hidden).',
+};
+const INDENT = (task: string) => ({
+    name: `Indent (${task})`,
+    about: '2 or 4 spaces, or a tab, for each level.',
+});
+const COMPARE_STEP = {
+    title: 'Compare two versions',
+    body: 'On Compare, paste the original as A and the changed version as B. The Compare menu on the input sends what you have there as A or B.',
+};
+
+export const tools: Partial<Record<ToolId, Guide>> = {
+    csv: {
+        intro: 'Read, tidy, check and convert CSV, or compare two files row by row.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Table view shows the rows, Format tidies them, Validate finds problems, To JSON and From JSON convert, Compare finds changes.',
+            },
+            {
+                title: 'Paste or import',
+                body: 'Paste CSV, drop a file on the input, or use Import (from your computer or a URL). The first row names the columns. From JSON takes a JSON list instead.',
+            },
+            {
+                title: 'Check the delimiter',
+                body: 'Auto works out whether the values are separated by commas, semicolons, tabs or pipes. Pick one yourself if it guesses wrong.',
+            },
+            {
+                title: 'Read the result',
+                body: 'The result updates as you type. Validate counts rows and columns, and lists rows with the wrong number of cells.',
+            },
+            COMPARE_STEP,
+        ],
+        settings: [
+            {
+                name: 'Delimiter (Table view, Validate)',
+                about: 'What separates the values when reading: Auto detects it, or pick , ; Tab or |.',
+            },
+            {
+                name: 'Separate with (Format, From JSON)',
+                about: 'What to write between values: , ; Tab (gives TSV) or |.',
+            },
+            INDENT('To JSON'),
+            {
+                name: 'Ignore column order (Compare)',
+                about: 'Treat name,qty and qty,name as the same.',
+            },
+            IGNORE_CASE,
+            COMPARE_VIEW,
+            WRAP,
+        ],
+        tips: [
+            'From JSON turns each item of the list into a row; nested fields become columns like customer.name.',
+            'A row with more or fewer cells than the header usually means a missing or stray quote.',
+        ],
+    },
+    sql: {
+        intro: 'Format, minify and compare SQL, or escape text to put inside a SQL string.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Format indents clauses, Minify puts the query on one line, Escape and Unescape handle text inside quotes, Compare finds changed lines.',
+            },
+            {
+                title: 'Pick your dialect',
+                body: 'Choose the database you write for (PostgreSQL, MySQL, SQL Server…) so its syntax is read correctly. Standard works for most queries.',
+            },
+            {
+                title: 'Paste your SQL',
+                body: 'Paste a query, drop a .sql file on the input, or use Import. The result updates as you type.',
+            },
+            {
+                title: 'Escape text for a string',
+                body: "On Escape, paste plain text: single quotes are doubled (it's → it''s) and backslashes too, ready to paste between quotes in SQL. Unescape does the reverse.",
+            },
+            COMPARE_STEP,
+        ],
+        settings: [
+            {
+                name: 'Dialect (Format, Minify)',
+                about: 'Standard, PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, BigQuery, Snowflake, Redshift or DuckDB.',
+            },
+            {
+                name: 'ABC · abc · Keep (Format)',
+                about: 'Keywords in capitals (SELECT), in lower case (select), or kept as written.',
+            },
+            IGNORE_SPACING,
+            IGNORE_CASE,
+            COMPARE_VIEW,
+            WRAP,
+        ],
+        tips: [
+            'Minify removes comments but keeps quoted text exactly as it is.',
+            'Escaping is for literal text only: use query parameters in your code, not escaped strings, to keep user input safe.',
+        ],
+    },
+    html: {
+        intro: 'Format, minify and check HTML, or compare two pages line by line.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Format indents elements, Minify makes the page smaller, Validate finds mistakes, Compare finds changed lines.',
+            },
+            {
+                title: 'Paste your HTML',
+                body: 'Paste a page or a fragment, drop a file on the input, or use Import. The result updates as you type.',
+            },
+            {
+                title: 'Read the checks',
+                body: 'Validate lists errors (unclosed and stray tags, attributes set twice, duplicate ids) and warnings (missing alt text and labels, obsolete tags), each with its line and a hint.',
+            },
+            COMPARE_STEP,
+        ],
+        settings: [INDENT('Format'), IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        tips: [
+            'Minify keeps pre, textarea, script and style as they are, and keeps one space between inline elements so text still reads the same.',
+            'Format indents scripts and styles too; attributes stay on their tag’s line.',
+        ],
+    },
+    css: {
+        intro: 'Format or minify a stylesheet, or compare two stylesheets line by line.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Format puts each rule and declaration on its own line, Minify makes it as small as it can, Compare finds changed lines.',
+            },
+            {
+                title: 'Paste your CSS',
+                body: 'Paste a stylesheet, drop a .css file on the input, or use Import. The result updates as you type.',
+            },
+            {
+                title: 'Check the saving',
+                body: 'Minify shows the size before and after, and how much smaller it got.',
+            },
+            COMPARE_STEP,
+        ],
+        settings: [INDENT('Format'), IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        tips: [
+            'Minify keeps strings and url(…) exactly as written, and keeps a /*! licence comment.',
+        ],
+    },
+    markdown: {
+        intro: 'Preview Markdown as you write, get its HTML, or compare two drafts.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Preview shows it rendered, To HTML gives the HTML code, Compare finds changed lines between two drafts.',
+            },
+            {
+                title: 'Write or paste',
+                body: 'Type Markdown in the input, paste it, drop a .md file, or use Import. The result updates as you type.',
+            },
+            {
+                title: 'Read the preview',
+                body: 'Preview also counts words, characters and lines, and how long it takes to read.',
+            },
+            {
+                title: 'Use the HTML',
+                body: 'To HTML gives the HTML for a web page or email; Copy or Download it from the result’s header.',
+            },
+            COMPARE_STEP,
+        ],
+        settings: [IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        tips: [
+            'It reads GitHub-flavoured Markdown (tables, task lists, strikethrough), and a single line break stays a line break.',
+            'The HTML is not cleaned: raw HTML in your Markdown is kept as it is.',
+        ],
+    },
+    base64: {
+        intro: 'Turn text or a file into Base64, and Base64 back into text or a file.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Encode and Decode work with text. From file turns a file into Base64; To file previews and downloads the file inside Base64.',
+            },
+            {
+                title: 'Paste or drop',
+                body: 'Paste text or Base64 into the input. On From file, drop a file or choose one (up to 5 MB).',
+            },
+            {
+                title: 'Read the result',
+                body: 'The result updates as you type, with the size before and after.',
+            },
+            {
+                title: 'Get the file back',
+                body: 'To file shows the file’s type, size and extension, and previews images, video, audio and PDFs. Download saves it.',
+            },
+        ],
+        settings: [
+            {
+                name: 'URL-safe (Encode)',
+                about: 'Uses - and _ instead of + and /, without = padding, for addresses and file names.',
+            },
+            {
+                name: 'Base64 · Data URL (From file)',
+                about: 'The Base64 text alone, or a data:…;base64,… URL ready for HTML and CSS.',
+            },
+        ],
+        tips: [
+            'Decode and To file accept standard or URL-safe Base64 and data: URLs; spaces and line breaks are ignored.',
+            'If Decode says it is a file, not text, use To file.',
+            'Base64 is an encoding, not encryption: anyone can decode it.',
+        ],
+    },
+    'url-encode': {
+        intro: 'Make text safe to put in a web address, or turn %20-style codes back into text.',
+        steps: [
+            {
+                title: 'Pick Encode or Decode',
+                body: 'Encode turns spaces and symbols into %-codes; Decode turns them back.',
+            },
+            {
+                title: 'Choose what you are encoding',
+                body: 'On Encode, pick Value for one query value, or Full URL for a whole address.',
+            },
+            {
+                title: 'Paste your text',
+                body: 'The result updates as you type.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Value (Encode)',
+                about: 'For one query value (encodeURIComponent): also encodes / ? & =.',
+            },
+            {
+                name: 'Full URL (Encode)',
+                about: 'For a whole address (encodeURI): keeps / ? & = as they are.',
+            },
+        ],
+        tips: [
+            'Encoding a whole address with Value breaks it: the / and ? become %2F and %3F.',
+            'A % must be followed by two hex digits (like %20); Decode stops on one that isn’t.',
+        ],
+    },
+    'html-entity': {
+        intro: 'Turn < > & and symbols into HTML entities, or entities back into text.',
+        steps: [
+            {
+                title: 'Pick Encode or Decode',
+                body: 'Encode makes text safe to show in HTML; Decode turns &amp;-style entities back into characters.',
+            },
+            {
+                title: 'Choose the entity style',
+                body: 'On Encode, pick named entities (&lt;), decimal (&#60;) or hex (&#x3C;).',
+            },
+            {
+                title: 'Paste your text',
+                body: 'The result updates as you type.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Named (Encode)',
+                about: 'Uses names like &lt; and &copy; where one exists, and a number for other non-ASCII characters.',
+            },
+            {
+                name: '&#…; (Encode)',
+                about: 'Decimal numbers for < > & " \' and every non-ASCII character.',
+            },
+            {
+                name: '&#x…; (Encode)',
+                about: 'Hex numbers for < > & " \' and every non-ASCII character.',
+            },
+        ],
+        tips: ['Decode reads named, decimal and hex entities, even mixed together.'],
+    },
+    unicode: {
+        intro: 'Find any character by name, symbol or code, or see every character in your text and its codes.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Lookup searches the character list; Inspect text breaks your own text into characters.',
+            },
+            {
+                title: 'Search',
+                body: 'On Lookup, type a name (“arrow”), the character itself, or a code like U+2192, 0x2192 or &#8594;. Leave it empty to see everything.',
+            },
+            {
+                title: 'Inspect text',
+                body: 'On Inspect text, paste text to list each character with its name, code point, category and block.',
+            },
+            {
+                title: 'Open a character',
+                body: 'Open a row to see its HTML, CSS and JavaScript codes and its UTF-8 bytes. The copy button on a row copies that character.',
+            },
+        ],
+        settings: [
+            {
+                name: 'All categories (Lookup)',
+                about: 'Show every character, or only one category: symbols, punctuation, letters, numbers and more.',
+            },
+        ],
+        tips: [
+            'Inspect text is a quick way to find invisible characters, like zero-width spaces, hiding in copied text.',
+        ],
+    },
+    'svg-optimizer': {
+        intro: 'Make an SVG smaller without changing how it looks, or preview it on different backgrounds.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Optimize makes the file smaller; Preview shows the drawing and its size, viewBox and element count.',
+            },
+            {
+                title: 'Paste or drop',
+                body: 'Paste SVG markup on the left, or drop an .svg file there.',
+            },
+            {
+                title: 'Choose what to remove',
+                body: 'On Optimize, tick what to strip under the input and set how many decimals numbers keep.',
+            },
+            {
+                title: 'Check the drawing',
+                body: 'Optimize compares the drawing before and after and says if it changed. Switch Show between Before and After, or open it full screen.',
+            },
+            {
+                title: 'See where the bytes went',
+                body: 'The new size, the saving, and how much each step removed, then the optimized markup.',
+            },
+        ],
+        settings: [
+            { name: 'Comments (Optimize)', about: 'Removes <!-- … --> comments.' },
+            {
+                name: 'Metadata (Optimize)',
+                about: 'Removes <metadata>, <title> and <desc> that editors add.',
+            },
+            {
+                name: 'Editor data (Optimize)',
+                about: 'Removes Inkscape, Illustrator and Sketch attributes.',
+            },
+            {
+                name: 'Empty groups (Optimize)',
+                about: 'Removes <g></g> and <defs></defs> with nothing inside.',
+            },
+            {
+                name: 'XML declaration (Optimize)',
+                about: 'Removes <?xml … ?>; browsers don’t need it.',
+            },
+            { name: 'Doctype (Optimize)', about: 'Removes <!DOCTYPE svg …>.' },
+            {
+                name: 'Decimals (Optimize)',
+                about: 'How many decimal places numbers keep, 0 to 8 (2 by default). Fewer is smaller.',
+            },
+            {
+                name: 'Pretty print (Optimize)',
+                about: 'Indents the result instead of putting it on one line.',
+            },
+            {
+                name: 'Show (Optimize)',
+                about: 'Before or After: which drawing the result shows.',
+            },
+            {
+                name: 'Background (Preview)',
+                about: 'Checker (to see transparency), Light or Dark behind the drawing.',
+            },
+        ],
+        tips: [
+            'If it says part of the drawing changed, raise Decimals.',
+            'Preview saves the drawing as PNG (at least 512px wide) or as SVG.',
+        ],
+    },
+    'web-playground': {
+        intro: 'Write HTML, CSS and JavaScript and see the page run live, with its console.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Playground takes one whole HTML page. Live editor gives HTML, CSS and JavaScript their own tabs and joins them into one page.',
+            },
+            {
+                title: 'Write your code',
+                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch tabs with File; a dot marks the tabs that have code.',
+            },
+            {
+                title: 'Watch the preview',
+                body: 'The preview updates half a second after you stop typing. Turn off Auto to update only when you press Run.',
+            },
+            {
+                title: 'Read the console',
+                body: 'console.log output and errors from your page show under the preview. Clear empties it.',
+            },
+            {
+                title: 'Take it with you',
+                body: 'The .html button downloads the whole page as one file.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Auto',
+                about: 'On, the preview follows your typing (Reload runs it again). Off, it updates only when you press Run.',
+            },
+            {
+                name: 'File (Live editor)',
+                about: 'Which part you are editing: HTML (the body only), CSS or JavaScript.',
+            },
+        ],
+        tips: [
+            'The page runs in a sandbox: its scripts can’t reach this site, its storage or cookies.',
+            'Your code stays in this browser between visits.',
+        ],
+    },
+};
+
+export const tasks: Partial<Record<TaskId, Guide>> = {};

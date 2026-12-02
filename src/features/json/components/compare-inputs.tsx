@@ -114,6 +114,7 @@ export function CompareInputs({
             {/* The middle strip between A and B: Swap, Full screen and Sample. A vertical strip from md, a bar on phones. */}
             <div
                 id="cmp-middle"
+                data-guide="cmp-swap"
                 role="group"
                 aria-label="Compare actions"
                 className="flex shrink-0 items-center justify-center gap-2 border-y border-slate-200 bg-slate-50 px-3 py-2 md:flex-col md:border-x md:border-y-0 md:px-2 dark:border-white/10 dark:bg-white/[0.02]"

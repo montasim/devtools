@@ -30,6 +30,9 @@ export const Route = createFileRoute('/$code/')({
     },
     // Views are counted per load; don't re-run the loader on focus/hover
     staleTime: Infinity,
+    // Load in the browser so the loading state paints at once instead of a blank wait on the
+    // server; old tool addresses still redirect (301) on the server
+    ssr: ({ params }) => params.status === 'success' && isToolId(params.value.code),
     head: () => ({
         meta: [{ title: 'Shared link · DevTools' }, { name: 'robots', content: 'noindex' }],
     }),
@@ -43,31 +46,143 @@ function SharedRoute() {
     return <SharedPage key={code} initial={view} code={code} />;
 }
 
-const BLOCK =
-    'h-[calc(100dvh-8rem-26px)] min-h-[320px] rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900';
-
-/** Loading placeholder: the two panes' outlines with a few pulsing lines. */
+/** Loading: the link sends the shared item across to its page, which fills in line by line. */
 function SharedSkeleton() {
     return (
-        <main className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
-            <div
-                className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-                aria-label="Loading the shared item"
-            >
-                <div className={BLOCK}>
-                    <div className="sk h-4 w-32" />
-                    <div className="sk mt-6 h-3 w-3/4" />
-                    <div className="sk mt-3 h-3 w-2/3" />
-                    <div className="sk mt-3 h-3 w-1/2" />
-                </div>
-                <div className={`hidden xl:block ${BLOCK}`}>
-                    <div className="sk h-4 w-24" />
-                    <div className="sk mt-6 h-3 w-1/3" />
-                    <div className="sk mt-3 h-3 w-1/2" />
-                    <div className="sk mt-3 h-3 w-2/5" />
-                    <div className="sk mt-3 h-3 w-1/2" />
-                    <div className="sk mt-3 h-3 w-1/4" />
-                </div>
+        <main
+            id="main"
+            data-enter
+            role="status"
+            aria-live="polite"
+            className="grid min-h-0 flex-1 place-items-center px-4 py-10"
+        >
+            <div className="max-w-sm text-center">
+                <svg
+                    viewBox="0 0 320 150"
+                    aria-hidden="true"
+                    className="ld-art mx-auto h-auto w-64 overflow-visible sm:w-80"
+                >
+                    <ellipse
+                        cx="62"
+                        cy="136"
+                        rx="30"
+                        ry="5"
+                        className="fill-slate-200 dark:fill-white/[0.06]"
+                    />
+                    <ellipse
+                        cx="255"
+                        cy="136"
+                        rx="42"
+                        ry="5"
+                        className="fill-slate-200 dark:fill-white/[0.06]"
+                    />
+                    {/* The link */}
+                    <g className="ld-link">
+                        <circle
+                            cx="62"
+                            cy="72"
+                            r="34"
+                            strokeWidth="6"
+                            className="fill-brand-50 stroke-brand-500 dark:fill-brand-500/10 dark:stroke-brand-400"
+                        />
+                        <g
+                            fill="none"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            className="stroke-brand-600 dark:stroke-brand-300"
+                        >
+                            <path d="M58 62l5-5a10 10 0 0 1 14 14l-5 5" />
+                            <path d="M66 82l-5 5a10 10 0 0 1-14-14l5-5" />
+                            <path d="M56 78l12-12" />
+                        </g>
+                    </g>
+                    {/* The way across, with the item travelling along it */}
+                    <path
+                        d="M104 72C140 40 180 40 208 66"
+                        fill="none"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray="2 9"
+                        className="ld-trail stroke-slate-300 dark:stroke-white/20"
+                    />
+                    {/* Three points on the arc (t = ¼, ½, ¾) pulsing in turn, left to right */}
+                    <circle
+                        cx="131.5"
+                        cy="53.9"
+                        r="5"
+                        className="ld-dot fill-brand-500 dark:fill-brand-400"
+                    />
+                    <circle
+                        cx="159"
+                        cy="47.3"
+                        r="5"
+                        className="ld-dot ld-dot-2 fill-brand-500 dark:fill-brand-400"
+                    />
+                    <circle
+                        cx="185"
+                        cy="51.5"
+                        r="5"
+                        className="ld-dot ld-dot-3 fill-brand-500 dark:fill-brand-400"
+                    />
+                    {/* The page it opens */}
+                    <g className="ld-page">
+                        <rect
+                            x="214"
+                            y="28"
+                            width="82"
+                            height="100"
+                            rx="10"
+                            strokeWidth="3"
+                            className="fill-white stroke-slate-300 dark:fill-zinc-900 dark:stroke-white/20"
+                        />
+                        <rect
+                            x="226"
+                            y="42"
+                            width="34"
+                            height="8"
+                            rx="4"
+                            className="ld-line fill-brand-400 dark:fill-brand-400/70"
+                        />
+                        <rect
+                            x="226"
+                            y="60"
+                            width="58"
+                            height="6"
+                            rx="3"
+                            className="ld-line ld-l2 fill-slate-200 dark:fill-white/15"
+                        />
+                        <rect
+                            x="226"
+                            y="74"
+                            width="46"
+                            height="6"
+                            rx="3"
+                            className="ld-line ld-l3 fill-slate-200 dark:fill-white/15"
+                        />
+                        <rect
+                            x="226"
+                            y="88"
+                            width="52"
+                            height="6"
+                            rx="3"
+                            className="ld-line ld-l4 fill-slate-200 dark:fill-white/15"
+                        />
+                        <rect
+                            x="226"
+                            y="102"
+                            width="30"
+                            height="6"
+                            rx="3"
+                            className="ld-line ld-l5 fill-slate-200 dark:fill-white/15"
+                        />
+                    </g>
+                </svg>
+                <h1 className="mt-6 text-xl font-semibold text-slate-900 dark:text-white">
+                    Opening the link
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                    Fetching what was shared. This only takes a moment.
+                </p>
             </div>
         </main>
     );

@@ -18,6 +18,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Segmented } from '@/components/ui/segmented';
+import { AppTour, GuideButton } from '@/features/guide/guide';
+import { guideFor } from '@/features/guide/guides';
 
 import { isSingleTask, TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
 import { TaskMenu } from './task-menu';
@@ -90,183 +92,212 @@ export function TaskToolbar({
           : 'Share a read-only link to your input and result';
 
     return (
-        // Nothing to offer (one task, nothing to save, no Compare): no toolbar at all
-        !(single && !library && !compareTask) && (
-            <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
-                <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
-                    <h1 className="sr-only">{tool.name} workspace</h1>
+        <>
+            {/* The once-only tour of the parts every tool shares */}
+            <AppTour />
+            {/* Nothing to offer (one task, nothing to save, no Compare): no toolbar at all */}
+            {!(single && !library && !compareTask && !guideFor(task)) && (
+                <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+                    <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                        <h1 className="sr-only">{tool.name} workspace</h1>
 
-                    {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
-                    {!single && (
-                        <nav aria-label="Tasks" className="flex min-w-0 items-center gap-1">
-                            <div ref={chipRow} className="flex min-w-0">
-                                <Segmented
-                                    variant="chips"
-                                    ariaLabel="Task"
-                                    items={chips.map((id) => ({
-                                        value: id,
-                                        label: TASKS[id].label,
-                                        title: TASKS[id].description,
-                                        icon: <HugeiconsIcon icon={TASKS[id].icon} size={14} />,
-                                    }))}
-                                    value={isCompare ? null : task}
-                                    onChange={onPick}
-                                />
+                        {/* How the page works (pages with a guide), first, then a divider before the tasks */}
+                        {guideFor(task) && (
+                            <>
+                                <span data-guide="app-guide" className="-ml-1 shrink-0">
+                                    <GuideButton task={task} />
+                                </span>
+                                {!single && (
+                                    <span
+                                        className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
+                                        aria-hidden
+                                    />
+                                )}
+                            </>
+                        )}
+
+                        {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
+                        {!single && (
+                            <nav
+                                aria-label="Tasks"
+                                data-guide="app-tasks"
+                                className="flex min-w-0 items-center gap-1"
+                            >
+                                <div ref={chipRow} className="flex min-w-0">
+                                    <Segmented
+                                        variant="chips"
+                                        ariaLabel="Task"
+                                        items={chips.map((id) => ({
+                                            value: id,
+                                            label: TASKS[id].label,
+                                            title: TASKS[id].description,
+                                            icon: <HugeiconsIcon icon={TASKS[id].icon} size={14} />,
+                                        }))}
+                                        value={isCompare ? null : task}
+                                        onChange={onPick}
+                                    />
+                                </div>
+                                {hasMore && (
+                                    <button
+                                        ref={moreBtn}
+                                        type="button"
+                                        aria-haspopup="true"
+                                        aria-expanded={menuOpen}
+                                        aria-controls="task-menu"
+                                        onClick={() => setMenuOpen((o) => !o)}
+                                        title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
+                                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
+                                    >
+                                        More
+                                        <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+                                    </button>
+                                )}
+                            </nav>
+                        )}
+                        {menuOpen && (
+                            <TaskMenu
+                                active={task}
+                                onPick={onPick}
+                                onClose={closeMenu}
+                                buttonRef={moreBtn}
+                            />
+                        )}
+
+                        {/* Session actions: they act on the whole session (input + task + options), not just the result */}
+                        {library && (
+                            <div
+                                data-guide="app-save"
+                                className="ml-auto hidden shrink-0 items-center gap-2 sm:flex"
+                            >
+                                <Button
+                                    size="sm"
+                                    onClick={onSave}
+                                    disabled={!canSave}
+                                    title={saveTitle}
+                                >
+                                    <HugeiconsIcon
+                                        icon={Bookmark01Icon}
+                                        size={14}
+                                        className="nudge nudge-lift"
+                                    />
+                                    <span className="hidden sm:inline">Save</span>
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    onClick={onShare}
+                                    disabled={!canShare}
+                                    title={shareTitle}
+                                >
+                                    <HugeiconsIcon
+                                        icon={Share08Icon}
+                                        size={14}
+                                        className="nudge nudge-share"
+                                    />
+                                    <span className="hidden sm:inline">Share</span>
+                                </Button>
                             </div>
-                            {hasMore && (
-                                <button
-                                    ref={moreBtn}
-                                    type="button"
-                                    aria-haspopup="true"
-                                    aria-expanded={menuOpen}
-                                    aria-controls="task-menu"
-                                    onClick={() => setMenuOpen((o) => !o)}
-                                    title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
-                                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
-                                >
-                                    More
-                                    <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
-                                </button>
-                            )}
-                        </nav>
-                    )}
-                    {menuOpen && (
-                        <TaskMenu
-                            active={task}
-                            onPick={onPick}
-                            onClose={closeMenu}
-                            buttonRef={moreBtn}
-                        />
-                    )}
+                        )}
+                        {/* Divides Save / Share from the Workspace · Compare switch (none without Compare) */}
+                        {compareTask && (
+                            <span
+                                className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10"
+                                aria-hidden
+                            />
+                        )}
 
-                    {/* Session actions: they act on the whole session (input + task + options), not just the result */}
-                    {library && (
-                        <div className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
-                            <Button
-                                size="sm"
-                                onClick={onSave}
-                                disabled={!canSave}
-                                title={saveTitle}
-                            >
-                                <HugeiconsIcon
-                                    icon={Bookmark01Icon}
-                                    size={14}
-                                    className="nudge nudge-lift"
-                                />
-                                <span className="hidden sm:inline">Save</span>
-                            </Button>
-                            <Button
-                                size="sm"
-                                onClick={onShare}
-                                disabled={!canShare}
-                                title={shareTitle}
-                            >
-                                <HugeiconsIcon
-                                    icon={Share08Icon}
-                                    size={14}
-                                    className="nudge nudge-share"
-                                />
-                                <span className="hidden sm:inline">Share</span>
-                            </Button>
-                        </div>
-                    )}
-                    {/* Divides Save / Share from the Workspace · Compare switch (none without Compare) */}
-                    {compareTask && (
-                        <span
-                            className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10"
-                            aria-hidden
-                        />
-                    )}
-
-                    {/* Phones: one labelled menu instead of four unlabeled icons */}
-                    {(library || compareTask) && (
-                        <div className="relative ml-auto sm:hidden">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button size="sm">
-                                        <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
-                                        Actions
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    id="actions-menu"
-                                    align="end"
-                                    sideOffset={8}
-                                    aria-label="Actions"
-                                    className="w-56 min-w-0 border-slate-200 bg-white p-1 text-sm dark:border-white/10 dark:bg-zinc-900"
-                                >
-                                    <DropdownMenuItem
-                                        disabled={!canSave}
-                                        onSelect={onSave}
-                                        className={menuItem}
+                        {/* Phones: one labelled menu instead of four unlabeled icons */}
+                        {(library || compareTask) && (
+                            <div data-guide="app-save" className="relative ml-auto sm:hidden">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button size="sm">
+                                            <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
+                                            Actions
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        id="actions-menu"
+                                        align="end"
+                                        sideOffset={8}
+                                        aria-label="Actions"
+                                        className="w-56 min-w-0 border-slate-200 bg-white p-1 text-sm dark:border-white/10 dark:bg-zinc-900"
                                     >
-                                        <HugeiconsIcon icon={Bookmark01Icon} size={16} />
-                                        Save to Library
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        disabled={!canShare}
-                                        onSelect={onShare}
-                                        className={menuItem}
-                                    >
-                                        <HugeiconsIcon icon={Share08Icon} size={16} />
-                                        Share a read-only link
-                                    </DropdownMenuItem>
-                                    {compareTask && (
-                                        <>
-                                            <DropdownMenuSeparator className="my-1 bg-slate-100 dark:bg-white/5" />
-                                            <DropdownMenuItem
-                                                onSelect={() =>
-                                                    onPick(isCompare ? lastTask : compareTask)
-                                                }
-                                                className={menuItem}
-                                            >
-                                                <HugeiconsIcon icon={GitCompareIcon} size={16} />
-                                                <span>
-                                                    {isCompare
-                                                        ? 'Back to the Workspace'
-                                                        : 'Compare two versions'}
-                                                </span>
-                                            </DropdownMenuItem>
-                                        </>
-                                    )}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    )}
+                                        <DropdownMenuItem
+                                            disabled={!canSave}
+                                            onSelect={onSave}
+                                            className={menuItem}
+                                        >
+                                            <HugeiconsIcon icon={Bookmark01Icon} size={16} />
+                                            Save to Library
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            disabled={!canShare}
+                                            onSelect={onShare}
+                                            className={menuItem}
+                                        >
+                                            <HugeiconsIcon icon={Share08Icon} size={16} />
+                                            Share a read-only link
+                                        </DropdownMenuItem>
+                                        {compareTask && (
+                                            <>
+                                                <DropdownMenuSeparator className="my-1 bg-slate-100 dark:bg-white/5" />
+                                                <DropdownMenuItem
+                                                    onSelect={() =>
+                                                        onPick(isCompare ? lastTask : compareTask)
+                                                    }
+                                                    className={menuItem}
+                                                >
+                                                    <HugeiconsIcon
+                                                        icon={GitCompareIcon}
+                                                        size={16}
+                                                    />
+                                                    <span>
+                                                        {isCompare
+                                                            ? 'Back to the Workspace'
+                                                            : 'Compare two versions'}
+                                                    </span>
+                                                </DropdownMenuItem>
+                                            </>
+                                        )}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        )}
 
-                    {/* Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences).
+                        {/* Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences).
                     Tools without Compare (Encode & decode) have no switch. */}
-                    {compareTask && (
-                        <Segmented
-                            ariaLabel="Mode"
-                            variant="mode"
-                            className="hidden sm:flex"
-                            items={[
-                                {
-                                    value: 'workspace',
-                                    label: <span className="hidden md:inline">Workspace</span>,
-                                    title: 'Workspace — one input, many tasks',
-                                    icon: <HugeiconsIcon icon={Wrench01Icon} size={14} />,
-                                },
-                                {
-                                    value: 'compare',
-                                    label: <span className="hidden md:inline">Compare</span>,
-                                    title: 'Compare — see what changed between two versions',
-                                    icon: (
-                                        <HugeiconsIcon
-                                            icon={GitCompareIcon}
-                                            size={14}
-                                            className="nudge nudge-spin"
-                                        />
-                                    ),
-                                },
-                            ]}
-                            value={isCompare ? 'compare' : 'workspace'}
-                            onChange={(m) => onPick(m === 'compare' ? compareTask : lastTask)}
-                        />
-                    )}
-                </div>
-            </section>
-        )
+                        {compareTask && (
+                            <Segmented
+                                ariaLabel="Mode"
+                                variant="mode"
+                                className="hidden sm:flex"
+                                items={[
+                                    {
+                                        value: 'workspace',
+                                        label: <span className="hidden md:inline">Workspace</span>,
+                                        title: 'Workspace — one input, many tasks',
+                                        icon: <HugeiconsIcon icon={Wrench01Icon} size={14} />,
+                                    },
+                                    {
+                                        value: 'compare',
+                                        label: <span className="hidden md:inline">Compare</span>,
+                                        title: 'Compare — see what changed between two versions',
+                                        icon: (
+                                            <HugeiconsIcon
+                                                icon={GitCompareIcon}
+                                                size={14}
+                                                className="nudge nudge-spin"
+                                            />
+                                        ),
+                                    },
+                                ]}
+                                value={isCompare ? 'compare' : 'workspace'}
+                                onChange={(m) => onPick(m === 'compare' ? compareTask : lastTask)}
+                            />
+                        )}
+                    </div>
+                </section>
+            )}
+        </>
     );
 }

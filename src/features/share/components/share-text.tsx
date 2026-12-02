@@ -70,6 +70,7 @@ export default function ShareText({ operation }: { operation: Operation }) {
                 colour={FORMAT[format].colour}
                 heading={
                     <input
+                        data-guide="share-title"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         maxLength={80}
@@ -80,20 +81,24 @@ export default function ShareText({ operation }: { operation: Operation }) {
                     />
                 }
                 action={
-                    <SearchSelect
-                        label="Format"
-                        placeholder="Search formats…"
-                        empty="No format matches"
-                        value={picked}
-                        onChange={setPicked}
-                        options={[
-                            {
-                                value: 'auto',
-                                label: text.trim() ? `Auto (${FORMAT[detected].label})` : 'Auto',
-                            },
-                            ...SHARE_FORMATS.map((f) => ({ value: f, label: FORMAT[f].label })),
-                        ]}
-                    />
+                    <div data-guide="share-format">
+                        <SearchSelect
+                            label="Format"
+                            placeholder="Search formats…"
+                            empty="No format matches"
+                            value={picked}
+                            onChange={setPicked}
+                            options={[
+                                {
+                                    value: 'auto',
+                                    label: text.trim()
+                                        ? `Auto (${FORMAT[detected].label})`
+                                        : 'Auto',
+                                },
+                                ...SHARE_FORMATS.map((f) => ({ value: f, label: FORMAT[f].label })),
+                            ]}
+                        />
+                    </div>
                 }
                 text={text}
                 setText={setText}
@@ -103,7 +108,7 @@ export default function ShareText({ operation }: { operation: Operation }) {
                 onFileDrop={(file) => void file.text().then(setText)}
                 meta={counts(text)}
             />
-            <Panel fill flush title="Your shared texts">
+            <Panel guide="share-links" fill flush title="Your shared texts">
                 <Motion
                     motionKey={links.length ? 'list' : 'empty'}
                     className="flex min-h-0 flex-1 flex-col overflow-y-auto"

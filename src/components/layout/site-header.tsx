@@ -91,6 +91,7 @@ export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
                                 key={t.path}
                                 {...t.link}
                                 aria-current={on ? 'page' : undefined}
+                                data-guide={t.path === '/library' ? 'app-library' : undefined}
                                 title={t.title}
                                 className={cn(TAB, tone(on))}
                             >
@@ -113,6 +114,7 @@ export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
                     <button
                         type="button"
                         data-action="open-search"
+                        data-guide="app-search"
                         onClick={onSearch}
                         className="flex h-9 w-full max-w-xs min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
                     >

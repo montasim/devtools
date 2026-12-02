@@ -19,6 +19,7 @@ import { ago, shareUrl, until } from '@/features/library/format';
 import type { LinkStat } from '@/features/library/hooks/use-link-stats';
 import type { OwnedLink } from '@/features/library/model';
 import { ToolError } from '@/features/security/components/security-results';
+import type { Operation } from '@/features/security/components/security-workspace';
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import { safeDestination } from '@/features/share/destination';
 import { linkState, useOwnLinks } from '@/features/share/components/own-links';
@@ -270,7 +271,16 @@ function Row({
  * URL shortener: paste a link, get /<code>. The chosen link fills the page (its numbers, QR code and
  * actions); every link you made is listed beside it, live ones first. They also live in Library.
  */
-export default function UrlShortener() {
+/** The address's host, for a short title ("Short link to example.com"). */
+const hostOf = (url: string) => {
+    try {
+        return new URL(url).host;
+    } catch {
+        return url.slice(0, 40);
+    }
+};
+
+export default function UrlShortener({ operation }: { operation: Operation }) {
     const create = useServerFn(createShare);
     const addLink = useLibraryStore((s) => s.addLink);
     const { links, stats, stop, clearEnded } = useOwnLinks('url-shorten');
@@ -283,6 +293,38 @@ export default function UrlShortener() {
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
     const current = links.find((l) => l.code === picked) ?? live[0] ?? ended[0];
+
+    // Save and Share keep the link on show: where it goes, until when, and its clicks so far
+    const { publish } = operation;
+    const code = current?.code;
+    const dest = current?.title ?? '';
+    const expiresAt = current?.expiresAt ?? null;
+    const state = current ? linkState(current, stats?.get(current.code)) : null;
+    const clicks = code ? stats?.get(code)?.views : undefined;
+    useEffect(() => {
+        if (!code) {
+            publish(undefined);
+            return;
+        }
+        const short = shareUrl(code);
+        const ends = expiresAt
+            ? new Date(expiresAt).toLocaleString(undefined, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+              })
+            : 'Never';
+        const cards = [
+            { label: 'Short link', text: short },
+            { label: 'Goes to', text: dest },
+            {
+                label: state === 'live' ? 'Expires' : 'Status',
+                text: state === 'live' ? ends : 'Ended',
+            },
+            ...(clicks != null ? [{ label: 'Clicks', text: String(clicks) }] : []),
+        ];
+        const text = cards.map((c) => `${c.label}: ${c.text}`).join('\n');
+        publish({ title: `Short link to ${hostOf(dest)}`, cards, text, shareText: text });
+    }, [code, dest, expiresAt, state, clicks, publish]);
 
     const shorten = async (value = url) => {
         const checked = safeDestination(value);
@@ -367,7 +409,6 @@ export default function UrlShortener() {
                     }}
                     onEnter={() => void shorten()}
                     placeholder="https://example.com/a/very/long/link?with=parameters"
-                    className="sm:max-w-2xl"
                 />
                 <BarSelect
                     label="Works for"

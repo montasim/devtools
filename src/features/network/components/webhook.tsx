@@ -229,13 +229,21 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
     };
     return (
         <div className="flex h-full min-h-[480px] flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-zinc-900">
+            <div
+                data-guide="webhook-address"
+                className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-zinc-900"
+            >
                 <span className="text-xs text-slate-500 dark:text-slate-400">Your address</span>
                 <code className="min-w-0 flex-1 basis-full truncate sm:basis-auto rounded-md bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:bg-white/5 dark:text-white">
                     {url}
                 </code>
                 <CopyChip text={url} what="webhook address" />
-                <Button variant="outline" size="sm" onClick={() => void sendTest()}>
+                <Button
+                    data-guide="webhook-test"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void sendTest()}
+                >
                     <HugeiconsIcon icon={SentIcon} size={14} />
                     Send a test
                 </Button>
@@ -254,6 +262,7 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                 className="grid min-h-0 flex-1 gap-3 max-lg:flex-none *:last:min-h-[360px] *:first:max-h-64 lg:grid-cols-[20rem_minmax(0,1fr)] lg:*:first:max-h-none"
             >
                 <Panel
+                    guide="webhook-requests"
                     fill
                     flush
                     title={`Requests${requests?.length ? ` · ${requests.length}` : ''}`}
@@ -340,6 +349,7 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                     </Motion>
                 </Panel>
                 <Panel
+                    guide="webhook-request"
                     fill
                     flush
                     title="Request"

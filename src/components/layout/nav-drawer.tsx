@@ -32,6 +32,7 @@ export function NavDrawer({ items, support }: { items: NavItem[]; support: strin
         <DialogPrimitive.Root>
             <DialogPrimitive.Trigger
                 aria-label="Open menu"
+                data-guide="app-library"
                 className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 md:hidden dark:text-slate-300 dark:hover:bg-white/5"
             >
                 <HugeiconsIcon icon={Menu01Icon} size={20} />

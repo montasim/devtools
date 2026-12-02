@@ -197,7 +197,6 @@ export function TaskOptionsBar({
                     <HugeiconsIcon icon={InformationCircleIcon} size={12} />1 item = 1 row
                 </span>
             );
-        case 'compare':
         // The delimiter to read with is one CSV setting: picked here, used by every CSV task
         case 'csv-table':
         case 'csv-validate':
@@ -346,6 +345,7 @@ export function TaskOptionsBar({
             return <CleanControl options={options} setOption={setOption} />;
         case 'sql-minify':
             return <DialectControl options={options} setOption={setOption} />;
+        case 'compare':
         case 'xml-compare':
         case 'yaml-compare':
         case 'csv-compare':

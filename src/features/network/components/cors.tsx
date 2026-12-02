@@ -265,6 +265,7 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                             <ResultActions operation={operation} filename="cors-check.txt" />
                         )}
                         <Button
+                            data-guide="cors-check"
                             variant="primary"
                             size="sm"
                             className="px-3"
@@ -277,33 +278,43 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                     </>
                 }
             >
-                <TextBox
-                    label="URL"
-                    icon={Link01Icon}
-                    value={url}
-                    onChange={setUrl}
-                    onEnter={() => void run()}
-                    placeholder="https://api.example.com/v1/items"
-                    mono
-                    type="url"
-                    className="sm:max-w-md"
-                />
-                <TextBox
-                    label="Origin"
-                    icon={GlobeIcon}
-                    value={origin}
-                    onChange={setOrigin}
-                    onEnter={() => void run()}
-                    placeholder="Origin (this site if empty)"
-                    mono
-                    className="sm:max-w-56"
-                />
-                <BarSelect
-                    label="Method"
-                    value={method}
-                    onChange={setMethod}
-                    options={METHOD_OPTIONS}
-                />
+                <div
+                    data-guide="cors-url"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-md sm:basis-auto"
+                >
+                    <TextBox
+                        label="URL"
+                        icon={Link01Icon}
+                        value={url}
+                        onChange={setUrl}
+                        onEnter={() => void run()}
+                        placeholder="https://api.example.com/v1/items"
+                        mono
+                        type="url"
+                    />
+                </div>
+                <div
+                    data-guide="cors-origin"
+                    className="flex min-w-0 flex-1 basis-full sm:max-w-56 sm:basis-auto"
+                >
+                    <TextBox
+                        label="Origin"
+                        icon={GlobeIcon}
+                        value={origin}
+                        onChange={setOrigin}
+                        onEnter={() => void run()}
+                        placeholder="Origin (this site if empty)"
+                        mono
+                    />
+                </div>
+                <div data-guide="cors-method">
+                    <BarSelect
+                        label="Method"
+                        value={method}
+                        onChange={setMethod}
+                        options={METHOD_OPTIONS}
+                    />
+                </div>
                 <TextBox
                     label="Request headers"
                     icon={TextIcon}
@@ -314,7 +325,10 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                     mono
                     className="sm:max-w-56"
                 />
-                <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <label
+                    data-guide="cors-credentials"
+                    className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"
+                >
                     <Checkbox
                         checked={credentials}
                         onCheckedChange={(v) => setCredentials(v === true)}
@@ -322,102 +336,111 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                     With credentials
                 </label>
             </Bar>
-            <Motion
-                motionKey={
-                    busy
-                        ? 'busy'
-                        : error
-                          ? 'error'
-                          : result
-                            ? JSON.stringify(result.ask) + result.data.actual.ok
-                            : 'empty'
-                }
-                className="min-h-0 flex-1 overflow-y-auto"
-            >
-                {busy ? (
-                    <WorkSkeleton kind="cors" label="Sending the preflight and the request…" />
-                ) : error || verdict?.failure ? (
-                    <div className="p-4">
-                        <ToolError
-                            message={
-                                error ||
-                                (result && !result.data.actual.ok
-                                    ? result.data.actual.error
-                                    : result && !result.data.preflight.ok
-                                      ? `The preflight failed: ${result.data.preflight.error}`
-                                      : (verdict?.failure ?? ''))
-                            }
-                        />
-                    </div>
-                ) : !result || !verdict ? (
-                    <Empty task="cors-check" title="Whether a page could read it will appear here">
-                        Type an API URL and the origin of the page that calls it. The check sends
-                        the OPTIONS preflight and the request with that Origin, as a browser would.
-                    </Empty>
-                ) : (
-                    <>
-                        <div
-                            className={cn(
-                                'flex items-center gap-3 px-4 py-3',
-                                verdict.allowed
-                                    ? 'bg-brand-50 dark:bg-brand-500/10'
-                                    : 'bg-rose-50 dark:bg-rose-500/10',
-                            )}
-                        >
-                            <HugeiconsIcon
-                                icon={verdict.allowed ? CheckmarkCircle02Icon : CancelCircleIcon}
-                                size={22}
-                                className={
-                                    verdict.allowed
-                                        ? 'text-brand-600 dark:text-brand-400'
-                                        : 'text-rose-600 dark:text-rose-400'
+            <div data-guide="cors-result" className="flex min-h-0 flex-1 flex-col">
+                <Motion
+                    motionKey={
+                        busy
+                            ? 'busy'
+                            : error
+                              ? 'error'
+                              : result
+                                ? JSON.stringify(result.ask) + result.data.actual.ok
+                                : 'empty'
+                    }
+                    className="min-h-0 flex-1 overflow-y-auto"
+                >
+                    {busy ? (
+                        <WorkSkeleton kind="cors" label="Sending the preflight and the request…" />
+                    ) : error || verdict?.failure ? (
+                        <div className="p-4">
+                            <ToolError
+                                message={
+                                    error ||
+                                    (result && !result.data.actual.ok
+                                        ? result.data.actual.error
+                                        : result && !result.data.preflight.ok
+                                          ? `The preflight failed: ${result.data.preflight.error}`
+                                          : (verdict?.failure ?? ''))
                                 }
                             />
-                            <div className="min-w-0">
-                                <p className="font-semibold text-slate-900 dark:text-white">
-                                    {verdict.allowed ? 'Allowed' : 'Blocked'}: {result.ask.method}{' '}
-                                    from <span className="font-mono">{result.ask.origin}</span>
-                                </p>
-                                <p className="text-xs text-slate-600 dark:text-slate-300">
-                                    {verdict.allowed
-                                        ? 'A page on that origin can read the response.'
-                                        : `${verdict.rows.filter((r) => r.level === 'bad').length} rule${verdict.rows.filter((r) => r.level === 'bad').length === 1 ? '' : 's'} below stop the browser from handing it over.`}{' '}
-                                    {verdict.preflighted
-                                        ? 'It sends a preflight first.'
-                                        : 'A simple request: no preflight.'}
-                                </p>
-                            </div>
-                            {result.data.actual.ok && (
-                                <span
-                                    className={cn(
-                                        'ml-auto rounded-md px-2 py-0.5 font-mono text-xs ring-1 ring-inset',
-                                        statusTone(result.data.actual.status),
-                                    )}
-                                >
-                                    {result.data.actual.status}
-                                </span>
-                            )}
                         </div>
-                        <Comparison rows={verdict.rows} />
-                        <RawHeaders
-                            sides={[
-                                ...(verdict.preflighted
-                                    ? [
-                                          {
-                                              title: 'Preflight (OPTIONS)',
-                                              side: result.data.preflight,
-                                          },
-                                      ]
-                                    : []),
-                                {
-                                    title: `Response (${result.ask.method === 'HEAD' ? 'HEAD' : 'GET'})`,
-                                    side: result.data.actual,
-                                },
-                            ]}
-                        />
-                    </>
-                )}
-            </Motion>
+                    ) : !result || !verdict ? (
+                        <Empty
+                            task="cors-check"
+                            title="Whether a page could read it will appear here"
+                        >
+                            Type an API URL and the origin of the page that calls it. The check
+                            sends the OPTIONS preflight and the request with that Origin, as a
+                            browser would.
+                        </Empty>
+                    ) : (
+                        <>
+                            <div
+                                className={cn(
+                                    'flex items-center gap-3 px-4 py-3',
+                                    verdict.allowed
+                                        ? 'bg-brand-50 dark:bg-brand-500/10'
+                                        : 'bg-rose-50 dark:bg-rose-500/10',
+                                )}
+                            >
+                                <HugeiconsIcon
+                                    icon={
+                                        verdict.allowed ? CheckmarkCircle02Icon : CancelCircleIcon
+                                    }
+                                    size={22}
+                                    className={
+                                        verdict.allowed
+                                            ? 'text-brand-600 dark:text-brand-400'
+                                            : 'text-rose-600 dark:text-rose-400'
+                                    }
+                                />
+                                <div className="min-w-0">
+                                    <p className="font-semibold text-slate-900 dark:text-white">
+                                        {verdict.allowed ? 'Allowed' : 'Blocked'}:{' '}
+                                        {result.ask.method} from{' '}
+                                        <span className="font-mono">{result.ask.origin}</span>
+                                    </p>
+                                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                                        {verdict.allowed
+                                            ? 'A page on that origin can read the response.'
+                                            : `${verdict.rows.filter((r) => r.level === 'bad').length} rule${verdict.rows.filter((r) => r.level === 'bad').length === 1 ? '' : 's'} below stop the browser from handing it over.`}{' '}
+                                        {verdict.preflighted
+                                            ? 'It sends a preflight first.'
+                                            : 'A simple request: no preflight.'}
+                                    </p>
+                                </div>
+                                {result.data.actual.ok && (
+                                    <span
+                                        className={cn(
+                                            'ml-auto rounded-md px-2 py-0.5 font-mono text-xs ring-1 ring-inset',
+                                            statusTone(result.data.actual.status),
+                                        )}
+                                    >
+                                        {result.data.actual.status}
+                                    </span>
+                                )}
+                            </div>
+                            <Comparison rows={verdict.rows} />
+                            <RawHeaders
+                                sides={[
+                                    ...(verdict.preflighted
+                                        ? [
+                                              {
+                                                  title: 'Preflight (OPTIONS)',
+                                                  side: result.data.preflight,
+                                              },
+                                          ]
+                                        : []),
+                                    {
+                                        title: `Response (${result.ask.method === 'HEAD' ? 'HEAD' : 'GET'})`,
+                                        side: result.data.actual,
+                                    },
+                                ]}
+                            />
+                        </>
+                    )}
+                </Motion>
+            </div>
         </Card>
     );
 }
