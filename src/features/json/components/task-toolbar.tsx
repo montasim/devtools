@@ -98,6 +98,19 @@ export function TaskToolbar({
                 <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
                     <h1 className="sr-only">{tool.name} workspace</h1>
 
+                    {/* How the page works (pages with a guide), first, then a divider before the tasks */}
+                    {guideFor(task) && (
+                        <>
+                            <GuideButton task={task} className="-ml-1 shrink-0" />
+                            {!single && (
+                                <span
+                                    className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
+                                    aria-hidden
+                                />
+                            )}
+                        </>
+                    )}
+
                     {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
                     {!single && (
                         <nav aria-label="Tasks" className="flex min-w-0 items-center gap-1">
@@ -139,14 +152,6 @@ export function TaskToolbar({
                             onClose={closeMenu}
                             buttonRef={moreBtn}
                         />
-                    )}
-
-                    {/* How the page works (pages with a guide); the spacer keeps it with the actions on the right */}
-                    {guideFor(task) && (
-                        <>
-                            <span className="flex-1" aria-hidden />
-                            <GuideButton task={task} className="shrink-0" />
-                        </>
                     )}
 
                     {/* Session actions: they act on the whole session (input + task + options), not just the result */}
