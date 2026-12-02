@@ -1154,3 +1154,23 @@ textarea.has-hl::selection {
         animation: nf-q 2.5s ease-in-out infinite;
     }
 }
+
+/* Guided tour: the spotlight glides from control to control; each step's card fades up */
+@media (prefers-reduced-motion: no-preference) {
+    .guide-spot {
+        transition:
+            top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: guide-in 0.25s ease-out both;
+    }
+    .guide-card {
+        animation: guide-in 0.25s ease-out 0.08s both;
+    }
+    @keyframes guide-in {
+        from {
+            opacity: 0;
+        }
+    }
+}

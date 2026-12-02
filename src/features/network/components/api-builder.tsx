@@ -187,7 +187,7 @@ function Request({ operation }: { operation: Operation }) {
                 }
             >
                 <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div data-guide="address" className="flex flex-wrap items-center gap-2">
                         <BarSelect
                             label="Method"
                             value={method}
@@ -207,19 +207,22 @@ function Request({ operation }: { operation: Operation }) {
                         />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <BarSelect
-                            label="Send via"
-                            value={via}
-                            onChange={setVia}
-                            options={[
-                                { value: 'server', label: 'Server (no CORS, public only)' },
-                                {
-                                    value: 'browser',
-                                    label: 'This browser (CORS, can reach localhost)',
-                                },
-                            ]}
-                        />
+                        <div data-guide="via">
+                            <BarSelect
+                                label="Send via"
+                                value={via}
+                                onChange={setVia}
+                                options={[
+                                    { value: 'server', label: 'Server (no CORS, public only)' },
+                                    {
+                                        value: 'browser',
+                                        label: 'This browser (CORS, can reach localhost)',
+                                    },
+                                ]}
+                            />
+                        </div>
                         <Button
+                            data-guide="send"
                             variant="primary"
                             size="sm"
                             className="ml-auto px-3"
@@ -231,7 +234,10 @@ function Request({ operation }: { operation: Operation }) {
                         </Button>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-white/10">
+                <div
+                    data-guide="parts"
+                    className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-white/10"
+                >
                     <Chips
                         label="Part"
                         value={section}
@@ -341,6 +347,7 @@ function Request({ operation }: { operation: Operation }) {
             <Panel
                 fill
                 flush
+                guide="response"
                 title="Response"
                 actions={
                     response && <ResultActions operation={operation} filename="response.txt" />
@@ -544,6 +551,7 @@ function LoadTest({ operation }: { operation: Operation }) {
                         </Button>
                     ) : (
                         <Button
+                            data-guide="run"
                             variant="primary"
                             size="sm"
                             className="px-3"
@@ -557,7 +565,7 @@ function LoadTest({ operation }: { operation: Operation }) {
                 }
             >
                 <div className="min-h-0 flex-1 overflow-y-auto">
-                    <div className="grid gap-2 p-3">
+                    <div data-guide="targets" className="grid gap-2 p-3">
                         {targets.map((t, i) => (
                             <div
                                 key={i}
@@ -612,36 +620,47 @@ function LoadTest({ operation }: { operation: Operation }) {
                     </div>
                     <GroupBand title="Settings" count="" />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-3">
-                        <BarSelect
-                            label="Method"
-                            value={method}
-                            onChange={setMethod}
-                            options={[
-                                { value: 'GET', label: 'GET' },
-                                { value: 'HEAD', label: 'HEAD' },
-                            ]}
-                        />
-                        <BarSelect
-                            label="Routing"
-                            value={algorithm}
-                            onChange={setAlgorithm}
-                            options={ALGORITHMS}
-                        />
-                        <NumberField
-                            label="Requests"
-                            value={total}
-                            onChange={setTotal}
-                            min={1}
-                            width="w-20"
-                        />
-                        <NumberField
-                            label="At a time"
-                            value={concurrency}
-                            onChange={setConcurrency}
-                            min={1}
-                            width="w-16"
-                        />
+                        <div
+                            data-guide="routing"
+                            className="flex flex-wrap items-center gap-x-4 gap-y-3"
+                        >
+                            <BarSelect
+                                label="Method"
+                                value={method}
+                                onChange={setMethod}
+                                options={[
+                                    { value: 'GET', label: 'GET' },
+                                    { value: 'HEAD', label: 'HEAD' },
+                                ]}
+                            />
+                            <BarSelect
+                                label="Routing"
+                                value={algorithm}
+                                onChange={setAlgorithm}
+                                options={ALGORITHMS}
+                            />
+                        </div>
+                        <div
+                            data-guide="volume"
+                            className="flex flex-wrap items-center gap-x-4 gap-y-3"
+                        >
+                            <NumberField
+                                label="Requests"
+                                value={total}
+                                onChange={setTotal}
+                                min={1}
+                                width="w-20"
+                            />
+                            <NumberField
+                                label="At a time"
+                                value={concurrency}
+                                onChange={setConcurrency}
+                                min={1}
+                                width="w-16"
+                            />
+                        </div>
                         <label
+                            data-guide="status"
                             className="flex cursor-pointer items-center gap-1.5 text-xs"
                             title="Read status codes (the servers must allow this site with CORS)"
                         >
@@ -662,6 +681,7 @@ function LoadTest({ operation }: { operation: Operation }) {
             <Panel
                 fill
                 flush
+                guide="results"
                 title="Results"
                 actions={
                     stats &&

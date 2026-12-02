@@ -181,6 +181,7 @@ export function Panel({
     className,
     fill,
     flush,
+    guide,
 }: {
     title: string;
     actions?: ReactNode;
@@ -189,9 +190,12 @@ export function Panel({
     fill?: boolean;
     /** Edge-to-edge rows that scroll themselves: no reserved scrollbar strip on the right. */
     flush?: boolean;
+    /** Marks the panel for the page's guided tour (`data-guide`). */
+    guide?: string;
 }) {
     return (
         <section
+            data-guide={guide}
             className={cn(
                 'flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900',
                 fill && 'min-h-0 flex-1',
