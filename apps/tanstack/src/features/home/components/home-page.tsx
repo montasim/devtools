@@ -1,12 +1,12 @@
 import { SiteFooter } from '@/components/layout/site-footer';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 
-import { ContinueSection } from './continue-section';
-import { Hero } from './hero';
-import { HowItWorks, WhySection } from './info-sections';
-import { ToolsSection } from './tools-section';
+import { Categories, Closing, Features, FormatStrip, LandingHero, Steps } from './landing';
 
-/** The landing page (prototype json/home.html). Only this area scrolls, so the scrollbar starts below the header. */
+/**
+ * The landing page: what this is and why it's good, then the ways in. The tools themselves live
+ * on /tools. Only this area scrolls, so the scrollbar starts below the header.
+ */
 export function HomePage() {
     const ref = useScrollReveal<HTMLElement>();
     return (
@@ -16,11 +16,12 @@ export function HomePage() {
             data-motion
             className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
         >
-            <Hero />
-            <ContinueSection />
-            <ToolsSection />
-            <HowItWorks />
-            <WhySection />
+            <LandingHero />
+            <FormatStrip />
+            <Features />
+            <Categories />
+            <Steps />
+            <Closing />
             <SiteFooter />
         </main>
     );

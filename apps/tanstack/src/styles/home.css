@@ -21,14 +21,6 @@
     opacity: 0;
 }
 
-@keyframes glow-drift {
-    from {
-        transform: translate(-3%, 2%) scale(1);
-    }
-    to {
-        transform: translate(3%, -3%) scale(1.06);
-    }
-}
 @keyframes line-in {
     from {
         opacity: 0;
@@ -50,21 +42,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
     /* ---- Landing hero demo ---- */
-    .hero-glow {
-        position: absolute;
-        inset: -1.5rem -1rem;
-        z-index: 0;
-        pointer-events: none;
-        filter: blur(36px);
-        opacity: 0.5;
-        background:
-            radial-gradient(60% 55% at 25% 30%, rgb(47 168 102 / 0.35), transparent 70%),
-            radial-gradient(55% 50% at 80% 70%, rgb(14 165 233 / 0.28), transparent 70%);
-        animation: glow-drift 14s ease-in-out infinite alternate;
-    }
-    .dark .hero-glow {
-        opacity: 0.35;
-    }
     .hero-pill {
         transition:
             transform 0.4s var(--ease-out),
@@ -111,23 +88,6 @@
         filter: none;
     }
 
-    /* ---- Cards lift a little on hover; their icon gives a small nudge ---- */
-    #tool-groups a,
-    #continue-list button {
-        transition:
-            transform 0.25s var(--ease-out),
-            box-shadow 0.25s ease,
-            border-color 0.2s ease;
-    }
-    #tool-groups a:hover,
-    #continue-list button:hover {
-        transform: translateY(-2px);
-    }
-    #tool-groups a:hover .size-10 svg,
-    #continue-list button:hover .size-10 svg {
-        animation: icon-nudge 0.45s var(--ease-out);
-    }
-
     /* ---- "All tools" menu: groups cascade in; an item's icon grows on hover ---- */
     [data-tools-menu][data-state='open'] [data-tools-group] {
         animation: rise 0.35s var(--ease-out) both;
@@ -149,5 +109,166 @@
     }
     [data-tool-item]:hover svg {
         transform: scale(1.12);
+    }
+}
+
+/* ==========================================================================
+   Landing page sections (landing.tsx). Quiet motion only: things rise into
+   place, one chip at a time lights up, the formats line drifts. Nothing moves
+   with reduced motion.
+   ========================================================================== */
+
+/* The marquee's second copy only exists to loop; without motion it stays clipped away */
+.landing-marquee {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+@keyframes landing-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+@keyframes landing-window-in {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes landing-chip {
+    0%,
+    12% {
+        border-color: rgb(47 168 102 / 0.55);
+        background: rgb(240 253 244);
+        color: rgb(21 128 61);
+        transform: translateY(-2px);
+    }
+    20%,
+    100% {
+        transform: none;
+    }
+}
+@keyframes landing-breathe {
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 10px rgb(47 168 102 / 0.08);
+    }
+}
+@keyframes landing-press {
+    0%,
+    70%,
+    100% {
+        transform: none;
+        border-bottom-width: 4px;
+    }
+    78% {
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+}
+@keyframes landing-row-in {
+    0%,
+    10% {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    25%,
+    85% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The demo window settles in under the pitch */
+    .landing-window {
+        animation: landing-window-in 1s var(--ease-out) 0.45s both;
+    }
+
+    .landing-marquee-track {
+        animation: landing-marquee 48s linear infinite;
+    }
+    .landing-marquee:hover .landing-marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* Feature tiles and category cards lift a little */
+    .landing-tile,
+    .landing-card {
+        transition:
+            transform 0.3s var(--ease-out),
+            box-shadow 0.3s ease,
+            border-color 0.2s ease;
+    }
+    .landing-tile:hover,
+    .landing-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-soft);
+    }
+
+    /* One task chip at a time, in turn */
+    .landing-chip {
+        animation: landing-chip 6s var(--ease-out) infinite;
+        animation-delay: calc(var(--k) * 1s);
+    }
+    .dark .landing-chip {
+        animation-name: none;
+    }
+    .landing-lock {
+        animation: landing-breathe 3.2s ease-in-out infinite;
+    }
+    .landing-key:last-child {
+        animation: landing-press 2.6s var(--ease-out) infinite;
+    }
+    .landing-key:first-child {
+        animation: landing-press 2.6s var(--ease-out) -0.08s infinite;
+    }
+    .landing-row {
+        animation: landing-row-in 5s var(--ease-out) infinite both;
+        animation-delay: calc(var(--k) * 0.35s);
+    }
+
+    /* The steps' line draws from left to right as it comes on screen */
+    [data-motion] .landing-line[data-reveal] {
+        transform: scaleX(0);
+        transform-origin: left;
+        filter: none;
+        transition: transform 1.2s var(--ease-out) 0.2s;
+    }
+    [data-motion] .landing-line[data-reveal].is-in {
+        transform: scaleX(1);
+    }
+}
+
+/* The hero's two floating facts drift a few pixels, slowly and out of step */
+@keyframes landing-float {
+    50% {
+        transform: translateY(-6px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .landing-float {
+        animation: landing-float 5s ease-in-out infinite;
+    }
+}
+
+/* Hero tour: a bar fills while each result stays up; the task name settles in */
+@keyframes hero-progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hero-progress {
+        animation: hero-progress linear both;
+    }
+    .hero-task {
+        animation: line-in 0.4s var(--ease-out) both;
     }
 }
