@@ -1,19 +1,19 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 
-import { TASKS, type TaskId, TOOLS } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { sendMail } from '@/server/email/mailer.server';
-import { renderContentEmail } from '@/server/email/content-email';
-import { renderShareLinkEmail } from '@/server/email/share-link-email';
 import { env } from '@/server/env.server';
 
 import { safeDestination } from './destination';
+import { contentMail, linkMail, ownLiveLink } from './share-mail.server';
 
 import { rateLimit } from '../../../../../lib/rate-limit';
 
 import {
     codeSchema,
     createShareInput,
+    designedEmailInput,
     EXPIRY,
     emailContentInput,
     emailInput,
@@ -168,19 +168,7 @@ export const getLinkStats = createServerFn({ method: 'POST' })
 export const emailShare = createServerFn({ method: 'POST' })
     .validator(emailInput)
     .handler(async ({ data }) => {
-        const link = await findLink(data.code);
-        if (!link || link.ownerTokenHash !== sha256(data.ownerToken))
-            throw new Error('You can only email links you created on this device.');
-        if (linkState(link) !== 'live')
-            throw new Error('This link no longer opens, so it can’t be sent.');
-        const mail = renderShareLinkEmail({
-            url: `${origin()}/${link.code}`,
-            title: link.title,
-            taskLabel: TASKS[link.task as TaskId]?.label ?? 'JSON',
-            expiresAt: link.expiresAt,
-            protectedByPassword: !!link.passwordHash,
-            note: data.note,
-        });
+        const mail = linkMail(await ownLiveLink(data.code, data.ownerToken), origin(), data.note);
         await sendMail({ to: data.to, ...mail });
         return { sent: true };
     });
@@ -193,13 +181,20 @@ export const emailContent = createServerFn({ method: 'POST' })
             getRequest().headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
         if (!rateLimit(`${address}:email-content`, { limit: 5, windowMs: 10 * 60_000 }).success)
             throw new Error('Too many emails for now — try again in a few minutes.');
-        const def = TASKS[data.task];
-        const mail = renderContentEmail({
-            source: `${TOOLS[def.tool].name} · ${def.label}`,
-            title: data.title,
-            note: data.note,
-            content: data.content,
-        });
-        await sendMail({ to: data.to, ...mail });
+        await sendMail({ to: data.to, ...contentMail(data) });
         return { sent: true };
+    });
+
+/**
+ * The same designed email, rendered for copying into your own Gmail or Outlook draft (a compose
+ * link can only carry plain text, but a pasted email keeps its design). Nothing is sent.
+ */
+export const designedEmail = createServerFn({ method: 'POST' })
+    .validator(designedEmailInput)
+    .handler(async ({ data }) => {
+        const mail =
+            data.kind === 'link'
+                ? linkMail(await ownLiveLink(data.code, data.ownerToken), origin(), data.note)
+                : contentMail(data);
+        return { html: mail.html, text: mail.text, subject: mail.subject };
     });

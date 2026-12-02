@@ -87,3 +87,12 @@ export const emailContentInput = z.object({
         .min(1)
         .max(MAX_EMAIL_CONTENT, 'This is too long to email — download it or share a link instead'),
 });
+
+/** The designed email, rendered to copy into your own mailbox (nothing is sent). */
+export const designedEmailInput = z.discriminatedUnion('kind', [
+    ownerInput.extend({
+        kind: z.literal('link'),
+        note: z.string().trim().max(500).optional(),
+    }),
+    emailContentInput.omit({ to: true }).extend({ kind: z.literal('content') }),
+]);

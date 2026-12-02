@@ -24,13 +24,24 @@ export interface Draft {
 
 const WHEN: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
 
+/**
+ * The sign-off every draft ends with. A draft opened in Gmail or Outlook can only be plain text
+ * (no images, no styling), so this is all the branding it can carry.
+ */
+const signature = (origin: string) => [
+    '',
+    '—',
+    'Sent with DevTools · free developer tools that run in your browser',
+    origin,
+];
+
 /** First-person wording: the person sends it from their own address. */
 export function linkDraft(m: LinkDraftInput, to = ''): Draft {
-    const name = m.title || `a JSON ${m.taskLabel.toLowerCase()} result`;
+    const name = m.title ? `"${m.title}"` : `a ${m.taskLabel.toLowerCase()} result`;
     const lines = [
         'Hi,',
         '',
-        `I'm sharing ${m.title ? `"${m.title}"` : name} with you on DevTools:`,
+        `I'm sharing ${name} with you on DevTools. Open it here:`,
         m.url,
         ...(m.note?.trim() ? ['', m.note.trim()] : []),
         '',
@@ -41,10 +52,13 @@ export function linkDraft(m: LinkDraftInput, to = ''): Draft {
             ? ["It's password-protected — I'll send you the password separately."]
             : []),
         'It opens as a read-only copy.',
+        ...signature(new URL(m.url).origin),
     ];
     return {
         to: to.trim(),
-        subject: m.title ? `${m.title} — shared with you` : 'Shared with you on DevTools',
+        subject: m.title
+            ? `${m.title} · shared with you on DevTools`
+            : 'Shared with you on DevTools',
         body: lines.join('\n'),
     };
 }
@@ -69,13 +83,15 @@ export function composeUrl(provider: MailProvider, d: Draft): string {
 
 /** The content itself as a draft: an optional note, then the text. */
 export function contentDraft(
-    m: { source: string; title?: string; note?: string; text: string },
+    m: { source: string; title?: string; note?: string; text: string; origin: string },
     to = '',
 ): Draft {
     return {
         to: to.trim(),
-        subject: m.title?.trim() || `${m.source} result`,
-        body: [...(m.note?.trim() ? [m.note.trim(), ''] : []), m.text].join('\n'),
+        subject: `${m.title?.trim() || `${m.source} result`} · from DevTools`,
+        body: [...(m.note?.trim() ? [m.note.trim(), ''] : []), m.text, ...signature(m.origin)].join(
+            '\n',
+        ),
     };
 }
 

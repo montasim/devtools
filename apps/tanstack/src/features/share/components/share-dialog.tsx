@@ -56,7 +56,7 @@ import {
     type MailProvider,
 } from '../compose-email';
 import { type Expiry, MAX_EMAIL_CONTENT, type ShareOptions } from '../schemas';
-import { createShare, emailContent, emailShare } from '../share.functions';
+import { createShare, designedEmail, emailContent, emailShare } from '../share.functions';
 
 interface ShareDialogProps {
     open: boolean;
@@ -551,6 +551,7 @@ function SendRow({
     blocked,
     draft,
     note,
+    designed,
 }: {
     sending: boolean;
     to: string;
@@ -559,7 +560,34 @@ function SendRow({
     blocked?: string;
     draft: (m: MailProvider) => string;
     note?: React.ReactNode;
+    /** Renders the designed email (as Send now sends it) for copying into a draft. */
+    designed: () => Promise<{ html: string; text: string }>;
 }) {
+    const [copied, setCopied] = useState(false);
+    // The clipboard write starts inside the click (browsers require that); its content follows
+    const copyDesigned = () => {
+        const mail = designed();
+        navigator.clipboard
+            .write([
+                new ClipboardItem({
+                    'text/html': mail.then((m) => new Blob([m.html], { type: 'text/html' })),
+                    'text/plain': mail.then((m) => new Blob([m.text], { type: 'text/plain' })),
+                }),
+            ])
+            .then(
+                () => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2500);
+                    toast.success('Designed email copied: open a draft and paste it in (Ctrl+V)');
+                },
+                (err: unknown) =>
+                    toast.error(
+                        err instanceof Error && err.message
+                            ? err.message
+                            : 'Couldn’t copy the email. Try again, or use Send now.',
+                    ),
+            );
+    };
     return (
         <div className="mt-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -631,6 +659,25 @@ function SendRow({
                     note
                 )}
             </p>
+            {/* A draft opened from a link can only hold plain text; a pasted email keeps its design */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+                <span className="min-w-0 flex-1 basis-56">
+                    Drafts open as plain text. To keep the design, copy it, open a draft and paste
+                    it in.
+                </span>
+                <button
+                    type="button"
+                    onClick={copyDesigned}
+                    disabled={!!blocked}
+                    className={cn(
+                        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5',
+                        copied && 'copied',
+                    )}
+                >
+                    <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} />
+                    {copied ? 'Copied' : 'Copy designed email'}
+                </button>
+            </div>
         </div>
     );
 }
@@ -638,6 +685,7 @@ function SendRow({
 function EmailLinkForm({ created, taskLabel }: { created: Created; taskLabel: string }) {
     const { code, ownerToken } = created;
     const email = useServerFn(emailShare);
+    const render = useServerFn(designedEmail);
     const [to, setTo] = useState('');
     const [note, setNote] = useState('');
     const [sending, setSending] = useState(false);
@@ -734,6 +782,11 @@ function EmailLinkForm({ created, taskLabel }: { created: Created; taskLabel: st
                         sending={sending}
                         to={to}
                         sentTo={sentTo}
+                        designed={() =>
+                            render({
+                                data: { kind: 'link', code, ownerToken, note: note || undefined },
+                            })
+                        }
                         note="They get the link and your note. The content stays behind the link."
                         draft={(m) =>
                             composeUrl(
@@ -772,6 +825,7 @@ function EmailContentForm({
     onSent: () => void;
 }) {
     const send = useServerFn(emailContent);
+    const render = useServerFn(designedEmail);
     const [to, setTo] = useState('');
     const [note, setNote] = useState('');
     const [title, setTitle] = useState('');
@@ -804,7 +858,7 @@ function EmailContentForm({
         }
     };
 
-    const draft = contentDraft({ source, title, note, text }, to);
+    const draft = contentDraft({ source, title, note, text, origin: window.location.origin }, to);
     return (
         <form
             id="share-email-content"
@@ -857,6 +911,17 @@ function EmailContentForm({
             <SendRow
                 sending={sending}
                 to={to}
+                designed={() =>
+                    render({
+                        data: {
+                            kind: 'content',
+                            task,
+                            content: text,
+                            note: note || undefined,
+                            title: title.trim() || undefined,
+                        },
+                    })
+                }
                 blocked={
                     tooLong
                         ? `${sizeLabel(text)} is too long to email. Download it or share a link instead.`
