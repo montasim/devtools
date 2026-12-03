@@ -1,3 +1,9 @@
+import {
+    AiChat02Icon,
+    DashboardSquare01Icon,
+    Key01Icon,
+    PlugSocketIcon,
+} from '@hugeicons/core-free-icons';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
@@ -12,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { API_ENDPOINTS } from '../endpoints';
 import { mcpToolName } from '../openapi';
 import { CARD, Section } from './api-keys-page';
+import { IconTile, McpArt, PageHero } from './page-art';
 
 const CLIENTS = [
     { value: 'claude-code', label: 'Claude Code' },
@@ -91,17 +98,18 @@ export function McpPage() {
             className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
         >
             <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
-                <header className="mb-6">
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                        MCP server
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        Let your AI assistant use every DevTools tool: {COUNT} tools, the same as
-                        the pages and the REST API. It needs your API key.
-                    </p>
-                </header>
+                <PageHero
+                    title="MCP server"
+                    lede={`Let your AI assistant use every DevTools tool: ${COUNT} MCP tools covering all ${GROUPS.length} tools on the site, the same as the pages and the REST API. It needs your API key.`}
+                    steps={[
+                        { icon: Key01Icon, label: 'Get an API key' },
+                        { icon: PlugSocketIcon, label: 'Add the server' },
+                        { icon: AiChat02Icon, label: 'Ask your assistant' },
+                    ]}
+                    art={<McpArt />}
+                />
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                    <Section title="1. Your API key">
+                    <Section title="1. Your API key" icon={Key01Icon}>
                         <p className={muted}>
                             The MCP server uses the same key as the REST API, with the same limit
                             (300 calls a minute).{' '}
@@ -124,7 +132,7 @@ export function McpPage() {
                             saved or sent.
                         </p>
                     </Section>
-                    <Section title="2. Connect your assistant">
+                    <Section title="2. Connect your assistant" icon={PlugSocketIcon}>
                         <Chips label="Client" items={CLIENTS} value={client} onChange={setClient} />
                         <div className="grid gap-2">
                             <p className={muted}>{where}</p>
@@ -145,7 +153,8 @@ export function McpPage() {
                     </Section>
                 </div>
                 <section className={cn(CARD, 'mt-3')}>
-                    <header className="flex min-h-11 items-center border-b border-slate-200 px-4 dark:border-white/10">
+                    <header className="flex min-h-11 items-center gap-2.5 border-b border-slate-200 px-4 dark:border-white/10">
+                        <IconTile icon={DashboardSquare01Icon} />
                         <h2 className="text-sm font-semibold">Tools ({COUNT})</h2>
                     </header>
                     <div className="grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
