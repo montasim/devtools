@@ -89,6 +89,10 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 
 Every tool page gets a REST API that does everything the page does (the JSON tool is the model).
 
+**Exception: the image tools** (resize, compress, convert, favicons) have no API. They work on the
+user's files in the browser and never upload them; an API would mean sending images to the server.
+A new page that only works on local files can be exempt in the same way: say so here.
+
 - **Endpoints** — one list per tool in `src/features/api/<tool>-endpoints.ts` (see `json-endpoints.ts`),
   added to `API_ENDPOINTS` in `src/features/api/endpoints.ts`: each task's slug, options as a zod schema
   with the page's defaults, the `result` shape, the `output` language, `raws` for extra outputs, and

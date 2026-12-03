@@ -52,6 +52,7 @@ export const shareOptionsSchema = z
         shareFormat: z.enum(SHARE_FORMATS),
         skinTone: z.string().max(20),
         textCase: z.enum(TEXT_CASES.map((c) => c.value) as [TextCase, ...TextCase[]]),
+        jsonPath: z.string().max(2000),
         textClean: z.array(z.enum(CLEAN_STEPS.map((c) => c.value) as [CleanStep, ...CleanStep[]])),
     })
     .partial();

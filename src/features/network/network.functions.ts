@@ -251,3 +251,81 @@ export const emptyInbox = createServerFn({ method: 'POST' })
         clearInbox(data.id);
         return { ok: true };
     });
+
+// ---------- SSL/TLS, WHOIS (RDAP), link preview, robots.txt and sitemaps ----------
+
+const hostInput = z.string().trim().min(1).max(253);
+const urlInput = z.string().trim().min(1).max(4096);
+
+/** Throw the guard's plain-words message (blocked, DNS, timeout…) instead of the raw error. */
+async function plainly<T>(work: () => Promise<T>): Promise<T> {
+    const { fetchErrorMessage } = await import('./safe-fetch.server');
+    try {
+        return await work();
+    } catch (e) {
+        throw new Error(fetchErrorMessage(e));
+    }
+}
+
+/** A host's certificate chain, trust, hostname match, protocol and cipher, and the TLS versions it accepts. */
+export const checkTls = createServerFn({ method: 'POST' })
+    .validator(z.object({ host: hostInput, port: z.number().int().min(1).max(65535).default(443) }))
+    .handler(async ({ data }) => {
+        limit('tls', 20);
+        const { checkTlsHost } = await import('./lookups.server');
+        return plainly(() => checkTlsHost(data.host, data.port));
+    });
+
+/** A domain's registration from its registry's RDAP server. */
+export const lookupWhois = createServerFn({ method: 'POST' })
+    .validator(z.object({ domain: hostInput }))
+    .handler(async ({ data }) => {
+        limit('whois', 20);
+        const { lookupRdapDomain } = await import('./lookups.server');
+        return plainly(() => lookupRdapDomain(data.domain));
+    });
+
+/** A page's link-preview tags, and whether its preview image is there. */
+export const previewLink = createServerFn({ method: 'POST' })
+    .validator(z.object({ url: urlInput }))
+    .handler(async ({ data }) => {
+        limit('og', 30);
+        const { fetchText, probeImage } = await import('./lookups.server');
+        const { readMeta } = await import('./og');
+        return plainly(async () => {
+            const page = await fetchText(data.url, 'text/html,application/xhtml+xml');
+            if (page.status >= 400) throw new Error(`The page answered ${page.status}`);
+            if (page.type && !/html|xml/i.test(page.type))
+                throw new Error(`That address is ${page.type.split(';')[0]}, not a web page`);
+            const meta = readMeta(page.body, page.url);
+            const image = meta.image ? await probeImage(meta.image) : null;
+            return { status: page.status, time: page.time, redirects: page.redirects, meta, image };
+        });
+    });
+
+/** A site's robots.txt (from its origin), as text with the status it came with. */
+export const fetchRobots = createServerFn({ method: 'POST' })
+    .validator(z.object({ url: urlInput }))
+    .handler(async ({ data }) => {
+        limit('robots', 30);
+        const { fetchText } = await import('./lookups.server');
+        return plainly(async () => {
+            const raw = /^[a-z]+:\/\//i.test(data.url) ? data.url : `https://${data.url}`;
+            const origin = new URL(raw).origin;
+            const r = await fetchText(`${origin}/robots.txt`, 'text/plain,*/*');
+            return { url: r.url, status: r.status, text: r.status < 400 ? r.body : '' };
+        });
+    });
+
+/** A sitemap and, for an index, the sitemaps it lists. */
+export const checkSitemap = createServerFn({ method: 'POST' })
+    .validator(z.object({ url: urlInput }))
+    .handler(async ({ data }) => {
+        limit('sitemap', 10);
+        const { crawlSitemap } = await import('./lookups.server');
+        const { sitemapIssues } = await import('./sitemap');
+        return plainly(async () => {
+            const crawl = await crawlSitemap(data.url);
+            return { ...crawl, issues: sitemapIssues(data.url, crawl.files, crawl.urls) };
+        });
+    });

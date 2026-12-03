@@ -35,6 +35,8 @@ export interface TaskOptions {
     textCase: TextCase;
     /** Text tools Clean up: the steps to apply (always run in their listed order). */
     textClean: CleanStep[];
+    /** JSON Query: the JSONPath query. */
+    jsonPath: string;
 }
 
 export interface CompareOptions {
@@ -64,4 +66,5 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     skinTone: 'default',
     textCase: 'title',
     textClean: ['trim-lines', 'spaces', 'empty'],
+    jsonPath: '$.*',
 };

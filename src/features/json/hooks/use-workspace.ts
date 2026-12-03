@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useLibraryStore } from '@/stores/library-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 
-import { csvPathLines, pathLines, xmlPathLines, yamlPathLines } from '../engine';
+import { csvPathLines, pathLines, withoutValues, xmlPathLines, yamlPathLines } from '../engine';
 import type { LineMark } from '../components/code-editor';
 import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
 import { keepsInLibrary, TASKS, type TaskId, taskLink, toolOf } from '../tasks/registry';
@@ -145,10 +145,16 @@ export function useWorkspace(task: TaskId) {
     // Remember successful work for My library → Recent (a quiet moment after typing stops)
     useEffect(() => {
         if (outcome.status !== 'ok' || !keepsInLibrary(task)) return;
-        const t = window.setTimeout(
-            () => remember({ task, content: text, contentB: isCompare ? compareB : undefined }),
-            2500,
-        );
+        const t = window.setTimeout(() => {
+            // Recent never keeps a .env file's values
+            const keep = (t: string) =>
+                TASKS[task].tool === 'env' ? withoutValues(t, TASKS[task].input === 'json') : t;
+            remember({
+                task,
+                content: keep(text),
+                contentB: isCompare ? keep(compareB) : undefined,
+            });
+        }, 2500);
         return () => window.clearTimeout(t);
     }, [outcome.status, task, text, compareB, isCompare, remember]);
 

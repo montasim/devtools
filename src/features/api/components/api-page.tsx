@@ -160,6 +160,8 @@ function outputLanguage(e: Endpoint, body: string): Language {
 const FILE: Partial<Record<Language, [string, string]>> = {
     json: ['json', 'application/json'],
     yaml: ['yaml', 'application/yaml'],
+    toml: ['toml', 'application/toml'],
+    env: ['env', 'text/plain'],
     typescript: ['ts', 'text/typescript'],
     csv: ['csv', 'text/csv'],
     xml: ['xml', 'application/xml'],

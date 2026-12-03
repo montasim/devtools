@@ -43,7 +43,7 @@ import { type Endpoint, type Ran } from './endpoint';
  */
 
 /** A result for the shell, carrying what `shape` reads back (`copy` is what ?raw=1 sends). */
-const carrying = <T>(copy: string, filename: string, data: T, mime = 'text/plain') =>
+export const carrying = <T>(copy: string, filename: string, data: T, mime = 'text/plain') =>
     ({
         view: { kind: 'code', text: copy, language: 'text', wrap: true },
         copy,
@@ -51,8 +51,8 @@ const carrying = <T>(copy: string, filename: string, data: T, mime = 'text/plain
         mime,
         data,
     }) as TaskResult & { data: T };
-const dataOf = <T>(r: Ran) => (r.result as TaskResult & { data: T }).data;
-const asData = (r: Ran) => dataOf<object>(r);
+export const dataOf = <T>(r: Ran) => (r.result as TaskResult & { data: T }).data;
+export const asData = (r: Ran) => dataOf<object>(r);
 
 const count = z.number().int().min(1).max(50).default(5).describe('How many to make (1–50)');
 

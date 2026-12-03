@@ -172,9 +172,12 @@ function readOid(node: Asn1Node): string {
 
 function readString(node: Asn1Node): string {
     if (node.tag === 0x0c) return decodeUtf8(node.value);
-    if (node.tag === 0x13 || node.tag === 0x16 || node.tag === 0x1a) {
+    // Printable, IA5, Visible, Numeric and Teletex strings, and the text kinds of a general name
+    // (email, DNS name, URI: tags [1], [2], [6])
+    if ([0x12, 0x13, 0x14, 0x16, 0x1a, 0x81, 0x82, 0x86].includes(node.tag)) {
         return decodeUtf8(node.value);
     }
+    if (node.tag === 0x1e) return new TextDecoder('utf-16be').decode(node.value);
     if (node.tag === 0x0e) return decodeUtf8(node.value);
     if (node.tag === 0x05 && node.value.length === 0) return '';
     if (node.tag === 0x04) return decodeUtf8(node.value);
