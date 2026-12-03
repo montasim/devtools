@@ -377,25 +377,11 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
 
     return (
         <Card label="URL shortener">
-            <Bar
-                className="gap-x-3"
-                actions={
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className="px-3"
-                        disabled={busy || !url.trim()}
-                        onClick={() => void shorten()}
-                    >
-                        <HugeiconsIcon icon={LinkSquare01Icon} size={14} />
-                        {busy ? 'Shortening…' : 'Shorten'}
-                    </Button>
-                }
-            >
+            <Bar className="gap-x-3">
                 <TextBox
                     label="Link to shorten"
                     icon={Link01Icon}
-                    type="url"
+                    multiline
                     value={url}
                     onChange={(v) => {
                         setUrl(v);
@@ -404,12 +390,25 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                     onEnter={() => void shorten()}
                     placeholder="https://example.com/a/very/long/link?with=parameters"
                 />
-                <BarSelect
-                    label="Works for"
-                    value={expiry}
-                    onChange={setExpiry}
-                    options={EXPIRES}
-                />
+                {/* How long it works, then Shorten at the right edge, on one row (phones too) */}
+                <div className="flex grow items-center gap-2 sm:grow-0">
+                    <BarSelect
+                        label="Works for"
+                        value={expiry}
+                        onChange={setExpiry}
+                        options={EXPIRES}
+                    />
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="ml-auto px-3"
+                        disabled={busy || !url.trim()}
+                        onClick={() => void shorten()}
+                    >
+                        <HugeiconsIcon icon={LinkSquare01Icon} size={14} />
+                        {busy ? 'Shortening…' : 'Shorten'}
+                    </Button>
+                </div>
             </Bar>
             {error && (
                 <div className="border-b border-slate-200 p-4 dark:border-white/10">

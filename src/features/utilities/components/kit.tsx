@@ -1,5 +1,5 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { useId, type ReactNode } from 'react';
+import { type KeyboardEvent, useId, type ReactNode } from 'react';
 
 import { BOX, FIELD } from '@/features/json/components/quick-input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
@@ -115,6 +115,7 @@ export function TextBox({
     type = 'text',
     onEnter,
     invalid,
+    multiline = false,
 }: {
     label: string;
     value: string;
@@ -127,34 +128,60 @@ export function TextBox({
     onEnter?: () => void;
     /** Shown in red at the end of the box (what is wrong with the input). */
     invalid?: string;
+    /** A text area that wraps and grows (long links); Enter still submits, line breaks are dropped. */
+    multiline?: boolean;
 }) {
+    const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && onEnter) {
+            e.preventDefault();
+            onEnter();
+        }
+    };
     return (
         <label
             className={cn(
                 BOX,
-                'items-center',
+                multiline ? 'items-start py-1.5' : 'items-center',
                 invalid && 'border-rose-300 dark:border-rose-500/40',
                 className,
             )}
         >
-            <HugeiconsIcon icon={icon} size={16} className="shrink-0 text-slate-400" />
-            <input
-                aria-label={label}
-                aria-invalid={!!invalid}
-                type={type}
-                value={value}
-                placeholder={placeholder}
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(e) => onChange(e.target.value)}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' && onEnter) {
-                        e.preventDefault();
-                        onEnter();
-                    }
-                }}
-                className={cn(FIELD, 'h-[30px]', mono && 'font-mono')}
+            <HugeiconsIcon
+                icon={icon}
+                size={16}
+                className={cn('shrink-0 text-slate-400', multiline && 'mt-0.5')}
             />
+            {multiline ? (
+                <textarea
+                    aria-label={label}
+                    aria-invalid={!!invalid}
+                    value={value}
+                    placeholder={placeholder}
+                    spellCheck={false}
+                    autoComplete="off"
+                    rows={2}
+                    onChange={(e) => onChange(e.target.value.replace(/\s*[\r\n]+\s*/g, ''))}
+                    onKeyDown={onKeyDown}
+                    className={cn(
+                        FIELD,
+                        'max-h-32 min-h-10 resize-none leading-5 break-all [field-sizing:content]',
+                        mono && 'font-mono',
+                    )}
+                />
+            ) : (
+                <input
+                    aria-label={label}
+                    aria-invalid={!!invalid}
+                    type={type}
+                    value={value}
+                    placeholder={placeholder}
+                    spellCheck={false}
+                    autoComplete="off"
+                    onChange={(e) => onChange(e.target.value)}
+                    onKeyDown={onKeyDown}
+                    className={cn(FIELD, 'h-[30px]', mono && 'font-mono')}
+                />
+            )}
             {invalid && (
                 <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
                     {invalid}
