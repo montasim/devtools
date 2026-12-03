@@ -411,7 +411,6 @@ export function TextPane({
                 onChange={setText}
                 placeholder={placeholder}
                 colour={colour ?? false}
-                status={{ tone: 'idle', label: title }}
                 meta={meta ?? sizeLabel(text)}
                 onFileDrop={onFileDrop}
             />

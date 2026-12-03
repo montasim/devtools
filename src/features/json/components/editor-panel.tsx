@@ -55,7 +55,8 @@ interface EditorPanelProps {
     onChange: (v: string) => void;
     placeholder: string;
     colour: EditorColour;
-    status: InputStatus;
+    /** Left of the status bar; none when the pane has nothing to report (a plain text pane). */
+    status?: InputStatus;
     /** B's status line truncates long error hints and doesn't pop. */
     compactStatus?: boolean;
     meta: string;
@@ -95,7 +96,7 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
     ref,
 ) {
     const [wrap, setWrap] = useState(false);
-    const [style, icon] = STATUS_STYLE[status.tone];
+    const [style, icon] = STATUS_STYLE[status?.tone ?? 'idle'];
     const editorRef = ref as React.RefObject<CodeEditorHandle | null>;
 
     return (
@@ -159,7 +160,7 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
                 aria-live="polite"
                 className="flex items-center gap-3 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400"
             >
-                {compactStatus ? (
+                {!status ? null : compactStatus ? (
                     <span
                         className={cn(
                             'inline-flex min-w-0 items-center gap-1.5 truncate font-medium',

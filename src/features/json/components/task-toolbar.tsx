@@ -2,7 +2,7 @@ import {
     ArrowDown01Icon,
     Bookmark01Icon,
     GitCompareIcon,
-    MoreHorizontalIcon,
+    MoreVerticalIcon,
     Share08Icon,
     Wrench01Icon,
 } from '@hugeicons/core-free-icons';
@@ -10,6 +10,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -69,9 +70,16 @@ export function TaskToolbar({
             ? tool.quick
             : [...tool.quick, task];
     // "More" only when some task has no chip (YAML and XML show all of theirs)
-    const hasMore = toolOrder(tool.id).some((id) => id !== apiTask && !tool.quick.includes(id));
+    const hasMore = toolOrder(tool.id).some((id) => id !== apiTask && !chips.includes(id));
     // One task and no Compare: no task bar to show
     const single = isSingleTask(tool.id);
+    // One task besides API (and no Compare): no lone chip; the API button switches back instead
+    const mainTasks = toolOrder(tool.id).filter((id) => id !== apiTask);
+    const lone = !single && !compareTask && mainTasks.length === 1;
+    const backFromApi = lone && task === apiTask ? mainTasks[0] : null;
+    const noChips = single || lone;
+    // Share and URL shortener: Save and Share stay as buttons on phones (no Actions menu)
+    const phoneButtons = tool.id === 'share' || tool.id === 'url-shortener';
     const [menuOpen, setMenuOpen] = useState(false);
     const moreBtn = useRef<HTMLButtonElement>(null);
     const chipRow = useRef<HTMLDivElement>(null);
@@ -117,8 +125,12 @@ export function TaskToolbar({
                                         variant="ghost"
                                         size="sm"
                                         aria-pressed={task === apiTask}
-                                        onClick={() => onPick(apiTask)}
-                                        title={TASKS[apiTask].description}
+                                        onClick={() => onPick(backFromApi ?? apiTask)}
+                                        title={
+                                            backFromApi
+                                                ? `Back to ${TASKS[backFromApi].label}`
+                                                : TASKS[apiTask].description
+                                        }
                                         className="-ml-1 shrink-0 aria-pressed:bg-brand-50 aria-pressed:font-semibold aria-pressed:text-brand-700 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
                                     >
                                         <HugeiconsIcon
@@ -131,7 +143,7 @@ export function TaskToolbar({
                                         </span>
                                     </Button>
                                 )}
-                                {!single && (
+                                {!noChips && (
                                     <span
                                         className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
                                         aria-hidden
@@ -141,7 +153,7 @@ export function TaskToolbar({
                         )}
 
                         {/* Tasks: common ones as chips (the active one highlighted), the rest under "More" */}
-                        {!single && (
+                        {!noChips && (
                             <nav
                                 aria-label="Tasks"
                                 data-guide="app-tasks"
@@ -155,7 +167,13 @@ export function TaskToolbar({
                                             value: id,
                                             label: TASKS[id].label,
                                             title: TASKS[id].description,
-                                            icon: <HugeiconsIcon icon={TASKS[id].icon} size={14} />,
+                                            icon: (
+                                                <HugeiconsIcon
+                                                    icon={TASKS[id].icon}
+                                                    size={14}
+                                                    className="max-sm:hidden"
+                                                />
+                                            ),
                                         }))}
                                         value={isCompare ? null : task}
                                         onChange={onPick}
@@ -184,6 +202,7 @@ export function TaskToolbar({
                                 onPick={onPick}
                                 onClose={closeMenu}
                                 buttonRef={moreBtn}
+                                shown={apiTask ? [...chips, apiTask] : chips}
                             />
                         )}
 
@@ -191,7 +210,10 @@ export function TaskToolbar({
                         {library && (
                             <div
                                 data-guide="app-save"
-                                className="ml-auto hidden shrink-0 items-center gap-2 sm:flex"
+                                className={cn(
+                                    'ml-auto shrink-0 items-center gap-2',
+                                    phoneButtons ? 'flex' : 'hidden sm:flex',
+                                )}
                             >
                                 <Button
                                     size="sm"
@@ -204,7 +226,9 @@ export function TaskToolbar({
                                         size={14}
                                         className="nudge nudge-lift"
                                     />
-                                    <span className="hidden sm:inline">Save</span>
+                                    <span className={phoneButtons ? undefined : 'hidden sm:inline'}>
+                                        Save
+                                    </span>
                                 </Button>
                                 <Button
                                     size="sm"
@@ -217,7 +241,9 @@ export function TaskToolbar({
                                         size={14}
                                         className="nudge nudge-share"
                                     />
-                                    <span className="hidden sm:inline">Share</span>
+                                    <span className={phoneButtons ? undefined : 'hidden sm:inline'}>
+                                        Share
+                                    </span>
                                 </Button>
                             </div>
                         )}
@@ -232,13 +258,17 @@ export function TaskToolbar({
                         )}
 
                         {/* Phones: one labelled menu instead of four unlabeled icons */}
-                        {(library || compareTask) && (
+                        {(library || compareTask) && !phoneButtons && (
                             <div data-guide="app-save" className="relative ml-auto sm:hidden">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button size="sm">
-                                            <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
-                                            Actions
+                                        <Button
+                                            size="sm"
+                                            aria-label="Actions"
+                                            title="Save, Share and more"
+                                            className="w-8 px-0"
+                                        >
+                                            <HugeiconsIcon icon={MoreVerticalIcon} size={16} />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent

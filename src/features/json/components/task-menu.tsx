@@ -1,6 +1,6 @@
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import { Fragment, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
 
 import { TASKS, type TaskId, toolOf, toolOrder } from '../tasks/registry';
 
@@ -10,18 +10,21 @@ interface TaskMenuProps {
     onClose: (focusButton: boolean) => void;
     /** The "More" button: clicks on it toggle the menu instead of counting as "outside". */
     buttonRef: RefObject<HTMLButtonElement | null>;
+    /** Tasks the bar already shows (its chips, the API button): left out unless the filter is in use. */
+    shown: TaskId[];
 }
 
 const haystack = (id: TaskId, group: string) =>
     `${TASKS[id].label} ${TASKS[id].description} ${group}`.toLowerCase();
 
-/** The full task menu under the toolbar: every task, grouped by intent, with a filter. */
-export function TaskMenu({ active, onPick, onClose, buttonRef }: TaskMenuProps) {
+/** The task menu under the toolbar: the tasks the bar doesn’t show, grouped by intent; the filter searches them all. */
+export function TaskMenu({ active, onPick, onClose, buttonRef, shown }: TaskMenuProps) {
     const [q, setQ] = useState('');
     const box = useRef<HTMLDivElement>(null);
     const filter = useRef<HTMLInputElement>(null);
     const query = q.trim().toLowerCase();
-    const matches = (id: TaskId, group: string) => !query || haystack(id, group).includes(query);
+    const matches = (id: TaskId, group: string) =>
+        query ? haystack(id, group).includes(query) : !shown.includes(id);
     // The tool's balanced columns of groups, e.g. JSON: [Clean up, Check] [Convert JSON to…] [Explore, Convert to JSON]
     const tool = toolOf(active);
     const groupColumns = tool.menuColumns.map((names) =>
@@ -91,11 +94,17 @@ export function TaskMenu({ active, onPick, onClose, buttonRef }: TaskMenuProps) 
                 </label>
             </div>
             <div className="p-2">
-                <div className="grid gap-x-2 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="gap-x-2 sm:columns-2 lg:columns-3">
                     {columns.map((col) => (
-                        <div key={col[0].name} data-task-col className="space-y-3">
+                        <Fragment key={col[0].name}>
                             {col.map((g) => (
-                                <div key={g.name} role="group" aria-label={g.name} data-task-group>
+                                <div
+                                    key={g.name}
+                                    role="group"
+                                    aria-label={g.name}
+                                    data-task-group
+                                    className="mb-3 break-inside-avoid"
+                                >
                                     <p className="mb-1 px-2 pt-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
                                         {g.name}
                                     </p>
@@ -131,7 +140,7 @@ export function TaskMenu({ active, onPick, onClose, buttonRef }: TaskMenuProps) 
                                     ))}
                                 </div>
                             ))}
-                        </div>
+                        </Fragment>
                     ))}
                 </div>
                 {!columns.length && (
