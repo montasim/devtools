@@ -177,12 +177,14 @@ function PanelShell({
         <div className={SHELL}>
             <div
                 className={cn(
-                    'flex min-h-11 shrink-0 items-center gap-2 border-b px-4 py-1.5',
+                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-1.5',
                     LINE,
                 )}
             >
                 <Bone w={titleW} h={10} />
-                {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
+                {actions && (
+                    <span className="ml-auto flex flex-wrap items-center gap-2">{actions}</span>
+                )}
             </div>
             <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {children}
@@ -1281,24 +1283,32 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
             <Editor
                 titleW={sign ? 52 : 26}
                 lines={sign ? [8, 40, 46, 8] : [52]}
-                action={sign && <Btn w={64} />}
-                footer={
-                    <div className="grid gap-2 px-3 py-2">
-                        {sign && (
-                            <>
-                                <span className="flex flex-wrap items-center gap-2">
-                                    <Select label={51} w={92} />
-                                    <Btn w={116} />
-                                    <Btn w={70} />
-                                </span>
-                                <span className="flex items-center gap-2">
-                                    <Bone w={80} h={8} />
-                                    <PlainInput />
-                                </span>
-                            </>
+                header={
+                    // The key (and Sign's algorithm) beside the title, then Clear
+                    <div
+                        className={cn(
+                            'flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4',
+                            LINE,
                         )}
-                        <Field eye className="sm:basis-full" />
+                    >
+                        <span className="flex min-w-0 flex-1 items-center gap-3">
+                            <Bone w={sign ? 52 : 26} h={10} />
+                            {sign && <Select w={92} />}
+                            <Field eye />
+                        </span>
+                        <Btn w={70} quiet />
                     </div>
+                }
+                footer={
+                    sign && (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+                            <Select label={40} w={92} />
+                            <span className="flex min-w-0 flex-1 items-center gap-2">
+                                <Bone w={66} h={8} />
+                                <PlainInput />
+                            </span>
+                        </div>
+                    )
                 }
             />
             <PanelShell titleW={sign ? 40 : 58}>
@@ -1485,14 +1495,14 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
     );
 }
 
-/** Image tools: the image panel (Choose) beside the result, its settings in a row under the header. */
+/** Image tools: the image panel (Choose) beside the result, its settings in the result header. */
 function ImageSkeleton({ task }: { task: TaskId }) {
     const settings =
         task === 'image-resize' ? (
             <>
-                <Num label={33} w={96} />
-                <Num label={37} w={96} />
-                <Check w={58} />
+                <Num label={10} w={96} />
+                <Btn w={32} />
+                <Num label={9} w={96} />
                 <Select label={40} w={83} />
             </>
         ) : task === 'image-compress' ? (
@@ -1508,17 +1518,19 @@ function ImageSkeleton({ task }: { task: TaskId }) {
             <PanelShell titleW={36} actions={<Btn w={86} />}>
                 <EmptyState />
             </PanelShell>
-            <PanelShell titleW={64}>
-                {task !== 'image-favicon' && (
-                    <div
-                        className={cn(
-                            'flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2',
-                            LINE,
-                        )}
-                    >
-                        {settings}
-                    </div>
-                )}
+            <PanelShell
+                titleW={64}
+                actions={
+                    task !== 'image-favicon' && (
+                        <>
+                            <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
+                                {settings}
+                            </span>
+                            <SplitBtn />
+                        </>
+                    )
+                }
+            >
                 <EmptyState lines={task === 'image-favicon' ? 3 : 2} />
             </PanelShell>
         </div>

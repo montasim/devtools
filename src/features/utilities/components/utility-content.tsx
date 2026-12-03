@@ -176,6 +176,7 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'lorem-generate',
     'lorem-api',
     'jwt-decode',
+    'jwt-sign',
     'jwt-api',
     'totp-code',
     'totp-setup',

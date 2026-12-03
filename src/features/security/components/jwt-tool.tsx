@@ -1,13 +1,8 @@
-import {
-    AlertCircleIcon,
-    CheckmarkCircle02Icon,
-    Clock01Icon,
-    PencilEdit02Icon,
-} from '@hugeicons/core-free-icons';
+import { AlertCircleIcon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { CodeView } from '@/features/json/components/result/code-view';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { BarSelect } from '@/features/security/components/security-ui';
 import { FieldError } from '@/features/utilities/components/kit';
@@ -30,7 +25,7 @@ import {
 } from '../jwt';
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
-import { Empty, Motion, Panel, reportKey, SecretBox, SPLIT, TextPane } from './security-ui';
+import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 
@@ -70,16 +65,24 @@ function decodedReport(token: string, d: DecodedJwt, verdict?: Verdict | null): 
     };
 }
 
-/** Pretty JSON in a labelled block, for the header and payload. */
-function JsonBlock({ title, value }: { title: string; value: unknown }) {
+/** Coloured code in a labelled block: the token, its header and its payload. */
+function CodeBlock({
+    title,
+    text,
+    language,
+}: {
+    title: string;
+    text: string;
+    language: 'json' | 'jwt';
+}) {
     return (
         <section className="border-b border-slate-200 dark:border-white/10">
             <h3 className="bg-slate-50 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:bg-zinc-800 dark:text-slate-300">
                 {title}
             </h3>
-            <pre className="sec-swap overflow-x-auto p-4 font-mono text-sm leading-relaxed break-all whitespace-pre-wrap text-slate-800 dark:text-slate-100">
-                {pretty(value)}
-            </pre>
+            <div className="sec-swap px-1">
+                <CodeView text={text} language={language} wrap />
+            </div>
         </section>
     );
 }
@@ -131,8 +134,8 @@ function Decoded({ d, verdict }: { d: DecodedJwt; verdict?: Verdict | null }) {
                     ))}
                 </ul>
             )}
-            <JsonBlock title="Header" value={d.header} />
-            <JsonBlock title="Payload" value={d.payload} />
+            <CodeBlock title="Header" text={pretty(d.header)} language="json" />
+            <CodeBlock title="Payload" text={pretty(d.payload)} language="json" />
             {claims.length > 0 && (
                 <section>
                     <h3 className="bg-slate-50 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:bg-zinc-800 dark:text-slate-300">
@@ -212,12 +215,16 @@ function JwtDecode({ operation }: { operation: Operation }) {
         <div data-enter-group className={SPLIT}>
             <TextPane
                 title="JWT"
+                colour="jwt"
+                wrap
                 text={token}
                 setText={setToken}
                 placeholder="Paste a token: eyJhbGciOi…"
                 meta={d ? `${alg || 'no alg'} · ${token.trim().length} characters` : undefined}
-                footer={
-                    <div className="grid gap-1 px-3 py-2">
+                // The key to verify with sits in the header, beside the token's name
+                heading={
+                    <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
+                        <h2 className="shrink-0 text-sm font-semibold">JWT</h2>
                         <SecretBox
                             label={isHmac(alg) ? 'Secret' : 'Public key'}
                             placeholder={
@@ -229,11 +236,11 @@ function JwtDecode({ operation }: { operation: Operation }) {
                             }
                             value={key}
                             onChange={setKey}
-                            className="sm:max-w-none"
+                            className="basis-auto sm:max-w-none"
                         />
-                        <FieldError message={keyError} />
                     </div>
                 }
+                footer={keyError && <FieldError message={keyError} className="px-3.5 py-2" />}
             />
             <Panel
                 fill
@@ -273,8 +280,8 @@ function JwtDecode({ operation }: { operation: Operation }) {
                         </div>
                     ) : (
                         <Empty task="jwt-decode" title="The decoded token will appear here">
-                            Paste a JSON Web Token on the left. Add the secret or public key under
-                            it to check the signature. Nothing leaves your browser.
+                            Paste a JSON Web Token on the left. Add the secret or public key beside
+                            JWT to check the signature. Nothing leaves your browser.
                         </Empty>
                     )}
                 </Motion>
@@ -285,14 +292,43 @@ function JwtDecode({ operation }: { operation: Operation }) {
 
 const ALG_OPTIONS = JWT_ALGS.map((a) => ({ value: a, label: a }));
 const START_PAYLOAD = '{\n  "sub": "1234567890",\n  "name": "Ada Lovelace"\n}';
+const EXPIRES = [
+    { value: '0', label: 'Never' },
+    { value: '900', label: '15 min' },
+    { value: '3600', label: '1 hour' },
+    { value: '86400', label: '1 day' },
+    { value: '604800', label: '7 days' },
+] as const;
+type Expires = (typeof EXPIRES)[number]['value'];
 
-/** Sign: the payload (and header fields) on the left with the algorithm and key; the token on the right. */
+/** What Save, Share and Email keep: the token and what it says, never the secret or private key. */
+function signedReport(token: string, alg: JwtAlg): Report {
+    const d = decodeJwt(token);
+    const cards = [
+        { label: 'Token', text: token, detail: `${alg} · ${token.length} characters` },
+        { label: 'Header', text: pretty(d.header) },
+        { label: 'Payload', text: pretty(d.payload) },
+    ];
+    return {
+        cards,
+        text: cards.map((c) => `${c.label}\n${c.text}`).join('\n\n'),
+        file: 'token.jwt',
+    };
+}
+
+/**
+ * Sign: the payload on the left, with the algorithm and key in its header; the token on the right,
+ * signed again as you type (Web Crypto is quick), so there is no Sign step.
+ */
 function JwtSign({ operation }: { operation: Operation }) {
     const [payload, setPayload] = useState(START_PAYLOAD);
     const [header, setHeader] = useState('');
     const [alg, setAlg] = usePreference<JwtAlg>('jwt.alg', 'HS256');
+    const [expires, setExpires] = usePreference<Expires>('jwt.expires', '0');
     const [key, setKey] = useState('');
-    const { clear, run, result, error } = operation;
+    const [made, setMade] = useState<{ inputs: string; token?: string; error?: string } | null>(
+        null,
+    );
 
     const problem = useMemo(() => {
         try {
@@ -303,130 +339,101 @@ function JwtSign({ operation }: { operation: Operation }) {
             return (e as Error).message;
         }
     }, [header, payload]);
+    const ready = !problem && !!key.trim();
+    const inputs = JSON.stringify([payload, header, alg, expires, key]);
 
-    const edit =
-        <T,>(set: (v: T) => void) =>
-        (v: T) => {
-            clear();
-            set(v);
-        };
-    // Adds iat (now) and exp (now + span) to the payload, keeping the rest
-    const stamp = (seconds: number) => {
-        try {
+    useEffect(() => {
+        if (!ready) return;
+        let live = true;
+        const timer = window.setTimeout(() => {
             const now = Math.floor(Date.now() / 1000);
-            edit(setPayload)(
-                pretty({ ...jsonObject(payload, 'payload'), iat: now, exp: now + seconds }),
-            );
-        } catch {
-            /* the payload's error already shows */
-        }
-    };
-    const sign = () =>
-        run(async () => {
-            const token = await signJwt(
+            const span = Number(expires);
+            const claims = jsonObject(payload, 'payload');
+            signJwt(
                 header.trim() ? jsonObject(header, 'header') : {},
-                jsonObject(payload, 'payload'),
+                span ? { ...claims, iat: now, exp: now + span } : claims,
                 alg,
                 key,
+            ).then(
+                (token) => live && setMade({ inputs, token }),
+                (e: Error) => live && setMade({ inputs, error: e.message }),
             );
-            const d = decodeJwt(token);
-            // The token only: the secret or private key is never part of a save, share or email
-            return {
-                cards: [
-                    { label: 'Token', text: token, detail: `${alg} · ${token.length} characters` },
-                    { label: 'Header', text: pretty(d.header) },
-                    { label: 'Payload', text: pretty(d.payload) },
-                ],
-                text: token,
-                file: 'token.jwt',
-            };
-        });
+        }, 150);
+        return () => {
+            live = false;
+            window.clearTimeout(timer);
+        };
+    }, [ready, inputs, payload, header, alg, expires, key]);
 
-    const ready = !problem && !!key.trim();
+    // The last token stays in view while the next one is signed; only an up-to-date one is published
+    const shown = ready ? made : null;
+    const current = shown?.inputs === inputs ? shown : null;
+    const { publish } = operation;
+    useEffect(() => {
+        publish(current?.token ? signedReport(current.token, alg) : undefined);
+    }, [current?.token, alg, publish]);
+
+    const d = shown?.token ? decodeJwt(shown.token) : null;
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
                 title="Payload"
                 text={payload}
-                setText={edit(setPayload)}
+                setText={setPayload}
                 placeholder='{ "sub": "1234567890" }'
                 colour="json"
-                action={
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className={cn('px-3', ready && 'btn-accent')}
-                        disabled={!ready || operation.busy}
-                        title={
-                            problem || (!key.trim() ? 'Enter the secret or private key' : undefined)
-                        }
-                        onClick={sign}
-                    >
-                        <HugeiconsIcon
-                            icon={PencilEdit02Icon}
-                            size={14}
-                            className="nudge nudge-tilt"
+                heading={
+                    <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
+                        <h2 className="shrink-0 text-sm font-semibold">Payload</h2>
+                        <BarSelect
+                            label="Algorithm"
+                            hideLabel
+                            value={alg}
+                            onChange={setAlg}
+                            options={ALG_OPTIONS}
                         />
-                        Sign
-                    </Button>
-                }
-                footer={
-                    <div className="grid gap-2 px-3 py-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <BarSelect
-                                label="Algorithm"
-                                value={alg}
-                                onChange={edit(setAlg)}
-                                options={ALG_OPTIONS}
-                            />
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => stamp(3600)}
-                                title="Set iat to now and exp to 1 hour from now"
-                            >
-                                <HugeiconsIcon icon={Clock01Icon} size={14} />
-                                Expires in 1 h
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => stamp(86_400)}
-                                title="Set iat to now and exp to 1 day from now"
-                            >
-                                <HugeiconsIcon icon={Clock01Icon} size={14} />1 day
-                            </Button>
-                        </div>
-                        <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                            <span className="w-20 shrink-0">Extra header</span>
-                            <input
-                                value={header}
-                                onChange={(e) => edit(setHeader)(e.target.value)}
-                                placeholder='{ "kid": "key-1" } (optional)'
-                                spellCheck={false}
-                                className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
-                            />
-                        </label>
                         <SecretBox
                             label={isHmac(alg) ? 'Secret' : 'Private key'}
                             placeholder={
                                 isHmac(alg)
                                     ? 'The secret to sign with'
-                                    : 'PEM private key (BEGIN PRIVATE KEY) or private JWK'
+                                    : 'PEM private key or private JWK'
                             }
                             value={key}
-                            onChange={edit(setKey)}
-                            className="sm:max-w-none"
+                            onChange={setKey}
+                            className="basis-auto sm:max-w-none"
                         />
+                    </div>
+                }
+                footer={
+                    <div className="grid gap-1 px-3 py-2">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <BarSelect
+                                label="Expires"
+                                value={expires}
+                                onChange={setExpires}
+                                options={EXPIRES}
+                            />
+                            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                <span className="shrink-0">Extra header</span>
+                                <input
+                                    value={header}
+                                    onChange={(e) => setHeader(e.target.value)}
+                                    placeholder='{ "kid": "key-1" } (optional)'
+                                    spellCheck={false}
+                                    className="h-8 min-w-40 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                                />
+                            </label>
+                        </div>
                         <FieldError message={problem} />
                     </div>
                 }
             />
             <Panel
                 fill
-                title={result?.snapshot ? 'Saved token' : 'Token'}
+                title={operation.result?.snapshot ? 'Saved token' : 'Token'}
                 actions={
-                    result && (
+                    current?.token && (
                         <ResultActions
                             operation={operation}
                             copyLabel="token"
@@ -436,36 +443,23 @@ function JwtSign({ operation }: { operation: Operation }) {
                 }
             >
                 <Motion
-                    motionKey={error ? 'error' : reportKey(result)}
+                    motionKey={shown?.error ? 'error' : d ? 'token' : 'empty'}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    {error ? (
+                    {shown?.error ? (
                         <div className="p-4">
-                            <ToolError message={error} />
+                            <ToolError message={shown.error} />
                         </div>
-                    ) : result ? (
+                    ) : d && shown?.token ? (
                         <div aria-live="polite" className="sec-cascade">
-                            <pre className="sec-swap border-b border-slate-200 p-4 font-mono text-sm break-all whitespace-pre-wrap dark:border-white/10">
-                                {result.cards[0]?.text}
-                            </pre>
-                            {result.cards.slice(1).map((c) => (
-                                <section
-                                    key={c.label}
-                                    className="border-b border-slate-200 dark:border-white/10"
-                                >
-                                    <h3 className="bg-slate-50 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:bg-zinc-800 dark:text-slate-300">
-                                        {c.label}
-                                    </h3>
-                                    <pre className="p-4 font-mono text-sm break-all whitespace-pre-wrap">
-                                        {c.text}
-                                    </pre>
-                                </section>
-                            ))}
+                            <CodeBlock title="Token" text={shown.token} language="jwt" />
+                            <CodeBlock title="Header" text={pretty(d.header)} language="json" />
+                            <CodeBlock title="Payload" text={pretty(d.payload)} language="json" />
                         </div>
                     ) : (
                         <Empty task="jwt-sign" title="The signed token will appear here">
-                            Write the payload, pick the algorithm, enter the secret (or a private
-                            key for RS, PS and ES), then Sign. The key never leaves your browser.
+                            Write the payload and enter the secret (or a private key for RS, PS and
+                            ES) beside it: the token is signed as you type, in your browser.
                         </Empty>
                     )}
                 </Motion>

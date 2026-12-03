@@ -495,12 +495,12 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
         settings: [
             {
-                name: 'Width and Height',
-                about: 'Resize: the new size in pixels, up to 8192. With Keep ratio, give one side, or both to fit inside them.',
+                name: 'W and H',
+                about: 'Resize: the new width and height in pixels, up to 8192. With Keep ratio, give one side, or both to fit inside them.',
             },
             {
-                name: 'Keep ratio',
-                about: 'Resize: keep the image’s proportions. Off, it is stretched to exactly Width × Height.',
+                name: 'Keep ratio (the link between W and H)',
+                about: 'Resize: keep the image’s proportions. Unlinked, it is stretched to exactly W × H.',
             },
             {
                 name: 'Format',

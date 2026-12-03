@@ -65,6 +65,8 @@ interface EditorPanelProps {
     marks?: Map<number, LineMark>;
     onFileDrop?: (file: File) => void;
     wrapTitle?: string;
+    /** Start with Wrap lines on (one long line, like a token). */
+    wrapFirst?: boolean;
 }
 
 const STATUS_STYLE = {
@@ -92,10 +94,11 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
         marks,
         onFileDrop,
         wrapTitle,
+        wrapFirst = false,
     },
     ref,
 ) {
-    const [wrap, setWrap] = useState(false);
+    const [wrap, setWrap] = useState(wrapFirst);
     const [style, icon] = STATUS_STYLE[status?.tone ?? 'idle'];
     const editorRef = ref as React.RefObject<CodeEditorHandle | null>;
 

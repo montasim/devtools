@@ -1,9 +1,14 @@
-import { FileUploadIcon, Image01Icon, ImageCompositionIcon } from '@hugeicons/core-free-icons';
+import {
+    FileUploadIcon,
+    Image01Icon,
+    ImageCompositionIcon,
+    Link01Icon,
+    Unlink01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { DownloadButton } from '@/features/json/components/download-button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
@@ -77,10 +82,9 @@ function Quality({ value, onChange }: { value: number; onChange: (v: number) => 
     );
 }
 
+/** The task's settings, in the result panel's header before Download. */
 const Settings = ({ children }: { children: React.ReactNode }) => (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 px-3 py-2 dark:border-white/10">
-        {children}
-    </div>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">{children}</div>
 );
 
 function Preview({ url, caption }: { url: string; caption: string }) {
@@ -162,50 +166,63 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
             fill
             flush
             title={resize ? 'Resized' : compress ? 'Compressed' : 'Converted'}
-            actions={made && <DownloadButton formats={formats} disabled={busy} onPick={pick} />}
+            actions={
+                <>
+                    <Settings>
+                        {resize && (
+                            <>
+                                <NumberField
+                                    label="W"
+                                    value={width}
+                                    onChange={setWidth}
+                                    min={1}
+                                    max={8192}
+                                    suffix="px"
+                                    width="w-24"
+                                />
+                                {/* Keep ratio: the link between W and H, as in image editors */}
+                                <Button
+                                    variant="outline"
+                                    size="icon-sm"
+                                    aria-pressed={keep}
+                                    aria-label="Keep ratio"
+                                    title={keep ? 'Keep ratio: on' : 'Keep ratio: off'}
+                                    onClick={() => setKeep(!keep)}
+                                    className={cn(keep && 'text-primary')}
+                                >
+                                    <HugeiconsIcon icon={keep ? Link01Icon : Unlink01Icon} />
+                                </Button>
+                                <NumberField
+                                    label="H"
+                                    value={height}
+                                    onChange={setHeight}
+                                    min={1}
+                                    max={8192}
+                                    suffix="px"
+                                    width="w-24"
+                                />
+                            </>
+                        )}
+                        <BarSelect
+                            label={task === 'image-convert' ? 'To' : 'Format'}
+                            value={type}
+                            onChange={setType}
+                            options={OUTPUT_TYPES.map((t) => ({ value: t.value, label: t.label }))}
+                        />
+                        {compress &&
+                            (lossy ? (
+                                <Quality value={quality} onChange={setQuality} />
+                            ) : (
+                                <span className="text-xs text-slate-500">
+                                    PNG is lossless: no quality to set
+                                </span>
+                            ))}
+                    </Settings>
+                    {/* Always there, so the header doesn't shift: off until an image is drawn */}
+                    <DownloadButton formats={formats} disabled={!made || busy} onPick={pick} />
+                </>
+            }
         >
-            <Settings>
-                {resize && (
-                    <>
-                        <NumberField
-                            label="Width"
-                            value={width}
-                            onChange={setWidth}
-                            min={1}
-                            max={8192}
-                            suffix="px"
-                            width="w-24"
-                        />
-                        <NumberField
-                            label="Height"
-                            value={height}
-                            onChange={setHeight}
-                            min={1}
-                            max={8192}
-                            suffix="px"
-                            width="w-24"
-                        />
-                        <label className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                            <Checkbox checked={keep} onCheckedChange={(c) => setKeep(c === true)} />
-                            Keep ratio
-                        </label>
-                    </>
-                )}
-                <BarSelect
-                    label={task === 'image-convert' ? 'To' : 'Format'}
-                    value={type}
-                    onChange={setType}
-                    options={OUTPUT_TYPES.map((t) => ({ value: t.value, label: t.label }))}
-                />
-                {compress &&
-                    (lossy ? (
-                        <Quality value={quality} onChange={setQuality} />
-                    ) : (
-                        <span className="text-xs text-slate-500">
-                            PNG is lossless: no quality to set
-                        </span>
-                    ))}
-            </Settings>
             <Motion
                 motionKey={!pic ? 'empty' : error ? 'error' : made ? 'made' : 'busy'}
                 className="flex min-h-0 flex-1 flex-col overflow-auto"

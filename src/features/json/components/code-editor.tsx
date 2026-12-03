@@ -27,6 +27,7 @@ export type EditorColour =
     | 'css'
     | 'html'
     | 'markdown'
+    | 'jwt'
     | false;
 
 /** The editor colours for a task's input (plain text and TOON stay uncoloured). */

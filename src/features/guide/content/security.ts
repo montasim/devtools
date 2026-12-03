@@ -178,15 +178,15 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste the token',
-                body: 'Decode: paste the token on the left (a leading “Bearer ” is fine). The header, payload and times show on the right as you type.',
+                body: 'Decode: paste the token on the left (a leading “Bearer ” is fine). Its three parts are coloured: header, payload, signature. The header, payload and times show on the right as you type.',
             },
             {
                 title: 'Check the signature',
-                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) under the token. The badge turns Verified or Not verified.',
+                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) in the field beside JWT, above the token. The badge turns Verified or Not verified.',
             },
             {
                 title: 'Sign a token',
-                body: 'Sign: write the payload, pick the algorithm, add Expires in 1 h or 1 day if you like, enter the secret or PEM private key, then Sign.',
+                body: 'Sign: write the payload, pick the algorithm and enter the secret or PEM private key beside Payload. The token is signed as you type and shows on the right.',
             },
         ],
         settings: [
@@ -196,11 +196,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'Algorithm',
-                about: 'HS256/384/512 (secret), RS256/384/512 and PS256/384/512 (RSA key), ES256/384/512 (EC key).',
+                about: 'Sign, beside Payload: HS256/384/512 (secret), RS256/384/512 and PS256/384/512 (RSA key), ES256/384/512 (EC key).',
             },
             {
-                name: 'Expires in 1 h / 1 day',
-                about: 'Sets iat to now and exp to an hour or a day from now in the payload.',
+                name: 'Expires',
+                about: 'Never, 15 min, 1 hour, 1 day or 7 days: adds iat (now) and exp to the token when it is signed, over any in the payload. Your payload text is left as it is.',
             },
             {
                 name: 'Extra header',

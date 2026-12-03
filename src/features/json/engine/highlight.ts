@@ -24,6 +24,7 @@ export type Language =
     | 'markdown'
     | 'html'
     | 'string'
+    | 'jwt'
     | 'text';
 
 /** Line-safe syntax colouring (tok-* classes) for every result language. Input is escaped first. */
@@ -66,10 +67,20 @@ export function highlight(text: string, language: Language): string {
             );
         case 'string':
             return `<span class="tok-str">${plain}</span>`;
+        case 'jwt':
+            return highlightJwt(plain);
         default:
             return plain;
     }
 }
+
+const JWT_PARTS = ['tok-null', 'tok-bool', 'tok-key'];
+/** A JWT's parts in turn: header, payload, signature (escaped text in). */
+const highlightJwt = (plain: string) =>
+    plain
+        .split('.')
+        .map((part, i) => `<span class="${JWT_PARTS[i % 3]}">${part}</span>`)
+        .join('<span class="tok-punc">.</span>');
 
 const GQL_WORDS =
     /^(query|mutation|subscription|fragment|on|type|input|enum|interface|union|scalar|schema|extend|directive|implements|repeatable|true|false|null)$/;
