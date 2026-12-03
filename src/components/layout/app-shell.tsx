@@ -20,10 +20,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     const setSearchOpen = useUiStore((s) => s.setSearchOpen);
     const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
 
-    // Browser-only stores: the theme (follows the system until one is picked) and the clock
+    // Browser-only stores: the theme (light until dark is picked) and the clock
     useEffect(() => {
         const stopTheme = connectTheme();
         const stopClock = startClock();
+        // Installable app and offline pages (not in dev: it would cache Vite's modules)
+        if (import.meta.env.PROD && 'serviceWorker' in navigator)
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
         return () => {
             stopTheme();
             stopClock();

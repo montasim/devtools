@@ -1,4 +1,5 @@
 import {
+    ApiIcon,
     ArrowRight02Icon,
     Clock01Icon,
     FolderLibraryIcon,
@@ -277,6 +278,15 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
                 icon: Clock01Icon,
                 kw: 'recent library',
                 run: openLibrary('recent'),
+            },
+            {
+                id: 'page-api-keys',
+                group: 'Pages & actions',
+                title: 'API keys',
+                sub: 'Get or revoke a key for the REST API',
+                icon: ApiIcon,
+                kw: 'api key token rest developer',
+                run: go(() => navigate({ to: '/api-keys' })),
             },
             {
                 id: 'action-theme',

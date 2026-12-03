@@ -22,35 +22,16 @@ import { useVirtualRows } from '@/features/json/components/result/use-virtual-ro
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
+import { PASSWORD_LENGTHS, passwordCategory, sampleMatches, WORD_LENGTHS } from '../checks';
 import type { Operation, Report } from './security-workspace';
 import { Bar, BarSelect, Card, DownloadAction, Empty } from './security-ui';
 
-const wordLengths = [
-    [3, 'Short (1–3)'],
-    [5, 'Medium (4–5)'],
-    [7, 'Standard (6–7)'],
-    [9, 'Long (8–9)'],
-    [12, 'Extended (10–12)'],
-    [Infinity, 'Maximum (13+)'],
-] as const;
-const passwordLengths = [
-    [5, '≤ 5 characters'],
-    [8, '6–8 characters'],
-    [Infinity, '9+ characters'],
-] as const;
 const letterChoices = [
     { value: 'all', label: 'All letters' },
     ...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((label) => ({ value: label.toLowerCase(), label })),
 ];
 /** Every tile row is this tall (tile + gap), so the list can be virtualized without measuring. */
 const ROW = 64;
-
-function passwordCategory(value: string) {
-    if (/[^A-Za-z0-9]/.test(value)) return 'Has special characters';
-    if (/\d/.test(value)) return /[A-Za-z]/.test(value) ? 'Alphanumeric' : 'Numeric only';
-    if (/[a-z]/.test(value)) return /[A-Z]/.test(value) ? 'Mixed case alpha' : 'Lowercase alpha';
-    return 'Other';
-}
 
 function Distribution({ title, data }: { title: string; data: { name: string; value: number }[] }) {
     const max = Math.max(1, ...data.map(({ value }) => value));
@@ -224,46 +205,34 @@ export default function SampleData({ words, operation }: { words: boolean; opera
     const query = useDeferredValue(search.trim().toLowerCase());
     const [length, setLength] = useState('all');
     const [letter, setLetter] = useState('all');
-    const [exportFormat, setExportFormat] = useState('txt');
     const data = words ? wordList : passwords;
-    const lengths = words ? wordLengths : passwordLengths;
+    const lengths = words ? WORD_LENGTHS : PASSWORD_LENGTHS;
     const lengthOf = (value: string) => lengths.find(([max]) => value.length <= max)![1];
 
     // Indexes, not values: a password's place in the list is its popularity rank
-    const matches = useMemo(() => {
-        const counts: Record<string, number> = {};
-        const indexes: number[] = [];
-        data.forEach((value, index) => {
-            if (
-                (query && !value.toLowerCase().includes(query)) ||
-                (words && letter !== 'all' && !value.startsWith(letter))
-            )
-                return;
-            const category = lengths.find(([max]) => value.length <= max)![1];
-            counts[category] = (counts[category] ?? 0) + 1;
-            if (length === 'all' || length === category) indexes.push(index);
-        });
-        return { counts, indexes };
-    }, [data, length, lengths, letter, query, words]);
+    const matches = useMemo(
+        () => sampleMatches(data, words, { query, length, letter }),
+        [data, length, letter, query, words],
+    );
 
     const entryLabel = words ? 'Word' : 'Password';
     const stats = words ? wordStats : passwordStats;
     const describe = (value: string) => (words ? lengthOf(value) : passwordCategory(value));
-    const exportData = () =>
-        exportFormat === 'txt'
-            ? matches.indexes
-                  .map((i) => [data[i], describe(data[i]), data[i].length].join('\t'))
-                  .join('\n')
-            : JSON.stringify(
-                  matches.indexes.map((i) => ({
-                      ...(!words && { rank: i + 1 }),
-                      [entryLabel.toLowerCase()]: data[i],
-                      category: describe(data[i]),
-                      length: data[i].length,
-                  })),
-                  null,
-                  2,
-              );
+    const exportText = () =>
+        matches.indexes
+            .map((i) => [data[i], describe(data[i]), data[i].length].join('\t'))
+            .join('\n');
+    const exportJson = () =>
+        JSON.stringify(
+            matches.indexes.map((i) => ({
+                ...(!words && { rank: i + 1 }),
+                [entryLabel.toLowerCase()]: data[i],
+                category: describe(data[i]),
+                length: data[i].length,
+            })),
+            null,
+            2,
+        );
     const count = matches.indexes.length;
 
     // Save / Share follow the search and filters (nothing to keep when nothing matches)
@@ -302,24 +271,13 @@ export default function SampleData({ words, operation }: { words: boolean; opera
                                 </Button>
                             </DialogTrigger>
                             <PaneDivider />
-                            <BarSelect
-                                label="Export as"
-                                value={exportFormat}
-                                onChange={setExportFormat}
-                                options={[
-                                    { value: 'txt', label: 'Text' },
-                                    { value: 'json', label: 'JSON' },
-                                ]}
-                            />
                             <DownloadAction
-                                file={`${words ? 'passphrase-words' : 'common-passwords'}.${exportFormat}`}
+                                file={`${words ? 'passphrase-words' : 'common-passwords'}.txt`}
+                                title={words ? 'Passphrase words' : 'Common passwords'}
                                 disabled={!count}
-                                build={exportData}
-                                mime={
-                                    exportFormat === 'json'
-                                        ? 'application/json'
-                                        : 'text/plain;charset=utf-8'
-                                }
+                                build={exportText}
+                                json={exportJson}
+                                lines={count}
                             />
                         </>
                     }

@@ -11,7 +11,6 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 
-import rawAgents from '@legacy/user-agent/data/userAgents.json';
 import { Button } from '@/components/ui/button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { taskLink, type TaskId } from '@/features/json/tasks/registry';
@@ -27,7 +26,8 @@ import {
 } from '@/features/utilities/components/reference-page';
 import { cn } from '@/lib/utils';
 
-import { COMMON_USER_AGENTS, readUserAgent, type TokenKind, uaTokens, type UserAgent } from '../ua';
+import { readUserAgent, type TokenKind, uaTokens, type UserAgent } from '../ua';
+import { type Sample, SAMPLE_GROUPS, sampleMatches, SAMPLES } from '../ua-samples';
 
 const DEVICE_ICON: Record<UserAgent['device'], IconSvgElement> = {
     Desktop: ComputerIcon,
@@ -386,57 +386,8 @@ function Analyze({ operation }: { operation: Operation }) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
-interface Sample {
-    ua: string;
-    label: string;
-    group: string;
-    browser: string;
-    system: string;
-    device: UserAgent['device'];
-}
-const SAMPLES: Sample[] = (() => {
-    const seen = new Set<string>();
-    const out: Sample[] = [];
-    const add = (ua: string, label?: string) => {
-        if (seen.has(ua)) return;
-        seen.add(ua);
-        const u = readUserAgent(ua);
-        out.push({
-            ua,
-            browser: `${u.browser} ${u.version.split('.')[0]}`.trim(),
-            system: [u.os, u.osVersion].filter(Boolean).join(' ') || '–',
-            device: u.device,
-            label:
-                label ??
-                [
-                    `${u.browser} ${u.version.split('.')[0]}`.trim(),
-                    [u.os, u.osVersion].filter(Boolean).join(' '),
-                    u.device,
-                ]
-                    .filter(Boolean)
-                    .join(' · '),
-            group: label
-                ? 'Current browsers'
-                : u.device === 'Bot'
-                  ? 'Bots and crawlers'
-                  : u.device === 'Desktop'
-                    ? 'Desktop'
-                    : 'Phones and tablets',
-        });
-    };
-    for (const c of COMMON_USER_AGENTS) add(c.ua, c.label);
-    for (const ua of rawAgents as string[]) add(ua);
-    return out;
-})();
-const GROUPS: RefGroup[] = [
-    'Current browsers',
-    'Desktop',
-    'Phones and tablets',
-    'Bots and crawlers',
-].map((g) => ({ value: g, label: g }));
+const GROUPS: RefGroup[] = SAMPLE_GROUPS.map((g) => ({ value: g, label: g }));
 const groupOf = (s: Sample) => s.group;
-const matches = (s: Sample, q: string) =>
-    s.ua.toLowerCase().includes(q) || s.label.toLowerCase().includes(q);
 const card = (s: Sample) => ({ label: s.label, text: s.ua });
 
 function Samples({ operation }: { operation: Operation }) {
@@ -449,7 +400,7 @@ function Samples({ operation }: { operation: Operation }) {
             items={SAMPLES}
             groups={GROUPS}
             groupOf={groupOf}
-            matches={matches}
+            matches={sampleMatches}
             placeholder="Search a browser, system or device, e.g. iPhone, Firefox or Googlebot"
             operation={operation}
             filename="user-agents.txt"

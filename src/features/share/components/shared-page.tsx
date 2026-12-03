@@ -47,20 +47,13 @@ import {
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useCopy } from '@/hooks/use-copy';
-import { saveFile } from '@/lib/download';
+import { DownloadAction } from '@/features/security/components/security-ui';
 import { cn } from '@/lib/utils';
 
 import { FORMAT } from '../format';
 import { type SharedView, unlockShare } from '../share.functions';
 import { PasswordToggle } from './share-dialog';
-import {
-    PaneCopyButton,
-    PaneDownloadButton,
-    PaneIcon,
-    PaneLetter,
-    PaneStatus,
-    SharedPane,
-} from './shared-pane';
+import { PaneCopyButton, PaneIcon, PaneLetter, PaneStatus, SharedPane } from './shared-pane';
 import { inputKindOf, type SharedResult, sharedResult } from './shared-result';
 
 const ago = (iso: string) => {
@@ -329,11 +322,7 @@ function SharedContent({ view }: { view: OpenView }) {
         act.copy || canSave ? (
             <>
                 {act.copy && <PaneCopyButton text={res.copy} what="Result copied" />}
-                {canSave && (
-                    <PaneDownloadButton
-                        onClick={() => saveFile(res.copy, res.file, 'text/plain')}
-                    />
-                )}
+                {canSave && <DownloadAction text={res.copy} file={res.file} title={title} />}
             </>
         ) : null;
     const resultStatus =

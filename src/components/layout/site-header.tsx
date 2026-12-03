@@ -38,6 +38,12 @@ const TABS: { label: string; link: LinkProps; path: string; title: string }[] = 
         path: '/tools/url-shortener',
         title: 'Short, shareable links',
     },
+    {
+        label: 'MCP',
+        link: { to: '/mcp' },
+        path: '/mcp',
+        title: 'Use every tool from your AI assistant (MCP server)',
+    },
 ];
 
 const SUPPORT = 'https://www.supportkori.com/montasim';
@@ -51,7 +57,7 @@ const tone = (on: boolean) =>
 
 /**
  * The global header: a card with the logo, the tabs in the centre (Tools · Library · Share ·
- * URL shortener), then search, shortcuts and theme. On phones the tabs take a row of their own.
+ * URL shortener · MCP), then search, shortcuts and theme. On phones the tabs take a row of their own.
  */
 export function SiteHeader({ onSearch, onShortcuts }: SiteHeaderProps) {
     const path = useRouterState({ select: (s) => s.location.pathname });

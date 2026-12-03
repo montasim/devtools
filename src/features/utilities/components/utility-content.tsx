@@ -52,20 +52,7 @@ const StunTurn = lazy(() => import('@/features/network/components/stun-turn'));
 const RssPage = lazy(() => import('@/features/network/components/rss'));
 const SamplePage = lazy(() => import('@/features/sample/components/sample-page'));
 const ShareText = lazy(() => import('@/features/share/components/share-text'));
-const apiPage = () => import('./api-page');
-const TempEmailApi = lazy(() =>
-    apiPage().then((m) => ({
-        default: ({ operation }: Props) => (
-            <m.ApiPage spec={m.TEMP_EMAIL_API} operation={operation} />
-        ),
-    })),
-);
-const SpamApi = lazy(() =>
-    apiPage().then((m) => ({
-        default: ({ operation }: Props) => <m.ApiPage spec={m.SPAM_API} operation={operation} />,
-    })),
-);
-
+const ToolApiPage = lazy(() => import('@/features/api/components/api-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
     'url-shorten',
@@ -101,6 +88,56 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'spam-check',
     'spam-browse',
     'spam-api',
+    'json-api',
+    'timestamp-api',
+    'tz-api',
+    'units-api',
+    'css-unit-api',
+    'base-api',
+    'color-api',
+    'status-api',
+    'mime-api',
+    'ctype-api',
+    'ascii-api',
+    'free-email-api',
+    'request-api',
+    'curl-api',
+    'webhook-api',
+    'cors-api',
+    'dns-api',
+    'ip-api',
+    'headers-api',
+    'ua-api',
+    'rss-api',
+    'css-api',
+    'html-api',
+    'text-api',
+    'regex-api',
+    'ids-api',
+    'qr-api',
+    'branch-api',
+    'cron-api',
+    'short-api',
+    'share-api',
+    'hash-api',
+    'phrase-api',
+    'rsa-api',
+    'cert-api',
+    'password-api',
+    'xml-api',
+    'yaml-api',
+    'csv-api',
+    'sql-api',
+    'md-api',
+    'sample-api',
+    'b64-api',
+    'url-api',
+    'entity-api',
+    'uni-api',
+    'emoji-api',
+    'fancy-api',
+    'leet-api',
+    'art-api',
     'api-request',
     'api-load',
     'curl-convert',
@@ -190,13 +227,62 @@ export function UtilityContent({ task, operation }: Props) {
             return <EmailChecker list="temp" operation={operation} />;
         case 'free-email-check':
             return <EmailChecker list="free" operation={operation} />;
-        case 'temp-email-api':
-            return <TempEmailApi {...props} />;
         case 'spam-check':
         case 'spam-browse':
             return <SpamWords {...props} />;
+        case 'json-api':
+        case 'temp-email-api':
         case 'spam-api':
-            return <SpamApi {...props} />;
+        case 'timestamp-api':
+        case 'tz-api':
+        case 'units-api':
+        case 'css-unit-api':
+        case 'base-api':
+        case 'color-api':
+        case 'status-api':
+        case 'mime-api':
+        case 'ctype-api':
+        case 'ascii-api':
+        case 'free-email-api':
+        case 'request-api':
+        case 'curl-api':
+        case 'webhook-api':
+        case 'cors-api':
+        case 'dns-api':
+        case 'ip-api':
+        case 'headers-api':
+        case 'ua-api':
+        case 'rss-api':
+        case 'css-api':
+        case 'html-api':
+        case 'text-api':
+        case 'regex-api':
+        case 'ids-api':
+        case 'qr-api':
+        case 'branch-api':
+        case 'cron-api':
+        case 'short-api':
+        case 'share-api':
+        case 'hash-api':
+        case 'phrase-api':
+        case 'rsa-api':
+        case 'cert-api':
+        case 'password-api':
+        case 'xml-api':
+        case 'yaml-api':
+        case 'csv-api':
+        case 'sql-api':
+        case 'md-api':
+        case 'sample-api':
+        case 'b64-api':
+        case 'url-api':
+        case 'entity-api':
+        case 'uni-api':
+        case 'emoji-api':
+        case 'fancy-api':
+        case 'leet-api':
+        case 'art-api':
+            return <ToolApiPage {...props} />;
         case 'api-request':
         case 'api-load':
             return <ApiBuilder {...props} />;

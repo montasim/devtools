@@ -75,3 +75,17 @@ export function spamRisk(hits: SpamHit[], text: string): SpamRisk {
     if (distinct >= 4 || per100 >= 4) return 'medium';
     return 'low';
 }
+
+/** Each trigger found once, with how often: most frequent first. */
+export function spamTally(hits: SpamHit[]) {
+    const out = new Map<string, { word: string; category: string; count: number }>();
+    for (const h of hits) {
+        const seen = out.get(h.word);
+        if (seen) seen.count++;
+        else out.set(h.word, { word: h.word, category: h.category, count: 1 });
+    }
+    return [...out.values()].sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
+}
+
+/** The Browse search: part of a phrase, lowercased. */
+export const spamWordMatches = (w: SpamWord, q: string) => w.word.toLowerCase().includes(q);

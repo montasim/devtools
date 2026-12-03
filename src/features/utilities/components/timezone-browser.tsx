@@ -23,32 +23,20 @@ import {
     CLOCK_CITIES_KEY,
     type City,
     cityOf,
+    type Country,
+    countryMatches,
     DEFAULT_CITIES,
     fromYou,
+    knownCountries,
     offsetLabel,
+    offsetQueryOf,
+    regionOf,
     timeOfDay,
     zoneAt,
 } from '../zones';
 import { TextBox } from './kit';
 
-interface Country {
-    code: string;
-    name: string;
-    timezones: string[];
-}
-/** Whether this browser knows a zone (the list has a few it doesn't, e.g. Asia/Hanoi). */
-const known = (zone: string) => {
-    try {
-        new Intl.DateTimeFormat('en-US', { timeZone: zone });
-        return true;
-    } catch {
-        return false;
-    }
-};
-const COUNTRIES = (countries as Country[])
-    .map((c) => ({ ...c, timezones: c.timezones.filter(known) }))
-    .filter((c) => c.timezones.length);
-const regionOf = (c: Country) => c.timezones[0].split('/')[0];
+const COUNTRIES = knownCountries(countries as Country[]);
 
 const REGION_TONE: Record<string, string> = {
     Africa: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/30',
@@ -129,25 +117,10 @@ export default function TimezoneBrowser({ operation }: { operation: Operation })
 
     // Search names, codes, zones and offsets ("+5:30", "utc-3")
     // An offset search ("+6", "utc-3") as it's written in the labels ("+6", "−3"), or ''
-    const offsetQuery = useMemo(() => {
-        const q = query.replace(/^(utc|gmt)\s*/, '').replace('-', '−');
-        return /^[+−]\d/.test(q) ? q : '';
-    }, [query]);
+    const offsetQuery = useMemo(() => offsetQueryOf(query), [query]);
     const found = useMemo(
         () =>
-            COUNTRIES.filter((c) => {
-                if (!query) return true;
-                const zones = now.zones.get(c.code)!;
-                return (
-                    c.name.toLowerCase().includes(query) ||
-                    c.code.toLowerCase() === query ||
-                    zones.some(
-                        (z) =>
-                            z.zone.toLowerCase().includes(query) ||
-                            (offsetQuery && z.offset.slice(3).startsWith(offsetQuery)),
-                    )
-                );
-            }),
+            COUNTRIES.filter((c) => countryMatches(c, now.zones.get(c.code)!, query, offsetQuery)),
         [now, offsetQuery, query],
     );
     const counts = useMemo(() => {

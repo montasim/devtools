@@ -17,6 +17,8 @@ import {
     type SpamRisk,
     type SpamWord,
     spamRisk,
+    spamTally,
+    spamWordMatches,
 } from '../spam';
 import { GroupedReference, type RefGroup } from './reference-page';
 
@@ -49,15 +51,7 @@ function SpamCheck({ operation }: { operation: Operation }) {
     const deferred = useDeferredValue(text);
     const hits = useMemo(() => findSpam(deferred), [deferred]);
     const risk = deferred.trim() ? spamRisk(hits, deferred) : null;
-    const words = useMemo(() => {
-        const out = new Map<string, { word: string; category: string; count: number }>();
-        for (const h of hits) {
-            const seen = out.get(h.word);
-            if (seen) seen.count++;
-            else out.set(h.word, { word: h.word, category: h.category, count: 1 });
-        }
-        return [...out.values()].sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
-    }, [hits]);
+    const words = useMemo(() => spamTally(hits), [hits]);
 
     const { publish } = operation;
     useEffect(() => {
@@ -191,7 +185,6 @@ function SpamCheck({ operation }: { operation: Operation }) {
 
 const GROUPS: RefGroup[] = SPAM_CATEGORIES.map((c) => ({ value: c, label: c }));
 const groupOf = (w: SpamWord) => w.category;
-const matches = (w: SpamWord, q: string) => w.word.toLowerCase().includes(q);
 const card = (w: SpamWord) => ({ label: w.word, text: w.category });
 
 /** One phrase as a chip: click to copy it. */
@@ -223,7 +216,7 @@ function SpamBrowse({ operation }: { operation: Operation }) {
             items={SPAM_WORDS}
             groups={GROUPS}
             groupOf={groupOf}
-            matches={matches}
+            matches={spamWordMatches}
             placeholder="Search a word or phrase, e.g. free or act now"
             operation={operation}
             filename="spam-words.txt"

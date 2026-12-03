@@ -3,11 +3,6 @@ import { useEffect, useMemo } from 'react';
 
 import {
     BIT_WIDTHS,
-    convertAll,
-    convertCustomRadix,
-    getAsciiRepresentation,
-    getBitRepresentation,
-    isValidForRadix,
     STANDARD_BASES,
     type NumberBaseState,
 } from '@legacy/number-base/utils/number-base-operations';
@@ -16,28 +11,9 @@ import { ResultActions, ToolError } from '@/features/security/components/securit
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 
+import { numberRows, RADIX_NAME, readNumber } from '../convert';
 import { usePreference } from '../preferences';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
-
-const PREFIX_RADIX: Record<string, number> = { '0b': 2, '0o': 8, '0x': 16 };
-const RADIX_NAME: Record<number, string> = { 2: 'binary', 8: 'octal', 10: 'decimal', 16: 'hex' };
-
-/**
- * Which base to read the value in: a 0b / 0o / 0x prefix decides, except in hex, where "0b1F" is a
- * hex number. The value is returned so the converter strips only a prefix that matches.
- */
-function reading(
-    raw: string,
-    chosen: number,
-): { value: string; radix: number; fromPrefix: boolean } {
-    const v = raw.trim().replace(/\s+/g, '');
-    const prefix = v.slice(0, 2).toLowerCase();
-    const radix = PREFIX_RADIX[prefix];
-    if (radix && !(chosen === 16 && prefix === '0b'))
-        return { value: v, radix, fromPrefix: radix !== chosen };
-    // A leading "0b…" in hex is digits, not a prefix: keep it from being stripped
-    return { value: /^0[box]/i.test(v) ? `0${v}` : v, radix: chosen, fromPrefix: false };
-}
 
 /** Number base: a number in the bar, read in a base you pick, shown in every base below. */
 export default function NumberBase({ operation }: { operation: Operation }) {
@@ -47,41 +23,22 @@ export default function NumberBase({ operation }: { operation: Operation }) {
     const [signed, setSigned] = usePreference('number-base.signed', false);
     const [custom, setCustom] = usePreference('number-base.custom', '36');
 
-    const read = reading(input, Number(radix));
-    const valid = !!read.value && isValidForRadix(read.value, read.radix);
-    const { value: readValue, radix: readRadix } = read;
+    const read = readNumber(input, Number(radix));
+    const { valid, value: readValue, radix: readRadix } = read;
 
-    const rows = useMemo<ValueRow[]>(() => {
-        if (!valid) return [];
-        const state: NumberBaseState = {
-            inputValue: readValue,
-            inputRadix: readRadix,
-            isSigned: signed,
-            bitWidth: Number(bits) as NumberBaseState['bitWidth'],
-        };
-        const out: ValueRow[] = convertAll(state).map((r) => ({
-            label: r.label,
-            value: `${r.prefix}${r.value}`,
-            detail: `Base ${r.radix}`,
-            current: r.radix === readRadix,
-        }));
-        const c = convertCustomRadix(state, Number(custom));
-        if (![2, 8, 10, 16].includes(Number(custom)))
-            out.push({ label: `Base ${custom}`, value: c.value, detail: 'Custom base' });
-        const bitView = getBitRepresentation(state);
-        if (bitView) out.push({ label: 'Bits', value: bitView, detail: `${bits}-bit` });
-        const ascii = getAsciiRepresentation(state);
-        if (ascii)
-            out.push({
-                label: 'ASCII',
-                value:
-                    ascii.charCodeAt(0) < 32 || ascii.charCodeAt(0) === 127
-                        ? `control ${ascii.charCodeAt(0)}`
-                        : ascii,
-                detail: `U+${ascii.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`,
-            });
-        return out;
-    }, [valid, readValue, readRadix, signed, bits, custom]);
+    const rows = useMemo<ValueRow[]>(
+        () =>
+            valid
+                ? numberRows(
+                      readValue,
+                      readRadix,
+                      Number(bits) as NumberBaseState['bitWidth'],
+                      signed,
+                      Number(custom),
+                  )
+                : [],
+        [valid, readValue, readRadix, signed, bits, custom],
+    );
 
     const { publish } = operation;
     useEffect(() => {

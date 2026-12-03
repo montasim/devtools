@@ -41,8 +41,11 @@ export function validateAgainstSchema(
                 (s === 'integer' && typeof data === 'number' && Number.isInteger(data)) ||
                 (s === 'number' && t === 'number'),
         );
-        if (!ok)
-            return [...errors, { path, message: `should be ${types.join(' or ')}, but is ${t}` }];
+        if (!ok) {
+            // Push, don't copy: nested calls share this list and ignore what they return
+            errors.push({ path, message: `should be ${types.join(' or ')}, but is ${t}` });
+            return errors;
+        }
     }
     if (
         Array.isArray(schema.enum) &&

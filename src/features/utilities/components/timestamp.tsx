@@ -8,10 +8,9 @@ import { ResultActions, ToolError } from '@/features/security/components/securit
 import { Bar, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 
+import { timestampRows } from '../convert';
 import { usePreference } from '../preferences';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Timestamp: a Unix time or a date in the bar, every way of writing that moment below. */
 export default function Timestamp({ operation }: { operation: Operation }) {
@@ -26,31 +25,7 @@ export default function Timestamp({ operation }: { operation: Operation }) {
     const parsed = useMemo(() => (input.trim() ? parseInput(input) : null), [input]);
     const rows = useMemo<ValueRow[]>(() => {
         if (!parsed?.isValid) return [];
-        const d = new Date(parsed.unixMs);
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        return [
-            { label: 'Unix seconds', value: String(parsed.unix) },
-            { label: 'Unix milliseconds', value: String(parsed.unixMs) },
-            { label: 'ISO 8601', value: parsed.iso, detail: 'UTC' },
-            { label: 'RFC 2822', value: parsed.utcString, detail: 'UTC, for headers and email' },
-            {
-                label: 'Your time',
-                value: d.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' }),
-                detail: zone,
-                plain: true,
-            },
-            {
-                label: 'Date',
-                value: `${parsed.year}-${pad(parsed.month)}-${pad(parsed.day)}`,
-                detail: 'UTC',
-            },
-            {
-                label: 'Time',
-                value: `${pad(parsed.hour)}:${pad(parsed.minute)}:${pad(parsed.second)}`,
-                detail: 'UTC',
-            },
-            { label: 'Day of week', value: parsed.dayOfWeek, plain: true },
-        ];
+        return timestampRows(parsed, Intl.DateTimeFormat().resolvedOptions().timeZone);
     }, [parsed]);
     const relative = parsed?.isValid ? relativeTime(parsed.unix, now) : '';
     const shown: ValueRow[] = rows.length

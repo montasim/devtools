@@ -6,40 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
-import {
-    CHARSETS,
-    DEFAULT_CONFIG,
-    calculateEntropy,
-    evaluateStrength,
-    generatePasswords,
-} from '@legacy/password/utils/password-operations';
-import {
-    DEFAULT_PASSPHRASE_CONFIG,
-    evaluatePassphraseStrength,
-    generatePassphrases,
-} from '@legacy/passphrase/utils/passphrase-operations';
+import { CHARSETS, DEFAULT_CONFIG } from '@legacy/password/utils/password-operations';
+import { DEFAULT_PASSPHRASE_CONFIG } from '@legacy/passphrase/utils/passphrase-operations';
 import { cn } from '@/lib/utils';
 
+import { CASES, GENERATED, SEPARATORS } from '../checks';
+import { generateSet, type PasswordConfig, type PhraseConfig } from '../generate';
 import { useGeneratorPreferences } from '../generator-preferences';
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Bar, BarSelect, Card, Empty, Motion } from './security-ui';
 
-type PasswordConfig = typeof DEFAULT_CONFIG;
-type PhraseConfig = typeof DEFAULT_PASSPHRASE_CONFIG;
-
-const COUNT = 5;
-const separators = [
-    { value: '-', label: 'Hyphen (-)' },
-    { value: '.', label: 'Dot (.)' },
-    { value: '_', label: 'Underscore (_)' },
-    { value: ' ', label: 'Space' },
-] as const;
-const cases = [
-    { value: 'lower', label: 'lowercase' },
-    { value: 'upper', label: 'UPPERCASE' },
-    { value: 'capitalize', label: 'Capitalize' },
-] as const;
 /** Strength labels from weakest to strongest, coloured like the strength checker. */
 const TONE: Record<string, string> = {
     'Very Weak': 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300',
@@ -49,21 +26,16 @@ const TONE: Record<string, string> = {
 const STRONG = 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300';
 
 function generate(phraseMode: boolean, password: PasswordConfig, phrase: PhraseConfig): Report {
-    const output = phraseMode
-        ? generatePassphrases(phrase, COUNT)
-        : generatePasswords(password, COUNT);
+    const set = generateSet(phraseMode, password, phrase, GENERATED);
     return {
         phraseMode,
-        text: output.join('\n'),
-        cards: output.map((text, index) => {
-            const phraseStrength = phraseMode ? evaluatePassphraseStrength(text) : null;
-            return {
-                label: `${phraseMode ? 'Passphrase' : 'Password'} ${index + 1}`,
-                text,
-                group: phraseStrength?.label ?? evaluateStrength(text).label,
-                detail: `${phraseStrength?.entropy ?? calculateEntropy(text)} bits of entropy`,
-            };
-        }),
+        text: set.map((item) => item.text).join('\n'),
+        cards: set.map(({ text, strength, entropy }, index) => ({
+            label: `${phraseMode ? 'Passphrase' : 'Password'} ${index + 1}`,
+            text,
+            group: strength,
+            detail: `${entropy} bits of entropy`,
+        })),
     };
 }
 
@@ -201,14 +173,14 @@ export default function Generators({
                             label="Separator"
                             value={phrase.separator}
                             onChange={(separator) => setPhrase({ ...phrase, separator })}
-                            options={separators}
+                            options={SEPARATORS}
                         />
                         {phraseOnly && (
                             <BarSelect
                                 label="Case"
                                 value={phrase.caseMode}
                                 onChange={(caseMode) => setPhrase({ ...phrase, caseMode })}
-                                options={cases}
+                                options={CASES}
                             />
                         )}
                         <Check

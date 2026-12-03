@@ -10,13 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CodeIndexRouteImport } from './routes/$code/index'
 import { Route as CodeTaskRouteImport } from './routes/$code/$task'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
 import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
@@ -24,13 +27,24 @@ import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ApiPasswordCheckLeakedRouteImport } from './routes/api/password/check-leaked'
 import { Route as ApiSpamWordsCheckRouteImport } from './routes/api/spam-words/check'
 import { Route as ApiTempEmailCheckRouteImport } from './routes/api/temp-email/check'
+import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api/v1/openapi[.]json'
 import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
 import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
 import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
+import { Route as ToolsPasswordApiRefRouteImport } from './routes/tools/password/api-ref'
+import { Route as ApiV1KeysIndexRouteImport } from './routes/api/v1/keys/index'
+import { Route as ApiV1KeysConfirmRouteImport } from './routes/api/v1/keys/confirm'
+import { Route as ApiV1KeysCurrentRouteImport } from './routes/api/v1/keys/current'
+import { Route as ApiV1ToolsToolSlugRouteImport } from './routes/api/v1/tools/$tool/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiKeysRoute = ApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CookiesRoute = CookiesRouteImport.update({
@@ -46,6 +60,11 @@ const DisclaimerRoute = DisclaimerRouteImport.update({
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -66,6 +85,11 @@ const CodeIndexRoute = CodeIndexRouteImport.update({
 const CodeTaskRoute = CodeTaskRouteImport.update({
   id: '/$code/$task',
   path: '/$code/$task',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
@@ -103,6 +127,11 @@ const ApiTempEmailCheckRoute = ApiTempEmailCheckRouteImport.update({
   path: '/api/temp-email/check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
+  id: '/api/v1/openapi.json',
+  path: '/api/v1/openapi.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
   id: '/api/webhook/$id',
   path: '/api/webhook/$id',
@@ -118,15 +147,43 @@ const ToolsToolTaskRoute = ToolsToolTaskRouteImport.update({
   path: '/tools/$tool/$task',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsPasswordApiRefRoute = ToolsPasswordApiRefRouteImport.update({
+  id: '/tools/password/api-ref',
+  path: '/tools/password/api-ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1KeysIndexRoute = ApiV1KeysIndexRouteImport.update({
+  id: '/api/v1/keys/',
+  path: '/api/v1/keys/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1KeysConfirmRoute = ApiV1KeysConfirmRouteImport.update({
+  id: '/api/v1/keys/confirm',
+  path: '/api/v1/keys/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1KeysCurrentRoute = ApiV1KeysCurrentRouteImport.update({
+  id: '/api/v1/keys/current',
+  path: '/api/v1/keys/current',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
+  id: '/api/v1/tools/$tool/$slug',
+  path: '/api/v1/tools/$tool/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api-keys': typeof ApiKeysRoute
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -135,18 +192,27 @@ export interface FileRoutesByFullPath {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
+  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
+  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
+  '/api/v1/keys/': typeof ApiV1KeysIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api-keys': typeof ApiKeysRoute
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code': typeof CodeIndexRoute
@@ -155,19 +221,28 @@ export interface FileRoutesByTo {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool': typeof ToolsToolIndexRoute
+  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
+  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
+  '/api/v1/keys': typeof ApiV1KeysIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api-keys': typeof ApiKeysRoute
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -176,20 +251,29 @@ export interface FileRoutesById {
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
   '/api/spam-words/check': typeof ApiSpamWordsCheckRoute
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
+  '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
+  '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
+  '/api/v1/keys/': typeof ApiV1KeysIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api-keys'
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -198,18 +282,27 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool/'
+    | '/api/v1/keys/confirm'
+    | '/api/v1/keys/current'
+    | '/api/v1/keys/'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api-keys'
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code'
@@ -218,18 +311,27 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool'
+    | '/api/v1/keys/confirm'
+    | '/api/v1/keys/current'
+    | '/api/v1/keys'
+    | '/api/v1/tools/$tool/$slug'
   id:
     | '__root__'
     | '/'
+    | '/api-keys'
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -238,19 +340,28 @@ export interface FileRouteTypes {
     | '/api/password/check-leaked'
     | '/api/spam-words/check'
     | '/api/temp-email/check'
+    | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool/'
+    | '/api/v1/keys/confirm'
+    | '/api/v1/keys/current'
+    | '/api/v1/keys/'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiKeysRoute: typeof ApiKeysRoute
   CookiesRoute: typeof CookiesRoute
   DisclaimerRoute: typeof DisclaimerRoute
   LibraryRoute: typeof LibraryRoute
+  McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   CodeTaskRoute: typeof CodeTaskRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
   CodeIndexRoute: typeof CodeIndexRoute
@@ -259,9 +370,15 @@ export interface RootRouteChildren {
   ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
   ApiSpamWordsCheckRoute: typeof ApiSpamWordsCheckRoute
   ApiTempEmailCheckRoute: typeof ApiTempEmailCheckRoute
+  ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
   ToolsToolTaskRoute: typeof ToolsToolTaskRoute
+  ToolsPasswordApiRefRoute: typeof ToolsPasswordApiRefRoute
   ToolsToolIndexRoute: typeof ToolsToolIndexRoute
+  ApiV1KeysConfirmRoute: typeof ApiV1KeysConfirmRoute
+  ApiV1KeysCurrentRoute: typeof ApiV1KeysCurrentRoute
+  ApiV1KeysIndexRoute: typeof ApiV1KeysIndexRoute
+  ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -271,6 +388,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api-keys': {
+      id: '/api-keys'
+      path: '/api-keys'
+      fullPath: '/api-keys'
+      preLoaderRoute: typeof ApiKeysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cookies': {
@@ -292,6 +416,13 @@ declare module '@tanstack/react-router' {
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -320,6 +451,13 @@ declare module '@tanstack/react-router' {
       path: '/$code/$task'
       fullPath: '/$code/$task'
       preLoaderRoute: typeof CodeTaskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/password-hash/': {
@@ -371,6 +509,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTempEmailCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/openapi.json': {
+      id: '/api/v1/openapi.json'
+      path: '/api/v1/openapi.json'
+      fullPath: '/api/v1/openapi.json'
+      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/webhook/$id': {
       id: '/api/webhook/$id'
       path: '/api/webhook/$id'
@@ -392,17 +537,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsToolTaskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/password/api-ref': {
+      id: '/tools/password/api-ref'
+      path: '/tools/password/api-ref'
+      fullPath: '/tools/password/api-ref'
+      preLoaderRoute: typeof ToolsPasswordApiRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/keys/': {
+      id: '/api/v1/keys/'
+      path: '/api/v1/keys'
+      fullPath: '/api/v1/keys/'
+      preLoaderRoute: typeof ApiV1KeysIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/keys/confirm': {
+      id: '/api/v1/keys/confirm'
+      path: '/api/v1/keys/confirm'
+      fullPath: '/api/v1/keys/confirm'
+      preLoaderRoute: typeof ApiV1KeysConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/keys/current': {
+      id: '/api/v1/keys/current'
+      path: '/api/v1/keys/current'
+      fullPath: '/api/v1/keys/current'
+      preLoaderRoute: typeof ApiV1KeysCurrentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/tools/$tool/$slug': {
+      id: '/api/v1/tools/$tool/$slug'
+      path: '/api/v1/tools/$tool/$slug'
+      fullPath: '/api/v1/tools/$tool/$slug'
+      preLoaderRoute: typeof ApiV1ToolsToolSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiKeysRoute: ApiKeysRoute,
   CookiesRoute: CookiesRoute,
   DisclaimerRoute: DisclaimerRoute,
   LibraryRoute: LibraryRoute,
+  McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   CodeTaskRoute: CodeTaskRoute,
+  ApiMcpRoute: ApiMcpRoute,
   PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
   CodeIndexRoute: CodeIndexRoute,
@@ -411,9 +594,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,
   ApiSpamWordsCheckRoute: ApiSpamWordsCheckRoute,
   ApiTempEmailCheckRoute: ApiTempEmailCheckRoute,
+  ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
   ToolsToolTaskRoute: ToolsToolTaskRoute,
+  ToolsPasswordApiRefRoute: ToolsPasswordApiRefRoute,
   ToolsToolIndexRoute: ToolsToolIndexRoute,
+  ApiV1KeysConfirmRoute: ApiV1KeysConfirmRoute,
+  ApiV1KeysCurrentRoute: ApiV1KeysCurrentRoute,
+  ApiV1KeysIndexRoute: ApiV1KeysIndexRoute,
+  ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

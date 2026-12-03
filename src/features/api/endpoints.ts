@@ -1,0 +1,118 @@
+import type { ToolId } from '@/features/json/tasks/registry';
+
+import { EMOJI_ENDPOINTS, UNICODE_ENDPOINTS } from './characters-endpoints';
+import {
+    COLOR_ENDPOINTS,
+    CSS_UNITS_ENDPOINTS,
+    NUMBER_BASE_ENDPOINTS,
+    TIMESTAMP_ENDPOINTS,
+    TIMEZONES_ENDPOINTS,
+    UNITS_ENDPOINTS,
+} from './convert-endpoints';
+import { CSS_ENDPOINTS, HTML_ENDPOINTS, REGEX_ENDPOINTS, TEXT_ENDPOINTS } from './code-endpoints';
+import { CSV_ENDPOINTS } from './csv-endpoints';
+import {
+    FREE_EMAIL_ENDPOINTS,
+    SPAM_WORDS_ENDPOINTS,
+    TEMP_EMAIL_ENDPOINTS,
+} from './email-endpoints';
+import { BASE64_ENDPOINTS, HTML_ENTITY_ENDPOINTS, URL_ENDPOINTS } from './encode-endpoints';
+import type { Endpoint } from './endpoint';
+import { JSON_ENDPOINTS } from './json-endpoints';
+import {
+    API_BUILDER_ENDPOINTS,
+    CORS_ENDPOINTS,
+    CURL_ENDPOINTS,
+    DNS_ENDPOINTS,
+    HTTP_HEADERS_ENDPOINTS,
+    IP_ENDPOINTS,
+    RSS_ENDPOINTS,
+    USER_AGENT_ENDPOINTS,
+    WEBHOOK_ENDPOINTS,
+} from './network-endpoints';
+import { MARKDOWN_ENDPOINTS } from './markdown-endpoints';
+import {
+    CRON_ENDPOINTS,
+    GIT_BRANCH_ENDPOINTS,
+    IDS_ENDPOINTS,
+    QR_ENDPOINTS,
+    SHARE_ENDPOINTS,
+    SHORTENER_ENDPOINTS,
+} from './generators-endpoints';
+import {
+    ASCII_ENDPOINTS,
+    CONTENT_TYPES_ENDPOINTS,
+    HTTP_STATUS_ENDPOINTS,
+    MIME_TYPES_ENDPOINTS,
+} from './reference-endpoints';
+import { SAMPLE_ENDPOINTS } from './sample-endpoints';
+import {
+    CERT_ENDPOINTS,
+    HASH_ENDPOINTS,
+    PASSPHRASE_ENDPOINTS,
+    PASSWORD_ENDPOINTS,
+    RSA_ENDPOINTS,
+} from './security-endpoints';
+import { SQL_ENDPOINTS } from './sql-endpoints';
+import { ART_ENDPOINTS, FANCY_ENDPOINTS, LEET_ENDPOINTS } from './styles-endpoints';
+import { XML_ENDPOINTS } from './xml-endpoints';
+import { YAML_ENDPOINTS } from './yaml-endpoints';
+
+/** Every tool with a REST API (/api/v1/tools/<tool>/<slug>) and its endpoints, in catalogue order. */
+export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
+    json: JSON_ENDPOINTS,
+    xml: XML_ENDPOINTS,
+    yaml: YAML_ENDPOINTS,
+    csv: CSV_ENDPOINTS,
+    sql: SQL_ENDPOINTS,
+    markdown: MARKDOWN_ENDPOINTS,
+    sample: SAMPLE_ENDPOINTS,
+    base64: BASE64_ENDPOINTS,
+    'url-encode': URL_ENDPOINTS,
+    'html-entity': HTML_ENTITY_ENDPOINTS,
+    unicode: UNICODE_ENDPOINTS,
+    emoji: EMOJI_ENDPOINTS,
+    'fancy-text': FANCY_ENDPOINTS,
+    'leet-text': LEET_ENDPOINTS,
+    'text-art': ART_ENDPOINTS,
+    hash: HASH_ENDPOINTS,
+    password: PASSWORD_ENDPOINTS,
+    passphrase: PASSPHRASE_ENDPOINTS,
+    'rsa-key': RSA_ENDPOINTS,
+    'cert-decoder': CERT_ENDPOINTS,
+    ids: IDS_ENDPOINTS,
+    'qr-code': QR_ENDPOINTS,
+    'git-branch': GIT_BRANCH_ENDPOINTS,
+    cron: CRON_ENDPOINTS,
+    'url-shortener': SHORTENER_ENDPOINTS,
+    share: SHARE_ENDPOINTS,
+    'api-builder': API_BUILDER_ENDPOINTS,
+    curl: CURL_ENDPOINTS,
+    webhook: WEBHOOK_ENDPOINTS,
+    cors: CORS_ENDPOINTS,
+    dns: DNS_ENDPOINTS,
+    ip: IP_ENDPOINTS,
+    'http-headers': HTTP_HEADERS_ENDPOINTS,
+    'user-agent': USER_AGENT_ENDPOINTS,
+    rss: RSS_ENDPOINTS,
+    regex: REGEX_ENDPOINTS,
+    css: CSS_ENDPOINTS,
+    html: HTML_ENDPOINTS,
+    text: TEXT_ENDPOINTS,
+    timestamp: TIMESTAMP_ENDPOINTS,
+    timezones: TIMEZONES_ENDPOINTS,
+    units: UNITS_ENDPOINTS,
+    'css-units': CSS_UNITS_ENDPOINTS,
+    'number-base': NUMBER_BASE_ENDPOINTS,
+    color: COLOR_ENDPOINTS,
+    'http-status': HTTP_STATUS_ENDPOINTS,
+    'mime-types': MIME_TYPES_ENDPOINTS,
+    'content-types': CONTENT_TYPES_ENDPOINTS,
+    'ascii-table': ASCII_ENDPOINTS,
+    'temp-email': TEMP_EMAIL_ENDPOINTS,
+    'free-email': FREE_EMAIL_ENDPOINTS,
+    'spam-words': SPAM_WORDS_ENDPOINTS,
+};
+
+export const apiEndpoint = (tool: string, slug: string) =>
+    API_ENDPOINTS[tool as ToolId]?.find((e) => e.slug === slug);

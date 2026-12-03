@@ -8,6 +8,7 @@ import {
     toolOf,
     toolOrder,
 } from '@/features/json/tasks/registry';
+import { guideFor } from '@/features/guide/guides';
 import { cn } from '@/lib/utils';
 
 import { Bar, SPLIT } from './layout';
@@ -154,11 +155,18 @@ function PanelShell({
 }) {
     return (
         <div className={SHELL}>
-            <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b px-4', LINE)}>
+            <div
+                className={cn(
+                    'flex min-h-11 shrink-0 items-center gap-2 border-b px-4 py-1.5',
+                    LINE,
+                )}
+            >
                 <Bone w={titleW} h={10} />
                 {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
             </div>
-            <div className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+            <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+                {children}
+            </div>
         </div>
     );
 }
@@ -363,57 +371,118 @@ function PasswordHashSkeleton({ verify }: { verify: boolean }) {
     );
 }
 
-function ApiSkeleton() {
+/** A row of tabs (Segmented, options look): the outlined host, the active pill, then the labels. */
+function TabsSkeleton({ widths }: { widths: number[] }) {
     return (
-        <div className={SPLIT}>
-            <PanelShell titleW={60} actions={<Btn w={74} />}>
-                <div className="grid content-start gap-5 p-4">
-                    <div className="flex items-center gap-2">
-                        <span className="sk h-6 w-[45px] rounded-md" />
-                        <Bone w={218} h={10} />
-                    </div>
-                    <div className="grid gap-2.5">
-                        <Bone h={9} className="w-full" />
-                        <Bone h={9} className="w-1/3" />
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {[90, 96].map((w) => (
-                            <div key={w} className={cn('grid gap-3 rounded-lg border p-3', LINE)}>
-                                <Bone w={w} h={10} />
-                                <Bone w={140} h={8} />
-                            </div>
-                        ))}
+        <span
+            className={cn(
+                'flex h-8 shrink-0 items-center rounded-lg border bg-slate-50 p-0.5 dark:bg-white/5',
+                LINE,
+            )}
+        >
+            {widths.map((w, i) => (
+                <span
+                    key={i}
+                    className={cn(
+                        'flex h-[26px] items-center justify-center rounded-md px-2',
+                        i === 0 && 'bg-white shadow-xs dark:bg-zinc-700',
+                    )}
+                    style={{ width: w }}
+                >
+                    <Bone h={8} className="w-full" />
+                </span>
+            ))}
+        </span>
+    );
+}
+
+/** The strip under a card's header: tabs on the left, the tab's controls on the right. */
+function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode }) {
+    return (
+        <div
+            className={cn(
+                'flex min-h-11 shrink-0 items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                LINE,
+            )}
+        >
+            <TabsSkeleton widths={widths} />
+            {right && <span className="ml-auto flex items-center gap-2">{right}</span>}
+        </div>
+    );
+}
+
+/** A tool's API tab: Request (task, key, example, tabs) | Response. */
+function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
+    return (
+        <div className={cn(SPLIT, 'max-xl:h-auto')}>
+            <PanelShell
+                titleW={60}
+                actions={
+                    <>
+                        <Select label={24} w={selectW} />
+                        <Btn w={74} />
+                    </>
+                }
+            >
+                <div className={cn('grid shrink-0 gap-3 border-b p-4', LINE)}>
+                    <div
+                        className={cn(
+                            'flex h-10 items-center gap-2.5 rounded-lg border bg-slate-50 pr-3 pl-1.5 dark:bg-white/[0.03]',
+                            LINE,
+                        )}
+                    >
+                        <span className="sk h-[22px] w-[42px] rounded-md" />
+                        <Bone h={9} className="w-1/2" />
                     </div>
                     <div className="grid gap-2">
                         <div className="flex items-center gap-2">
-                            <Bone w={112} h={10} />
-                            <span
-                                className={cn(
-                                    'ml-auto flex h-8 w-[129px] items-center gap-2 rounded-lg border px-1',
-                                    LINE,
-                                )}
-                            >
-                                <span className="sk h-6 w-11 rounded-md" />
-                                <Bone h={8} className="flex-1" />
-                            </span>
-                            <span className={cn('size-8 rounded-lg border', LINE)} />
+                            <Field eye />
+                            <Btn w={69} />
                         </div>
-                        <CodeBlock h={83} />
+                        <span className="flex h-4 items-center gap-3">
+                            <Bone w={300} h={8} />
+                            <Bone w={90} h={8} />
+                            <Bone w={88} h={8} />
+                        </span>
                     </div>
-                    <div className="grid gap-2">
-                        <Bone w={120} h={10} />
-                        <CodeBlock h={62} />
+                </div>
+                <div className={cn('shrink-0 border-b', LINE)}>
+                    <TabBarSkeleton
+                        widths={[46, 77]}
+                        right={
+                            <>
+                                <Bone w={192} h={8} />
+                                <span className={cn('size-8 rounded-lg border', LINE)} />
+                            </>
+                        }
+                    />
+                    <div className="flex h-[120px]">
+                        <div className={cn('w-11 shrink-0 border-r', LINE)} />
+                        <div className="grid flex-1 content-start gap-4 px-3 pt-4">
+                            {[62, 50, 46, 84].map((w) => (
+                                <Bone key={w} h={8} w={`${w}%`} />
+                            ))}
+                        </div>
                     </div>
+                </div>
+                <TabBarSkeleton
+                    widths={[46, 82, 62]}
+                    right={
+                        <>
+                            <Bone w={76} h={8} />
+                            <Btn w={72} quiet />
+                        </>
+                    }
+                />
+                <div className="grid min-h-72 flex-1 content-start gap-4 px-4 pt-4 xl:min-h-0">
+                    {[8, 22, 30, 26, 14, 8].map((w, i) => (
+                        <Bone key={i} h={8} w={`${w}%`} />
+                    ))}
                 </div>
             </PanelShell>
-            <PanelShell titleW={35}>
-                <div className="grid content-start justify-items-start gap-4 p-4">
-                    <div className="w-full">
-                        <FormField labelW={110} show />
-                    </div>
-                    <TextLine w={361} />
-                    <Btn w={117} h={36} icon={false} />
-                </div>
+            <PanelShell titleW={64} actions={<SplitBtn />}>
+                <TabBarSkeleton widths={[73, 55, 40, 62]} />
+                <EmptyState lines={1} />
             </PanelShell>
         </div>
     );
@@ -507,8 +576,7 @@ function ListSkeleton({ words }: { words: boolean }) {
                         <Bone w={92} h={8} className="mr-1" />
                         <Btn w={97} />
                         <Divider />
-                        <Select label={52} w={68} />
-                        <Btn w={102} />
+                        <SplitBtn />
                     </>
                 }
             >
@@ -1249,9 +1317,82 @@ function utilitySkeleton(task: TaskId): ReactNode {
             );
         case 'spam-browse':
             return <GroupedSkeleton chips />;
+        case 'json-api':
+        case 'xml-api':
+        case 'yaml-api':
+        case 'css-api':
+        case 'html-api':
+        case 'sql-api':
+            return <JsonApiSkeleton />;
+        // The Task dropdown is as wide as the first task's name
+        case 'csv-api':
+            return <JsonApiSkeleton selectW={110} />;
+        case 'md-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'sample-api':
+        case 'fancy-api':
+        case 'art-api':
+        case 'hash-api':
+        case 'password-api':
+        case 'phrase-api':
+        case 'rsa-api':
+            return <JsonApiSkeleton selectW={102} />;
+        case 'cert-api':
+            return <JsonApiSkeleton selectW={94} />;
+        case 'ids-api':
+            return <JsonApiSkeleton selectW={80} />;
+        case 'qr-api':
+        case 'share-api':
+            return <JsonApiSkeleton selectW={88} />;
+        case 'branch-api':
+            return <JsonApiSkeleton selectW={83} />;
+        case 'cron-api':
+            return <JsonApiSkeleton selectW={91} />;
+        case 'short-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'b64-api':
+        case 'url-api':
+        case 'entity-api':
+        case 'leet-api':
+            return <JsonApiSkeleton selectW={93} />;
+        case 'uni-api':
+        case 'emoji-api':
+            return <JsonApiSkeleton selectW={92} />;
+        case 'timestamp-api':
+        case 'css-unit-api':
+        case 'base-api':
+        case 'color-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'tz-api':
+            return <JsonApiSkeleton selectW={117} />;
+        case 'units-api':
+            return <JsonApiSkeleton selectW={102} />;
+        case 'status-api':
+        case 'mime-api':
+        case 'ctype-api':
+        case 'ascii-api':
+            return <JsonApiSkeleton selectW={90} />;
+        case 'text-api':
+            return <JsonApiSkeleton selectW={124} />;
+        case 'regex-api':
+            return <JsonApiSkeleton selectW={74} />;
+        case 'request-api':
+        case 'curl-api':
+        case 'ip-api':
+        case 'ua-api':
+        case 'rss-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'webhook-api':
+            return <JsonApiSkeleton selectW={110} />;
+        case 'dns-api':
+            return <JsonApiSkeleton selectW={92} />;
+        case 'headers-api':
+            return <JsonApiSkeleton selectW={82} />;
+        case 'cors-api':
         case 'temp-email-api':
+        case 'free-email-api':
         case 'spam-api':
-            return <ApiSkeleton />;
+            return <JsonApiSkeleton selectW={86} />;
         default:
             return networkSkeleton(task);
     }
@@ -1551,9 +1692,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'password-verify':
             page = <PasswordHashSkeleton verify={task === 'password-verify'} />;
             break;
-        case 'password-api':
-            page = <ApiSkeleton />;
-            break;
         case 'password-generate':
         case 'passphrase-generate':
             page = (
@@ -1607,8 +1745,21 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
     const tool = toolOf(task);
     const single = isSingleTask(tool.id);
     if (single && !library) return null;
-    const chips = tool.quick.includes(task) ? tool.quick : [...tool.quick, task];
-    const more = toolOrder(tool.id).some((id) => !tool.quick.includes(id));
+    const api = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
+    const chips = tool.quick.includes(task) || task === api ? tool.quick : [...tool.quick, task];
+    const more = toolOrder(tool.id).some((id) => id !== api && !tool.quick.includes(id));
+    const quiet = (w: number, active = false) => (
+        <span
+            className={cn(
+                '-ml-1 flex h-8 w-8 shrink-0 items-center gap-1.5 rounded-md px-2.5',
+                w === 74 ? 'sm:w-[74px]' : 'sm:w-[60px]',
+                active && 'bg-brand-50 dark:bg-brand-500/10',
+            )}
+        >
+            <Bone w={14} h={14} className="rounded" />
+            <Bone h={8} className="hidden flex-1 sm:block" />
+        </span>
+    );
     return (
         <div
             aria-hidden
@@ -1618,6 +1769,15 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
             )}
         >
             <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+                {guideFor(task) && (
+                    <>
+                        {quiet(74)}
+                        {api && quiet(60, task === api)}
+                        {!single && (
+                            <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
+                        )}
+                    </>
+                )}
                 {!single && (
                     <div className="flex min-w-0 items-center gap-1 overflow-hidden">
                         {chips.map((id) => {
@@ -1644,11 +1804,27 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                         )}
                     </div>
                 )}
-                {library && (
+                {library ? (
                     <span className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
                         <Btn w={70} />
                         <Btn w={75} />
                     </span>
+                ) : (
+                    <span className="ml-auto hidden sm:block" />
+                )}
+                {tool.compareTask && (
+                    <>
+                        {library && (
+                            <span className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10" />
+                        )}
+                        <span className="hidden h-8 w-[201px] shrink-0 items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 sm:flex dark:bg-white/5">
+                            <span className="h-7 w-[105px] rounded-md bg-white shadow-xs dark:bg-white/10" />
+                            <span className="flex h-7 flex-1 items-center gap-1.5 px-2.5">
+                                <Bone w={14} h={14} className="rounded" />
+                                <Bone h={8} className="flex-1" />
+                            </span>
+                        </span>
+                    </>
                 )}
             </div>
         </div>

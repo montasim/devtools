@@ -3,7 +3,6 @@ import {
     ArrowExpand01Icon,
     Cancel01Icon,
     CheckmarkCircle02Icon,
-    Download01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -27,9 +26,16 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { formatBytes, highlight } from '@/features/json/engine';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
-import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
+import {
+    Empty,
+    Motion,
+    Panel,
+    SPLIT,
+    SplitDownload,
+    TextPane,
+} from '@/features/security/components/security-ui';
+import { imageFormats } from '@/features/security/components/text-formats';
 import type { Operation } from '@/features/security/components/security-workspace';
-import { saveFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
@@ -243,8 +249,8 @@ const BACKGROUNDS = [
 ] as const;
 type Background = (typeof BACKGROUNDS)[number]['value'];
 
-/** Draw the SVG on a canvas (2× its size, at least 512px wide) and save it as PNG. */
-async function savePng(svg: string) {
+/** Draw the SVG on a canvas (2× its size, at least 512px wide) as a PNG. */
+async function drawPng(svg: string): Promise<Blob> {
     const img = new Image();
     img.src = dataUrl(svg);
     await img.decode();
@@ -257,7 +263,8 @@ async function savePng(svg: string) {
     });
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-    if (blob) saveFile(blob, 'image.png', 'image/png');
+    if (!blob) throw new Error('Couldn’t draw the image');
+    return blob;
 }
 
 function Preview({ operation }: { operation: Operation }) {
@@ -302,24 +309,15 @@ function Preview({ operation }: { operation: Operation }) {
                                 initial="Drawing"
                                 bg={bg}
                             />
-                            <Button
-                                variant="primary"
-                                size="sm"
-                                className="px-3"
-                                onClick={() => void savePng(input)}
-                            >
-                                <HugeiconsIcon icon={Download01Icon} size={14} />
-                                PNG
-                            </Button>
-                            <Button
-                                variant="primary"
-                                size="sm"
-                                className="px-3"
-                                onClick={() => saveFile(input, 'image.svg', 'image/svg+xml')}
-                            >
-                                <HugeiconsIcon icon={Download01Icon} size={14} />
-                                SVG
-                            </Button>
+                            <SplitDownload
+                                formats={imageFormats({
+                                    svg: input,
+                                    png: () => drawPng(input),
+                                    base: 'image',
+                                    title: 'SVG',
+                                    first: 'svg',
+                                })}
+                            />
                         </>
                     )
                 }

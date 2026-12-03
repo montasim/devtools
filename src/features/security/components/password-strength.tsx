@@ -8,44 +8,12 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState } from 'react';
 
-import { calculateEntropy, evaluateStrength } from '@legacy/password/utils/password-strength';
 import { StatCard, SuccessBanner } from '@/features/json/components/result/stat-card';
 import { cn } from '@/lib/utils';
 
+import { analysePassword as analyse } from '../checks';
 import type { Operation, Report } from './security-workspace';
 import { Bar, Card, Empty, Motion, SecretBox } from './security-ui';
-
-/** Everything the checker shows, worked out from the password. */
-function analyse(password: string) {
-    const strength = evaluateStrength(password);
-    const unique = new Set(password).size;
-    const variety = password ? Math.round((unique / password.length) * 100) : 0;
-    const checks = [
-        ['At least 8 characters', password.length >= 8],
-        ['At least 12 characters', password.length >= 12],
-        ['Lowercase letters', /[a-z]/.test(password)],
-        ['Uppercase letters', /[A-Z]/.test(password)],
-        ['Numbers', /[0-9]/.test(password)],
-        ['Special characters', /[^a-zA-Z0-9]/.test(password)],
-        [`Character variety (${variety}% unique)`, variety >= 60],
-        ['No long repeated sequences', !/(.)\1{2,}/u.test(password)],
-        [
-            'Avoids common patterns',
-            !/^(?:123+$|abc+$|qwerty|password|(?:letmein|welcome|monkey|dragon|master)$)/i.test(
-                password,
-            ),
-        ],
-    ] as const;
-    const passed = checks.filter(([, ok]) => ok).length;
-    return {
-        strength,
-        unique,
-        checks,
-        passed,
-        entropy: calculateEntropy(password),
-        weak: strength.score < 2,
-    };
-}
 
 /**
  * What Save / Share keep: the verdict, the numbers and every check — never the password itself,

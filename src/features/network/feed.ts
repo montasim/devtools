@@ -1,7 +1,9 @@
 /*
- * RSS 2.0, RSS 1.0 (RDF) and Atom feeds, read in the browser (DOMParser): the channel, its items,
+ * RSS 2.0, RSS 1.0 (RDF) and Atom feeds, read without a DOM (page and REST API): the channel, its items,
  * how often it posts, and the problems readers trip over (missing dates, ids, links).
  */
+import { htmlDecode } from '@/features/json/engine/encode/html-entities';
+import { parseXml, type XmlElement, type XmlNode } from '@/features/json/engine/xml';
 
 export interface FeedItem {
     title: string;
@@ -26,35 +28,48 @@ export interface Feed {
     problems: string[];
 }
 
-const text = (el: Element | null | undefined) => el?.textContent?.trim() ?? '';
+const textOf = (n: XmlNode): string =>
+    n.type === 'element'
+        ? n.children.map(textOf).join('')
+        : n.type === 'text' || n.type === 'cdata'
+          ? n.value
+          : '';
+const text = (el: XmlElement | null | undefined) => (el ? textOf(el).trim() : '');
+const localName = (el: XmlElement) => el.name.slice(el.name.indexOf(':') + 1);
 /** Children by local name, whatever the namespace (dc:date, media:content…). */
-const kids = (el: Element, name: string) => [...el.children].filter((c) => c.localName === name);
-const kid = (el: Element, name: string) => kids(el, name)[0] ?? null;
+const kids = (el: XmlElement, name: string) =>
+    el.children.filter((c): c is XmlElement => c.type === 'element' && localName(c) === name);
+const kid = (el: XmlElement, name: string) => kids(el, name)[0] ?? null;
+const attr = (el: XmlElement | null | undefined, name: string) =>
+    el?.attrs.find((a) => a.name === name)?.value ?? null;
 const date = (s: string) => {
     if (!s) return null;
     const d = new Date(s);
     return Number.isNaN(+d) ? null : d;
 };
-/** Plain text from an HTML summary, without running it (DOMParser'd as an inert document). */
+/** Plain text from an HTML summary: tags dropped, entities decoded (nothing is ever rendered). */
 const plain = (html: string) =>
-    new DOMParser()
-        .parseFromString(html, 'text/html')
-        .body.textContent?.replace(/\s+/g, ' ')
-        .trim() ?? '';
+    htmlDecode(html.replace(/<[^>]*>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim();
 
 export function parseFeed(xml: string): Feed {
-    const doc = new DOMParser().parseFromString(xml.trim(), 'application/xml');
-    const err = doc.querySelector('parsererror');
-    if (err) throw new Error(`Not well-formed XML: ${(err.textContent ?? '').split('\n')[0]}`);
-    const root = doc.documentElement;
+    const parsed = parseXml(xml.trim());
+    if (!parsed.ok)
+        throw new Error(
+            parsed.empty
+                ? 'The feed is empty'
+                : `Not well-formed XML: ${parsed.error.message} (line ${parsed.error.line})`,
+        );
+    const root = parsed.doc.root;
     const problems: string[] = [];
 
-    if (root.localName === 'feed') {
+    if (localName(root) === 'feed') {
         const items = kids(root, 'entry').map((e): FeedItem => {
             const link =
                 kids(e, 'link')
-                    .find((l) => (l.getAttribute('rel') ?? 'alternate') === 'alternate')
-                    ?.getAttribute('href') ?? '';
+                    .find((l) => (attr(l, 'rel') ?? 'alternate') === 'alternate')
+                    ?.attrs.find((a) => a.name === 'href')?.value ?? '';
             return {
                 title: plain(text(kid(e, 'title'))),
                 link,
@@ -62,7 +77,7 @@ export function parseFeed(xml: string): Feed {
                 author: text(kid(kid(e, 'author') ?? e, 'name')),
                 summary: plain(text(kid(e, 'summary')) || text(kid(e, 'content'))).slice(0, 280),
                 categories: kids(e, 'category')
-                    .map((c) => c.getAttribute('term') ?? '')
+                    .map((c) => attr(c, 'term') ?? '')
                     .filter(Boolean),
                 id: text(kid(e, 'id')),
             };
@@ -72,11 +87,11 @@ export function parseFeed(xml: string): Feed {
             title: plain(text(kid(root, 'title'))),
             link:
                 kids(root, 'link')
-                    .find((l) => (l.getAttribute('rel') ?? 'alternate') === 'alternate')
-                    ?.getAttribute('href') ?? '',
+                    .find((l) => (attr(l, 'rel') ?? 'alternate') === 'alternate')
+                    ?.attrs.find((a) => a.name === 'href')?.value ?? '',
             description: plain(text(kid(root, 'subtitle'))),
             image: text(kid(root, 'logo')) || text(kid(root, 'icon')),
-            language: root.getAttribute('xml:lang') ?? '',
+            language: attr(root, 'xml:lang') ?? '',
             updated: date(text(kid(root, 'updated'))),
             items,
             problems,
@@ -84,14 +99,14 @@ export function parseFeed(xml: string): Feed {
     }
 
     const channel =
-        root.localName === 'rss'
+        localName(root) === 'rss'
             ? kid(root, 'channel')
-            : root.localName === 'RDF'
+            : localName(root) === 'RDF'
               ? kid(root, 'channel')
               : null;
     if (!channel)
         throw new Error('This is XML, but not an RSS or Atom feed (no <rss>, <rdf:RDF> or <feed>)');
-    const itemsParent = root.localName === 'RDF' ? root : channel;
+    const itemsParent = localName(root) === 'RDF' ? root : channel;
     const items = kids(itemsParent, 'item').map((e): FeedItem => {
         const enclosure = kid(e, 'enclosure');
         return {
@@ -101,17 +116,17 @@ export function parseFeed(xml: string): Feed {
             author: text(kid(e, 'creator')) || text(kid(e, 'author')),
             summary: plain(text(kid(e, 'description')) || text(kid(e, 'encoded'))).slice(0, 280),
             categories: kids(e, 'category').map(text).filter(Boolean),
-            id: text(kid(e, 'guid')) || e.getAttribute('rdf:about') || '',
+            id: text(kid(e, 'guid')) || attr(e, 'rdf:about') || '',
             ...(enclosure && {
                 media: {
-                    url: enclosure.getAttribute('url') ?? '',
-                    type: enclosure.getAttribute('type') ?? '',
+                    url: attr(enclosure, 'url') ?? '',
+                    type: attr(enclosure, 'type') ?? '',
                 },
             }),
         };
     });
     return finish({
-        format: root.localName === 'RDF' ? 'RSS 1.0' : 'RSS 2.0',
+        format: localName(root) === 'RDF' ? 'RSS 1.0' : 'RSS 2.0',
         title: plain(text(kid(channel, 'title'))),
         link: text(kid(channel, 'link')),
         description: plain(text(kid(channel, 'description'))),

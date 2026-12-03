@@ -4,6 +4,8 @@ import { z } from 'zod';
 
 import { rateLimit } from '@/server/rate-limit';
 
+import { newInboxId } from './inbox';
+
 /*
  * Server work for the Web & network tools. Fetches go through guardedFetch (public addresses
  * only); each function is rate-limited per visitor.
@@ -224,6 +226,12 @@ export const myAddress = createServerFn({ method: 'GET' }).handler(async () => {
     const h = getRequest().headers;
     const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || '';
     return { ip: ip.replace(/^::ffff:/, '') };
+});
+
+/** A new webhook inbox: its id and the address to send to (nothing is kept until a request arrives). */
+export const newInbox = createServerFn({ method: 'POST' }).handler(async () => {
+    const id = newInboxId();
+    return { id, url: `${new URL(getRequest().url).origin}/api/webhook/${id}` };
 });
 
 const inboxInput = z.object({ id: z.string().regex(/^[a-z0-9]{16}$/) });

@@ -10,7 +10,7 @@ export const Route = createFileRoute('/')({
             {
                 name: 'description',
                 content:
-                    'Format JSON, encode Base64, test a regex and more. Free developer tools that run in your browser: no installs, no sign-ups, your data stays on your device.',
+                    'Format JSON, encode Base64, test a regex and more. Free developer tools that run in your browser: no installs, no sign-ups, your data stays on your device. Also a REST API and an MCP server for your code and AI assistants.',
             },
         ],
     }),

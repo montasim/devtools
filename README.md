@@ -117,7 +117,7 @@ API or WebSocket request.
 
 ### Requirements
 
-- Node.js 24, matching [`.nvmrc`](.nvmrc)
+- Node.js 26, matching [`.nvmrc`](.nvmrc)
 - pnpm 10
 - The [Infisical CLI](https://infisical.com/docs/cli/overview), logged in to
   the project that holds the secrets (there is no `.env` file)

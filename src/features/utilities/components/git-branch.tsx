@@ -5,44 +5,15 @@ import { ResultActions, ToolError } from '@/features/security/components/securit
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 
+import {
+    BRANCH_TYPES as TYPES,
+    branchCommands,
+    branchName,
+    slugify,
+    type BranchType,
+} from '../branch';
 import { usePreference } from '../preferences';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
-
-const TYPES = [
-    { value: 'none', label: 'No type' },
-    { value: 'feature', label: 'Feature' },
-    { value: 'fix', label: 'Bug fix' },
-    { value: 'hotfix', label: 'Hotfix' },
-    { value: 'refactor', label: 'Refactor' },
-    { value: 'docs', label: 'Docs' },
-    { value: 'test', label: 'Test' },
-    { value: 'chore', label: 'Chore' },
-    { value: 'perf', label: 'Performance' },
-    { value: 'style', label: 'Style' },
-    { value: 'ci', label: 'CI/CD' },
-] as const;
-type BranchType = (typeof TYPES)[number]['value'];
-const MAX_SLUG = 50;
-
-/** A title as a branch segment: lowercase words joined by dashes, at most 50 characters. */
-export function slugify(text: string): string {
-    return text
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(/[̀-ͯ]/g, '')
-        .replace(/[^a-z0-9\s-]/g, ' ')
-        .trim()
-        .replace(/[\s-]+/g, '-')
-        .slice(0, MAX_SLUG)
-        .replace(/-+$/, '');
-}
-
-/** A ticket ID as it goes in a branch: kept as written (JIRA-123), spaces and slashes made safe. */
-const ticketPart = (id: string) =>
-    id
-        .trim()
-        .replace(/[^A-Za-z0-9._-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
 
 /** Git branch name: a ticket title (and type, ticket ID) in the bar, the name and its commands below. */
 export default function GitBranch({ operation }: { operation: Operation }) {
@@ -50,7 +21,8 @@ export default function GitBranch({ operation }: { operation: Operation }) {
     const [ticket, setTicket] = useState('');
     const [title, setTitle] = useState('');
     const slug = slugify(title);
-    const name = [type === 'none' ? '' : type, ticketPart(ticket), slug].filter(Boolean).join('/');
+    const name = branchName(type, ticket, title);
+    const commands = branchCommands(name);
     const unusable = title.trim() !== '' && !slug;
 
     const rows = useMemo<ValueRow[]>(
@@ -58,12 +30,12 @@ export default function GitBranch({ operation }: { operation: Operation }) {
             slug
                 ? [
                       { label: 'Branch name', value: name, current: true },
-                      { label: 'Create and switch', value: `git switch -c ${name}` },
-                      { label: 'Older Git', value: `git checkout -b ${name}` },
-                      { label: 'Publish', value: `git push -u origin ${name}` },
+                      { label: 'Create and switch', value: commands.switch },
+                      { label: 'Older Git', value: commands.checkout },
+                      { label: 'Publish', value: commands.push },
                   ]
                 : [],
-        [name, slug],
+        [commands, name, slug],
     );
     const { publish } = operation;
     useEffect(() => {

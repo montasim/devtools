@@ -9,7 +9,8 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
-import { Chips, Section, TextBox, ValueRows, type ValueRow } from './kit';
+import { escapeRows, matchRegex, replaceRegex } from '../regex';
+import { Chips, Section, TextBox, ValueRows } from './kit';
 
 const FLAGS = [
     { value: 'g', label: 'g', title: 'Global: find every match, not just the first' },
@@ -22,46 +23,6 @@ const FLAGS = [
 /** Marks drawn in the text; past this the list still counts every match. */
 const MARK_LIMIT = 1000;
 
-interface Match {
-    text: string;
-    index: number;
-    groups: { name: string; value: string | undefined }[];
-}
-
-/** Every match (or the first, without g); a zero-width match moves on by one so it can't loop. */
-function run(pattern: string, flags: string, text: string): { matches: Match[]; error: string } {
-    let re: RegExp;
-    try {
-        re = new RegExp(pattern, flags);
-    } catch (e) {
-        return {
-            matches: [],
-            error: (e as Error).message.replace(/^Invalid regular expression: /, ''),
-        };
-    }
-    const matches: Match[] = [];
-    const take = (m: RegExpExecArray) =>
-        matches.push({
-            text: m[0],
-            index: m.index,
-            // Named groups by name (they have numbers too; listing both would repeat them)
-            groups: m.groups
-                ? Object.entries(m.groups).map(([name, value]) => ({ name, value }))
-                : m.slice(1).map((value, i) => ({ name: String(i + 1), value })),
-        });
-    if (!flags.includes('g') && !flags.includes('y')) {
-        const m = re.exec(text);
-        if (m) take(m);
-        return { matches, error: '' };
-    }
-    for (let m = re.exec(text); m; m = re.exec(text)) {
-        take(m);
-        if (m[0] === '') re.lastIndex++;
-        if (matches.length >= 10_000) break;
-    }
-    return { matches, error: '' };
-}
-
 function RegexTest({ operation }: { operation: Operation }) {
     const [pattern, setPattern] = usePreference('regex.pattern', '');
     const [flags, setFlags] = usePreference('regex.flags', 'g');
@@ -70,16 +31,12 @@ function RegexTest({ operation }: { operation: Operation }) {
     const p = useDeferredValue(pattern);
     const t = useDeferredValue(text);
     const { matches, error } = useMemo(
-        () => (p ? run(p, flags, t) : { matches: [], error: '' }),
+        () => (p ? matchRegex(p, flags, t) : { matches: [], error: '' }),
         [flags, p, t],
     );
     const replaced = useMemo(() => {
         if (!p || error || !replace) return null;
-        try {
-            return t.replace(new RegExp(p, flags), replace);
-        } catch {
-            return null;
-        }
+        return replaceRegex(p, flags, t, replace);
     }, [error, flags, p, replace, t]);
 
     const { publish } = operation;
@@ -314,27 +271,10 @@ function RegexTest({ operation }: { operation: Operation }) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
-/** Characters with a meaning in a pattern. ('-' only matters in a class, and \- breaks the u flag.) */
-const escapeRegex = (s: string) => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
-const unescapeRegex = (s: string) => s.replace(/\\([\\^$.*+?()[\]{}|/-])/g, '$1');
-
 function RegexEscape({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('regex.escape.text', '');
     const [mode, setMode] = usePreference<'escape' | 'unescape'>('regex.escape.mode', 'escape');
-    const rows = useMemo<ValueRow[]>(() => {
-        if (!text) return [];
-        if (mode === 'unescape') return [{ label: 'Text', value: unescapeRegex(text) }];
-        const pattern = escapeRegex(text);
-        return [
-            { label: 'Pattern', value: pattern, detail: 'Matches the text exactly' },
-            {
-                label: 'Literal',
-                value: `/${pattern.replace(/\//g, '\\/')}/`,
-                detail: 'In JavaScript code',
-            },
-            { label: 'String', value: JSON.stringify(pattern), detail: 'For new RegExp(…)' },
-        ];
-    }, [mode, text]);
+    const rows = useMemo(() => escapeRows(text, mode), [mode, text]);
 
     const { publish } = operation;
     useEffect(() => {

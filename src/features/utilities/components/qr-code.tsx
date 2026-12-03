@@ -1,9 +1,6 @@
-import { Download01Icon, Image01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { ToolError } from '@/features/security/components/security-results';
 import {
     BarSelect,
@@ -11,21 +8,15 @@ import {
     Motion,
     Panel,
     SPLIT,
+    SplitDownload,
     TextPane,
 } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
-import { saveFile } from '@/lib/download';
+import { imageFormats } from '@/features/security/components/text-formats';
 
 import { usePreference } from '../preferences';
+import { LEVELS, qrErrorMessage, type Level } from '../qr';
 import { NumberField } from './kit';
-
-const LEVELS = [
-    { value: 'L', label: 'Low · 7%' },
-    { value: 'M', label: 'Medium · 15%' },
-    { value: 'Q', label: 'Quartile · 25%' },
-    { value: 'H', label: 'High · 30%' },
-] as const;
-type Level = (typeof LEVELS)[number]['value'];
 
 /** A color swatch that opens the color picker. */
 function ColorSwatch({
@@ -85,13 +76,7 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                 setSvg(out);
                 setError('');
             },
-            (e: Error) =>
-                alive &&
-                setError(
-                    /too big|amount of data/i.test(e.message)
-                        ? 'That is too much for one QR code. Shorten it, or lower the error correction.'
-                        : e.message,
-                ),
+            (e: Error) => alive && setError(qrErrorMessage(e)),
         );
         return () => {
             alive = false;
@@ -103,11 +88,9 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
         publish(text.trim() ? { cards: [{ label: 'QR code content', text }], text } : undefined);
     }, [publish, text]);
 
-    const download = async (kind: 'png' | 'svg') => {
-        if (kind === 'svg') return saveFile(svg, 'qr-code.svg', 'image/svg+xml');
-        const url = await QRCode.toDataURL(text, { ...options, width: px });
-        saveFile(await (await fetch(url)).blob(), 'qr-code.png', 'image/png');
-    };
+    // PNG at the chosen size (the SVG has none)
+    const png = async () =>
+        (await fetch(await QRCode.toDataURL(text, { ...options, width: px }))).blob();
     const ready = !!text.trim() && !error && !!svg;
     return (
         <div data-enter-group className={SPLIT}>
@@ -152,34 +135,9 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                 title="QR code"
                 actions={
                     ready && (
-                        <>
-                            <Button
-                                variant="primary"
-                                size="sm"
-                                className="px-3"
-                                onClick={() => void download('png')}
-                            >
-                                <HugeiconsIcon
-                                    icon={Image01Icon}
-                                    size={14}
-                                    className="nudge nudge-down"
-                                />
-                                PNG
-                            </Button>
-                            <Button
-                                variant="primary"
-                                size="sm"
-                                className="px-3"
-                                onClick={() => void download('svg')}
-                            >
-                                <HugeiconsIcon
-                                    icon={Download01Icon}
-                                    size={14}
-                                    className="nudge nudge-down"
-                                />
-                                SVG
-                            </Button>
-                        </>
+                        <SplitDownload
+                            formats={imageFormats({ svg, png, base: 'qr-code', title: 'QR code' })}
+                        />
                     )
                 }
             >

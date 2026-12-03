@@ -81,3 +81,106 @@ export function fromYou(minutes: number, yours: number) {
     const m = a % 60;
     return `${d < 0 ? '−' : '+'}${h ? `${h} h` : ''}${h && m ? ' ' : ''}${m ? `${m} min` : ''}`;
 }
+
+/** Minutes a zone is ahead of UTC at a moment. */
+export function zoneOffset(at: number, zone: string): number {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: zone,
+            hourCycle: 'h23',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        })
+            .formatToParts(new Date(at))
+            .map((p) => [p.type, p.value]),
+    );
+    const wall = Date.UTC(
+        +parts.year,
+        +parts.month - 1,
+        +parts.day,
+        +parts.hour % 24,
+        +parts.minute,
+        +parts.second,
+    );
+    return Math.round((wall - at) / 60000);
+}
+
+/** A wall-clock time ("2025-03-30T09:00") in a zone, as the moment it is. */
+export function wallTimeIn(local: string, zone: string): Date | null {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
+    if (!m) return null;
+    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    // Twice: the zone's offset can differ at the guess and at the answer (around clock changes)
+    let at = guess - zoneOffset(guess, zone) * 60000;
+    at = guess - zoneOffset(at, zone) * 60000;
+    return new Date(at);
+}
+
+/** A country and its zones (the time zone list's entries). */
+export interface Country {
+    code: string;
+    name: string;
+    timezones: string[];
+}
+/** Whether this runtime knows a zone (the list has a few it doesn't, e.g. Asia/Hanoi). */
+export const knownZone = (zone: string) => {
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: zone });
+        return true;
+    } catch {
+        return false;
+    }
+};
+/** The list's countries with only the zones this runtime knows. */
+export const knownCountries = (list: Country[]) =>
+    list
+        .map((c) => ({ ...c, timezones: c.timezones.filter(knownZone) }))
+        .filter((c) => c.timezones.length);
+export const regionOf = (c: Country) => c.timezones[0].split('/')[0];
+
+/** An offset search ("+6", "utc-3") as it's written in the labels ("+6", "−3"), or ''. */
+export function offsetQueryOf(query: string) {
+    const q = query.replace(/^(utc|gmt)\s*/, '').replace('-', '−');
+    return /^[+−]\d/.test(q) ? q : '';
+}
+/** A lowercased search against a country's name, code, zones and their offsets now. */
+export const countryMatches = (
+    c: Country,
+    zones: { zone: string; offset: string }[],
+    query: string,
+    offsetQuery: string,
+) =>
+    !query ||
+    c.name.toLowerCase().includes(query) ||
+    c.code.toLowerCase() === query ||
+    zones.some(
+        (z) =>
+            z.zone.toLowerCase().includes(query) ||
+            (!!offsetQuery && z.offset.slice(3).startsWith(offsetQuery)),
+    );
+
+/** A place on the clock at a moment: time with seconds, "Mon, Dec 3" and "GMT+6". */
+export const clockAt = (date: Date, zone: string) => {
+    const f = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZoneName: 'shortOffset',
+        hourCycle: 'h23',
+    }).formatToParts(date);
+    const get = (t: string) => f.find((p) => p.type === t)?.value ?? '';
+    return {
+        hour: Number(get('hour')),
+        time: `${get('hour')}:${get('minute')}:${get('second')}`,
+        date: `${get('weekday')}, ${get('month')} ${get('day')}`,
+        offset: get('timeZoneName'),
+    };
+};

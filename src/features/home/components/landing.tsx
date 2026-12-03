@@ -114,7 +114,8 @@ export function LandingHero() {
                         className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-pretty text-slate-600 lg:mx-0 dark:text-slate-300"
                     >
                         Format, convert, encode, hash and inspect, right in your browser. Paste,
-                        pick a task, copy the result.
+                        pick a task, copy the result, or call the same tools from your code and your
+                        AI assistant.
                     </p>
                     <div
                         data-enter
@@ -310,7 +311,7 @@ export function Features() {
                         </span>
                     }
                 >
-                    Your input never leaves the browser unless you choose to share it.
+                    On the pages, your input never leaves the browser unless you choose to share it.
                 </Tile>
                 <Tile
                     icon={Link01Icon}
@@ -376,6 +377,49 @@ export function Features() {
                     }
                 >
                     Save a result and pick up where you left off. Stored on this device only.
+                </Tile>
+                <Tile
+                    icon={SourceCodeIcon}
+                    title="From your code and your AI"
+                    className="md:col-span-6"
+                    visual={
+                        <div className="grid w-full max-w-md gap-2">
+                            {[
+                                ['REST API', 'POST /api/v1/tools/json/format'],
+                                ['MCP', 'json_format'],
+                            ].map(([label, code], i) => (
+                                <span
+                                    key={label}
+                                    style={{ '--k': i } as CSSProperties}
+                                    className="landing-row flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-white/10 dark:bg-zinc-900"
+                                >
+                                    <span className="w-16 shrink-0 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                                        {label}
+                                    </span>
+                                    <code className="min-w-0 font-mono text-sm break-all text-slate-700 dark:text-slate-200">
+                                        {code}
+                                    </code>
+                                </span>
+                            ))}
+                        </div>
+                    }
+                >
+                    Every tool is also a REST API, and an MCP server for Claude, Cursor and VS Code.
+                    A free key comes by email; input isn’t kept, except by the tools made to keep it
+                    (short links, shares).{' '}
+                    <Link
+                        to="/api-keys"
+                        className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                    >
+                        Get an API key
+                    </Link>{' '}
+                    ·{' '}
+                    <Link
+                        to="/mcp"
+                        className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                    >
+                        Connect your assistant
+                    </Link>
                 </Tile>
             </div>
         </section>

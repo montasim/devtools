@@ -70,6 +70,15 @@ export function codePage(text: string, language: Language, title: string, filena
     );
 }
 
+/** A picture (SVG markup) on a page, for the HTML and PDF downloads of an image result. */
+export function imagePage(svg: string, title: string, filename: string) {
+    return page(
+        `${title} · ${filename}`,
+        `<h1>${escapeHtml(title)}</h1><p class="meta">${escapeHtml(filename)} · made with DevTools · ${stamp()}</p><div class="card" style="text-align:center">${svg}</div>`,
+        '.card svg{max-width:100%;height:auto}',
+    );
+}
+
 const TONE: Record<Change['kind'], [string, string, string]> = {
     added: ['#effaf3', '#1c6642', 'Added'],
     removed: ['#fff1f2', '#be123c', 'Removed'],

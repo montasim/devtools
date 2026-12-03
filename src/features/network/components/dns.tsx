@@ -19,10 +19,9 @@ import { usePreference } from '@/features/utilities/preferences';
 import { Chips, TextBox } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
-import { type DnsInsights, readDns } from '../dns-insights';
+import { dnsQuery, type DnsInsights, readDns } from '../dns-insights';
 import { DNS_TYPES, type DnsType, lookupDns } from '../network.functions';
 
-const COMMON: DnsType[] = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SOA', 'CAA'];
 const TYPE_OPTIONS = [
     { value: 'all', label: 'All common' },
     ...DNS_TYPES.map((t) => ({ value: t, label: t })),
@@ -298,18 +297,12 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
     const [busy, setBusy] = useState(false);
 
     const run = async (value = name, kind = type) => {
-        const q = value
-            .trim()
-            .replace(/^https?:\/\//, '')
-            .replace(/[/?#].*$/, '');
+        const q = dnsQuery(value, kind);
         if (!q) return;
         setBusy(true);
         setError('');
         try {
-            // An IP address only has a PTR record worth asking for
-            const isIp = /^[\d.]+$|:/.test(q);
-            const types = kind === 'all' ? (isIp ? (['PTR'] as DnsType[]) : COMMON) : [kind];
-            setResult(await lookup({ data: { name: q, types } }));
+            setResult(await lookup({ data: q }));
         } catch (e) {
             setResult(null);
             setError((e as Error).message || 'The lookup failed');

@@ -1,15 +1,8 @@
 import { CheckmarkCircle02Icon, RefreshIcon, SearchList01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { v1 as uuidV1, v4 as uuidV4, v7 as uuidV7, validate, version as uuidVersion } from 'uuid';
 
-import {
-    generateNanoids,
-    NANO_ALPHABET_PRESETS,
-    NANO_SIZE_OPTIONS,
-    validateNanoid,
-    validateUlid,
-} from '@legacy/id/utils/id-operations';
+import { NANO_ALPHABET_PRESETS, NANO_SIZE_OPTIONS } from '@legacy/id/utils/id-operations';
 import { Button } from '@/components/ui/button';
 import { PaneDivider } from '@/features/json/components/editor-panel';
 import { ResultActions } from '@/features/security/components/security-results';
@@ -18,50 +11,23 @@ import type { Operation } from '@/features/security/components/security-workspac
 import type { TaskId } from '@/features/json/tasks/registry';
 import { cn } from '@/lib/utils';
 
+import {
+    checkId,
+    idTime,
+    makeIds,
+    VERSIONS,
+    type IdKind as Kind,
+    type Version,
+} from '../ids-engine';
 import { usePreference } from '../preferences';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 
-type Kind = 'uuid' | 'ulid' | 'nanoid';
 const KIND: Partial<Record<TaskId, Kind>> = {
     'id-uuid': 'uuid',
     'id-ulid': 'ulid',
     'id-nanoid': 'nanoid',
 };
 const COUNTS = ['1', '5', '10', '25', '50'].map((value) => ({ value, label: value }));
-const VERSIONS = [
-    { value: 'v4', label: 'v4 · random' },
-    { value: 'v7', label: 'v7 · time-ordered' },
-    { value: 'v1', label: 'v1 · time + node' },
-] as const;
-type Version = (typeof VERSIONS)[number]['value'];
-
-const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-/** The moment inside a ULID: its first 10 characters are milliseconds since 1970, in base 32. */
-function ulidTime(id: string): Date | null {
-    let ms = 0;
-    for (const ch of id.slice(0, 10).toUpperCase()) {
-        const v = CROCKFORD.indexOf(ch);
-        if (v < 0) return null;
-        ms = ms * 32 + v;
-    }
-    return new Date(ms);
-}
-/**
- * A ULID to the spec: 10 characters of milliseconds since 1970, then 16 random characters, all
- * Crockford base 32. (The old tool encoded the bytes left-aligned, which put the time 2 bits off.)
- */
-function makeUlid(now = Date.now()): string {
-    let time = '';
-    for (let t = now, i = 0; i < 10; i++, t = Math.floor(t / 32)) time = CROCKFORD[t % 32] + time;
-    const random = crypto.getRandomValues(new Uint8Array(16));
-    return time + Array.from(random, (b) => CROCKFORD[b & 31]).join('');
-}
-
-/** The moment inside a UUID v7: its first 48 bits are milliseconds since 1970. */
-const uuidV7Time = (id: string) => new Date(parseInt(id.replace(/-/g, '').slice(0, 12), 16));
-const when = (d: Date | null) =>
-    d && !Number.isNaN(+d) ? d.toISOString().replace('.000Z', 'Z') : undefined;
-
 /** UUID, ULID and Nano ID: settings in the bar, fresh IDs on arrival and whenever a setting changes. */
 export default function Ids({ task, operation }: { task: TaskId; operation: Operation }) {
     const kind = KIND[task] ?? 'uuid';
@@ -78,12 +44,7 @@ export default function Ids({ task, operation }: { task: TaskId; operation: Oper
     // The IDs: new on arrival, on Generate, and whenever a setting changes
     const ids = useMemo(() => {
         void round;
-        const n = Number(count);
-        if (kind === 'ulid') return Array.from({ length: n }, () => makeUlid());
-        if (kind === 'nanoid') return generateNanoids(Number(size), alphabet, n);
-        const make = (): string =>
-            version === 'v7' ? uuidV7() : version === 'v1' ? uuidV1() : uuidV4();
-        return Array.from({ length: n }, make);
+        return makeIds(kind, { count: Number(count), version, size: Number(size), alphabet });
     }, [alphabet, count, kind, round, size, version]);
 
     const rows = useMemo<ValueRow[]>(
@@ -91,12 +52,7 @@ export default function Ids({ task, operation }: { task: TaskId; operation: Oper
             ids.map((id, i) => ({
                 label: `${kind === 'nanoid' ? 'Nano ID' : kind.toUpperCase()} ${i + 1}`,
                 value: id,
-                detail:
-                    kind === 'ulid'
-                        ? when(ulidTime(id))
-                        : kind === 'uuid' && version === 'v7'
-                          ? when(uuidV7Time(id))
-                          : undefined,
+                detail: idTime(kind, version, id),
             })),
         [ids, kind, version],
     );
@@ -110,18 +66,7 @@ export default function Ids({ task, operation }: { task: TaskId; operation: Oper
     const verdict = (() => {
         const v = check.trim();
         if (!v) return null;
-        if (kind === 'uuid')
-            return validate(v)
-                ? { ok: true, text: `Valid UUID v${uuidVersion(v)}` }
-                : { ok: false, text: 'Not a UUID' };
-        if (kind === 'ulid')
-            return validateUlid(v)
-                ? { ok: true, text: `Valid ULID · ${when(ulidTime(v)) ?? ''}` }
-                : { ok: false, text: '26 characters of Crockford base 32' };
-        const r = validateNanoid(v, alphabet, Number(size));
-        return r.valid
-            ? { ok: true, text: 'Valid for these settings' }
-            : { ok: false, text: r.reason ?? 'Invalid' };
+        return checkId(kind, v, { size: Number(size), alphabet });
     })();
 
     const noun = kind === 'nanoid' ? 'Nano IDs' : `${kind.toUpperCase()}s`;
