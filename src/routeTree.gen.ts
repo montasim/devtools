@@ -14,10 +14,12 @@ import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CodeIndexRouteImport } from './routes/$code/index'
 import { Route as CodeTaskRouteImport } from './routes/$code/$task'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
 import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
@@ -60,6 +62,11 @@ const LibraryRoute = LibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -78,6 +85,11 @@ const CodeIndexRoute = CodeIndexRouteImport.update({
 const CodeTaskRoute = CodeTaskRouteImport.update({
   id: '/$code/$task',
   path: '/$code/$task',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
@@ -167,9 +179,11 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -194,9 +208,11 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code': typeof CodeIndexRoute
@@ -222,9 +238,11 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/library': typeof LibraryRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -251,9 +269,11 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -278,9 +298,11 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code'
@@ -305,9 +327,11 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/disclaimer'
     | '/library'
+    | '/mcp'
     | '/privacy'
     | '/terms'
     | '/$code/$task'
+    | '/api/mcp'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -333,9 +357,11 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   DisclaimerRoute: typeof DisclaimerRoute
   LibraryRoute: typeof LibraryRoute
+  McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   CodeTaskRoute: typeof CodeTaskRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
   CodeIndexRoute: typeof CodeIndexRoute
@@ -392,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -418,6 +451,13 @@ declare module '@tanstack/react-router' {
       path: '/$code/$task'
       fullPath: '/$code/$task'
       preLoaderRoute: typeof CodeTaskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/password-hash/': {
@@ -541,9 +581,11 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   DisclaimerRoute: DisclaimerRoute,
   LibraryRoute: LibraryRoute,
+  McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   CodeTaskRoute: CodeTaskRoute,
+  ApiMcpRoute: ApiMcpRoute,
   PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
   CodeIndexRoute: CodeIndexRoute,

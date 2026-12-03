@@ -16,6 +16,7 @@
         "db:studio": "infisical run -- drizzle-kit studio",
         "email:art": "node scripts/email-art.mjs",
         "check:api": "node scripts/check-api.mjs",
+        "check:mcp": "node scripts/check-mcp.mjs",
         "prepare": "husky"
     },
     "packageManager": "pnpm@10.34.9",

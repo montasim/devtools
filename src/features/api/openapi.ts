@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
 
-import { inputAbout, MAX_INPUT } from './endpoint';
+import { type Endpoint, inputAbout, MAX_INPUT } from './endpoint';
 import { API_ENDPOINTS } from './endpoints';
 
 const errorSchema = {
@@ -83,41 +83,49 @@ const TAG: Partial<Record<ToolId, string>> = {
     'spam-words': 'Spam words: triggers in your copy, and the word list',
 };
 
+/** An endpoint's MCP tool name: its OpenAPI operationId (json_format). */
+export const mcpToolName = (tool: string, slug: string) => `${tool}_${slug}`.replace(/-/g, '_');
+
+/** The JSON body an endpoint takes, as JSON Schema (OpenAPI and the MCP tools share it). */
+export function requestSchema(e: Endpoint) {
+    const input =
+        e.input === 'text'
+            ? { type: 'string', description: inputAbout(e), maxLength: MAX_INPUT }
+            : { description: inputAbout(e), maxLength: MAX_INPUT };
+    const options = z.toJSONSchema(e.options, {
+        io: 'input',
+        unrepresentable: 'any',
+    }) as Record<string, unknown>;
+    delete options.$schema;
+    return {
+        type: 'object',
+        required: e.input === 'none' ? [] : e.pair ? ['a', 'b'] : ['input'],
+        properties: {
+            ...(e.input === 'none'
+                ? {}
+                : e.pair
+                  ? {
+                        a: { ...input, description: `The original: ${inputAbout(e)}` },
+                        b: {
+                            ...input,
+                            description: `The changed version: ${inputAbout(e)}`,
+                        },
+                    }
+                  : { input }),
+            ...(Object.keys((options.properties as object | undefined) ?? {}).length
+                ? { options }
+                : {}),
+        },
+    };
+}
+
 /** The OpenAPI 3.1 document for /api/v1, built from the endpoint list so it can't drift. */
 export function openApiDocument(origin: string) {
     const paths: Record<string, object> = {};
     const tools = Object.keys(API_ENDPOINTS) as ToolId[];
     for (const tool of tools)
         for (const e of API_ENDPOINTS[tool] ?? []) {
-            const input =
-                e.input === 'text'
-                    ? { type: 'string', description: inputAbout(e), maxLength: MAX_INPUT }
-                    : { description: inputAbout(e), maxLength: MAX_INPUT };
-            const options = z.toJSONSchema(e.options, {
-                io: 'input',
-                unrepresentable: 'any',
-            }) as Record<string, unknown>;
-            delete options.$schema;
-            const body = {
-                type: 'object',
-                required: e.input === 'none' ? [] : e.pair ? ['a', 'b'] : ['input'],
-                properties: {
-                    ...(e.input === 'none'
-                        ? {}
-                        : e.pair
-                          ? {
-                                a: { ...input, description: `The original: ${inputAbout(e)}` },
-                                b: {
-                                    ...input,
-                                    description: `The changed version: ${inputAbout(e)}`,
-                                },
-                            }
-                          : { input }),
-                    ...(Object.keys((options.properties as object | undefined) ?? {}).length
-                        ? { options }
-                        : {}),
-                },
-            };
+            const body = requestSchema(e);
             const raws = ['1', ...Object.keys(e.raws ?? {})];
             paths[`/api/v1/tools/${tool}/${e.slug}`] = {
                 post: {

@@ -11,10 +11,10 @@ import { ToolError } from '@/features/security/components/security-results';
 import { muted, SecretField, TextField } from '@/features/security/components/security-ui';
 import { cn } from '@/lib/utils';
 
-const CARD =
+export const CARD =
     'flex flex-col rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className={CARD}>
             <header className="flex min-h-11 items-center border-b border-slate-200 px-4 dark:border-white/10">
