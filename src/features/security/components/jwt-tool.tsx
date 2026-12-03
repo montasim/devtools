@@ -384,14 +384,17 @@ function JwtSign({ operation }: { operation: Operation }) {
                 colour="json"
                 heading={
                     <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
-                        <h2 className="shrink-0 text-sm font-semibold">Payload</h2>
-                        <BarSelect
-                            label="Algorithm"
-                            hideLabel
-                            value={alg}
-                            onChange={setAlg}
-                            options={ALG_OPTIONS}
-                        />
+                        {/* On phones the key needs the room; the editor is still named Payload */}
+                        <h2 className="shrink-0 text-sm font-semibold max-sm:sr-only">Payload</h2>
+                        <span className="shrink-0">
+                            <BarSelect
+                                label="Algorithm"
+                                hideLabel
+                                value={alg}
+                                onChange={setAlg}
+                                options={ALG_OPTIONS}
+                            />
+                        </span>
                         <SecretBox
                             label={isHmac(alg) ? 'Secret' : 'Private key'}
                             placeholder={

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import {
     isSingleTask,
@@ -42,11 +42,14 @@ function Btn({
     h = 32,
     icon = true,
     quiet = false,
+    phoneW,
 }: {
     w: number;
     h?: number;
     icon?: boolean;
     quiet?: boolean;
+    /** In an editor header, its width on phones, where workspace.css tightens the padding to 0.4rem a side. */
+    phoneW?: number;
 }) {
     return (
         <span
@@ -54,8 +57,14 @@ function Btn({
             className={cn(
                 'flex shrink-0 items-center gap-1.5 px-2.5',
                 quiet ? 'rounded-md' : cn('rounded-lg border', LINE),
+                phoneW && 'w-(--w) max-sm:w-(--pw) max-sm:px-[0.4rem]',
             )}
-            style={{ width: w, height: h }}
+            // In a header the width comes from --w / --pw, so phones can have their own
+            style={
+                phoneW
+                    ? ({ height: h, '--w': `${w}px`, '--pw': `${phoneW}px` } as CSSProperties)
+                    : { width: w, height: h }
+            }
         >
             {icon && <Bone w={14} h={14} className="rounded" />}
             <Bone h={8} className="flex-1" />
@@ -67,9 +76,10 @@ function Btn({
 function SplitBtn() {
     return (
         <span aria-hidden className={cn('flex h-8 shrink-0 rounded-lg border', LINE)}>
-            <span className="flex w-[100px] items-center gap-1.5 px-2.5">
-                <Bone w={14} h={14} className="rounded" />
-                <Bone h={8} className="flex-1" />
+            {/* The word Download shows from lg up; below, only its icon */}
+            <span className="flex w-[35px] items-center gap-1.5 px-2.5 lg:w-[100px]">
+                <Bone w={14} h={14} className="shrink-0 rounded" />
+                <Bone h={8} className="flex-1 max-lg:hidden" />
             </span>
             <span className={cn('grid w-[26px] place-items-center border-l', LINE)}>
                 <Bone w={8} h={6} />
@@ -117,15 +127,24 @@ function Num({ label, w = 80 }: { label: number; w?: number }) {
 }
 
 /** A slider: its label, the track and the number. */
-function Range({ labelW }: { labelW: number }) {
+function Range({
+    labelW,
+    valueW = 16,
+    track = 'w-36',
+}: {
+    labelW: number;
+    /** The number after the track. */
+    valueW?: number;
+    track?: string;
+}) {
     return (
-        <span aria-hidden className="flex shrink-0 items-center gap-2">
+        <span aria-hidden className="flex h-4 shrink-0 items-center gap-2">
             <Bone w={labelW} h={8} />
-            <span className="relative flex w-36 items-center">
+            <span className={cn('relative flex items-center', track)}>
                 <Bone h={4} className="w-full" />
                 <span className="sk absolute left-2 size-3.5 rounded-full" />
             </span>
-            <Bone w={16} h={8} />
+            <Bone w={valueW} h={8} />
         </span>
     );
 }
@@ -181,7 +200,10 @@ function PanelShell({
                     LINE,
                 )}
             >
-                <Bone w={titleW} h={10} />
+                {/* On the title's 20px line, so a header that wraps keeps its rows */}
+                <span className="flex h-5 items-center">
+                    <Bone w={titleW} h={10} />
+                </span>
                 {actions && (
                     <span className="ml-auto flex flex-wrap items-center gap-2">{actions}</span>
                 )}
@@ -198,7 +220,17 @@ function PanelShell({
  * (16px below), then the text lines (20px each, 4px below), centred in a box of max-w-sm. In a card
  * it sits in the same scrolling area as the real one, so the centre (and its scrollbar room) match.
  */
-function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolean }) {
+function EmptyState({
+    lines = 2,
+    phoneLines = lines,
+    card = false,
+}: {
+    lines?: number;
+    /** Lines on phones, where the text wraps more. */
+    phoneLines?: number;
+    card?: boolean;
+}) {
+    const count = Math.max(lines, phoneLines);
     const state = (
         <div className="grid min-h-0 flex-1 place-items-center p-8">
             <div className="flex w-full max-w-sm flex-col items-center">
@@ -207,13 +239,22 @@ function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolea
                     <Bone w={240} h={14} />
                 </span>
                 <span className="mt-1 grid w-full">
-                    {Array.from({ length: lines }, (_, i) => (
-                        <span key={i} className="flex h-5 items-center justify-center">
+                    {Array.from({ length: count }, (_, i) => (
+                        <span
+                            key={i}
+                            className={cn(
+                                'flex h-5 items-center justify-center',
+                                i >= lines && 'sm:hidden',
+                                i >= phoneLines && 'max-sm:hidden',
+                            )}
+                        >
                             <Bone
                                 h={9}
-                                className={
-                                    i === 0 ? 'w-full' : i === lines - 1 ? 'w-1/2' : 'w-11/12'
-                                }
+                                className={cn(
+                                    i === 0 ? 'w-full' : 'w-11/12',
+                                    i > 0 && i === lines - 1 && 'sm:w-1/2',
+                                    i > 0 && i === phoneLines - 1 && 'max-sm:w-1/2',
+                                )}
                             />
                         </span>
                     ))}
@@ -229,6 +270,10 @@ function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolea
 }
 
 /** The input editor: title and quiet buttons, a gutter beside the placeholder, then the size and Wrap line. */
+/** An editor's header row; on phones workspace.css tightens the real one to 0.75rem / 0.25rem. */
+const EDITOR_HEAD =
+    'flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4 max-sm:pr-1 max-sm:pl-3';
+
 function Editor({
     titleW,
     lines,
@@ -262,13 +307,11 @@ function Editor({
         <div className={cn(SHELL, fill && 'flex-1', className)}>
             {top}
             {header ?? (
-                <div
-                    className={cn('flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4', LINE)}
-                >
+                <div className={cn(EDITOR_HEAD, LINE)}>
                     <Bone w={titleW} h={10} />
                     <span className="ml-auto flex items-center gap-2">
-                        {!clearOnly && <Btn w={58} quiet icon={false} />}
-                        <Btn w={70} quiet />
+                        {!clearOnly && <Btn w={58} quiet icon={false} phoneW={51} />}
+                        <Btn w={70} quiet phoneW={63} />
                         {action &&
                             (clearOnly ? <span className="mr-2 flex">{action}</span> : action)}
                     </span>
@@ -1275,7 +1318,6 @@ function LoremSkeleton() {
 }
 
 /** The outlined 32px text input of a footer row (Extra header…). */
-const PlainInput = () => <span className={cn('h-8 min-w-0 flex-1 rounded-lg border', LINE)} />;
 
 function JwtSkeleton({ sign }: { sign: boolean }) {
     return (
@@ -1285,28 +1327,34 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
                 lines={sign ? [8, 40, 46, 8] : [52]}
                 header={
                     // The key (and Sign's algorithm) beside the title, then Clear
-                    <div
-                        className={cn(
-                            'flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4',
-                            LINE,
-                        )}
-                    >
+                    <div className={cn(EDITOR_HEAD, LINE)}>
                         <span className="flex min-w-0 flex-1 items-center gap-3">
-                            <Bone w={sign ? 52 : 26} h={10} />
-                            {sign && <Select w={92} />}
+                            <Bone
+                                w={sign ? 52 : 26}
+                                h={10}
+                                className={cn(sign && 'max-sm:hidden')}
+                            />
+                            {sign && <Select w={53} />}
                             <Field eye />
                         </span>
-                        <Btn w={70} quiet />
+                        <Btn w={70} quiet phoneW={63} />
                     </div>
                 }
                 footer={
                     sign && (
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
-                            <Select label={40} w={92} />
-                            <span className="flex min-w-0 flex-1 items-center gap-2">
-                                <Bone w={66} h={8} />
-                                <PlainInput />
-                            </span>
+                        <div className="grid gap-1 px-3 py-2">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <Select label={40} w={92} />
+                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                    <Bone w={66} h={8} />
+                                    <span
+                                        className={cn(
+                                            'h-8 min-w-40 flex-1 rounded-lg border',
+                                            LINE,
+                                        )}
+                                    />
+                                </span>
+                            </div>
                         </div>
                     )
                 }
@@ -1439,7 +1487,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
                     lines={query}
                     clearOnly
                     className="max-xl:min-h-[640px]"
-                    action={<Btn w={73} />}
+                    action={<Btn w={73} phoneW={62} />}
                     top={
                         <div className={cn('flex flex-wrap items-start gap-2 border-b p-3', LINE)}>
                             <Field />
@@ -1508,7 +1556,7 @@ function ImageSkeleton({ task }: { task: TaskId }) {
         ) : task === 'image-compress' ? (
             <>
                 <Select label={40} w={83} />
-                <Range labelW={38} />
+                <Range labelW={38} valueW={28} track="w-28 sm:w-36" />
             </>
         ) : (
             <Select label={14} w={83} />
@@ -1516,7 +1564,7 @@ function ImageSkeleton({ task }: { task: TaskId }) {
     return (
         <div className={SPLIT}>
             <PanelShell titleW={36} actions={<Btn w={86} />}>
-                <EmptyState />
+                <EmptyState phoneLines={3} />
             </PanelShell>
             <PanelShell
                 titleW={64}
@@ -1531,7 +1579,10 @@ function ImageSkeleton({ task }: { task: TaskId }) {
                     )
                 }
             >
-                <EmptyState lines={task === 'image-favicon' ? 3 : 2} />
+                <EmptyState
+                    lines={task === 'image-favicon' ? 3 : 2}
+                    phoneLines={task === 'image-resize' ? 3 : 4}
+                />
             </PanelShell>
         </div>
     );
@@ -1934,7 +1985,11 @@ function networkSkeleton(task: TaskId): ReactNode {
         case 'curl-convert':
             return split(90, 36);
         case 'curl-run':
-            return split(90, 64, <Editor titleW={90} lines={[]} action={<Btn w={66} />} />);
+            return split(
+                90,
+                64,
+                <Editor titleW={90} lines={[]} clearOnly action={<Btn w={73} phoneW={62} />} />,
+            );
         case 'headers-parse':
             return split(80, 56);
         case 'rss-analyze':
