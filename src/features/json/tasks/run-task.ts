@@ -30,6 +30,17 @@ import {
     formatYaml,
     jsonToYaml,
     parseYaml,
+    parseToml,
+    formatToml,
+    jsonToToml,
+    countNulls,
+    type TomlTable,
+    parseEnv,
+    formatEnv,
+    jsonToEnv,
+    envIssues,
+    type EnvItem,
+    type EnvEntry,
     type YamlDocument,
     csvStats,
     type CsvDelimiterOption,
@@ -58,6 +69,7 @@ import {
     type SqlDialect,
     unescapeSqlString,
 } from '../engine';
+import { queryJsonPath } from '../engine/jsonpath';
 import type { LineCounter } from 'yaml';
 
 import {
@@ -101,6 +113,8 @@ export type ReadResult =
               doc: YamlDocument;
               lines: LineCounter;
           };
+          /** TOML input: the document (dates kept as dates). */ toml?: TomlTable;
+          /** .env input: its lines and entries. */ env?: { items: EnvItem[]; entries: EnvEntry[] };
       };
 
 const byteSize = (s: string) => new TextEncoder().encode(s).length;
@@ -162,6 +176,25 @@ export function readInput(text: string, kind: InputKind, settings: ReadSettings 
                 text,
                 value: r.value,
                 yaml: { doc: r.doc, lines: r.lines },
+            };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
+    if (kind === 'toml') {
+        const r = parseToml(text);
+        if (r.ok) return { status: 'ok', kind, text, value: r.value, toml: r.table };
+        if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
+    if (kind === 'env') {
+        const r = parseEnv(text);
+        if (r.ok)
+            return {
+                status: 'ok',
+                kind,
+                text,
+                value: r.value,
+                env: { items: r.items, entries: r.entries },
             };
         if (r.empty) return { status: 'empty', kind };
         return { status: 'error', kind, error: r.error };
@@ -331,6 +364,40 @@ export function runTask(
                 filename: 'paths.txt',
                 mime: 'text/plain',
                 meta: `${report.paths.length} paths`,
+            };
+        }
+        case 'json-query': {
+            const matches = queryJsonPath(v, options.jsonPath.trim() || '$');
+            // Cards for what is shown; Copy and Download keep every match
+            const shown = matches.slice(0, 300);
+            const n = matches.length;
+            return {
+                view: {
+                    kind: 'cards',
+                    cards: shown.map((m, i) => ({
+                        id: `${i}`,
+                        name: m.path,
+                        group:
+                            m.value === null
+                                ? 'null'
+                                : Array.isArray(m.value)
+                                  ? 'array'
+                                  : typeof m.value,
+                        text: JSON.stringify(m.value, null, 2),
+                    })),
+                    layout: 'list',
+                    empty: 'Nothing matches this query. Check the names (they are case-sensitive), or try $..name to search at any depth.',
+                },
+                copy: n
+                    ? JSON.stringify(
+                          matches.map((m) => m.value),
+                          null,
+                          2,
+                      )
+                    : null,
+                filename: 'matches.json',
+                mime: 'application/json',
+                meta: `${n} match${n === 1 ? '' : 'es'}${n > shown.length ? ` · showing the first ${shown.length}` : ''}`,
             };
         }
         case 'typescript': {
@@ -952,6 +1019,119 @@ export function runTask(
                 mime: 'text/plain',
                 meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
             };
+        }
+        // ---------- TOML ----------
+        case 'toml-format': {
+            const s = formatToml(input.toml!);
+            return code(s, 'toml', 'formatted.toml', 'application/toml', { meta: sizeLabel(s) });
+        }
+        case 'toml-validate':
+            return {
+                view: { kind: 'validate', report: inspectJson(v, input.text), noun: 'TOML' },
+                copy: null,
+                filename: 'data.toml',
+                mime: 'application/toml',
+                meta: 'Checked just now',
+            };
+        case 'toml-tree':
+            return {
+                view: { kind: 'tree', value: v },
+                copy: formatToml(input.toml!),
+                filename: 'data.toml',
+                mime: 'application/toml',
+                meta: 'Click a row to open or close it',
+            };
+        case 'toml-to-json': {
+            const s = formatJson(v, options.indent);
+            return code(s, 'json', 'data.json', 'application/json', { meta: sizeLabel(s) });
+        }
+        case 'toml-from-json': {
+            const s = jsonToToml(v);
+            const nulls = countNulls(v);
+            return code(s, 'toml', 'data.toml', 'application/toml', {
+                meta: nulls
+                    ? `${sizeLabel(s)} · ${nulls} null${nulls === 1 ? '' : 's'} left out (TOML has no null)`
+                    : sizeLabel(s),
+            });
+        }
+        case 'toml-compare':
+        case 'env-compare': {
+            const b = inputB?.value as Json;
+            const changes = diffJson(v, b, {
+                ignoreOrder: options.compare.ignoreOrder,
+                ignoreCase: options.compare.ignoreCase,
+            });
+            const toml = task === 'toml-compare';
+            return {
+                view: {
+                    kind: 'compare',
+                    changes,
+                    a: v,
+                    b,
+                    sides: {
+                        a: toml ? formatToml(input.toml!) : formatEnv(input.env!.items),
+                        b: toml ? formatToml(inputB!.toml!) : formatEnv(inputB!.env!.items),
+                        language: toml ? 'toml' : 'env',
+                    },
+                },
+                copy: compareReport(changes),
+                filename: 'differences.txt',
+                mime: 'text/plain',
+                meta: `${changes.length} difference${changes.length === 1 ? '' : 's'}`,
+            };
+        }
+        // ---------- .env ----------
+        case 'env-check': {
+            const issues = envIssues(input.env!.entries);
+            const names = new Set(input.env!.entries.map((e) => e.key)).size;
+            const n = `${names} name${names === 1 ? '' : 's'}`;
+            // Nothing to look at: the same "valid" answer as the other formats' Validate
+            if (!issues.length)
+                return {
+                    view: {
+                        kind: 'validate',
+                        report: inspectJson(v, input.text),
+                        noun: '.env file',
+                    },
+                    copy: null,
+                    filename: '.env',
+                    mime: 'text/plain',
+                    meta: `${n} · no duplicates or empty values`,
+                };
+            const PROBLEM = {
+                duplicate: 'Set more than once',
+                empty: 'Empty value',
+                undefined: 'Uses a name not set here',
+            };
+            return {
+                view: {
+                    kind: 'table',
+                    cols: ['Name', 'Problem', 'Lines', 'Details'],
+                    rows: issues.map((i) => ({
+                        Name: i.key,
+                        Problem: PROBLEM[i.kind],
+                        Lines: i.lines.join(', '),
+                        Details: i.message,
+                    })),
+                    note: 'Line numbers match the editor on the left. Copy or Download gives the list as text.',
+                },
+                copy: issues.map((i) => `${i.key}: ${i.message}`).join('\n'),
+                filename: 'env-check.txt',
+                mime: 'text/plain',
+                meta: `${n} · ${issues.length} to look at`,
+            };
+        }
+        case 'env-format': {
+            const s = formatEnv(input.env!.items);
+            return code(s, 'env', '.env', 'text/plain', { meta: sizeLabel(s) });
+        }
+        case 'env-to-json': {
+            const s = formatJson(v, options.indent);
+            return code(s, 'json', 'env.json', 'application/json', { meta: sizeLabel(s) });
+        }
+        case 'env-from-json': {
+            const s = jsonToEnv(v);
+            return code(s, 'env', '.env', 'text/plain', { meta: sizeLabel(s) });
         }
         // ---------- XML ----------
         case 'xml-format': {

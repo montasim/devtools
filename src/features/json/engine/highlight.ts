@@ -6,11 +6,16 @@ import { highlightSql } from './sql';
 import { escapeHtml } from './types';
 import { highlightXml } from './xml';
 import { highlightYaml } from './yaml';
+import { highlightToml } from './toml';
+import { highlightEnv } from './env';
 
 export type Language =
     | 'json'
     | 'typescript'
     | 'yaml'
+    | 'toml'
+    | 'env'
+    | 'graphql'
     | 'xml'
     | 'toon'
     | 'csv'
@@ -36,6 +41,12 @@ export function highlight(text: string, language: Language): string {
                 );
         case 'yaml':
             return highlightYaml(text);
+        case 'toml':
+            return highlightToml(text);
+        case 'env':
+            return highlightEnv(text);
+        case 'graphql':
+            return highlightGraphql(text);
         case 'xml':
             return highlightXml(text);
         case 'html':
@@ -58,4 +69,30 @@ export function highlight(text: string, language: Language): string {
         default:
             return plain;
     }
+}
+
+const GQL_WORDS =
+    /^(query|mutation|subscription|fragment|on|type|input|enum|interface|union|scalar|schema|extend|directive|implements|repeatable|true|false|null)$/;
+const GQL_TOKEN =
+    /(#.*$)|("(?:[^"\\]|\\.)*"?)|(\$\w+)|(@\w+)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([A-Za-z_]\w*)|([^#"$@\w-]+|-)/g;
+
+/** GraphQL, line by line: comments, strings, keywords, $variables, @directives and numbers. */
+function highlightGraphql(text: string): string {
+    return text
+        .split('\n')
+        .map((line) =>
+            line.replace(GQL_TOKEN, (m, comment, str, variable, directive, num, word) => {
+                const tok = comment
+                    ? 'tok-null'
+                    : str
+                      ? 'tok-str'
+                      : variable || directive || num
+                        ? 'tok-num'
+                        : word && GQL_WORDS.test(word)
+                          ? 'tok-bool'
+                          : '';
+                return tok ? `<span class="${tok}">${escapeHtml(m)}</span>` : escapeHtml(m);
+            }),
+        )
+        .join('\n');
 }

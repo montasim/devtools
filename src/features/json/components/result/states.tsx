@@ -202,6 +202,22 @@ const MISTAKES: Partial<Record<InputKind, { pairs: [string, string][]; rule: str
         ],
         rule: 'Indent with spaces, never tabs',
     },
+    toml: {
+        pairs: [
+            ['Text without quotes: ', 'name = app→name = "app"'],
+            ['Key set twice: ', 'port = 80 … port = 81→port = 81'],
+            ['Colon instead of =: ', 'port: 80→port = 80'],
+        ],
+        rule: 'Text values go in "quotes"',
+    },
+    env: {
+        pairs: [
+            ['Spaces in a name: ', 'API KEY=1→API_KEY=1'],
+            ['Unclosed quote: ', 'NAME="Ada→NAME="Ada"'],
+            ['Missing =: ', 'DEBUG true→DEBUG=true'],
+        ],
+        rule: 'One NAME=value a line',
+    },
 };
 
 /** Validate with an error: what's wrong, how to fix it, and the usual suspects. */

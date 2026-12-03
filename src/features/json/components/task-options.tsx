@@ -1,4 +1,7 @@
 import { ArrowDown01Icon, ArrowUp01Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
+import { jsonPathError } from '@/features/json/engine/jsonpath';
+import { FieldError } from '@/features/utilities/components/kit';
+import { cn } from '@/lib/utils';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
@@ -132,6 +135,31 @@ function TypeNameField({ value, onChange }: { value: string; onChange: (v: strin
     );
 }
 
+/** JSON Query's JSONPath: what is typed stays as typed; what is wrong shows in red under it. */
+function QueryField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const error = jsonPathError(value);
+    return (
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <label className="flex min-w-0 items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400">JSONPath</span>
+                <input
+                    value={value}
+                    spellCheck={false}
+                    autoComplete="off"
+                    aria-invalid={!!error}
+                    placeholder="$.store.book[?(@.price < 10)].title"
+                    onChange={(e) => onChange(e.target.value)}
+                    className={cn(
+                        'h-7 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 font-mono focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none sm:w-80 sm:flex-none dark:border-white/10 dark:bg-zinc-800',
+                        error && 'border-rose-300 dark:border-rose-500/40',
+                    )}
+                />
+            </label>
+            <FieldError message={error} />
+        </span>
+    );
+}
+
 const linkBtn =
     'inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white';
 
@@ -156,6 +184,10 @@ export function TaskOptionsBar({
                     />
                 </>
             );
+        case 'json-query':
+            return (
+                <QueryField value={options.jsonPath} onChange={(v) => setOption('jsonPath', v)} />
+            );
         case 'typescript':
             return (
                 <TypeNameField
@@ -178,12 +210,15 @@ export function TaskOptionsBar({
         case 'tree':
         case 'xml-tree':
         case 'yaml-tree':
+        case 'toml-tree':
             return <TreeControls />;
         case 'css-format':
         case 'html-format':
         case 'xml-format':
         case 'xml-to-json':
         case 'yaml-to-json':
+        case 'toml-to-json':
+        case 'env-to-json':
             return <IndentControl options={options} setOption={setOption} />;
         case 'yaml-format':
         case 'yaml-from-json':
@@ -348,6 +383,8 @@ export function TaskOptionsBar({
         case 'compare':
         case 'xml-compare':
         case 'yaml-compare':
+        case 'toml-compare':
+        case 'env-compare':
         case 'csv-compare':
         case 'sql-compare':
         case 'css-compare':
@@ -426,6 +463,7 @@ export const hasTaskOptions = (task: TaskId) =>
     [
         'format',
         'typescript',
+        'json-query',
         'schema',
         'tree',
         'csv',
@@ -439,6 +477,11 @@ export const hasTaskOptions = (task: TaskId) =>
         'yaml-to-json',
         'yaml-from-json',
         'yaml-compare',
+        'toml-tree',
+        'toml-to-json',
+        'toml-compare',
+        'env-to-json',
+        'env-compare',
         'csv-table',
         'csv-format',
         'csv-validate',

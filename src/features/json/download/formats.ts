@@ -52,6 +52,8 @@ const LANG: Partial<Record<string, string>> = {
     json: 'json',
     ts: 'ts',
     yaml: 'yaml',
+    toml: 'toml',
+    graphql: 'graphql',
     csv: 'csv',
     xml: 'xml',
 };

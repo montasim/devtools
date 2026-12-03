@@ -72,6 +72,8 @@ interface ShareDialogProps {
     emailText?: string;
     /** What the title starts as (the page's own title field, say). */
     defaultTitle?: string;
+    /** The input usually holds secrets: show "Include the values" (the caller masks what is sent). */
+    secrets?: { include: boolean; onInclude: (include: boolean) => void };
 }
 
 type Mode = 'link' | 'email' | 'ai';
@@ -103,6 +105,28 @@ type Created = {
 const FIELD =
     'mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-800';
 
+/** For inputs that usually hold secrets (.env files): values stay out unless this is ticked. */
+export function SecretsNotice({
+    include,
+    onInclude,
+}: {
+    include: boolean;
+    onInclude: (include: boolean) => void;
+}) {
+    return (
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100">
+            <Checkbox checked={include} onCheckedChange={onInclude} className="mt-0.5" />
+            <span>
+                <span className="font-medium">Include the values</span>
+                <span className="mt-0.5 block text-xs text-amber-800 dark:text-amber-200/80">
+                    This looks like it holds secrets. Left unticked, the names are kept and every
+                    value becomes ••••.
+                </span>
+            </span>
+        </label>
+    );
+}
+
 /** Two steps: 1 Details (title, expiry, password) → 2 Your link (copy, open, email). */
 export function ShareDialog({
     open,
@@ -114,6 +138,7 @@ export function ShareDialog({
     onCreated,
     emailText = content,
     defaultTitle = '',
+    secrets,
 }: ShareDialogProps) {
     const create = useServerFn(createShare);
     const { copy, copied } = useCopy();
@@ -218,6 +243,8 @@ export function ShareDialog({
                         ]}
                     />
                 )}
+
+                {secrets && !created && <SecretsNotice {...secrets} />}
 
                 {mode === 'email' && !created ? (
                     <EmailContentForm

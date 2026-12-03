@@ -32,9 +32,18 @@ import { CardsView } from '@/features/json/components/result/cards-view';
 import { EmojiView } from '@/features/json/components/result/emoji-view';
 import { HtmlPreview } from '@/features/json/components/result/html-preview';
 import { MediaView } from '@/features/json/components/result/media-view';
+import { ValidateView } from '@/features/json/components/result/report-views';
+import { TableView } from '@/features/json/components/result/table-view';
 import { UnicodeView } from '@/features/json/components/result/unicode-view';
 import { TreeView } from '@/features/json/components/result/tree-view';
-import { parseCsv, parseJson, parseXml, parseYaml } from '@/features/json/engine';
+import {
+    parseCsv,
+    parseEnv,
+    parseJson,
+    parseToml,
+    parseXml,
+    parseYaml,
+} from '@/features/json/engine';
 import {
     INPUT_COPY,
     isSecurityTask,
@@ -525,9 +534,13 @@ function inputStatus(text: string, kind: InputKind) {
             ? parseXml(text)
             : kind === 'yaml'
               ? parseYaml(text)
-              : kind === 'csv'
-                ? parseCsv(text)
-                : parseJson(text);
+              : kind === 'toml'
+                ? parseToml(text)
+                : kind === 'env'
+                  ? parseEnv(text)
+                  : kind === 'csv'
+                    ? parseCsv(text)
+                    : parseJson(text);
     return p.ok ? (
         <PaneStatus tone="ok">Valid {INPUT_COPY[kind].noun}</PaneStatus>
     ) : (
@@ -616,6 +629,11 @@ function ResultBody({ res, wrap }: { res: SharedResult; wrap: boolean }) {
             if (v.kind === 'emoji')
                 return <EmojiView query={v.query} category={v.category} tone={v.tone} />;
             if (v.kind === 'media') return <MediaView info={v.info} code={v.code} />;
+            if (v.kind === 'table')
+                return (
+                    <TableView cols={v.cols} rows={v.rows} numbered={v.numbered} note={v.note} />
+                );
+            if (v.kind === 'validate') return <ValidateView report={v.report} noun={v.noun} />;
             return null;
         }
         case 'failed':

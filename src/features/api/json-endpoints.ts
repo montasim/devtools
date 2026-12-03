@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { toJsonPatch, unifiedDiff, validateAgainstSchema, type Json } from '@/features/json/engine';
+import { queryJsonPath } from '@/features/json/engine/jsonpath';
 import type { TaskOptions } from '@/features/json/tasks/options';
 
 import {
@@ -252,6 +253,31 @@ export const JSON_ENDPOINTS: Endpoint[] = [
                     minBytes: 14,
                 },
             },
+        },
+    },
+    {
+        slug: 'query',
+        task: 'json-query',
+        summary: 'Query',
+        description:
+            "Every value a JSONPath query matches, with its path: $, .key, ['key'], [0], [-1], [*], .., [start:end:step], unions [a,b], and filters [?(@.price < 10 && @.tags)].",
+        input: 'json',
+        options: z.object({
+            path: z.string().min(1).max(2000).describe('The JSONPath query, starting with $'),
+        }),
+        apply: (o, into) => {
+            into.jsonPath = o.path as string;
+        },
+        shape: ({ value }, o) => {
+            const matches = queryJsonPath(value as Json, o.path as string);
+            return { count: matches.length, matches };
+        },
+        example: {
+            body: {
+                input: '{"books":[{"title":"Emma","price":8},{"title":"Dracula","price":12}]}',
+                options: { path: '$.books[?(@.price < 10)].title' },
+            },
+            result: { count: 1, matches: [{ path: "$['books'][0]['title']", value: 'Emma' }] },
         },
     },
     {

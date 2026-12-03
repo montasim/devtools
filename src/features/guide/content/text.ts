@@ -26,7 +26,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         settings: [
             {
                 name: 'Case (Change case)',
-                about: 'UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case or iNVERSE cASE. Each line is converted on its own.',
+                about: 'UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case, url-slug (accents removed, only a–z, 0–9 and dashes) or iNVERSE cASE. Each line is converted on its own.',
             },
             {
                 name: 'Steps (Clean up)',
@@ -472,6 +472,52 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { name: 'Type (Library)', about: 'Every sample, or only one format.' },
         ],
         tips: ['Every record is made up: safe for demos and tests, never real people.'],
+    },
+    image: {
+        intro: 'Resize, compress and convert images, and make favicons, all in your browser.',
+        steps: [
+            {
+                title: 'Open an image',
+                body: 'Drop an image on the Image panel, or press Choose. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
+            },
+            {
+                title: 'Resize, Compress or Convert',
+                body: 'Set the size, quality or format on the right. The new image is drawn as you change them, with its size and how much smaller it is.',
+            },
+            {
+                title: 'Favicon',
+                body: 'Every favicon size is drawn from the image. Show HTML for the tags to put in your page and the site.webmanifest.',
+            },
+            {
+                title: 'Download',
+                body: 'Download saves the new image in the format you picked, or in another from its menu. On Favicon, the ZIP holds every PNG, favicon.ico, site.webmanifest and the HTML.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Width and Height',
+                about: 'Resize: the new size in pixels, up to 8192. With Keep ratio, give one side, or both to fit inside them.',
+            },
+            {
+                name: 'Keep ratio',
+                about: 'Resize: keep the image’s proportions. Off, it is stretched to exactly Width × Height.',
+            },
+            {
+                name: 'Format',
+                about: 'PNG (lossless, keeps transparency), JPEG (no transparency: a white background) or WebP.',
+            },
+            {
+                name: 'Quality',
+                about: 'Compress, for JPEG and WebP: lower is smaller, with more visible loss. PNG has no quality to set.',
+            },
+            { name: 'To', about: 'Convert: the format to save in.' },
+            { name: 'Show', about: 'Favicon: the Icons, or the HTML and manifest to use them.' },
+        ],
+        tips: [
+            'A favicon is drawn square: a picture that isn’t square is cropped to its centre.',
+            'Start favicons from an image of 512 px or more, so the big icons stay sharp.',
+            'Nothing here is saved or shared: the image never leaves your browser.',
+        ],
     },
 };
 

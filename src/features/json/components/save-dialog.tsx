@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SecretsNotice } from '@/features/share/components/share-dialog';
 import { useNow } from '@/hooks/use-now';
 
 import { TASKS, type TaskId } from '../tasks/registry';
@@ -27,6 +28,8 @@ interface SaveDialogProps {
     onSave: (title: string) => void;
     /** What the title starts as (the page's own title field, say). */
     defaultTitle?: string;
+    /** The input usually holds secrets: show "Include the values" (the caller masks what is sent). */
+    secrets?: { include: boolean; onInclude: (include: boolean) => void };
 }
 
 /** Save to My library with an optional title (a sensible default is used when left empty). */
@@ -36,6 +39,7 @@ export function SaveDialog({
     task,
     onSave,
     defaultTitle = '',
+    secrets,
 }: SaveDialogProps) {
     const [title, setTitle] = useState('');
     // Each time it opens, the title starts afresh
@@ -78,6 +82,7 @@ export function SaveDialog({
                             />
                         </label>
                     </div>
+                    {secrets && <SecretsNotice {...secrets} />}
                     <DialogFooter>
                         <span className="mr-auto hidden text-xs text-slate-500 sm:inline dark:text-slate-400">
                             Reopen it from Library any time

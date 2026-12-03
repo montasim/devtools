@@ -4,6 +4,34 @@ import type { Guide } from '../guides';
 
 /** JSON, YAML and XML: one shared workspace (input | result), and Compare for two versions. */
 export const tools: Partial<Record<ToolId, Guide>> = {
+    jq: {
+        intro: 'Run jq filters over JSON: pick fields, filter lists and reshape data, with the real jq 1.8 running in your browser.',
+        steps: [
+            { title: 'Paste the JSON', body: 'Paste or drop JSON in the editor on the left.' },
+            {
+                title: 'Type a filter',
+                body: 'Type a jq filter above it, like .items[] | select(.price < 10) | .name. The output updates as you type.',
+            },
+            {
+                title: 'Pick the output',
+                body: 'Tick Raw strings for text without quotes, Compact for one result a line, Slurp to read several values as one array, Sort keys to sort objects.',
+            },
+        ],
+        settings: [
+            {
+                name: 'jq filter',
+                about: 'Any jq 1.8 filter: paths, pipes, select, map, group_by, string interpolation and the rest.',
+            },
+            { name: 'Raw strings', about: 'Strings without their quotes (jq -r).' },
+            { name: 'Compact', about: 'Each result on one line (jq -c).' },
+            { name: 'Slurp', about: 'Read every JSON value in the input into one array (jq -s).' },
+            { name: 'Sort keys', about: 'Sort the keys of every object (jq -S).' },
+        ],
+        tips: [
+            'A filter that runs longer than 2 seconds (an endless repeat) is stopped.',
+            'For simple lookups the JSON tool’s Query task takes JSONPath ($.items[*].name).',
+        ],
+    },
     json: {
         intro: 'Format, check, explore and convert JSON: paste it once, then switch between tasks.',
         steps: [
@@ -112,6 +140,96 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: [
             'One document at a time: text with several documents separated by --- is reported as an error.',
             'To JSON drops comments, since JSON has none.',
+        ],
+    },
+    toml: {
+        intro: 'Tidy, check, explore and compare TOML (1.0), and convert it to and from JSON.',
+        steps: [
+            {
+                title: 'Paste your TOML',
+                body: 'Paste or type it on the left, or use Import for a file or a URL. From JSON takes JSON instead.',
+            },
+            {
+                title: 'Pick a task',
+                body: 'Format lays it out the standard way. Validate checks the syntax, Tree view lets you browse the tables, To JSON and From JSON convert.',
+            },
+            {
+                title: 'Fix errors in place',
+                body: 'A mistake is shown with its line and a plain hint, such as a key defined twice or text without quotes.',
+            },
+            {
+                title: 'Compare two versions',
+                body: 'Switch to Compare in the task bar and paste the original and the changed version. Differences are listed by key path.',
+            },
+        ],
+        settings: [
+            { name: 'Indent (To JSON)', about: '2 or 4 spaces, or Tab.' },
+            {
+                name: 'Expand · Collapse (Tree view)',
+                about: 'Opens or closes every branch at once.',
+            },
+            {
+                name: 'Ignore key order (Compare)',
+                about: 'On, the same keys in a different order are not a difference. Off, they show as Reordered.',
+            },
+            {
+                name: 'Ignore case (Compare)',
+                about: 'Values that differ only in capitals, like “Ada” and “ada”, count as the same.',
+            },
+            {
+                name: 'List · Side by side (Compare)',
+                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted.',
+            },
+        ],
+        tips: [
+            'Format writes the document again from its values, so comments are not kept.',
+            'Dates stay dates in Format and become ISO text in JSON.',
+            'TOML has no null: From JSON leaves null values out and says how many.',
+        ],
+    },
+    env: {
+        intro: 'Check .env files for duplicate names, empty values and broken lines, tidy them, compare two, and convert them to and from JSON.',
+        steps: [
+            {
+                title: 'Paste your .env file',
+                body: 'Paste or type it on the left, or use Import. From JSON takes a flat JSON object instead.',
+            },
+            {
+                title: 'Check it',
+                body: 'Check lists names set more than once (the last one wins), empty values, and ${VAR}s the file doesn’t set. A line it can’t read is shown with its number and a hint.',
+            },
+            {
+                title: 'Tidy or convert',
+                body: 'Format puts one NAME=value on each line and keeps your values, quotes and comments. To JSON and From JSON convert.',
+            },
+            {
+                title: 'Compare two versions',
+                body: 'Switch to Compare to see which names were added or removed and which values changed, say between .env.example and .env.',
+            },
+        ],
+        settings: [
+            { name: 'Indent (To JSON)', about: '2 or 4 spaces, or Tab.' },
+            {
+                name: 'Ignore key order (Compare)',
+                about: 'On, the same names in a different order are not a difference. Off, they show as Reordered.',
+            },
+            {
+                name: 'Ignore case (Compare)',
+                about: 'Values that differ only in capitals count as the same.',
+            },
+            {
+                name: 'List · Side by side (Compare)',
+                about: 'List shows each difference by name; Side by side shows both files with the lines that differ tinted.',
+            },
+            {
+                name: 'Include the values (Save, Share)',
+                about: 'Off by default: what is saved, shared or emailed keeps the names and replaces every value with ••••. Recent never keeps the values.',
+            },
+        ],
+        tips: [
+            'Quotes work as in dotenv: "double" allows \\n and other escapes and can span lines, \'single\' is taken as written.',
+            '${VAR} is shown as written, never filled in.',
+            'Everything runs in your browser; nothing is sent anywhere until you save or share.',
         ],
     },
     xml: {
@@ -246,6 +364,38 @@ function apiGuide({
 }
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'json-query': {
+        intro: 'Find values in JSON with a JSONPath query: each match is listed with its path.',
+        steps: [
+            { title: 'Paste the JSON', body: 'Paste or drop JSON on the left.' },
+            {
+                title: 'Type the query',
+                body: 'Type a JSONPath in the result header, starting with $. The matches update as you type.',
+            },
+            {
+                title: 'Copy the matches',
+                body: 'Copy and Download give every matched value as a JSON array.',
+            },
+        ],
+        settings: [
+            {
+                name: 'JSONPath',
+                about: "$ is the whole document; .key or ['key'] a key; [0] or [-1] an item; [*] or .* everything; ..key at any depth; [1:3] a slice; [0,2] several; [?(@.price < 10 && @.tags)] a filter with == != < <= > >= && || !.",
+            },
+        ],
+        tips: [
+            'Names are case-sensitive.',
+            'At most 300 matches are shown; Copy keeps them all.',
+            'For reshaping data, use the jq tool.',
+        ],
+    },
+    'jq-api': apiGuide({
+        page: 'jq',
+        tool: 'jq',
+        tasks: 'Run',
+        validate:
+            'A filter jq can’t read, or one that fails on the input, is answered with 422 and jq’s own message. Filters are stopped after 2 seconds.',
+    }),
     'json-api': apiGuide({
         page: 'JSON',
         tool: 'json',
@@ -266,6 +416,20 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Format, Validate, Tree view, To JSON, From JSON and Compare',
         validate:
             'Validate answers broken YAML with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
+    }),
+    'toml-api': apiGuide({
+        page: 'TOML',
+        tool: 'toml',
+        tasks: 'Format, Validate, Tree view, To JSON, From JSON and Compare',
+        validate:
+            'Validate answers broken TOML with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
+    }),
+    'env-api': apiGuide({
+        page: '.env',
+        tool: 'env',
+        tasks: 'Check, Format, To JSON, From JSON and Compare',
+        validate:
+            'Check answers a file it can’t read with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
     }),
     'csv-api': apiGuide({
         page: 'CSV',
@@ -379,6 +543,20 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         validate:
             'The key pair is made on the server for the call and not kept. Store the private key safely: it is left out of what you save or share.',
     }),
+    'jwt-api': apiGuide({
+        page: 'JWT',
+        tool: 'jwt',
+        tasks: 'Decode, Verify and Sign',
+        validate:
+            'Decode never checks the signature: use verify with the secret or public key. A token that isn’t three base64url parts is answered with 422.',
+    }),
+    'totp-api': apiGuide({
+        page: 'TOTP / 2FA',
+        tool: 'totp',
+        tasks: 'Code and Setup',
+        validate:
+            'Send the base32 secret as input; time is Unix seconds (now when left out). Setup’s reply holds a secret, so it is never saved.',
+    }),
     'cert-api': apiGuide({
         page: 'Certificate decoder',
         tool: 'cert-decoder',
@@ -406,6 +584,18 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Name',
         validate:
             'The title becomes lowercase words joined by dashes (at most 50 characters); the ticket ID is kept as written.',
+    }),
+    'chmod-api': apiGuide({
+        page: 'chmod calculator',
+        tool: 'chmod',
+        tasks: 'Convert',
+        validate: 'Send digits (755) or letters (rwxr-xr-x); anything else is answered with 422.',
+    }),
+    'lorem-api': apiGuide({
+        page: 'Lorem ipsum',
+        tool: 'lorem',
+        tasks: 'Generate',
+        validate: 'Send a seed to get the same text every time; without one the text is random.',
     }),
     'cron-api': apiGuide({
         page: 'Cron builder',
@@ -476,6 +666,40 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Check',
         validate:
             'origin is the site asking, like https://app.example.com. headers is a comma-separated list of what the page would send.',
+    }),
+    'ssl-api': apiGuide({
+        page: 'SSL/TLS checker',
+        tool: 'ssl',
+        tasks: 'Check',
+        validate: 'Only public hosts are checked. ?raw=pem gives the chain as PEM.',
+    }),
+    'whois-api': apiGuide({
+        page: 'WHOIS lookup',
+        tool: 'whois',
+        tasks: 'Lookup',
+        validate:
+            'status is found, not-found or no-rdap. ?raw=rdap gives the registry’s own RDAP answer.',
+    }),
+    'og-api': apiGuide({
+        page: 'Link preview',
+        tool: 'og',
+        tasks: 'Preview',
+        validate:
+            'Only public addresses are fetched. A page that answers 4xx or 5xx, or isn’t HTML, is an error.',
+    }),
+    'graphql-api': apiGuide({
+        page: 'GraphQL',
+        tool: 'graphql',
+        tasks: 'Format, Minify, Validate, Request and Introspect',
+        validate:
+            'Validate answers a query with problems (valid: false); a schema that can’t be read is a 422. Request and Introspect reach public endpoints only and take no headers: call an endpoint that needs a token yourself.',
+    }),
+    'robots-api': apiGuide({
+        page: 'robots.txt & sitemap',
+        tool: 'robots',
+        tasks: 'Test robots.txt, Fetch and test, and Check a sitemap',
+        validate:
+            'Test robots.txt needs no network: it reads the text you send. The others fetch public addresses only.',
     }),
     'dns-api': apiGuide({
         page: 'DNS lookup',

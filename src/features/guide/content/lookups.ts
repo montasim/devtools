@@ -291,6 +291,226 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Accents are removed and symbols become dashes, so a title of only symbols can’t make a name.',
         ],
     },
+    chmod: {
+        intro: 'Work out Unix file permissions: type a mode as digits (755) or letters (rwxr-xr-x), or tick the boxes, and get the chmod command.',
+        steps: [
+            {
+                title: 'Type or pick a mode',
+                body: 'Type digits in Octal or letters in Symbolic (the ls -l form with the type letter first works too). The other box follows. Or pick a common mode.',
+            },
+            {
+                title: 'Tick the boxes',
+                body: 'Read, write and execute for the owner, the group and everyone else, plus the special bits. The mode updates as you tick.',
+            },
+            {
+                title: 'Copy the command',
+                body: 'You get the mode both ways, chmod with digits and with letters, what each class may do, and a warning for risky modes.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Octal',
+                about: '3 or 4 digits from 0 to 7. A 4th digit in front holds setuid (4), setgid (2) and sticky (1).',
+            },
+            {
+                name: 'Symbolic',
+                about: '9 letters: r, w, x or - for owner, group and others. s or S marks setuid and setgid, t or T sticky.',
+            },
+            {
+                name: 'Common modes',
+                about: '644 for files, 755 for programs and folders, 600 and 700 for private ones, 775 for a shared group, 777 for everyone (avoid it).',
+            },
+            {
+                name: 'Special',
+                about: 'Setuid and setgid run a program with its owner’s or group’s rights; sticky stops others deleting files in a shared folder.',
+            },
+        ],
+        tips: [
+            'Execute on a folder means you may enter it; read lets you list it.',
+            'A capital S or T means the special bit is on but execute is off.',
+        ],
+    },
+    lorem: {
+        intro: 'Placeholder text for designs and tests: paragraphs, sentences, words or a list, as plain text, HTML or Markdown.',
+        steps: [
+            {
+                title: 'Pick how much',
+                body: 'Set How many and what to count: paragraphs, sentences, words or list items.',
+            },
+            {
+                title: 'Pick the format',
+                body: 'Plain text, HTML (<p> and <ul> tags) or Markdown (a - list).',
+            },
+            {
+                title: 'Copy or download',
+                body: 'The text updates as you change the settings. Generate makes new text with the same settings.',
+            },
+        ],
+        settings: [
+            {
+                name: 'How many',
+                about: 'Up to 50 paragraphs, 200 sentences, 2,000 words or 100 list items.',
+            },
+            {
+                name: 'Of',
+                about: 'Paragraphs (3–6 sentences each), sentences, words or list items.',
+            },
+            { name: 'Format', about: 'Plain text, HTML or Markdown.' },
+            {
+                name: 'Start with “Lorem ipsum”',
+                about: 'Begins with the classic “Lorem ipsum dolor sit amet…”; off, every word is random.',
+            },
+        ],
+        tips: [
+            'The count of words and characters is under the bar.',
+            'From the API, a seed gives the same text every time.',
+        ],
+    },
+    ssl: {
+        intro: 'Connect to a host as a browser would, and see its certificate chain, when it expires, whether it is trusted and which TLS versions it accepts.',
+        steps: [
+            {
+                title: 'Type the host',
+                body: 'Type a domain such as example.com (a pasted URL works). Change Port when the service isn’t on 443.',
+            },
+            {
+                title: 'Check it',
+                body: 'Press Check, or Enter in the Host field. This server connects with the name you typed (SNI), then tries TLS 1.0, 1.1, 1.2 and 1.3 one by one.',
+            },
+            {
+                title: 'Read the summary',
+                body: 'Expiry is green with 30 days or more left, amber under 30 and red once expired. Trusted says whether the chain leads to a root browsers trust, and why not. Hostname says whether the certificate covers the name you typed.',
+            },
+            {
+                title: 'Read the chain',
+                body: 'The server’s certificate comes first, then each intermediate and the root: who it is for, who issued it, its dates, key and SHA-256 fingerprint. The copy button on each copies it as PEM.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Host',
+                about: 'A domain or a public IP address. Private and local addresses are refused.',
+            },
+            {
+                name: 'Port',
+                about: 'The port to connect to: 443 by default; 8443, 993 (IMAPS) or 465 (SMTPS) work too.',
+            },
+        ],
+        tips: [
+            'TLS 1.0 and 1.1 are retired: if the host still accepts them, the TLS versions row turns amber.',
+            '“The chain is incomplete” usually means the server doesn’t send its intermediate certificate: add it to the certificate file on the server.',
+        ],
+    },
+    whois: {
+        intro: 'See who a domain is registered with, since when and until when, and how it is locked, straight from its registry.',
+        steps: [
+            {
+                title: 'Type the domain',
+                body: 'Type a domain such as example.com. A pasted URL works, and www.example.com is looked up as example.com when the registry doesn’t know the subdomain.',
+            },
+            {
+                title: 'Look it up',
+                body: 'Press Look up, or Enter in the Domain field. The answer comes from the registry’s RDAP server, the modern WHOIS.',
+            },
+            {
+                title: 'Read the registration',
+                body: 'The left side gives the registrar, the expiry date (amber under 30 days), when it was created and last changed, and whether DNSSEC is on.',
+            },
+            {
+                title: 'Read the status and name servers',
+                body: 'Each status code is explained in words. Press a name server to look it up in the DNS tool.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Domain',
+                about: 'The domain to look up. IP addresses are not looked up here.',
+            },
+        ],
+        tips: [
+            '“isn’t registered” means the registry has no record of the domain, so it may be free to register.',
+            'Some country domains have no RDAP server: their registry’s own website usually has a WHOIS search.',
+            'Owner contact details are mostly hidden for privacy, so they aren’t shown.',
+        ],
+    },
+    og: {
+        intro: 'See how a link unfurls in chat and social apps, and which preview tags are missing or too long.',
+        steps: [
+            {
+                title: 'Type the page’s address',
+                body: 'Type the full address, starting with https://.',
+            },
+            {
+                title: 'Preview it',
+                body: 'Press Preview, or Enter in the Page field. This server reads the page’s head (the first 512 KB) and checks that the preview image can be fetched.',
+            },
+            {
+                title: 'Compare the previews',
+                body: 'The left side lays the title, description and image out the way X, Facebook, LinkedIn, Slack and WhatsApp place them, in this site’s own neutral style.',
+            },
+            {
+                title: 'Fix what the checklist flags',
+                body: 'The checklist marks missing tags in red and tags that are too long or worth adding in amber. Under it, every meta tag found in the page is listed.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Page',
+                about: 'The page to read. Only public addresses are fetched; redirects are followed.',
+            },
+        ],
+        tips: [
+            'Images under 600 px wide usually get a small card instead of a large one.',
+            'Apps cache previews: after changing tags, a link already shared may keep its old preview for a while.',
+        ],
+    },
+    robots: {
+        intro: 'Test whether a crawler may fetch a URL under a robots.txt, and check a sitemap for problems.',
+        steps: [
+            {
+                title: 'robots.txt: get the file',
+                body: 'Paste robots.txt into the editor, or type a site in Site and press Fetch to load its /robots.txt.',
+            },
+            {
+                title: 'robots.txt: test a URL',
+                body: 'Type a path or a whole URL in URL or path, and pick a crawler. The result says Allowed or Blocked, and which line decided it.',
+            },
+            {
+                title: 'robots.txt: read the file',
+                body: 'Under the result: every group with its user agents and rule counts, the Sitemap lines, and lines crawlers skip.',
+            },
+            {
+                title: 'Sitemap: check one',
+                body: 'On the Sitemap tab, type the sitemap’s address and press Check. A sitemap index is followed one level down, up to 25 files.',
+            },
+            {
+                title: 'Sitemap: read the result',
+                body: 'The left side lists each file read and every issue found. The right side lists the URLs with their lastmod date; type in Filter to find some.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Site',
+                about: 'Fetch reads /robots.txt at this site’s address (https:// is added when left out).',
+            },
+            {
+                name: 'URL or path',
+                about: 'The address to test. Only the path and query matter; the host is ignored.',
+            },
+            {
+                name: 'Crawler',
+                about: 'The user agent to test for. The user agents named in the file are listed first; * means any crawler without its own group.',
+            },
+            { name: 'Sitemap', about: 'The sitemap or sitemap index to read.' },
+            { name: 'Filter', about: 'Shows only the URLs that contain what you type.' },
+        ],
+        tips: [
+            'Rules follow Google’s reading (RFC 9309): the longest matching rule wins, and Allow wins a tie. * matches anything and $ marks the end of the URL.',
+            'A crawler with its own group ignores the * group entirely.',
+            'If robots.txt answers 4xx, crawlers treat the site as having no rules; a 5xx answer makes them crawl nothing.',
+            'Sitemaps over 1 MB are only read up to the first megabyte here.',
+        ],
+    },
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {};

@@ -406,6 +406,8 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                             task === 'validate' ||
                             task === 'xml-validate' ||
                             task === 'yaml-validate' ||
+                            task === 'toml-validate' ||
+                            task === 'env-check' ||
                             task === 'csv-validate'
                                 ? 'validate'
                                 : 'default'

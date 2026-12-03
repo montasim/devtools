@@ -16,13 +16,26 @@ import { highlight } from '../engine';
 import type { InputKind } from '../tasks/registry';
 
 export type EditorColour =
-    'json' | 'xml' | 'yaml' | 'csv' | 'sql' | 'css' | 'html' | 'markdown' | false;
+    | 'json'
+    | 'xml'
+    | 'yaml'
+    | 'toml'
+    | 'env'
+    | 'graphql'
+    | 'csv'
+    | 'sql'
+    | 'css'
+    | 'html'
+    | 'markdown'
+    | false;
 
 /** The editor colours for a task's input (plain text and TOON stay uncoloured). */
 export const editorColour = (input: InputKind): EditorColour =>
     input === 'json' ||
     input === 'xml' ||
     input === 'yaml' ||
+    input === 'toml' ||
+    input === 'env' ||
     input === 'csv' ||
     input === 'sql' ||
     input === 'css' ||

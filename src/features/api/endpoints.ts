@@ -10,6 +10,7 @@ import {
     UNITS_ENDPOINTS,
 } from './convert-endpoints';
 import { CSS_ENDPOINTS, HTML_ENDPOINTS, REGEX_ENDPOINTS, TEXT_ENDPOINTS } from './code-endpoints';
+import { CHMOD_ENDPOINTS } from './chmod-endpoints';
 import { CSV_ENDPOINTS } from './csv-endpoints';
 import {
     FREE_EMAIL_ENDPOINTS,
@@ -18,7 +19,17 @@ import {
 } from './email-endpoints';
 import { BASE64_ENDPOINTS, HTML_ENTITY_ENDPOINTS, URL_ENDPOINTS } from './encode-endpoints';
 import type { Endpoint } from './endpoint';
+import { GRAPHQL_ENDPOINTS } from './graphql-endpoints';
+import { JQ_ENDPOINTS } from './jq-endpoints';
 import { JSON_ENDPOINTS } from './json-endpoints';
+import { JWT_ENDPOINTS } from './jwt-endpoints';
+import { LOREM_ENDPOINTS } from './lorem-endpoints';
+import {
+    OG_ENDPOINTS,
+    ROBOTS_ENDPOINTS,
+    SSL_ENDPOINTS,
+    WHOIS_ENDPOINTS,
+} from './lookups-endpoints';
 import {
     API_BUILDER_ENDPOINTS,
     CORS_ENDPOINTS,
@@ -53,16 +64,22 @@ import {
     PASSWORD_ENDPOINTS,
     RSA_ENDPOINTS,
 } from './security-endpoints';
+import { TOTP_ENDPOINTS } from './totp-endpoints';
 import { SQL_ENDPOINTS } from './sql-endpoints';
 import { ART_ENDPOINTS, FANCY_ENDPOINTS, LEET_ENDPOINTS } from './styles-endpoints';
 import { XML_ENDPOINTS } from './xml-endpoints';
 import { YAML_ENDPOINTS } from './yaml-endpoints';
+import { TOML_ENDPOINTS } from './toml-endpoints';
+import { ENV_ENDPOINTS } from './env-endpoints';
 
 /** Every tool with a REST API (/api/v1/tools/<tool>/<slug>) and its endpoints, in catalogue order. */
 export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     json: JSON_ENDPOINTS,
+    jq: JQ_ENDPOINTS,
     xml: XML_ENDPOINTS,
     yaml: YAML_ENDPOINTS,
+    toml: TOML_ENDPOINTS,
+    env: ENV_ENDPOINTS,
     csv: CSV_ENDPOINTS,
     sql: SQL_ENDPOINTS,
     markdown: MARKDOWN_ENDPOINTS,
@@ -80,9 +97,12 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     passphrase: PASSPHRASE_ENDPOINTS,
     'rsa-key': RSA_ENDPOINTS,
     'cert-decoder': CERT_ENDPOINTS,
+    jwt: JWT_ENDPOINTS,
+    totp: TOTP_ENDPOINTS,
     ids: IDS_ENDPOINTS,
     'qr-code': QR_ENDPOINTS,
     'git-branch': GIT_BRANCH_ENDPOINTS,
+    lorem: LOREM_ENDPOINTS,
     cron: CRON_ENDPOINTS,
     'url-shortener': SHORTENER_ENDPOINTS,
     share: SHARE_ENDPOINTS,
@@ -91,6 +111,11 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     webhook: WEBHOOK_ENDPOINTS,
     cors: CORS_ENDPOINTS,
     dns: DNS_ENDPOINTS,
+    ssl: SSL_ENDPOINTS,
+    whois: WHOIS_ENDPOINTS,
+    og: OG_ENDPOINTS,
+    robots: ROBOTS_ENDPOINTS,
+    graphql: GRAPHQL_ENDPOINTS,
     ip: IP_ENDPOINTS,
     'http-headers': HTTP_HEADERS_ENDPOINTS,
     'user-agent': USER_AGENT_ENDPOINTS,
@@ -99,6 +124,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     css: CSS_ENDPOINTS,
     html: HTML_ENDPOINTS,
     text: TEXT_ENDPOINTS,
+    chmod: CHMOD_ENDPOINTS,
     timestamp: TIMESTAMP_ENDPOINTS,
     timezones: TIMEZONES_ENDPOINTS,
     units: UNITS_ENDPOINTS,

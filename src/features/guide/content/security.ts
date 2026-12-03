@@ -173,6 +173,87 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Save, Share and Recent only ever hold the public key. Download the private key and keep it to yourself.',
         ],
     },
+    jwt: {
+        intro: 'Read a JSON Web Token, check its signature, or sign a new one. Everything runs in your browser.',
+        steps: [
+            {
+                title: 'Paste the token',
+                body: 'Decode: paste the token on the left (a leading “Bearer ” is fine). The header, payload and times show on the right as you type.',
+            },
+            {
+                title: 'Check the signature',
+                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) under the token. The badge turns Verified or Not verified.',
+            },
+            {
+                title: 'Sign a token',
+                body: 'Sign: write the payload, pick the algorithm, add Expires in 1 h or 1 day if you like, enter the secret or PEM private key, then Sign.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Secret / Public key',
+                about: 'HS* tokens need the shared secret; RS*, PS* and ES* need the public key: BEGIN PUBLIC KEY PEM, a JWK, or a JWKS (picked by the token’s kid).',
+            },
+            {
+                name: 'Algorithm',
+                about: 'HS256/384/512 (secret), RS256/384/512 and PS256/384/512 (RSA key), ES256/384/512 (EC key).',
+            },
+            {
+                name: 'Expires in 1 h / 1 day',
+                about: 'Sets iat to now and exp to an hour or a day from now in the payload.',
+            },
+            {
+                name: 'Extra header',
+                about: 'Optional header fields as JSON, like { "kid": "key-1" }; alg and typ are set for you.',
+            },
+            {
+                name: 'Private key',
+                about: 'A PKCS#8 PEM (BEGIN PRIVATE KEY) or a private JWK. Convert older BEGIN RSA PRIVATE KEY files first.',
+            },
+        ],
+        tips: [
+            'Anyone with a token can read its payload: never put secrets in it.',
+            'Save, Share and Email keep the token and what it says, never the secret or key.',
+            'Tokens with alg “none” are flagged: they are never valid.',
+        ],
+    },
+    totp: {
+        intro: 'The codes an authenticator app shows (TOTP, RFC 6238), and new 2FA secrets with their QR code.',
+        steps: [
+            {
+                title: 'Paste the secret',
+                body: 'Code: paste the base32 secret from a 2FA setup. The current code shows with a countdown, and the codes before and after.',
+            },
+            {
+                title: 'Match the settings',
+                body: 'Most services use 6 digits every 30 seconds with SHA-1. Change them only if the setup says so.',
+            },
+            {
+                title: 'Make a new secret',
+                body: 'Setup: type the issuer and account, then scan the QR code with an authenticator app. New secret makes another.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Secret',
+                about: 'Base32 letters (A–Z, 2–7); spaces and dashes are ignored. At least 16 letters.',
+            },
+            { name: 'Digits', about: '6 or 8 digits per code.' },
+            { name: 'Every', about: 'How long each code lasts: 30 or 60 seconds.' },
+            {
+                name: 'Algorithm',
+                about: 'The HMAC hash: SHA-1 (what almost every app uses), SHA-256 or SHA-512.',
+            },
+            {
+                name: 'Issuer and Account',
+                about: 'Setup: the names an authenticator app shows for the code.',
+            },
+        ],
+        tips: [
+            'Nothing here is saved: a saved secret would be a working second factor. Setup saves only the issuer, account and settings.',
+            'Codes depend on your clock: if they are rejected, check your device’s time.',
+        ],
+    },
     'cert-decoder': {
         intro: 'Read what is inside a PEM SSL/TLS certificate: who it is for, who issued it, when it expires, fingerprints and extensions.',
         steps: [
