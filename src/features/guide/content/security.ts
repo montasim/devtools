@@ -24,7 +24,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Common passwords and the API',
-                body: 'Common passwords lists 100,000 of the most used passwords by rank, to search, filter and export. API reference shows how to check a password against that list from your own code, with a form to try it.',
+                body: 'Common passwords lists 100,000 of the most used passwords by rank, to search, filter and export. API does all of this from your own code: generate, strength, leaked, hash, verify and common passwords.',
             },
         ],
         settings: [
@@ -68,15 +68,10 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 name: 'Export as (Common passwords)',
                 about: 'Text or JSON for the download, with every match: password, category, length and (in JSON) rank.',
             },
-            {
-                name: 'cURL · JavaScript (API reference)',
-                about: 'The language of the example request.',
-            },
         ],
         tips: [
             'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password, and generated passwords are not added to Recent.',
             'bcrypt only uses the first 72 bytes, so longer passwords are refused: choose Argon2 for those.',
-            'The API reference’s Try it sends the password to the server, so use a sample value. It answers whether the password is in the common-passwords list, up to 100 requests a minute.',
         ],
     },
     passphrase: {
@@ -295,13 +290,13 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'From your own code',
-                body: 'The API task documents POST /api/temp-email/check, with examples in cURL and JavaScript and a form to try it.',
+                body: 'The API task does the same check over REST with your API key, up to 1,000 addresses at a time, with examples in cURL and JavaScript and a form to try it.',
             },
         ],
         settings: [],
         tips: [
             'The Check task runs in your browser against a list of over 53,000 disposable domains; subdomains count as their parent.',
-            'The API answers up to 100 requests a minute from one address and stores nothing. If you send both email and domain, the domain is checked.',
+            'The API stores nothing you send.',
         ],
     },
     'free-email': {
@@ -343,7 +338,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Browse or use the API',
-                body: 'Browse lists every phrase by category; click one to copy it. API documents POST /api/spam-words/check for your own code.',
+                body: 'Browse lists every phrase by category; click one to copy it. API does both, Check and the word list, from your own code.',
             },
         ],
         settings: [

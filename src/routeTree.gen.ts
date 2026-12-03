@@ -29,10 +29,11 @@ import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api/v1/openapi
 import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
 import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
 import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
+import { Route as ToolsPasswordApiRefRouteImport } from './routes/tools/password/api-ref'
 import { Route as ApiV1KeysIndexRouteImport } from './routes/api/v1/keys/index'
 import { Route as ApiV1KeysConfirmRouteImport } from './routes/api/v1/keys/confirm'
 import { Route as ApiV1KeysCurrentRouteImport } from './routes/api/v1/keys/current'
-import { Route as ApiV1ToolsJsonSlugRouteImport } from './routes/api/v1/tools/json/$slug'
+import { Route as ApiV1ToolsToolSlugRouteImport } from './routes/api/v1/tools/$tool/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -134,6 +135,11 @@ const ToolsToolTaskRoute = ToolsToolTaskRouteImport.update({
   path: '/tools/$tool/$task',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsPasswordApiRefRoute = ToolsPasswordApiRefRouteImport.update({
+  id: '/tools/password/api-ref',
+  path: '/tools/password/api-ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1KeysIndexRoute = ApiV1KeysIndexRouteImport.update({
   id: '/api/v1/keys/',
   path: '/api/v1/keys/',
@@ -149,9 +155,9 @@ const ApiV1KeysCurrentRoute = ApiV1KeysCurrentRouteImport.update({
   path: '/api/v1/keys/current',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiV1ToolsJsonSlugRoute = ApiV1ToolsJsonSlugRouteImport.update({
-  id: '/api/v1/tools/json/$slug',
-  path: '/api/v1/tools/json/$slug',
+const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
+  id: '/api/v1/tools/$tool/$slug',
+  path: '/api/v1/tools/$tool/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -175,11 +181,12 @@ export interface FileRoutesByFullPath {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
   '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
   '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
   '/api/v1/keys/': typeof ApiV1KeysIndexRoute
-  '/api/v1/tools/json/$slug': typeof ApiV1ToolsJsonSlugRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -201,11 +208,12 @@ export interface FileRoutesByTo {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool': typeof ToolsToolIndexRoute
   '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
   '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
   '/api/v1/keys': typeof ApiV1KeysIndexRoute
-  '/api/v1/tools/json/$slug': typeof ApiV1ToolsJsonSlugRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -228,11 +236,12 @@ export interface FileRoutesById {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
+  '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
   '/api/v1/keys/confirm': typeof ApiV1KeysConfirmRoute
   '/api/v1/keys/current': typeof ApiV1KeysCurrentRoute
   '/api/v1/keys/': typeof ApiV1KeysIndexRoute
-  '/api/v1/tools/json/$slug': typeof ApiV1ToolsJsonSlugRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -256,11 +265,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool/'
     | '/api/v1/keys/confirm'
     | '/api/v1/keys/current'
     | '/api/v1/keys/'
-    | '/api/v1/tools/json/$slug'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -282,11 +292,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool'
     | '/api/v1/keys/confirm'
     | '/api/v1/keys/current'
     | '/api/v1/keys'
-    | '/api/v1/tools/json/$slug'
+    | '/api/v1/tools/$tool/$slug'
   id:
     | '__root__'
     | '/'
@@ -308,11 +319,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
     | '/tools/$tool/$task'
+    | '/tools/password/api-ref'
     | '/tools/$tool/'
     | '/api/v1/keys/confirm'
     | '/api/v1/keys/current'
     | '/api/v1/keys/'
-    | '/api/v1/tools/json/$slug'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -335,11 +347,12 @@ export interface RootRouteChildren {
   ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
   ToolsToolTaskRoute: typeof ToolsToolTaskRoute
+  ToolsPasswordApiRefRoute: typeof ToolsPasswordApiRefRoute
   ToolsToolIndexRoute: typeof ToolsToolIndexRoute
   ApiV1KeysConfirmRoute: typeof ApiV1KeysConfirmRoute
   ApiV1KeysCurrentRoute: typeof ApiV1KeysCurrentRoute
   ApiV1KeysIndexRoute: typeof ApiV1KeysIndexRoute
-  ApiV1ToolsJsonSlugRoute: typeof ApiV1ToolsJsonSlugRoute
+  ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsToolTaskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/password/api-ref': {
+      id: '/tools/password/api-ref'
+      path: '/tools/password/api-ref'
+      fullPath: '/tools/password/api-ref'
+      preLoaderRoute: typeof ToolsPasswordApiRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/keys/': {
       id: '/api/v1/keys/'
       path: '/api/v1/keys'
@@ -505,11 +525,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1KeysCurrentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/v1/tools/json/$slug': {
-      id: '/api/v1/tools/json/$slug'
-      path: '/api/v1/tools/json/$slug'
-      fullPath: '/api/v1/tools/json/$slug'
-      preLoaderRoute: typeof ApiV1ToolsJsonSlugRouteImport
+    '/api/v1/tools/$tool/$slug': {
+      id: '/api/v1/tools/$tool/$slug'
+      path: '/api/v1/tools/$tool/$slug'
+      fullPath: '/api/v1/tools/$tool/$slug'
+      preLoaderRoute: typeof ApiV1ToolsToolSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -535,11 +555,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
   ToolsToolTaskRoute: ToolsToolTaskRoute,
+  ToolsPasswordApiRefRoute: ToolsPasswordApiRefRoute,
   ToolsToolIndexRoute: ToolsToolIndexRoute,
   ApiV1KeysConfirmRoute: ApiV1KeysConfirmRoute,
   ApiV1KeysCurrentRoute: ApiV1KeysCurrentRoute,
   ApiV1KeysIndexRoute: ApiV1KeysIndexRoute,
-  ApiV1ToolsJsonSlugRoute: ApiV1ToolsJsonSlugRoute,
+  ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

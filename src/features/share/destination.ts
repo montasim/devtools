@@ -29,3 +29,11 @@ export function safeDestination(input: string): { url: string } | { error: strin
         return { error: 'That link is too long to shorten (over 2,000 characters).' };
     return { url: url.href };
 }
+
+/** How long a short link can work for (the URL shortener page and its API). */
+export const SHORT_EXPIRES = [
+    { value: '1d', label: '1 day' },
+    { value: '7d', label: '7 days' },
+    { value: '30d', label: '30 days' },
+    { value: 'never', label: 'Never' },
+] as const;

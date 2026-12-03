@@ -11,7 +11,7 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
-import { CLOCK_CITIES_KEY, type City, DEFAULT_CITIES, timeOfDay } from '../zones';
+import { clockAt, CLOCK_CITIES_KEY, type City, DEFAULT_CITIES, timeOfDay } from '../zones';
 import { TextBox } from './kit';
 
 /** Everything you can add: popular cities, then every country's zones ("Paris, France"). */
@@ -27,26 +27,6 @@ const PLACES: City[] = (() => {
     return [...out.values()];
 })();
 
-const parts = (date: Date, zone: string) => {
-    const f = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        timeZoneName: 'shortOffset',
-        hourCycle: 'h23',
-    }).formatToParts(date);
-    const get = (t: string) => f.find((p) => p.type === t)?.value ?? '';
-    return {
-        hour: Number(get('hour')),
-        time: `${get('hour')}:${get('minute')}:${get('second')}`,
-        date: `${get('weekday')}, ${get('month')} ${get('day')}`,
-        offset: get('timeZoneName'),
-    };
-};
 /** World clock: add places in the bar; their time now, ticking, below. Your list stays on this device. */
 export default function WorldClock({ operation }: { operation: Operation }) {
     const [cities, setCities] = usePreference<City[]>(CLOCK_CITIES_KEY, DEFAULT_CITIES);
@@ -74,7 +54,7 @@ export default function WorldClock({ operation }: { operation: Operation }) {
     const report = useMemo(() => {
         const at = new Date(minute * 60000);
         const rows = cities.map((c) => {
-            const p = parts(at, c.zone);
+            const p = clockAt(at, c.zone);
             return {
                 label: c.label,
                 text: `${p.time.slice(0, 5)} · ${p.date} · ${p.offset}`,
@@ -160,7 +140,7 @@ export default function WorldClock({ operation }: { operation: Operation }) {
                 {cities.length ? (
                     <ul className="sec-cascade grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                         {cities.map((c) => {
-                            const p = parts(now, c.zone);
+                            const p = clockAt(now, c.zone);
                             const tod = timeOfDay(p.hour);
                             return (
                                 <li

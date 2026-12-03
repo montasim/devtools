@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import { decodeCertificate, isLikelyPem } from '@legacy/cert-decoder/utils/cert-parser';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { cn } from '@/lib/utils';
+
+import { certificateStatus } from '../checks';
 import { ResultActions, ResultValue, resultDividers, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Empty, Motion, Panel, reportKey, SPLIT, TextPane } from './security-ui';
@@ -15,11 +17,7 @@ async function certificateReport(text: string): Promise<Report> {
     const cert = await decodeCertificate(text);
     const lines = (items: { label: string; value: string }[]) =>
         items.map(({ label, value }) => `${label}: ${value}`).join('\n');
-    const summary = cert.isExpired
-        ? 'Expired'
-        : Date.parse(cert.notBefore) > Date.now()
-          ? 'Not yet valid'
-          : 'Valid';
+    const summary = certificateStatus(cert);
     return {
         summary,
         file: 'certificate-report.txt',

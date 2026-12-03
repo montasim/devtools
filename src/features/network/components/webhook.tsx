@@ -15,18 +15,12 @@ import { Chips } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
 import { toCurl } from '../curl';
+import { INBOX_ID, newInboxId } from '../inbox';
 import { emptyInbox, readInbox } from '../network.functions';
 import { METHOD_TONE } from './curl-page';
 
 type Captured = Awaited<ReturnType<typeof readInbox>>[number];
 type Tab = 'body' | 'headers' | 'query';
-// Same shape the server accepts (webhook-store.server INBOX_ID)
-const VALID = /^[a-z0-9]{16}$/;
-const newId = () =>
-    Array.from(
-        crypto.getRandomValues(new Uint8Array(16)),
-        (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36],
-    ).join('');
 const bytes = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`);
 const typeName = (ct: string) => ct.split(';')[0].trim();
 const tone = (method: string) => METHOD_TONE[method] ?? 'text-slate-700 dark:text-slate-200';
@@ -148,8 +142,8 @@ function Detail({ r, url }: { r: Captured; url: string }) {
 /** A private address that records every request sent to it; this page shows them as they arrive. */
 export default function WebhookInbox({ operation }: { operation: Operation }) {
     const [saved, setSaved] = usePreference('webhook.id', '');
-    const [fallback] = useState(newId);
-    const id = VALID.test(saved) ? saved : fallback;
+    const [fallback] = useState(newInboxId);
+    const id = INBOX_ID.test(saved) ? saved : fallback;
     const [requests, setRequests] = useState<Captured[] | null>(null);
     const [picked, setPicked] = useState('');
     const [, tick] = useState(0);
@@ -223,7 +217,7 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
         setRequests([]);
     };
     const renew = () => {
-        setSaved(newId());
+        setSaved(newInboxId());
         setRequests(null);
         setPicked('');
     };

@@ -21,7 +21,7 @@ import type { OwnedLink } from '@/features/library/model';
 import { ToolError } from '@/features/security/components/security-results';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
-import { safeDestination } from '@/features/share/destination';
+import { SHORT_EXPIRES as EXPIRES, safeDestination } from '@/features/share/destination';
 import { linkState, useOwnLinks } from '@/features/share/components/own-links';
 import { Band } from '@/features/share/components/shared-links';
 import type { Expiry } from '@/features/share/schemas';
@@ -34,12 +34,6 @@ import { useLibraryStore } from '@/stores/library-store';
 import { usePreference } from '../preferences';
 import { TextBox } from './kit';
 
-const EXPIRES = [
-    { value: '1d', label: '1 day' },
-    { value: '7d', label: '7 days' },
-    { value: '30d', label: '30 days' },
-    { value: 'never', label: 'Never' },
-] as const;
 const WHEN: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
 const HOUR = 3_600_000;
 

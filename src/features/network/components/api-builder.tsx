@@ -24,25 +24,20 @@ import { GroupBand } from '@/features/utilities/components/reference-page';
 import { cn } from '@/lib/utils';
 
 import { toCurl } from '../curl';
+import {
+    BODY_TYPES,
+    type BodyType,
+    jsonBodyError,
+    sendsBody as sendsBodyFor,
+    withContentType,
+    withParams,
+} from '../request';
 import { METHODS, sendRequest } from '../network.functions';
 import { activePairs, emptyPair, type Pair, PairEditor } from './kv-editor';
 import { type ResponseData, ResponseView, statusTone } from './response-view';
 
 type Method = (typeof METHODS)[number];
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
-const BODY_TYPES = [
-    { value: 'json', label: 'JSON' },
-    { value: 'text', label: 'Text' },
-    { value: 'form', label: 'Form (urlencoded)' },
-] as const;
-type BodyType = (typeof BODY_TYPES)[number]['value'];
-
-/** The URL with the enabled params added to its query. */
-function withParams(url: string, params: [string, string][]) {
-    if (!params.length) return url;
-    const q = params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
-    return `${url}${url.includes('?') ? '&' : '?'}${q}`;
-}
 
 /** Build a request; send it from the server (no CORS, public only) or from this browser (CORS applies). */
 function Request({ operation }: { operation: Operation }) {
@@ -69,34 +64,19 @@ function Request({ operation }: { operation: Operation }) {
     const fullUrl = withParams(url.trim(), activePairs(params));
     const allHeaders = useMemo(() => {
         const h = activePairs(headers);
-        const has = (n: string) => h.some(([k]) => k.toLowerCase() === n);
         if (auth === 'bearer' && token) h.push(['Authorization', `Bearer ${token}`]);
         if (auth === 'basic' && (user || password))
             h.push([
                 'Authorization',
                 `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(`${user}:${password}`)))}`,
             ]);
-        if (body && !['GET', 'HEAD'].includes(method) && !has('content-type'))
-            h.push([
-                'Content-Type',
-                bodyType === 'json'
-                    ? 'application/json'
-                    : bodyType === 'form'
-                      ? 'application/x-www-form-urlencoded'
-                      : 'text/plain',
-            ]);
-        return h;
+        return withContentType(h, method, body, bodyType);
     }, [auth, body, bodyType, headers, method, password, token, user]);
-    const sendsBody = !!body && !['GET', 'HEAD'].includes(method);
-    const jsonError = useMemo(() => {
-        if (!sendsBody || bodyType !== 'json') return '';
-        try {
-            JSON.parse(body);
-            return '';
-        } catch (e) {
-            return (e as Error).message;
-        }
-    }, [body, bodyType, sendsBody]);
+    const sendsBody = sendsBodyFor(method, body);
+    const jsonError = useMemo(
+        () => jsonBodyError(method, body, bodyType),
+        [body, bodyType, method],
+    );
 
     const run = async (
         req = { method, url: fullUrl, headers: allHeaders, body: sendsBody ? body : undefined },

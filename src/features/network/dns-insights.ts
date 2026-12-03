@@ -145,6 +145,22 @@ export interface DnsInsights {
     other: number;
 }
 
+const COMMON: DnsType[] = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SOA', 'CAA'];
+
+/**
+ * What to ask for: the host from a pasted URL, and the types (all: the common ones, or PTR for an
+ * IP address, the only record worth asking an address for). Null when there is nothing to ask.
+ */
+export function dnsQuery(value: string, kind: 'all' | DnsType) {
+    const name = value
+        .trim()
+        .replace(/^https?:\/\//, '')
+        .replace(/[/?#].*$/, '');
+    if (!name) return null;
+    const isIp = /^[\d.]+$|:/.test(name);
+    return { name, types: kind === 'all' ? (isIp ? (['PTR'] as DnsType[]) : COMMON) : [kind] };
+}
+
 export function readDns(results: DnsResultSet[]): DnsInsights {
     const of = (t: DnsType) => results.find((r) => r.type === t)?.records ?? [];
     const mx = of('MX').map((r) => r.value);

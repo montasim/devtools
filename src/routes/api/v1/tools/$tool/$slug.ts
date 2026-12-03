@@ -1,33 +1,35 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { jsonEndpoint, runJsonEndpoint } from '@/features/api/json-endpoints';
+import { runEndpoint } from '@/features/api/endpoint';
+import { apiEndpoint } from '@/features/api/endpoints';
 
 import { authorize, CORS, preflight, readBody, replyError, reply } from '@/server/api-v1.server';
 
 /**
- * POST /api/v1/tools/json/<slug> — every task on the JSON page as an endpoint (see json-endpoints.ts).
+ * POST /api/v1/tools/<tool>/<slug>: every task of a tool page as an endpoint (see features/api/endpoints.ts).
  * JSON reply { task, result } by default; ?raw=1 sends the output itself (Compare: ?raw=diff|patch|markdown).
  */
-export const Route = createFileRoute('/api/v1/tools/json/$slug')({
+export const Route = createFileRoute('/api/v1/tools/$tool/$slug')({
     server: {
         handlers: {
             OPTIONS: () => preflight(),
             POST: async ({ request, params }) => {
-                const endpoint = jsonEndpoint(params.slug);
+                const endpoint = apiEndpoint(params.tool, params.slug);
                 if (!endpoint)
                     return replyError(
                         404,
                         'not_found',
-                        `No endpoint /api/v1/tools/json/${params.slug}. See /api/v1/openapi.json for the list.`,
+                        `No endpoint /api/v1/tools/${params.tool}/${params.slug}. See /api/v1/openapi.json for the list.`,
                     );
                 const auth = await authorize(request);
                 if ('response' in auth) return auth.response;
                 const read = await readBody(request);
                 if ('response' in read) return read.response;
 
-                const out = runJsonEndpoint(endpoint, read.body);
+                await endpoint.ready?.();
+                const out = await runEndpoint(endpoint, read.body);
                 if (!out.ok) {
-                    // Validate: invalid JSON is the answer, not a failed call
+                    // Validate: unreadable input is the answer, not a failed call
                     if (out.result)
                         return reply(
                             { task: endpoint.slug, result: out.result },
@@ -60,6 +62,16 @@ export const Route = createFileRoute('/api/v1/tools/json/$slug')({
                             {},
                             auth.headers,
                         );
+                    const own = endpoint.raw?.(out.ran);
+                    if (own)
+                        return new Response(own.body, {
+                            headers: {
+                                'Content-Type': own.mime,
+                                'Cache-Control': 'no-store',
+                                ...CORS,
+                                ...auth.headers,
+                            },
+                        });
                     const { copy, mime } = out.ran.result;
                     if (copy == null)
                         return replyError(

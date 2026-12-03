@@ -89,15 +89,18 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 
 Every tool page gets a REST API that does everything the page does (the JSON tool is the model).
 
-- **Endpoints** — one list per tool in `src/features/api/<tool>-endpoints.ts` (see `json-endpoints.ts`):
-  each task's slug, options as a zod schema with the page's defaults, the `result` shape, `raws`
-  for extra outputs, and an example. Run the page's own engine (`runTask`); never a second copy.
-- **Route** — `src/routes/api/v1/tools/<tool>/$slug.ts`, using `authorize` / `readBody` / `reply` from
-  `src/server/api-v1.server.ts` (API key, rate limit, CORS, one error shape). Add the tool's list
-  to `openApiDocument` so `/api/v1/openapi.json` describes it.
-- **API tab** — a `<tool>-api` task (`workspace: 'security'`, `library: false`) with the tool's API
-  page, its guide entry, tour and `ApiSkeleton`. The key typed there is never saved or shared.
-- **Check** — a self-check like `scripts/check-json-api.mjs`: every documented example must give
+- **Endpoints** — one list per tool in `src/features/api/<tool>-endpoints.ts` (see `json-endpoints.ts`),
+  added to `API_ENDPOINTS` in `src/features/api/endpoints.ts`: each task's slug, options as a zod schema
+  with the page's defaults, the `result` shape, the `output` language, `raws` for extra outputs, and
+  an example. Run the page's own engine (`runTask`, or `run` for pages without an input); never a
+  second copy. Shared pieces (indent, compare, runner) are in `src/features/api/endpoint.ts`.
+- **Route** — nothing to add: `src/routes/api/v1/tools/$tool/$slug.ts` serves every list in
+  `API_ENDPOINTS` (API key, rate limit, CORS, one error shape), and `openApiDocument` describes it.
+- **API tab** — a `<tool>-api` task (slug `api`, `workspace: 'security'`) in a "Use from code" group,
+  rendered by `ApiPage` (`src/features/api/components/api-page.tsx`), with an `apiGuide` entry in
+  `src/features/guide/content/data-formats.ts` and the `JsonApiSkeleton` case. Save · Share keep the
+  call, never the key typed there.
+- **Check** — add the tool to `scripts/check-api.mjs`: every documented example must give
   exactly its documented result, plus the error cases.
 
 ## Definition of done

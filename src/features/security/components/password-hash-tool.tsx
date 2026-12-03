@@ -5,11 +5,11 @@ import {
     BCRYPT_ROUNDS,
     DEFAULT_ARGON2_OPTIONS,
     DEFAULT_BCRYPT_OPTIONS,
-    detectHashType,
     hashPassword,
     verifyPassword,
     type PasswordAlgorithm,
 } from '@legacy/password-hash/utils/password-hash';
+import { checkBcryptLength, detectHashType, verifiableHash } from '@/features/security/checks';
 import { PaneButton } from '@/features/json/components/editor-panel';
 import { SuccessBanner } from '@/features/json/components/result/stat-card';
 import { ResultActions, ResultValue, ToolError } from './security-results';
@@ -47,17 +47,7 @@ export default function PasswordHashTool({
         operation.run(async () => {
             if (verify) {
                 const hash = enc.trim();
-                const kind = detectHashType(hash);
-                if (!kind) throw new Error('Enter an encoded bcrypt or Argon2 hash.');
-                const bcryptCost = Number(/^\$2[aby]\$(\d{2})\$/.exec(hash)?.[1]);
-                const argonParams = /\$m=(\d+),t=(\d+),p=(\d+)\$/.exec(hash);
-                if (
-                    bcryptCost > 16 ||
-                    (argonParams &&
-                        (+argonParams[1] > 262144 || +argonParams[2] > 100 || +argonParams[3] > 16))
-                ) {
-                    throw new Error('The hash parameters exceed the browser verification limit.');
-                }
+                const kind = verifiableHash(hash);
                 const { match, timeMs } = await verifyPassword(pw, hash);
                 return {
                     match,
@@ -71,11 +61,7 @@ export default function PasswordHashTool({
                     ],
                 };
             }
-            if (algorithm === 'bcrypt' && new TextEncoder().encode(pw).length > 72) {
-                throw new Error(
-                    'bcrypt accepts up to 72 UTF-8 bytes. Choose Argon2 for a longer password.',
-                );
-            }
+            if (algorithm === 'bcrypt') checkBcryptLength(pw);
             const result = await hashPassword(
                 pw,
                 algorithm,

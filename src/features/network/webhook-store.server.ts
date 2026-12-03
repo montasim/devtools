@@ -27,7 +27,7 @@ const MAX_REQUESTS = 100;
 const MAX_BODY = 64_000;
 const TTL = 24 * 60 * 60_000;
 
-export const INBOX_ID = /^[a-z0-9]{16}$/;
+export { INBOX_ID } from './inbox';
 
 function prune(now: number) {
     for (const [id, box] of INBOXES) if (now - box.touched > TTL) INBOXES.delete(id);

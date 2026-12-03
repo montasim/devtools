@@ -411,15 +411,15 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
     );
 }
 
-/** The JSON tool's API tab: Request (endpoint, tabs, body, key + Send) | Response (tabs, empty state). */
-function JsonApiSkeleton() {
+/** A tool's API tab: Request (task, key, example, tabs) | Response. */
+function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
     return (
         <div className={cn(SPLIT, 'max-xl:h-auto')}>
             <PanelShell
                 titleW={60}
                 actions={
                     <>
-                        <Select label={24} w={90} />
+                        <Select label={24} w={selectW} />
                         <Btn w={74} />
                     </>
                 }
@@ -483,63 +483,6 @@ function JsonApiSkeleton() {
             <PanelShell titleW={64} actions={<SplitBtn />}>
                 <TabBarSkeleton widths={[73, 55, 40, 62]} />
                 <EmptyState lines={1} />
-            </PanelShell>
-        </div>
-    );
-}
-
-/** An API tab (password, temporary email, spam words): reference | Try it form. */
-function ApiSkeleton() {
-    return (
-        <div className={SPLIT}>
-            <PanelShell titleW={60} actions={<Btn w={74} />}>
-                <div className="grid content-start gap-5 p-4">
-                    <div className="flex items-center gap-2">
-                        <span className="sk h-6 w-[45px] rounded-md" />
-                        <Bone w={218} h={10} />
-                    </div>
-                    <div className="grid gap-2.5">
-                        <Bone h={9} className="w-full" />
-                        <Bone h={9} className="w-1/3" />
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {[90, 96].map((w) => (
-                            <div key={w} className={cn('grid gap-3 rounded-lg border p-3', LINE)}>
-                                <Bone w={w} h={10} />
-                                <Bone w={140} h={8} />
-                            </div>
-                        ))}
-                    </div>
-                    <div className="grid gap-2">
-                        <div className="flex items-center gap-2">
-                            <Bone w={112} h={10} />
-                            <span
-                                className={cn(
-                                    'ml-auto flex h-8 w-[129px] items-center gap-2 rounded-lg border px-1',
-                                    LINE,
-                                )}
-                            >
-                                <span className="sk h-6 w-11 rounded-md" />
-                                <Bone h={8} className="flex-1" />
-                            </span>
-                            <span className={cn('size-8 rounded-lg border', LINE)} />
-                        </div>
-                        <CodeBlock h={83} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Bone w={120} h={10} />
-                        <CodeBlock h={62} />
-                    </div>
-                </div>
-            </PanelShell>
-            <PanelShell titleW={35}>
-                <div className="grid content-start justify-items-start gap-4 p-4">
-                    <div className="w-full">
-                        <FormField labelW={110} show />
-                    </div>
-                    <TextLine w={361} />
-                    <Btn w={117} h={36} icon={false} />
-                </div>
             </PanelShell>
         </div>
     );
@@ -633,8 +576,7 @@ function ListSkeleton({ words }: { words: boolean }) {
                         <Bone w={92} h={8} className="mr-1" />
                         <Btn w={97} />
                         <Divider />
-                        <Select label={52} w={68} />
-                        <Btn w={102} />
+                        <SplitBtn />
                     </>
                 }
             >
@@ -1375,11 +1317,82 @@ function utilitySkeleton(task: TaskId): ReactNode {
             );
         case 'spam-browse':
             return <GroupedSkeleton chips />;
-        case 'temp-email-api':
-        case 'spam-api':
-            return <ApiSkeleton />;
         case 'json-api':
+        case 'xml-api':
+        case 'yaml-api':
+        case 'css-api':
+        case 'html-api':
+        case 'sql-api':
             return <JsonApiSkeleton />;
+        // The Task dropdown is as wide as the first task's name
+        case 'csv-api':
+            return <JsonApiSkeleton selectW={110} />;
+        case 'md-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'sample-api':
+        case 'fancy-api':
+        case 'art-api':
+        case 'hash-api':
+        case 'password-api':
+        case 'phrase-api':
+        case 'rsa-api':
+            return <JsonApiSkeleton selectW={102} />;
+        case 'cert-api':
+            return <JsonApiSkeleton selectW={94} />;
+        case 'ids-api':
+            return <JsonApiSkeleton selectW={80} />;
+        case 'qr-api':
+        case 'share-api':
+            return <JsonApiSkeleton selectW={88} />;
+        case 'branch-api':
+            return <JsonApiSkeleton selectW={83} />;
+        case 'cron-api':
+            return <JsonApiSkeleton selectW={91} />;
+        case 'short-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'b64-api':
+        case 'url-api':
+        case 'entity-api':
+        case 'leet-api':
+            return <JsonApiSkeleton selectW={93} />;
+        case 'uni-api':
+        case 'emoji-api':
+            return <JsonApiSkeleton selectW={92} />;
+        case 'timestamp-api':
+        case 'css-unit-api':
+        case 'base-api':
+        case 'color-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'tz-api':
+            return <JsonApiSkeleton selectW={117} />;
+        case 'units-api':
+            return <JsonApiSkeleton selectW={102} />;
+        case 'status-api':
+        case 'mime-api':
+        case 'ctype-api':
+        case 'ascii-api':
+            return <JsonApiSkeleton selectW={90} />;
+        case 'text-api':
+            return <JsonApiSkeleton selectW={124} />;
+        case 'regex-api':
+            return <JsonApiSkeleton selectW={74} />;
+        case 'request-api':
+        case 'curl-api':
+        case 'ip-api':
+        case 'ua-api':
+        case 'rss-api':
+            return <JsonApiSkeleton selectW={95} />;
+        case 'webhook-api':
+            return <JsonApiSkeleton selectW={110} />;
+        case 'dns-api':
+            return <JsonApiSkeleton selectW={92} />;
+        case 'headers-api':
+            return <JsonApiSkeleton selectW={82} />;
+        case 'cors-api':
+        case 'temp-email-api':
+        case 'free-email-api':
+        case 'spam-api':
+            return <JsonApiSkeleton selectW={86} />;
         default:
             return networkSkeleton(task);
     }
@@ -1678,9 +1691,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'password-hash':
         case 'password-verify':
             page = <PasswordHashSkeleton verify={task === 'password-verify'} />;
-            break;
-        case 'password-api':
-            page = <ApiSkeleton />;
             break;
         case 'password-generate':
         case 'passphrase-generate':

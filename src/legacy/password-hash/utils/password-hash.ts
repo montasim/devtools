@@ -7,41 +7,15 @@ import {
     bcryptVerify,
 } from 'hash-wasm';
 
-export type PasswordAlgorithm = 'bcrypt' | 'argon2id' | 'argon2i' | 'argon2d';
+import {
+    DEFAULT_ARGON2_OPTIONS,
+    DEFAULT_BCRYPT_OPTIONS,
+    type Argon2Options,
+    type BcryptOptions,
+    type PasswordAlgorithm,
+} from './password-hash-options';
 
-export interface AlgorithmOption {
-    value: PasswordAlgorithm;
-    label: string;
-    description: string;
-}
-
-export const ALGORITHM_OPTIONS: AlgorithmOption[] = [
-    { value: 'bcrypt', label: 'bcrypt', description: 'Cost factor 4-12, industry standard' },
-    { value: 'argon2id', label: 'Argon2id', description: 'Recommended for passwords' },
-    { value: 'argon2i', label: 'Argon2i', description: 'Side-channel resistant' },
-    { value: 'argon2d', label: 'Argon2d', description: 'GPU-resistant' },
-];
-
-export interface BcryptOptions {
-    rounds: number;
-}
-
-export interface Argon2Options {
-    iterations: number;
-    memorySize: number;
-    parallelism: number;
-    hashLength: number;
-}
-
-export const DEFAULT_BCRYPT_OPTIONS: BcryptOptions = { rounds: 10 };
-export const DEFAULT_ARGON2_OPTIONS: Argon2Options = {
-    iterations: 3,
-    memorySize: 65536,
-    parallelism: 4,
-    hashLength: 32,
-};
-
-export const BCRYPT_ROUNDS = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export * from './password-hash-options';
 
 export interface HashResult {
     algorithm: PasswordAlgorithm;
@@ -118,12 +92,4 @@ export async function verifyPassword(
 
     const timeMs = Math.round(performance.now() - start);
     return { match, timeMs };
-}
-
-export function detectHashType(hash: string): PasswordAlgorithm | null {
-    if (/^\$2[aby]\$/.test(hash)) return 'bcrypt';
-    if (hash.startsWith('$argon2id$')) return 'argon2id';
-    if (hash.startsWith('$argon2i$')) return 'argon2i';
-    if (hash.startsWith('$argon2d$')) return 'argon2d';
-    return null;
 }

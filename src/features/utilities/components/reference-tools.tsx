@@ -1,27 +1,29 @@
 import { Copy01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-import {
-    CATEGORY_META as CONTENT_META,
-    CONTENT_TYPES,
-    type ContentCategory,
-} from '@legacy/content-type/utils/content-type-data';
-import {
-    CATEGORY_META as STATUS_META,
-    HTTP_STATUS_CODES,
-    type StatusCodeCategory,
-} from '@legacy/http-status/utils/http-status-data';
-import {
-    CATEGORY_META as MIME_META,
-    MIME_TYPES,
-    type MimeCategory,
-} from '@legacy/mime-type/utils/mime-type-data';
+import type { ContentCategory } from '@legacy/content-type/utils/content-type-data';
+import type { StatusCodeCategory } from '@legacy/http-status/utils/http-status-data';
+import type { MimeCategory } from '@legacy/mime-type/utils/mime-type-data';
 import { Button } from '@/components/ui/button';
 import { useCopy } from '@/hooks/use-copy';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
 
+import {
+    CONTENT_META,
+    contentMatches,
+    CONTENTS,
+    MIME_META,
+    mimeMatches,
+    MIMES,
+    STATUS_META,
+    statusMatches,
+    STATUSES,
+    type Content,
+    type Mime,
+    type Status,
+} from '../reference';
 import { Extensions, GroupedReference, type RefGroup, TypeName } from './reference-page';
 
 const groupsOf = <K extends string>(
@@ -37,7 +39,6 @@ const groupsOf = <K extends string>(
 /* ---------------------------------------------------------------------------------------------- */
 /* HTTP status codes: a card per code, grouped by class                                           */
 
-type Status = (typeof HTTP_STATUS_CODES)[number];
 const STATUS_GROUPS = groupsOf(STATUS_META, {
     '1xx': 'Received, keep going',
     '2xx': 'It worked',
@@ -54,11 +55,6 @@ const STATUS_TONE: Record<string, string> = {
     '5xx': 'text-rose-600 dark:text-rose-400',
 };
 const statusGroup = (s: Status) => s.category;
-/** "4", "40", "404" find codes starting so; anything else searches phrases and descriptions. */
-const statusMatches = (s: Status, q: string) =>
-    /^\d{1,3}$/.test(q)
-        ? String(s.code).startsWith(q)
-        : `${s.phrase} ${s.description}`.toLowerCase().includes(q);
 const statusCard = (s: Status) => ({
     label: `${s.code} ${s.phrase}`,
     text: s.description,
@@ -70,7 +66,7 @@ export function HttpStatusReference({ operation }: { operation: Operation }) {
         <GroupedReference
             label="HTTP status codes"
             noun="status codes"
-            items={HTTP_STATUS_CODES}
+            items={STATUSES}
             groups={STATUS_GROUPS}
             groupOf={statusGroup}
             matches={statusMatches}
@@ -129,16 +125,8 @@ export function HttpStatusReference({ operation }: { operation: Operation }) {
 /* ---------------------------------------------------------------------------------------------- */
 /* MIME types: a table per top-level type                                                          */
 
-// The data lists a few types twice (under two categories): the position keeps rows apart
-const MIMES = MIME_TYPES.map((m, i) => ({ ...m, key: `${m.mimeType}#${i}` }));
-type Mime = (typeof MIMES)[number];
 const MIME_GROUPS = groupsOf(MIME_META as Record<MimeCategory, { label: string }>);
 const mimeGroup = (m: Mime) => m.category;
-/** ".webp" or "webp" finds by extension; anything else searches the type. */
-const mimeMatches = (m: Mime, q: string) => {
-    const ext = q.startsWith('.') ? q : `.${q}`;
-    return m.mimeType.includes(q) || m.extensions.some((e) => e.toLowerCase().startsWith(ext));
-};
 const mimeCard = (m: Mime) => ({ label: m.mimeType, text: m.extensions.join(' ') });
 
 export function MimeTypesReference({ operation }: { operation: Operation }) {
@@ -183,14 +171,8 @@ export function MimeTypesReference({ operation }: { operation: Operation }) {
 /* ---------------------------------------------------------------------------------------------- */
 /* Content types: what each is for, common ones first, and the header ready to copy               */
 
-const CONTENTS = CONTENT_TYPES.map((c, i) => ({ ...c, key: `${c.contentType}#${i}` })).sort(
-    (a, b) => Number(b.common) - Number(a.common),
-);
-type Content = (typeof CONTENTS)[number];
 const CONTENT_GROUPS = groupsOf(CONTENT_META as Record<ContentCategory, { label: string }>);
 const contentGroup = (c: Content) => c.category;
-const contentMatches = (c: Content, q: string) =>
-    `${c.contentType} ${c.description} ${c.extensions.join(' ')}`.toLowerCase().includes(q);
 const contentCard = (c: Content) => ({
     label: c.contentType,
     text: c.description,

@@ -1,13 +1,18 @@
-import { Download01Icon, PlayIcon, RefreshIcon } from '@hugeicons/core-free-icons';
+import { PlayIcon, RefreshIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { TaskId } from '@/features/json/tasks/registry';
-import { Empty, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
+import {
+    DownloadAction,
+    Empty,
+    Panel,
+    SPLIT,
+    TextPane,
+} from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
-import { saveFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
@@ -114,16 +119,14 @@ function Preview({ page, filename }: { page: string; filename: string }) {
                         <HugeiconsIcon icon={auto ? RefreshIcon : PlayIcon} size={14} />
                         {auto ? 'Reload' : 'Run'}
                     </Button>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className="px-3"
+                    <DownloadAction
+                        text={page}
+                        file={filename}
+                        mime="text/html"
+                        label="Web page"
+                        title="Web playground"
                         disabled={!page.trim()}
-                        onClick={() => saveFile(page, filename, 'text/html')}
-                    >
-                        <HugeiconsIcon icon={Download01Icon} size={14} />
-                        .html
-                    </Button>
+                    />
                 </>
             }
         >

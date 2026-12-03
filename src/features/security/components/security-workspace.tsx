@@ -26,7 +26,6 @@ const CertificateTool = lazy(() => import('./certificate-tool'));
 const Generators = lazy(() => import('./generators'));
 const PasswordStrength = lazy(() => import('./password-strength'));
 const SampleData = lazy(() => import('./sample-data'));
-const PasswordApi = lazy(() => import('./password-api'));
 const SavedReport = lazy(() => import('./saved-report'));
 
 export interface ReportCard {
@@ -73,7 +72,6 @@ const LIVE = new Set<TaskId>([
     'password-strength',
     'password-samples',
     'passphrase-samples',
-    'password-api',
 ]);
 
 function SecurityContent({ task, operation }: { task: TaskId; operation: Operation }) {
@@ -92,8 +90,6 @@ function SecurityContent({ task, operation }: { task: TaskId; operation: Operati
         case 'password-samples':
         case 'passphrase-samples':
             return <SampleData words={task === 'passphrase-samples'} operation={operation} />;
-        case 'password-api':
-            return <PasswordApi operation={operation} />;
         case 'password-hash':
         case 'password-verify':
             return <PasswordHashTool verify={task === 'password-verify'} operation={operation} />;

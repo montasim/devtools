@@ -1,7 +1,5 @@
 import {
     Delete02Icon,
-    Download01Icon,
-    File01Icon,
     FileUploadIcon,
     LockPasswordIcon,
     ViewIcon,
@@ -25,12 +23,15 @@ import { BOX, FIELD } from '@/features/json/components/quick-input';
 import { Centered } from '@/features/json/components/result/states';
 import { ResultTransition } from '@/features/json/components/result-transition';
 import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { DownloadButton } from '@/features/json/components/download-button';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
+import type { DownloadFormat } from '@/features/json/download/formats';
 import { useDownload } from '@/features/json/download/use-download';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { cn } from '@/lib/utils';
 
 import type { Report } from './security-workspace';
+import { textFormats } from './text-formats';
 
 export const muted = 'text-sm text-slate-500 dark:text-slate-400';
 
@@ -423,46 +424,68 @@ export function TextPane({
     );
 }
 
+/**
+ * Download (the file itself) + ▾ for Markdown, HTML, PDF, Word and images of it: the same split
+ * button as every other result. `json` adds the content as JSON.
+ */
 export function DownloadAction({
     text,
     file,
     mime,
+    label,
+    title,
     disabled,
     build,
+    json,
+    lines,
 }: {
     text?: string;
     file: string;
     mime?: string;
+    /** The first entry's name ("Text file", "PEM key"…). */
+    label?: string;
+    /** The heading of the documents (defaults to the file name). */
+    title?: string;
     disabled?: boolean;
+    /** Make the text only when a download is picked (long lists). */
     build?: () => string;
+    json?: () => string;
+    /** Lines in what `build` makes (images are offered for short texts only). */
+    lines?: number;
+}) {
+    const off = disabled ?? (!text && !build);
+    return (
+        <SplitDownload
+            disabled={off}
+            formats={
+                off
+                    ? []
+                    : textFormats({
+                          text: build ?? text ?? '',
+                          file,
+                          mime,
+                          label,
+                          title: title ?? file,
+                          json,
+                          lines,
+                      })
+            }
+        />
+    );
+}
+
+/** The split Download for any list of formats (images, pages…), with the file-name step. */
+export function SplitDownload({
+    formats,
+    disabled = false,
+}: {
+    formats: DownloadFormat[];
+    disabled?: boolean;
 }) {
     const download = useDownload();
     return (
         <>
-            <Button
-                variant="primary"
-                size="sm"
-                className="px-3"
-                title={`Download ${file}`}
-                disabled={disabled ?? (!text && !build)}
-                onClick={() =>
-                    download.start({
-                        id: 'raw',
-                        group: 'Data',
-                        label: 'File',
-                        hint: file,
-                        icon: File01Icon,
-                        file,
-                        build: async () => ({
-                            data: build?.() ?? text ?? '',
-                            mime: mime ?? 'text/plain;charset=utf-8',
-                        }),
-                    })
-                }
-            >
-                <HugeiconsIcon icon={Download01Icon} size={14} className="nudge nudge-down" />
-                Download
-            </Button>
+            <DownloadButton formats={formats} disabled={disabled} onPick={download.start} />
             <FileNameDialog
                 request={download.pending}
                 onCancel={download.cancel}

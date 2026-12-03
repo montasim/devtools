@@ -1,141 +1,31 @@
-import {
-    BrowserIcon,
-    CodeIcon,
-    Doc01Icon,
-    File01Icon,
-    Image01Icon,
-    ImageCompositionIcon,
-    Note01Icon,
-    Pdf01Icon,
-} from '@hugeicons/core-free-icons';
-
 import { DownloadButton } from '@/features/json/components/download-button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
-import { codePage } from '@/features/json/download/documents';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
-import type { DownloadFormat } from '@/features/json/download/formats';
-import { codeSvg, svgToPng } from '@/features/json/download/images';
-import { wordDocument } from '@/features/json/download/office';
 import { useDownload } from '@/features/json/download/use-download';
-import { fileBase } from '@/lib/download';
 import { cn } from '@/lib/utils';
 
 import type { Operation, Report, ReportCard } from './security-workspace';
 import { DownloadAction } from './security-ui';
+import { textFormats } from './text-formats';
 
-const FENCE = '```';
-const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-/**
- * The same formats as the other tools' Download menu, for a security report: the text itself
- * (the default), its values as JSON, then documents and images of the text.
- */
-function reportFormats(
-    report: Report,
-    text: string,
-    filename: string,
-    title: string,
-): DownloadFormat[] {
-    const base = fileBase(filename);
-    const json = JSON.stringify(
-        report.cards.map(({ label, text: value, detail, group }) => ({
-            label,
-            value,
-            ...(detail && { detail }),
-            ...(group && { group }),
-        })),
-        null,
-        2,
-    );
-    const page = () => codePage(text, 'text', title, filename);
-    return [
-        {
-            id: 'main',
-            group: 'Data',
-            label: 'Text file',
-            hint: 'The result as shown',
-            icon: File01Icon,
-            file: filename,
-            isDefault: true,
-            build: async () => ({ data: text, mime: 'text/plain;charset=utf-8' }),
-        },
-        {
-            id: 'json',
-            group: 'Data',
-            label: 'JSON',
-            hint: 'Every value with its name, for scripts and tools',
-            icon: CodeIcon,
-            file: `${base}.json`,
-            build: async () => ({ data: json, mime: 'application/json' }),
-        },
-        {
-            id: 'md',
-            group: 'Documents',
-            label: 'Markdown',
-            hint: 'In a code block, for READMEs, tickets and PRs',
-            icon: Note01Icon,
-            file: `${base}.md`,
-            build: async () => ({
-                data: `${FENCE}\n${text}\n${FENCE}\n`,
-                mime: 'text/markdown',
-            }),
-        },
-        {
-            id: 'html',
-            group: 'Documents',
-            label: 'HTML page',
-            hint: 'The result as a standalone page',
-            icon: BrowserIcon,
-            file: `${base}.html`,
-            build: async () => ({ data: page(), mime: 'text/html' }),
-        },
-        {
-            id: 'pdf',
-            group: 'Documents',
-            label: 'PDF',
-            hint: 'Prints the result — choose “Save as PDF”',
-            icon: Pdf01Icon,
-            file: `${base}.pdf`,
-            print: page,
-        },
-        {
-            id: 'docx',
-            group: 'Documents',
-            label: 'Word document',
-            hint: 'The result in a .docx',
-            icon: Doc01Icon,
-            file: `${base}.docx`,
-            build: async () => ({
-                data: await wordDocument({
-                    title,
-                    meta: `${filename} · made with DevTools`,
-                    code: { text, language: 'text' },
-                }),
-                mime: DOCX,
-            }),
-        },
-        {
-            id: 'png',
-            group: 'Images',
-            label: 'PNG image',
-            hint: 'A picture of the result, for slides and tickets',
-            icon: Image01Icon,
-            file: `${base}.png`,
-            build: async () => ({
-                data: await svgToPng(codeSvg(text, 'text', filename)),
-                mime: 'image/png',
-            }),
-        },
-        {
-            id: 'svg',
-            group: 'Images',
-            label: 'SVG image',
-            hint: 'Sharp at any size, editable in design tools',
-            icon: ImageCompositionIcon,
-            file: `${base}.svg`,
-            build: async () => ({ data: codeSvg(text, 'text', filename), mime: 'image/svg+xml' }),
-        },
-    ];
+/** The other tools' Download menu for a report: its text, its values as JSON, documents, images. */
+function reportFormats(report: Report, text: string, filename: string, title: string) {
+    return textFormats({
+        text,
+        file: filename,
+        title,
+        json: () =>
+            JSON.stringify(
+                report.cards.map(({ label, text: value, detail, group }) => ({
+                    label,
+                    value,
+                    ...(detail && { detail }),
+                    ...(group && { group }),
+                })),
+                null,
+                2,
+            ),
+    });
 }
 
 /** Download (text) + ▾ for every other format, the same split button as the other tools. */

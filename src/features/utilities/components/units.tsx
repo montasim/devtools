@@ -4,8 +4,6 @@ import { useEffect, useMemo } from 'react';
 
 import {
     BINARY_UNITS,
-    convertToAllDataSizes,
-    convertToAllTimeDurations,
     DECIMAL_UNITS,
     formatTimeISO,
     formatTimeInZone,
@@ -25,8 +23,9 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { cn } from '@/lib/utils';
 
+import { dataRows, dataUnitIn, readable, timeRows } from '../convert';
 import { usePreference } from '../preferences';
-import { cityOf, fromYou, timeOfDay, zoneAt } from '../zones';
+import { cityOf, fromYou, timeOfDay, wallTimeIn, zoneAt } from '../zones';
 import { GroupBand } from './reference-page';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 
@@ -130,27 +129,10 @@ function DataUnits({ operation }: { operation: Operation }) {
     const [system, setSystem] = usePreference<UnitSystem>('units.data.system', 'decimal');
     const [unit, setUnit] = usePreference('units.data.unit', 'gb');
     const units = system === 'binary' ? BINARY_UNITS : DECIMAL_UNITS;
-    // A unit from the other system (gb after switching to binary) becomes its equivalent (gib)
-    const other = system === 'binary' ? DECIMAL_UNITS : BINARY_UNITS;
-    const current =
-        units.find((u) => u.id === unit) ??
-        units[
-            Math.max(
-                0,
-                other.findIndex((u) => u.id === unit),
-            )
-        ];
+    const current = dataUnitIn(unit, system);
     const value = parseFloat(input);
     const rows = useMemo<ValueRow[]>(
-        () =>
-            Number.isFinite(value)
-                ? convertToAllDataSizes(value, current.id, system).map((r) => ({
-                      label: r.unit.shortLabel,
-                      value: `${r.formatted} ${r.unit.shortLabel}`,
-                      detail: r.unit.label,
-                      current: r.unit.id === current.id,
-                  }))
-                : [],
+        () => (Number.isFinite(value) ? dataRows(value, current.id, system) : []),
         [current.id, system, value],
     );
     return (
@@ -196,40 +178,12 @@ function DataUnits({ operation }: { operation: Operation }) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
-/** "1 d, 2 h, 3 min": the largest four parts. */
-function readable(seconds: number): string {
-    if (!seconds) return '0 s';
-    if (Math.abs(seconds) < 1) return `${parseFloat((seconds * 1000).toPrecision(4))} ms`;
-    const parts: string[] = [];
-    let left = Math.abs(seconds);
-    for (const [size, name] of [
-        [31536000, 'yr'],
-        [86400, 'd'],
-        [3600, 'h'],
-        [60, 'min'],
-        [1, 's'],
-    ] as const) {
-        const n = Math.floor(left / size);
-        if (n) parts.push(`${n} ${name}`);
-        left -= n * size;
-    }
-    return (seconds < 0 ? '−' : '') + parts.slice(0, 4).join(', ');
-}
-
 function TimeUnits({ operation }: { operation: Operation }) {
     const [input, setInput] = usePreference('units.time.value', '1');
     const [unit, setUnit] = usePreference('units.time.unit', 'h');
     const value = parseFloat(input);
     const rows = useMemo<ValueRow[]>(
-        () =>
-            Number.isFinite(value)
-                ? convertToAllTimeDurations(value, unit).map((r) => ({
-                      label: r.unit.shortLabel,
-                      value: `${r.formatted} ${r.unit.shortLabel}`,
-                      detail: r.unit.label,
-                      current: r.unit.id === unit,
-                  }))
-                : [],
+        () => (Number.isFinite(value) ? timeRows(value, unit) : []),
         [unit, value],
     );
     const seconds = Number.isFinite(value)
@@ -267,44 +221,6 @@ function TimeUnits({ operation }: { operation: Operation }) {
 }
 
 /* ---------------------------------------------------------------------------------------------- */
-
-/** Minutes a zone is ahead of UTC at a moment. */
-function zoneOffset(at: number, zone: string): number {
-    const parts = Object.fromEntries(
-        new Intl.DateTimeFormat('en-US', {
-            timeZone: zone,
-            hourCycle: 'h23',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-        })
-            .formatToParts(new Date(at))
-            .map((p) => [p.type, p.value]),
-    );
-    const wall = Date.UTC(
-        +parts.year,
-        +parts.month - 1,
-        +parts.day,
-        +parts.hour % 24,
-        +parts.minute,
-        +parts.second,
-    );
-    return Math.round((wall - at) / 60000);
-}
-
-/** A wall-clock time ("2025-03-30T09:00") in a zone, as the moment it is. */
-function wallTimeIn(local: string, zone: string): Date | null {
-    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
-    if (!m) return null;
-    const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
-    // Twice: the zone's offset can differ at the guess and at the answer (around clock changes)
-    let at = guess - zoneOffset(guess, zone) * 60000;
-    at = guess - zoneOffset(at, zone) * 60000;
-    return new Date(at);
-}
 
 /** Now as a datetime-local value in a zone. */
 const nowIn = (zone: string) => formatTimeISO(new Date(), zone).slice(0, 16);

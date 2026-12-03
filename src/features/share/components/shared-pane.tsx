@@ -2,7 +2,6 @@ import {
     AlertCircleIcon,
     CheckmarkCircle02Icon,
     Copy01Icon,
-    Download01Icon,
     Tick02Icon,
     ViewIcon,
 } from '@hugeicons/core-free-icons';
@@ -109,15 +108,6 @@ export function PaneCopyButton({ text, what }: { text: string; what: string }) {
         >
             <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} />
             <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
-        </button>
-    );
-}
-
-export function PaneDownloadButton({ onClick }: { onClick: () => void }) {
-    return (
-        <button type="button" title="Download" onClick={onClick} className={PANE_BUTTON}>
-            <HugeiconsIcon icon={Download01Icon} size={14} className="hv-icon hv-download" />
-            <span className="hidden sm:inline">Download</span>
         </button>
     );
 }

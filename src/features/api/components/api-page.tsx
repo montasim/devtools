@@ -21,7 +21,7 @@ import { FileNameDialog } from '@/features/json/download/file-name-dialog';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { useDownload } from '@/features/json/download/use-download';
 import type { Language } from '@/features/json/engine';
-import type { TaskId } from '@/features/json/tasks/registry';
+import { TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -37,9 +37,8 @@ import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { useHost } from '@/hooks/use-host';
 import { cn } from '@/lib/utils';
 
-import { JSON_ENDPOINTS, type JsonEndpoint } from '../json-endpoints';
-
-const path = (e: JsonEndpoint) => `/api/v1/tools/json/${e.slug}`;
+import { type Endpoint, inputAbout } from '../endpoint';
+import { API_ENDPOINTS } from '../endpoints';
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const LINK = 'font-medium text-brand-700 hover:underline dark:text-brand-300';
 const muted = 'text-xs text-slate-500 dark:text-slate-400';
@@ -75,31 +74,45 @@ const typeOf = (p: SchemaNode): string =>
               ? p.type.join(' | ')
               : (p.type ?? 'any');
 
-const inputAbout = (e: JsonEndpoint) =>
-    e.input === 'text' ? 'text' : 'JSON text, or any JSON value';
-
 /** The whole request body as a zod schema: input (or a and b) plus the options. */
-function bodySchema(e: JsonEndpoint) {
+function bodySchema(e: Endpoint) {
     const input = () => (e.input === 'text' ? z.string() : z.unknown());
     return z.object({
-        ...(e.pair
-            ? {
-                  a: input().describe(`The original: ${inputAbout(e)}`),
-                  b: input().describe(`The changed version: ${inputAbout(e)}`),
-              }
-            : { input: input().describe(`What to work on: ${inputAbout(e)}`) }),
+        ...(e.input === 'none'
+            ? {}
+            : e.pair
+              ? {
+                    a: input().describe(`The original: ${inputAbout(e)}`),
+                    b: input().describe(`The changed version: ${inputAbout(e)}`),
+                }
+              : { input: input().describe(`What to work on: ${inputAbout(e)}`) }),
         options: e.options.optional(),
     });
 }
 
-function requestFields(e: JsonEndpoint): Field[] {
+function requestFields(e: Endpoint): Field[] {
     const type = e.input === 'text' ? 'string' : 'JSON | string';
-    const fields: Field[] = e.pair
-        ? [
-              { name: 'a', type, required: true, about: `The original: ${inputAbout(e)}` },
-              { name: 'b', type, required: true, about: `The changed version: ${inputAbout(e)}` },
-          ]
-        : [{ name: 'input', type, required: true, about: `What to work on: ${inputAbout(e)}` }];
+    const fields: Field[] =
+        e.input === 'none'
+            ? []
+            : e.pair
+              ? [
+                    { name: 'a', type, required: true, about: `The original: ${inputAbout(e)}` },
+                    {
+                        name: 'b',
+                        type,
+                        required: true,
+                        about: `The changed version: ${inputAbout(e)}`,
+                    },
+                ]
+              : [
+                    {
+                        name: 'input',
+                        type,
+                        required: true,
+                        about: `What to work on: ${inputAbout(e)}`,
+                    },
+                ];
     const schema = z.toJSONSchema(e.options, { io: 'input', unrepresentable: 'any' }) as {
         properties?: Record<string, SchemaNode>;
     };
@@ -116,7 +129,7 @@ function requestFields(e: JsonEndpoint): Field[] {
 const kindOf = (v: unknown) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
 
 /** The JSON reply's shape, as JSON Schema, from the endpoint's documented example. */
-const responseSchema = (e: JsonEndpoint) => ({
+const responseSchema = (e: Endpoint) => ({
     type: 'object',
     required: ['task', 'result'],
     properties: {
@@ -130,19 +143,17 @@ const responseSchema = (e: JsonEndpoint) => ({
     },
 });
 
-/** The language each endpoint's `result.output` is in. */
-const OUTPUT: Record<string, Language> = {
-    format: 'json',
-    minify: 'json',
-    'from-toon': 'json',
-    unescape: 'text',
-    escape: 'string',
-    typescript: 'typescript',
-    yaml: 'yaml',
-    csv: 'csv',
-    xml: 'xml',
-    toon: 'toon',
-};
+/** The language an endpoint's `result.output` is in, for the body that was sent. */
+function outputLanguage(e: Endpoint, body: string): Language {
+    if (typeof e.output !== 'function') return e.output ?? 'text';
+    try {
+        const sent = JSON.parse(body) as { options?: unknown };
+        const o = e.options.safeParse(sent.options ?? {});
+        return o.success ? e.output(o.data as Record<string, unknown>) : 'text';
+    } catch {
+        return 'text';
+    }
+}
 /** File extension and type for each output language. */
 const FILE: Partial<Record<Language, [string, string]>> = {
     json: ['json', 'application/json'],
@@ -151,6 +162,10 @@ const FILE: Partial<Record<Language, [string, string]>> = {
     csv: ['csv', 'text/csv'],
     xml: ['xml', 'application/xml'],
     toon: ['toon', 'text/plain'],
+    sql: ['sql', 'application/sql'],
+    html: ['html', 'text/html'],
+    markdown: ['md', 'text/markdown'],
+    css: ['css', 'text/css'],
 };
 const fileOf = (language: Language) => FILE[language] ?? ['txt', 'text/plain'];
 
@@ -167,17 +182,17 @@ const languageOfMime = (mime: string): Language =>
                 ? 'csv'
                 : /markdown/.test(mime)
                   ? 'markdown'
-                  : 'text';
+                  : /sql/.test(mime)
+                    ? 'sql'
+                    : /html/.test(mime)
+                      ? 'html'
+                      : 'text';
 
-const curl = (e: JsonEndpoint, origin: string, body: string) => `curl -X POST ${origin}${path(e)} \\
+const curl = (url: string, body: string) => `curl -X POST ${url} \\
   -H "Authorization: Bearer $DEVTOOLS_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '${body.replace(/'/g, "'\\''")}'`;
-const javascript = (
-    e: JsonEndpoint,
-    origin: string,
-    body: string,
-) => `const response = await fetch('${origin}${path(e)}', {
+const javascript = (url: string, body: string) => `const response = await fetch('${url}', {
   method: 'POST',
   headers: {
     Authorization: \`Bearer \${process.env.DEVTOOLS_API_KEY}\`,
@@ -187,14 +202,15 @@ const javascript = (
 });
 const { result } = await response.json();`;
 
-/** What Save / Share would keep. The key the person typed is never part of it. */
-function report(e: JsonEndpoint, origin: string, response: string): Report {
+/** What Save / Share would keep. The key the person typed (and a secret reply) is never part of it. */
+function report(e: Endpoint, url: string, response: string): Report {
     const body = JSON.stringify(e.example.body);
     const cards = [
-        { label: 'Endpoint', text: `POST ${origin}${path(e)}`, detail: e.description },
-        { label: 'cURL', text: curl(e, origin, body) },
-        { label: 'JavaScript', text: javascript(e, origin, body) },
-        ...(response ? [{ label: 'Last response', text: response }] : []),
+        { label: 'Endpoint', text: `POST ${url}`, detail: e.description },
+        { label: 'cURL', text: curl(url, body) },
+        { label: 'JavaScript', text: javascript(url, body) },
+        // A reply with new passwords or a private key is never kept
+        ...(response && !e.secretReply ? [{ label: 'Last response', text: response }] : []),
     ];
     return {
         cards,
@@ -326,7 +342,7 @@ function Fields({ fields }: { fields: Field[] }) {
 interface Reply {
     id: number;
     /** The request that was sent (Raw re-sends it with ?raw=). */
-    slug: string;
+    path: string;
     body: string;
     key: string;
     status: number;
@@ -345,12 +361,18 @@ interface RawReply {
 type RequestTab = 'body' | 'params' | 'schema';
 type ResponseTab = 'response' | 'output' | 'raw' | 'schema';
 
-/** The JSON tool's API: a Request card (body, parameters, schema, code) and a Response card. */
-export default function JsonApiPage({ operation }: { task: TaskId; operation: Operation }) {
+const NO_ENDPOINTS: Endpoint[] = [];
+
+/** A tool's API tab: a Request card (body, parameters, schema, code) and a Response card. */
+export default function ApiPage({ task, operation }: { task: TaskId; operation: Operation }) {
     const host = useHost();
     const origin = host ? window.location.origin : 'http://localhost:3100';
-    const [slug, setSlug] = useState('format');
-    const endpoint = JSON_ENDPOINTS.find((e) => e.slug === slug) ?? JSON_ENDPOINTS[0];
+    const tool = TASKS[task].tool;
+    const endpoints = API_ENDPOINTS[tool] ?? NO_ENDPOINTS;
+    const [slug, setSlug] = useState(endpoints[0]?.slug ?? '');
+    const endpoint = endpoints.find((e) => e.slug === slug) ?? endpoints[0];
+    const path = `/api/v1/tools/${tool}/${endpoint.slug}`;
+    const url = `${origin}${path}`;
     const [requestTab, setRequestTab] = useState<RequestTab>('body');
     const [responseTab, setResponseTab] = useState<ResponseTab>('response');
     const [language, setLanguage] = useState<'curl' | 'js'>('curl');
@@ -367,11 +389,11 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
     const rawAsked = useRef('');
     const { publish } = operation;
     useEffect(() => {
-        publish(report(endpoint, origin, reply?.text ?? ''));
-    }, [endpoint, origin, reply, publish]);
+        publish(report(endpoint, url, reply?.text ?? ''));
+    }, [endpoint, url, reply, publish]);
 
     const pick = (next: string) => {
-        const e = JSON_ENDPOINTS.find((x) => x.slug === next);
+        const e = endpoints.find((x) => x.slug === next);
         if (!e) return;
         setSlug(next);
         setBody(pretty(e.example.body));
@@ -387,10 +409,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
     );
     const responseSchemaText = useMemo(() => pretty(responseSchema(endpoint)), [endpoint]);
     const compact = JSON.stringify(endpoint.example.body);
-    const snippet =
-        language === 'curl'
-            ? curl(endpoint, origin, compact)
-            : javascript(endpoint, origin, compact);
+    const snippet = language === 'curl' ? curl(url, compact) : javascript(url, compact);
     const rawKinds = ['1', ...Object.keys(endpoint.raws ?? {})];
     const valid = useMemo(() => {
         try {
@@ -411,7 +430,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
         setBusy(true);
         const started = performance.now();
         try {
-            const res = await fetch(path(endpoint), {
+            const res = await fetch(path, {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${key.trim()}`,
@@ -428,7 +447,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
             }
             setReply({
                 id: started,
-                slug: endpoint.slug,
+                path,
                 body,
                 key: key.trim(),
                 status: res.status,
@@ -452,7 +471,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
         if (rawAsked.current === rawId) return;
         rawAsked.current = rawId;
         setRawBusy(true);
-        void fetch(`/api/v1/tools/json/${reply.slug}?raw=${rawKind}`, {
+        void fetch(`${reply.path}?raw=${rawKind}`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${reply.key}`, 'Content-Type': 'application/json' },
             body: reply.body,
@@ -495,7 +514,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
         data?.result === undefined
             ? null
             : typeof data.result.output === 'string'
-              ? { text: data.result.output, language: OUTPUT[reply?.slug ?? ''] ?? 'text' }
+              ? { text: data.result.output, language: outputLanguage(endpoint, reply?.body ?? '') }
               : { text: pretty(data.result), language: 'json' as Language };
     const apiError = data?.error
         ? [
@@ -554,7 +573,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
     if (first > 0) formats.unshift(...formats.splice(first, 1));
 
     const waiting = (
-        <Empty task="json-api" title="The response will appear here">
+        <Empty task={task} title="The response will appear here">
             {key.trim() ? (
                 'Send the request to see what the API returns.'
             ) : (
@@ -620,13 +639,13 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                                 label="Task"
                                 value={slug}
                                 onChange={pick}
-                                options={JSON_ENDPOINTS.map((e) => ({
+                                options={endpoints.map((e) => ({
                                     value: e.slug,
                                     label: e.summary,
                                 }))}
                             />
                         </span>
-                        <CopyChip text={`${origin}${path(endpoint)}`} what="endpoint" />
+                        <CopyChip text={url} what="endpoint" />
                     </>
                 }
             >
@@ -639,7 +658,7 @@ export default function JsonApiPage({ operation }: { task: TaskId; operation: Op
                             <code className="min-w-0 truncate text-[13px]">
                                 <span className="text-slate-400 dark:text-slate-500">{origin}</span>
                                 <span className="font-semibold text-slate-900 dark:text-white">
-                                    {path(endpoint)}
+                                    {path}
                                 </span>
                             </code>
                         </div>
