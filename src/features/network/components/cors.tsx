@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { type CorsAsk, type CorsRow, judgeCors } from '../cors';
 import { checkCors, METHODS } from '../network.functions';
 import { statusTone } from './response-view';
+import { urlError } from '@/lib/validate';
 
 type Method = (typeof METHODS)[number];
 type Result = Awaited<ReturnType<typeof checkCors>>;
@@ -183,7 +184,7 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
     const [busy, setBusy] = useState(false);
 
     const run = async (o = { url, origin, method, headers, credentials }) => {
-        if (!o.url.trim()) return;
+        if (urlError(o.url)) return;
         const ask: CorsAsk = {
             origin: o.origin.trim() || location.origin,
             method: o.method,
@@ -269,7 +270,8 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !url.trim()}
+                            disabled={busy || !!urlError(url)}
+                            title={urlError(url) || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={Search01Icon} size={14} />
@@ -285,6 +287,7 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                     <TextBox
                         label="URL"
                         icon={Link01Icon}
+                        invalid={url.trim() ? urlError(url) || undefined : undefined}
                         value={url}
                         onChange={setUrl}
                         onEnter={() => void run()}

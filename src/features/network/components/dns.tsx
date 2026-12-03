@@ -1,13 +1,7 @@
-import {
-    AlertCircleIcon,
-    CancelCircleIcon,
-    CheckmarkCircle02Icon,
-    GlobalSearchIcon,
-    Search01Icon,
-} from '@hugeicons/core-free-icons';
+import { GlobalSearchIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useServerFn } from '@tanstack/react-start';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
@@ -21,6 +15,8 @@ import { cn } from '@/lib/utils';
 
 import { dnsQuery, type DnsInsights, readDns } from '../dns-insights';
 import { DNS_TYPES, type DnsType, lookupDns } from '../network.functions';
+import { Fact, Muted, Tag } from './facts';
+import { hostError } from '@/lib/validate';
 
 const TYPE_OPTIONS = [
     { value: 'all', label: 'All common' },
@@ -50,40 +46,6 @@ const ttl = (s?: number) =>
               : `${s} s`;
 
 type Result = Awaited<ReturnType<typeof lookupDns>>;
-type Level = 'good' | 'warn' | 'bad';
-const MARK = {
-    good: { icon: CheckmarkCircle02Icon, tone: 'text-brand-600 dark:text-brand-400' },
-    warn: { icon: AlertCircleIcon, tone: 'text-amber-600 dark:text-amber-400' },
-    bad: { icon: CancelCircleIcon, tone: 'text-rose-600 dark:text-rose-400' },
-};
-
-function Fact({ label, level, children }: { label: string; level?: Level; children: ReactNode }) {
-    return (
-        <section className="sec-row border-b border-slate-100 px-4 py-3 dark:border-white/5">
-            <h3 className="mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                {label}
-                {level && (
-                    <HugeiconsIcon
-                        icon={MARK[level].icon}
-                        size={14}
-                        className={cn('ml-auto', MARK[level].tone)}
-                    />
-                )}
-            </h3>
-            {children}
-        </section>
-    );
-}
-
-const Tag = ({ children }: { children: ReactNode }) => (
-    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700 dark:bg-white/10 dark:text-slate-200">
-        {children}
-    </span>
-);
-const Muted = ({ children }: { children: ReactNode }) => (
-    <p className="mt-0.5 text-xs break-all text-slate-500 dark:text-slate-400">{children}</p>
-);
-
 /** The records read for a person: providers, mail policy, verifications, certificate rules. */
 function Summary({ info }: { info: DnsInsights }) {
     const { spf } = info;
@@ -298,7 +260,7 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
 
     const run = async (value = name, kind = type) => {
         const q = dnsQuery(value, kind);
-        if (!q) return;
+        if (!q || hostError(value)) return;
         setBusy(true);
         setError('');
         try {
@@ -359,7 +321,8 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !name.trim()}
+                            disabled={busy || !!hostError(name)}
+                            title={hostError(name) || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={Search01Icon} size={14} />
@@ -371,6 +334,7 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                 <TextBox
                     label="Domain"
                     icon={GlobalSearchIcon}
+                    invalid={name.trim() ? hostError(name) || undefined : undefined}
                     value={name}
                     onChange={setName}
                     onEnter={() => void run()}

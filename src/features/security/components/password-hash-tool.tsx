@@ -27,6 +27,7 @@ import {
     WorkForm,
 } from './security-ui';
 import { WorkSkeleton } from './skeletons';
+import { FieldError } from '@/features/utilities/components/kit';
 
 export default function PasswordHashTool({
     verify,
@@ -108,7 +109,7 @@ export default function PasswordHashTool({
                 <WorkForm
                     action={verify ? 'Verify password' : 'Hash password'}
                     busy={operation.busy}
-                    disabled={!password || (verify && !encoded.trim())}
+                    disabled={!password || (verify && !detected)}
                     run={run}
                 >
                     <SecretField
@@ -137,6 +138,13 @@ export default function PasswordHashTool({
                                 />
                             </label>
                             {detected && <p className={muted}>Detected algorithm · {detected}</p>}
+                            <FieldError
+                                message={
+                                    encoded.trim() && !detected
+                                        ? 'Not a bcrypt or Argon2 hash: it starts with $2b$ or $argon2id$'
+                                        : undefined
+                                }
+                            />
                         </>
                     ) : (
                         <>

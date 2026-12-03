@@ -14,6 +14,7 @@ export const TEXT_CASES = [
     { value: 'constant', label: 'CONSTANT_CASE' },
     { value: 'kebab', label: 'kebab-case' },
     { value: 'dot', label: 'dot.case' },
+    { value: 'slug', label: 'url-slug' },
     { value: 'inverse', label: 'iNVERSE cASE' },
 ] as const;
 export type TextCase = (typeof TEXT_CASES)[number]['value'];
@@ -64,6 +65,25 @@ export function words(line: string): string[] {
     );
 }
 
+/** Letters without accents, for URLs: “Crème Brûlée & Straße” → creme brulee strasse. */
+const FOLD: Record<string, string> = {
+    ß: 'ss',
+    æ: 'ae',
+    œ: 'oe',
+    ø: 'o',
+    đ: 'd',
+    ð: 'd',
+    ł: 'l',
+    þ: 'th',
+    ı: 'i',
+};
+const ascii = (line: string) =>
+    line
+        .toLowerCase()
+        .replace(/[ßæœøđðłþı]/g, (c) => FOLD[c] ?? c)
+        .normalize('NFKD')
+        .replace(/\p{M}/gu, '');
+
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
 function convertLine(line: string, to: TextCase): string {
@@ -92,6 +112,13 @@ function convertLine(line: string, to: TextCase): string {
                     /(^\s*|[.!?]\s+)(\p{L})/gu,
                     (_, before: string, c: string) => before + c.toUpperCase(),
                 );
+        case 'slug':
+            // Only a–z, 0–9 and single dashes: safe in any URL
+            return (
+                ascii(line)
+                    .match(/[a-z0-9]+/g)
+                    ?.join('-') ?? ''
+            );
         default: {
             const ws = words(line);
             if (!ws.length) return line;

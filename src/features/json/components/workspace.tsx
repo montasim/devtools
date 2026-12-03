@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { Segmented } from '@/components/ui/segmented';
 import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
+import { withoutValues } from '@/features/json/engine/env';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useLibraryStore } from '@/stores/library-store';
@@ -59,6 +60,12 @@ export function Workspace({ task }: { task: TaskId }) {
     }, []);
     const [saveOpen, setSaveOpen] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
+    // .env files hold secrets: Save, Share and Email get •••• for every value unless the user ticks Include
+    const secret = tool.id === 'env';
+    const [withValues, setWithValues] = useState(false);
+    const masked = secret && !withValues;
+    const kept = (t: string) => (masked ? withoutValues(t, ws.def.input === 'json') : t);
+    const secrets = secret ? { include: withValues, onInclude: setWithValues } : undefined;
     // Compare: Original | Changed full screen (only exists in Compare, so leaving it exits)
     const { full: inputsFull, toggle: toggleInputsFull, exit: exitInputsFull } = useFullScreen();
     useEffect(() => {
@@ -70,8 +77,9 @@ export function Workspace({ task }: { task: TaskId }) {
     const inputEmpty = !ws.text.trim();
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
-    const canSave = library && !inputEmpty; // any input can be saved, even with an error to fix later
-    const canShare = library && ws.read.status === 'ok'; // sharing needs input that works
+    // Save and Share wait for input that reads (valid JSON on the JSON tool, and so on)
+    const canShare = library && ws.read.status === 'ok';
+    const canSave = canShare;
     const hasResult = ws.outcome.status === 'ok' && !!ws.outcome.result.copy;
 
     // Keyboard: Ctrl+S save (again inside the dialog: confirm), Ctrl+O import, Alt+↓/↑ step through tasks, Alt+S swap A and B
@@ -257,16 +265,21 @@ export function Workspace({ task }: { task: TaskId }) {
 
             <SaveDialog
                 open={saveOpen}
-                onOpenChange={setSaveOpen}
+                onOpenChange={(o) => {
+                    setSaveOpen(o);
+                    if (!o) setWithValues(false);
+                }}
                 task={task}
+                secrets={secrets}
                 onSave={(title) => {
                     save({
                         title,
                         task,
-                        content: ws.text,
-                        contentB: ws.isCompare ? ws.compareB : undefined,
+                        content: kept(ws.text),
+                        contentB: ws.isCompare ? kept(ws.compareB) : undefined,
                     });
                     setSaveOpen(false);
+                    setWithValues(false);
                     toast(`Saved “${title}”`, {
                         action: {
                             label: 'View',
@@ -277,15 +290,23 @@ export function Workspace({ task }: { task: TaskId }) {
             />
             <ShareDialog
                 open={shareOpen}
-                onOpenChange={setShareOpen}
+                onOpenChange={(o) => {
+                    setShareOpen(o);
+                    if (!o) setWithValues(false);
+                }}
                 task={task}
-                content={ws.text}
-                contentB={ws.isCompare ? ws.compareB : undefined}
+                secrets={secrets}
+                content={kept(ws.text)}
+                contentB={ws.isCompare ? kept(ws.compareB) : undefined}
                 options={ws.options}
                 onCreated={addLink}
                 // Email sends what you see: the result as text (or your input before there is one)
                 emailText={
-                    ws.outcome.status === 'ok' ? (ws.outcome.result.copy ?? ws.text) : ws.text
+                    masked
+                        ? kept(ws.text)
+                        : ws.outcome.status === 'ok'
+                          ? (ws.outcome.result.copy ?? ws.text)
+                          : ws.text
                 }
             />
             <ImportDialog

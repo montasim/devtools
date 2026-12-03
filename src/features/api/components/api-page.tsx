@@ -39,6 +39,8 @@ import { cn } from '@/lib/utils';
 
 import { type Endpoint, inputAbout } from '../endpoint';
 import { API_ENDPOINTS } from '../endpoints';
+import { apiKeyError } from '@/lib/validate';
+import { FieldError } from '@/features/utilities/components/kit';
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const LINK = 'font-medium text-brand-700 hover:underline dark:text-brand-300';
 const muted = 'text-xs text-slate-500 dark:text-slate-400';
@@ -158,6 +160,8 @@ function outputLanguage(e: Endpoint, body: string): Language {
 const FILE: Partial<Record<Language, [string, string]>> = {
     json: ['json', 'application/json'],
     yaml: ['yaml', 'application/yaml'],
+    toml: ['toml', 'application/toml'],
+    env: ['env', 'text/plain'],
     typescript: ['ts', 'text/typescript'],
     csv: ['csv', 'text/csv'],
     xml: ['xml', 'application/xml'],
@@ -419,7 +423,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
             return false;
         }
     }, [body]);
-    const ready = !!key.trim() && valid && !busy;
+    const ready = !apiKeyError(key) && valid && !busy;
 
     const run = async () => {
         if (!ready) return;
@@ -684,6 +688,12 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                 variant="primary"
                                 size="sm"
                                 disabled={!ready}
+                                title={
+                                    apiKeyError(key) ||
+                                    (valid
+                                        ? undefined
+                                        : 'Fix the request body: it isn’t valid JSON')
+                                }
                                 className="btn-accent"
                             >
                                 <HugeiconsIcon
@@ -694,6 +704,9 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                 {busy ? 'Sending…' : 'Send'}
                             </Button>
                         </div>
+                        <FieldError
+                            message={key.trim() ? apiKeyError(key) || undefined : undefined}
+                        />
                         <p className={cn(muted, 'flex flex-wrap items-center gap-x-3 gap-y-1')}>
                             <span>
                                 The key is used for this request only, never saved or shared.

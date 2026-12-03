@@ -283,6 +283,10 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const [picked, setPicked] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    // Checked as you type: Shorten waits for a real web address
+    const typed = url.trim() ? safeDestination(url) : null;
+    const notALink = typed && 'error' in typed ? typed.error : '';
+    const canShorten = !busy && !!typed && !notALink;
 
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
@@ -388,10 +392,12 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                         setError('');
                     }}
                     onEnter={() => void shorten()}
+                    invalid={notALink || undefined}
                     placeholder="https://example.com/a/very/long/link?with=parameters"
                 />
                 {/* How long it works, then Shorten at the right edge, on one row (phones too) */}
-                <div className="flex grow items-center gap-2 sm:grow-0">
+                {/* Level with the middle of the two-line link field (54px), with or without an error under it */}
+                <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
                     <BarSelect
                         label="Works for"
                         value={expiry}
@@ -401,11 +407,17 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                     <Button
                         variant="primary"
                         size="sm"
-                        className="ml-auto px-3"
-                        disabled={busy || !url.trim()}
+                        // Green like the API tab's Send once there is a link to shorten
+                        className={cn('ml-auto px-3', canShorten && 'btn-accent')}
+                        disabled={!canShorten}
+                        title={notALink || undefined}
                         onClick={() => void shorten()}
                     >
-                        <HugeiconsIcon icon={LinkSquare01Icon} size={14} />
+                        <HugeiconsIcon
+                            icon={LinkSquare01Icon}
+                            size={14}
+                            className="nudge nudge-send"
+                        />
                         {busy ? 'Shortening…' : 'Shorten'}
                     </Button>
                 </div>

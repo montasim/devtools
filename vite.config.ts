@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     resolve: { tsconfigPaths: true, dedupe: ['hash-wasm'] },
+    // jq-wasm finds its .wasm next to itself: pre-bundling would move it away
+    optimizeDeps: { exclude: ['jq-wasm'] },
     plugins: [
         tailwindcss(),
         tanstackStart(), // must come before react()

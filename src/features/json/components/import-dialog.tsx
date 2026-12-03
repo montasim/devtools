@@ -26,6 +26,8 @@ import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 
 import { formatBytes } from '../engine';
+import { urlError } from '@/lib/validate';
+import { FieldError } from '@/features/utilities/components/kit';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const EXAMPLE_URL = 'https://jsonplaceholder.typicode.com/users/1';
@@ -147,7 +149,7 @@ export function ImportDialog({
         }
     };
 
-    const ready = source === 'file' ? !!file : url.trim().length > 0;
+    const ready = source === 'file' ? !!file : !urlError(url);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -282,6 +284,10 @@ export function ImportDialog({
                                 e.preventDefault();
                                 if (ready && !busy) run();
                             }}
+                        />
+                        <FieldError
+                            className="mt-1.5"
+                            message={url.trim() ? urlError(url) || undefined : undefined}
                         />
                         <p
                             id="imp-url-hint"

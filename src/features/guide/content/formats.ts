@@ -414,6 +414,95 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Your code stays in this browser between visits.',
         ],
     },
+    graphql: {
+        intro: 'Format, minify and validate GraphQL queries, and send them to an endpoint.',
+        steps: [
+            {
+                title: 'Format or Minify',
+                body: 'Paste or drop a query, mutation or schema in Query. Format lays it out the standard way; Minify squeezes it onto as few characters as it can. Both follow your typing.',
+            },
+            {
+                title: 'Validate',
+                body: 'Paste a query. On its own only its syntax is checked; paste the schema (SDL) in Schema (optional) and every field, argument, variable and fragment is checked against it.',
+            },
+            {
+                title: 'Request',
+                body: 'Type the endpoint and a query, then press Send. Introspect loads the endpoint’s schema, so the query is checked as you type.',
+            },
+        ],
+        settings: [
+            { name: 'Query', about: 'The GraphQL document. Format and Minify take schemas too.' },
+            {
+                name: 'Schema (optional)',
+                about: 'Validate: the schema as SDL (type Query { … }). Left empty, only the syntax is checked.',
+            },
+            {
+                name: 'Endpoint',
+                about: 'Request: the GraphQL address. The query is sent as a JSON POST from this site’s server, so the endpoint needs no CORS setup.',
+            },
+            {
+                name: 'Variables (JSON)',
+                about: 'Request: the query’s variables, as a JSON object.',
+            },
+            {
+                name: 'Headers',
+                about: 'Request: extra headers, such as Authorization. Untick a row to leave it out. They are never saved or shared.',
+            },
+            { name: 'Show', about: 'Request, once you have both: the Response or the Schema.' },
+            {
+                name: 'Filter',
+                about: 'Schema: shows only the types and fields that contain what you type.',
+            },
+        ],
+        tips: [
+            'Format drops comments: graphql-js’s printer doesn’t keep them.',
+            'Only public addresses can be reached: localhost and private networks are refused.',
+            'Save and Share keep the query, variables and response, never the headers.',
+        ],
+    },
 };
 
-export const tasks: Partial<Record<TaskId, Guide>> = {};
+export const tasks: Partial<Record<TaskId, Guide>> = {
+    'graphql-request': {
+        intro: 'Send a GraphQL query to an endpoint and read the answer, or load its schema.',
+        steps: [
+            {
+                target: 'gql-endpoint',
+                title: 'The endpoint',
+                body: 'Type the endpoint’s address. Introspect asks it for its schema (it must allow introspection).',
+            },
+            {
+                target: 'gql-send',
+                title: 'Send the query',
+                body: 'Write the query in the editor and press Send. With a schema loaded, a problem in the query is shown under the editor as you type.',
+            },
+            {
+                target: 'gql-extras',
+                title: 'Variables and headers',
+                body: 'Variables are a JSON object. Headers (an Authorization token…) are sent with the query and never saved or shared.',
+            },
+            {
+                target: 'gql-response',
+                title: 'The answer',
+                body: 'The response, with its status and time. After Introspect, Show switches to the schema: every type and its fields, with a Filter.',
+            },
+        ],
+        settings: [
+            { name: 'Endpoint', about: 'The GraphQL address (https://…). Public addresses only.' },
+            { name: 'Variables (JSON)', about: 'The query’s variables, as a JSON object.' },
+            {
+                name: 'Headers',
+                about: 'Extra headers. Untick a row to leave it out. Never saved or shared.',
+            },
+            { name: 'Show', about: 'The Response or the Schema, once you have both.' },
+            {
+                name: 'Filter',
+                about: 'Shows only the types and fields that contain what you type.',
+            },
+        ],
+        tips: [
+            'The query is sent from this site’s server, so the endpoint needs no CORS setup.',
+            'Save and Share keep the endpoint, query, variables and response, never the headers.',
+        ],
+    },
+};

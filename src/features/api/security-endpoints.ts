@@ -713,7 +713,7 @@ export const CERT_ENDPOINTS: Endpoint[] = [
                     {
                         oid: '2.5.29.17',
                         name: 'Subject Alternative Name',
-                        value: 'DNS:65:78:61:6d:70:6c:65:2e:63:6f:6d, DNS:77:77:77:2e:65:78:61:6d:70:6c:65:2e:63:6f:6d',
+                        value: 'DNS:example.com, DNS:www.example.com',
                         critical: false,
                     },
                 ],

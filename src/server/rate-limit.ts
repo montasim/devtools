@@ -34,4 +34,4 @@ setInterval(() => {
             rateLimitMap.delete(key);
         }
     }
-}, 60_000);
+}, 60_000).unref?.(); // never the only thing keeping a process (a script) alive

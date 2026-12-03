@@ -35,6 +35,7 @@ import {
 import { METHODS, sendRequest } from '../network.functions';
 import { activePairs, emptyPair, type Pair, PairEditor } from './kv-editor';
 import { type ResponseData, ResponseView, statusTone } from './response-view';
+import { urlError } from '@/lib/validate';
 
 type Method = (typeof METHODS)[number];
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
@@ -177,9 +178,10 @@ function Request({ operation }: { operation: Operation }) {
                         <TextBox
                             label="URL"
                             icon={Link01Icon}
+                            invalid={url.trim() ? urlError(url) || undefined : undefined}
                             value={url}
                             onChange={setUrl}
-                            onEnter={() => void run()}
+                            onEnter={() => !urlError(url) && !jsonError && void run()}
                             placeholder="https://api.example.com/v1/items"
                             mono
                             type="url"
@@ -206,7 +208,8 @@ function Request({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="ml-auto px-3"
-                            disabled={busy || !url.trim() || !!jsonError}
+                            disabled={busy || !!urlError(url) || !!jsonError}
+                            title={urlError(url) || jsonError || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={SentIcon} size={14} />

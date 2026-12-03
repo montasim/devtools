@@ -43,6 +43,8 @@ import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
 import { type InputKind, isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { readInput, type ResultView, runTask } from '@/features/json/tasks/run-task';
 
+import { queryJsonPath } from '@/features/json/engine/jsonpath';
+
 import { FORMAT } from '../format';
 import type { ShareOptions } from '../schemas';
 
@@ -325,20 +327,36 @@ const RUNS_IN_PLACE = new Set([
     'fancy-text',
     'leet-text',
     'text-art',
+    'toml',
+    'env',
 ]);
 
 /** Run the workspace task itself; code stays code, everything else keeps its view. */
-function computeInPlace(task: TaskId, text: string, opts: ShareOptions): SharedResult {
+function computeInPlace(task: TaskId, text: string, opts: ShareOptions, textB = ''): SharedResult {
     const def = TASKS[task];
-    const read = readInput(text, def.input);
-    if (read.status === 'error') throw new Error(`Line ${read.error.line}: ${read.error.message}`);
-    const input =
-        read.status === 'ok' ? read : { status: 'ok' as const, kind: def.input, text: '' };
-    const r = runTask(task, input, {
-        ...DEFAULT_OPTIONS,
-        ...opts,
-        compare: { ...DEFAULT_OPTIONS.compare, ...opts.compare },
-    });
+    const ready = (t: string) => {
+        const read = readInput(t, def.input);
+        if (read.status === 'error')
+            throw new Error(`Line ${read.error.line}: ${read.error.message}`);
+        return read.status === 'ok' ? read : { status: 'ok' as const, kind: def.input, text: '' };
+    };
+    const r = runTask(
+        task,
+        ready(text),
+        {
+            ...DEFAULT_OPTIONS,
+            ...opts,
+            compare: { ...DEFAULT_OPTIONS.compare, ...opts.compare },
+        },
+        def.twoInputs ? ready(textB) : undefined,
+    );
+    if (r.view.kind === 'compare')
+        return {
+            kind: 'compare',
+            changes: r.view.changes,
+            copy: report(r.view.changes) || 'No differences',
+            file: r.filename,
+        };
     if (r.view.kind === 'code')
         return {
             kind: 'code',
@@ -385,7 +403,7 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
             copy: text,
             file: 'security-result.txt',
         };
-    if (RUNS_IN_PLACE.has(TASKS[task].tool)) return computeInPlace(task, text, opts);
+    if (RUNS_IN_PLACE.has(TASKS[task].tool)) return computeInPlace(task, text, opts, textB);
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);
@@ -440,6 +458,11 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
             return code(JSON.stringify(generateSchema(v), null, 2), 'json', 'schema.json');
         case 'tree':
             return { kind: 'tree', value: v, copy: fmt(v), file: 'data.json' };
+        case 'json-query': {
+            // The matches with their paths, as the page lists them
+            const found = queryJsonPath(v, opts.jsonPath || '$');
+            return code(JSON.stringify(found, null, 2), 'json', 'matches.json');
+        }
         case 'typescript': {
             const root = opts.rootName || 'Root';
             return code(toTypeScript(v, root), 'typescript', `${root}.ts`);

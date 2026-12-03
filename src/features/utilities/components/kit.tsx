@@ -103,6 +103,28 @@ export function rowsReport(rows: ValueRow[], heading?: string): Report {
     };
 }
 
+/** What is wrong with a field's input, in red right under it (nothing when it's fine). */
+export function FieldError({
+    id,
+    message,
+    className,
+}: {
+    id?: string;
+    message?: string;
+    className?: string;
+}) {
+    if (!message) return null;
+    return (
+        <p
+            id={id}
+            role="alert"
+            className={cn('sec-swap px-0.5 text-xs text-rose-500 dark:text-rose-400', className)}
+        >
+            {message}
+        </p>
+    );
+}
+
 /** A typed field for a Bar: the same tinted box as search, with an icon. */
 export function TextBox({
     label,
@@ -137,57 +159,61 @@ export function TextBox({
             onEnter();
         }
     };
+    const errorId = useId();
     return (
-        <label
-            className={cn(
-                BOX,
-                multiline ? 'items-start py-1.5' : 'items-center',
-                invalid && 'border-rose-300 dark:border-rose-500/40',
-                className,
-            )}
+        // The box, and under it what is wrong with the input; sizing classes go on the pair
+        <div
+            className={cn('flex min-w-0 flex-1 basis-full flex-col gap-1 sm:basis-auto', className)}
         >
-            <HugeiconsIcon
-                icon={icon}
-                size={16}
-                className={cn('shrink-0 text-slate-400', multiline && 'mt-0.5')}
-            />
-            {multiline ? (
-                <textarea
-                    aria-label={label}
-                    aria-invalid={!!invalid}
-                    value={value}
-                    placeholder={placeholder}
-                    spellCheck={false}
-                    autoComplete="off"
-                    rows={2}
-                    onChange={(e) => onChange(e.target.value.replace(/\s*[\r\n]+\s*/g, ''))}
-                    onKeyDown={onKeyDown}
-                    className={cn(
-                        FIELD,
-                        'max-h-32 min-h-10 resize-none leading-5 break-all [field-sizing:content]',
-                        mono && 'font-mono',
-                    )}
+            <label
+                className={cn(
+                    BOX,
+                    'w-full flex-none basis-auto sm:basis-auto',
+                    multiline ? 'items-start py-1.5' : 'items-center',
+                    invalid && 'border-rose-300 dark:border-rose-500/40',
+                )}
+            >
+                <HugeiconsIcon
+                    icon={icon}
+                    size={16}
+                    className={cn('shrink-0 text-slate-400', multiline && 'mt-0.5')}
                 />
-            ) : (
-                <input
-                    aria-label={label}
-                    aria-invalid={!!invalid}
-                    type={type}
-                    value={value}
-                    placeholder={placeholder}
-                    spellCheck={false}
-                    autoComplete="off"
-                    onChange={(e) => onChange(e.target.value)}
-                    onKeyDown={onKeyDown}
-                    className={cn(FIELD, 'h-[30px]', mono && 'font-mono')}
-                />
-            )}
-            {invalid && (
-                <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
-                    {invalid}
-                </span>
-            )}
-        </label>
+                {multiline ? (
+                    <textarea
+                        aria-label={label}
+                        aria-invalid={!!invalid}
+                        aria-describedby={invalid ? errorId : undefined}
+                        value={value}
+                        placeholder={placeholder}
+                        spellCheck={false}
+                        autoComplete="off"
+                        rows={2}
+                        onChange={(e) => onChange(e.target.value.replace(/\s*[\r\n]+\s*/g, ''))}
+                        onKeyDown={onKeyDown}
+                        className={cn(
+                            FIELD,
+                            'max-h-32 min-h-10 resize-none leading-5 break-all [field-sizing:content]',
+                            mono && 'font-mono',
+                        )}
+                    />
+                ) : (
+                    <input
+                        aria-label={label}
+                        aria-invalid={!!invalid}
+                        aria-describedby={invalid ? errorId : undefined}
+                        type={type}
+                        value={value}
+                        placeholder={placeholder}
+                        spellCheck={false}
+                        autoComplete="off"
+                        onChange={(e) => onChange(e.target.value)}
+                        onKeyDown={onKeyDown}
+                        className={cn(FIELD, 'h-[30px]', mono && 'font-mono')}
+                    />
+                )}
+            </label>
+            <FieldError id={errorId} message={invalid} />
+        </div>
     );
 }
 

@@ -81,6 +81,18 @@ const TAG: Partial<Record<ToolId, string>> = {
     'temp-email': 'Temp email checker: disposable addresses and domains',
     'free-email': 'Free email checker: free-provider addresses and domains',
     'spam-words': 'Spam words: triggers in your copy, and the word list',
+    chmod: 'chmod calculator: Unix file permissions between octal and rwx, explained',
+    lorem: 'Lorem ipsum: placeholder paragraphs, sentences, words or list items',
+    jwt: 'JWT: decode, verify and sign JSON Web Tokens',
+    totp: 'TOTP / 2FA: authenticator codes from a secret, and new secrets with their otpauth:// address',
+    jq: 'jq: run jq filters over JSON',
+    toml: 'The TOML tool: format, validate, compare and convert TOML',
+    env: 'The .env tool: check, format, compare and convert .env files',
+    ssl: "SSL/TLS: check a host's certificate and TLS setup",
+    whois: "WHOIS: a domain's registration over RDAP",
+    og: "Link preview: a page's Open Graph and Twitter tags",
+    robots: 'robots.txt & sitemap: test crawl rules and check sitemaps',
+    graphql: 'GraphQL: format, minify and validate queries; call an endpoint',
 };
 
 /** An endpoint's MCP tool name: its OpenAPI operationId (json_format). */

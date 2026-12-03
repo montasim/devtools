@@ -78,18 +78,23 @@ export function BarSelect<T extends string>({
     onChange,
     options,
     disabled,
+    hideLabel,
 }: {
     label: string;
     value: T;
     onChange: (value: T) => void;
     options: readonly { value: T; label: string }[];
     disabled?: boolean;
+    /** Name it for screen readers only (a panel header, where the value says enough). */
+    hideLabel?: boolean;
 }) {
     return (
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span aria-hidden className="whitespace-nowrap">
-                {label}
-            </span>
+            {!hideLabel && (
+                <span aria-hidden className="whitespace-nowrap">
+                    {label}
+                </span>
+            )}
             <Select
                 value={value}
                 disabled={disabled}
@@ -345,6 +350,7 @@ export function TextPane({
     colour,
     heading,
     action,
+    wrap,
     className,
 }: {
     title: string;
@@ -364,6 +370,8 @@ export function TextPane({
     colour?: EditorColour;
     /** In place of the title in the header (a field for the title, say); the title still names the pane. */
     heading?: ReactNode;
+    /** Start with Wrap lines on. */
+    wrap?: boolean;
     className?: string;
 }) {
     const id = useId();
@@ -413,6 +421,7 @@ export function TextPane({
                 colour={colour ?? false}
                 meta={meta ?? sizeLabel(text)}
                 onFileDrop={onFileDrop}
+                wrapFirst={wrap}
             />
             {footer && (
                 <div className="shrink-0 border-t border-slate-200 dark:border-white/10">

@@ -53,6 +53,17 @@ const RssPage = lazy(() => import('@/features/network/components/rss'));
 const SamplePage = lazy(() => import('@/features/sample/components/sample-page'));
 const ShareText = lazy(() => import('@/features/share/components/share-text'));
 const ToolApiPage = lazy(() => import('@/features/api/components/api-page'));
+const Chmod = lazy(() => import('./chmod'));
+const Lorem = lazy(() => import('./lorem'));
+const JwtTool = lazy(() => import('@/features/security/components/jwt-tool'));
+const TotpTool = lazy(() => import('@/features/security/components/totp-tool'));
+const JqPage = lazy(() => import('@/features/jq/jq-page'));
+const SslCheck = lazy(() => import('@/features/network/components/ssl'));
+const WhoisLookup = lazy(() => import('@/features/network/components/whois'));
+const OgPreview = lazy(() => import('@/features/network/components/og-preview'));
+const RobotsPage = lazy(() => import('@/features/network/components/robots'));
+const GraphqlPage = lazy(() => import('@/features/graphql/graphql-page'));
+const ImagePage = lazy(() => import('@/features/image/image-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
     'url-shorten',
@@ -126,6 +137,8 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'password-api',
     'xml-api',
     'yaml-api',
+    'toml-api',
+    'env-api',
     'csv-api',
     'sql-api',
     'md-api',
@@ -158,6 +171,29 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'sample-generate',
     'sample-library',
     'text-share',
+    'chmod-calc',
+    'chmod-api',
+    'lorem-generate',
+    'lorem-api',
+    'jwt-decode',
+    'jwt-sign',
+    'jwt-api',
+    'totp-code',
+    'totp-setup',
+    'totp-api',
+    'jq-api',
+    'ssl-check',
+    'ssl-api',
+    'whois-lookup',
+    'whois-api',
+    'og-preview',
+    'og-api',
+    'robots-check',
+    'sitemap-check',
+    'robots-api',
+    'graphql-validate',
+    'graphql-request',
+    'graphql-api',
 ]);
 
 const noop = () => () => {};
@@ -270,6 +306,8 @@ export function UtilityContent({ task, operation }: Props) {
         case 'password-api':
         case 'xml-api':
         case 'yaml-api':
+        case 'toml-api':
+        case 'env-api':
         case 'csv-api':
         case 'sql-api':
         case 'md-api':
@@ -282,6 +320,16 @@ export function UtilityContent({ task, operation }: Props) {
         case 'fancy-api':
         case 'leet-api':
         case 'art-api':
+        case 'chmod-api':
+        case 'lorem-api':
+        case 'jwt-api':
+        case 'totp-api':
+        case 'jq-api':
+        case 'ssl-api':
+        case 'whois-api':
+        case 'og-api':
+        case 'robots-api':
+        case 'graphql-api':
             return <ToolApiPage {...props} />;
         case 'api-request':
         case 'api-load':
@@ -316,6 +364,37 @@ export function UtilityContent({ task, operation }: Props) {
             return <SamplePage {...props} />;
         case 'text-share':
             return <ShareText {...props} />;
+        case 'chmod-calc':
+            return <Chmod {...props} />;
+        case 'lorem-generate':
+            return <Lorem {...props} />;
+        case 'jwt-decode':
+        case 'jwt-sign':
+            return <JwtTool {...props} />;
+        case 'totp-code':
+        case 'totp-setup':
+            return <TotpTool {...props} />;
+        case 'jq-run':
+            return <JqPage {...props} />;
+        case 'ssl-check':
+            return <SslCheck {...props} />;
+        case 'whois-lookup':
+            return <WhoisLookup {...props} />;
+        case 'og-preview':
+            return <OgPreview {...props} />;
+        case 'robots-check':
+        case 'sitemap-check':
+            return <RobotsPage {...props} />;
+        case 'graphql-format':
+        case 'graphql-minify':
+        case 'graphql-validate':
+        case 'graphql-request':
+            return <GraphqlPage {...props} />;
+        case 'image-resize':
+        case 'image-compress':
+        case 'image-convert':
+        case 'image-favicon':
+            return <ImagePage {...props} />;
         default:
             return null;
     }

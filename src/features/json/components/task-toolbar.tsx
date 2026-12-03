@@ -97,7 +97,9 @@ export function TaskToolbar({
 
     const saveTitle = inputEmpty
         ? (emptyHint ?? 'Add some input to save it')
-        : 'Save your input, task and settings to Library (Ctrl+S)';
+        : !canSave
+          ? 'Fix the error in your input to save it'
+          : 'Save your input, task and settings to Library (Ctrl+S)';
     const shareTitle = inputEmpty
         ? (emptyHint ?? 'Add some input to share it')
         : !canShare
