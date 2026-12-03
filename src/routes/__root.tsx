@@ -10,6 +10,8 @@ export const Route = createRootRoute({
         meta: [
             { charSet: 'utf-8' },
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+            { name: 'theme-color', content: '#ffffff' },
+            { name: 'apple-mobile-web-app-title', content: 'DevTools' },
             { title: 'JSON tools · DevTools' },
             {
                 name: 'description',
@@ -25,6 +27,8 @@ export const Route = createRootRoute({
             },
             { rel: 'stylesheet', href: appCss },
             { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+            { rel: 'manifest', href: '/manifest.webmanifest' },
+            { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         ],
         scripts: [{ children: themeScript }],
     }),
