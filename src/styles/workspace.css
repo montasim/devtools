@@ -178,6 +178,9 @@
     :is(a, button):hover > .nudge-up {
         transform: translateY(-1.5px);
     }
+    :is(a, button):hover > .nudge-send {
+        transform: translate(2px, -2px) rotate(-8deg);
+    }
     :is(a, button):hover > .nudge-sparkle {
         transform: rotate(-12deg) scale(1.12);
     }

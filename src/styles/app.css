@@ -349,6 +349,34 @@
     color: #fff;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
 }
+/* The page's main action (Send): styled like the active task chip, a shade deeper on hover */
+.btn-primary.btn-accent {
+    background-color: #effaf3;
+    color: #1c6642;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px #b3e6c8;
+}
+.btn-primary.btn-accent:hover:not(:disabled) {
+    background-color: #d8f3e2;
+    color: #1c6642;
+    box-shadow: inset 0 0 0 1px #80d2a6;
+}
+.dark .btn-primary.btn-accent {
+    background-color: rgb(47 158 102 / 0.1);
+    color: #80d2a6;
+    box-shadow: inset 0 0 0 1px rgb(47 158 102 / 0.3);
+}
+.dark .btn-primary.btn-accent:hover:not(:disabled) {
+    background-color: rgb(47 158 102 / 0.18);
+    color: #b3e6c8;
+    box-shadow: inset 0 0 0 1px rgb(47 158 102 / 0.45);
+}
+.btn-primary {
+    transition:
+        background-color 0.15s,
+        color 0.15s,
+        box-shadow 0.15s;
+}
 .btn-primary.copied {
     color: #1c6642;
 }
