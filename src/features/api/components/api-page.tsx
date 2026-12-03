@@ -652,7 +652,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                 <div className="grid shrink-0 gap-3 border-b border-slate-200 p-4 dark:border-white/10">
                     <Motion motionKey={slug} className="grid gap-3">
                         <div className="flex h-10 min-w-0 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-1.5 dark:border-white/10 dark:bg-white/[0.03]">
-                            <span className="rounded-md bg-brand-600 px-2 py-1 font-mono text-[11px] font-bold tracking-wide text-white">
+                            <span className="rounded-md bg-brand-50 px-2 py-1 font-mono text-[11px] font-bold tracking-wide text-brand-700 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">
                                 POST
                             </span>
                             <code className="min-w-0 truncate text-[13px]">
@@ -677,13 +677,19 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                 value={key}
                                 onChange={setKey}
                                 placeholder="Your API key (dtk_…)"
-                                className="min-w-56 sm:max-w-none"
+                                className="min-w-0 basis-0 sm:max-w-none"
                             />
-                            <Button type="submit" variant="primary" size="sm" disabled={!ready}>
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                size="sm"
+                                disabled={!ready}
+                                className="btn-accent"
+                            >
                                 <HugeiconsIcon
                                     icon={SentIcon}
                                     size={14}
-                                    className="nudge nudge-up"
+                                    className="nudge nudge-send"
                                 />
                                 {busy ? 'Sending…' : 'Send'}
                             </Button>
@@ -765,7 +771,13 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                 )}
                             >
                                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                                {valid ? 'Valid JSON' : 'Not valid JSON'}
+                                {valid ? (
+                                    <>
+                                        <span className="max-sm:sr-only">Valid </span>JSON
+                                    </>
+                                ) : (
+                                    'Not valid JSON'
+                                )}
                             </span>
                             <Button
                                 size="sm"
@@ -773,13 +785,14 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                 onClick={() => setBody(example)}
                                 disabled={body === example || busy}
                                 title="Put the example body back"
+                                className="max-sm:w-8 max-sm:px-0"
                             >
                                 <HugeiconsIcon
                                     icon={RefreshIcon}
                                     size={14}
                                     className="nudge nudge-spin"
                                 />
-                                Reset
+                                <span className="max-sm:sr-only">Reset</span>
                             </Button>
                         </>
                     )}
