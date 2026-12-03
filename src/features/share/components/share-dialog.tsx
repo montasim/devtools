@@ -57,6 +57,8 @@ import {
 } from '../compose-email';
 import { type Expiry, MAX_EMAIL_CONTENT, type ShareOptions } from '../schemas';
 import { createShare, designedEmail, emailContent, emailShare } from '../share.functions';
+import { emailError } from '@/lib/validate';
+import { FieldError } from '@/features/utilities/components/kit';
 
 interface ShareDialogProps {
     open: boolean;
@@ -595,12 +597,14 @@ function SendRow({
                     type="submit"
                     variant="primary"
                     className="h-9 px-3.5"
-                    disabled={sending || !to || !!blocked}
+                    disabled={sending || !!emailError(to) || !!blocked}
                     title={
                         blocked ??
-                        (to
-                            ? `DevTools emails it to ${to} now`
-                            : 'Type an address in “Send to” first')
+                        (emailError(to)
+                            ? to.trim()
+                                ? 'Not an email address, like name@example.com'
+                                : 'Type an address in “Send to” first'
+                            : `DevTools emails it to ${to} now`)
                     }
                 >
                     <HugeiconsIcon icon={MailSend01Icon} size={14} />
@@ -694,7 +698,7 @@ function EmailLinkForm({ created, taskLabel }: { created: Created; taskLabel: st
 
     const send = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!to || sending) return;
+        if (emailError(to) || sending) return;
         setSending(true);
         try {
             await email({ data: { code, ownerToken, to, note: note || undefined } });
@@ -759,6 +763,10 @@ function EmailLinkForm({ created, taskLabel }: { created: Created; taskLabel: st
                         value={to}
                         onChange={(e) => setTo(e.target.value)}
                         className={cn(FIELD, 'px-3')}
+                    />
+                    <FieldError
+                        className="mt-1"
+                        message={to.trim() ? emailError(to) || undefined : undefined}
                     />
                     <label
                         htmlFor="share-note"
@@ -837,7 +845,7 @@ function EmailContentForm({
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!to || sending || tooLong) return;
+        if (emailError(to) || sending || tooLong) return;
         setSending(true);
         try {
             await send({
@@ -876,6 +884,10 @@ function EmailContentForm({
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
                     className={cn(FIELD, 'px-3')}
+                />
+                <FieldError
+                    className="mt-1"
+                    message={to.trim() ? emailError(to) || undefined : undefined}
                 />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">

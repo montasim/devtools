@@ -25,10 +25,17 @@ export function Bar({
     actions?: ReactNode;
     className?: string;
 }) {
-    if (!actions) return <div className={cn(BAR, 'sm:flex-wrap', className)}>{children}</div>;
+    // While a field shows its error underneath, the row lines up at the top so buttons stay level with the field
+    const alert = 'has-[[role=alert]]:items-start';
+    if (!actions)
+        return <div className={cn(BAR, 'sm:flex-wrap', alert, className)}>{children}</div>;
     return (
-        <div className={cn(BAR, 'items-start sm:items-center')}>
-            <div className={cn('flex min-w-0 flex-1 flex-wrap items-center gap-2', className)}>
+        <div
+            className={cn(BAR, 'items-start sm:items-center', 'sm:has-[[role=alert]]:items-start')}
+        >
+            <div
+                className={cn('flex min-w-0 flex-1 flex-wrap items-center gap-2', alert, className)}
+            >
                 {children}
             </div>
             <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:justify-end max-sm:border-t max-sm:border-slate-100 max-sm:pt-2 dark:max-sm:border-white/5">

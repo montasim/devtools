@@ -35,6 +35,8 @@ import { useHost } from '@/hooks/use-host';
 import { cn } from '@/lib/utils';
 
 import { IconTile, KeyArt, PageHero, SentArt } from './page-art';
+import { apiKeyError } from '@/lib/validate';
+import { FieldError } from '@/features/utilities/components/kit';
 
 export const CARD =
     'flex flex-col rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
@@ -382,7 +384,12 @@ function AskForKey() {
                             autoComplete="email"
                             placeholder="you@example.com"
                             value={email}
-                            error={errors.email}
+                            error={
+                                errors.email ??
+                                (email.trim() && !EMAIL.test(email.trim())
+                                    ? 'Not an email address, like you@example.com'
+                                    : undefined)
+                            }
                             onChange={(e) => {
                                 setEmail(e.target.value);
                                 setErrors((x) => ({ ...x, email: undefined }));
@@ -398,7 +405,14 @@ function AskForKey() {
                             variant="primary"
                             size="sm"
                             className="justify-self-start px-3"
-                            disabled={asking}
+                            disabled={asking || !name.trim() || !EMAIL.test(email.trim())}
+                            title={
+                                !name.trim()
+                                    ? 'Name the key first'
+                                    : !EMAIL.test(email.trim())
+                                      ? 'Enter your email address'
+                                      : undefined
+                            }
                         >
                             <HugeiconsIcon icon={MailSend01Icon} size={14} className="hint-right" />
                             {asking ? 'Sending…' : 'Email me a key'}
@@ -442,13 +456,20 @@ function RevokeKey() {
                 onSubmit={(e) => {
                     e.preventDefault();
                     setRevoked('');
-                    if (!trimmed.startsWith('dtk_'))
-                        return setError('Paste the whole key: it starts with dtk_.');
+                    if (apiKeyError(trimmed)) return setError(apiKeyError(trimmed));
                     setError('');
                     setAsking(true);
                 }}
             >
-                <SecretField label="API key" value={key} onChange={setKey} placeholder="dtk_…" />
+                <div className="grid gap-1">
+                    <SecretField
+                        label="API key"
+                        value={key}
+                        onChange={setKey}
+                        placeholder="dtk_…"
+                    />
+                    <FieldError message={key.trim() ? apiKeyError(key) || undefined : undefined} />
+                </div>
                 <p className={muted}>
                     Lost a key, or it leaked? Revoke it: it stops working within a minute,
                     everywhere, and can’t be turned back on. Ask for a new one instead.
@@ -464,7 +485,8 @@ function RevokeKey() {
                     variant="outline"
                     size="sm"
                     className="justify-self-start px-3 text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
-                    disabled={busy}
+                    disabled={busy || !!apiKeyError(key)}
+                    title={apiKeyError(key) || undefined}
                 >
                     <HugeiconsIcon icon={Delete02Icon} size={14} className="hint-delete" />
                     {busy ? 'Revoking…' : 'Revoke key'}

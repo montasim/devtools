@@ -25,6 +25,7 @@ import { usePreference } from '@/features/utilities/preferences';
 import { TextBox } from '@/features/utilities/components/kit';
 import { GroupBand } from '@/features/utilities/components/reference-page';
 import { cn } from '@/lib/utils';
+import { iceError } from '@/lib/validate';
 
 const TYPE: Record<IceCandidateInfo['type'], string> = {
     host: 'Host: this device’s own address',
@@ -170,7 +171,8 @@ function Stun({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !url.trim()}
+                            disabled={busy || !!iceError(url, 'stun')}
+                            title={iceError(url, 'stun') || undefined}
                             onClick={() => void run([url])}
                         >
                             <HugeiconsIcon icon={PlayIcon} size={14} />
@@ -186,9 +188,10 @@ function Stun({ operation }: { operation: Operation }) {
                     <TextBox
                         label="STUN server"
                         icon={Link01Icon}
+                        invalid={url.trim() ? iceError(url, 'stun') || undefined : undefined}
                         value={url}
                         onChange={setUrl}
-                        onEnter={() => void run([url])}
+                        onEnter={() => !iceError(url, 'stun') && void run([url])}
                         placeholder="stun:stun.l.google.com:19302"
                         mono
                     />
@@ -364,7 +367,7 @@ function Turn({ operation }: { operation: Operation }) {
     const [busy, setBusy] = useState(false);
 
     const run = async (u = url, name = username, secret = credential) => {
-        if (!u.trim()) return;
+        if (iceError(u, 'turn')) return;
         setBusy(true);
         setResult(await checkTurnServer(u.trim(), name, secret));
         setBusy(false);
@@ -404,7 +407,8 @@ function Turn({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !url.trim()}
+                            disabled={busy || !!iceError(url, 'turn')}
+                            title={iceError(url, 'turn') || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={PlayIcon} size={14} />
@@ -420,6 +424,7 @@ function Turn({ operation }: { operation: Operation }) {
                     <TextBox
                         label="TURN server"
                         icon={Link01Icon}
+                        invalid={url.trim() ? iceError(url, 'turn') || undefined : undefined}
                         value={url}
                         onChange={setUrl}
                         onEnter={() => void run()}

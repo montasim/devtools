@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 
 import { dnsQuery, type DnsInsights, readDns } from '../dns-insights';
 import { DNS_TYPES, type DnsType, lookupDns } from '../network.functions';
+import { hostError } from '@/lib/validate';
 
 const TYPE_OPTIONS = [
     { value: 'all', label: 'All common' },
@@ -298,7 +299,7 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
 
     const run = async (value = name, kind = type) => {
         const q = dnsQuery(value, kind);
-        if (!q) return;
+        if (!q || hostError(value)) return;
         setBusy(true);
         setError('');
         try {
@@ -359,7 +360,8 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !name.trim()}
+                            disabled={busy || !!hostError(name)}
+                            title={hostError(name) || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={Search01Icon} size={14} />
@@ -371,6 +373,7 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                 <TextBox
                     label="Domain"
                     icon={GlobalSearchIcon}
+                    invalid={name.trim() ? hostError(name) || undefined : undefined}
                     value={name}
                     onChange={setName}
                     onEnter={() => void run()}

@@ -70,8 +70,9 @@ export function Workspace({ task }: { task: TaskId }) {
     const inputEmpty = !ws.text.trim();
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
-    const canSave = library && !inputEmpty; // any input can be saved, even with an error to fix later
-    const canShare = library && ws.read.status === 'ok'; // sharing needs input that works
+    // Save and Share wait for input that reads (valid JSON on the JSON tool, and so on)
+    const canShare = library && ws.read.status === 'ok';
+    const canSave = canShare;
     const hasResult = ws.outcome.status === 'ok' && !!ws.outcome.result.copy;
 
     // Keyboard: Ctrl+S save (again inside the dialog: confirm), Ctrl+O import, Alt+↓/↑ step through tasks, Alt+S swap A and B

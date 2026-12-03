@@ -10,6 +10,7 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { usePreference } from '@/features/utilities/preferences';
 import { TextBox } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
+import { urlError } from '@/lib/validate';
 
 type Status = 'closed' | 'connecting' | 'open';
 interface Message {
@@ -150,7 +151,8 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                                 variant="primary"
                                 size="sm"
                                 className="px-3"
-                                disabled={!url.trim()}
+                                disabled={!!urlError(url, ['ws', 'wss'])}
+                                title={urlError(url, ['ws', 'wss']) || undefined}
                                 onClick={() => connect()}
                             >
                                 Connect
@@ -176,9 +178,12 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     <TextBox
                         label="WebSocket URL"
                         icon={Link01Icon}
+                        invalid={url.trim() ? urlError(url, ['ws', 'wss']) || undefined : undefined}
                         value={url}
                         onChange={setUrl}
-                        onEnter={() => status === 'closed' && connect()}
+                        onEnter={() =>
+                            status === 'closed' && !urlError(url, ['ws', 'wss']) && connect()
+                        }
                         placeholder="wss://echo.example.com/socket"
                         mono
                     />

@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 
 import { activity, cadence, type Feed, feedChecks, parseFeed } from '../feed';
 import { sendRequest } from '../network.functions';
+import { urlError } from '@/lib/validate';
 
 /** Feeds carry any URL: only web links become links. */
 const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
@@ -373,7 +374,7 @@ function FromUrl({ operation }: { operation: Operation }) {
     useReport(feed, operation);
 
     const run = async (target = url) => {
-        if (!target.trim()) return;
+        if (urlError(target)) return;
         setBusy(true);
         setError('');
         try {
@@ -415,7 +416,8 @@ function FromUrl({ operation }: { operation: Operation }) {
                             variant="primary"
                             size="sm"
                             className="px-3"
-                            disabled={busy || !url.trim()}
+                            disabled={busy || !!urlError(url)}
+                            title={urlError(url) || undefined}
                             onClick={() => void run()}
                         >
                             <HugeiconsIcon icon={Search01Icon} size={14} />
@@ -427,6 +429,7 @@ function FromUrl({ operation }: { operation: Operation }) {
                 <TextBox
                     label="Feed URL"
                     icon={Link01Icon}
+                    invalid={url.trim() ? urlError(url) || undefined : undefined}
                     value={url}
                     onChange={setUrl}
                     onEnter={() => void run()}
