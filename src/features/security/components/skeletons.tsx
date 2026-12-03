@@ -121,18 +121,28 @@ function Range({ labelW }: { labelW: number }) {
 }
 
 /** The tinted search / password box of a bar: icon, placeholder, and the eye for passwords. */
-function Field({ className, eye = false }: { className?: string; eye?: boolean }) {
+function Field({
+    className,
+    eye = false,
+    tall = false,
+}: {
+    className?: string;
+    eye?: boolean;
+    /** A two-line text area (TextBox multiline): 54px, icon and text on the first line. */
+    tall?: boolean;
+}) {
     return (
         <span
             aria-hidden
             className={cn(
                 'flex h-8 min-w-0 flex-1 basis-full items-center gap-2 rounded-lg border bg-slate-50 px-2.5 sm:basis-auto dark:bg-white/5',
+                tall && 'h-[54px] items-start pt-2',
                 LINE,
                 className,
             )}
         >
             <Bone w={16} h={16} className="rounded" />
-            <Bone h={8} className="w-2/5" />
+            <Bone h={8} className={cn('w-2/5', tall && 'mt-1')} />
             {eye && <Bone w={16} h={12} className="ml-auto rounded" />}
         </span>
     );
@@ -206,30 +216,40 @@ function EmptyState({ lines = 2, card = false }: { lines?: number; card?: boolea
     );
 }
 
-/** The input editor: title and quiet buttons, a gutter beside the placeholder, then the status line. */
+/** The input editor: title and quiet buttons, a gutter beside the placeholder, then the size and Wrap line. */
 function Editor({
     titleW,
     lines,
     top,
     action,
+    header,
+    meta,
 }: {
     titleW: number;
     lines: number[];
     top?: ReactNode;
     /** The pane's main button after Clear (Send…). */
     action?: ReactNode;
+    /** The whole header row, when the pane's header is its own (Share's title field…). */
+    header?: ReactNode;
+    /** The footer's word / character count, before Wrap lines. */
+    meta?: number;
 }) {
     return (
         <div className={SHELL}>
             {top}
-            <div className={cn('flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4', LINE)}>
-                <Bone w={titleW} h={10} />
-                <span className="ml-auto flex items-center gap-2">
-                    <Btn w={58} quiet icon={false} />
-                    <Btn w={70} quiet />
-                    {action}
-                </span>
-            </div>
+            {header ?? (
+                <div
+                    className={cn('flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4', LINE)}
+                >
+                    <Bone w={titleW} h={10} />
+                    <span className="ml-auto flex items-center gap-2">
+                        <Btn w={58} quiet icon={false} />
+                        <Btn w={70} quiet />
+                        {action}
+                    </span>
+                </div>
+            )}
             <div className="flex min-h-0 flex-1">
                 <div className={cn('w-11 shrink-0 border-r pt-3.5 pr-3', LINE)}>
                     <Bone w={7} h={8} className="ml-auto" />
@@ -241,9 +261,10 @@ function Editor({
                 </div>
             </div>
             <div className={cn('flex h-[33px] shrink-0 items-center gap-3 border-t px-4', LINE)}>
-                <Bone w={14} h={14} className="rounded" />
-                <Bone w={64} h={8} />
-                <span className="ml-auto flex items-center gap-2">
+                {meta && <Bone w={meta} h={8} className="ml-auto max-sm:hidden" />}
+                <span
+                    className={cn('flex items-center gap-2', meta ? 'max-sm:ml-auto' : 'ml-auto')}
+                >
                     <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
                     <Bone w={56} h={8} />
                 </span>
@@ -436,13 +457,23 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     </div>
                     <div className="grid gap-2">
                         <div className="flex items-center gap-2">
-                            <Field eye />
+                            <Field eye className="basis-0 sm:max-w-none" />
                             <Btn w={69} />
                         </div>
-                        <span className="flex h-4 items-center gap-3">
-                            <Bone w={300} h={8} />
-                            <Bone w={90} h={8} />
-                            <Bone w={88} h={8} />
+                        {/* One line of note and links; on phones the note wraps to two */}
+                        <span className="flex flex-wrap gap-x-3 gap-y-0.5 *:flex *:h-4 *:items-center">
+                            <span className="w-full max-w-[300px]">
+                                <Bone h={8} className="w-full" />
+                            </span>
+                            <span className="sm:hidden">
+                                <Bone w={120} h={8} />
+                            </span>
+                            <span>
+                                <Bone w={90} h={8} />
+                            </span>
+                            <span>
+                                <Bone w={88} h={8} />
+                            </span>
                         </span>
                     </div>
                 </div>
@@ -451,12 +482,12 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                         widths={[46, 77]}
                         right={
                             <>
-                                <Bone w={192} h={8} />
+                                <Bone w={192} h={8} className="max-sm:hidden" />
                                 <span className={cn('size-8 rounded-lg border', LINE)} />
                             </>
                         }
                     />
-                    <div className="flex h-[120px]">
+                    <div className="flex h-[130px] sm:h-[120px]">
                         <div className={cn('w-11 shrink-0 border-r', LINE)} />
                         <div className="grid flex-1 content-start gap-4 px-3 pt-4">
                             {[62, 50, 46, 84].map((w) => (
@@ -469,8 +500,15 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     widths={[46, 82, 62]}
                     right={
                         <>
-                            <Bone w={76} h={8} />
-                            <Btn w={72} quiet />
+                            {/* Phones: "● JSON" and an icon-only Reset */}
+                            <Bone w={76} h={8} className="max-sm:hidden" />
+                            <Bone w={40} h={8} className="sm:hidden" />
+                            <span className="max-sm:hidden">
+                                <Btn w={72} quiet />
+                            </span>
+                            <span className="flex size-8 items-center justify-center sm:hidden">
+                                <Bone w={14} h={14} className="rounded" />
+                            </span>
                         </>
                     }
                 />
@@ -1100,9 +1138,14 @@ function TimezoneSkeleton() {
 function ShortenerSkeleton() {
     return (
         <CardShell>
-            <Bar className="gap-x-3" actions={<Btn w={96} />}>
-                <BarField className="sm:max-w-2xl" />
-                <Select label={64} w={92} />
+            <Bar className="gap-x-3">
+                <Field tall />
+                <div className="flex grow items-center gap-2 sm:grow-0">
+                    <Select label={55} w={95} />
+                    <span className="ml-auto">
+                        <Btn w={89} />
+                    </span>
+                </div>
             </Bar>
             <EmptyState card />
         </CardShell>
@@ -1626,7 +1669,41 @@ function networkSkeleton(task: TaskId): ReactNode {
             // The text pad beside your shared texts
             return (
                 <div className="grid h-full min-h-[360px] gap-3 *:min-h-[320px] lg:grid-cols-[minmax(0,1fr)_22rem]">
-                    <Editor titleW={32} lines={[]} />
+                    <Editor
+                        titleW={32}
+                        lines={[]}
+                        meta={175}
+                        header={
+                            // The title field, Clear, then the Format picker
+                            <div
+                                className={cn(
+                                    'flex h-11 shrink-0 items-center gap-2 border-b px-3 sm:px-4',
+                                    LINE,
+                                )}
+                            >
+                                <span
+                                    className={cn(
+                                        'flex h-8 min-w-0 flex-1 items-center rounded-lg border bg-slate-50 px-2.5 dark:bg-white/5',
+                                        LINE,
+                                    )}
+                                >
+                                    <Bone w={56} h={9} />
+                                </span>
+                                <span className="max-sm:hidden">
+                                    <Btn w={70} quiet />
+                                </span>
+                                <span className="sm:hidden">
+                                    <Btn w={63} quiet />
+                                </span>
+                                <span className="max-sm:hidden">
+                                    <Select label={40} w={110} />
+                                </span>
+                                <span className="sm:hidden">
+                                    <Select label={40} w={75} />
+                                </span>
+                            </div>
+                        }
+                    />
                     <PanelShell titleW={130}>
                         <EmptyState lines={3} />
                     </PanelShell>
@@ -1738,8 +1815,9 @@ function labelWidth(text: string, bold: boolean) {
 }
 
 /**
- * The task bar in outline: one chip per task (the current one tinted, as in the real bar), "More"
- * when some tasks live in its menu, and Save · Share at the right when the page has them.
+ * The task bar in outline, by the same rules as TaskToolbar: one chip per task (the current one
+ * tinted; no lone chip beside API; text only on phones), "More" while tasks are left for its menu,
+ * Save · Share at the right, and on phones the dots button (or Save · Share on Share and Shortener).
  */
 export function ToolbarSkeleton({ task, library }: { task: TaskId; library: boolean }) {
     const tool = toolOf(task);
@@ -1747,11 +1825,15 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
     if (single && !library) return null;
     const api = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
     const chips = tool.quick.includes(task) || task === api ? tool.quick : [...tool.quick, task];
-    const more = toolOrder(tool.id).some((id) => id !== api && !tool.quick.includes(id));
+    const more = toolOrder(tool.id).some((id) => id !== api && !chips.includes(id));
+    const lone =
+        !single && !tool.compareTask && toolOrder(tool.id).filter((id) => id !== api).length === 1;
+    const noChips = single || lone;
+    const phoneButtons = tool.id === 'share' || tool.id === 'url-shortener';
     const quiet = (w: number, active = false) => (
         <span
             className={cn(
-                '-ml-1 flex h-8 w-8 shrink-0 items-center gap-1.5 rounded-md px-2.5',
+                '-ml-1 flex h-8 w-[34px] shrink-0 items-center gap-1.5 rounded-md px-2.5',
                 w === 74 ? 'sm:w-[74px]' : 'sm:w-[60px]',
                 active && 'bg-brand-50 dark:bg-brand-500/10',
             )}
@@ -1773,31 +1855,33 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                     <>
                         {quiet(74)}
                         {api && quiet(60, task === api)}
-                        {!single && (
+                        {!noChips && (
                             <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
                         )}
                     </>
                 )}
-                {!single && (
-                    <div className="flex min-w-0 items-center gap-1 overflow-hidden">
-                        {chips.map((id) => {
-                            const active = id === task;
-                            return (
-                                <span
-                                    key={id}
-                                    className={cn(
-                                        'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5',
-                                        active &&
-                                            'bg-brand-50 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:ring-brand-500/30',
-                                    )}
-                                >
-                                    <Bone w={14} h={14} className="rounded" />
-                                    <Bone w={labelWidth(TASKS[id].label, active)} h={8} />
-                                </span>
-                            );
-                        })}
+                {!noChips && (
+                    <div className="flex min-w-0 items-center gap-1">
+                        <div className="flex min-w-0 items-center gap-1 overflow-hidden">
+                            {chips.map((id) => {
+                                const active = id === task;
+                                return (
+                                    <span
+                                        key={id}
+                                        className={cn(
+                                            'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5',
+                                            active &&
+                                                'bg-brand-50 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:ring-brand-500/30',
+                                        )}
+                                    >
+                                        <Bone w={14} h={14} className="rounded max-sm:hidden" />
+                                        <Bone w={labelWidth(TASKS[id].label, active)} h={8} />
+                                    </span>
+                                );
+                            })}
+                        </div>
                         {more && (
-                            <span className="flex h-8 w-[66px] shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 dark:border-white/15">
+                            <span className="flex h-8 w-[70px] shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 dark:border-white/15">
                                 <Bone h={8} className="flex-1" />
                                 <Bone w={10} h={6} />
                             </span>
@@ -1805,12 +1889,28 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                     </div>
                 )}
                 {library ? (
-                    <span className="ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+                    <span
+                        className={cn(
+                            'ml-auto shrink-0 items-center gap-2',
+                            phoneButtons ? 'flex' : 'hidden sm:flex',
+                        )}
+                    >
                         <Btn w={70} />
                         <Btn w={75} />
                     </span>
                 ) : (
                     <span className="ml-auto hidden sm:block" />
+                )}
+                {/* Phones: the Actions menu's dots button */}
+                {(library || tool.compareTask) && !phoneButtons && (
+                    <span
+                        className={cn(
+                            'ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg border sm:hidden',
+                            LINE,
+                        )}
+                    >
+                        <Bone w={3} h={12} />
+                    </span>
                 )}
                 {tool.compareTask && (
                     <>
