@@ -188,7 +188,7 @@ export function KeyArt() {
     );
 }
 
-/** An assistant asks, the request travels, the tools light up in turn. */
+/** You ask in a chat, MCP plugs it in, the tools answer. */
 export function McpArt() {
     return (
         <svg
@@ -196,66 +196,112 @@ export function McpArt() {
             aria-hidden="true"
             className="ak-art h-auto w-full overflow-visible"
         >
-            {/* The assistant */}
+            {/* The chat: you ask, the assistant answers */}
             <g className="ak-float">
-                <path
-                    d="M10 40a12 12 0 0 1 12-12h80a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H44l-16 14v-14h-6a12 12 0 0 1-12-12z"
+                <rect
+                    x="8"
+                    y="28"
+                    width="104"
+                    height="92"
+                    rx="10"
                     strokeWidth="2"
                     className={PANEL}
                 />
-                <circle cx="44" cy="60" r="6" className={`ak-dot ${BRAND}`} />
-                <circle cx="62" cy="60" r="6" className={`ak-dot ak-dot-2 ${BRAND}`} />
-                <circle cx="80" cy="60" r="6" className={`ak-dot ak-dot-3 ${BRAND}`} />
+                <rect x="46" y="42" width="54" height="16" rx="8" className={LINE} />
+                <circle cx="24" cy="80" r="6" className={BRAND} />
+                <rect
+                    x="36"
+                    y="72"
+                    width="64"
+                    height="16"
+                    rx="8"
+                    className={PANEL}
+                    strokeWidth="2"
+                />
+                <circle cx="52" cy="80" r="2.5" className={`ak-dot ${BRAND}`} />
+                <circle cx="62" cy="80" r="2.5" className={`ak-dot ak-dot-2 ${BRAND}`} />
+                <circle cx="72" cy="80" r="2.5" className={`ak-dot ak-dot-3 ${BRAND}`} />
+                <rect x="20" y="100" width="44" height="6" rx="3" className={LINE} />
             </g>
             <path
-                d="M124 62h106"
+                d="M122 74h30M206 74h28"
                 fill="none"
                 strokeWidth="2"
                 strokeDasharray="5 6"
                 strokeLinecap="round"
                 className="ak-trail stroke-brand-300 dark:stroke-brand-500/50"
             />
+            {/* The plug: MCP joins the two */}
             <g className="ak-key">
+                <path
+                    d="M168 58v-10M190 58v-10"
+                    fill="none"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    className="stroke-brand-500 dark:stroke-brand-400"
+                />
                 <rect
-                    x="160"
-                    y="46"
-                    width="36"
-                    height="32"
+                    x="158"
+                    y="56"
+                    width="42"
+                    height="30"
                     rx="9"
-                    className="fill-brand-600 dark:fill-brand-500"
+                    className="fill-brand-500 dark:fill-brand-400"
                 />
                 <path
-                    d="M171 56l-4 6 4 6M185 56l4 6-4 6"
+                    d="M179 86v12"
                     fill="none"
-                    strokeWidth="2.6"
+                    strokeWidth="5"
                     strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="stroke-white"
+                    className="stroke-brand-500 dark:stroke-brand-400"
+                />
+                <path
+                    d="M166 63a8 8 0 0 1 7-3"
+                    fill="none"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    className="ak-glint stroke-white/90"
                 />
             </g>
-            {/* The tools */}
+            {/* The tools answer, row by row */}
             <g className="ak-float ak-float-2">
                 <rect
-                    x="240"
-                    y="20"
-                    width="114"
+                    x="244"
+                    y="28"
+                    width="110"
                     height="92"
-                    rx="12"
+                    rx="10"
                     strokeWidth="2"
                     className={PANEL}
                 />
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <rect
-                        key={i}
-                        x={252 + (i % 3) * 32}
-                        y={32 + Math.floor(i / 3) * 36}
-                        width="26"
-                        height="28"
-                        rx="7"
-                        style={{ animationDelay: `${i * 0.35}s` }}
-                        className="ak-tile fill-slate-100 dark:fill-white/10"
-                    />
+                {[0, 1, 2].map((i) => (
+                    <g key={i}>
+                        <rect
+                            x="256"
+                            y={42 + i * 22}
+                            width="12"
+                            height="12"
+                            rx="3.5"
+                            className={i === 1 ? BRAND : LINE}
+                        />
+                        <rect
+                            x="276"
+                            y={45 + i * 22}
+                            width={[50, 62, 40][i]}
+                            height="6"
+                            rx="3"
+                            className={`ak-line ${['', 'ak-l2', 'ak-l3'][i]} ${i === 1 ? BRAND : LINE}`}
+                        />
+                    </g>
                 ))}
+                <circle cx="348" cy="34" r="8" className={BRAND} />
+                <path
+                    d="M344.5 34l2.5 2.5 4.5-5"
+                    fill="none"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="stroke-white"
+                />
             </g>
             <ellipse
                 cx="180"

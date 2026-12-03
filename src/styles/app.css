@@ -1250,7 +1250,7 @@ textarea.has-hl::selection {
     }
 }
 
-/* API keys and MCP pages: the pictures float, trails march, the key bobs, lines fill, tools light up */
+/* API keys and MCP pages: the pictures float, trails march, the key bobs, lines fill */
 @keyframes ak-float {
     50% {
         transform: translateY(-5px);
@@ -1273,16 +1273,6 @@ textarea.has-hl::selection {
     }
     80% {
         opacity: 1;
-    }
-}
-@keyframes ak-tile {
-    0%,
-    30%,
-    100% {
-        fill-opacity: 1;
-    }
-    12% {
-        fill: var(--color-brand-400);
     }
 }
 @keyframes ak-send {
@@ -1348,9 +1338,6 @@ textarea.has-hl::selection {
     }
     .ak-art .ak-dot-3 {
         animation-delay: 0.4s;
-    }
-    .ak-art .ak-tile {
-        animation: ak-tile 2.1s ease-in-out infinite;
     }
     .ak-art .ak-send {
         animation: ak-send 0.8s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
