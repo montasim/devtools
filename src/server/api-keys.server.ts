@@ -121,3 +121,19 @@ export async function revokeApiKey(key: string): Promise<boolean> {
     cache.delete(hash);
     return rows.length > 0;
 }
+
+/** What the Library's API tab shows for a key; doesn't count as a call. Null when unknown. */
+export async function keyDetails(key: string) {
+    const [row] = await db
+        .select({
+            name: apiKeys.name,
+            prefix: apiKeys.keyPrefix,
+            requests: apiKeys.requests,
+            lastUsedAt: apiKeys.lastUsedAt,
+            createdAt: apiKeys.createdAt,
+            revokedAt: apiKeys.revokedAt,
+        })
+        .from(apiKeys)
+        .where(eq(apiKeys.keyHash, sha256(key)));
+    return row ?? null;
+}

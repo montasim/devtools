@@ -62,7 +62,7 @@ export function LibrarySkeleton() {
 
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
                     <div className="flex h-12 items-center gap-5 border-b border-slate-200 px-5 dark:border-white/10">
-                        {[64, 104, 76, 48].map((w) => (
+                        {[64, 104, 76, 48, 36].map((w) => (
                             <span key={w} className="sk h-4 rounded-full" style={{ width: w }} />
                         ))}
                     </div>

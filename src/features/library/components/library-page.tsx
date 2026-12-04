@@ -1,4 +1,5 @@
 import {
+    ApiIcon,
     Bookmark01Icon,
     ChartBarLineIcon,
     Clock01Icon,
@@ -37,6 +38,7 @@ import { type LibraryTab, type OwnedLink, type RecentItem, type SavedItem } from
 import { loadIntoWorkspace } from '../open-in-workspace';
 import { useLibrary } from '../use-library';
 import { type ConfirmRequest, ConfirmDialog } from './confirm-delete-dialog';
+import { LibraryApiView } from './library-api-view';
 import { LibraryStatsView } from './library-stats-view';
 import { ItemRow, LinkRow } from './library-row';
 
@@ -44,16 +46,17 @@ type Sort = 'new' | 'old' | 'name';
 type LinkState = 'live' | 'expired' | 'revoked';
 
 /** The tabs: three lists, then the numbers behind them. */
-type View = LibraryTab | 'stats';
+type View = LibraryTab | 'stats' | 'api';
 const TABS: { value: View; label: string; icon: IconSvgElement }[] = [
     { value: 'saved', label: 'Saved', icon: Bookmark01Icon },
     { value: 'shared', label: 'Shared links', icon: Link01Icon },
     { value: 'recent', label: 'Recent', icon: Clock01Icon },
     { value: 'stats', label: 'Stats', icon: ChartBarLineIcon },
+    { value: 'api', label: 'API', icon: ApiIcon },
 ];
 const DAY = 86_400_000;
 const isTab = (h: string): h is View =>
-    h === 'saved' || h === 'shared' || h === 'recent' || h === 'stats';
+    h === 'saved' || h === 'shared' || h === 'recent' || h === 'stats' || h === 'api';
 const reducedMotion = () =>
     typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -262,6 +265,7 @@ export function LibraryPage() {
 
     const counts: Record<View, number | null> = {
         stats: null,
+        api: null,
         saved: lib.saved.length,
         shared: lib.links.length,
         recent: lib.recent.length,
@@ -444,8 +448,8 @@ export function LibraryPage() {
                             What you saved, shared and worked on lately. Kept in this browser only.
                         </p>
                     </div>
-                    {/* Search and filters for the list tabs; Stats has nothing to filter */}
-                    {tab !== 'stats' && (
+                    {/* Search and filters for the list tabs; Stats and API have nothing to filter */}
+                    {tab !== 'stats' && tab !== 'api' && (
                         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                             <label className="relative min-w-0 flex-1 max-sm:basis-full sm:w-56 sm:flex-none">
                                 <span className="sr-only">Search the library</span>
@@ -548,7 +552,9 @@ export function LibraryPage() {
                             );
                         })}
                     </div>
-                    {tab === 'stats' ? (
+                    {tab === 'api' ? (
+                        <LibraryApiView now={now} />
+                    ) : tab === 'stats' ? (
                         <LibraryStatsView
                             items={[...lib.saved, ...lib.links, ...lib.recent]}
                             now={now}

@@ -105,6 +105,11 @@
     html.dark {
         color-scheme: dark; /* dark native scrollbars, inputs and checkboxes */
     }
+    /* The page's scroller holds its absolute children (sr-only text…), or they hang below the
+       window and the whole document gets a second scrollbar */
+    #main {
+        position: relative;
+    }
     html,
     body {
         @apply bg-background text-foreground font-sans antialiased;

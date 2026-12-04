@@ -54,7 +54,7 @@ function perDay(items: Item[], start: number, days: number) {
     return out;
 }
 
-function Stat({
+export function Stat({
     icon,
     label,
     value,
@@ -231,17 +231,19 @@ export function LibraryStatsView({
                         <span>{dayName(bars[0].at)}</span>
                         <span>Today</span>
                     </div>
-                    <table className="sr-only">
-                        <caption>Items per day, last {BAR_DAYS} days</caption>
-                        <tbody>
-                            {bars.map((d) => (
-                                <tr key={d.at}>
-                                    <th scope="row">{dayName(d.at)}</th>
-                                    <td>{d.n}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className="sr-only">
+                        <table>
+                            <caption>Items per day, last {BAR_DAYS} days</caption>
+                            <tbody>
+                                {bars.map((d) => (
+                                    <tr key={d.at}>
+                                        <th scope="row">{dayName(d.at)}</th>
+                                        <td>{d.n}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </figure>
 
                 <figure className={CARD}>
@@ -367,19 +369,21 @@ export function LibraryStatsView({
                     ))}
                     More
                 </div>
-                <table className="sr-only">
-                    <caption>Items per day, all time</caption>
-                    <tbody>
-                        {heat
-                            .filter((d) => d.n)
-                            .map((d) => (
-                                <tr key={d.at}>
-                                    <th scope="row">{dayName(d.at)}</th>
-                                    <td>{d.n}</td>
-                                </tr>
-                            ))}
-                    </tbody>
-                </table>
+                <div className="sr-only">
+                    <table>
+                        <caption>Items per day, all time</caption>
+                        <tbody>
+                            {heat
+                                .filter((d) => d.n)
+                                .map((d) => (
+                                    <tr key={d.at}>
+                                        <th scope="row">{dayName(d.at)}</th>
+                                        <td>{d.n}</td>
+                                    </tr>
+                                ))}
+                        </tbody>
+                    </table>
+                </div>
             </figure>
         </div>
     );
