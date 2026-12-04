@@ -15,6 +15,8 @@ import { SecretBox } from '@/features/security/components/security-ui';
 import { FieldError } from '@/features/utilities/components/kit';
 import { apiKeyError } from '@/lib/validate';
 
+import { EmptyArt } from '@/features/api/components/page-art';
+
 import { ago } from '../format';
 import { Stat } from './library-stats-view';
 
@@ -136,9 +138,7 @@ export function LibraryApiView({ now }: { now: number }) {
                 </dl>
             ) : (
                 <div className="px-6 py-12 text-center">
-                    <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                        <HugeiconsIcon icon={ApiIcon} size={20} />
-                    </span>
+                    <EmptyArt icon={ApiIcon} />
                     <p className="mt-3 font-semibold text-slate-900 dark:text-white">
                         Your key’s stats will appear here
                     </p>

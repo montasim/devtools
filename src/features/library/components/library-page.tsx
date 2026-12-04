@@ -38,6 +38,7 @@ import { type LibraryTab, type OwnedLink, type RecentItem, type SavedItem } from
 import { loadIntoWorkspace } from '../open-in-workspace';
 import { useLibrary } from '../use-library';
 import { type ConfirmRequest, ConfirmDialog } from './confirm-delete-dialog';
+import { EmptyArt } from '@/features/api/components/page-art';
 import { LibraryApiView } from './library-api-view';
 import { LibraryStatsView } from './library-stats-view';
 import { ItemRow, LinkRow } from './library-row';
@@ -643,10 +644,14 @@ export function LibraryPage() {
                                         ...g.rows,
                                     ])
                                 ) : (
-                                    <li className="px-6 py-16 text-center">
-                                        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                                            <HugeiconsIcon icon={emptyIcon} size={20} />
-                                        </span>
+                                    <li className="px-6 py-12 text-center">
+                                        {filterWord ? (
+                                            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+                                                <HugeiconsIcon icon={emptyIcon} size={20} />
+                                            </span>
+                                        ) : (
+                                            <EmptyArt icon={current.icon} />
+                                        )}
                                         <p className="mt-3 font-semibold text-slate-900 dark:text-white">
                                             {filterWord
                                                 ? `Nothing matches “${filterWord}”`

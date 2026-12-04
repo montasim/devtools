@@ -216,7 +216,7 @@ function PanelShell({
 }
 
 /**
- * The "will appear here" state, element for element: a 56px icon tile, the title on its 24px line
+ * The "will appear here" state, element for element: the 104px picture (EmptyArt), the title on its 24px line
  * (16px below), then the text lines (20px each, 4px below), centred in a box of max-w-sm. In a card
  * it sits in the same scrolling area as the real one, so the centre (and its scrollbar room) match.
  */
@@ -234,7 +234,9 @@ function EmptyState({
     const state = (
         <div className="grid min-h-0 flex-1 place-items-center p-8">
             <div className="flex w-full max-w-sm flex-col items-center">
-                <span className="sk size-14 rounded-2xl" />
+                <span className="flex h-[104px] w-[180px] items-center justify-center">
+                    <span className="sk h-20 w-[78px] rounded-xl" />
+                </span>
                 <span className="mt-4 flex h-6 w-full items-center justify-center">
                     <Bone w={240} h={14} />
                 </span>

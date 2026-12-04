@@ -8,6 +8,7 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
+import { EmptyArt } from '@/features/api/components/page-art';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../../engine';
@@ -26,24 +27,31 @@ export function Centered({
     icon,
     tone,
     title,
+    art,
     children,
 }: {
     icon: IconSvgElement;
     tone: keyof typeof TONES;
+    /** "Will appear here" states: the animated picture instead of the icon tile. */
+    art?: boolean;
     title: string;
     children: ReactNode;
 }) {
     return (
         <div className="grid h-full place-items-center p-8">
             <div className="max-w-sm text-center">
-                <span
-                    className={cn(
-                        'mx-auto grid size-14 place-items-center rounded-2xl',
-                        TONES[tone],
-                    )}
-                >
-                    <HugeiconsIcon icon={icon} size={24} />
-                </span>
+                {art ? (
+                    <EmptyArt icon={icon} />
+                ) : (
+                    <span
+                        className={cn(
+                            'mx-auto grid size-14 place-items-center rounded-2xl',
+                            TONES[tone],
+                        )}
+                    >
+                        <HugeiconsIcon icon={icon} size={24} />
+                    </span>
+                )}
                 <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
                     {title}
                 </h3>
@@ -72,6 +80,7 @@ export function EmptyState({ def }: { def: TaskDef }) {
         <Centered
             icon={def.icon}
             tone="brand"
+            art
             title={def.twoInputs ? 'Differences will appear here' : 'Your result will appear here'}
         >
             <ol className="mt-4 space-y-2 text-left text-sm text-slate-600 dark:text-slate-300">
@@ -279,7 +288,7 @@ function ValidateErrorView({
 
 export function NeedBState({ noun = 'JSON' }: { noun?: string }) {
     return (
-        <Centered icon={GitCompareIcon} tone="brand" title="Now add the changed version">
+        <Centered icon={GitCompareIcon} tone="brand" art title="Now add the changed version">
             <Body>
                 Paste the newer {noun} into <strong>B · Changed version</strong> (next to the
                 original) to see every difference.
