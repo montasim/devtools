@@ -303,6 +303,15 @@ export const previewLink = createServerFn({ method: 'POST' })
         });
     });
 
+/** A page's response headers (the body is not kept), for the security headers check. */
+export const fetchHeaders = createServerFn({ method: 'POST' })
+    .validator(z.object({ url: urlInput }))
+    .handler(async ({ data }) => {
+        limit('security-headers', 20);
+        const { fetchResponseHeaders } = await import('./lookups.server');
+        return plainly(() => fetchResponseHeaders(data.url));
+    });
+
 /** A site's robots.txt (from its origin), as text with the status it came with. */
 export const fetchRobots = createServerFn({ method: 'POST' })
     .validator(z.object({ url: urlInput }))

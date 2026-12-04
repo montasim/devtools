@@ -14,6 +14,7 @@ import {
     ValidateView,
     HtmlValidateView,
     XmlValidateView,
+    JsValidateView,
 } from './report-views';
 import { SchemaCheckView } from './schema-check-view';
 import { TableView } from './table-view';
@@ -78,6 +79,8 @@ export function ResultContent({
             return <HtmlValidateView report={view.report} size={view.size} />;
         case 'xml-validate':
             return <XmlValidateView stats={view.stats} size={view.size} />;
+        case 'js-validate':
+            return <JsValidateView lines={view.lines} chars={view.chars} size={view.size} />;
         case 'inspect':
             return <InspectView report={view.report} />;
         case 'tree':

@@ -291,6 +291,98 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Accents are removed and symbols become dashes, so a title of only symbols can’t make a name.',
         ],
     },
+    'project-files': {
+        intro: 'Make the two files every new repository needs: a .gitignore merged from templates, and a LICENSE with your name in it.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: '.gitignore merges templates for your languages, frameworks, systems and editors. License writes the full text of a license.',
+            },
+            {
+                title: 'Copy or download',
+                body: 'Copy puts the file on your clipboard; Download saves it as .gitignore or LICENSE, ready for the root of your repository.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'The templates are a trimmed, curated set after github/gitignore, which is public domain (CC0).',
+            'Nothing you pick or type leaves this browser.',
+        ],
+    },
+    binary: {
+        intro: 'Read MessagePack, CBOR and Protobuf bytes as JSON, and write JSON as MessagePack or CBOR. Everything runs in this browser.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'MessagePack → JSON, CBOR → JSON and Protobuf → JSON read bytes; JSON → MessagePack and JSON → CBOR write them.',
+            },
+            {
+                title: 'Paste',
+                body: 'Reading: paste the bytes as hex or base64, or drop a file up to 1 MB. Writing: paste JSON.',
+            },
+            {
+                title: 'Look at the result',
+                body: 'Switch between the text and Bytes, a hex dump where pointing at a byte lights up the value it belongs to. Notes above say what JSON couldn’t hold as is.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Read as',
+                about: 'Auto, Hex or Base64: how the pasted bytes are written. Auto reads hex when the text can be hex, otherwise base64.',
+            },
+        ],
+        tips: [
+            'Binary values are {"$bytes": "hex"}, CBOR tags {"$tag": n, "value": …}, MessagePack extensions {"$ext": n, "$bytes": "hex"}. Writing takes the same forms back.',
+            'Integers past 2^53 come out as strings so they aren’t rounded; to write one, use {"$int": "digits"}.',
+            'Several values in a row (a stream) come out as a list.',
+        ],
+    },
+    docker: {
+        intro: 'Turn docker run commands into a compose.yaml, or a compose file into docker run commands.',
+        steps: [
+            {
+                title: 'Paste',
+                body: 'Paste on the left, or drop a file. Run → Compose takes one or more docker run commands; Compose → run takes a compose.yaml.',
+            },
+            {
+                title: 'Read the result',
+                body: 'The other form appears on the right as you type. Anything that has no counterpart is listed above it under Not carried over, never dropped without a word.',
+            },
+            {
+                title: 'Copy or download',
+                body: 'Copy the result, or download it as compose.yaml or docker-run.sh.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Quotes, backslash line breaks, sudo and docker container run are all understood.',
+            'Nothing is sent anywhere: the conversion runs in this browser.',
+        ],
+    },
+    semver: {
+        intro: 'Check a version against an npm range, see what the range means, and get the next versions. Uses npm’s own semver package, so the answers match npm.',
+        steps: [
+            {
+                title: 'Type a version',
+                body: 'Type it in Version, like 1.4.2, v2.0.0 or 1.0.0-beta.2. You get its major, minor and patch, any pre-release and build, and the next patch, minor, major and pre-release.',
+            },
+            {
+                title: 'Add a range',
+                body: 'Type a range in Range, like ^1.2.0, ~1.4, >=2 <3 or 1.x. The page says whether the version is in it, and writes the range out the way npm reads it (^1.2.0 is >=1.2.0 <2.0.0-0).',
+            },
+        ],
+        settings: [
+            {
+                name: 'Version',
+                about: 'major.minor.patch, with an optional -pre-release and +build.',
+            },
+            { name: 'Range', about: 'Optional. Any range npm accepts in package.json.' },
+        ],
+        tips: [
+            'Like npm, a range only takes pre-releases of the same major.minor.patch it names: ^1.2.0 doesn’t take 1.3.0-beta.1.',
+            'The build part (+exp.sha) is shown but never changes the order.',
+        ],
+    },
     chmod: {
         intro: 'Work out Unix file permissions: type a mode as digits (755) or letters (rwxr-xr-x), or tick the boxes, and get the chmod command.',
         steps: [
@@ -513,4 +605,298 @@ export const tools: Partial<Record<ToolId, Guide>> = {
     },
 };
 
-export const tasks: Partial<Record<TaskId, Guide>> = {};
+export const tasks: Partial<Record<TaskId, Guide>> = {
+    'gitignore-generate': {
+        intro: 'Tick what your project uses; their .gitignore templates merge into one file.',
+        steps: [
+            {
+                title: 'Tick templates',
+                body: 'Templates are grouped into Languages, Frameworks, Tools, Operating systems and Editors. Tick every one your project and your team use.',
+            },
+            {
+                title: 'Read the merged file',
+                body: 'Each template gets a ### heading. A rule another template already added is left out; the line above the file says how many.',
+            },
+            {
+                title: 'Copy or download',
+                body: 'Copy it, or Download it as .gitignore for the root of your repository.',
+            },
+        ],
+        settings: [
+            { name: 'Search templates', about: 'Narrows the list by name: node, python, macos…' },
+            { name: 'Clear', about: 'Unticks every template.' },
+        ],
+        tips: [
+            'Add your editor and system even if teammates use others: it keeps their files out too.',
+            'Rules starting with ! put back a file an earlier rule left out, so order matters: keep the headings in place when you edit.',
+        ],
+    },
+    'license-generate': {
+        intro: 'Pick a license and fill the year and the copyright holder; the full text is ready for a LICENSE file.',
+        steps: [
+            {
+                title: 'Pick a license',
+                body: 'Each license says when to pick it, whether it is permissive or copyleft, and whether it grants patents. Permissive lets others keep their changes closed; copyleft makes them share.',
+            },
+            {
+                title: 'Fill the year and holder',
+                body: 'Type the Year (this year when empty) and the Copyright holder: you, your company, or “the Foo contributors”.',
+            },
+            {
+                title: 'Copy or download',
+                body: 'Copy the text, or Download it as LICENSE for the root of your repository.',
+            },
+        ],
+        settings: [
+            { name: 'Year', about: 'A year, like 2026, or a range like 2020-2026.' },
+            {
+                name: 'Copyright holder',
+                about: 'The person or organisation that owns the copyright.',
+            },
+            {
+                name: 'License',
+                about: 'MIT, Apache 2.0, GNU GPL v3, Mozilla Public License 2.0, BSD 2-Clause, BSD 3-Clause, ISC or The Unlicense.',
+            },
+        ],
+        tips: [
+            'The texts are the licenses as published, word for word; only the year and holder are filled in.',
+            'Apache 2.0 and GPL v3 name the holder in their how-to-apply notice at the end; MPL 2.0 and The Unlicense name no one.',
+            'Not sure? MIT for the least fuss, Apache 2.0 when patents matter, GPL v3 to keep every version open.',
+        ],
+    },
+    'msgpack-decode': {
+        intro: 'Read MessagePack bytes as JSON.',
+        steps: [
+            {
+                title: 'Paste the bytes',
+                body: 'Paste them as hex (spaces, commas and 0x are fine) or base64 on the left, or drop a file up to 1 MB.',
+            },
+            {
+                title: 'Read the JSON',
+                body: 'JSON shows it as text, Tree as a tree you can fold, Bytes as a hex dump where pointing at a byte lights up the whole value it belongs to.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Read as',
+                about: 'Auto reads hex when the text can be hex, otherwise base64. Pick Hex or Base64 when it guesses wrong (deadbeef is both).',
+            },
+        ],
+        tips: [
+            'Extensions come out as {"$ext": type, "$bytes": "hex"}; the timestamp extension (−1) also gets its date.',
+            'Integers past 2^53 are strings, so nothing is rounded.',
+        ],
+    },
+    'cbor-decode': {
+        intro: 'Read CBOR bytes as JSON.',
+        steps: [
+            {
+                title: 'Paste the bytes',
+                body: 'Paste them as hex (spaces, commas and 0x are fine) or base64 on the left, or drop a file up to 1 MB.',
+            },
+            {
+                title: 'Read the JSON',
+                body: 'JSON shows it as text, Tree as a tree you can fold, Bytes as a hex dump where pointing at a byte lights up the whole value it belongs to.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Read as',
+                about: 'Auto reads hex when the text can be hex, otherwise base64. Pick Hex or Base64 when it guesses wrong (deadbeef is both).',
+            },
+        ],
+        tips: [
+            'Tags come out as {"$tag": n, "value": …} with what the tag means; epoch times get their date and bignums their number.',
+            'undefined and other simple values are {"$simple": …}; NaN and infinities {"$float": …}.',
+        ],
+    },
+    'protobuf-decode': {
+        intro: 'Read Protobuf bytes without the .proto: fields by number, as the bytes say.',
+        steps: [
+            {
+                title: 'Paste the bytes',
+                body: 'Paste a message as hex or base64 on the left, or drop a file up to 1 MB.',
+            },
+            {
+                title: 'Read the fields',
+                body: 'Each field is keyed by its number. A field that appears more than once becomes a list. Bytes shows each field’s wire type and lights up its bytes.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Read as',
+                about: 'Auto, Hex or Base64: how the pasted bytes are written. Auto reads hex when the text can be hex, otherwise base64.',
+            },
+        ],
+        tips: [
+            'Length-delimited fields are guesses: readable text becomes a string, bytes that parse as a message become a nested object, anything else is {"$bytes": "hex"}.',
+            'fixed32 and fixed64 fields are shown both ways, as a whole number and as a float, since only the .proto says which.',
+            'Varints are shown as written; Bytes also gives the sint (zigzag) reading.',
+        ],
+    },
+    'msgpack-encode': {
+        intro: 'Write JSON as MessagePack bytes.',
+        steps: [
+            {
+                title: 'Write the JSON',
+                body: 'Type or paste JSON on the left, or drop a .json file.',
+            },
+            {
+                title: 'Take the bytes',
+                body: 'Hex and Base64 show the bytes as text; Bytes shows which bytes hold which value. Copy takes the text shown; Download gives the .msgpack file, or the hex or base64 as text.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Whole numbers take the smallest form that holds them; other numbers are 32-bit floats when that keeps them exact, else 64-bit.',
+            '{"$bytes": "hex"} writes binary, {"$ext": n, "$bytes": "hex"} an extension, {"$int": "digits"} an integer past 2^53.',
+        ],
+    },
+    'cbor-encode': {
+        intro: 'Write JSON as CBOR bytes.',
+        steps: [
+            {
+                title: 'Write the JSON',
+                body: 'Type or paste JSON on the left, or drop a .json file.',
+            },
+            {
+                title: 'Take the bytes',
+                body: 'Hex and Base64 show the bytes as text; Bytes shows which bytes hold which value. Copy takes the text shown; Download gives the .cbor file, or the hex or base64 as text.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Whole numbers take the smallest form that holds them; other numbers are 32-bit floats when that keeps them exact, else 64-bit.',
+            '{"$bytes": "hex"} writes a byte string, {"$tag": n, "value": …} a tag, {"$simple": "undefined"} undefined, {"$int": "digits"} any integer (past 64 bits as a bignum).',
+        ],
+    },
+    'docker-to-compose': {
+        intro: 'Paste docker run commands; each becomes a service in a compose.yaml.',
+        steps: [
+            {
+                title: 'Paste the commands',
+                body: 'Paste one or more docker run commands on the left. Backslash line breaks, quotes, sudo and docker container run are fine; other lines are skipped.',
+            },
+            {
+                title: 'Read compose.yaml',
+                body: 'Each command becomes a service named after --name, or the image. Named volumes and networks are added at the end; networks are marked external, as docker run expects them to exist.',
+            },
+            {
+                title: 'Check what didn’t carry over',
+                body: 'A flag Compose has no key for (--rm, --gpus…) is listed under Not carried over.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Supported: ports, volumes and --mount, environment and env files, name, restart, network, workdir, user, entrypoint, labels, healthcheck, capabilities, limits and more.',
+            'An -e with no value (-e TOKEN) becomes TOKEN: null, which takes the value from your shell when Compose starts.',
+        ],
+    },
+    'compose-to-docker': {
+        intro: 'Paste a compose file; each service becomes a docker run command.',
+        steps: [
+            {
+                title: 'Paste the compose file',
+                body: 'Paste a compose.yaml (or docker-compose.yml) on the left, or drop the file.',
+            },
+            {
+                title: 'Read the commands',
+                body: 'One docker run per service, a flag per line. Networks the file creates come first, as docker network create.',
+            },
+            {
+                title: 'Check what didn’t carry over',
+                body: 'Keys docker run has no flag for (depends_on, build, deploy, profiles…) are listed under Not carried over, with what to do instead.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'A service with build and no image gets a placeholder image name: build it with docker build -t and use that tag.',
+            'docker run joins one network; extra networks are listed, to connect with docker network connect.',
+        ],
+    },
+    'headers-security': {
+        intro: 'Type a site’s address to grade its security headers, with the line to add for each one missing.',
+        steps: [
+            {
+                title: 'Type the address',
+                body: 'Type a page’s address in Address (https:// is added when you leave it out) and press Check or Enter. This server fetches the page and reads only its response headers.',
+            },
+            {
+                title: 'Read the grade',
+                body: 'The grade runs from A to F. Each tile is one check: HSTS, CSP, framing, content types, referrer, permissions and the cross-origin headers. Hover a tile for why it matters.',
+            },
+            {
+                title: 'Fix what fails',
+                body: 'Under the tiles, Add these headers holds the line for each failing check, ready to copy into your server’s config.',
+            },
+        ],
+        settings: [{ name: 'Address', about: 'The page to check, like https://example.com.' }],
+        tips: [
+            'Only public addresses can be checked; local and private networks are refused.',
+            'Redirects are followed, and the page says where the address led. The headers checked are the last page’s.',
+            'A CSP that is set but weak (scripts from anywhere, unsafe-inline without a nonce) counts as weak; open CSP builder to see why.',
+        ],
+    },
+    'csp-build': {
+        intro: 'Build a Content-Security-Policy directive by directive, or paste one to check it.',
+        steps: [
+            {
+                title: 'Start or paste',
+                body: 'Paste a policy into Policy, at the top of Directives, or build one from the rows under it. The box and the rows stay in step.',
+            },
+            {
+                title: 'Add sources',
+                body: "Each directive has suggestions (+ 'self', + https: and the like) and a box to type any source; press Enter to add it. × removes a source; removing the last one removes the directive.",
+            },
+            {
+                title: 'Read the checks',
+                body: 'Policy grades the policy and lists what is risky, like scripts from anywhere or unsafe-inline without a nonce, with the lines that fix it.',
+            },
+            {
+                title: 'Use it',
+                body: 'Use it gives the policy as an HTTP header, an HTML <meta> tag, and nginx and Apache lines, each with Copy.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Policy',
+                about: 'The whole policy as text: type or paste one to check or edit it.',
+            },
+            {
+                name: 'Directive rows',
+                about: 'default-src, script-src, style-src and the rest, each with what it controls, its sources and suggestions.',
+            },
+            {
+                name: 'upgrade-insecure-requests',
+                about: 'A checkbox: browsers load http:// parts of the page over https://.',
+            },
+        ],
+        tips: [
+            'Keywords such as self, none and unsafe-inline need single quotes around them; unquoted, a browser reads them as host names.',
+            'The <meta> tag can’t carry frame-ancestors, report-uri or sandbox; send the header for those.',
+            'Directives the builder doesn’t list are kept, and shown after the rest.',
+        ],
+    },
+    'semver-sort': {
+        intro: 'Sort versions the way semver does, and find the highest one a range takes.',
+        steps: [
+            {
+                title: 'Paste versions',
+                body: 'Paste them on the left, one per line or separated by commas, or drop a .txt file. Lines that aren’t versions are listed at the end.',
+            },
+            {
+                title: 'Read the order',
+                body: '1.10.0 comes after 1.9.0, and a pre-release comes before its release. Pick Newest first or Oldest first in the result’s header.',
+            },
+            {
+                title: 'Match a range',
+                body: 'Type a range above the list. The versions outside it are dimmed, and the highest one in it, which is what npm would install, is marked.',
+            },
+        ],
+        settings: [
+            { name: 'Order', about: 'Newest first or Oldest first.' },
+            { name: 'Range', about: 'Optional: an npm range like ^1.2.0 or >=2 <3.' },
+        ],
+        tips: ['Copy and Download give the sorted list, one version per line.'],
+    },
+};

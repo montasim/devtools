@@ -10,6 +10,7 @@ import type { TaskId } from '@/features/json/tasks/registry';
 import { FieldError, TextBox } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
 
+import { takeSecret } from '../handoff';
 import {
     groupSecret,
     newSecret,
@@ -97,7 +98,8 @@ function Ring({ remaining, period }: { remaining: number; period: number }) {
 
 /** Code: the secret in the bar, the live code with its countdown below. Never saved. */
 function TotpCode({ operation }: { operation: Operation }) {
-    const [secret, setSecret] = useState('');
+    // A secret read from a QR code arrives here once (never through the address or storage)
+    const [secret, setSecret] = useState(takeSecret);
     const { options, selects } = useSettings();
     const now = useNow();
     const [got, setCodes] = useState<TotpCodes | null>(null);

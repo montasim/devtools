@@ -66,6 +66,25 @@ async function svgBitmap(file: File): Promise<ImageBitmap> {
     }
 }
 
+/** The picture's RGBA pixels, drawn at most `maxSide` px on its longer side. */
+export function pixelsOf(
+    bitmap: ImageBitmap,
+    maxSide: number,
+): { data: Uint8ClampedArray; width: number; height: number } {
+    const s = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * s));
+    const h = Math.max(1, Math.round(bitmap.height * s));
+    const canvas: OffscreenCanvas | HTMLCanvasElement =
+        typeof OffscreenCanvas !== 'undefined'
+            ? new OffscreenCanvas(w, h)
+            : Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) as
+        OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
+    if (!ctx) throw new Error('This browser can’t draw images');
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return { data: ctx.getImageData(0, 0, w, h).data, width: w, height: h };
+}
+
 /** The size that keeps the ratio when only one side is given (or both are, with keep ratio: fit inside). */
 export function fitSize(
     w0: number,

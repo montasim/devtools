@@ -156,12 +156,27 @@ export function NotFoundPage() {
  * Something broke while showing a page. Nothing is lost (your work is saved on this device), so the
  * state says so and offers to try again or go home; the error itself is shown small, for reports.
  */
+/**
+ * The page's code couldn't be fetched: a new version was deployed (or the dev server re-bundled) since
+ * this tab loaded. The browser keeps the failed import, so only a fresh page load gets it.
+ */
+const STALE_CODE =
+    /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i;
+const RELOADED = 'devtools:stale-reload';
+
 export function ErrorPage({ error, reset }: ErrorComponentProps) {
     const router = useRouter();
+    const message = error instanceof Error ? error.message : String(error ?? '');
+    const stale = STALE_CODE.test(message);
     useEffect(() => {
         document.title = 'Something went wrong · DevTools';
-    }, []);
-    const message = error instanceof Error ? error.message : String(error ?? '');
+        // Reload once on its own; a second failure within 10 s stays on this page, so it can't loop
+        if (!stale) return;
+        const last = Number(sessionStorage.getItem(RELOADED) ?? 0);
+        if (Date.now() - last < 10_000) return;
+        sessionStorage.setItem(RELOADED, String(Date.now()));
+        location.reload();
+    }, [stale]);
     return (
         <PageState>
             <div className="max-w-sm text-center">
@@ -183,6 +198,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
                         variant="primary"
                         className="h-9 px-3.5"
                         onClick={() => {
+                            if (stale) return location.reload();
                             reset();
                             void router.invalidate();
                         }}

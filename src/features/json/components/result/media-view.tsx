@@ -1,9 +1,54 @@
-import { File02Icon, FileAttachmentIcon, Image02Icon } from '@hugeicons/core-free-icons';
+import {
+    AlertCircleIcon,
+    File02Icon,
+    FileAttachmentIcon,
+    Image02Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 
 import { formatBytes } from '../../engine';
 import type { MediaInfo } from '../../engine/encode';
+import { CopyChip } from './cards-view';
 import { CodeView } from './code-view';
 import { StatCard } from './stat-card';
+
+/** Above this a data URI costs more than it saves: the file can't be cached on its own. */
+const INLINE_LIMIT = 10 * 1024;
+
+/** Ready-to-paste uses of an image's data URI (Base64 → From file). */
+function Snippets({ info }: { info: MediaInfo }) {
+    const snippets = [
+        { label: 'CSS', text: `background-image: url("${info.dataUrl}");` },
+        { label: 'HTML', text: `<img src="${info.dataUrl}" alt="">` },
+    ];
+    return (
+        <div className="space-y-3">
+            {info.bytes > INLINE_LIMIT && (
+                <p className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                    <HugeiconsIcon icon={AlertCircleIcon} size={16} className="shrink-0" />
+                    Over 10 KB: as its own file the browser could cache it; inline it is sent again
+                    with every page.
+                </p>
+            )}
+            {snippets.map((s) => (
+                <section
+                    key={s.label}
+                    className="overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"
+                >
+                    <div className="flex h-10 items-center justify-between bg-slate-50 px-4 dark:bg-zinc-800/60">
+                        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            {s.label}
+                        </h3>
+                        <CopyChip text={s.text} what={`The ${s.label} snippet`} iconOnly />
+                    </div>
+                    <div className="max-h-32 overflow-auto">
+                        <CodeView text={s.text} language="text" wrap />
+                    </div>
+                </section>
+            ))}
+        </div>
+    );
+}
 
 /**
  * A file inside Base64: a preview (image, video, audio or PDF in a sandboxed frame), its type and
@@ -46,6 +91,7 @@ export function MediaView({ info, code }: { info: MediaInfo; code?: string }) {
                     <CodeView text={code} language="text" wrap />
                 </div>
             )}
+            {code && info.category === 'image' && <Snippets info={info} />}
         </div>
     );
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { loadTerser } from '@/features/json/engine/javascript';
 import { CLEAN_STEPS, TEXT_CASES } from '@/features/json/engine/text';
 import type { TaskOptions } from '@/features/json/tasks/options';
 import type { TaskResult } from '@/features/json/tasks/run-task';
@@ -488,6 +489,108 @@ export const REGEX_ENDPOINTS: Endpoint[] = [
                 pattern: '\\$9\\.99 \\(VAT\\)',
                 literal: '/\\$9\\.99 \\(VAT\\)/',
                 string: '"\\\\$9\\\\.99 \\\\(VAT\\\\)"',
+            },
+        },
+    },
+];
+
+// ---------- JavaScript ----------
+
+const js = 'JavaScript; Format also reads most TypeScript';
+const jsCompare = compareParts('js', false);
+
+export const JS_ENDPOINTS: Endpoint[] = [
+    {
+        slug: 'format',
+        task: 'js-format',
+        summary: 'Format',
+        description: 'Indent JavaScript with 2 or 4 spaces or tabs, one statement per line.',
+        input: 'text',
+        inputAbout: js,
+        output: 'javascript',
+        options: z.object({ indent }),
+        apply: setIndent,
+        shape: formatted,
+        example: {
+            body: { input: 'function add(a,b){return a+b}const sum=add(1,2);' },
+            result: {
+                output: 'function add(a, b) {\n  return a + b\n}\nconst sum = add(1, 2);',
+                lines: 4,
+                bytes: 60,
+            },
+        },
+    },
+    {
+        slug: 'minify',
+        task: 'js-minify',
+        summary: 'Minify',
+        description:
+            'Shorten local names and remove comments and spaces (terser). Plain JavaScript only.',
+        input: 'text',
+        inputAbout: 'JavaScript (not TypeScript or JSX)',
+        output: 'javascript',
+        options: noOptions,
+        ready: loadTerser,
+        shape: minified,
+        example: {
+            body: {
+                input: '// add two numbers\nfunction add(first, second) {\n  return first + second;\n}\nexport { add };\n',
+            },
+            result: {
+                output: 'function n(n,r){return n+r}export{n as add};',
+                bytesBefore: 92,
+                bytesAfter: 44,
+                savedPercent: 52,
+            },
+        },
+    },
+    {
+        slug: 'validate',
+        task: 'js-validate',
+        summary: 'Validate',
+        description:
+            'Check that the code parses as JavaScript. Invalid code is still a 200: valid is false and error says where and how to fix it.',
+        input: 'text',
+        inputAbout: 'JavaScript (not TypeScript or JSX)',
+        answersInvalid: true,
+        options: noOptions,
+        ready: loadTerser,
+        shape: ({ result }) => {
+            if (result.view.kind !== 'js-validate') return { valid: true };
+            const { lines, chars, size } = result.view;
+            return { valid: true, lines, chars, size };
+        },
+        example: {
+            body: { input: 'const total = [1, 2, 3].reduce((a, b) => a + b, 0);' },
+            result: { valid: true, lines: 1, chars: 51, size: '51 B' },
+        },
+    },
+    {
+        slug: 'compare',
+        task: 'js-compare',
+        summary: 'Compare',
+        description:
+            'Every line that differs between two scripts (a and b), as a list and a unified diff.',
+        input: 'text',
+        inputAbout: js,
+        pair: true,
+        ...lineCompare,
+        shape: jsCompare.shape,
+        raws: jsCompare.raws,
+        example: {
+            body: { a: 'let count = 1;\nlog(count);', b: 'let count = 2;\nlog(count);' },
+            result: {
+                identical: false,
+                count: 1,
+                changes: [
+                    {
+                        kind: 'changed',
+                        path: 'Line 1',
+                        from: 'let count = 1;',
+                        to: 'let count = 2;',
+                    },
+                ],
+                diff: '--- a/original.js\n+++ b/changed.js\n@@ -1,2 +1,2 @@\n-let count = 1;\n+let count = 2;\n log(count);\n',
             },
         },
     },

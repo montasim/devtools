@@ -284,6 +284,26 @@ export async function fetchText(url: string, accept: string): Promise<FetchedPag
     };
 }
 
+/** A page's response headers, after redirects (https:// assumed when no scheme is given). */
+export async function fetchResponseHeaders(input: string) {
+    const url = /^[a-z]+:\/\//i.test(input.trim()) ? input.trim() : `https://${input.trim()}`;
+    const r = await guardedFetch({
+        method: 'GET',
+        url,
+        headers: [
+            ['accept', 'text/html,application/xhtml+xml,*/*'],
+            ['user-agent', 'Mozilla/5.0 (compatible; DevToolsHeaderCheck/1.0)'],
+        ],
+    });
+    return {
+        url: r.url,
+        status: r.status,
+        time: r.time,
+        redirects: r.redirects,
+        headers: r.headers,
+    };
+}
+
 export interface ImageProbe {
     url: string;
     status: number;

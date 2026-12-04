@@ -205,7 +205,8 @@
         padding-left: 0.75rem;
         padding-right: 0.25rem;
     }
-    #a-block > div:first-child button {
+    /* Not dropdowns: their right padding holds the chevron */
+    #a-block > div:first-child button:not([role='combobox']) {
         padding-left: 0.4rem;
         padding-right: 0.4rem;
     }

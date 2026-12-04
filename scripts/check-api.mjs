@@ -100,6 +100,61 @@ await check('toml: broken documents, from JSON needs an object, nulls left out',
         d: '1979-05-27',
     });
 });
+await check('json: code types, one fixture per language', async () => {
+    assert.equal(
+        (
+            await run('code', {
+                input: '{"id":1,"user-name":"ada","tags":["a"],"n":null,"items":[{"q":1},{"q":2.5,"r":true}]}',
+                options: { language: 'go' },
+            })
+        ).result.output,
+        'type Item struct {\n\tQ float64 `json:"q"`\n\tR *bool   `json:"r,omitempty"`\n}\n\ntype Root struct {\n\tId       int64       `json:"id"`\n\tUserName string      `json:"user-name"`\n\tTags     []string    `json:"tags"`\n\tN        interface{} `json:"n"`\n\tItems    []Item      `json:"items"`\n}',
+    );
+    assert.equal(
+        (
+            await run('code', {
+                input: '{"id":1,"user-name":"ada","tags":["a"],"n":null,"items":[{"q":1},{"q":2.5,"r":true}]}',
+                options: { language: 'python' },
+            })
+        ).result.output,
+        'from dataclasses import dataclass\nfrom typing import Any, Optional\n\n\n@dataclass\nclass Item:\n    q: float\n    r: Optional[bool] = None\n\n\n@dataclass\nclass Root:\n    id: int\n    user_name: str  # "user-name" in the JSON\n    tags: list[str]\n    n: Any\n    items: list[Item]',
+    );
+    assert.equal(
+        (
+            await run('code', {
+                input: '{"id":1,"user-name":"ada","tags":["a"],"n":null,"items":[{"q":1},{"q":2.5,"r":true}]}',
+                options: { language: 'zod' },
+            })
+        ).result.output,
+        'import { z } from \'zod\';\n\nexport const Item = z.object({\n    q: z.number(),\n    r: z.boolean().optional(),\n});\n\nexport const Root = z.object({\n    id: z.number().int(),\n    "user-name": z.string(),\n    tags: z.array(z.string()),\n    n: z.any(),\n    items: z.array(Item),\n});\n\nexport type Root = z.infer<typeof Root>;',
+    );
+    assert.equal(
+        (
+            await run('code', {
+                input: '{"id":1,"user-name":"ada","tags":["a"],"n":null,"items":[{"q":1},{"q":2.5,"r":true}]}',
+                options: { language: 'rust' },
+            })
+        ).result.output,
+        'use serde::{Deserialize, Serialize};\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Item {\n    pub q: f64,\n    pub r: Option<bool>,\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Root {\n    pub id: i64,\n    #[serde(rename = "user-name")]\n    pub user_name: String,\n    pub tags: Vec<String>,\n    pub n: serde_json::Value,\n    pub items: Vec<Item>,\n}',
+    );
+    assert.equal(
+        (
+            await run('code', {
+                input: '{"id":1,"user-name":"ada","tags":["a"],"n":null,"items":[{"q":1},{"q":2.5,"r":true}]}',
+                options: { language: 'csharp' },
+            })
+        ).result.output,
+        'using System.Collections.Generic;\nusing System.Text.Json.Serialization;\n\npublic record Item(\n    [property: JsonPropertyName("q")] double Q,\n    [property: JsonPropertyName("r")] bool? R\n);\n\npublic record Root(\n    [property: JsonPropertyName("id")] long Id,\n    [property: JsonPropertyName("user-name")] string UserName,\n    [property: JsonPropertyName("tags")] List<string> Tags,\n    [property: JsonPropertyName("n")] object? N,\n    [property: JsonPropertyName("items")] List<Item> Items\n);',
+    );
+    assert.equal(
+        (await run('code', { input: '{}', options: { language: 'rust' } })).result.output,
+        'use serde::{Deserialize, Serialize};\n\n#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct Root {}',
+    );
+    assert.equal(
+        (await run('code', { input: '{"a":1}', options: { language: 'cobol' } })).error.code,
+        'bad_options',
+    );
+});
 await check('env: quotes, multi-line values, broken files, masking', async () => {
     const env = (slug, body) => call('env', slug, body);
     const { parseEnv, formatEnv, maskEnv } = await vite.ssrLoadModule(
@@ -482,6 +537,21 @@ await check('security: lists, RSA, certificates', async () => {
     );
     for (const tool of ['password', 'passphrase', 'rsa-key'])
         assert.ok(API_ENDPOINTS[tool].find((e) => e.slug === 'generate').secretReply, tool);
+    // SSH: the public line with its comment, an OpenSSH private key, ssh-keygen's fingerprint
+    const ed = (await call('rsa-key', 'ssh', { options: { comment: 'me@box' } })).result;
+    assert.match(ed.publicKey, /^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[\w+/]+ me@box$/);
+    assert.match(ed.privateKey, /^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
+    assert.match(ed.fingerprint, /^SHA256:[\w+/]{43}$/);
+    const sshRsa = (
+        await call('rsa-key', 'ssh', { options: { type: 'rsa-3072', format: 'pkcs8' } })
+    ).result;
+    assert.match(sshRsa.publicKey, /^ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB[\w+/=]+$/);
+    assert.match(sshRsa.privateKey, /^-----BEGIN PRIVATE KEY-----\n/);
+    assert.equal(
+        (await call('rsa-key', 'ssh', { options: { type: 'dsa' } })).error.code,
+        'bad_options',
+    );
+    assert.ok(API_ENDPOINTS['rsa-key'].find((e) => e.slug === 'ssh').secretReply);
 });
 await check('generators: ids follow their options, and check', async () => {
     const v4 = (await call('ids', 'uuid', { options: { count: 3 } })).result;
@@ -588,6 +658,56 @@ await check('generators: QR, branch names, cron', async () => {
         (await call('jwt', 'sign', { input: '[1]', options: { key: 'k' } })).error.status,
         422,
     );
+    // Encrypt: every cipher round-trips; a wrong password, both or neither secret, bad text fail
+    for (const cipher of ['gcm', 'cbc', 'ctr', 'openssl']) {
+        const c = (
+            await call('encrypt', 'encrypt', {
+                input: 'héllo ✓',
+                options: { cipher, password: 'pw' },
+            })
+        ).result.output;
+        const d = (await call('encrypt', 'decrypt', { input: c, options: { password: 'pw' } }))
+            .result;
+        assert.deepEqual(d, { output: 'héllo ✓', cipher, with: 'password' });
+        assert.equal(
+            (await call('encrypt', 'decrypt', { input: c, options: { password: 'no' } })).error
+                .status,
+            422,
+        );
+    }
+    const aesKey = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f';
+    const byKey = (await call('encrypt', 'encrypt', { input: 'k', options: { key: aesKey } }))
+        .result;
+    assert.equal(byKey.with, 'key');
+    assert.equal(
+        (await call('encrypt', 'decrypt', { input: byKey.output, options: { key: aesKey } })).result
+            .output,
+        'k',
+    );
+    assert.equal(
+        (await call('encrypt', 'decrypt', { input: byKey.output, options: { password: 'pw' } }))
+            .error.status,
+        422,
+    );
+    assert.equal(
+        (await call('encrypt', 'encrypt', { input: 'a', options: { password: 'p', key: aesKey } }))
+            .error.status,
+        422,
+    );
+    assert.equal((await call('encrypt', 'encrypt', { input: 'a', options: {} })).error.status, 422);
+    assert.equal(
+        (await call('encrypt', 'encrypt', { input: 'a', options: { key: 'abc' } })).error.status,
+        422,
+    );
+    assert.equal(
+        (
+            await call('encrypt', 'decrypt', {
+                input: 'aGVsbG8gd29ybGQ=',
+                options: { password: 'p' },
+            })
+        ).error.status,
+        422,
+    );
     // TOTP: the RFC 6238 vectors for SHA-256 and SHA-512, a bad secret, setup's address
     const sha256 = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZA';
     const t256 = await call('totp', 'code', {
@@ -648,6 +768,19 @@ await check('code & text: options, broken input, regex limits', async () => {
         call('css', 'compare', { ...css, options: { ignoreSpace: true } }).result.identical,
         true,
     );
+    // JavaScript: tab indent, broken code is a 200 for validate and a 422 for minify
+    assert.equal(
+        call('javascript', 'format', { input: 'if(a){b()}', options: { indent: 'tab' } }).result
+            .output,
+        'if (a) {\n\tb()\n}',
+    );
+    const badJs = call('javascript', 'validate', { input: 'let x = (1;' });
+    assert.equal(badJs.result.valid, false);
+    assert.equal(badJs.result.error.line, 1);
+    assert.equal(call('javascript', 'minify', { input: 'let x = (1;' }).error.status, 422);
+    assert.equal(call('javascript', 'minify', { input: 'type A = string;' }).error.status, 422);
+    assert.equal(call('javascript', 'validate', { input: 'interface A {}' }).result.valid, false);
+    assert.equal(call('javascript', 'validate', { input: '  ' }).error.status, 400);
     // HTML: a clean fragment is valid with no issues; compare has no JSON Patch
     const ok = call('html', 'validate', { input: '<p>Hi</p>' }).result;
     assert.deepEqual([ok.valid, ok.errors, ok.warnings], [true, 0, 0]);
@@ -737,6 +870,61 @@ await check('convert & time: bad input and options', async () => {
     );
     const ms = (await call('timestamp', 'convert', { input: '1700000000000' })).result;
     assert.equal(ms.unix, 1700000000);
+    const sv = (slug, body) => call('semver', slug, body);
+    assert.equal(
+        (await sv('check', { options: { version: '2.0.0', range: '^1.2' } })).result.satisfies,
+        false,
+    );
+    assert.equal(
+        (await sv('check', { options: { version: '1.0.0-rc.1' } })).result.satisfies,
+        null,
+    );
+    assert.equal((await sv('check', { options: { version: '1.2' } })).error.status, 422);
+    assert.equal(
+        (await sv('check', { options: { version: '1.2.3', range: '^^1' } })).error.status,
+        422,
+    );
+    assert.deepEqual(
+        (await sv('sort', { input: '1.0.0, 1.0.0-alpha, x', options: { order: 'asc' } })).result
+            .sorted,
+        ['1.0.0-alpha', '1.0.0'],
+    );
+    assert.equal((await sv('sort', { input: 'nope' })).error.status, 422);
+    assert.equal(
+        (await sv('bump', { options: { version: '1.2.3', kind: 'major' } })).result.version,
+        '2.0.0',
+    );
+    assert.equal(
+        (await sv('bump', { options: { version: '1.2.3', kind: 'sideways' } })).error.code,
+        'bad_options',
+    );
+    const diff = async (options) => (await call('timestamp', 'diff', { options })).result;
+    assert.equal(
+        (await diff({ start: '2024-01-31', end: '2024-03-01' })).text,
+        '1 month and 1 day',
+    );
+    assert.equal(
+        (await diff({ start: '2025-01-01', end: '2025-01-03', includeEnd: true })).totalDays,
+        3,
+    );
+    assert.equal((await diff({ start: '2025-03-10', end: '2025-03-03' })).backwards, true);
+    assert.equal(
+        (await call('timestamp', 'diff', { options: { start: '2025-02-30', end: '2025-03-01' } }))
+            .error.code,
+        'bad_options',
+    );
+    const add = async (options) => (await call('timestamp', 'add', { options })).result.result;
+    assert.equal(await add({ start: '2025-01-31', amount: 1, unit: 'months' }), '2025-02-28');
+    assert.equal(
+        await add({ start: '2025-03-10', amount: -1, unit: 'business days' }),
+        '2025-03-07',
+    );
+    assert.equal(await add({ start: '2024-02-29', amount: 1, unit: 'years' }), '2025-02-28');
+    assert.equal(
+        (await call('timestamp', 'add', { options: { start: '9999-12-30', amount: 5 } })).error
+            .status,
+        422,
+    );
     assert.equal(
         (await call('timezones', 'clock', { options: { zones: ['Nowhere/City'] } })).error.code,
         'bad_options',
@@ -895,6 +1083,37 @@ await check('web & network: pure tools and their errors', async () => {
     assert.equal(req.method, 'GET');
     assert.deepEqual(req.findings, []);
     assert.equal((await call('http-headers', 'parse', { input: 'just words' })).error.status, 422);
+    // CSP: a strong policy grades A, its weak spots are named, CSP strength feeds the header audit
+    const csp = async (input) => (await call('http-headers', 'csp-check', { input })).result;
+    const strong = await csp(
+        "default-src 'self'; script-src 'self' 'nonce-r4nd0m' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+    );
+    assert.equal(strong.grade, 'A');
+    const weak = (await csp('script-src self data: *; object-src x')).findings.map((f) => f.title);
+    for (const t of [
+        'script-src: self needs quotes',
+        'Scripts from data: *',
+        "No object-src 'none'",
+        'No default-src',
+    ])
+        assert.ok(weak.includes(t), t);
+    assert.equal((await call('http-headers', 'csp-check', { input: ' ; ' })).error.status, 422);
+    assert.equal(
+        (await call('http-headers', 'csp-build', { options: { directives: {} } })).error.code,
+        'bad_options',
+    );
+    const flag = (
+        await call('http-headers', 'csp-build', {
+            options: { directives: { 'default-src': ["'self'"], 'upgrade-insecure-requests': [] } },
+        })
+    ).result;
+    assert.equal(flag.policy, "default-src 'self'; upgrade-insecure-requests");
+    const audit = (
+        await call('http-headers', 'parse', {
+            input: "HTTP/1.1 200 OK\nContent-Security-Policy: script-src 'unsafe-inline'",
+        })
+    ).result.findings;
+    assert.equal(audit.find((f) => f.tile === 'CSP').status, 'Weak');
     // User agent: a bot; samples list all, by group, and the groups match the page's
     assert.equal(
         (
@@ -1027,6 +1246,9 @@ await check('robots.txt rules, sitemaps, link tags; private addresses refused', 
     await refused(ls.fetchText('http://10.0.0.1/robots.txt', 'text/plain'));
     await refused(ls.crawlSitemap('http://10.1.2.3/sitemap.xml'));
     await refused(ls.crawlSitemap('http://[::1]/sitemap.xml'));
+    await refused(ls.fetchResponseHeaders('http://10.0.0.1/'));
+    await refused(ls.fetchResponseHeaders('169.254.169.254'));
+    await refused(ls.fetchResponseHeaders('http://[::1]:8080/'));
     assert.equal((await ls.probeImage('http://192.168.1.1/a.png')).status, 0);
 });
 
@@ -1049,6 +1271,233 @@ await check('graphql: broken queries, schemas, a bad endpoint', async () => {
     assert.equal(ok.result.valid, true);
     assert.equal((await g('request', '{ a }', { endpoint: 'not a url' })).error.status, 400);
 });
+
+await check('project files: merged .gitignore, filled licenses, bad ids', async () => {
+    const p = (slug, options) => call('project-files', slug, { options });
+    const g = (await p('gitignore', { templates: ['node', 'python', 'node'] })).result;
+    assert.deepEqual(g.templates, ['node', 'python']);
+    assert.match(g.output, /^### Node ###\n/);
+    assert.match(g.output, /\n### Python ###\n/);
+    // .env is in both: the second copy is left out
+    assert.equal(g.output.match(/^\.env$/gm).length, 1);
+    assert.ok(g.dropped > 0);
+    const unknown = await p('gitignore', { templates: ['node', 'cobol'] });
+    assert.equal(unknown.error.status, 422);
+    assert.match(unknown.error.message, /Unknown template: cobol/);
+    assert.equal((await p('gitignore', { templates: [] })).error.code, 'bad_options');
+    const apache = (await p('license', { license: 'Apache-2.0', year: '2026', name: 'Acme' }))
+        .result;
+    assert.match(apache.output, /Copyright 2026 Acme\n/);
+    assert.equal(apache.patentGrant, true);
+    const gpl = (await p('license', { license: 'GPL-3.0', year: '2020-2026', name: 'Ada' })).result;
+    assert.match(gpl.output, /^\s+GNU GENERAL PUBLIC LICENSE\n\s+Version 3, 29 June 2007/);
+    assert.match(gpl.output, /Copyright \(C\) 2020-2026 {2}Ada\n/);
+    const mpl = (await p('license', { license: 'MPL-2.0', name: 'Ada' })).result;
+    assert.doesNotMatch(mpl.output, /Ada/);
+    const bsd = (await p('license', { license: 'BSD-3-Clause', name: 'Ada' })).result.output;
+    assert.match(bsd, new RegExp(`Copyright \\(c\\) ${new Date().getFullYear()}, Ada\n`));
+    assert.equal((await p('license', { license: 'WTFPL' })).error.code, 'bad_options');
+    assert.equal((await p('license', { year: 'last year' })).error.code, 'bad_options');
+});
+
+await check('docker: run ↔ compose, flags kept or listed, broken input', async () => {
+    const d = (slug, input) => call('docker', slug, { input });
+    const c = (
+        await d(
+            'to-compose',
+            `sudo docker run -dit --name api -p8080:80 -e "MSG=hi there" -e TOKEN \\
+  --network shop --gpus all -v "C:\\data:/data" --mount type=volume,src=cache,dst=/cache,readonly \\
+  --health-cmd 'curl -f localhost || exit 1' --stop-timeout 20 my/api:2 serve --port 80
+docker container run redis:7`,
+        )
+    ).result;
+    assert.deepEqual(c.services, ['api', 'redis']);
+    assert.match(c.output, /container_name: api\n/);
+    assert.match(c.output, /- 8080:80\n/);
+    assert.match(c.output, /MSG: hi there\n {6}TOKEN: null\n/);
+    assert.match(c.output, /stdin_open: true\n {4}tty: true\n/);
+    assert.match(c.output, /- CMD-SHELL\n {8}- curl -f localhost \|\| exit 1\n/);
+    assert.match(c.output, /stop_grace_period: 20s\n/);
+    assert.match(c.output, /command:\n {6}- serve\n {6}- --port\n {6}- "80"\n/);
+    // A Windows path is a bind mount; only named volumes go in volumes:
+    assert.match(c.output, /\nvolumes:\n {2}cache:\nnetworks:\n {2}shop:\n {4}external: true\n$/);
+    assert.deepEqual(c.notes, ['--gpus all: not converted (Compose has no direct key for it).']);
+    // And back: the same flags, one command per service
+    const back = (await d('to-run', c.output)).result;
+    assert.deepEqual(back.services, ['api', 'redis']);
+    assert.match(back.output, /--name api \\\n/);
+    assert.match(back.output, /-e 'MSG=hi there' \\\n {2}-e TOKEN \\\n/);
+    assert.match(back.output, /--mount type=volume,source=cache,target=\/cache,readonly \\\n/);
+    assert.match(back.output, /--health-cmd 'curl -f localhost \|\| exit 1' \\\n/);
+    assert.match(back.output, /--stop-timeout 20 \\\n/);
+    assert.match(back.output, /my\/api:2 serve --port 80\n/);
+    assert.deepEqual(back.notes, []);
+    const built = (
+        await d('to-run', 'services:\n  app:\n    build: .\n    develop: {}\n    x-custom: 1\n')
+    ).result;
+    assert.match(built.output, /app-image\n$/);
+    assert.equal(built.notes.length, 4);
+    assert.equal((await d('to-compose', 'echo hi')).error.status, 422);
+    assert.equal((await d('to-compose', 'docker run "unclosed')).error.status, 422);
+    assert.equal((await d('to-compose', 'docker run -d -p')).error.status, 422);
+    assert.equal((await d('to-run', 'services: [')).error.status, 422);
+    assert.equal((await d('to-run', 'name: x')).error.status, 422);
+});
+
+await check('excel: sheets, formulas, merged cells, dates, round trip, errors', async () => {
+    const X = await import('xlsx');
+    const wb = X.utils.book_new();
+    const ws = X.utils.aoa_to_sheet([
+        ['name', 'qty', 'total', ''],
+        ['Pen', 3, { t: 'n', v: 6, f: 'B2*2' }, 'note'],
+        ['Long label over two cells', '', 1, ''],
+    ]);
+    ws['!merges'] = [{ s: { r: 2, c: 0 }, e: { r: 2, c: 1 } }];
+    X.utils.book_append_sheet(wb, ws, 'Data');
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([]), 'Empty');
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['only', 'headers']]), 'Head');
+    const b64 = X.write(wb, { type: 'base64', bookType: 'xlsx' });
+    const csv = (options) => call('csv', 'from-excel', { input: b64, options });
+    const all = (await csv({})).result.sheets;
+    assert.deepEqual(
+        all.map((s) => [s.name, s.rows, s.columns.length]),
+        [
+            ['Data', 2, 4],
+            ['Empty', 0, 0],
+            ['Head', 0, 2],
+        ],
+    );
+    // The formula's last value; a blank header is named; the merged value sits in its first cell
+    assert.equal(
+        all[0].output,
+        'name,qty,total,Column 4\nPen,3,6,note\nLong label over two cells,,1,',
+    );
+    assert.equal(all[1].output, '');
+    assert.equal(all[2].output, 'only,headers');
+    const json = (await csv({ format: 'json', sheet: 'Data' })).result.sheets;
+    assert.equal(json.length, 1);
+    assert.deepEqual(json[0].output[0], { name: 'Pen', qty: 3, total: 6, 'Column 4': 'note' });
+    const missing = await csv({ sheet: 'Nope' });
+    assert.equal(missing.error.status, 422);
+    assert.match(missing.error.message, /the sheets are Data, Empty, Head/);
+    assert.equal((await call('csv', 'from-excel', { input: '***' })).error.status, 422);
+    const notSheet = await call('csv', 'from-excel', { input: btoa('name,qty\nPen,3') });
+    assert.equal(notSheet.error.status, 422);
+    assert.match(notSheet.error.message, /isn’t a spreadsheet/);
+    assert.equal(
+        (await call('csv', 'from-excel', { input: 'A'.repeat(4_200_001) })).error.status,
+        413,
+    );
+    // CSV → .xlsx → read back: numbers typed, text (with a leading zero) kept as text
+    const made = (
+        await call('csv', 'to-excel', {
+            input: 'code,qty\n007,3\nA1,2.5',
+            options: { sheet: 'Stock' },
+        })
+    ).result;
+    const back = X.read(made.base64, { type: 'base64' });
+    assert.deepEqual(back.SheetNames, ['Stock']);
+    assert.deepEqual(X.utils.sheet_to_json(back.Sheets.Stock, { header: 1 }), [
+        ['code', 'qty'],
+        ['007', 3],
+        ['A1', 2.5],
+    ]);
+    assert.equal((await call('csv', 'to-excel', { input: '' })).error.status, 400);
+    assert.equal((await call('csv', 'to-excel', { input: 'a,b\n"open,1' })).error.status, 422);
+});
+
+await check(
+    'binary: RFC 8949 and MessagePack vectors, round trips, Protobuf guesses, errors',
+    async () => {
+        const value = async (tool, input, options) => {
+            const out = await call('binary', tool, { input, options });
+            assert.ok(out.ok, `${tool} ${input}: ${out.error?.message}`);
+            return out.result.value;
+        };
+        // RFC 8949 appendix A (decoding)
+        const CBOR = [
+            ['1bffffffffffffffff', '18446744073709551615'],
+            ['3bffffffffffffffff', '-18446744073709551616'],
+            ['f93e00', 1.5],
+            ['f90001', 5.960464477539063e-8],
+            ['f97c00', { $float: 'Infinity' }],
+            ['f7', { $simple: 'undefined' }],
+            [
+                'c11a514b67b0',
+                {
+                    $tag: 1,
+                    value: 1363896240,
+                    about: 'epoch time',
+                    date: '2013-03-21T20:04:00.000Z',
+                },
+            ],
+            ['63e6b0b4', '水'],
+            ['5f42010243030405ff', { $bytes: '0102030405' }],
+            ['bf61610161629f0203ffff', { a: 1, b: [2, 3] }],
+        ];
+        for (const [hex, want] of CBOR)
+            assert.deepEqual(await value('cbor-decode', hex), want, hex);
+        const MP = [
+            ['cfffffffffffffffff', '18446744073709551615'],
+            ['d0df', -33],
+            ['c403010203', { $bytes: '010203' }],
+            [
+                'd6ff00000000',
+                { $ext: -1, $bytes: '00000000', timestamp: '1970-01-01T00:00:00.000Z' },
+            ],
+        ];
+        for (const [hex, want] of MP)
+            assert.deepEqual(await value('msgpack-decode', hex), want, hex);
+        const big = await call('binary', 'msgpack-decode', { input: 'cfffffffffffffffff' });
+        assert.match(big.result.notes[0], /2\^53/);
+        // Round trips through the encoders, and the raw file
+        const doc = { s: 'ü', n: [-1, 300, 1.5, 70000], b: { $bytes: '00ff' }, z: null, t: true };
+        for (const f of ['msgpack', 'cbor']) {
+            const enc = await call('binary', `${f}-encode`, { input: doc });
+            assert.deepEqual(await value(`${f}-decode`, enc.result.base64, { as: 'base64' }), doc);
+            const raw = apiEndpoint('binary', `${f}-encode`).raw(enc.ran);
+            assert.equal(Buffer.from(raw.body).toString('hex'), enc.result.hex);
+        }
+        const tag = await call('binary', 'cbor-encode', { input: { $tag: 1, value: 1363896240 } });
+        assert.equal(tag.result.hex, 'c11a514b67b0');
+        const bigint = await call('binary', 'cbor-encode', {
+            input: { $int: '18446744073709551616' },
+        });
+        assert.equal(bigint.result.hex, 'c249010000000000000000');
+        // Protobuf: nested message, repeated field, a 10-byte negative varint
+        assert.deepEqual(
+            await value('protobuf-decode', '1a03089601 0801 0802 10ffffffffffffffffff01'),
+            {
+                1: [1, 2],
+                2: -1,
+                3: { 1: 150 },
+            },
+        );
+        assert.deepEqual(await value('protobuf-decode', '0a03ff0001'), { 1: { $bytes: 'ff0001' } });
+        // Errors: 422 with what went wrong, 400 for nothing sent
+        const fails = [
+            ['cbor-decode', '9f01', /ends early/],
+            ['cbor-decode', '1c', /reserves/],
+            ['msgpack-decode', 'c1', /never uses/],
+            ['msgpack-decode', 'zz!', /neither hex nor base64/],
+            ['protobuf-decode', '0a0501', /isn’t a Protobuf message/],
+            ['msgpack-encode', '{"a":', /not valid/],
+            ['msgpack-encode', '{"$tag": 1, "value": 2}', /CBOR/],
+            ['cbor-encode', '12345678901234567890', /\$int/],
+        ];
+        for (const [slug, input, message] of fails) {
+            const out = await call('binary', slug, { input });
+            assert.equal(out.error?.status, 422, `${slug} ${input}`);
+            assert.match(out.error.message, message);
+        }
+        assert.equal((await call('binary', 'cbor-decode', { input: '' })).error.status, 400);
+        assert.equal(
+            (await call('binary', 'cbor-decode', { input: '00', options: { as: 'octal' } })).error
+                .code,
+            'bad_options',
+        );
+    },
+);
 
 await check('unknown tool or task', () => {
     assert.equal(apiEndpoint('nope', 'format'), undefined);

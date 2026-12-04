@@ -174,7 +174,7 @@ export function Empty({
     children: ReactNode;
 }) {
     return (
-        <Centered icon={TASKS[task].icon} tone="brand" title={title}>
+        <Centered icon={TASKS[task].icon} tone="brand" art title={title}>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{children}</p>
         </Centered>
     );

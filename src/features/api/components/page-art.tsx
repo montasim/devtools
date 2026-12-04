@@ -351,3 +351,90 @@ export function SentArt() {
         </svg>
     );
 }
+
+/**
+ * Empty states: a card waits for content (its lines fill in), with the section's icon in a badge
+ * and a dashed trail leading in. Same motion as the pictures above; still with reduced motion.
+ */
+export function EmptyArt({ icon }: { icon: IconSvgElement }) {
+    return (
+        <div className="ak-art relative mx-auto h-[104px] w-[180px]" aria-hidden="true">
+            <svg viewBox="0 0 180 104" className="absolute inset-0 h-full w-full overflow-visible">
+                {/* The card behind, tilted */}
+                <rect
+                    x="58"
+                    y="14"
+                    width="78"
+                    height="74"
+                    rx="9"
+                    strokeWidth="2"
+                    transform="rotate(8 97 51)"
+                    className="fill-slate-50 stroke-slate-200 dark:fill-white/[0.03] dark:stroke-white/10"
+                />
+                <path
+                    d="M6 60h30"
+                    fill="none"
+                    strokeWidth="2"
+                    strokeDasharray="5 6"
+                    strokeLinecap="round"
+                    className="ak-trail stroke-brand-300 dark:stroke-brand-500/50"
+                />
+                {/* The card in front, filling in */}
+                <g className="ak-float">
+                    <rect
+                        x="42"
+                        y="10"
+                        width="78"
+                        height="80"
+                        rx="9"
+                        strokeWidth="2"
+                        className={PANEL}
+                    />
+                    <rect
+                        x="54"
+                        y="26"
+                        width="34"
+                        height="6"
+                        rx="3"
+                        className={`ak-line ${BRAND}`}
+                    />
+                    <rect
+                        x="54"
+                        y="40"
+                        width="54"
+                        height="6"
+                        rx="3"
+                        className={`ak-line ak-l2 ${LINE}`}
+                    />
+                    <rect
+                        x="54"
+                        y="54"
+                        width="44"
+                        height="6"
+                        rx="3"
+                        className={`ak-line ak-l3 ${LINE}`}
+                    />
+                    <rect
+                        x="54"
+                        y="68"
+                        width="26"
+                        height="6"
+                        rx="3"
+                        className={`ak-line ak-l4 ${LINE}`}
+                    />
+                </g>
+                <ellipse
+                    cx="88"
+                    cy="100"
+                    rx="56"
+                    ry="3"
+                    className="fill-slate-200/70 dark:fill-white/[0.04]"
+                />
+            </svg>
+            {/* The section's icon */}
+            <span className="ak-float ak-float-2 absolute top-0 right-6 grid size-10 place-items-center rounded-full bg-brand-600 text-white shadow-md ring-4 ring-white dark:bg-brand-500 dark:ring-zinc-900">
+                <HugeiconsIcon icon={icon} size={18} />
+            </span>
+        </div>
+    );
+}

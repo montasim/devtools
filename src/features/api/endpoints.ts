@@ -9,8 +9,18 @@ import {
     TIMEZONES_ENDPOINTS,
     UNITS_ENDPOINTS,
 } from './convert-endpoints';
-import { CSS_ENDPOINTS, HTML_ENDPOINTS, REGEX_ENDPOINTS, TEXT_ENDPOINTS } from './code-endpoints';
+import {
+    CSS_ENDPOINTS,
+    HTML_ENDPOINTS,
+    JS_ENDPOINTS,
+    REGEX_ENDPOINTS,
+    TEXT_ENDPOINTS,
+} from './code-endpoints';
 import { CHMOD_ENDPOINTS } from './chmod-endpoints';
+import { SEMVER_ENDPOINTS } from './semver-endpoints';
+import { PROJECT_FILES_ENDPOINTS } from './project-files-endpoints';
+import { BINARY_ENDPOINTS } from './binary-endpoints';
+import { DOCKER_ENDPOINTS } from './docker-endpoints';
 import { CSV_ENDPOINTS } from './csv-endpoints';
 import {
     FREE_EMAIL_ENDPOINTS,
@@ -22,6 +32,7 @@ import type { Endpoint } from './endpoint';
 import { GRAPHQL_ENDPOINTS } from './graphql-endpoints';
 import { JQ_ENDPOINTS } from './jq-endpoints';
 import { JSON_ENDPOINTS } from './json-endpoints';
+import { ENCRYPT_ENDPOINTS } from './encrypt-endpoints';
 import { JWT_ENDPOINTS } from './jwt-endpoints';
 import { LOREM_ENDPOINTS } from './lorem-endpoints';
 import {
@@ -98,6 +109,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     'rsa-key': RSA_ENDPOINTS,
     'cert-decoder': CERT_ENDPOINTS,
     jwt: JWT_ENDPOINTS,
+    encrypt: ENCRYPT_ENDPOINTS,
     totp: TOTP_ENDPOINTS,
     ids: IDS_ENDPOINTS,
     'qr-code': QR_ENDPOINTS,
@@ -122,9 +134,14 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     rss: RSS_ENDPOINTS,
     regex: REGEX_ENDPOINTS,
     css: CSS_ENDPOINTS,
+    javascript: JS_ENDPOINTS,
     html: HTML_ENDPOINTS,
     text: TEXT_ENDPOINTS,
     chmod: CHMOD_ENDPOINTS,
+    semver: SEMVER_ENDPOINTS,
+    'project-files': PROJECT_FILES_ENDPOINTS,
+    docker: DOCKER_ENDPOINTS,
+    binary: BINARY_ENDPOINTS,
     timestamp: TIMESTAMP_ENDPOINTS,
     timezones: TIMEZONES_ENDPOINTS,
     units: UNITS_ENDPOINTS,

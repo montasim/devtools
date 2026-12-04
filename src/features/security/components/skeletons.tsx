@@ -196,7 +196,7 @@ function PanelShell({
         <div className={SHELL}>
             <div
                 className={cn(
-                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-1.5',
+                    'flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1.5',
                     LINE,
                 )}
             >
@@ -205,7 +205,8 @@ function PanelShell({
                     <Bone w={titleW} h={10} />
                 </span>
                 {actions && (
-                    <span className="ml-auto flex flex-wrap items-center gap-2">{actions}</span>
+                    // Like Panel: a header that wraps puts the actions on their own row, from the left
+                    <span className="flex flex-wrap items-center gap-2">{actions}</span>
                 )}
             </div>
             <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -216,7 +217,7 @@ function PanelShell({
 }
 
 /**
- * The "will appear here" state, element for element: a 56px icon tile, the title on its 24px line
+ * The "will appear here" state, element for element: the 104px picture (EmptyArt), the title on its 24px line
  * (16px below), then the text lines (20px each, 4px below), centred in a box of max-w-sm. In a card
  * it sits in the same scrolling area as the real one, so the centre (and its scrollbar room) match.
  */
@@ -234,7 +235,9 @@ function EmptyState({
     const state = (
         <div className="grid min-h-0 flex-1 place-items-center p-8">
             <div className="flex w-full max-w-sm flex-col items-center">
-                <span className="sk size-14 rounded-2xl" />
+                <span className="flex h-[104px] w-[180px] items-center justify-center">
+                    <span className="sk h-20 w-[78px] rounded-xl" />
+                </span>
                 <span className="mt-4 flex h-6 w-full items-center justify-center">
                     <Bone w={240} h={14} />
                 </span>
@@ -508,7 +511,7 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                 titleW={60}
                 actions={
                     <>
-                        <Select label={24} w={selectW} />
+                        <Select label={27} w={selectW} />
                         <Btn w={74} />
                     </>
                 }
@@ -669,6 +672,202 @@ function RsaSkeleton() {
             </Bar>
             <EmptyState />
         </CardShell>
+    );
+}
+
+function SshSkeleton() {
+    return (
+        <CardShell>
+            <Bar className="gap-x-4" actions={<Btn w={141} />}>
+                <Select label={28} w={193} />
+                <span className="flex items-center gap-2">
+                    <Bone w={55} h={8} />
+                    <span className={cn('h-8 w-40 rounded-lg border', LINE)} />
+                </span>
+                <Select label={62} w={105} />
+            </Bar>
+            <EmptyState lines={3} />
+        </CardShell>
+    );
+}
+
+/** The CSP builder: the policy box, then a row per directive (name, chips, add box); checks on the right. */
+const CSP_ROWS: [name: number, about: number, chips: number[]][] = [
+    [62, 150, [75, 75]],
+    [56, 34, [75, 75]],
+    [52, 140, [75, 75]],
+    [44, 40, [75, 68, 75]],
+    [50, 30, [75, 68, 75]],
+    [70, 190, [75, 75]],
+    [56, 70, [75, 68, 75]],
+    [62, 110, [75, 75]],
+];
+function CspSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={62}>
+                <div className={cn('grid gap-1 border-b px-4 py-3', LINE)}>
+                    <span className="flex h-4 items-center">
+                        <Bone w={190} h={8} />
+                    </span>
+                    <span className={cn('h-[76px] rounded-lg border', LINE)} />
+                </div>
+                {CSP_ROWS.map(([name, about, chips], i) => (
+                    <div
+                        key={i}
+                        className="grid gap-1.5 border-b border-slate-100 px-4 py-2.5 dark:border-white/5"
+                    >
+                        <span className="flex flex-wrap gap-x-2">
+                            <span className="flex h-4 items-center">
+                                <Bone w={name} h={8} />
+                            </span>
+                            {/* long descriptions wrap to a second line on phones */}
+                            <span
+                                className={cn(
+                                    'flex h-4 items-center',
+                                    about >= 150 && 'max-sm:basis-full',
+                                )}
+                            >
+                                <Bone w={about} h={8} />
+                            </span>
+                        </span>
+                        {/* on phones the add box drops under the chips */}
+                        <span className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
+                            <span className="flex gap-1.5">
+                                {chips.map((w, j) => (
+                                    <span
+                                        key={j}
+                                        className={cn('h-7 rounded-md border border-dashed', LINE)}
+                                        style={{ width: w }}
+                                    />
+                                ))}
+                            </span>
+                            <span className={cn('h-7 w-36 rounded-md border', LINE)} />
+                        </span>
+                    </div>
+                ))}
+            </PanelShell>
+            <PanelShell titleW={40}>
+                <EmptyState lines={4} />
+            </PanelShell>
+        </div>
+    );
+}
+
+/** .gitignore: the search box, then each group's ticks (16 languages, 10 frameworks…); the file on the right. */
+const GITIGNORE_GROUPS: [legend: number, count: number][] = [
+    [62, 16],
+    [74, 10],
+    [36, 7],
+    [112, 3],
+    [46, 6],
+];
+function GitignoreSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={68}>
+                <div className={cn('shrink-0 border-b p-3', LINE)}>
+                    <Field />
+                </div>
+                <div className="ws-scroll min-h-0 flex-1 overflow-y-auto">
+                    {GITIGNORE_GROUPS.map(([legend, count], i) => (
+                        <div key={i} className="px-4 pt-3 pb-2">
+                            <span className="flex h-7 items-end pb-1">
+                                <Bone w={legend} h={8} />
+                            </span>
+                            <span className="grid grid-cols-2 gap-1.5 pt-2 sm:grid-cols-3">
+                                {Array.from({ length: count }, (_, j) => (
+                                    <span key={j} className={cn('h-8 rounded-lg border', LINE)} />
+                                ))}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </PanelShell>
+            <PanelShell titleW={60}>
+                <EmptyState card lines={3} phoneLines={4} />
+            </PanelShell>
+        </div>
+    );
+}
+
+/** License: year and holder, a row per license (name, tags, when to pick it); the text on the right. */
+const LICENSE_ROWS: [name: number, tags: number[], pick: number][] = [
+    [25, [70], 280],
+    [76, [70, 77], 300],
+    [74, [62, 77], 380],
+    [170, [62, 77], 390],
+    [84, [70], 200],
+    [84, [70], 340],
+    [24, [70], 220],
+    [90, [86], 230],
+];
+const MIT_LINES = [
+    80, 0, 200, 0, 470, 470, 470, 440, 400, 0, 470, 230, 0, 470, 450, 470, 450, 470, 470, 80,
+];
+function LicenseSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={50}>
+                <div className={cn('flex shrink-0 flex-wrap gap-2 border-b p-3', LINE)}>
+                    <Field className="sm:max-w-36" />
+                    <Field />
+                </div>
+                {LICENSE_ROWS.map(([name, tags, pick], i) => (
+                    <div
+                        key={i}
+                        className="flex items-start gap-3 border-b border-slate-100 px-4 py-2.5 dark:border-white/5"
+                    >
+                        <span className={cn('mt-1 size-3.5 shrink-0 rounded-full border', LINE)} />
+                        <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
+                            <span className="flex flex-wrap items-center gap-1.5">
+                                <span className="flex h-5 items-center">
+                                    <Bone w={name} h={10} />
+                                </span>
+                                {tags.map((w, j) => (
+                                    <span
+                                        key={j}
+                                        className={cn('h-5 rounded-full border', LINE)}
+                                        style={{ width: w }}
+                                    />
+                                ))}
+                            </span>
+                            <span className="flex h-4 items-center">
+                                <Bone w={pick} h={8} className="max-w-full" />
+                            </span>
+                            {/* Long ones wrap to a second line on phones */}
+                            {pick >= 250 && (
+                                <span className="-mt-0.5 flex h-4 items-center sm:hidden">
+                                    <Bone w={pick - 220} h={8} />
+                                </span>
+                            )}
+                        </span>
+                    </div>
+                ))}
+            </PanelShell>
+            <PanelShell
+                titleW={56}
+                actions={
+                    <>
+                        <Btn w={74} />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <div className={cn('border-b px-4 py-2', LINE)}>
+                    <span className="flex h-4 items-center">
+                        <Bone w={250} h={8} />
+                    </span>
+                </div>
+                <div className="grid px-1 py-3">
+                    {MIT_LINES.map((w, i) => (
+                        <span key={i} className="flex h-6 items-center px-3">
+                            {w > 0 && <Bone w={w} h={8} className="max-w-full" />}
+                        </span>
+                    ))}
+                </div>
+            </PanelShell>
+        </div>
     );
 }
 
@@ -943,6 +1142,7 @@ function ConverterSkeleton({
     rows,
     body,
     empty = false,
+    emptyLines,
 }: {
     fieldWidth: string;
     controls?: ReactNode;
@@ -951,6 +1151,8 @@ function ConverterSkeleton({
     /** The page's own result outline, in place of value rows. */
     body?: ReactNode;
     empty?: boolean;
+    /** Lines of the empty state's text: [desktop, phone]. */
+    emptyLines?: [number, number];
 }) {
     return (
         <CardShell>
@@ -961,7 +1163,11 @@ function ConverterSkeleton({
                 <BarField className={fieldWidth} />
                 {controls}
             </Bar>
-            {empty ? <EmptyState card /> : (body ?? <ValueRowsSkeleton rows={rows} />)}
+            {empty ? (
+                <EmptyState card lines={emptyLines?.[0]} phoneLines={emptyLines?.[1]} />
+            ) : (
+                (body ?? <ValueRowsSkeleton rows={rows} />)
+            )}
         </CardShell>
     );
 }
@@ -1366,6 +1572,38 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
     );
 }
 
+function AesSkeleton({ decrypt }: { decrypt: boolean }) {
+    return (
+        <div className={SPLIT}>
+            <Editor
+                titleW={decrypt ? 99 : 29}
+                lines={[decrypt ? 70 : 40]}
+                header={
+                    // The password beside the title, then Clear
+                    <div className={cn(EDITOR_HEAD, LINE)}>
+                        <span className="flex min-w-0 flex-1 items-center gap-3">
+                            <Bone w={decrypt ? 99 : 29} h={10} className="max-sm:hidden" />
+                            <Field eye />
+                        </span>
+                        <Btn w={70} quiet phoneW={63} />
+                    </div>
+                }
+                footer={
+                    !decrypt && (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+                            <Select label={38} w={196} />
+                            <Select label={22} w={106} />
+                        </div>
+                    )
+                }
+            />
+            <PanelShell titleW={decrypt ? 71 : 70}>
+                <EmptyState lines={3} />
+            </PanelShell>
+        </div>
+    );
+}
+
 const TOTP_SELECTS = (
     <>
         <Select label={32} w={91} />
@@ -1553,6 +1791,15 @@ function ImageSkeleton({ task }: { task: TaskId }) {
                 <Num label={9} w={96} />
                 <Select label={40} w={83} />
             </>
+        ) : task === 'image-palette' ? (
+            <>
+                <Select label={44} w={57} />
+                <span className="flex gap-1.5">
+                    {[78, 46, 69, 55].map((w) => (
+                        <Btn key={w} w={w} h={28} icon={false} />
+                    ))}
+                </span>
+            </>
         ) : task === 'image-compress' ? (
             <>
                 <Select label={40} w={83} />
@@ -1564,23 +1811,27 @@ function ImageSkeleton({ task }: { task: TaskId }) {
     return (
         <div className={SPLIT}>
             <PanelShell titleW={36} actions={<Btn w={86} />}>
-                <EmptyState phoneLines={3} />
+                <EmptyState lines={3} phoneLines={3} />
             </PanelShell>
             <PanelShell
                 titleW={64}
                 actions={
-                    task !== 'image-favicon' && (
+                    task !== 'image-favicon' &&
+                    task !== 'qr-read' &&
+                    (task === 'image-exif' ? (
+                        <SplitBtn />
+                    ) : (
                         <>
                             <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
                                 {settings}
                             </span>
                             <SplitBtn />
                         </>
-                    )
+                    ))
                 }
             >
                 <EmptyState
-                    lines={task === 'image-favicon' ? 3 : 2}
+                    lines={['image-favicon', 'qr-read', 'image-exif'].includes(task) ? 3 : 2}
                     phoneLines={task === 'image-resize' ? 3 : 4}
                 />
             </PanelShell>
@@ -1626,6 +1877,9 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'jwt-decode':
         case 'jwt-sign':
             return <JwtSkeleton sign={task === 'jwt-sign'} />;
+        case 'aes-encrypt':
+        case 'aes-decrypt':
+            return <AesSkeleton decrypt={task === 'aes-decrypt'} />;
         case 'totp-code':
         case 'totp-setup':
             return <TotpSkeleton setup={task === 'totp-setup'} />;
@@ -1640,6 +1894,9 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'image-compress':
         case 'image-convert':
         case 'image-favicon':
+        case 'image-palette':
+        case 'image-exif':
+        case 'qr-read':
             return <ImageSkeleton task={task} />;
         case 'lorem-generate':
             return <LoremSkeleton />;
@@ -1659,6 +1916,117 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     empty
                 />
             );
+        case 'timestamp-diff':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-48"
+                    controls={
+                        <>
+                            <BarField className="sm:max-w-48" />
+                            <Check w={118} />
+                            <BarField className="sm:max-w-sm" />
+                        </>
+                    }
+                    empty
+                    emptyLines={[1, 2]}
+                />
+            );
+        case 'timestamp-add':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-48"
+                    controls={
+                        <>
+                            <Select w={73} />
+                            <Num label={44} />
+                            <Select label={14} w={78} />
+                        </>
+                    }
+                    empty
+                    emptyLines={[1, 2]}
+                />
+            );
+        case 'semver-check':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-xs"
+                    controls={<BarField className="sm:max-w-sm" />}
+                    empty
+                    emptyLines={[1, 2]}
+                />
+            );
+        case 'password-cost':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="hidden"
+                    controls={<Select label={55} w={87} />}
+                    actions={<Btn w={113} />}
+                    empty
+                    emptyLines={[2, 3]}
+                />
+            );
+        case 'semver-sort':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={56} lines={[]} clearOnly />
+                    <PanelShell titleW={44} actions={<Select w={118} />}>
+                        <div className={cn('shrink-0 border-b p-3', LINE)}>
+                            <Field />
+                        </div>
+                        <EmptyState card lines={1} phoneLines={2} />
+                    </PanelShell>
+                </div>
+            );
+        case 'semver-api':
+            return <JsonApiSkeleton selectW={141} />;
+        case 'gitignore-generate':
+            return <GitignoreSkeleton />;
+        case 'license-generate':
+            return <LicenseSkeleton />;
+        case 'docker-to-compose':
+        case 'compose-to-docker':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={task === 'docker-to-compose' ? 76 : 98} lines={[]} clearOnly />
+                    <PanelShell titleW={task === 'docker-to-compose' ? 98 : 76}>
+                        <EmptyState card lines={3} phoneLines={5} />
+                    </PanelShell>
+                </div>
+            );
+        case 'msgpack-decode':
+        case 'cbor-decode':
+        case 'protobuf-decode':
+            return (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={
+                            { 'msgpack-decode': 92, 'cbor-decode': 38, 'protobuf-decode': 56 }[task]
+                        }
+                        lines={[]}
+                        clearOnly
+                        action={<Select w={77} />}
+                    />
+                    <PanelShell titleW={36}>
+                        <EmptyState card lines={3} phoneLines={4} />
+                    </PanelShell>
+                </div>
+            );
+        case 'msgpack-encode':
+        case 'cbor-encode':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={36} lines={[]} clearOnly />
+                    <PanelShell titleW={task === 'msgpack-encode' ? 92 : 38}>
+                        <EmptyState card lines={3} phoneLines={task === 'msgpack-encode' ? 4 : 3} />
+                    </PanelShell>
+                </div>
+            );
+        case 'project-files-api':
+            return <JsonApiSkeleton selectW={148} />;
+        case 'docker-api':
+            return <JsonApiSkeleton selectW={183} />;
+        case 'binary-api':
+            return <JsonApiSkeleton selectW={180} />;
         case 'tz-world-clock':
             return <WorldClockSkeleton />;
         case 'unit-data':
@@ -1821,9 +2189,30 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'xml-api':
         case 'yaml-api':
         case 'css-api':
+        case 'js-api':
         case 'html-api':
         case 'sql-api':
             return <JsonApiSkeleton />;
+        case 'csv-from-excel':
+            return (
+                <div className={SPLIT}>
+                    <PanelShell titleW={68} actions={<Btn w={86} />}>
+                        <EmptyState lines={2} phoneLines={3} />
+                    </PanelShell>
+                    <PanelShell titleW={40} actions={<Select w={74} />}>
+                        <EmptyState card lines={3} phoneLines={4} />
+                    </PanelShell>
+                </div>
+            );
+        case 'csv-to-excel':
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={30} lines={[]} clearOnly />
+                    <PanelShell titleW={40}>
+                        <EmptyState card lines={3} phoneLines={3} />
+                    </PanelShell>
+                </div>
+            );
         // The Task dropdown is as wide as the first task's name
         case 'csv-api':
             return <JsonApiSkeleton selectW={110} />;
@@ -1898,6 +2287,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'lorem-api':
             return <JsonApiSkeleton selectW={102} />;
         case 'jwt-api':
+        case 'encrypt-api':
             return <JsonApiSkeleton selectW={94} />;
         case 'totp-api':
             return <JsonApiSkeleton selectW={80} />;
@@ -2055,6 +2445,16 @@ function networkSkeleton(task: TaskId): ReactNode {
                     body={<EmptyState />}
                 />
             );
+        case 'headers-security':
+            return (
+                <ConverterSkeleton
+                    fieldWidth="sm:max-w-md"
+                    actions={<Btn w={81} />}
+                    body={<EmptyState lines={4} phoneLines={6} />}
+                />
+            );
+        case 'csp-build':
+            return <CspSkeleton />;
         case 'ssl-check':
             return (
                 <ConverterSkeleton
@@ -2307,6 +2707,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             break;
         case 'rsa-generate':
             page = <RsaSkeleton />;
+            break;
+        case 'ssh-generate':
+            page = <SshSkeleton />;
             break;
         default:
             page = utilitySkeleton(task) ?? <EmptyState />;

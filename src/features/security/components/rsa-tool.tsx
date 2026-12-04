@@ -180,7 +180,7 @@ export default function RsaTool({ operation }: { operation: Operation }) {
 }
 
 /** One key: its name, Copy and Download, then the key text filling the rest of the column. */
-function KeyBlock({
+export function KeyBlock({
     label,
     detail,
     text,

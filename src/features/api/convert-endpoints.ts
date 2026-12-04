@@ -37,6 +37,16 @@ import {
     timestampRows,
 } from '@/features/utilities/convert';
 import {
+    addedRows,
+    addTo,
+    dayOf,
+    difference,
+    differenceRows,
+    rowsText as datesText,
+    type Unit,
+    UNITS,
+} from '@/features/utilities/dates';
+import {
     clockAt,
     type Country,
     countryMatches,
@@ -115,6 +125,18 @@ const stamp = (input: string, inZone: string) => {
         inZone: { zone: inZone, text: value('Your time') },
     });
 };
+const day = (about: string) =>
+    z
+        .string()
+        .refine((v) => dayOf(v) !== null, 'Not a real date: use YYYY-MM-DD, like 2025-03-31')
+        .describe(`${about}, YYYY-MM-DD`);
+const holidays = z
+    .array(z.string().refine((v) => dayOf(v) !== null, 'Holidays are dates as YYYY-MM-DD'))
+    .max(1000)
+    .default([])
+    .describe('Days off to skip as business days, YYYY-MM-DD');
+const holidaySet = (list: string[]) => new Set(list.map((d) => dayOf(d)!));
+
 const stampOptions = z.object({ zone: zone('UTC', 'Also write the moment in this zone') });
 const STAMP_RESULT = {
     unix: 1700000000,
@@ -163,6 +185,104 @@ export const TIMESTAMP_ENDPOINTS: Endpoint[] = [
             body: { options: { zone: 'Asia/Tokyo' } },
             result: STAMP_RESULT,
             varies: true,
+        },
+    },
+    {
+        slug: 'diff',
+        task: 'timestamp-diff',
+        summary: 'Date difference',
+        description:
+            'The time between two dates: years, months and days, total days, weeks, and business days (Monday to Friday, minus the holidays you send).',
+        input: 'none',
+        options: z.object({
+            start: day('The start date'),
+            end: day('The end date'),
+            includeEnd: z
+                .boolean()
+                .default(false)
+                .describe('Count the end date too (1st to 3rd is 3 days)'),
+            holidays,
+        }),
+        run: (o) => {
+            const d = difference(o.start as string, o.end as string, {
+                includeEnd: o.includeEnd as boolean,
+                holidays: holidaySet(o.holidays as string[]),
+            });
+            return carrying(datesText(differenceRows(d)), 'date-difference.txt', d);
+        },
+        shape: asData,
+        example: {
+            body: {
+                options: {
+                    start: '2025-12-22',
+                    end: '2026-01-05',
+                    holidays: ['2025-12-25', '2025-12-26', '2026-01-01'],
+                },
+            },
+            result: {
+                start: '2025-12-22',
+                end: '2026-01-05',
+                backwards: false,
+                years: 0,
+                months: 0,
+                days: 14,
+                text: '14 days',
+                totalDays: 14,
+                weeks: 2,
+                weeksDays: 0,
+                totalHours: 336,
+                businessDays: 7,
+                weekendDays: 4,
+                holidays: 3,
+            },
+        },
+    },
+    {
+        slug: 'add',
+        task: 'timestamp-add',
+        summary: 'Add to a date',
+        description:
+            'A date plus or minus days, weeks, months, years or business days. Months keep the day or fall back to the month’s last day (January 31 + 1 month is February 28); business days skip weekends and the holidays you send.',
+        input: 'none',
+        options: z.object({
+            start: day('The start date'),
+            amount: z
+                .number()
+                .int()
+                .min(-100_000)
+                .max(100_000)
+                .describe('How many; negative to go back'),
+            unit: z
+                .enum(UNITS)
+                .default('days')
+                .describe(`One of: ${UNITS.join(', ')}`),
+            holidays,
+        }),
+        run: (o) => {
+            const a = addTo(
+                o.start as string,
+                o.amount as number,
+                o.unit as Unit,
+                holidaySet(o.holidays as string[]),
+            );
+            return carrying(datesText(addedRows(a)), 'date.txt', a);
+        },
+        shape: asData,
+        example: {
+            body: {
+                options: {
+                    start: '2025-12-23',
+                    amount: 3,
+                    unit: 'business days',
+                    holidays: ['2025-12-25', '2025-12-26'],
+                },
+            },
+            result: {
+                start: '2025-12-23',
+                result: '2025-12-30',
+                weekday: 'Tuesday',
+                calendarDays: 7,
+            },
         },
     },
 ];

@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { toJsonPatch, unifiedDiff, validateAgainstSchema, type Json } from '@/features/json/engine';
+import {
+    CODE_LANGUAGES,
+    toJsonPatch,
+    unifiedDiff,
+    validateAgainstSchema,
+    type CodeLanguage,
+    type Json,
+} from '@/features/json/engine';
 import { queryJsonPath } from '@/features/json/engine/jsonpath';
 import type { TaskOptions } from '@/features/json/tasks/options';
 
@@ -307,6 +314,41 @@ export const JSON_ENDPOINTS: Endpoint[] = [
             result: {
                 output: 'export interface Person {\n  name: string;\n  age: number;\n}',
                 interfaces: 1,
+            },
+        },
+    },
+    {
+        slug: 'code',
+        task: 'json-code',
+        summary: 'Code types',
+        description:
+            'Types that describe the data in Go (structs with json tags), Python (dataclasses), Zod, Rust (serde structs) or C# (records). The objects in a list are merged: missing keys become optional, nulls nullable.',
+        input: 'json',
+        output: 'text',
+        options: z.object({
+            language: z
+                .enum(CODE_LANGUAGES.map((l) => l.value) as [CodeLanguage, ...CodeLanguage[]])
+                .default('go')
+                .describe('go, python, zod, rust or csharp'),
+            rootName: z
+                .string()
+                .regex(/^[A-Za-z_]\w*$/, 'A type name: letters, digits and _')
+                .max(64)
+                .default('Root')
+                .describe('Name of the top-level type'),
+        }),
+        apply: (o, into) => {
+            into.codeLanguage = o.language as CodeLanguage;
+            into.rootName = o.rootName as string;
+        },
+        shape: ({ result }) => ({ output: result.copy ?? '' }),
+        example: {
+            body: {
+                input: '[{"id":1,"name":"Ada"},{"id":2,"name":"Grace","email":null}]',
+                options: { language: 'go', rootName: 'User' },
+            },
+            result: {
+                output: 'type UserItem struct {\n\tId    int64       `json:"id"`\n\tName  string      `json:"name"`\n\tEmail interface{} `json:"email,omitempty"`\n}\n\ntype User []UserItem',
             },
         },
     },

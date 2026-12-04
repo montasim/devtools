@@ -18,6 +18,8 @@ import {
 import { useUiStore } from '@/stores/ui-store';
 
 import {
+    CODE_LANGUAGES,
+    type CodeLanguage,
     CSV_DELIMITERS,
     type CsvDelimiter,
     type CsvDelimiterOption,
@@ -195,6 +197,16 @@ export function TaskOptionsBar({
                     onChange={(v) => setOption('rootName', v)}
                 />
             );
+        case 'json-code':
+            return (
+                <>
+                    <CodeLanguageControl options={options} setOption={setOption} />
+                    <TypeNameField
+                        value={options.rootName}
+                        onChange={(v) => setOption('rootName', v)}
+                    />
+                </>
+            );
         case 'schema':
             return (
                 <OptionSeg
@@ -214,6 +226,7 @@ export function TaskOptionsBar({
             return <TreeControls />;
         case 'css-format':
         case 'html-format':
+        case 'js-format':
         case 'xml-format':
         case 'xml-to-json':
         case 'yaml-to-json':
@@ -389,6 +402,7 @@ export function TaskOptionsBar({
         case 'sql-compare':
         case 'css-compare':
         case 'html-compare':
+        case 'js-compare':
         case 'text-diff':
         case 'md-compare': {
             const xml = task === 'xml-compare';
@@ -399,6 +413,7 @@ export function TaskOptionsBar({
                 'md-compare',
                 'css-compare',
                 'html-compare',
+                'js-compare',
                 'text-diff',
             ].includes(task);
             return (
@@ -463,6 +478,7 @@ export const hasTaskOptions = (task: TaskId) =>
     [
         'format',
         'typescript',
+        'json-code',
         'json-query',
         'schema',
         'tree',
@@ -496,6 +512,8 @@ export const hasTaskOptions = (task: TaskId) =>
         'css-compare',
         'html-format',
         'html-compare',
+        'js-format',
+        'js-compare',
         'text-case',
         'text-clean',
         'text-diff',
@@ -595,6 +613,30 @@ function GroupControl({
                 {groups.map((g) => (
                     <SelectItem key={g} value={g}>
                         {g}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+/** Code types: the language to write them in. */
+function CodeLanguageControl({
+    options,
+    setOption,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
+    return (
+        <Select
+            value={options.codeLanguage ?? 'go'}
+            onValueChange={(v) => setOption('codeLanguage', v as CodeLanguage)}
+        >
+            <SelectTrigger aria-label="Language" className="h-8 pr-9 pl-3 text-xs">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {CODE_LANGUAGES.map((l) => (
+                    <SelectItem key={l.value} value={l.value}>
+                        {l.label}
                     </SelectItem>
                 ))}
             </SelectContent>

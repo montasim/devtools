@@ -41,7 +41,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Pick a task',
-                body: 'Format, Minify, Validate, Schema, Tree view, Inspect, or a conversion to TypeScript, YAML, CSV, XML, TOON or an escaped string. Your input stays when you switch.',
+                body: 'Format, Minify, Validate, Schema, Tree view, Inspect, or a conversion to TypeScript, code types (Go, Python, Zod, Rust, C#), YAML, CSV, XML, TOON or an escaped string. Your input stays when you switch.',
             },
             {
                 title: 'Fix errors in place',
@@ -364,6 +364,36 @@ function apiGuide({
 }
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'json-code': {
+        intro: 'Types for your JSON in Go, Python, Zod, Rust or C#, ready to paste into your code.',
+        steps: [
+            {
+                title: 'Paste the JSON',
+                body: 'Paste or drop JSON on the left: an object, or a list of them.',
+            },
+            {
+                title: 'Pick a language',
+                body: 'Choose Go structs, Python dataclasses, a Zod schema, Rust structs (serde) or C# records in the result header, and set the Type name.',
+            },
+            {
+                title: 'Copy or download',
+                body: 'Copy the code, or download it as a file named after the type.',
+            },
+        ],
+        settings: [
+            { name: 'Language', about: 'Go, Python, Zod, Rust or C#.' },
+            {
+                name: 'Type name',
+                about: 'The name of the top-level type and of the downloaded file. Left empty, it is Root. A top-level list gets an item type (RootItem) and the list itself.',
+            },
+        ],
+        tips: [
+            'The objects in a list are merged: a key missing from some items becomes optional, and a null makes a field nullable (a pointer in Go, Optional in Python, Option in Rust, ? in C#).',
+            'Values of mixed types become the language’s “any value”: interface{}, Any, z.any(), serde_json::Value or object.',
+            'Keys that aren’t valid names keep their JSON name through a tag or attribute (json:"first-name", rename, JsonPropertyName); Python notes it in a comment.',
+            'Identical shapes share one type, so a repeated address is written once.',
+        ],
+    },
     'json-query': {
         intro: 'Find values in JSON with a JSONPath query: each match is listed with its path.',
         steps: [
@@ -399,7 +429,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'json-api': apiGuide({
         page: 'JSON',
         tool: 'json',
-        tasks: 'Format, Minify, Validate, Compare, Schema, Tree view, Inspect, TypeScript, YAML, CSV, XML, TOON and the string tasks',
+        tasks: 'Format, Minify, Validate, Compare, Schema, Tree view, Inspect, TypeScript, Code types, YAML, CSV, XML, TOON and the string tasks',
         validate:
             'Validate answers bad JSON with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
     }),
@@ -434,9 +464,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'csv-api': apiGuide({
         page: 'CSV',
         tool: 'csv',
-        tasks: 'Table view, Format, Validate, To JSON, From JSON and Compare',
+        tasks: 'Table view, Format, Validate, To JSON, From JSON, From Excel, To Excel and Compare',
         validate:
-            'The delimiter is found by itself; set options.delimiter when a file is read wrongly. Validate answers unreadable CSV with 200 and valid: false.',
+            'The delimiter is found by itself; set options.delimiter when a file is read wrongly. Validate answers unreadable CSV with 200 and valid: false. From Excel takes the file as base64 (up to 3 MB); To Excel answers with base64, or the file itself with ?raw=1.',
     }),
     'sql-api': apiGuide({
         page: 'SQL',
@@ -537,9 +567,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             'Generated passphrases are made on the server for the call and not kept, and are left out of what you save or share. Word list comes in pages: limit (up to 1,000) and offset; next is the offset of the following page, null on the last.',
     }),
     'rsa-api': apiGuide({
-        page: 'RSA keys',
+        page: 'SSH & RSA keys',
         tool: 'rsa-key',
-        tasks: 'Generate',
+        tasks: 'SSH and RSA',
         validate:
             'The key pair is made on the server for the call and not kept. Store the private key safely: it is left out of what you save or share.',
     }),
@@ -549,6 +579,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Decode, Verify and Sign',
         validate:
             'Decode never checks the signature: use verify with the secret or public key. A token that isn’t three base64url parts is answered with 422.',
+    }),
+    'encrypt-api': apiGuide({
+        page: 'Encrypt / decrypt',
+        tool: 'encrypt',
+        tasks: 'Encrypt and Decrypt',
+        validate:
+            'Send password or key in options. They travel to the server with the call and are used only for it: never stored or logged. To keep the password off the server entirely, use the page, which works in your browser. A wrong password is answered with 422.',
     }),
     'totp-api': apiGuide({
         page: 'TOTP / 2FA',
@@ -584,6 +621,34 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Name',
         validate:
             'The title becomes lowercase words joined by dashes (at most 50 characters); the ticket ID is kept as written.',
+    }),
+    'semver-api': apiGuide({
+        page: 'Semver',
+        tool: 'semver',
+        tasks: 'Check a version, Sort versions and Bump',
+        validate:
+            'Versions are major.minor.patch with an optional pre-release and build (a leading v is fine). A version or range that can’t be read is answered with 422.',
+    }),
+    'project-files-api': apiGuide({
+        page: '.gitignore & license',
+        tool: 'project-files',
+        tasks: '.gitignore, the template list and License',
+        validate:
+            'Template ids come from the templates call; an unknown one is answered with 422 naming it. A license id that isn’t offered, or a year that isn’t one, is a 400.',
+    }),
+    'binary-api': apiGuide({
+        page: 'MessagePack, CBOR & Protobuf',
+        tool: 'binary',
+        tasks: 'MessagePack → JSON, JSON → MessagePack, CBOR → JSON, JSON → CBOR and Protobuf → JSON',
+        validate:
+            'Send bytes as hex or base64 text (options.as forces one); encoders take JSON and answer with hex and base64, or the file itself with ?raw=1. Bytes that end early or don’t follow the format are answered with 422 saying where.',
+    }),
+    'docker-api': apiGuide({
+        page: 'Docker run ↔ Compose',
+        tool: 'docker',
+        tasks: 'Run → Compose and Compose → run',
+        validate:
+            'Send the commands or the compose file as text. No docker run found, an unclosed quote or YAML that can’t be read is answered with 422; what didn’t carry over comes back in notes.',
     }),
     'chmod-api': apiGuide({
         page: 'chmod calculator',
@@ -624,6 +689,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Format, Minify and Compare',
         validate:
             'Broken CSS (a rule that never closes) is answered with 422. Compare takes a and b; ignoreSpace leaves out indentation and blank lines.',
+    }),
+    'js-api': apiGuide({
+        page: 'JavaScript',
+        tool: 'javascript',
+        tasks: 'Format, Minify, Validate and Compare',
+        validate:
+            'Validate always answers 200: valid is false and error gives the line, column and a hint. Minify answers 422 for code that doesn’t parse, TypeScript included. Compare takes a and b.',
     }),
     'html-api': apiGuide({
         page: 'HTML',
@@ -718,9 +790,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'headers-api': apiGuide({
         page: 'HTTP headers',
         tool: 'http-headers',
-        tasks: 'Parse',
+        tasks: 'Parse, Security check and CSP',
         validate:
-            'The first line may be a request or status line. Only responses get security findings, each with the header to add.',
+            'The first line may be a request or status line. Only responses get security findings, each with the header to add. Security check fetches from this server, public addresses only; CSP check and CSP build take a policy or its directives.',
     }),
     'ua-api': apiGuide({
         page: 'User agent',
@@ -746,7 +818,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'timestamp-api': apiGuide({
         page: 'Timestamp',
         tool: 'timestamp',
-        tasks: 'Convert and Now',
+        tasks: 'Convert, Now, Date difference and Add to a date',
         validate:
             'A number under 1,000,000,000,000 is read as Unix seconds, a bigger one as milliseconds; anything else as a date. zone must be an IANA name such as Europe/London.',
     }),

@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { EmptyArt } from '@/features/api/components/page-art';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { highlight } from '@/features/json/engine';
 import { ago } from '@/features/library/format';
@@ -293,9 +294,10 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                         {requests === null ? (
                             <WorkSkeleton kind="inbox" label="Opening the inbox…" />
                         ) : !requests.length ? (
-                            <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                                No requests yet.
-                            </p>
+                            <div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                                <EmptyArt icon={SentIcon} />
+                                <p className="mt-2">No requests yet.</p>
+                            </div>
                         ) : (
                             <ul
                                 className="divide-y divide-slate-100 dark:divide-white/5"

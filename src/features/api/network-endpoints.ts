@@ -5,7 +5,8 @@ import { judgeCors } from '@/features/network/cors';
 import { LANGUAGES, type Language, parseCurl, toCode } from '@/features/network/curl';
 import { dnsQuery, readDns } from '@/features/network/dns-insights';
 import { cadence, feedChecks, parseFeed } from '@/features/network/feed';
-import { auditResponse, parseHeaders } from '@/features/network/headers';
+import { buildCsp, cspIssues, cspSnippets, parseCsp } from '@/features/network/csp';
+import { auditResponse, grade, parseHeaders, securityCheck } from '@/features/network/headers';
 import { INBOX_ID } from '@/features/network/inbox';
 import {
     binaryIp,
@@ -736,6 +737,30 @@ export const HTTP_HEADERS_ENDPOINTS: Endpoint[] = [
                     },
                     {
                         level: 'warn',
+                        title: 'No Permissions-Policy',
+                        detail: 'The page and its frames may ask for the camera, microphone or location. Add: camera=(), microphone=(), geolocation=()',
+                        tile: 'Permissions',
+                        status: 'Missing',
+                        fix: '# The page and its frames may ask for the camera, microphone or location.\nPermissions-Policy: camera=(), microphone=(), geolocation=()',
+                    },
+                    {
+                        level: 'warn',
+                        title: 'No Cross-Origin-Opener-Policy',
+                        detail: 'Pages it opens (or that open it) keep a handle on its window. Add: same-origin',
+                        tile: 'COOP',
+                        status: 'Missing',
+                        fix: '# Pages it opens (or that open it) keep a handle on its window.\nCross-Origin-Opener-Policy: same-origin',
+                    },
+                    {
+                        level: 'warn',
+                        title: 'No Cross-Origin-Resource-Policy',
+                        detail: 'Other sites can embed this response (images, scripts) and read side effects. Add: same-origin',
+                        tile: 'CORP',
+                        status: 'Missing',
+                        fix: '# Other sites can embed this response (images, scripts) and read side effects.\nCross-Origin-Resource-Policy: same-origin',
+                    },
+                    {
+                        level: 'warn',
                         title: 'X-Powered-By reveals the stack',
                         detail: '“Express” tells attackers what to try. Remove the header.',
                         tile: 'Stack hidden',
@@ -749,6 +774,217 @@ export const HTTP_HEADERS_ENDPOINTS: Endpoint[] = [
                         tile: 'Cookie sid',
                         status: 'No Secure, SameSite',
                         fix: '# Secure keeps it off HTTP, HttpOnly away from scripts, SameSite out of cross-site requests\nSet-Cookie: sid=abc; Path=/; HttpOnly; Secure; SameSite=Lax',
+                    },
+                ],
+            },
+        },
+    },
+    {
+        slug: 'security',
+        task: 'headers-security',
+        summary: 'Security check',
+        description:
+            'Fetch a page (public addresses only) and grade its security headers: HSTS, CSP, X-Content-Type-Options, framing, Referrer-Policy, Permissions-Policy, COOP and CORP (COEP when set), with the header line to add for each problem. Only the headers are read.',
+        input: 'text',
+        inputAbout: 'The page’s address (https:// is assumed when left out)',
+        options: noOptions,
+        run: async (_o, input) => {
+            const { fetchHeaders } = await net();
+            const r = await fetchHeaders({ data: { url: input.trim() } });
+            const c = securityCheck(r.headers, r.url);
+            const data = {
+                url: r.url,
+                status: r.status,
+                redirects: r.redirects,
+                grade: c.grade,
+                findings: c.findings,
+                headers: r.headers,
+            };
+            return carrying(JSON.stringify(data, null, 2), 'security-headers.json', data);
+        },
+        shape: asData,
+        example: {
+            body: { input: 'https://github.com' },
+            result: {
+                url: 'https://github.com/',
+                status: 200,
+                redirects: [],
+                grade: 'C',
+                findings: [
+                    {
+                        level: 'warn',
+                        title: 'No Permissions-Policy',
+                        detail: 'The page and its frames may ask for the camera, microphone or location. Add: camera=(), microphone=(), geolocation=()',
+                        tile: 'Permissions',
+                        status: 'Missing',
+                        fix: '# The page and its frames may ask for the camera, microphone or location.\nPermissions-Policy: camera=(), microphone=(), geolocation=()',
+                    },
+                    {
+                        level: 'good',
+                        title: 'Strict-Transport-Security',
+                        detail: 'max-age=31536000; includeSubdomains; preload',
+                        tile: 'HSTS',
+                        status: 'max-age=31536000; includeSubdomains; preload',
+                    },
+                ],
+                headers: [
+                    ['strict-transport-security', 'max-age=31536000; includeSubdomains; preload'],
+                ],
+            },
+            varies: true,
+            live: true,
+        },
+    },
+    {
+        slug: 'csp-check',
+        task: 'csp-build',
+        summary: 'Check a CSP',
+        description:
+            "A Content-Security-Policy read into directives and checked: unquoted keywords, 'unsafe-inline' or 'unsafe-eval' scripts, scripts from *, https: or data:, no object-src 'none', no base-uri, no frame-ancestors, unknown directives. Each problem comes with the line that fixes it.",
+        input: 'text',
+        inputAbout: 'The policy (a leading “Content-Security-Policy:” is fine)',
+        options: noOptions,
+        run: (_o, input) => {
+            const d = parseCsp(input);
+            if (!d.length)
+                throw new Error("No directives found: they look like script-src 'self'.");
+            const findings = cspIssues(d);
+            const data = {
+                policy: buildCsp(d),
+                grade: grade(findings),
+                directives: Object.fromEntries(d),
+                findings,
+            };
+            return carrying(data.policy, 'csp.txt', data);
+        },
+        shape: asData,
+        example: {
+            body: {
+                input: "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'",
+            },
+            result: {
+                policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'",
+                grade: 'F',
+                directives: {
+                    'default-src': ["'self'"],
+                    'script-src': ["'self'", "'unsafe-inline'"],
+                    'object-src': ["'none'"],
+                },
+                findings: [
+                    {
+                        level: 'bad',
+                        title: "'unsafe-inline' scripts",
+                        detail: 'Injected <script> tags and onclick=… run, which is what a CSP is meant to stop. Use nonces or hashes instead.',
+                        tile: 'Scripts',
+                        status: "'unsafe-inline' scripts",
+                        fix: '# Injected <script> tags and onclick=… run, which is what a CSP is meant to stop. Use nonces or hashes instead.',
+                    },
+                    {
+                        level: 'warn',
+                        title: 'No base-uri',
+                        detail: "An injected <base href> can send relative script addresses to another site. Add base-uri 'self' (it has no fallback).",
+                        tile: 'Base URI',
+                        status: 'No base-uri',
+                        fix: "# An injected <base href> can send relative script addresses to another site. Add base-uri 'self' (it has no fallback).\nbase-uri 'self';",
+                    },
+                    {
+                        level: 'warn',
+                        title: 'No frame-ancestors',
+                        detail: "Other sites can show this page in a frame (clickjacking). Add frame-ancestors 'none' or 'self'.",
+                        tile: 'Framing',
+                        status: 'No frame-ancestors',
+                        fix: "# Other sites can show this page in a frame (clickjacking). Add frame-ancestors 'none' or 'self'.\nframe-ancestors 'none';",
+                    },
+                    {
+                        level: 'good',
+                        title: "object-src 'none'",
+                        detail: 'Plugins (<object>, <embed>) can’t load.',
+                        tile: 'Plugins',
+                        status: "'none'",
+                    },
+                ],
+            },
+        },
+    },
+    {
+        slug: 'csp-build',
+        task: 'csp-build',
+        summary: 'Build a CSP',
+        description:
+            'A Content-Security-Policy from directives, with the header line, a <meta> tag, nginx and Apache config, and its checks.',
+        input: 'none',
+        options: z.object({
+            directives: z
+                .record(z.string().regex(/^[a-z-]+$/), z.array(z.string().min(1).max(512)).max(50))
+                .refine((d) => Object.keys(d).length > 0, 'Give at least one directive')
+                .describe(
+                    'Each directive with its sources, like {"script-src": ["\'self\'"]}; [] for a flag like upgrade-insecure-requests',
+                ),
+        }),
+        run: (o) => {
+            const d = Object.entries(o.directives as Record<string, string[]>);
+            const policy = buildCsp(d);
+            const findings = cspIssues(d);
+            const data = {
+                policy,
+                grade: grade(findings),
+                snippets: Object.fromEntries(cspSnippets(policy).map((s) => [s.label, s.text])),
+                findings,
+            };
+            return carrying(`Content-Security-Policy: ${policy}`, 'csp.txt', data);
+        },
+        shape: asData,
+        example: {
+            body: {
+                options: {
+                    directives: {
+                        'default-src': ["'self'"],
+                        'img-src': ["'self'", 'data:'],
+                        'object-src': ["'none'"],
+                        'base-uri': ["'self'"],
+                        'frame-ancestors': ["'none'"],
+                    },
+                },
+            },
+            result: {
+                policy: "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+                grade: 'A',
+                snippets: {
+                    'HTTP header':
+                        "Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+                    'HTML <meta>':
+                        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\">",
+                    nginx: "add_header Content-Security-Policy \"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\" always;",
+                    Apache: "Header always set Content-Security-Policy \"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\"",
+                },
+                findings: [
+                    {
+                        level: 'good',
+                        title: 'Scripts are limited',
+                        detail: 'Scripts run only from the sources listed.',
+                        tile: 'Scripts',
+                        status: "'self'",
+                    },
+                    {
+                        level: 'good',
+                        title: "object-src 'none'",
+                        detail: 'Plugins (<object>, <embed>) can’t load.',
+                        tile: 'Plugins',
+                        status: "'none'",
+                    },
+                    {
+                        level: 'good',
+                        title: 'base-uri set',
+                        detail: 'A <base> tag can’t point relative links elsewhere.',
+                        tile: 'Base URI',
+                        status: "'self'",
+                    },
+                    {
+                        level: 'good',
+                        title: 'frame-ancestors set',
+                        detail: 'Only the listed sites may frame this page.',
+                        tile: 'Framing',
+                        status: "'none'",
                     },
                 ],
             },

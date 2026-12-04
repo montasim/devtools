@@ -146,7 +146,7 @@ export function TextBox({
     icon: IconSvgElement;
     className?: string;
     mono?: boolean;
-    type?: 'text' | 'url' | 'search' | 'datetime-local';
+    type?: 'text' | 'url' | 'search' | 'datetime-local' | 'date';
     onEnter?: () => void;
     /** Shown in red at the end of the box (what is wrong with the input). */
     invalid?: string;

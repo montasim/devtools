@@ -2,6 +2,7 @@
  * Raw HTTP headers, as pasted from DevTools, curl -i or a server log: what kind of message it is,
  * what each header does, and (for responses) which security headers are missing.
  */
+import { cspIssues, parseCsp } from './csp';
 
 export type HeaderGroup =
     | 'General'
@@ -244,7 +245,8 @@ export function auditResponse(headers: Header[], https = true): Finding[] {
     check(
         'content-security-policy',
         'Content-Security-Policy',
-        (v) => !/unsafe-inline|\*/.test(v),
+        // Weak when the CSP checker finds a hole in how scripts are limited
+        (v) => !cspIssues(parseCsp(v)).some((f) => f.level === 'bad'),
         'It is the main defence against injected scripts.',
         "default-src 'self'",
         'CSP',
@@ -274,6 +276,40 @@ export function auditResponse(headers: Header[], https = true): Finding[] {
         'strict-origin-when-cross-origin',
         'Referrer',
     );
+    check(
+        'permissions-policy',
+        'Permissions-Policy',
+        () => true,
+        'The page and its frames may ask for the camera, microphone or location.',
+        'camera=(), microphone=(), geolocation=()',
+        'Permissions',
+    );
+    check(
+        'cross-origin-opener-policy',
+        'Cross-Origin-Opener-Policy',
+        (v) => /same-origin/i.test(v),
+        'Pages it opens (or that open it) keep a handle on its window.',
+        'same-origin',
+        'COOP',
+    );
+    check(
+        'cross-origin-resource-policy',
+        'Cross-Origin-Resource-Policy',
+        (v) => /same-origin|same-site/i.test(v),
+        'Other sites can embed this response (images, scripts) and read side effects.',
+        'same-origin',
+        'CORP',
+    );
+    // COEP breaks pages that embed cross-origin content without CORP, so it is only judged when set
+    if (get('cross-origin-embedder-policy') !== undefined)
+        check(
+            'cross-origin-embedder-policy',
+            'Cross-Origin-Embedder-Policy',
+            (v) => /require-corp|credentialless/i.test(v),
+            'With COOP, it gives the page cross-origin isolation.',
+            'require-corp',
+            'COEP',
+        );
     if (get('x-powered-by'))
         out.push({
             level: 'warn',
@@ -325,4 +361,19 @@ export function auditResponse(headers: Header[], https = true): Finding[] {
         (a, b) =>
             ['bad', 'warn', 'good'].indexOf(a.level) - ['bad', 'warn', 'good'].indexOf(b.level),
     );
+}
+
+/** A–F from the share of checks that pass; a hard failure caps it at D. */
+export function grade(findings: Finding[]) {
+    const pass = findings.filter((f) => f.level === 'good').length / findings.length;
+    const letter =
+        pass === 1 ? 'A' : pass >= 0.8 ? 'B' : pass >= 0.6 ? 'C' : pass >= 0.4 ? 'D' : 'F';
+    return findings.some((f) => f.level === 'bad') && letter < 'D' ? 'D' : letter;
+}
+
+/** A fetched page's headers, explained and graded (the security headers check). */
+export function securityCheck(raw: [string, string][], url: string) {
+    const headers = parseHeaders(raw.map(([k, v]) => `${k}: ${v}`).join('\n')).headers;
+    const findings = auditResponse(headers, url.startsWith('https:'));
+    return { headers, findings, grade: grade(findings) };
 }

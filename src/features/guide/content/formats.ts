@@ -30,7 +30,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Pick a task',
-                body: 'Table view shows the rows, Format tidies them, Validate finds problems, To JSON and From JSON convert, Compare finds changes.',
+                body: 'Table view shows the rows, Format tidies them, Validate finds problems, To JSON and From JSON convert, From Excel and To Excel swap with spreadsheets, Compare finds changes.',
             },
             {
                 title: 'Paste or import',
@@ -154,6 +154,34 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Minify keeps strings and url(…) exactly as written, and keeps a /*! licence comment.',
         ],
     },
+    javascript: {
+        intro: 'Format, minify or check JavaScript, or compare two scripts line by line.',
+        steps: [
+            {
+                title: 'Pick a task',
+                body: 'Format indents the code, Minify makes it as small as it can, Validate checks that it parses, Compare finds changed lines.',
+            },
+            {
+                title: 'Paste your code',
+                body: 'Paste a script, drop a .js file on the input, or use Import. The result updates as you type.',
+            },
+            {
+                title: 'Fix what it finds',
+                body: 'Validate and Minify mark the line where the code stops making sense, with a hint for the usual cause.',
+            },
+            {
+                title: 'Check the saving',
+                body: 'Minify shows the size before and after, and how much smaller it got.',
+            },
+            COMPARE_STEP,
+        ],
+        settings: [INDENT('Format'), IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        tips: [
+            'Format also reads most TypeScript and JSX; Validate and Minify read plain JavaScript only.',
+            'Minify shortens local names and drops comments and code that never runs; names you export stay as they are.',
+            'Code is read as a module, so import and export work.',
+        ],
+    },
     markdown: {
         intro: 'Preview Markdown as you write, get its HTML, or compare two drafts.',
         steps: [
@@ -214,6 +242,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: [
             'Decode and To file accept standard or URL-safe Base64 and data: URLs; spaces and line breaks are ignored.',
             'If Decode says it is a file, not text, use To file.',
+            'From file, for an image, also gives a CSS background-image and an <img> tag to paste, and warns above 10 KB: bigger files are better left as their own file the browser can cache.',
             'Base64 is an encoding, not encryption: anyone can decode it.',
         ],
     },
@@ -463,6 +492,53 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'csv-from-excel': {
+        intro: 'Open a spreadsheet and get one of its sheets as CSV or JSON. The file is read in your browser and never uploaded.',
+        steps: [
+            {
+                title: 'Drop the file',
+                body: 'Drop an .xlsx, .xls or .ods file on Workbook, or press Choose. Files up to 30 MB work.',
+            },
+            {
+                title: 'Pick a sheet',
+                body: 'Every sheet is listed with its rows and columns. The first one with values is picked; click another to switch.',
+            },
+            {
+                title: 'Pick CSV or JSON',
+                body: 'The format menu in the result’s header picks CSV (shown as a table) or JSON (a list of rows). Copy or Download takes that format.',
+            },
+        ],
+        settings: [
+            { name: 'Sheet', about: 'Which sheet of the workbook to convert.' },
+            { name: 'Format', about: 'CSV, or JSON with numbers and yes/no kept as such.' },
+        ],
+        tips: [
+            'The first row names the columns; blank names become Column 1, Column 2…',
+            'Dates come out as ISO 8601 (2026-01-15), formulas as their last calculated value, and a merged cell’s value sits in its first cell.',
+            'Nothing is kept in Library: the input is a file on this device. Copy or download the result instead.',
+        ],
+    },
+    'csv-to-excel': {
+        intro: 'Turn CSV into an .xlsx spreadsheet.',
+        steps: [
+            {
+                title: 'Paste the CSV',
+                body: 'Paste CSV on the left, or drop a .csv file. The first row names the columns; the delimiter is found by itself.',
+            },
+            {
+                title: 'Check the preview',
+                body: 'The table on the right shows the sheet as it will be written.',
+            },
+            {
+                title: 'Download',
+                body: 'Download .xlsx saves the workbook, one sheet, named after the file you dropped.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Plain numbers (3, 2.5, -12) become numbers Excel can add up; 007 and everything else stay text, so leading zeros survive.',
+        ],
+    },
     'graphql-request': {
         intro: 'Send a GraphQL query to an endpoint and read the answer, or load its schema.',
         steps: [
