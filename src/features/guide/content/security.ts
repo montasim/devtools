@@ -217,6 +217,47 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'Tokens with alg “none” are flagged: they are never valid.',
         ],
     },
+    encrypt: {
+        intro: 'Encrypt text with a password (or a raw AES key) and read it back. Everything runs in your browser; nothing is sent anywhere.',
+        steps: [
+            {
+                title: 'Write the text',
+                body: 'Encrypt: write or paste the text on the left and enter a password in the field beside Text. The encrypted text shows on the right as you type.',
+            },
+            {
+                title: 'Pick the cipher',
+                body: 'Below the text, Cipher picks how it is encrypted. Keep AES-GCM unless the text must be read by something else: OpenSSL writes what the openssl command line reads.',
+            },
+            {
+                title: 'Read it back',
+                body: 'Decrypt: paste the encrypted text and enter the same password (or key). The text says itself which cipher made it and whether it takes a password or a key.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Password',
+                about: 'Made into a 256-bit key with PBKDF2-SHA256 at 600,000 iterations and a random salt, so guessing it is slow.',
+            },
+            {
+                name: 'Key',
+                about: 'With Use set to Key: a raw AES key of 16, 24 or 32 bytes (AES-128, -192, -256), as 32, 48 or 64 hex characters or the same in base64.',
+            },
+            {
+                name: 'Cipher',
+                about: 'AES-GCM (recommended) also notices any change to the text. AES-CBC and AES-CTR don’t, so a changed text can come back wrong without an error. OpenSSL (AES-256-CBC) matches openssl enc -aes-256-cbc -pbkdf2 -a, password only.',
+            },
+            {
+                name: 'Use',
+                about: 'Password or Key (hex or base64). OpenSSL format always uses a password.',
+            },
+        ],
+        tips: [
+            'Each run gives different text, even for the same input: a new random salt and IV every time. All of them decrypt.',
+            'OpenSSL format decrypts on the command line: openssl enc -d -aes-256-cbc -pbkdf2 -a -in encrypted.txt',
+            'A wrong password says “Wrong password or damaged text”: GCM can’t tell which of the two.',
+            'Save, Share and Email keep only the encrypted text, never the password or key. Decrypted text is never saved or shared.',
+        ],
+    },
     totp: {
         intro: 'The codes an authenticator app shows (TOTP, RFC 6238), and new 2FA secrets with their QR code.',
         steps: [
@@ -318,7 +359,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     'qr-code': {
-        intro: 'Make a QR code for a link or any text, and download it as PNG or SVG.',
+        intro: 'Make a QR code for a link or any text and download it as PNG or SVG, or read one from a picture.',
         steps: [
             {
                 title: 'Enter the content',
@@ -435,4 +476,90 @@ export const tools: Partial<Record<ToolId, Guide>> = {
     },
 };
 
-export const tasks: Partial<Record<TaskId, Guide>> = {};
+export const tasks: Partial<Record<TaskId, Guide>> = {
+    'ssh-generate': {
+        intro: 'Make a new SSH key pair in your browser: Ed25519 or RSA, written the way ssh-keygen writes them.',
+        steps: [
+            {
+                title: 'Pick the type',
+                body: 'Ed25519 is short, fast and what ssh-keygen makes by default. Pick RSA 3072 or 4096 only for servers that don’t take Ed25519.',
+            },
+            {
+                title: 'Add a comment',
+                body: 'The comment ends the public key line, so you can tell your keys apart on a server (you@laptop). You can change it after generating: the key stays the same.',
+            },
+            {
+                title: 'Generate and save the files',
+                body: 'Press Generate key pair. Download the private key as ~/.ssh/id_ed25519 (or id_rsa) and the public key as the same name with .pub, then add the public key line to the server’s ~/.ssh/authorized_keys.',
+            },
+        ],
+        settings: [
+            { name: 'Type', about: 'Ed25519 (recommended), RSA 3072 or RSA 4096.' },
+            {
+                name: 'Comment',
+                about: 'Text at the end of the public key, and inside the OpenSSH private key. Optional.',
+            },
+            {
+                name: 'Private key',
+                about: 'OpenSSH (BEGIN OPENSSH PRIVATE KEY), what ssh and ssh-keygen use; or PKCS#8 PEM (BEGIN PRIVATE KEY) for other tools. Switching it rewrites the same key.',
+            },
+        ],
+        tips: [
+            'The private key has no passphrase. To add one, run: ssh-keygen -p -f ~/.ssh/id_ed25519',
+            'On macOS and Linux the private key file must be private: chmod 600 ~/.ssh/id_ed25519',
+            'The fingerprint is the one ssh-keygen -l and servers show (SHA256:…).',
+            'Keys are made in your browser and never uploaded. Save, Share and Recent keep only the public key and fingerprint.',
+        ],
+    },
+    'qr-read': {
+        intro: 'Read the QR code in a screenshot or photo, and see what it holds.',
+        steps: [
+            {
+                title: 'Open the picture',
+                body: 'Drop it on the Image panel, press Choose, or paste a screenshot. It is read in your browser and never uploaded.',
+            },
+            {
+                title: 'Read the result',
+                body: 'The code’s text, and what it is: a link, a Wi-Fi network, a contact card, a 2FA setup, an email or a phone number, with its details in rows.',
+            },
+            {
+                title: 'Use it',
+                body: 'Copy the text or any row. A link is shown, never opened for you. A 2FA setup has Open in Authenticator, which takes the secret straight to the code page.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Wi-Fi passwords and 2FA secrets show as dots until you press the eye.',
+            'Nothing here is saved or shared: the picture and what it holds stay in your browser.',
+            'No code found? Crop closer to it, or use a sharper, straighter photo.',
+        ],
+    },
+    'password-cost': {
+        intro: 'Find the bcrypt cost or Argon2id setting that takes a sensible time on this device.',
+        steps: [
+            {
+                title: 'Pick an algorithm',
+                body: 'Choose bcrypt or Argon2id in Algorithm.',
+            },
+            {
+                title: 'Run the test',
+                body: 'Press Run the test. Each setting hashes a dummy password once, in the background, and its time fills in. Press Stop to end it early.',
+            },
+            {
+                title: 'Read the recommendation',
+                body: 'The heaviest setting that still takes at most 1 s is marked Recommended. Bars are grey under 250 ms, green from 250 ms to 1 s, and red above.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Algorithm',
+                about: 'bcrypt tries cost 8 to 14. Argon2id tries 19, 46, 64, 128 and 256 MiB of memory with 1, 2 and 3 passes (parallelism 1).',
+            },
+        ],
+        tips: [
+            'Your server’s speed is what counts: this page times your device. Run the same timing on the server before you choose.',
+            'Once a setting takes more than 3 s, the heavier ones are skipped.',
+            'Nothing you type is hashed here, and there is no API for this page: timing the shared server says nothing about yours.',
+        ],
+    },
+};

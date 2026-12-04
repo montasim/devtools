@@ -27,6 +27,7 @@ const GitBranch = lazy(() => import('./git-branch'));
 const Cron = lazy(() => import('./cron'));
 const UrlShortener = lazy(() => import('./url-shortener'));
 const Timestamp = lazy(() => import('./timestamp'));
+const DateCalc = lazy(() => import('./date-calc'));
 const WorldClock = lazy(() => import('./world-clock'));
 const TimezoneBrowser = lazy(() => import('./timezone-browser'));
 const Units = lazy(() => import('./units'));
@@ -47,6 +48,8 @@ const CorsChecker = lazy(() => import('@/features/network/components/cors'));
 const DnsLookup = lazy(() => import('@/features/network/components/dns'));
 const IpTools = lazy(() => import('@/features/network/components/ip-tools'));
 const HeadersPage = lazy(() => import('@/features/network/components/headers-page'));
+const SecurityHeaders = lazy(() => import('@/features/network/components/security-headers'));
+const CspBuilder = lazy(() => import('@/features/network/components/csp-builder'));
 const UserAgentPage = lazy(() => import('@/features/network/components/user-agent'));
 const StunTurn = lazy(() => import('@/features/network/components/stun-turn'));
 const RssPage = lazy(() => import('@/features/network/components/rss'));
@@ -54,8 +57,15 @@ const SamplePage = lazy(() => import('@/features/sample/components/sample-page')
 const ShareText = lazy(() => import('@/features/share/components/share-text'));
 const ToolApiPage = lazy(() => import('@/features/api/components/api-page'));
 const Chmod = lazy(() => import('./chmod'));
+const Semver = lazy(() => import('./semver'));
+const ProjectFiles = lazy(() => import('./project-files'));
+const ExcelPage = lazy(() => import('./excel-page'));
+const DockerPage = lazy(() => import('./docker-page'));
+const BinaryPage = lazy(() => import('./binary-page'));
+const HashCost = lazy(() => import('@/features/security/components/hash-cost'));
 const Lorem = lazy(() => import('./lorem'));
 const JwtTool = lazy(() => import('@/features/security/components/jwt-tool'));
+const AesTool = lazy(() => import('@/features/security/components/aes-tool'));
 const TotpTool = lazy(() => import('@/features/security/components/totp-tool'));
 const JqPage = lazy(() => import('@/features/jq/jq-page'));
 const SslCheck = lazy(() => import('@/features/network/components/ssl'));
@@ -78,6 +88,8 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'git-branch-name',
     'cron-build',
     'timestamp-convert',
+    'timestamp-diff',
+    'timestamp-add',
     'tz-world-clock',
     'tz-browse',
     'unit-data',
@@ -121,6 +133,7 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'ua-api',
     'rss-api',
     'css-api',
+    'js-api',
     'html-api',
     'text-api',
     'regex-api',
@@ -162,6 +175,8 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'ip-analyze',
     'ip-cidr',
     'headers-parse',
+    'headers-security',
+    'csp-build',
     'ua-analyze',
     'ua-samples',
     'stun-check',
@@ -173,11 +188,32 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'text-share',
     'chmod-calc',
     'chmod-api',
+    'password-cost',
+    'semver-check',
+    'semver-sort',
+    'semver-api',
+    'gitignore-generate',
+    'csv-from-excel',
+    'csv-to-excel',
+    'license-generate',
+    'project-files-api',
+    'docker-to-compose',
+    'compose-to-docker',
+    'docker-api',
+    'msgpack-decode',
+    'msgpack-encode',
+    'cbor-decode',
+    'cbor-encode',
+    'protobuf-decode',
+    'binary-api',
     'lorem-generate',
     'lorem-api',
     'jwt-decode',
     'jwt-sign',
     'jwt-api',
+    'aes-encrypt',
+    'aes-decrypt',
+    'encrypt-api',
     'totp-code',
     'totp-setup',
     'totp-api',
@@ -234,6 +270,9 @@ export function UtilityContent({ task, operation }: Props) {
             return <UrlShortener operation={operation} />;
         case 'timestamp-convert':
             return <Timestamp {...props} />;
+        case 'timestamp-diff':
+        case 'timestamp-add':
+            return <DateCalc {...props} />;
         case 'tz-world-clock':
             return <WorldClock {...props} />;
         case 'tz-browse':
@@ -290,6 +329,7 @@ export function UtilityContent({ task, operation }: Props) {
         case 'ua-api':
         case 'rss-api':
         case 'css-api':
+        case 'js-api':
         case 'html-api':
         case 'text-api':
         case 'regex-api':
@@ -321,8 +361,13 @@ export function UtilityContent({ task, operation }: Props) {
         case 'leet-api':
         case 'art-api':
         case 'chmod-api':
+        case 'semver-api':
+        case 'project-files-api':
+        case 'docker-api':
+        case 'binary-api':
         case 'lorem-api':
         case 'jwt-api':
+        case 'encrypt-api':
         case 'totp-api':
         case 'jq-api':
         case 'ssl-api':
@@ -350,6 +395,10 @@ export function UtilityContent({ task, operation }: Props) {
             return <IpTools {...props} />;
         case 'headers-parse':
             return <HeadersPage {...props} />;
+        case 'headers-security':
+            return <SecurityHeaders {...props} />;
+        case 'csp-build':
+            return <CspBuilder {...props} />;
         case 'ua-analyze':
         case 'ua-samples':
             return <UserAgentPage {...props} />;
@@ -366,11 +415,34 @@ export function UtilityContent({ task, operation }: Props) {
             return <ShareText {...props} />;
         case 'chmod-calc':
             return <Chmod {...props} />;
+        case 'semver-check':
+        case 'semver-sort':
+            return <Semver {...props} />;
+        case 'gitignore-generate':
+        case 'license-generate':
+            return <ProjectFiles {...props} />;
+        case 'csv-from-excel':
+        case 'csv-to-excel':
+            return <ExcelPage {...props} />;
+        case 'docker-to-compose':
+        case 'compose-to-docker':
+            return <DockerPage {...props} />;
+        case 'msgpack-decode':
+        case 'msgpack-encode':
+        case 'cbor-decode':
+        case 'cbor-encode':
+        case 'protobuf-decode':
+            return <BinaryPage {...props} />;
+        case 'password-cost':
+            return <HashCost {...props} />;
         case 'lorem-generate':
             return <Lorem {...props} />;
         case 'jwt-decode':
         case 'jwt-sign':
             return <JwtTool {...props} />;
+        case 'aes-encrypt':
+        case 'aes-decrypt':
+            return <AesTool {...props} />;
         case 'totp-code':
         case 'totp-setup':
             return <TotpTool {...props} />;
@@ -394,6 +466,9 @@ export function UtilityContent({ task, operation }: Props) {
         case 'image-compress':
         case 'image-convert':
         case 'image-favicon':
+        case 'image-palette':
+        case 'image-exif':
+        case 'qr-read':
             return <ImagePage {...props} />;
         default:
             return null;

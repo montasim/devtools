@@ -1,4 +1,11 @@
-import type { CsvDelimiter, CsvDelimiterOption, Indent, KeywordCase, SqlDialect } from '../engine';
+import type {
+    CodeLanguage,
+    CsvDelimiter,
+    CsvDelimiterOption,
+    Indent,
+    KeywordCase,
+    SqlDialect,
+} from '../engine';
 import type { EntityMode, UrlMode } from '../engine/encode';
 import type { CleanStep, TextCase } from '../engine/text';
 
@@ -8,6 +15,8 @@ export interface TaskOptions {
     sortKeys: boolean;
     /** TypeScript: name of the top-level type. */
     rootName: string;
+    /** Code types: the language to write them in. */
+    codeLanguage: CodeLanguage;
     schemaMode: 'generate' | 'check';
     schemaText: string;
     compare: CompareOptions;
@@ -51,6 +60,7 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     indent: 2,
     sortKeys: false,
     rootName: 'Root',
+    codeLanguage: 'go',
     schemaMode: 'generate',
     schemaText: '',
     compare: { view: 'list', ignoreOrder: true, ignoreCase: false },

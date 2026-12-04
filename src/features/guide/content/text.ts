@@ -474,11 +474,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: ['Every record is made up: safe for demos and tests, never real people.'],
     },
     image: {
-        intro: 'Resize, compress and convert images, and make favicons, all in your browser.',
+        intro: 'Resize, compress and convert images, make favicons, and find a picture’s colours, all in your browser.',
         steps: [
             {
                 title: 'Open an image',
-                body: 'Drop an image on the Image panel, or press Choose. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
+                body: 'Drop an image on the Image panel, press Choose, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
             },
             {
                 title: 'Resize, Compress or Convert',
@@ -522,6 +522,116 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'image-exif': {
+        intro: 'See what a photo says about itself (camera, date, place), and save a copy without it.',
+        steps: [
+            {
+                title: 'Open a photo',
+                body: 'Drop it on the Image panel, press Choose, or paste it. It is read in your browser and never uploaded.',
+            },
+            {
+                title: 'Read the metadata',
+                body: 'The camera, lens, date taken, exposure, location and software first, then every tag the file holds under All tags. Copy any of them.',
+            },
+            {
+                title: 'Check the place',
+                body: 'A photo with GPS shows its coordinates; Open in OpenStreetMap shows them on a map in a new tab. No map loads until you click.',
+            },
+            {
+                title: 'Download it clean',
+                body: 'Download → Without metadata saves the same picture with its Exif, XMP, IPTC, comments and text left out. Tags (JSON) saves the list of tags.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'The image is copied as it is, not redrawn: no quality is lost, and the colour profile stays.',
+            'Removing works on JPEG, PNG and WebP. For other formats, Convert saves a copy, which leaves metadata out too.',
+            'Phones add the place a photo was taken: check before you post one.',
+        ],
+    },
+    'image-palette': {
+        intro: 'The main colours of a picture, ready to paste as CSS, Tailwind or JSON.',
+        steps: [
+            {
+                title: 'Open an image',
+                body: 'Drop it on the Image panel, press Choose, or paste a screenshot. It is never uploaded.',
+            },
+            {
+                title: 'Read the swatches',
+                body: 'Each colour shows how much of the picture it covers, and its HEX, RGB and HSL to copy. Click a swatch to open it in the Color tool.',
+            },
+            {
+                title: 'Take the palette',
+                body: 'Show CSS, Tailwind or JSON for the whole palette, then Copy or Download it.',
+            },
+        ],
+        settings: [
+            { name: 'Colours', about: 'How many main colours to find: 4 to 10.' },
+            {
+                name: 'Show',
+                about: 'Swatches, or the palette as CSS variables, a Tailwind colors block or JSON.',
+            },
+        ],
+        tips: [
+            'Transparent parts of the picture don’t count.',
+            'Colours that cover a small part of the picture show when you ask for more of them.',
+        ],
+    },
+    'timestamp-diff': {
+        intro: 'The time between two dates, in calendar days and in working days.',
+        steps: [
+            {
+                title: 'Pick two dates',
+                body: 'Set Start date and End date in the bar. An end before the start still works; the result says so.',
+            },
+            {
+                title: 'Read the difference',
+                body: 'Years, months and days; total days; weeks; business days (Monday to Friday); weekend days; hours; and the weekday of each date.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Include the end date',
+                about: 'Count the last day too: the 1st to the 3rd is 3 days instead of 2. Use it for bookings and leave.',
+            },
+            {
+                name: 'Holidays',
+                about: 'Days off as YYYY-MM-DD, separated by commas or spaces. A holiday on a weekday is not a business day.',
+            },
+        ],
+        tips: [
+            'Dates are whole calendar days, so time zones and daylight saving never change the count.',
+            'A month is counted from the same day of the next month: January 31 to February 28 is 28 days, not a month.',
+        ],
+    },
+    'timestamp-add': {
+        intro: 'A date plus or minus days, weeks, months, years or business days.',
+        steps: [
+            {
+                title: 'Pick a start date',
+                body: 'Set Start date in the bar.',
+            },
+            {
+                title: 'Say how much',
+                body: 'Choose Add or Subtract, type the Amount, and pick what it counts in Of.',
+            },
+            {
+                title: 'Read the new date',
+                body: 'The date, its weekday, and how many calendar days away it is.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Of',
+                about: 'Days, Weeks, Months, Years or Business days. Months and years keep the day, or use the month’s last day when it is shorter (January 31 + 1 month is February 28).',
+            },
+            {
+                name: 'Holidays',
+                about: 'Shown for Business days: days off as YYYY-MM-DD, skipped like weekends.',
+            },
+        ],
+        tips: ['Business days never land on a weekend or a holiday you listed.'],
+    },
     'cron-build': {
         intro: 'Build a cron schedule, read it in plain words, and see when it runs next.',
         steps: [

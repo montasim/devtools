@@ -3,6 +3,8 @@ import { z } from 'zod';
 import {
     CLEAN_STEPS,
     type CleanStep,
+    CODE_LANGUAGES,
+    type CodeLanguage,
     SQL_DIALECTS,
     type SqlDialect,
     TEXT_CASES,
@@ -31,6 +33,9 @@ export const shareOptionsSchema = z
         indent: z.union([z.literal(2), z.literal(4), z.literal('tab')]),
         sortKeys: z.boolean(),
         rootName: z.string().max(60),
+        codeLanguage: z.enum(
+            CODE_LANGUAGES.map((l) => l.value) as [CodeLanguage, ...CodeLanguage[]],
+        ),
         schemaMode: z.enum(['generate', 'check']),
         schemaText: z.string().max(100_000),
         compare: z.object({

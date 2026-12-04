@@ -36,6 +36,8 @@ export interface Endpoint {
     optionalInput?: boolean;
     /** What `input` is, in words ("XML text"); defaults by `input`. */
     inputAbout?: string;
+    /** Longest input, when it isn't MAX_INPUT (a file sent as base64). */
+    maxInput?: number;
     /** The language `result.output` is in (the API tab highlights and downloads it as that). */
     output?: Language | ((options: Record<string, unknown>) => Language);
     /** Compare takes two inputs, `a` and `b`, instead of `input`. */
@@ -142,11 +144,12 @@ function textOf(e: Endpoint, value: unknown, field: string): string | ApiError {
     if (typeof value !== 'string' && e.input === 'text')
         return { status: 400, code: 'bad_input', message: `${field} must be a string`, field };
     const text = typeof value === 'string' ? value : JSON.stringify(value);
-    if (text.length > MAX_INPUT)
+    const max = e.maxInput ?? MAX_INPUT;
+    if (text.length > max)
         return {
             status: 413,
             code: 'too_large',
-            message: `${field} is longer than ${MAX_INPUT.toLocaleString('en')} characters`,
+            message: `${field} is longer than ${max.toLocaleString('en')} characters`,
             field,
         };
     return text;

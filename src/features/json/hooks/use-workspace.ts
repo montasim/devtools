@@ -11,6 +11,7 @@ import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
 import { keepsInLibrary, TASKS, type TaskId, taskLink, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
 import { inputKey, workspaceKeys } from '../workspace-keys';
+import { useEngineReady } from './use-engine';
 
 export type Outcome =
     | { status: 'empty' }
@@ -72,9 +73,12 @@ export function useWorkspace(task: TaskId) {
     // CSV reads with the chosen delimiter (auto-detected by default), SQL in the chosen dialect
     const { csvDelimiter, sqlDialect } = options;
     const settings = useMemo(() => ({ csvDelimiter, sqlDialect }), [csvDelimiter, sqlDialect]);
+    // Read again once an on-demand engine (terser) is in
+    const engine = useEngineReady(def.input);
     const read = useMemo(
         () => readInput(deferredA, def.input, settings),
-        [deferredA, def.input, settings],
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `engine` re-reads once terser is in
+        [deferredA, def.input, settings, engine],
     );
     const readB = useMemo(
         () => (isCompare ? readInput(deferredB, def.input, settings) : null),

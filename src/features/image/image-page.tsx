@@ -38,6 +38,8 @@ import {
     sizeLabel,
     zip,
 } from './image';
+import { ExifResult } from './exif-result';
+import { PaletteResult, QrRead } from './image-results';
 
 // The picture stays while you move between the tasks (it is never saved anywhere)
 let kept: Picture | null = null;
@@ -432,6 +434,19 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
             setError((e as Error).message);
         }
     };
+    // A pasted picture (a screenshot) opens like a dropped one; pasting text into a field is left alone
+    useEffect(() => {
+        const onPaste = (e: ClipboardEvent) => {
+            const file = [...(e.clipboardData?.files ?? [])].find((f) =>
+                f.type.startsWith('image/'),
+            );
+            if (!file) return;
+            e.preventDefault();
+            void open(file);
+        };
+        window.addEventListener('paste', onPaste);
+        return () => window.removeEventListener('paste', onPaste);
+    });
     const onDrop = (e: DragEvent) => {
         e.preventDefault();
         setOver(false);
@@ -481,13 +496,23 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                         />
                     ) : (
                         <Empty task={task} title="Drop an image here">
-                            Or press Choose. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB.
-                            The image stays in your browser.
+                            Or press Choose, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and
+                            AVIF work, up to 30 MB. The image stays in your browser.
                         </Empty>
                     )}
                 </div>
             </Panel>
-            {task === 'image-favicon' ? <Favicons pic={pic} /> : <Remake task={task} pic={pic} />}
+            {task === 'image-favicon' ? (
+                <Favicons pic={pic} />
+            ) : task === 'qr-read' ? (
+                <QrRead pic={pic} />
+            ) : task === 'image-palette' ? (
+                <PaletteResult pic={pic} />
+            ) : task === 'image-exif' ? (
+                <ExifResult pic={pic} />
+            ) : (
+                <Remake task={task} pic={pic} />
+            )}
         </div>
     );
 }

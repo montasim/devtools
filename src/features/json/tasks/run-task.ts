@@ -17,6 +17,11 @@ import {
     toTable,
     toTOON,
     toTypeScript,
+    formatJs,
+    minifyJs,
+    parseJs,
+    toCode,
+    CODE_FILE,
     toXML,
     toYAML,
     unescapeJsonString,
@@ -129,6 +134,7 @@ const TEXT_KINDS = new Set<InputKind>([
     'text',
     'markdown',
     'html',
+    'javascript',
     'base64',
     'file',
     'url-encoded',
@@ -153,6 +159,11 @@ export function readInput(text: string, kind: InputKind, settings: ReadSettings 
         const r = parseSql(text, settings.sqlDialect);
         if (r.ok) return { status: 'ok', kind, text };
         if (r.empty) return { status: 'empty', kind };
+        return { status: 'error', kind, error: r.error };
+    }
+    if (kind === 'js-strict') {
+        const r = parseJs(text);
+        if (r.ok) return { status: 'ok', kind, text };
         return { status: 'error', kind, error: r.error };
     }
     if (kind === 'css') {
@@ -266,6 +277,7 @@ export type ResultView =
     /** A file inside Base64: preview, facts, and (From file) the Base64 to copy. */
     | { kind: 'media'; info: MediaInfo; code?: string }
     | { kind: 'xml-validate'; stats: XmlStats; size: string }
+    | { kind: 'js-validate'; lines: number; chars: number; size: string }
     | { kind: 'csv-validate'; stats: CsvStats; size: string }
     | { kind: 'html-validate'; report: HtmlReport; size: string };
 
@@ -405,6 +417,20 @@ export function runTask(
             return code(s, 'typescript', `${options.rootName || 'Root'}.ts`, 'text/plain', {
                 meta: `${(s.match(/interface /g) ?? []).length} interface(s)`,
             });
+        }
+        case 'json-code': {
+            const lang = options.codeLanguage ?? 'go';
+            const root = options.rootName || 'Root';
+            const { code: s, types } = toCode(v, lang, root);
+            return code(
+                s,
+                lang === 'zod' ? 'typescript' : 'text',
+                CODE_FILE[lang](root),
+                'text/plain',
+                {
+                    meta: `${types} type${types === 1 ? '' : 's'}`,
+                },
+            );
         }
         case 'yaml':
             return code(toYAML(v), 'yaml', 'data.yaml', 'text/yaml');
@@ -758,6 +784,39 @@ export function runTask(
             };
         }
 
+        // ---------- JavaScript ----------
+        case 'js-format': {
+            const s = formatJs(input.text, options.indent);
+            return code(s, 'javascript', 'formatted.js', 'text/javascript', { meta: sizeLabel(s) });
+        }
+        case 'js-minify': {
+            const s = minifyJs(input.text);
+            const before = byteSize(input.text);
+            const after = byteSize(s);
+            const pct = before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+            return {
+                view: { kind: 'code', text: s, language: 'javascript', wrap: true },
+                copy: s,
+                filename: 'minified.js',
+                mime: 'text/javascript',
+                meta: `${formatBytes(before)} → ${formatBytes(after)} · `,
+                metaStrong: `${pct}% smaller`,
+            };
+        }
+        case 'js-validate':
+            return {
+                view: {
+                    kind: 'js-validate',
+                    lines: input.text.split('\n').length,
+                    chars: input.text.length,
+                    size: formatBytes(byteSize(input.text)),
+                },
+                copy: null,
+                filename: 'script.js',
+                mime: 'text/javascript',
+                meta: 'Checked just now',
+            };
+
         // ---------- HTML ----------
         case 'html-format': {
             const s = formatHtml(input.text, options.indent);
@@ -804,6 +863,7 @@ export function runTask(
 
         // ---------- Line compares: CSS, HTML, text ----------
         case 'css-compare':
+        case 'js-compare':
         case 'html-compare':
         case 'text-diff': {
             const { changes, linesA, linesB } = diffLines(input.text, inputB?.text ?? '', {
@@ -822,9 +882,11 @@ export function runTask(
                         language:
                             task === 'css-compare'
                                 ? 'css'
-                                : task === 'html-compare'
-                                  ? 'html'
-                                  : 'text',
+                                : task === 'js-compare'
+                                  ? 'javascript'
+                                  : task === 'html-compare'
+                                    ? 'html'
+                                    : 'text',
                     },
                     lines: { a: linesA, b: linesB },
                 },

@@ -22,6 +22,7 @@ import { UTILITY_LIVE, UtilityContent } from '@/features/utilities/components/ut
 const DigestTool = lazy(() => import('./digest-tool'));
 const PasswordHashTool = lazy(() => import('./password-hash-tool'));
 const RsaTool = lazy(() => import('./rsa-tool'));
+const SshTool = lazy(() => import('./ssh-tool'));
 const CertificateTool = lazy(() => import('./certificate-tool'));
 const Generators = lazy(() => import('./generators'));
 const PasswordStrength = lazy(() => import('./password-strength'));
@@ -95,6 +96,8 @@ function SecurityContent({ task, operation }: { task: TaskId; operation: Operati
             return <PasswordHashTool verify={task === 'password-verify'} operation={operation} />;
         case 'rsa-generate':
             return <RsaTool operation={operation} />;
+        case 'ssh-generate':
+            return <SshTool operation={operation} />;
         case 'cert-decode':
             return <CertificateTool operation={operation} />;
         default:
@@ -137,7 +140,8 @@ function SecurityTask({ task }: { task: TaskId }) {
               }
             : undefined);
     const text = result ? reportText(result) : '';
-    const shareText = result?.shareText ?? (task === 'rsa-generate' ? '' : text);
+    const shareText =
+        result?.shareText ?? (task === 'rsa-generate' || task === 'ssh-generate' ? '' : text);
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {

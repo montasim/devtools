@@ -11,6 +11,8 @@ import {
     toCSV,
     toTOON,
     toTypeScript,
+    toCode,
+    CODE_FILE,
     toXML,
     toYAML,
     unescapeJsonString,
@@ -329,6 +331,7 @@ const RUNS_IN_PLACE = new Set([
     'text-art',
     'toml',
     'env',
+    'javascript',
 ]);
 
 /** Run the workspace task itself; code stays code, everything else keeps its view. */
@@ -466,6 +469,15 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
         case 'typescript': {
             const root = opts.rootName || 'Root';
             return code(toTypeScript(v, root), 'typescript', `${root}.ts`);
+        }
+        case 'json-code': {
+            const root = opts.rootName || 'Root';
+            const lang = opts.codeLanguage ?? 'go';
+            return code(
+                toCode(v, lang, root).code,
+                lang === 'zod' ? 'typescript' : 'text',
+                CODE_FILE[lang](root),
+            );
         }
         case 'yaml':
             return code(toYAML(v), 'yaml', 'data.yaml');

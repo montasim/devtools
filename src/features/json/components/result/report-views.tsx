@@ -5,6 +5,8 @@ import {
     GridTableIcon,
     LayoutTable01Icon,
     File02Icon,
+    TextIcon,
+    CodeIcon,
     HierarchySquare01Icon,
     Key01Icon,
     Layers01Icon,
@@ -87,6 +89,32 @@ export function XmlValidateView({ stats, size }: { stats: XmlStats; size: string
                     : ''}
                 .
             </p>
+        </div>
+    );
+}
+
+/** JavaScript Validate: the "valid" banner and the script's size. */
+export function JsValidateView({
+    lines,
+    chars,
+    size,
+}: {
+    lines: number;
+    chars: number;
+    size: string;
+}) {
+    return (
+        <div className="p-5">
+            <SuccessBanner
+                icon={CheckmarkCircle02Icon}
+                title="This is valid JavaScript"
+                body="It parses as a JavaScript module: no syntax errors found."
+            />
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <StatCard label="Lines" value={lines} icon={TextIcon} />
+                <StatCard label="Characters" value={chars} icon={CodeIcon} />
+                <StatCard label="Size" value={size} icon={File02Icon} />
+            </div>
         </div>
     );
 }

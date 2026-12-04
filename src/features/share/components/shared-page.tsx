@@ -32,7 +32,8 @@ import { CardsView } from '@/features/json/components/result/cards-view';
 import { EmojiView } from '@/features/json/components/result/emoji-view';
 import { HtmlPreview } from '@/features/json/components/result/html-preview';
 import { MediaView } from '@/features/json/components/result/media-view';
-import { ValidateView } from '@/features/json/components/result/report-views';
+import { JsValidateView, ValidateView } from '@/features/json/components/result/report-views';
+import { useEngineReady } from '@/features/json/hooks/use-engine';
 import { TableView } from '@/features/json/components/result/table-view';
 import { UnicodeView } from '@/features/json/components/result/unicode-view';
 import { TreeView } from '@/features/json/components/result/tree-view';
@@ -296,9 +297,11 @@ function SharedContent({ view }: { view: OpenView }) {
     const isSecurity = isSecurityTask(view.task);
     const toolName = TOOLS[def.tool].name;
     const kind = inputKindOf(view.task);
+    const engine = useEngineReady(kind);
     const res = useMemo(
         () => sharedResult(view.task, view.content, view.contentB ?? '', view.options),
-        [view],
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `engine` re-runs once terser is in
+        [view, engine],
     );
     const title = view.title || `Shared ${toolName}`;
     const now = useNow();
@@ -634,6 +637,8 @@ function ResultBody({ res, wrap }: { res: SharedResult; wrap: boolean }) {
                     <TableView cols={v.cols} rows={v.rows} numbered={v.numbered} note={v.note} />
                 );
             if (v.kind === 'validate') return <ValidateView report={v.report} noun={v.noun} />;
+            if (v.kind === 'js-validate')
+                return <JsValidateView lines={v.lines} chars={v.chars} size={v.size} />;
             return null;
         }
         case 'failed':

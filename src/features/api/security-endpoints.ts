@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SshType } from '@/features/security/ssh';
 
 import { computeAllHashes, computeAllHmacs } from '@legacy/hash/utils/hash-operations';
 import {
@@ -636,6 +637,60 @@ export const RSA_ENDPOINTS: Endpoint[] = [
         },
     },
 ];
+
+// The SSH task's endpoint joins the RSA list (same tool)
+RSA_ENDPOINTS.push({
+    slug: 'ssh',
+    task: 'ssh-generate',
+    summary: 'SSH',
+    description:
+        'A new SSH key pair: the OpenSSH public key line, the private key (OpenSSH, or PKCS#8 PEM) and the SHA256 fingerprint ssh-keygen -l shows. Made for this call and not kept; the private key has no passphrase (add one with ssh-keygen -p).',
+    input: 'none',
+    secretReply: true,
+    options: z.object({
+        type: z
+            .enum(['ed25519', 'rsa-3072', 'rsa-4096'])
+            .default('ed25519')
+            .describe('ed25519 (recommended), rsa-3072 or rsa-4096'),
+        comment: z
+            .string()
+            .max(200)
+            .default('')
+            .describe('Ends the public key line, like you@laptop'),
+        format: z
+            .enum(['openssh', 'pkcs8'])
+            .default('openssh')
+            .describe(
+                'The private key: "openssh" (BEGIN OPENSSH PRIVATE KEY) or "pkcs8" (BEGIN PRIVATE KEY)',
+            ),
+    }),
+    run: async (o) => {
+        const ssh = await import('@/features/security/ssh');
+        const k = await ssh.generateSshKey(o.type as SshType);
+        const comment = o.comment as string;
+        const pair = {
+            type: k.type,
+            publicKey: ssh.publicLine(k, comment),
+            privateKey: o.format === 'pkcs8' ? ssh.pkcs8Pem(k) : ssh.openSshPrivate(k, comment),
+            fingerprint: k.fingerprint,
+        };
+        return carrying(`${pair.publicKey}\n\n${pair.privateKey}`, 'ssh-key-pair.txt', pair);
+    },
+    shape: (r) => dataOf<object>(r),
+    example: {
+        body: { options: { type: 'ed25519', comment: 'you@laptop' } },
+        result: {
+            type: 'ed25519',
+            publicKey:
+                'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFSCnFonV0mKbLdMzQziki1XUUuDfa5rBVBq5zLLIF6k you@laptop',
+            // Shortened: a real call sends the whole key
+            privateKey:
+                '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW…\n-----END OPENSSH PRIVATE KEY-----\n',
+            fingerprint: 'SHA256:BBgtxGs0CPNKa9UDrf40E+uRFJss/WYlptlTdbCPzQ4',
+        },
+        varies: true,
+    },
+});
 
 // ---------- Certificate decoder ----------
 

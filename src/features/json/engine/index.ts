@@ -1,5 +1,6 @@
 // Pure, framework-free JSON engine. Safe to use on the server and in the browser.
 export * from './convert';
+export * from './code-types';
 export * from './csv';
 export * from './markdown';
 export * from './diff';
@@ -10,6 +11,7 @@ export * from './samples';
 export * from './schema';
 export * from './sql';
 export * from './css';
+export * from './javascript';
 export * from './html';
 export * from './text';
 export * from './toon';

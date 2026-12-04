@@ -26,6 +26,7 @@ import {
     GlobalSearchIcon,
     GridTableIcon,
     InformationSquareIcon,
+    JavaScriptIcon,
     Key01Icon,
     KeyGeneratorFobIcon,
     Layers01Icon,
@@ -67,6 +68,10 @@ import {
     RoboticIcon,
     HierarchyCircle02Icon,
     Image01Icon,
+    Tag01Icon,
+    SquareLock02Icon,
+    CodeFolderIcon,
+    ContainerIcon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
@@ -262,8 +267,8 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
-                name: 'RSA keys',
-                description: 'Generate key pairs',
+                name: 'SSH & RSA keys',
+                description: 'SSH (Ed25519, RSA) and RSA key pairs',
                 icon: ShieldKeyIcon,
                 route: taskLink(TOOLS['rsa-key'].defaultTask),
                 tabs: [],
@@ -280,6 +285,13 @@ export const CATALOG: CatalogGroup[] = [
                 description: 'Decode, verify and sign tokens',
                 icon: SquareUnlock01Icon,
                 route: taskLink(TOOLS['jwt'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Encrypt / decrypt',
+                description: 'AES text encryption, OpenSSL compatible',
+                icon: SquareLock02Icon,
+                route: taskLink(TOOLS['encrypt'].defaultTask),
                 tabs: [],
             },
             {
@@ -303,7 +315,7 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'QR code',
-                description: 'Create QR codes',
+                description: 'Create and read QR codes',
                 icon: QrCodeIcon,
                 route: taskLink(TOOLS['qr-code'].defaultTask),
                 tabs: [],
@@ -399,7 +411,7 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'HTTP headers',
-                description: 'Parse request headers',
+                description: 'Parse headers, grade security headers, build a CSP',
                 icon: InformationSquareIcon,
                 route: taskLink(TOOLS['http-headers'].defaultTask),
                 tabs: [],
@@ -473,6 +485,13 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
+                name: 'JavaScript',
+                description: 'Format, minify and validate',
+                icon: JavaScriptIcon,
+                route: taskLink(TOOLS['javascript'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'HTML',
                 description: 'Format, minify and validate',
                 icon: BrowserIcon,
@@ -501,6 +520,34 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
+                name: 'Semver',
+                description: 'Check versions against ranges, sort and bump them',
+                icon: Tag01Icon,
+                route: taskLink(TOOLS['semver'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: '.gitignore & license',
+                description: 'Merge .gitignore templates; a LICENSE with your name',
+                icon: CodeFolderIcon,
+                route: taskLink(TOOLS['project-files'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'MessagePack, CBOR & Protobuf',
+                description: 'Binary data as JSON, and JSON as MessagePack or CBOR',
+                icon: BinaryCodeIcon,
+                route: taskLink(TOOLS['binary'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Docker run ↔ Compose',
+                description: 'docker run commands to compose.yaml, and back',
+                icon: ContainerIcon,
+                route: taskLink(TOOLS['docker'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'chmod calculator',
                 description: 'Unix file permissions, octal and rwx',
                 icon: SquareLock01Icon,
@@ -521,7 +568,7 @@ export const CATALOG: CatalogGroup[] = [
         items: [
             {
                 name: 'Timestamp',
-                description: 'Unix time ⇄ dates',
+                description: 'Unix time ⇄ dates, date calculator',
                 icon: Clock01Icon,
                 route: taskLink(TOOLS['timestamp'].defaultTask),
                 tabs: [],
@@ -563,7 +610,7 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'Image tools',
-                description: 'Resize, compress and convert images; make favicons. In your browser',
+                description: 'Resize, compress, convert; favicons and palettes. In your browser',
                 icon: Image01Icon,
                 route: taskLink(TOOLS['image'].defaultTask),
                 tabs: [],
