@@ -258,14 +258,24 @@ export function ToolsMenu({
                     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pt-4 pb-1">
                         {q ? (
                             matches.length ? (
-                                matches.map((g) => (
-                                    <section key={g.group} aria-label={g.group} className="mb-2">
-                                        <p className={LABEL}>{g.group}</p>
-                                        <div className="gap-6 sm:columns-2 lg:columns-3">
-                                            {g.items.map(block)}
-                                        </div>
-                                    </section>
-                                ))
+                                // One set of columns for every group, so a group with one match
+                                // doesn't hold two empty columns open above the next group
+                                <div className="gap-6 sm:columns-2 lg:columns-3">
+                                    {matches.map((g) => (
+                                        <section
+                                            key={g.group}
+                                            aria-label={g.group}
+                                            className="contents"
+                                        >
+                                            {/* The label stays with its first tool, never alone at a column's foot */}
+                                            <div className="break-inside-avoid">
+                                                <p className={LABEL}>{g.group}</p>
+                                                {block(g.items[0])}
+                                            </div>
+                                            {g.items.slice(1).map(block)}
+                                        </section>
+                                    ))}
+                                </div>
                             ) : (
                                 <div className="px-3 py-10 text-center">
                                     <span className="mx-auto grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
