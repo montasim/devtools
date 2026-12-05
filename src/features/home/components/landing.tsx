@@ -1,6 +1,5 @@
 import {
     ArrowRight01Icon,
-    ClipboardPasteIcon,
     Clock01Icon,
     FolderLibraryIcon,
     KeyboardIcon,
@@ -19,7 +18,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { useModKey } from '@/components/layout/use-mod-key';
 import { CATALOG, TOOL_COUNT } from '@/features/catalog/tools';
 import { TASK_IDS } from '@/features/json/tasks/registry';
-import { openPasteSearch, openSearch } from '@/stores/ui-store';
+import { openSearch } from '@/stores/ui-store';
 import { cn } from '@/lib/utils';
 
 import { HeroDemo } from './hero-demo';
@@ -50,8 +49,6 @@ const FORMATS = [
 
 const PRIMARY =
     'inline-flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
-const SECONDARY =
-    'inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-white/15 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5';
 
 /** A section's small label, title and lede, centred. */
 function Heading({
@@ -118,11 +115,7 @@ export function LandingHero() {
                         pick a task, copy the result, or call the same tools from your code and your
                         AI assistant.
                     </p>
-                    <div
-                        data-enter
-                        style={{ '--i': 3 } as CSSProperties}
-                        className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
-                    >
+                    <div data-enter style={{ '--i': 3 } as CSSProperties} className="mt-8">
                         <Link to="/tools" className={cn(PRIMARY, 'group')}>
                             Explore the tools
                             <HugeiconsIcon
@@ -131,22 +124,13 @@ export function LandingHero() {
                                 className="transition-transform group-hover:translate-x-0.5"
                             />
                         </Link>
-                        <button
-                            type="button"
-                            aria-haspopup="dialog"
-                            onClick={openPasteSearch}
-                            className={SECONDARY}
-                        >
-                            <HugeiconsIcon icon={ClipboardPasteIcon} size={16} />
-                            Paste to find a tool
-                        </button>
                     </div>
                     <p
                         data-enter
                         style={{ '--i': 4 } as CSSProperties}
                         className="mt-4 text-sm text-slate-500 dark:text-slate-400"
                     >
-                        or press{' '}
+                        Paste to find a tool, or press{' '}
                         <button
                             type="button"
                             onClick={openSearch}
@@ -154,7 +138,7 @@ export function LandingHero() {
                         >
                             {mod} K
                         </button>{' '}
-                        to find any tool
+                        to search.
                     </p>
                     <ul
                         data-enter

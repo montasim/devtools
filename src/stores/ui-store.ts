@@ -6,9 +6,8 @@ import { create } from 'zustand';
  */
 interface UiState {
     searchOpen: boolean;
-    pasteMode: boolean;
     shortcutsOpen: boolean;
-    setSearchOpen: (open: boolean, pasteMode?: boolean) => void;
+    setSearchOpen: (open: boolean) => void;
     setShortcutsOpen: (open: boolean) => void;
     /** "Expand all" / "Collapse all": a version number plus the target state, applied once per version. */
     tree: { version: number; open: boolean };
@@ -17,9 +16,8 @@ interface UiState {
 
 export const useUiStore = create<UiState>()((set) => ({
     searchOpen: false,
-    pasteMode: false,
     shortcutsOpen: false,
-    setSearchOpen: (searchOpen, pasteMode = false) => set({ searchOpen, pasteMode }),
+    setSearchOpen: (searchOpen) => set({ searchOpen }),
     setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
     tree: { version: 0, open: true },
     setTreeOpen: (open) => set((s) => ({ tree: { version: s.tree.version + 1, open } })),
@@ -27,5 +25,4 @@ export const useUiStore = create<UiState>()((set) => ({
 
 /** Open the global dialogs from anywhere (header, footer, hero…). */
 export const openSearch = () => useUiStore.getState().setSearchOpen(true);
-export const openPasteSearch = () => useUiStore.getState().setSearchOpen(true, true);
 export const openShortcuts = () => useUiStore.getState().setShortcutsOpen(true);
