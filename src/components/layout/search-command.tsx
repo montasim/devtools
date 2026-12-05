@@ -25,9 +25,18 @@ import {
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
-import { TASK_IDS, TASKS, type TaskId, taskLink, TOOLS } from '@/features/json/tasks/registry';
+import {
+    isSecurityTask,
+    TASK_IDS,
+    TASKS,
+    type TaskId,
+    taskLink,
+    TOOLS,
+} from '@/features/json/tasks/registry';
 import { toolLabel } from '@/features/library/format';
 import type { LibraryTab } from '@/features/library/model';
+import { usePastedInput } from '@/features/library/paste-input';
+import { useSecuritySnapshot } from '@/features/security/snapshot';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useLibrary } from '@/features/library/use-library';
 
@@ -35,11 +44,13 @@ import { useThemeStore } from '@/stores/theme-store';
 
 interface SearchCommandProps {
     open: boolean;
+    pasted?: { task: TaskId; content: string };
     onOpenChange: (open: boolean) => void;
     onShowShortcuts: () => void;
 }
 
-type Group = 'Tools' | 'Tabs' | 'Saved' | 'Shared links' | 'Recent' | 'Pages & actions';
+type Group =
+    'Pasted input' | 'Tools' | 'Tabs' | 'Saved' | 'Shared links' | 'Recent' | 'Pages & actions';
 
 interface Entry {
     id: string;
@@ -66,6 +77,7 @@ const GROUP_ORDER: Group[] = [
     'Pages & actions',
 ];
 const GROUP_LIMIT: Record<Group, number> = {
+    'Pasted input': 1,
     Tools: 5,
     Tabs: 6,
     Saved: 4,
@@ -141,7 +153,7 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 }
 
 /** ⌘K: one search over the tools (JSON, XML and the catalogue), their tabs, your library and app actions (prototype layout and ranking). */
-export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCommandProps) {
+export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: SearchCommandProps) {
     const navigate = useNavigate();
     const { saved, recent, links } = useLibrary();
     const toggle = useThemeStore((s) => s.toggle);
@@ -180,7 +192,28 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
         const host = typeof window === 'undefined' ? '' : window.location.host;
         // Tools not built yet keep the prototype's behaviour: they say so instead of navigating
         const notBuilt = (name: string) => go(() => toast.info(notBuiltMessage(name, true)));
+        const suggestion = pasted && TASKS[pasted.task];
         const out: Entry[] = [
+            ...(pasted && suggestion
+                ? [
+                      {
+                          id: 'open-pasted-input',
+                          group: 'Pasted input' as const,
+                          title: `Open in ${TOOLS[suggestion.tool].name}`,
+                          sub: suggestion.label,
+                          icon: suggestion.icon,
+                          run: go(() => {
+                              if (isSecurityTask(pasted.task)) {
+                                  useSecuritySnapshot.getState().clear();
+                                  usePastedInput.getState().open(pasted.task, pasted.content);
+                              } else {
+                                  loadIntoWorkspace(pasted);
+                              }
+                              void navigate(taskLink(pasted.task));
+                          }),
+                      },
+                  ]
+                : []),
             // Every catalogue tool, each followed by its tabs (JSON's are its tasks)
             ...ALL_TOOLS.flatMap((t): Entry[] => [
                 {
@@ -308,7 +341,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
             },
         ];
         return out;
-    }, [open, saved, recent, links, navigate, onOpenChange, toggle, onShowShortcuts, now]);
+    }, [open, saved, recent, links, navigate, onOpenChange, toggle, onShowShortcuts, now, pasted]);
 
     const words = useMemo(() => q.trim().toLowerCase().split(/\s+/).filter(Boolean), [q]);
 
@@ -318,6 +351,7 @@ export function SearchCommand({ open, onOpenChange, onShowShortcuts }: SearchCom
             const pick = (g: Group, titles?: string[]) =>
                 index.filter((e) => e.group === g && (!titles || titles.includes(e.title)));
             return [
+                { name: 'Pasted input', count: null, extra: null, items: pick('Pasted input') },
                 {
                     name: 'Jump to',
                     count: null,

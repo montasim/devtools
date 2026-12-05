@@ -73,6 +73,8 @@ const WhoisLookup = lazy(() => import('@/features/network/components/whois'));
 const OgPreview = lazy(() => import('@/features/network/components/og-preview'));
 const RobotsPage = lazy(() => import('@/features/network/components/robots'));
 const GraphqlPage = lazy(() => import('@/features/graphql/graphql-page'));
+const Redactor = lazy(() => import('@/features/security/components/redactor'));
+const HarViewer = lazy(() => import('@/features/network/components/har-viewer'));
 const ImagePage = lazy(() => import('@/features/image/image-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
@@ -230,6 +232,9 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'graphql-validate',
     'graphql-request',
     'graphql-api',
+    'redactor-api',
+    'redact-text',
+    'har-view',
 ]);
 
 const noop = () => () => {};
@@ -248,6 +253,10 @@ export function UtilityContent({ task, operation }: Props) {
     const props = { task, operation };
     if (!inBrowser) return <PageSkeleton task={task} label={TASKS[task].label} />;
     switch (task) {
+        case 'redact-text':
+            return <Redactor operation={operation} />;
+        case 'har-view':
+            return <HarViewer operation={operation} />;
         case 'http-status-ref':
             return <HttpStatus {...props} />;
         case 'mime-ref':
@@ -375,6 +384,7 @@ export function UtilityContent({ task, operation }: Props) {
         case 'og-api':
         case 'robots-api':
         case 'graphql-api':
+        case 'redactor-api':
             return <ToolApiPage {...props} />;
         case 'api-request':
         case 'api-load':

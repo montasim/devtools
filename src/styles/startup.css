@@ -1,0 +1,104 @@
+.startup-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    background:
+        radial-gradient(
+            ellipse min(22rem, 85vw) 17rem at 50% 48%,
+            color-mix(in oklch, var(--color-brand-500) 13%, transparent),
+            transparent
+        ),
+        var(--card);
+    color: var(--foreground);
+}
+
+[data-app-starting] .startup-screen {
+    visibility: visible;
+    opacity: 1;
+}
+
+.startup-brand {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+}
+
+.startup-mark {
+    width: 4.5rem;
+    height: 4.5rem;
+    color: var(--color-brand-500);
+    box-shadow:
+        0 0 0 0.4rem var(--logo-outline),
+        0 0.75rem 2rem color-mix(in oklch, currentColor 23%, transparent);
+}
+
+.startup-name {
+    font-size: 1.75rem;
+    font-weight: 650;
+    letter-spacing: -0.045em;
+}
+
+.startup-line {
+    width: 2.75rem;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 1px;
+    background: color-mix(in oklch, var(--color-brand-500) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .startup-screen {
+        transition:
+            opacity 240ms ease-out,
+            visibility 240ms step-end;
+    }
+
+    [data-app-starting] .startup-screen {
+        transition: none;
+    }
+
+    .startup-brand {
+        animation: startup-brand-in 360ms var(--ease-out) both;
+    }
+
+    .startup-screen .logo-cursor,
+    .startup-line::after {
+        animation-play-state: paused;
+    }
+
+    .startup-line::after {
+        display: block;
+        width: 45%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--color-brand-500);
+        content: '';
+        animation: startup-sweep 920ms ease-in-out infinite paused;
+    }
+
+    [data-app-starting] .startup-screen .logo-cursor,
+    [data-app-starting] .startup-line::after {
+        animation-play-state: running;
+    }
+
+    @keyframes startup-brand-in {
+        from {
+            opacity: 0;
+            transform: translateY(7px) scale(0.96);
+        }
+    }
+
+    @keyframes startup-sweep {
+        from {
+            transform: translateX(-110%);
+        }
+        to {
+            transform: translateX(245%);
+        }
+    }
+}

@@ -14,7 +14,10 @@ import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 
 /** Timestamp: a Unix time or a date in the bar, every way of writing that moment below. */
 export default function Timestamp({ operation }: { operation: Operation }) {
-    const [input, setInput] = usePreference('timestamp.input', '');
+    const [preferred, setPreferred] = usePreference('timestamp.input', '');
+    const [pasted, setPasted] = useState(operation.initialInput?.trim());
+    const input = pasted ?? preferred;
+    const setInput = pasted === undefined ? setPreferred : setPasted;
     // "3 minutes ago" keeps up with the clock
     const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
     useEffect(() => {

@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import type { ReactNode } from 'react';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { StartupScreen, startupScript } from '@/components/layout/startup-screen';
 import { themeScript } from '@/components/layout/theme';
 import appCss from '@/styles/app.css?url';
 
@@ -30,7 +31,7 @@ export const Route = createRootRoute({
             { rel: 'manifest', href: '/manifest.webmanifest' },
             { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         ],
-        scripts: [{ children: themeScript }],
+        scripts: [{ children: themeScript }, { children: startupScript }],
     }),
     component: RootComponent,
 });
@@ -52,6 +53,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
                 <HeadContent />
             </head>
             <body>
+                <StartupScreen />
                 {children}
                 <Scripts />
             </body>

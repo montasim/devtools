@@ -135,6 +135,29 @@ export function formatsFor(
                 ? text(markdownPage(view.html, { title: base }), 'text/html')
                 : text(content, result.mime),
     });
+    if (view.kind === 'sql-diagram') {
+        list.push(
+            {
+                id: 'svg',
+                group: 'Images',
+                label: 'SVG diagram',
+                hint: 'Vector image of the schema',
+                icon: Image01Icon,
+                file: 'schema.svg',
+                build: text(view.svg, 'image/svg+xml'),
+            },
+            {
+                id: 'png',
+                group: 'Images',
+                label: 'PNG diagram',
+                hint: 'Raster image of the schema',
+                icon: Image01Icon,
+                file: 'schema.png',
+                build: async () => ({ data: await svgToPng(view.svg, 8192), mime: 'image/png' }),
+            },
+        );
+        return list;
+    }
     if (textOnly) return list;
 
     if (view.kind === 'compare') {

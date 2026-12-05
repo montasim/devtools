@@ -1,4 +1,7 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+
+import { suggestPastedTask } from '@/features/library/paste-input';
+import type { TaskId } from '@/features/json/tasks/registry';
 
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -15,6 +18,7 @@ const isTyping = (el: Element | null) =>
 
 /** Header, global dialogs (⌘K search, shortcuts), toasts and app-wide keyboard shortcuts. */
 export function AppShell({ children }: { children: ReactNode }) {
+    const [pasted, setPasted] = useState<{ task: TaskId; content: string }>();
     const searchOpen = useUiStore((s) => s.searchOpen);
     const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
     const setSearchOpen = useUiStore((s) => s.setSearchOpen);
@@ -51,6 +55,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
+    useEffect(() => {
+        const onPaste = (event: ClipboardEvent) => {
+            if (
+                event.defaultPrevented ||
+                isTyping(document.activeElement) ||
+                document.querySelector('[role="dialog"], [role="alertdialog"]')
+            )
+                return;
+            const content = event.clipboardData?.getData('text/plain') ?? '';
+            const task = suggestPastedTask(content);
+            if (!task) return;
+            event.preventDefault();
+            setPasted({ task, content });
+            openSearch();
+        };
+        window.addEventListener('paste', onPaste);
+        return () => window.removeEventListener('paste', onPaste);
+    }, []);
+
     return (
         <TooltipProvider>
             <div className="flex h-dvh flex-col overflow-hidden">
@@ -65,7 +88,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <SearchCommand
                 open={searchOpen}
-                onOpenChange={setSearchOpen}
+                pasted={pasted}
+                onOpenChange={(open) => {
+                    if (!open) setPasted(undefined);
+                    setSearchOpen(open);
+                }}
                 onShowShortcuts={openShortcuts}
             />
             <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />

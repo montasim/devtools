@@ -1,0 +1,46 @@
+import { create } from 'zustand';
+
+import type { TaskId } from '@/features/json/tasks/registry';
+import { redactText } from '@/features/security/redact';
+
+const MAX_PASTE = 1_000_000;
+
+/** Only inspect an explicit paste. Recognition never runs or sends a request. */
+export function suggestPastedTask(raw: string): TaskId | undefined {
+    if (raw.length > MAX_PASTE) return;
+    const text = raw.trim();
+    if (/^[\[{]/.test(text)) {
+        try {
+            JSON.parse(text);
+            return redactText(text).count ? 'redact-text' : 'format';
+        } catch {
+            return;
+        }
+    }
+    if (/^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(text)) return 'jwt-decode';
+    if (/^CREATE\s+(?:(?:TEMP|TEMPORARY|UNLOGGED)\s+)?TABLE\s/i.test(text)) return 'sql-diagram';
+    if (/^curl(?:\.exe)?[ \t]+\S/i.test(text)) return 'curl-convert';
+    if (
+        /^(?:1\d{9}|1\d{12}|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))$/.test(
+            text,
+        )
+    )
+        return 'timestamp-convert';
+    if (/^<\?xml\b|^<[\w:.-]+(?:\s[^>]*?)?\s*\/>$/.test(text)) return 'xml-format';
+    if (/^https?:\/\/\S+%[\da-f]{2}\S*$/i.test(text)) return 'url-decode';
+}
+
+interface PasteHandoff {
+    task?: TaskId;
+    content?: string;
+    revision: number;
+    open: (task: TaskId, content: string) => void;
+    release: (revision: number) => void;
+}
+
+/** Sensitive tool inputs travel to the active component in memory. */
+export const usePastedInput = create<PasteHandoff>((set) => ({
+    revision: 0,
+    open: (task, content) => set((s) => ({ task, content, revision: s.revision + 1 })),
+    release: (revision) => set((s) => (s.revision === revision ? { content: undefined } : s)),
+}));

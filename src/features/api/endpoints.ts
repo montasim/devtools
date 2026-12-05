@@ -76,6 +76,7 @@ import {
     RSA_ENDPOINTS,
 } from './security-endpoints';
 import { TOTP_ENDPOINTS } from './totp-endpoints';
+import { REDACTOR_ENDPOINTS } from './redactor-endpoints';
 import { SQL_ENDPOINTS } from './sql-endpoints';
 import { ART_ENDPOINTS, FANCY_ENDPOINTS, LEET_ENDPOINTS } from './styles-endpoints';
 import { XML_ENDPOINTS } from './xml-endpoints';
@@ -93,6 +94,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     env: ENV_ENDPOINTS,
     csv: CSV_ENDPOINTS,
     sql: SQL_ENDPOINTS,
+    redactor: REDACTOR_ENDPOINTS,
     markdown: MARKDOWN_ENDPOINTS,
     sample: SAMPLE_ENDPOINTS,
     base64: BASE64_ENDPOINTS,

@@ -3,6 +3,32 @@ import type { TaskId, ToolId } from '@/features/json/tasks/registry';
 import type { Guide } from '../guides';
 
 export const tools: Partial<Record<ToolId, Guide>> = {
+    har: {
+        intro: 'Inspect the requests and timings in a browser network capture.',
+        steps: [
+            {
+                title: 'Open a HAR file',
+                body: 'Export a HAR from the browser’s Network panel, then choose Open HAR. Captures are read locally.',
+            },
+            {
+                title: 'Find a request',
+                body: 'Type a URL fragment, HTTP method or status in Filter requests. Select a row to see its full URL, start offset and duration.',
+            },
+            {
+                title: 'Export timings',
+                body: 'Copy, Download, Save and Share use a timing-only HAR. It keeps request order, standard methods, statuses and timing while replacing URLs and dropping headers, cookies, bodies and absolute timestamps.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Filter requests',
+                about: 'Search method, status and URL. The timing bars show where each request falls in the full capture.',
+            },
+        ],
+        tips: [
+            'Files can be up to 5 MB with up to 20,000 requests. Saved captures reopen as read-only reports. For large captures, Save and Share keep a short summary. Download keeps the full timing-only HAR.',
+        ],
+    },
     'api-builder': {
         intro: 'Send HTTP requests to an API and read the answers, or time many requests across your own servers.',
         steps: [

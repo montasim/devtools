@@ -3,6 +3,28 @@ import type { TaskId, ToolId } from '@/features/json/tasks/registry';
 import type { Guide } from '../guides';
 
 export const tools: Partial<Record<ToolId, Guide>> = {
+    redactor: {
+        intro: 'Mask common credentials and email addresses in logs, JSON and text.',
+        steps: [
+            {
+                title: 'Paste text',
+                body: 'Paste sensitive material into Original text. Matching values are replaced with [REDACTED] as you type.',
+            },
+            {
+                title: 'Review the result',
+                body: 'Check Redacted text for credentials or personal data the patterns may have missed.',
+            },
+            {
+                title: 'Copy, download or save',
+                body: 'Copy and Download use the redacted output. Save and Share in the task bar keep that same output.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'The browser tool processes the original text locally. Patterns include common private keys, bearer tokens, API keys, passwords and email addresses.',
+            'No sensitive values detected means no pattern matched. Review the original before sharing it.',
+        ],
+    },
     password: {
         intro: 'Make strong passwords, check how strong one is, hash and verify it, and look up the most common ones.',
         steps: [

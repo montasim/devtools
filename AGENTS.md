@@ -94,6 +94,9 @@ reader** have no API. They work on the user's files in the browser and never upl
 would mean sending images to the server.
 A new page that only works on local files can be exempt in the same way: say so here.
 
+**Exception: the HAR viewer** works with HAR files opened on the user's device. Raw captures can
+contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.
+
 **Exception: the hash cost tester** (`password-cost`) has no API. It times hashing on the user's
 device; timing the shared server says nothing about the user's own server, and would be an easy
 way to load it.

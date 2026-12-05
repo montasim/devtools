@@ -79,7 +79,7 @@ export function formatSql(
  * Walk SQL as tokens that matter for rewriting: quoted text ('…', "…", `…`, […]), comments and the
  * rest. Quoted text is never changed.
  */
-function scan(
+export function scanSql(
     text: string,
     onPiece: (kind: 'quoted' | 'line-comment' | 'block-comment' | 'code', s: string) => void,
 ) {
@@ -132,14 +132,14 @@ function scan(
 /** One line: comments removed, spaces collapsed, none around , ; or inside ( ) — quoted text kept as is. */
 export function minifySql(text: string): string {
     let out = '';
-    scan(text, (kind, s) => {
+    scanSql(text, (kind, s) => {
         if (kind === 'quoted') out += s;
         else if (kind === 'code') out += s.replace(/\s+/g, ' ');
         else out += ' ';
     });
     // Tidy spacing only outside quotes: split again and touch code pieces only
     let tidy = '';
-    scan(out, (kind, s) => {
+    scanSql(out, (kind, s) => {
         tidy +=
             kind === 'quoted'
                 ? s
@@ -173,7 +173,7 @@ const wrapLines = (s: string, cls: string) =>
 /** Keywords, strings, numbers and comments, using the tok-* classes. */
 export function highlightSql(text: string): string {
     let out = '';
-    scan(text, (kind, s) => {
+    scanSql(text, (kind, s) => {
         if (kind === 'quoted') out += wrapLines(s, s[0] === "'" ? 'tok-str' : 'tok-key');
         else if (kind !== 'code') out += wrapLines(s, 'tok-punc');
         else

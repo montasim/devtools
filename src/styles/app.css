@@ -4,6 +4,7 @@
 @import './results.css';
 @import './legal.css';
 @import './home.css';
+@import './startup.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -290,6 +291,14 @@
 .logo {
     --logo: oklch(0.6487 0.1538 150.3071);
     color: var(--logo);
+}
+.logo-mark,
+.startup-mark {
+    --logo-outline: color-mix(in oklch, var(--color-brand-500) 16%, transparent);
+    border-radius: 25%;
+}
+.logo-mark {
+    box-shadow: 0 0 0 3px var(--logo-outline);
 }
 .logo-cursor {
     animation: blink 1s step-end infinite;

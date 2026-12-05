@@ -39,7 +39,10 @@ export function inputStatus(ws: WorkspaceModel): InputStatus {
     // Only languages that are actually checked say "Valid …"; text-like inputs are just ready
     return {
         tone: 'ok',
-        label: editorColour(ws.read.kind) ? `Valid ${INPUT_COPY[ws.read.kind].noun}` : 'Ready',
+        label:
+            ws.read.kind !== 'sql-ddl' && editorColour(ws.read.kind)
+                ? `Valid ${INPUT_COPY[ws.read.kind].noun}`
+                : 'Ready',
     };
 }
 
