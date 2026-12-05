@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { suggestPastedTask } from '@/features/library/paste-input';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -20,6 +20,7 @@ const isTyping = (el: Element | null) =>
 export function AppShell({ children }: { children: ReactNode }) {
     const [pasted, setPasted] = useState<{ task: TaskId; content: string }>();
     const searchOpen = useUiStore((s) => s.searchOpen);
+    const pasteMode = useUiStore((s) => s.pasteMode);
     const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
     const setSearchOpen = useUiStore((s) => s.setSearchOpen);
     const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
@@ -55,6 +56,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
+    const findPastedTool = useCallback(
+        (content: string) => {
+            const task = suggestPastedTask(content);
+            if (!task) return false;
+            setPasted({ task, content });
+            setSearchOpen(true);
+            return true;
+        },
+        [setSearchOpen],
+    );
+
     useEffect(() => {
         const onPaste = (event: ClipboardEvent) => {
             if (
@@ -64,15 +76,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             )
                 return;
             const content = event.clipboardData?.getData('text/plain') ?? '';
-            const task = suggestPastedTask(content);
-            if (!task) return;
-            event.preventDefault();
-            setPasted({ task, content });
-            openSearch();
+            if (findPastedTool(content)) event.preventDefault();
         };
         window.addEventListener('paste', onPaste);
         return () => window.removeEventListener('paste', onPaste);
-    }, []);
+    }, [findPastedTool]);
 
     return (
         <TooltipProvider>
@@ -89,6 +97,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SearchCommand
                 open={searchOpen}
                 pasted={pasted}
+                pasteMode={pasteMode}
+                onPasteText={findPastedTool}
                 onOpenChange={(open) => {
                     if (!open) setPasted(undefined);
                     setSearchOpen(open);

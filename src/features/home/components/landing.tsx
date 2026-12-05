@@ -1,5 +1,6 @@
 import {
     ArrowRight01Icon,
+    ClipboardPasteIcon,
     Clock01Icon,
     FolderLibraryIcon,
     KeyboardIcon,
@@ -18,7 +19,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { useModKey } from '@/components/layout/use-mod-key';
 import { CATALOG, TOOL_COUNT } from '@/features/catalog/tools';
 import { TASK_IDS } from '@/features/json/tasks/registry';
-import { openSearch } from '@/stores/ui-store';
+import { openPasteSearch, openSearch } from '@/stores/ui-store';
 import { cn } from '@/lib/utils';
 
 import { HeroDemo } from './hero-demo';
@@ -130,14 +131,15 @@ export function LandingHero() {
                                 className="transition-transform group-hover:translate-x-0.5"
                             />
                         </Link>
-                        <Link
-                            to="/tools/$tool/$task"
-                            params={{ tool: 'json', task: 'format' }}
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={openPasteSearch}
                             className={SECONDARY}
                         >
-                            <HugeiconsIcon icon={SourceCodeIcon} size={16} />
-                            Open the JSON workspace
-                        </Link>
+                            <HugeiconsIcon icon={ClipboardPasteIcon} size={16} />
+                            Paste to find a tool
+                        </button>
                     </div>
                     <p
                         data-enter

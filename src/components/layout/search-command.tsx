@@ -15,6 +15,7 @@ import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useNow } from '@/hooks/use-now';
 import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
 import {
     Command,
     CommandEmpty,
@@ -23,7 +24,7 @@ import {
     CommandItem,
     CommandList,
 } from '@/components/ui/command';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
 import {
     isSecurityTask,
@@ -45,6 +46,8 @@ import { useThemeStore } from '@/stores/theme-store';
 interface SearchCommandProps {
     open: boolean;
     pasted?: { task: TaskId; content: string };
+    pasteMode: boolean;
+    onPasteText: (text: string) => boolean;
     onOpenChange: (open: boolean) => void;
     onShowShortcuts: () => void;
 }
@@ -153,7 +156,14 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 }
 
 /** ⌘K: one search over the tools (JSON, XML and the catalogue), their tabs, your library and app actions (prototype layout and ranking). */
-export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: SearchCommandProps) {
+export function SearchCommand({
+    open,
+    pasted,
+    pasteMode,
+    onPasteText,
+    onOpenChange,
+    onShowShortcuts,
+}: SearchCommandProps) {
     const navigate = useNavigate();
     const { saved, recent, links } = useLibrary();
     const toggle = useThemeStore((s) => s.toggle);
@@ -418,6 +428,15 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
             .filter((s) => s.items.length);
     }, [index, words, navigate, onOpenChange]);
 
+    if (pasteMode)
+        return (
+            <Dialog open={open} onOpenChange={onOpenChange}>
+                <DialogContent>
+                    <PastePrompt onPasteText={onPasteText} />
+                </DialogContent>
+            </Dialog>
+        );
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
@@ -505,6 +524,64 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 </Command>
             </DialogContent>
         </Dialog>
+    );
+}
+
+function PastePrompt({ onPasteText }: { onPasteText: (text: string) => boolean }) {
+    const [text, setText] = useState('');
+    const [unrecognized, setUnrecognized] = useState(false);
+
+    const findTool = (content: string) => {
+        const found = onPasteText(content);
+        setUnrecognized(!found && !!content.trim());
+        return found;
+    };
+
+    return (
+        <form
+            onSubmit={(event) => {
+                event.preventDefault();
+                findTool(text);
+            }}
+        >
+            <DialogTitle>Paste to find a tool</DialogTitle>
+            <DialogDescription className="mt-1 pr-8">
+                Paste JSON, a cURL command, a timestamp, or a SQL schema for a tool suggestion.
+            </DialogDescription>
+            <textarea
+                aria-label="Text to match with a tool"
+                autoFocus
+                rows={5}
+                spellCheck={false}
+                autoCapitalize="none"
+                value={text}
+                onChange={(event) => {
+                    setText(event.target.value);
+                    setUnrecognized(false);
+                }}
+                onPaste={(event) => {
+                    const { selectionStart, selectionEnd } = event.currentTarget;
+                    const clipboard = event.clipboardData.getData('text/plain');
+                    if (!clipboard) return;
+                    event.preventDefault();
+                    const next =
+                        text.slice(0, selectionStart) + clipboard + text.slice(selectionEnd);
+                    if (!findTool(next)) setText(next);
+                }}
+                placeholder="Paste here"
+                className="mt-4 block w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none dark:border-white/10 dark:bg-white/5"
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p role="status" className="text-sm text-slate-500 dark:text-slate-400">
+                    {unrecognized
+                        ? 'No tool matched. Try a different format.'
+                        : 'Detection runs in your browser.'}
+                </p>
+                <Button type="submit" size="sm" disabled={!text.trim()}>
+                    Find tool
+                </Button>
+            </div>
+        </form>
     );
 }
 
