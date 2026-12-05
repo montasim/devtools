@@ -349,6 +349,52 @@ await check('csv: delimiters, from-json needs a list', () => {
     );
     assert.equal(call('csv', 'from-json', { input: '"text"' }).error.code, 'cannot_convert');
 });
+await check('SQL diagrams: inline and composite keys, malformed DDL, quoted identifiers', () => {
+    const input = `CREATE TABLE app.users (id INT, tenant INT, PRIMARY KEY (id, tenant));
+        CREATE TABLE app.orders (
+            id INT PRIMARY KEY, user_id INT, tenant INT,
+            note VARCHAR(40) DEFAULT 'commas, parens)',
+            FOREIGN KEY (user_id, tenant) REFERENCES users (id, tenant)
+        );`;
+    const out = call('sql', 'diagram', { input });
+    assert.ok(out.ok);
+    assert.equal(out.result.tables, 2);
+    assert.equal(out.result.relations, 1);
+    assert.match(out.result.output, /app_users \|o\.\.o\{ app_orders/);
+    assert.match(out.result.output, /INT user_id FK/);
+    assert.doesNotMatch(out.ran.result.keptInput, /commas/);
+    assert.deepEqual(
+        call('sql', 'diagram', { input: out.ran.result.keptInput }).result,
+        out.result,
+    );
+    assert.equal(call('sql', 'diagram', { input: 'SELECT 1' }).error.status, 422);
+    assert.equal(
+        call('sql', 'diagram', { input: 'CREATE TABLE missing (id INT' }).error.status,
+        422,
+    );
+    const quoted = call('sql', 'diagram', { input: 'CREATE TABLE "my table" ("primary" INT)' });
+    assert.match(quoted.result.output, /my_table/);
+});
+
+await check('redactor: quoted credentials, private keys, and no matches', () => {
+    const input = '{"password":"test-value","email":"a@example.test","value":"hello"}';
+    const out = call('redactor', 'redact', { input });
+    assert.deepEqual(out.result, {
+        output: '{"password":"[REDACTED]","email":"[REDACTED]","value":"hello"}',
+        count: 2,
+    });
+    const pem = '-----BEGIN PRIVATE KEY-----\nfixture\n-----END PRIVATE KEY-----';
+    assert.deepEqual(call('redactor', 'redact', { input: pem }).result, {
+        output: '[REDACTED]',
+        count: 1,
+    });
+    assert.equal(call('redactor', 'redact', { input: 5 }).error.code, 'bad_input');
+    assert.deepEqual(call('redactor', 'redact', { input: 'hello' }).result, {
+        output: 'hello',
+        count: 0,
+    });
+});
+
 await check('sql: dialects, keyword case, compare ignores spacing', () => {
     assert.match(
         call('sql', 'format', { input: 'select 1', options: { keywordCase: 'lower' } }).result

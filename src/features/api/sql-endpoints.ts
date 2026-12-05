@@ -21,6 +21,41 @@ const compare = compareParts('sql', false);
 
 export const SQL_ENDPOINTS: Endpoint[] = [
     {
+        slug: 'diagram',
+        task: 'sql-diagram',
+        summary: 'ER diagram',
+        description:
+            'Turn CREATE TABLE statements into a Mermaid ER diagram. Use ?raw=svg for the rendered diagram.',
+        input: 'text',
+        inputAbout: 'CREATE TABLE statements',
+        output: 'text',
+        options: noOptions,
+        shape: ({ result }) => {
+            const view = result.view;
+            return {
+                output: result.copy ?? '',
+                ...(view.kind === 'sql-diagram' && {
+                    tables: view.tables,
+                    relations: view.relations,
+                }),
+            };
+        },
+        raws: {
+            svg: {
+                mime: 'image/svg+xml',
+                build: ({ result }) => (result.view.kind === 'sql-diagram' ? result.view.svg : ''),
+            },
+        },
+        example: {
+            body: { input: 'CREATE TABLE users (id INT PRIMARY KEY);' },
+            result: {
+                output: 'erDiagram\n    users {\n        INT id PK\n    }',
+                tables: 1,
+                relations: 0,
+            },
+        },
+    },
+    {
         slug: 'format',
         task: 'sql-format',
         summary: 'Format',

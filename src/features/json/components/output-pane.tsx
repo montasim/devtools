@@ -338,7 +338,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                 )}
 
                 <ResultTransition
-                    motionKey={motion.key}
+                    motionKey={result?.view.kind === 'sql-diagram' ? result.view.svg : motion.key}
                     dir={motion.dir}
                     // Opaque, so the browser can scroll it on the GPU instead of repainting every frame
                     className={cn(

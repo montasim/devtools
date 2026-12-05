@@ -74,6 +74,7 @@ import {
     type SqlDialect,
     unescapeSqlString,
 } from '../engine';
+import { diagramSvg, sqlDiagram } from '../engine/sql-diagram';
 import { queryJsonPath } from '../engine/jsonpath';
 import type { LineCounter } from 'yaml';
 
@@ -132,6 +133,7 @@ export const sizeLabel = (t: string) => (t ? `${linesLabel(t)} · ${formatBytes(
 /** Inputs taken as they are (the task checks them). */
 const TEXT_KINDS = new Set<InputKind>([
     'text',
+    'sql-ddl',
     'markdown',
     'html',
     'javascript',
@@ -270,6 +272,7 @@ export type ResultView =
           lines?: { a: Map<string, number>; b: Map<string, number> };
       }
     | { kind: 'html-preview'; html: string }
+    | { kind: 'sql-diagram'; svg: string; tables: number; relations: number }
     /** Named results with their own Copy: every style of Fancy / Leet / Text art, charts. */
     | { kind: 'cards'; cards: Card[]; layout: 'list' | 'grid'; empty: string }
     | { kind: 'unicode'; entries: UnicodeEntry[]; empty: string }
@@ -290,6 +293,8 @@ export interface TaskResult {
     meta?: string;
     /** A short highlighted part of the meta line ("62% smaller"). */
     metaStrong?: string;
+    /** A derived input that preserves the result when reopened from a saved item or link. */
+    keptInput?: string;
     /** Download saves this file instead of the copy text (Base64 → file). */
     file?: { dataUrl: string; mime: string };
 }
@@ -696,6 +701,23 @@ export function runTask(
         }
 
         // ---------- SQL ----------
+        case 'sql-diagram': {
+            if (input.text.length > 1_000_000) throw new Error('Use at most 1,000,000 characters.');
+            const diagram = sqlDiagram(input.text);
+            return {
+                view: {
+                    kind: 'sql-diagram',
+                    svg: diagramSvg(diagram),
+                    tables: diagram.entities.length,
+                    relations: diagram.relations.length,
+                },
+                copy: diagram.source,
+                filename: 'schema.mmd',
+                keptInput: diagram.input,
+                mime: 'text/plain',
+                meta: `${diagram.entities.length} tables · ${diagram.relations.length} foreign keys`,
+            };
+        }
         case 'sql-format': {
             const s = formatSql(input.text, {
                 dialect: options.sqlDialect,

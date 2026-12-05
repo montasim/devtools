@@ -131,7 +131,7 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'SQL',
-                description: 'Format, minify, escape and compare SQL',
+                description: 'Format, minify, escape and compare SQL, or draw an ER diagram',
                 icon: DatabaseIcon,
                 route: { to: '/tools/$tool/$task', params: { tool: 'sql', task: 'format' } },
                 tabs: [],
@@ -244,6 +244,13 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Security',
         items: [
+            {
+                name: 'Secret & PII redactor',
+                description: 'Mask credentials and email addresses in logs, JSON and text',
+                icon: FileSecurityIcon,
+                route: taskLink(TOOLS.redactor.defaultTask),
+                tabs: [],
+            },
             {
                 name: 'Hash',
                 description: 'MD5, SHA and HMAC',
@@ -360,6 +367,13 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Web & network',
         items: [
+            {
+                name: 'HAR viewer',
+                description: 'Filter browser requests, inspect timing and export a timing-only HAR',
+                icon: DashboardSpeed01Icon,
+                route: taskLink(TOOLS.har.defaultTask),
+                tabs: [],
+            },
             {
                 name: 'API builder',
                 description: 'Send HTTP requests',

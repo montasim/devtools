@@ -68,7 +68,10 @@ function useParsed(text: string) {
 }
 
 function Convert({ operation }: { operation: Operation }) {
-    const [text, setText] = usePreference('curl.text', '');
+    const [preferred, setPreferred] = usePreference('curl.text', '');
+    const [pasted, setPasted] = useState(operation.initialInput);
+    const text = pasted ?? preferred;
+    const setText = pasted === undefined ? setPreferred : setPasted;
     const [lang, setLang] = usePreference<Language>('curl.lang', 'fetch');
     const parsed = useParsed(text);
     const code = parsed?.req ? toCode(parsed.req, lang) : '';

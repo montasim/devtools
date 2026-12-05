@@ -147,6 +147,7 @@ export function useWorkspace(task: TaskId) {
     }, [outcome, deferredA, deferredB, isCompare, read, readB]);
 
     // Remember successful work for My library → Recent (a quiet moment after typing stops)
+    const keptInput = outcome.status === 'ok' ? outcome.result.keptInput : undefined;
     useEffect(() => {
         if (outcome.status !== 'ok' || !keepsInLibrary(task)) return;
         const t = window.setTimeout(() => {
@@ -155,12 +156,12 @@ export function useWorkspace(task: TaskId) {
                 TASKS[task].tool === 'env' ? withoutValues(t, TASKS[task].input === 'json') : t;
             remember({
                 task,
-                content: keep(text),
+                content: keptInput ?? keep(text),
                 contentB: isCompare ? keep(compareB) : undefined,
             });
         }, 2500);
         return () => window.clearTimeout(t);
-    }, [outcome.status, task, text, compareB, isCompare, remember]);
+    }, [outcome.status, keptInput, task, text, compareB, isCompare, remember]);
 
     // ---------- Actions ----------
     const goTo = useCallback((next: TaskId) => navigate(taskLink(next)), [navigate]);

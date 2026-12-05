@@ -12,6 +12,7 @@ import {
     toolOf,
     toolOrder,
 } from '@/features/json/tasks/registry';
+import { usePastedInput } from '@/features/library/paste-input';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import type { ShareOptions } from '@/features/share/schemas';
 import { useLibraryStore } from '@/stores/library-store';
@@ -54,6 +55,7 @@ export interface Report {
 
 export interface Operation {
     busy: boolean;
+    initialInput?: string;
     /** "Tool · Task": the heading of downloaded documents. */
     title: string;
     result?: Report;
@@ -110,7 +112,14 @@ function reportText(report: Report) {
     return report.text ?? report.cards.map(({ label, text }) => `${label}\n${text}`).join('\n\n');
 }
 
-function SecurityTask({ task }: { task: TaskId }) {
+function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: number }) {
+    const [initialInput] = useState(() => {
+        const paste = usePastedInput.getState();
+        return paste.task === task ? paste.content : undefined;
+    });
+    useEffect(() => {
+        if (initialInput !== undefined) usePastedInput.getState().release(pasteRevision);
+    }, [initialInput, pasteRevision]);
     const navigate = useNavigate();
     const savedResult = useSecuritySnapshot((s) => (s.item?.task === task ? s.item : null));
     const clearSnapshot = useSecuritySnapshot((s) => s.clear);
@@ -198,8 +207,11 @@ function SecurityTask({ task }: { task: TaskId }) {
         },
         [clear, remember, task],
     );
+    const canSave = library && !!text && !busy;
+    const canShare = library && !!shareText && !busy;
     const operation: Operation = {
         busy,
+        initialInput,
         title: `${tool.name} · ${def.label}`,
         run,
         publish,
@@ -207,8 +219,8 @@ function SecurityTask({ task }: { task: TaskId }) {
         result,
         text,
         error,
-        save: library && text && !busy ? () => setSaveOpen(true) : undefined,
-        share: library && shareText && !busy ? () => setShareOpen(true) : undefined,
+        save: canSave ? () => setSaveOpen(true) : undefined,
+        share: canShare ? () => setShareOpen(true) : undefined,
     };
 
     return (
@@ -219,9 +231,9 @@ function SecurityTask({ task }: { task: TaskId }) {
                     task={task}
                     lastTask={task}
                     library={library}
-                    canSave={!!operation.save}
-                    canShare={!!operation.share}
-                    inputEmpty={!operation.save}
+                    canSave={canSave}
+                    canShare={canShare}
+                    inputEmpty={!canSave}
                     emptyHint={
                         busy ? 'Working…' : 'Nothing to save or share yet — make a result first'
                     }
@@ -263,5 +275,8 @@ function SecurityTask({ task }: { task: TaskId }) {
 }
 
 export default function SecurityWorkspace({ task }: { task: TaskId }) {
-    return <SecurityTask key={task} task={task} />;
+    const pasteRevision = usePastedInput((s) => (s.task === task ? s.revision : 0));
+    return (
+        <SecurityTask key={`${task}:${pasteRevision}`} task={task} pasteRevision={pasteRevision} />
+    );
 }

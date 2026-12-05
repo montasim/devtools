@@ -38,7 +38,7 @@ export const workspaceKeys = (tool: ToolId): WorkspaceKeys =>
 export const inputKey = (task: TaskId) => {
     const { tool, input } = TASKS[task];
     const keys = workspaceKeys(tool);
-    return tool !== 'json' && input !== TASKS[TOOLS[tool].defaultTask].input
+    return tool !== 'json' && input !== 'sql-ddl' && input !== TASKS[TOOLS[tool].defaultTask].input
         ? `${keys.input}:${input}`
         : keys.input;
 };

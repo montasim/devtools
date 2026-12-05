@@ -163,7 +163,7 @@ function Decoded({ d, verdict }: { d: DecodedJwt; verdict?: Verdict | null }) {
 
 /** Decode: the token on the left (and the key to verify it), what it says on the right. */
 function JwtDecode({ operation }: { operation: Operation }) {
-    const [token, setToken] = useState('');
+    const [token, setToken] = useState(operation.initialInput?.trim() ?? '');
     const [key, setKey] = useState('');
     const [checked, setChecked] = useState<{
         token: string;

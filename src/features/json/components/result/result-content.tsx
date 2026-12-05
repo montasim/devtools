@@ -71,6 +71,14 @@ export function ResultContent({
             return <EmojiView query={view.query} category={view.category} tone={view.tone} />;
         case 'media':
             return <MediaView info={view.info} code={view.code} />;
+        case 'sql-diagram':
+            return (
+                <img
+                    alt="Entity relationship diagram"
+                    className="max-w-none shrink-0"
+                    src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(view.svg)}
+                />
+            );
         case 'html-preview':
             return <HtmlPreview html={view.html} />;
         case 'csv-validate':

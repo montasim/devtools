@@ -32,18 +32,20 @@ export type EditorColour =
 
 /** The editor colours for a task's input (plain text and TOON stay uncoloured). */
 export const editorColour = (input: InputKind): EditorColour =>
-    input === 'json' ||
-    input === 'xml' ||
-    input === 'yaml' ||
-    input === 'toml' ||
-    input === 'env' ||
-    input === 'csv' ||
-    input === 'sql' ||
-    input === 'css' ||
-    input === 'html' ||
-    input === 'markdown'
-        ? input
-        : false;
+    input === 'sql-ddl'
+        ? 'sql'
+        : input === 'json' ||
+            input === 'xml' ||
+            input === 'yaml' ||
+            input === 'toml' ||
+            input === 'env' ||
+            input === 'csv' ||
+            input === 'sql' ||
+            input === 'css' ||
+            input === 'html' ||
+            input === 'markdown'
+          ? input
+          : false;
 
 export type LineMark = 'changed' | 'added' | 'removed' | 'err';
 

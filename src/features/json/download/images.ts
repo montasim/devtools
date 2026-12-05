@@ -73,15 +73,17 @@ function cardSvg(source: Run[][], filename: string): string {
 <text x="${width - pad}" y="${pad + 10}" text-anchor="end" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="12">${escapeHtml(filename)}</text>${body}</svg>`;
 }
 
-/** Draw the SVG at 2× into a PNG. */
-export function svgToPng(svg: string): Promise<Blob> {
+/** Draw the SVG into a PNG, at 2× by default. */
+export function svgToPng(svg: string, maxDimension?: number): Promise<Blob> {
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
-            const scale = 2;
+            const scale = maxDimension
+                ? Math.min(2, maxDimension / Math.max(img.width, img.height))
+                : 2;
             const c = Object.assign(document.createElement('canvas'), {
-                width: img.width * scale,
-                height: img.height * scale,
+                width: Math.max(1, Math.ceil(img.width * scale)),
+                height: Math.max(1, Math.ceil(img.height * scale)),
             });
             const g = c.getContext('2d');
             if (!g) return reject(new Error('Couldn’t draw the image'));

@@ -2191,6 +2191,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'css-api':
         case 'js-api':
         case 'html-api':
+        case 'redactor-api':
         case 'sql-api':
             return <JsonApiSkeleton />;
         case 'csv-from-excel':
@@ -2678,6 +2679,27 @@ function networkSkeleton(task: TaskId): ReactNode {
 export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
     let page: ReactNode;
     switch (task) {
+        case 'redact-text':
+            page = (
+                <div className={SPLIT}>
+                    <Editor titleW={76} lines={[82]} clearOnly />
+                    <PanelShell titleW={78}>
+                        <EmptyState lines={1} phoneLines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'har-view':
+            page = (
+                <CardShell>
+                    <Bar>
+                        <Btn w={79} />
+                        <Field className="sm:max-w-xs" />
+                    </Bar>
+                    <EmptyState lines={2} card />
+                </CardShell>
+            );
+            break;
         case 'hash-generate':
         case 'hash-hmac':
             page = <HashSkeleton hmac={task === 'hash-hmac'} />;
@@ -2960,6 +2982,7 @@ function ReportGroup({ titleW, rows }: { titleW: number; rows: number[][] }) {
 }
 
 export type WorkKind =
+    | 'har'
     | 'hash'
     | 'verify'
     | 'keys'
@@ -3271,6 +3294,9 @@ export function WorkSkeleton({ kind, label }: { kind: WorkKind; label: string })
                     </div>
                 </div>
             );
+            break;
+        case 'har':
+            shape = <NRows n={7} cols={[42, 30, 0, 60]} />;
             break;
         case 'response':
             // The API's reply: its heading and Copy, then the JSON block

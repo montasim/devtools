@@ -78,7 +78,12 @@ export function Workspace({ task }: { task: TaskId }) {
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
     // Save and Share wait for input that reads (valid JSON on the JSON tool, and so on)
-    const canShare = library && ws.read.status === 'ok';
+    const keptInput = ws.outcome.status === 'ok' ? ws.outcome.result.keptInput : undefined;
+    const libraryInput = task === 'sql-diagram' ? (keptInput ?? '') : kept(ws.text);
+    const canShare =
+        library &&
+        ws.read.status === 'ok' &&
+        (task !== 'sql-diagram' || (keptInput !== undefined && ws.read.text === ws.text));
     const canSave = canShare;
     const hasResult = ws.outcome.status === 'ok' && !!ws.outcome.result.copy;
 
@@ -272,10 +277,11 @@ export function Workspace({ task }: { task: TaskId }) {
                 task={task}
                 secrets={secrets}
                 onSave={(title) => {
+                    if (task === 'sql-diagram' && !canSave) return;
                     save({
                         title,
                         task,
-                        content: kept(ws.text),
+                        content: libraryInput,
                         contentB: ws.isCompare ? kept(ws.compareB) : undefined,
                     });
                     setSaveOpen(false);
@@ -296,7 +302,7 @@ export function Workspace({ task }: { task: TaskId }) {
                 }}
                 task={task}
                 secrets={secrets}
-                content={kept(ws.text)}
+                content={libraryInput}
                 contentB={ws.isCompare ? kept(ws.compareB) : undefined}
                 options={ws.options}
                 onCreated={addLink}
@@ -306,7 +312,7 @@ export function Workspace({ task }: { task: TaskId }) {
                         ? kept(ws.text)
                         : ws.outcome.status === 'ok'
                           ? (ws.outcome.result.copy ?? ws.text)
-                          : ws.text
+                          : libraryInput
                 }
             />
             <ImportDialog

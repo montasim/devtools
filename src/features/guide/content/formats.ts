@@ -70,11 +70,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     sql: {
-        intro: 'Format, minify and compare SQL, or escape text to put inside a SQL string.',
+        intro: 'Format, minify and compare SQL, escape string literals, or draw an ER diagram from a schema.',
         steps: [
             {
                 title: 'Pick a task',
-                body: 'Format indents clauses, Minify puts the query on one line, Escape and Unescape handle text inside quotes, Compare finds changed lines.',
+                body: 'Format indents clauses, Minify puts the query on one line, Escape and Unescape handle text inside quotes, Compare finds changed lines, and ER diagram shows tables and relationships.',
             },
             {
                 title: 'Pick your dialect',
@@ -492,6 +492,28 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'sql-diagram': {
+        intro: 'Draw tables, primary keys and foreign keys from CREATE TABLE statements.',
+        steps: [
+            {
+                title: 'Paste your schema',
+                body: 'Paste or import semicolon-separated CREATE TABLE statements with column definitions and inline or table-level foreign keys.',
+            },
+            {
+                title: 'Inspect the diagram',
+                body: 'PK marks primary keys and FK marks foreign keys. Lines connect tables that reference each other.',
+            },
+            {
+                title: 'Export the result',
+                body: 'Copy gives Mermaid source. Download offers Mermaid, SVG and PNG.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Put foreign keys inside CREATE TABLE. ALTER TABLE constraints and CREATE TABLE AS queries are outside this parser’s scope.',
+            'Saved diagrams and links keep the tables, columns and keys used in the diagram. Defaults, comments and other statements are omitted.',
+        ],
+    },
     'csv-from-excel': {
         intro: 'Open a spreadsheet and get one of its sheets as CSV or JSON. The file is read in your browser and never uploaded.',
         steps: [

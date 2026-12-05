@@ -205,6 +205,8 @@ export const TOOL_IDS = [
     'og',
     'robots',
     'graphql',
+    'redactor',
+    'har',
     'image',
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
@@ -256,6 +258,7 @@ export const TASK_IDS = [
     'csv-api',
     'sql-format',
     'sql-minify',
+    'sql-diagram',
     'sql-escape',
     'sql-unescape',
     'sql-compare',
@@ -471,6 +474,9 @@ export const TASK_IDS = [
     'graphql-validate',
     'graphql-request',
     'graphql-api',
+    'redact-text',
+    'redactor-api',
+    'har-view',
     'image-resize',
     'image-compress',
     'image-convert',
@@ -489,6 +495,7 @@ export type InputKind =
     | 'env'
     | 'csv'
     | 'sql'
+    | 'sql-ddl'
     | 'css'
     /** JavaScript as written (TypeScript too): Format and Compare. */
     | 'javascript'
@@ -965,6 +972,15 @@ export const TASKS: Record<TaskId, TaskDef> = {
         icon: GitCompareIcon,
         input: 'sql',
         twoInputs: true,
+    },
+    'sql-diagram': {
+        id: 'sql-diagram',
+        tool: 'sql',
+        slug: 'diagram',
+        label: 'ER diagram',
+        description: 'Draw tables and foreign keys from CREATE TABLE statements',
+        icon: HierarchySquare01Icon,
+        input: 'sql-ddl',
     },
     'sql-api': {
         id: 'sql-api',
@@ -3012,6 +3028,34 @@ export const TASKS: Record<TaskId, TaskDef> = {
         input: 'text',
         workspace: 'security',
     },
+    'redact-text': {
+        id: 'redact-text',
+        tool: 'redactor',
+        slug: 'redact',
+        label: 'Redact',
+        description: 'Mask credentials and email addresses in text',
+        icon: FileSecurityIcon,
+        input: 'text',
+    },
+    'redactor-api': {
+        id: 'redactor-api',
+        tool: 'redactor',
+        slug: 'api',
+        label: 'API',
+        description: 'Redact text from your own code',
+        icon: ApiIcon,
+        input: 'json',
+        workspace: 'security',
+    },
+    'har-view': {
+        id: 'har-view',
+        tool: 'har',
+        slug: 'view',
+        label: 'View HAR',
+        description: 'Inspect browser requests and export a timing-only HAR',
+        icon: DashboardSpeed01Icon,
+        input: 'file',
+    },
     'graphql-api': {
         id: 'graphql-api',
         tool: 'graphql',
@@ -3205,10 +3249,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         groups: [
             { name: 'Clean up', tasks: ['sql-format', 'sql-minify'] },
             { name: 'Strings', tasks: ['sql-escape', 'sql-unescape'] },
+            { name: 'Schema', tasks: ['sql-diagram'] },
             { name: 'Use from code', tasks: ['sql-api'] },
         ],
-        menuColumns: [['Clean up'], ['Strings', 'Use from code']],
-        quick: ['sql-format', 'sql-minify', 'sql-escape', 'sql-unescape'],
+        menuColumns: [['Clean up'], ['Strings', 'Schema', 'Use from code']],
+        quick: ['sql-format', 'sql-minify', 'sql-diagram', 'sql-escape', 'sql-unescape'],
         filterHint: 'e.g. “minify” or “escape”',
         defaultTask: 'sql-format',
         compareTask: 'sql-compare',
@@ -4199,6 +4244,31 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'robots-check',
         workspace: 'security',
     },
+    redactor: {
+        id: 'redactor',
+        name: 'Secret & PII redactor',
+        icon: FileSecurityIcon,
+        groups: [
+            { name: 'Text', tasks: ['redact-text'] },
+            { name: 'Use from code', tasks: ['redactor-api'] },
+        ],
+        menuColumns: [['Text', 'Use from code']],
+        quick: ['redact-text'],
+        filterHint: 'credentials, email, API…',
+        defaultTask: 'redact-text',
+        workspace: 'security',
+    },
+    har: {
+        id: 'har',
+        name: 'HAR viewer',
+        icon: DashboardSpeed01Icon,
+        groups: [{ name: 'Requests', tasks: ['har-view'] }],
+        menuColumns: [['Requests']],
+        quick: ['har-view'],
+        filterHint: 'requests, timing…',
+        defaultTask: 'har-view',
+        workspace: 'security',
+    },
     graphql: {
         id: 'graphql',
         name: 'GraphQL',
@@ -4341,6 +4411,13 @@ export const INPUT_COPY: Record<
         icon: DatabaseIcon,
         placeholder: 'SELECT * FROM your_table;',
         noun: 'SQL',
+        accept: '.sql,.txt,text/plain',
+    },
+    'sql-ddl': {
+        title: 'SQL schema',
+        icon: DatabaseIcon,
+        placeholder: 'Paste CREATE TABLE statements here',
+        noun: 'SQL schema',
         accept: '.sql,.txt,text/plain',
     },
     css: {

@@ -468,10 +468,17 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         validate:
             'The delimiter is found by itself; set options.delimiter when a file is read wrongly. Validate answers unreadable CSV with 200 and valid: false. From Excel takes the file as base64 (up to 3 MB); To Excel answers with base64, or the file itself with ?raw=1.',
     }),
+    'redactor-api': apiGuide({
+        page: 'Secret & PII redactor',
+        tool: 'redactor',
+        tasks: 'Redact',
+        validate:
+            'Send a string in input. The result gives masked text and a count. The API sends input to the server. Use the Redact tab for local processing.',
+    }),
     'sql-api': apiGuide({
         page: 'SQL',
         tool: 'sql',
-        tasks: 'Format, Minify, Escape, Unescape and Compare',
+        tasks: 'Format, Minify, Escape, Unescape, Compare and ER diagram',
         validate:
             'Set options.dialect to your database (PostgreSQL, MySQL, SQL Server…) so its own syntax is read right. SQL that can’t be read is answered with 422 and where the mistake is.',
     }),
