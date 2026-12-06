@@ -1,5 +1,6 @@
 import {
     AlertCircleIcon,
+    ArrowDown01Icon,
     ArrowExpand01Icon,
     Cancel01Icon,
     CheckmarkCircle02Icon,
@@ -21,6 +22,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented } from '@/components/ui/segmented';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { formatBytes, highlight } from '@/features/json/engine';
@@ -143,6 +145,7 @@ function Optimize({ operation }: { operation: Operation }) {
 
     const set = (key: keyof SVGOptimizerOptions, value: boolean | number) =>
         setOpts({ ...opts, [key]: value });
+    const selected = STEPS.filter(({ key }) => opts[key]).length;
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -151,46 +154,59 @@ function Optimize({ operation }: { operation: Operation }) {
                 setText={setSvg}
                 placeholder="Paste SVG markup, or drop an .svg file"
                 onFileDrop={(file) => void file.text().then(setSvg)}
-                footer={
-                    <div className="grid gap-2 px-4 py-3 text-xs">
-                        <p className="text-slate-500 dark:text-slate-400">Remove</p>
-                        <div className="flex flex-wrap gap-x-4 gap-y-2">
-                            {STEPS.map((s) => (
-                                <label
-                                    key={s.key}
-                                    title={s.title}
-                                    className="flex cursor-pointer items-center gap-1.5"
-                                >
-                                    <Checkbox
-                                        checked={!!opts[s.key]}
-                                        onCheckedChange={(c) => set(s.key, c === true)}
-                                    />
-                                    {s.label}
-                                </label>
-                            ))}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                            <NumberField
-                                label="Decimals"
-                                value={opts.precision}
-                                onChange={(v) =>
-                                    set('precision', Math.max(0, Math.min(8, Math.round(v))))
-                                }
-                                min={0}
-                                width="w-16"
-                            />
-                            <label
-                                className="flex cursor-pointer items-center gap-1.5"
-                                title="Indent the result instead of one line"
+                settings={
+                    <>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button size="sm" variant="outline">
+                                    Remove
+                                    <span className="text-slate-500 dark:text-slate-400">
+                                        {selected} selected
+                                    </span>
+                                    <HugeiconsIcon icon={ArrowDown01Icon} aria-hidden />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                                aria-label="SVG removal options"
+                                className="w-56 max-w-[calc(100vw-24px)] max-h-(--radix-popover-content-available-height) overflow-y-auto p-1.5"
                             >
-                                <Checkbox
-                                    checked={opts.beautify}
-                                    onCheckedChange={(c) => set('beautify', c === true)}
-                                />
-                                Pretty print
-                            </label>
-                        </div>
-                    </div>
+                                {STEPS.map(({ key, label, title }) => (
+                                    <label
+                                        key={key}
+                                        title={title}
+                                        className="flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm hover:bg-slate-100 focus-within:bg-slate-100 dark:hover:bg-white/5 dark:focus-within:bg-white/5"
+                                    >
+                                        <Checkbox
+                                            checked={!!opts[key]}
+                                            onCheckedChange={(checked) =>
+                                                set(key, checked === true)
+                                            }
+                                        />
+                                        {label}
+                                    </label>
+                                ))}
+                            </PopoverContent>
+                        </Popover>
+                        <NumberField
+                            label="Decimals"
+                            value={opts.precision}
+                            onChange={(v) =>
+                                set('precision', Math.max(0, Math.min(8, Math.round(v))))
+                            }
+                            min={0}
+                            width="w-16"
+                        />
+                        <label
+                            className="flex cursor-pointer items-center gap-1.5 text-xs whitespace-nowrap"
+                            title="Indent the result instead of one line"
+                        >
+                            <Checkbox
+                                checked={opts.beautify}
+                                onCheckedChange={(c) => set('beautify', c === true)}
+                            />
+                            Pretty print
+                        </label>
+                    </>
                 }
             />
             <Panel
