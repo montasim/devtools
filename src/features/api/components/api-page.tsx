@@ -630,7 +630,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
 
     return (
         // Phones: each card as tall as its content, the page scrolls
-        <div data-enter-group className={cn(SPLIT, 'max-xl:h-auto')}>
+        <div data-enter-group className={cn(SPLIT, '@max-[70rem]/workspace:h-auto')}>
             {/* Request: what to send, documented and editable, then the key and Send */}
             <Panel
                 fill
@@ -843,8 +843,45 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                 flush
                 title="Response"
                 guide="japi-response"
-                actions={
+                settings={
                     <>
+                        <Segmented
+                            variant="options"
+                            ariaLabel="Response view"
+                            value={responseTab}
+                            onChange={setResponseTab}
+                            items={[
+                                { value: 'response', label: 'Response' },
+                                { value: 'output', label: 'Output' },
+                                { value: 'raw', label: 'Raw' },
+                                { value: 'schema', label: 'Schema' },
+                            ]}
+                        />
+                        {responseTab === 'raw' && rawKinds.length > 1 && (
+                            <Segmented
+                                variant="options"
+                                ariaLabel="Raw output"
+                                value={rawKind}
+                                onChange={setRawKind}
+                                items={rawKinds.map((k) => ({
+                                    value: k,
+                                    label: k === '1' ? 'Output' : k[0].toUpperCase() + k.slice(1),
+                                }))}
+                            />
+                        )}
+                        {reply && responseTab !== 'schema' && (
+                            <div className="flex flex-wrap items-center justify-end gap-2">
+                                <StatusPill status={reply.status} />
+                                <span className={cn(muted, 'hidden whitespace-nowrap sm:inline')}>
+                                    {reply.ms} ms · {sizeLabel(reply.text)}
+                                    {reply.left !== null && ` · ${reply.left} calls left`}
+                                </span>
+                            </div>
+                        )}
+                    </>
+                }
+                actions={
+                    <div className="flex shrink-0 items-center gap-2">
                         {copyText && <CopyChip text={copyText} what="response" />}
                         <DownloadButton formats={formats} disabled={busy} onPick={download.start} />
                         <FileNameDialog
@@ -852,42 +889,9 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                             onCancel={download.cancel}
                             onConfirm={download.confirm}
                         />
-                    </>
+                    </div>
                 }
             >
-                <TabBar
-                    label="Response"
-                    value={responseTab}
-                    onChange={setResponseTab}
-                    tabs={[
-                        { value: 'response', label: 'Response' },
-                        { value: 'output', label: 'Output' },
-                        { value: 'raw', label: 'Raw' },
-                        { value: 'schema', label: 'Schema' },
-                    ]}
-                >
-                    {responseTab === 'raw' && rawKinds.length > 1 && (
-                        <Segmented
-                            variant="options"
-                            ariaLabel="Raw output"
-                            value={rawKind}
-                            onChange={setRawKind}
-                            items={rawKinds.map((k) => ({
-                                value: k,
-                                label: k === '1' ? 'Output' : k[0].toUpperCase() + k.slice(1),
-                            }))}
-                        />
-                    )}
-                    {reply && responseTab !== 'schema' && (
-                        <>
-                            <StatusPill status={reply.status} />
-                            <span className={cn(muted, 'hidden whitespace-nowrap sm:inline')}>
-                                {reply.ms} ms · {sizeLabel(reply.text)}
-                                {reply.left !== null && ` · ${reply.left} calls left`}
-                            </span>
-                        </>
-                    )}
-                </TabBar>
                 <TabBody
                     motionKey={`${responseTab}:${busy ? 'busy' : (reply?.id ?? (error || 'none'))}:${raw?.id ?? ''}`}
                 >

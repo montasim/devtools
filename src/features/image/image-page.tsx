@@ -1,5 +1,4 @@
 import {
-    FileUploadIcon,
     Image01Icon,
     ImageCompositionIcon,
     Link01Icon,
@@ -10,6 +9,7 @@ import { type DragEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DownloadButton } from '@/features/json/components/download-button';
+import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
@@ -39,6 +39,7 @@ import {
     zip,
 } from './image';
 import { ExifResult } from './exif-result';
+import ImageEditor from './image-edit';
 import { PaletteResult, QrRead } from './image-results';
 
 // The picture stays while you move between the tasks (it is never saved anywhere)
@@ -458,12 +459,7 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                 fill
                 flush
                 title="Image"
-                actions={
-                    <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-                        <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-                        Choose
-                    </Button>
-                }
+                actions={<PaneImportButton onClick={() => input.current?.click()} />}
             >
                 <input
                     ref={input}
@@ -496,8 +492,8 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                         />
                     ) : (
                         <Empty task={task} title="Drop an image here">
-                            Or press Choose, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and
-                            AVIF work, up to 30 MB. The image stays in your browser.
+                            Select Import or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF
+                            work, up to 30 MB. The image stays in your browser.
                         </Empty>
                     )}
                 </div>
@@ -510,6 +506,8 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                 <PaletteResult pic={pic} />
             ) : task === 'image-exif' ? (
                 <ExifResult pic={pic} />
+            ) : task === 'image-edit' ? (
+                <ImageEditor key={pic?.url} pic={pic} />
             ) : (
                 <Remake task={task} pic={pic} />
             )}

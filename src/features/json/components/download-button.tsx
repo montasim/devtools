@@ -19,13 +19,14 @@ interface DownloadButtonProps {
     formats: DownloadFormat[];
     disabled: boolean;
     onPick: (format: DownloadFormat) => void;
+    showLabel?: boolean;
 }
 
 /** Items cascade in: 0, 30, 60, 90 then 120ms for the rest. */
 const delay = (i: number) => `${Math.min(i, 4) * 30}ms`;
 
 /** Download (the task's own format) + ▾ for every other format that fits this result. Two halves, one outline. */
-export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProps) {
+export function DownloadButton({ formats, disabled, onPick, showLabel }: DownloadButtonProps) {
     const main = formats[0];
     return (
         <div className="relative inline-flex">
@@ -36,9 +37,10 @@ export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProp
                 disabled={disabled || !main}
                 onClick={() => main && onPick(main)}
                 title="Download result"
+                aria-label="Download"
             >
                 <HugeiconsIcon icon={Download01Icon} size={14} className="nudge nudge-down" />
-                <span className="hidden lg:inline">Download</span>
+                <span className={cn(!showLabel && 'hidden lg:inline')}>Download</span>
             </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>

@@ -17,7 +17,6 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useNow } from '@/hooks/use-now';
 import { toast } from 'sonner';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -40,6 +39,7 @@ import { useLibrary } from '../use-library';
 import { type ConfirmRequest, ConfirmDialog } from './confirm-delete-dialog';
 import { EmptyArt } from '@/features/api/components/page-art';
 import { LibraryApiView } from './library-api-view';
+import { LibraryHero } from './library-hero';
 import { LibraryStatsView } from './library-stats-view';
 import { ItemRow, LinkRow } from './library-row';
 
@@ -440,70 +440,58 @@ export function LibraryPage() {
             className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
         >
             <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
-                <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-4">
-                    <div className="min-w-0 flex-1">
-                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                            Library
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            What you saved, shared and worked on lately. Kept in this browser only.
-                        </p>
-                    </div>
-                    {/* Search and filters for the list tabs; Stats and API have nothing to filter */}
-                    {tab !== 'stats' && tab !== 'api' && (
-                        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                            <label className="relative min-w-0 flex-1 max-sm:basis-full sm:w-56 sm:flex-none">
-                                <span className="sr-only">Search the library</span>
-                                <HugeiconsIcon
-                                    icon={Search01Icon}
-                                    size={14}
-                                    className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400"
-                                />
-                                <input
-                                    ref={search}
-                                    type="search"
-                                    value={query}
-                                    onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="Search name or content"
-                                    title="Search (F)"
-                                    className="h-8 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900"
-                                />
-                            </label>
-                            <Select
-                                value={tool}
-                                onValueChange={(v) => setTool(v as TaskId | 'all')}
+                <LibraryHero />
+                {/* Search and filters for the list tabs; Stats and API have nothing to filter */}
+                {tab !== 'stats' && tab !== 'api' && (
+                    <div className="mb-3 flex flex-wrap gap-2">
+                        <label className="relative min-w-0 flex-1 max-sm:basis-full sm:w-56 sm:flex-none">
+                            <span className="sr-only">Search the library</span>
+                            <HugeiconsIcon
+                                icon={Search01Icon}
+                                size={14}
+                                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate-400"
+                            />
+                            <input
+                                ref={search}
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search name or content"
+                                title="Search (F)"
+                                className="h-8 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900"
+                            />
+                        </label>
+                        <Select value={tool} onValueChange={(v) => setTool(v as TaskId | 'all')}>
+                            <SelectTrigger
+                                aria-label="Tool"
+                                className="h-8 min-w-36 pr-9 pl-3 max-sm:flex-1"
                             >
-                                <SelectTrigger
-                                    aria-label="Tool"
-                                    className="h-8 min-w-36 pr-9 pl-3 max-sm:flex-1"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All tools</SelectItem>
-                                    {tools.map((t) => (
-                                        <SelectItem key={t} value={t}>
-                                            {toolLabel(t)} ({toolCounts.get(t)})
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-                                <SelectTrigger
-                                    aria-label="Sort"
-                                    className="h-8 min-w-32 pr-9 pl-3 max-sm:flex-1"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="new">Newest first</SelectItem>
-                                    <SelectItem value="old">Oldest first</SelectItem>
-                                    <SelectItem value="name">Name A–Z</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
-                </header>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All tools</SelectItem>
+                                {tools.map((t) => (
+                                    <SelectItem key={t} value={t}>
+                                        {toolLabel(t)} ({toolCounts.get(t)})
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
+                            <SelectTrigger
+                                aria-label="Sort"
+                                className="h-8 min-w-32 pr-9 pl-3 max-sm:flex-1"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="new">Newest first</SelectItem>
+                                <SelectItem value="old">Oldest first</SelectItem>
+                                <SelectItem value="name">Name A–Z</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
 
                 <section
                     aria-label="Library"
@@ -681,7 +669,6 @@ export function LibraryPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter />
             <ConfirmDialog
                 request={confirm}
                 onCancel={() => setConfirm(null)}

@@ -154,60 +154,23 @@ function Request({ operation }: { operation: Operation }) {
                 fill
                 title="Request"
                 actions={
-                    url.trim() && (
-                        <CopyChip
-                            text={toCurl({
-                                method,
-                                url: fullUrl,
-                                headers: allHeaders,
-                                body: sendsBody ? body : null,
-                            })}
-                            what="cURL command"
-                        />
-                    )
-                }
-            >
-                <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
-                    <div data-guide="address" className="flex flex-wrap items-center gap-2">
-                        <BarSelect
-                            label="Method"
-                            value={method}
-                            onChange={setMethod}
-                            options={METHOD_OPTIONS}
-                        />
-                        <TextBox
-                            label="URL"
-                            icon={Link01Icon}
-                            invalid={url.trim() ? urlError(url) || undefined : undefined}
-                            value={url}
-                            onChange={setUrl}
-                            onEnter={() => !urlError(url) && !jsonError && void run()}
-                            placeholder="https://api.example.com/v1/items"
-                            mono
-                            type="url"
-                            className="min-w-48 flex-1 sm:max-w-none"
-                        />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <div data-guide="via">
-                            <BarSelect
-                                label="Send via"
-                                value={via}
-                                onChange={setVia}
-                                options={[
-                                    { value: 'server', label: 'Server (no CORS, public only)' },
-                                    {
-                                        value: 'browser',
-                                        label: 'This browser (CORS, can reach localhost)',
-                                    },
-                                ]}
+                    <>
+                        {url.trim() && (
+                            <CopyChip
+                                text={toCurl({
+                                    method,
+                                    url: fullUrl,
+                                    headers: allHeaders,
+                                    body: sendsBody ? body : null,
+                                })}
+                                what="cURL command"
                             />
-                        </div>
+                        )}
                         <Button
                             data-guide="send"
                             variant="primary"
                             size="sm"
-                            className="ml-auto px-3"
+                            className="px-3"
                             disabled={busy || !!urlError(url) || !!jsonError}
                             title={urlError(url) || jsonError || undefined}
                             onClick={() => void run()}
@@ -215,8 +178,55 @@ function Request({ operation }: { operation: Operation }) {
                             <HugeiconsIcon icon={SentIcon} size={14} />
                             {busy ? 'Sending…' : 'Send'}
                         </Button>
+                    </>
+                }
+                settings={
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <div
+                            data-guide="address"
+                            className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+                        >
+                            <BarSelect
+                                label="Method"
+                                value={method}
+                                onChange={setMethod}
+                                options={METHOD_OPTIONS}
+                            />
+                            <TextBox
+                                label="URL"
+                                icon={Link01Icon}
+                                invalid={url.trim() ? urlError(url) || undefined : undefined}
+                                value={url}
+                                onChange={setUrl}
+                                onEnter={() => !urlError(url) && !jsonError && void run()}
+                                placeholder="https://api.example.com/v1/items"
+                                mono
+                                type="url"
+                                className="min-w-36 basis-auto sm:max-w-none"
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div data-guide="via">
+                                <BarSelect
+                                    label="Send via"
+                                    value={via}
+                                    onChange={setVia}
+                                    options={[
+                                        {
+                                            value: 'server',
+                                            label: 'Server',
+                                        },
+                                        {
+                                            value: 'browser',
+                                            label: 'This browser',
+                                        },
+                                    ]}
+                                />
+                            </div>
+                        </div>
                     </div>
-                </div>
+                }
+            >
                 <div
                     data-guide="parts"
                     className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-white/10"

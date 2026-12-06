@@ -124,7 +124,7 @@ function Preview({ page, filename }: { page: string; filename: string }) {
                         file={filename}
                         mime="text/html"
                         label="Web page"
-                        title="Web playground"
+                        title="Code Playground preview"
                         disabled={!page.trim()}
                     />
                 </>
@@ -249,8 +249,8 @@ function LiveEditor({ operation }: { operation: Operation }) {
                           ? 'body { … }'
                           : "console.log('hello')"
                 }
-                top={
-                    <div className="border-b border-slate-200 px-3 py-2 dark:border-white/10">
+                settings={
+                    <div className="min-w-0">
                         <Chips
                             label="File"
                             value={file}

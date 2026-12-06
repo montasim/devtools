@@ -13,6 +13,7 @@ import {
     toTypeScript,
     toCode,
     CODE_FILE,
+    codeLanguage,
     toXML,
     toYAML,
     unescapeJsonString,
@@ -474,8 +475,8 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
             const root = opts.rootName || 'Root';
             const lang = opts.codeLanguage ?? 'go';
             return code(
-                toCode(v, lang, root).code,
-                lang === 'zod' ? 'typescript' : 'text',
+                toCode(v, lang, root, opts).code,
+                codeLanguage(lang),
                 CODE_FILE[lang](root),
             );
         }

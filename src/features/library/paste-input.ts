@@ -9,6 +9,12 @@ const MAX_PASTE = 1_000_000;
 export function suggestPastedTask(raw: string): TaskId | undefined {
     if (raw.length > MAX_PASTE) return;
     const text = raw.trim();
+    if (
+        /^(?:Authentication-Results|ARC-Authentication-Results|Received-SPF|Received):[ \t]/im.test(
+            text.slice(0, 16_000).split(/\r?\n[ \t]*\r?\n/, 1)[0],
+        )
+    )
+        return 'mail-analyze';
     if (/^[\[{]/.test(text)) {
         try {
             JSON.parse(text);

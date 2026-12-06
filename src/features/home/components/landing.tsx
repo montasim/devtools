@@ -16,14 +16,13 @@ import { Link } from '@tanstack/react-router';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { useModKey } from '@/components/layout/use-mod-key';
-import { CATALOG, TOOL_COUNT } from '@/features/catalog/tools';
+import { CATALOG, catalogGroupId, TOOL_COUNT } from '@/features/catalog/tools';
 import { TASK_IDS } from '@/features/json/tasks/registry';
 import { openSearch } from '@/stores/ui-store';
 import { cn } from '@/lib/utils';
 
 import { HeroDemo } from './hero-demo';
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const FORMATS = [
     'JSON',
     'YAML',
@@ -421,17 +420,16 @@ export function Categories() {
             <div className="mx-auto max-w-6xl px-3 sm:px-4 py-24">
                 <Heading
                     kicker="What’s inside"
-                    title={`${TOOL_COUNT} tools, ${CATALOG.length} kinds of work.`}
+                    title={`${TOOL_COUNT} tools in ${CATALOG.length} categories`}
                 >
-                    From formatting a payload to checking a DNS record: the everyday jobs, each with
-                    its own page.
+                    Browse the tool catalogue by category.
                 </Heading>
                 <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {CATALOG.map((g) => (
                         <li key={g.group} data-reveal>
                             <Link
                                 to="/tools"
-                                hash={slug(g.group)}
+                                hash={catalogGroupId(g.group)}
                                 className="landing-card group flex h-full items-start gap-4 rounded-2xl border border-slate-200 p-5 hover:border-brand-300 dark:border-white/10 dark:hover:border-brand-500/40"
                             >
                                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-brand-50 group-hover:text-brand-600 dark:bg-white/5 dark:text-slate-300 dark:group-hover:bg-brand-500/10 dark:group-hover:text-brand-400">
@@ -449,7 +447,7 @@ export function Categories() {
                                             className="ml-auto text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
                                         />
                                     </span>
-                                    <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
+                                    <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
                                         {g.items
                                             .slice(0, 4)
                                             .map((t) => t.name)

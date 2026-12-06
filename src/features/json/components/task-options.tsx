@@ -40,7 +40,8 @@ import {
     UNICODE_CATEGORIES,
     type UrlMode,
 } from '../engine/encode';
-import { CLEAN_STEPS, type CleanStep, TEXT_CASES, type TextCase } from '../engine/text';
+import { AI_CLEAN_STEPS } from '../engine/ai-text';
+import { CLEAN_STEPS, TEXT_CASES, type TextCase } from '../engine/text';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
 
@@ -201,6 +202,40 @@ export function TaskOptionsBar({
             return (
                 <>
                     <CodeLanguageControl options={options} setOption={setOption} />
+                    {options.codeLanguage === 'typescript' && (
+                        <>
+                            <OptionSeg
+                                ariaLabel="Declaration"
+                                value={options.tsStyle ?? 'interface'}
+                                onChange={(value) => setOption('tsStyle', value)}
+                                items={[
+                                    { value: 'interface', label: 'Interface' },
+                                    { value: 'type', label: 'Type alias' },
+                                ]}
+                            />
+                            <label className="flex items-center gap-2 text-xs">
+                                <input
+                                    type="checkbox"
+                                    checked={options.tsReadonly ?? false}
+                                    onChange={(event) =>
+                                        setOption('tsReadonly', event.target.checked)
+                                    }
+                                />{' '}
+                                Readonly
+                            </label>
+                        </>
+                    )}
+                    {options.codeLanguage === 'python' && (
+                        <OptionSeg
+                            ariaLabel="Python model"
+                            value={options.pythonStyle ?? 'dataclass'}
+                            onChange={(value) => setOption('pythonStyle', value)}
+                            items={[
+                                { value: 'dataclass', label: 'Dataclass' },
+                                { value: 'pydantic', label: 'Pydantic' },
+                            ]}
+                        />
+                    )}
                     <TypeNameField
                         value={options.rootName}
                         onChange={(v) => setOption('rootName', v)}
@@ -389,6 +424,8 @@ export function TaskOptionsBar({
             );
         case 'text-case':
             return <CaseControl options={options} setOption={setOption} />;
+        case 'text-ai-clean':
+            return <CleanControl options={options} setOption={setOption} ai />;
         case 'text-clean':
             return <CleanControl options={options} setOption={setOption} />;
         case 'sql-minify':
@@ -516,6 +553,7 @@ export const hasTaskOptions = (task: TaskId) =>
         'js-compare',
         'text-case',
         'text-clean',
+        'text-ai-clean',
         'text-diff',
         'b64-encode',
         'b64-from-file',
@@ -707,13 +745,17 @@ function CaseControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options'
 }
 
 /** Text tools Clean up: which steps to apply, in a menu (eight checkboxes don't fit a header). */
-function CleanControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options' | 'setOption'>) {
-    const steps = options.textClean ?? [];
-    const toggle = (step: CleanStep, on: boolean) =>
-        setOption(
-            'textClean',
-            CLEAN_STEPS.map((s) => s.value).filter((v) => (v === step ? on : steps.includes(v))),
-        );
+function CleanControl({
+    options,
+    setOption,
+    ai = false,
+}: Pick<TaskOptionsBarProps, 'options' | 'setOption'> & { ai?: boolean }) {
+    const steps: readonly string[] = ai ? options.aiClean : options.textClean;
+    const change = (step: string, on: boolean) => {
+        const selected = (value: string) => (value === step ? on : steps.includes(value));
+        if (ai) setOption('aiClean', AI_CLEAN_STEPS.map((s) => s.value).filter(selected));
+        else setOption('textClean', CLEAN_STEPS.map((s) => s.value).filter(selected));
+    };
     return (
         <Popover>
             <PopoverTrigger
@@ -731,7 +773,7 @@ function CleanControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options
                     Applied top to bottom
                 </p>
                 <div className="grid gap-0.5">
-                    {CLEAN_STEPS.map((s) => (
+                    {(ai ? AI_CLEAN_STEPS : CLEAN_STEPS).map((s) => (
                         <label
                             key={s.value}
                             title={s.title}
@@ -739,7 +781,7 @@ function CleanControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options
                         >
                             <Checkbox
                                 checked={steps.includes(s.value)}
-                                onCheckedChange={(c) => toggle(s.value, c === true)}
+                                onCheckedChange={(c) => change(s.value, c === true)}
                             />
                             {s.label}
                         </label>

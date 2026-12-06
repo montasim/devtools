@@ -1,6 +1,7 @@
 import {
     AlertCircleIcon,
     CheckmarkCircle02Icon,
+    FileUploadIcon,
     InformationCircleIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -18,6 +19,28 @@ export type InputStatus = { tone: 'idle' | 'ok' | 'err'; label: string };
 /** The quiet buttons in a pane header (Sample, Compare ▾, Import, Clear, Open in Workspace). */
 export function PaneButton({ danger, ...props }: ComponentProps<'button'> & { danger?: boolean }) {
     return <Button variant={danger ? 'danger-ghost' : 'ghost'} size="sm" {...props} />;
+}
+
+export function PaneImportButton({
+    onClick,
+    disabled,
+    guide,
+}: {
+    onClick: () => void;
+    disabled?: boolean;
+    guide?: string;
+}) {
+    return (
+        <PaneButton
+            title="Import a file from your computer"
+            disabled={disabled}
+            data-guide={guide}
+            onClick={onClick}
+        >
+            <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
+            Import
+        </PaneButton>
+    );
 }
 
 /** The thin divider before Clear. */
@@ -51,6 +74,7 @@ interface EditorPanelProps {
     /** The whole heading element (h2 / h3). */
     heading: ReactNode;
     actions: ReactNode;
+    wrapHeader?: boolean;
     value: string;
     onChange: (v: string) => void;
     placeholder: string;
@@ -83,6 +107,7 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
         label,
         heading,
         actions,
+        wrapHeader,
         value,
         onChange,
         placeholder,
@@ -104,7 +129,12 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
 
     return (
         <div id={`${block}-block`} className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 pr-2 pl-4 dark:border-white/10">
+            <div
+                className={cn(
+                    'flex shrink-0 items-center gap-2 border-b border-slate-200 pr-2 pl-4 dark:border-white/10',
+                    wrapHeader ? 'min-h-11 flex-wrap py-[5px]' : 'h-11',
+                )}
+            >
                 {heading}
                 {actions}
             </div>

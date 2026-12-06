@@ -3,12 +3,61 @@ import type { TaskId, ToolId } from '@/features/json/tasks/registry';
 import type { Guide } from '../guides';
 
 export const tools: Partial<Record<ToolId, Guide>> = {
+    'email-reader': {
+        intro: 'Open EML and Outlook MSG messages and download their attachments locally.',
+        steps: [
+            {
+                title: 'Open a message',
+                body: 'Select Import or drop an EML or MSG file into the Message panel. Files stay in the browser.',
+            },
+            {
+                title: 'Read the content',
+                body: 'Switch between Plain text, HTML and Headers to see the parts available in the message.',
+            },
+            {
+                title: 'Download what you need',
+                body: 'Use Download to save a local copy of the selected view. Attachments have their own Download buttons.',
+            },
+        ],
+        settings: [
+            { name: 'Plain text', about: 'Show the message’s text body.' },
+            {
+                name: 'HTML',
+                about: 'Preview basic formatting in a sandbox without remote images, links or scripts.',
+            },
+            { name: 'Headers', about: 'Read the original message header fields.' },
+        ],
+        tips: [
+            'Messages can be up to 20 MB. Some Outlook files contain embedded or RTF-only content without a text or HTML body.',
+        ],
+    },
+    'email-headers': {
+        intro: 'Trace a message through mail servers and inspect their recorded authentication results.',
+        steps: [
+            {
+                title: 'Paste the original headers',
+                body: 'Copy the headers from Show original, View source or Message details in your mail app. If you include the body, the analyzer skips it.',
+            },
+            {
+                title: 'Read the delivery path',
+                body: 'Received headers are shown from the oldest to the newest, with recorded times and delays.',
+            },
+            {
+                title: 'Review authentication',
+                body: 'Check the recorded SPF, DKIM, DMARC and ARC results. Copy, Download, Save and Share use the derived report.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'A negative delay can occur when server clocks disagree. Recorded authentication results are header claims. The tool performs no DNS queries or signature verification.',
+        ],
+    },
     har: {
         intro: 'Inspect the requests and timings in a browser network capture.',
         steps: [
             {
                 title: 'Open a HAR file',
-                body: 'Export a HAR from the browser’s Network panel, then choose Open HAR. Captures are read locally.',
+                body: 'Export a HAR from the browser’s Network panel, then select Import. Captures are read locally.',
             },
             {
                 title: 'Find a request',

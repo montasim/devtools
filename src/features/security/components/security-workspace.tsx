@@ -194,7 +194,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                 const value = await produce();
                 if (request !== revision.current) return;
                 setReport(value);
-                if (task !== 'password-generate' && task !== 'passphrase-generate') {
+                if (library && task !== 'password-generate' && task !== 'passphrase-generate') {
                     // Recent keeps derived results. The RSA report provides its public part separately.
                     remember({ task, content: value.shareText ?? reportText(value) });
                 }
@@ -205,7 +205,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                 if (request === revision.current) setBusy(false);
             }
         },
-        [clear, remember, task],
+        [clear, library, remember, task],
     );
     const canSave = library && !!text && !busy;
     const canShare = library && !!shareText && !busy;

@@ -12,7 +12,17 @@ import { cn } from '@/lib/utils';
  * Input card | result card, filling the window like the JSON workspace; one above the other on
  * narrow screens.
  */
-export const SPLIT = 'grid h-full min-h-[360px] gap-3 xl:grid-cols-2 *:min-h-[320px]';
+export const SPLIT =
+    'grid h-full min-h-[360px] gap-3 @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]';
+
+/** A pane title stays to the left. Its controls wrap together at the right. */
+export function PaneControls({ children }: { children: ReactNode }) {
+    return (
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+            {children}
+        </div>
+    );
+}
 
 /** The card's header row of fields and settings — the same bar as the other single-card tools. */
 export function Bar({

@@ -24,6 +24,7 @@ import {
     FingerPrintScanIcon,
     GitBranchIcon,
     GlobalSearchIcon,
+    HashtagIcon,
     GridTableIcon,
     InformationSquareIcon,
     JavaScriptIcon,
@@ -96,11 +97,20 @@ export interface CatalogGroup {
     items: CatalogTool[];
 }
 
+export const catalogGroupId = (group: string) => group.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 /** Every tool, grouped by what you're working on (prototype app.js → CATALOG + TABS). */
 export const CATALOG: CatalogGroup[] = [
     {
         group: 'Data & formats',
         items: [
+            {
+                name: 'DB diagram',
+                description: 'Edit database tables and relationships from DBML, SQL or Mermaid',
+                icon: DatabaseIcon,
+                route: taskLink(TOOLS['db-diagram'].defaultTask),
+                tabs: [],
+            },
             {
                 name: 'JSON',
                 description: 'Format, validate, convert and explore JSON',
@@ -244,6 +254,20 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Security',
         items: [
+            {
+                name: 'Checksum',
+                description: 'Calculate CRCs and generate or validate Luhn check digits',
+                icon: HashtagIcon,
+                route: taskLink(TOOLS['checksum'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'ASN.1 inspector',
+                description: 'Inspect DER and BER tags, offsets and decoded values',
+                icon: BinaryCodeIcon,
+                route: taskLink(TOOLS['asn1'].defaultTask),
+                tabs: [],
+            },
             {
                 name: 'Secret & PII redactor',
                 description: 'Mask credentials and email addresses in logs, JSON and text',
@@ -485,6 +509,28 @@ export const CATALOG: CatalogGroup[] = [
         group: 'Code & text',
         items: [
             {
+                name: 'Mermaid renderer',
+                description: 'Draw flowcharts and render Mermaid to SVG or PNG',
+                icon: CodeSquareIcon,
+                route: taskLink(TOOLS['mermaid'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: TOOLS['web-playground'].name,
+                description:
+                    'Preview web pages with HTML and CSS, or run JavaScript and see console output',
+                icon: TOOLS['web-playground'].icon,
+                route: taskLink(TOOLS['web-playground'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Video metadata cleaner',
+                description: 'Inspect and remove supported video metadata locally',
+                icon: PlayListIcon,
+                route: taskLink(TOOLS['video-metadata'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'Regex tester',
                 description: 'Build and test patterns',
                 icon: SearchReplaceIcon,
@@ -513,17 +559,17 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
-                name: 'Web playground',
-                description: 'HTML, CSS and JS live',
-                icon: PlayListIcon,
-                route: taskLink(TOOLS['web-playground'].defaultTask),
-                tabs: [],
-            },
-            {
                 name: 'SVG optimizer',
                 description: 'Shrink and preview SVG',
                 icon: Layers01Icon,
                 route: taskLink(TOOLS['svg-optimizer'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Token counter',
+                description: 'Count input tokens, estimate other encodings and check context usage',
+                icon: HashtagIcon,
+                route: taskLink(TOOLS['token-counter'].defaultTask),
                 tabs: [],
             },
             {
@@ -581,6 +627,14 @@ export const CATALOG: CatalogGroup[] = [
         group: 'Convert & time',
         items: [
             {
+                name: 'Stopwatch',
+                description:
+                    'Record lap splits or set a countdown timer with Pomodoro and custom durations',
+                icon: Clock01Icon,
+                route: taskLink(TOOLS['stopwatch'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'Timestamp',
                 description: 'Unix time ⇄ dates, date calculator',
                 icon: Clock01Icon,
@@ -620,6 +674,13 @@ export const CATALOG: CatalogGroup[] = [
                 description: 'Pick and convert colors',
                 icon: ColorPickerIcon,
                 route: taskLink(TOOLS['color'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'PDF tools',
+                description: 'Merge, split, rotate, reorder and export PDF pages',
+                icon: File01Icon,
+                route: taskLink(TOOLS.pdf.defaultTask),
                 tabs: [],
             },
             {
@@ -667,6 +728,21 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Email',
         items: [
+            {
+                name: 'Email reader',
+                description:
+                    'Open EML and Outlook MSG files, read messages and download attachments',
+                icon: Mail01Icon,
+                route: taskLink(TOOLS['email-reader'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Email header analyzer',
+                description: 'Read delivery hops, timing, SPF, DKIM, DMARC and ARC',
+                icon: Mail01Icon,
+                route: taskLink(TOOLS['email-headers'].defaultTask),
+                tabs: [],
+            },
             {
                 name: 'Temp email checker',
                 description: 'Spot disposable addresses',

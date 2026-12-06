@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { loadTerser } from '@/features/json/engine/javascript';
+import { AI_CLEAN_STEPS, DEFAULT_AI_STEPS } from '@/features/json/engine/ai-text';
 import { CLEAN_STEPS, TEXT_CASES } from '@/features/json/engine/text';
 import type { TaskOptions } from '@/features/json/tasks/options';
 import type { TaskResult } from '@/features/json/tasks/run-task';
@@ -266,6 +267,24 @@ const STEPS = CLEAN_STEPS.map((c) => c.value) as [
 const textCompare = compareParts('txt', false);
 
 export const TEXT_ENDPOINTS: Endpoint[] = [
+    {
+        slug: 'ai-clean',
+        task: 'text-ai-clean',
+        summary: 'AI text cleaner',
+        description: 'Normalize invisible characters, typography and citations in copied text.',
+        input: 'text',
+        output: 'text',
+        options: z.object({
+            steps: z
+                .array(z.enum(AI_CLEAN_STEPS.map((step) => step.value)))
+                .default(DEFAULT_AI_STEPS),
+        }),
+        apply: (options, into) => {
+            into.aiClean = options.steps as TaskOptions['aiClean'];
+        },
+        shape: ({ result }) => ({ output: result.copy ?? '' }),
+        example: { body: { input: '“hello” 【4†source】' }, result: { output: '"hello"' } },
+    },
     {
         slug: 'case',
         task: 'text-case',

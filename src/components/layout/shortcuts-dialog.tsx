@@ -1,10 +1,33 @@
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, KeyboardIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { openShortcuts } from '@/stores/ui-store';
 
 import { Keys } from './search-command';
 import { useModKey } from './use-mod-key';
+
+export function ShortcutsButton({
+    className,
+    onClick = openShortcuts,
+}: {
+    className?: string;
+    onClick?: () => void;
+}) {
+    return (
+        <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClick}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            className={className}
+        >
+            <HugeiconsIcon icon={KeyboardIcon} size={18} className="hint-scale" />
+        </Button>
+    );
+}
 
 /** Same rows and order as the prototype; `mod` becomes ⌘ on a Mac and Ctrl elsewhere. */
 const SHORTCUTS: [string, string[]][] = [

@@ -1,8 +1,9 @@
-import { Download01Icon, FileUploadIcon } from '@hugeicons/core-free-icons';
+import { Download01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type DragEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { TableView } from '@/features/json/components/result/table-view';
 import { formatBytes } from '@/features/json/engine/inspect';
@@ -120,12 +121,7 @@ function FromExcel({ operation, task }: Props) {
                 fill
                 flush
                 title="Workbook"
-                actions={
-                    <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-                        <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-                        Choose
-                    </Button>
-                }
+                actions={<PaneImportButton onClick={() => input.current?.click()} />}
             >
                 <input
                     ref={input}
@@ -198,7 +194,7 @@ function FromExcel({ operation, task }: Props) {
                         </div>
                     ) : (
                         <Empty task={task} title="Drop a spreadsheet here">
-                            Or press Choose. .xlsx, .xls and .ods work, up to 30 MB. The file is
+                            Or select Import. .xlsx, .xls and .ods work, up to 30 MB. The file is
                             read in your browser and never uploaded.
                         </Empty>
                     )}

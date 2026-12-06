@@ -11,7 +11,7 @@ import {
 import { guideFor } from '@/features/guide/guides';
 import { cn } from '@/lib/utils';
 
-import { Bar, SPLIT } from './layout';
+import { Bar, PaneControls, SPLIT } from './layout';
 
 /*
  * Loading outlines for the security pages. Each page gets its own, built from the same parts as the
@@ -73,13 +73,18 @@ function Btn({
 }
 
 /** Download with its ▾ for more formats, one outline in two halves. */
-function SplitBtn() {
+function SplitBtn({ showLabel = false }: { showLabel?: boolean } = {}) {
     return (
         <span aria-hidden className={cn('flex h-8 shrink-0 rounded-lg border', LINE)}>
             {/* The word Download shows from lg up; below, only its icon */}
-            <span className="flex w-[35px] items-center gap-1.5 px-2.5 lg:w-[100px]">
+            <span
+                className={cn(
+                    'flex items-center gap-1.5 px-2.5',
+                    showLabel ? 'w-[100px]' : 'w-[35px] lg:w-[100px]',
+                )}
+            >
                 <Bone w={14} h={14} className="shrink-0 rounded" />
-                <Bone h={8} className="flex-1 max-lg:hidden" />
+                <Bone h={8} className={cn('flex-1', !showLabel && 'max-lg:hidden')} />
             </span>
             <span className={cn('grid w-[26px] place-items-center border-l', LINE)}>
                 <Bone w={8} h={6} />
@@ -186,27 +191,28 @@ function CardShell({ children }: { children: ReactNode }) {
 function PanelShell({
     titleW,
     actions,
+    settings,
     children,
 }: {
     titleW: number;
     actions?: ReactNode;
+    settings?: ReactNode;
     children: ReactNode;
 }) {
     return (
         <div className={SHELL}>
             <div
                 className={cn(
-                    'flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1.5',
+                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-[5px]',
                     LINE,
                 )}
             >
-                {/* On the title's 20px line, so a header that wraps keeps its rows */}
-                <span className="flex h-5 items-center">
-                    <Bone w={titleW} h={10} />
-                </span>
-                {actions && (
-                    // Like Panel: a header that wraps puts the actions on their own row, from the left
-                    <span className="flex flex-wrap items-center gap-2">{actions}</span>
+                <TextLine w={titleW} />
+                {(settings || actions) && (
+                    <PaneControls>
+                        {settings}
+                        {actions}
+                    </PaneControls>
                 )}
             </div>
             <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -280,7 +286,8 @@ const EDITOR_HEAD =
 function Editor({
     titleW,
     lines,
-    top,
+    settings,
+    importFile,
     action,
     header,
     meta,
@@ -291,7 +298,8 @@ function Editor({
 }: {
     titleW: number;
     lines: number[];
-    top?: ReactNode;
+    settings?: ReactNode;
+    importFile?: boolean;
     /** The pane's main button after Clear (Send…). */
     action?: ReactNode;
     /** The whole header row, when the pane's header is its own (Share's title field…). */
@@ -306,18 +314,34 @@ function Editor({
     fill?: boolean;
     className?: string;
 }) {
+    const compact = !!(settings || importFile);
+    const buttons = (
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+            {importFile && <Btn w={76} quiet phoneW={71} />}
+            {!clearOnly && <Btn w={58} quiet icon={false} phoneW={51} />}
+            <Btn w={70} quiet phoneW={63} />
+            {action && (clearOnly ? <span className="mr-2 flex">{action}</span> : action)}
+        </span>
+    );
     return (
         <div className={cn(SHELL, fill && 'flex-1', className)}>
-            {top}
             {header ?? (
-                <div className={cn(EDITOR_HEAD, LINE)}>
-                    <Bone w={titleW} h={10} />
-                    <span className="ml-auto flex items-center gap-2">
-                        {!clearOnly && <Btn w={58} quiet icon={false} phoneW={51} />}
-                        <Btn w={70} quiet phoneW={63} />
-                        {action &&
-                            (clearOnly ? <span className="mr-2 flex">{action}</span> : action)}
-                    </span>
+                <div
+                    className={cn(
+                        EDITOR_HEAD,
+                        LINE,
+                        compact && 'h-auto min-h-11 flex-wrap py-[5px]',
+                    )}
+                >
+                    <TextLine w={titleW} />
+                    {compact ? (
+                        <PaneControls>
+                            {settings}
+                            {buttons}
+                        </PaneControls>
+                    ) : (
+                        buttons
+                    )}
                 </div>
             )}
             <div className="flex min-h-0 flex-1">
@@ -412,9 +436,9 @@ function HashSkeleton({ hmac }: { hmac: boolean }) {
             <Editor
                 titleW={62}
                 lines={[46]}
-                top={
+                settings={
                     hmac && (
-                        <div className={cn('shrink-0 border-b px-3 py-2', LINE)}>
+                        <div className="min-w-36 flex-1">
                             <Field eye className="sm:basis-full" />
                         </div>
                     )
@@ -506,7 +530,7 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
 /** A tool's API tab: Request (task, key, example, tabs) | Response. */
 function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
     return (
-        <div className={cn(SPLIT, 'max-xl:h-auto')}>
+        <div className={cn(SPLIT, '@max-[70rem]/workspace:h-auto')}>
             <PanelShell
                 titleW={60}
                 actions={
@@ -589,8 +613,11 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     ))}
                 </div>
             </PanelShell>
-            <PanelShell titleW={64} actions={<SplitBtn />}>
-                <TabBarSkeleton widths={[73, 55, 40, 62]} />
+            <PanelShell
+                titleW={64}
+                settings={<TabsSkeleton widths={[73, 55, 40, 62]} />}
+                actions={<SplitBtn />}
+            >
                 <EmptyState lines={1} />
             </PanelShell>
         </div>
@@ -765,10 +792,14 @@ const GITIGNORE_GROUPS: [legend: number, count: number][] = [
 function GitignoreSkeleton() {
     return (
         <div className={SPLIT}>
-            <PanelShell titleW={68}>
-                <div className={cn('shrink-0 border-b p-3', LINE)}>
-                    <Field />
-                </div>
+            <PanelShell
+                titleW={68}
+                settings={
+                    <>
+                        <Field className="min-w-36 basis-auto" />
+                    </>
+                }
+            >
                 <div className="ws-scroll min-h-0 flex-1 overflow-y-auto">
                     {GITIGNORE_GROUPS.map(([legend, count], i) => (
                         <div key={i} className="px-4 pt-3 pb-2">
@@ -808,11 +839,15 @@ const MIT_LINES = [
 function LicenseSkeleton() {
     return (
         <div className={SPLIT}>
-            <PanelShell titleW={50}>
-                <div className={cn('flex shrink-0 flex-wrap gap-2 border-b p-3', LINE)}>
-                    <Field className="sm:max-w-36" />
-                    <Field />
-                </div>
+            <PanelShell
+                titleW={50}
+                settings={
+                    <>
+                        <Field className="min-w-28 basis-auto sm:max-w-36" />
+                        <Field className="min-w-36 basis-auto" />
+                    </>
+                }
+            >
                 {LICENSE_ROWS.map(([name, tags, pick], i) => (
                     <div
                         key={i}
@@ -1531,20 +1566,12 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
             <Editor
                 titleW={sign ? 52 : 26}
                 lines={sign ? [8, 40, 46, 8] : [52]}
-                header={
-                    // The key (and Sign's algorithm) beside the title, then Clear
-                    <div className={cn(EDITOR_HEAD, LINE)}>
-                        <span className="flex min-w-0 flex-1 items-center gap-3">
-                            <Bone
-                                w={sign ? 52 : 26}
-                                h={10}
-                                className={cn(sign && 'max-sm:hidden')}
-                            />
-                            {sign && <Select w={53} />}
-                            <Field eye />
-                        </span>
-                        <Btn w={70} quiet phoneW={63} />
-                    </div>
+                clearOnly
+                settings={
+                    <>
+                        {sign && <Select w={82} />}
+                        <Field eye className="w-44 flex-none basis-auto sm:w-56" />
+                    </>
                 }
                 footer={
                     sign && (
@@ -1578,16 +1605,8 @@ function AesSkeleton({ decrypt }: { decrypt: boolean }) {
             <Editor
                 titleW={decrypt ? 99 : 29}
                 lines={[decrypt ? 70 : 40]}
-                header={
-                    // The password beside the title, then Clear
-                    <div className={cn(EDITOR_HEAD, LINE)}>
-                        <span className="flex min-w-0 flex-1 items-center gap-3">
-                            <Bone w={decrypt ? 99 : 29} h={10} className="max-sm:hidden" />
-                            <Field eye />
-                        </span>
-                        <Btn w={70} quiet phoneW={63} />
-                    </div>
-                }
+                clearOnly
+                settings={<Field eye className="w-48 flex-none basis-auto sm:w-60" />}
                 footer={
                     !decrypt && (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
@@ -1660,18 +1679,17 @@ function JqSkeleton() {
     return (
         <div className={SPLIT}>
             <Editor titleW={34} lines={[50]} />
-            <PanelShell titleW={48}>
-                <div
-                    className={cn(
-                        'flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2',
-                        LINE,
-                    )}
-                >
-                    <Field className="sm:basis-full" />
-                    {[66, 51, 30, 53].map((w) => (
-                        <Check key={w} w={w} />
-                    ))}
-                </div>
+            <PanelShell
+                titleW={48}
+                settings={
+                    <>
+                        <Field className="min-w-36 basis-auto" />
+                        {[66, 51, 30, 53].map((w) => (
+                            <Check key={w} w={w} />
+                        ))}
+                    </>
+                }
+            >
                 <EmptyState />
             </PanelShell>
         </div>
@@ -1684,18 +1702,22 @@ function RobotsSkeleton() {
             <Editor
                 titleW={70}
                 lines={[50, 36]}
-                top={
-                    <div className={cn('flex items-start gap-2 border-b p-3', LINE)}>
+                settings={
+                    <div className="flex items-start gap-2">
                         <Field />
                         <Btn w={78} />
                     </div>
                 }
             />
-            <PanelShell titleW={30}>
-                <div className={cn('flex flex-wrap items-start gap-2 border-b p-3', LINE)}>
-                    <Field />
-                    <Select label={44} w={109} />
-                </div>
+            <PanelShell
+                titleW={30}
+                settings={
+                    <>
+                        <Field className="min-w-36 basis-auto" />
+                        <Select label={44} w={109} />
+                    </>
+                }
+            >
                 <EmptyState lines={3} />
             </PanelShell>
         </div>
@@ -1708,7 +1730,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
     if (task === 'graphql-validate')
         return (
             <div className={SPLIT}>
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-xl:min-h-[560px]">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 @max-[70rem]/workspace:min-h-[560px]">
                     <Editor titleW={42} lines={query} clearOnly fill />
                     <Editor titleW={123} lines={[22, 30, 6, 0, 18, 22, 6]} clearOnly fill />
                 </div>
@@ -1724,11 +1746,11 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
                     titleW={42}
                     lines={query}
                     clearOnly
-                    className="max-xl:min-h-[640px]"
+                    className="@max-[70rem]/workspace:min-h-[640px]"
                     action={<Btn w={73} phoneW={62} />}
-                    top={
-                        <div className={cn('flex flex-wrap items-start gap-2 border-b p-3', LINE)}>
-                            <Field />
+                    settings={
+                        <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+                            <Field className="min-w-36 basis-auto" />
                             <Btn w={104} />
                         </div>
                     }
@@ -1781,7 +1803,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
     );
 }
 
-/** Image tools: the image panel (Choose) beside the result, its settings in the result header. */
+/** Image tools: the image panel beside the result, its settings in the result header. */
 function ImageSkeleton({ task }: { task: TaskId }) {
     const settings =
         task === 'image-resize' ? (
@@ -1810,24 +1832,46 @@ function ImageSkeleton({ task }: { task: TaskId }) {
         );
     return (
         <div className={SPLIT}>
-            <PanelShell titleW={36} actions={<Btn w={86} />}>
+            <PanelShell titleW={36} actions={<Btn w={76} quiet />}>
                 <EmptyState lines={3} phoneLines={3} />
             </PanelShell>
             <PanelShell
                 titleW={64}
                 actions={
-                    task !== 'image-favicon' &&
-                    task !== 'qr-read' &&
-                    (task === 'image-exif' ? (
+                    task === 'image-edit' ? (
                         <SplitBtn />
                     ) : (
-                        <>
-                            <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
-                                {settings}
-                            </span>
+                        task !== 'image-favicon' &&
+                        task !== 'qr-read' &&
+                        (task === 'image-exif' ? (
                             <SplitBtn />
+                        ) : (
+                            <>
+                                <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
+                                    {settings}
+                                </span>
+                                <SplitBtn />
+                            </>
+                        ))
+                    )
+                }
+                settings={
+                    task === 'image-edit' ? (
+                        <>
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                {[26, 20, 62, 64].map((label) => (
+                                    <Num key={label} label={label} w={80} />
+                                ))}
+                            </div>
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                <Btn w={82} />
+                                <Check w={82} />
+                                <Check w={72} />
+                                <Btn w={56} />
+                                <Select label={36} w={82} />
+                            </div>
                         </>
-                    ))
+                    ) : undefined
                 }
             >
                 <EmptyState
@@ -1896,6 +1940,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'image-favicon':
         case 'image-palette':
         case 'image-exif':
+        case 'image-edit':
         case 'qr-read':
             return <ImageSkeleton task={task} />;
         case 'lorem-generate':
@@ -1969,10 +2014,15 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return (
                 <div className={SPLIT}>
                     <Editor titleW={56} lines={[]} clearOnly />
-                    <PanelShell titleW={44} actions={<Select w={118} />}>
-                        <div className={cn('shrink-0 border-b p-3', LINE)}>
-                            <Field />
-                        </div>
+                    <PanelShell
+                        titleW={44}
+                        actions={<Select w={118} />}
+                        settings={
+                            <>
+                                <Field className="min-w-36 basis-auto" />
+                            </>
+                        }
+                    >
                         <EmptyState card lines={1} phoneLines={2} />
                     </PanelShell>
                 </div>
@@ -2104,8 +2154,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     <Editor
                         titleW={64}
                         lines={[]}
-                        top={
-                            <div className={cn('grid gap-2 border-b p-3', LINE)}>
+                        settings={
+                            <div className="grid gap-2">
                                 <span className="flex items-center gap-2">
                                     <BarField className="flex-1 sm:max-w-none" />
                                     {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -2151,9 +2201,9 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     <Editor
                         titleW={task === 'web-live' ? 80 : 64}
                         lines={[]}
-                        top={
+                        settings={
                             task === 'web-live' ? (
-                                <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
+                                <div className="flex gap-1.5">
                                     {[52, 44, 86].map((w) => (
                                         <span
                                             key={w}
@@ -2192,12 +2242,19 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'js-api':
         case 'html-api':
         case 'redactor-api':
+        case 'svg-css-api':
+        case 'check-api':
+        case 'asn-api':
+        case 'mermaid-api':
+        case 'db-diagram-api':
+        case 'token-api':
+        case 'mail-headers-api':
         case 'sql-api':
             return <JsonApiSkeleton />;
         case 'csv-from-excel':
             return (
                 <div className={SPLIT}>
-                    <PanelShell titleW={68} actions={<Btn w={86} />}>
+                    <PanelShell titleW={68} actions={<Btn w={76} quiet />}>
                         <EmptyState lines={2} phoneLines={3} />
                     </PanelShell>
                     <PanelShell titleW={40} actions={<Select w={74} />}>
@@ -2328,19 +2385,21 @@ function networkSkeleton(task: TaskId): ReactNode {
             return split(
                 0,
                 64,
-                <PanelShell titleW={56}>
-                    <div className={cn('grid gap-2 border-b p-3', LINE)}>
-                        <span className="flex gap-2">
-                            <Select label={40} w={90} />
-                            <BarField className="sm:max-w-none" />
-                        </span>
-                        <span className="flex gap-2">
-                            <Select label={52} w={200} />
-                            <span className="ml-auto">
-                                <Btn w={70} />
+                <PanelShell
+                    titleW={56}
+                    actions={<Btn w={74} />}
+                    settings={
+                        <div className="flex min-w-0 flex-wrap gap-2">
+                            <span className="flex min-w-0 flex-wrap items-center gap-2">
+                                <Select label={40} w={90} />
+                                <BarField className="sm:max-w-none" />
                             </span>
-                        </span>
-                    </div>
+                            <span className="flex min-w-0 flex-wrap items-center gap-2">
+                                <Select label={52} w={92} />
+                            </span>
+                        </div>
+                    }
+                >
                     <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
                         {[60, 70, 44, 40].map((w) => (
                             <span key={w} className="sk h-7 rounded-full" style={{ width: w }} />
@@ -2682,9 +2741,253 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'redact-text':
             page = (
                 <div className={SPLIT}>
-                    <Editor titleW={76} lines={[82]} clearOnly />
+                    <Editor
+                        titleW={76}
+                        lines={[82]}
+                        clearOnly
+                        settings={
+                            <>
+                                <Select label={59} w={108} />
+                                <Check w={106} />
+                            </>
+                        }
+                    />
                     <PanelShell titleW={78}>
                         <EmptyState lines={1} phoneLines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'mail-analyze':
+            page = (
+                <div className={SPLIT}>
+                    <Editor titleW={83} lines={[81]} clearOnly />
+                    <PanelShell titleW={98}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'mail-read':
+            page = (
+                <div className={SPLIT}>
+                    <PanelShell titleW={59} actions={<Btn w={76} quiet />}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                    <PanelShell
+                        titleW={57}
+                        actions={
+                            <>
+                                <TabsSkeleton widths={[65, 43, 58]} />
+                                <SplitBtn />
+                            </>
+                        }
+                    >
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'html-jsx':
+        case 'svg-css':
+        case 'check-crc':
+        case 'check-luhn':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={task === 'check-crc' ? 75 : task === 'check-luhn' ? 37 : 32}
+                        lines={[task === 'check-crc' ? 50 : 35]}
+                        clearOnly
+                        importFile={task === 'check-crc' || task === 'svg-css'}
+                        action={<Btn w={74} icon={false} />}
+                        settings={
+                            task === 'check-crc' ? (
+                                <>
+                                    <Select w={158} />
+                                    <Select w={87} />
+                                </>
+                            ) : task === 'check-luhn' ? (
+                                <Select label={34} w={157} />
+                            ) : task === 'svg-css' ? (
+                                <Check w={84} />
+                            ) : (
+                                <Check w={112} />
+                            )
+                        }
+                    />
+                    <PanelShell titleW={task === 'check-crc' ? 72 : task === 'html-jsx' ? 23 : 100}>
+                        <EmptyState lines={1} phoneLines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'time-stopwatch':
+            page = (
+                <div className={cn(SHELL, 'flex-1')}>
+                    <Bar>
+                        <Btn w={127} icon={false} />
+                        <Btn w={49} icon={false} />
+                        <Btn w={44} icon={false} />
+                        <Btn w={54} icon={false} />
+                    </Bar>
+                    <div className="flex h-[104px] items-center justify-center sm:h-[124px]">
+                        <Bone w="11ch" h={32} className="font-mono text-4xl sm:text-6xl" />
+                    </div>
+                    <EmptyState lines={2} />
+                </div>
+            );
+            break;
+        case 'xml-inspect':
+        case 'asn-inspect':
+        case 'cert-details':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={task === 'cert-details' ? 125 : task === 'asn-inspect' ? 80 : 29}
+                        lines={[82]}
+                        clearOnly
+                        importFile={task !== 'xml-inspect'}
+                        action={<Btn w={66} icon={false} />}
+                        settings={
+                            task === 'xml-inspect' ? (
+                                <>
+                                    <Num label={34} w={160} />
+                                    <Num label={73} w={144} />
+                                </>
+                            ) : task === 'asn-inspect' ? (
+                                <Select label={42} w={66} />
+                            ) : undefined
+                        }
+                    />
+                    <PanelShell titleW={97}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'web-run-js':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={78}
+                        lines={[70]}
+                        clearOnly
+                        action={
+                            <>
+                                <Btn w={51} />
+                                <Btn w={49} />
+                            </>
+                        }
+                    />
+                    <PanelShell titleW={63}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'db-diagram-edit':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={40}
+                        lines={[46]}
+                        clearOnly
+                        settings={<Select label={40} w={84} />}
+                    />
+                    <PanelShell
+                        titleW={123}
+                        actions={<SplitBtn showLabel />}
+                        settings={
+                            <>
+                                <Btn w={77} />
+                                <Btn w={89} />
+                                <Select w={151} />
+                            </>
+                        }
+                    >
+                        <EmptyState lines={1} phoneLines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'mermaid-render':
+            page = (
+                <div className={SPLIT}>
+                    <Editor titleW={65} lines={[72, 51]} clearOnly />
+                    <PanelShell
+                        titleW={105}
+                        actions={<SplitBtn />}
+                        settings={
+                            <>
+                                <Select w={105} />
+                                <Btn w={82} />
+                            </>
+                        }
+                    >
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'image-metadata-clean':
+        case 'video-clean':
+            page = (
+                <div className={SPLIT}>
+                    <PanelShell
+                        titleW={75}
+                        actions={<Btn w={76} quiet />}
+                        settings={
+                            <>
+                                <Select w={102} />
+                                <Check w={110} />
+                            </>
+                        }
+                    >
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                    <PanelShell titleW={70} actions={<SplitBtn />}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'token-count':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={23}
+                        lines={[62]}
+                        clearOnly
+                        action={<Btn w={112} />}
+                        settings={
+                            <>
+                                <Num label={81} w={96} />
+                                <Num label={87} w={96} />
+                            </>
+                        }
+                    />
+                    <PanelShell titleW={80} actions={<SplitBtn />}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'pdf-pages':
+            page = (
+                <div className={SPLIT}>
+                    <PanelShell titleW={38} actions={<Btn w={76} quiet />}>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                    <PanelShell
+                        titleW={50}
+                        actions={<SplitBtn />}
+                        settings={
+                            <>
+                                <Select label={96} w={99} />
+                            </>
+                        }
+                    >
+                        <EmptyState lines={2} />
                     </PanelShell>
                 </div>
             );
@@ -2692,9 +2995,8 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'har-view':
             page = (
                 <CardShell>
-                    <Bar>
-                        <Btn w={79} />
-                        <Field className="sm:max-w-xs" />
+                    <Bar actions={<Btn w={76} quiet />}>
+                        <Field className="min-w-0 flex-1 sm:max-w-xs" />
                     </Bar>
                     <EmptyState lines={2} card />
                 </CardShell>

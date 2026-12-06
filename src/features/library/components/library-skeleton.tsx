@@ -1,3 +1,5 @@
+import { LibraryHero } from './library-hero';
+
 /** Row widths, so the placeholder list doesn't look stamped out. */
 const ROWS = [
     [38, 62],
@@ -44,21 +46,12 @@ export function LibrarySkeleton() {
             className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
         >
             <div className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
-                <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-4">
-                    <div className="min-w-0 flex-1">
-                        <span className="sk block h-8 w-28 rounded-lg" />
-                        {/* The description wraps to two lines on phones */}
-                        <span className="mt-1 flex h-10 flex-col justify-center gap-[22px] sm:h-5 sm:gap-0">
-                            <span className="sk block h-3.5 w-full max-w-sm rounded-full" />
-                            <span className="sk block h-3.5 w-1/3 rounded-full sm:hidden" />
-                        </span>
-                    </div>
-                    <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                        <span className="sk h-8 flex-1 rounded-lg max-sm:basis-full sm:w-56 sm:flex-none" />
-                        <span className="sk h-8 w-36 rounded-lg max-sm:flex-1" />
-                        <span className="sk h-8 w-32 rounded-lg max-sm:flex-1" />
-                    </div>
-                </header>
+                <LibraryHero />
+                <div className="mb-3 flex flex-wrap gap-2">
+                    <span className="sk h-8 flex-1 rounded-lg max-sm:basis-full sm:w-56 sm:flex-none" />
+                    <span className="sk h-8 min-w-36 rounded-lg max-sm:flex-1" />
+                    <span className="sk h-8 min-w-32 rounded-lg max-sm:flex-1" />
+                </div>
 
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
                     <div className="flex h-12 items-center gap-5 border-b border-slate-200 px-5 dark:border-white/10">

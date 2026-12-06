@@ -11,6 +11,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 body: 'Paste sensitive material into Original text. Matching values are replaced with [REDACTED] as you type.',
             },
             {
+                title: 'Choose how values are masked',
+                target: 'redaction-options',
+                body: 'Pick Mask for a generic replacement or Placeholders to assign consistent labels. Enable Phone and card numbers only when you need those patterns.',
+            },
+            {
                 title: 'Review the result',
                 body: 'Check Redacted text for credentials or personal data the patterns may have missed.',
             },
@@ -19,7 +24,20 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 body: 'Copy and Download use the redacted output. Save and Share in the task bar keep that same output.',
             },
         ],
-        settings: [],
+        settings: [
+            {
+                name: 'Mask style',
+                about: 'Mask replaces each match with [REDACTED]. Placeholders number distinct values so repeated values get the same label.',
+            },
+            {
+                name: 'Phone and card numbers',
+                about: 'Also match common North American phone formats and numbers that pass a card checksum.',
+            },
+            {
+                name: 'Restore placeholders',
+                about: 'Paste a reply containing the exact labels. Restored text and original values stay in this page’s memory.',
+            },
+        ],
         tips: [
             'The browser tool processes the original text locally. Patterns include common private keys, bearer tokens, API keys, passwords and email addresses.',
             'No sensitive values detected means no pattern matched. Review the original before sharing it.',
@@ -244,7 +262,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Write the text',
-                body: 'Encrypt: write or paste the text on the left and enter a password in the field beside Text. The encrypted text shows on the right as you type.',
+                body: 'Encrypt: write or paste the text on the left and enter a password in the editor header beside Clear. The encrypted text shows on the right as you type.',
             },
             {
                 title: 'Pick the cipher',
@@ -538,7 +556,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Open the picture',
-                body: 'Drop it on the Image panel, press Choose, or paste a screenshot. It is read in your browser and never uploaded.',
+                body: 'Drop it on the Image panel, select Import, or paste a screenshot. It is read in your browser and never uploaded.',
             },
             {
                 title: 'Read the result',

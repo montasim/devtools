@@ -115,10 +115,10 @@ function RobotsCheck({ operation }: { operation: Operation }) {
                     setStatus('');
                 }}
                 placeholder={
-                    'Paste robots.txt, or fetch it from a site above\n\nUser-agent: *\nDisallow: /private'
+                    'Paste robots.txt or use Fetch in the header\n\nUser-agent: *\nDisallow: /private'
                 }
-                top={
-                    <div className="flex flex-wrap items-start gap-2 border-b border-slate-200 p-3 dark:border-white/10">
+                settings={
+                    <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
                         <TextBox
                             label="Site"
                             icon={Link01Icon}
@@ -127,6 +127,7 @@ function RobotsCheck({ operation }: { operation: Operation }) {
                             onEnter={() => void fetchFromSite()}
                             invalid={site.trim() ? siteError || undefined : undefined}
                             placeholder="example.com"
+                            className="min-w-36 basis-auto sm:max-w-none"
                             mono
                         />
                         <Button
@@ -173,23 +174,26 @@ function RobotsCheck({ operation }: { operation: Operation }) {
                         />
                     )
                 }
+                settings={
+                    <>
+                        <TextBox
+                            className="min-w-36 basis-auto sm:max-w-none"
+                            label="URL or path"
+                            icon={Search01Icon}
+                            value={path}
+                            onChange={setPath}
+                            placeholder="/a/page?x=1"
+                            mono
+                        />
+                        <BarSelect
+                            label="Crawler"
+                            value={crawler}
+                            onChange={setAgent}
+                            options={options}
+                        />
+                    </>
+                }
             >
-                <div className="flex flex-wrap items-start gap-2 border-b border-slate-200 p-3 dark:border-white/10">
-                    <TextBox
-                        label="URL or path"
-                        icon={Search01Icon}
-                        value={path}
-                        onChange={setPath}
-                        placeholder="/a/page?x=1"
-                        mono
-                    />
-                    <BarSelect
-                        label="Crawler"
-                        value={crawler}
-                        onChange={setAgent}
-                        options={options}
-                    />
-                </div>
                 <Motion
                     motionKey={verdict ? `${verdict.allowed}${verdict.rule?.line}` : 'empty'}
                     className="flex min-h-0 flex-1 flex-col"

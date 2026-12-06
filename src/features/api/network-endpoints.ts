@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { TaskResult } from '@/features/json/tasks/run-task';
 import { judgeCors } from '@/features/network/cors';
-import { LANGUAGES, type Language, parseCurl, toCode } from '@/features/network/curl';
+import { LANGUAGES, type Language, parseCurl, convertCurl } from '@/features/network/curl';
 import { dnsQuery, readDns } from '@/features/network/dns-insights';
 import { cadence, feedChecks, parseFeed } from '@/features/network/feed';
 import { buildCsp, cspIssues, cspSnippets, parseCsp } from '@/features/network/csp';
@@ -169,19 +169,15 @@ export const API_BUILDER_ENDPOINTS: Endpoint[] = [
 // ---------- cURL ----------
 
 const LANGUAGE_VALUES = LANGUAGES.map((l) => l.value) as [Language, ...Language[]];
-const readCurl = (input: string) => {
-    const req = parseCurl(input);
-    const { method, url, headers, body, form, notes } = req;
-    return { req, request: { method, url, headers, body, form, notes } };
-};
 
 export const CURL_ENDPOINTS: Endpoint[] = [
     {
         slug: 'convert',
         task: 'curl-convert',
         summary: 'Convert',
+        secretReply: true,
         description:
-            'A cURL command as code: fetch, axios, Python (requests), Go, HTTPie or PowerShell, plus the request it makes.',
+            'Convert a POSIX or Windows CMD cURL command to fetch, axios, Node.js, Python, Go, PHP, Rust, HTTPie or PowerShell.',
         input: 'text',
         inputAbout: 'A cURL command (Copy as cURL from the network panel gives one)',
         output: (o) => LANGUAGES.find((l) => l.value === o.language)?.language ?? 'text',
@@ -190,10 +186,14 @@ export const CURL_ENDPOINTS: Endpoint[] = [
                 .enum(LANGUAGE_VALUES)
                 .default('fetch')
                 .describe(`The code to write: ${LANGUAGE_VALUES.join(', ')}`),
+            rustAsync: z.boolean().default(false),
         }),
         run: (o, input) => {
-            const { req, request } = readCurl(input);
-            const code = toCode(req, o.language as Language);
+            const { code, request } = convertCurl(
+                input,
+                o.language as Language,
+                o.rustAsync as boolean,
+            );
             return carrying(code, 'request.txt', { output: code, request });
         },
         shape: asData,
@@ -226,7 +226,7 @@ export const CURL_ENDPOINTS: Endpoint[] = [
         secretReply: true,
         options: noOptions,
         run: async (_o, input) => {
-            const { req } = readCurl(input);
+            const req = parseCurl(input);
             if (req.form.length)
                 throw new Error('Form uploads (-F) can’t be sent from here; use -d or --data-raw.');
             return response(

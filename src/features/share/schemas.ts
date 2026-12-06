@@ -10,6 +10,7 @@ import {
     TEXT_CASES,
     type TextCase,
 } from '@/features/json/engine';
+import { AI_CLEAN_STEPS, type AiCleanStep } from '@/features/json/engine/ai-text';
 import { TASK_IDS } from '@/features/json/tasks/registry';
 
 import { SHARE_FORMATS } from './format';
@@ -33,6 +34,9 @@ export const shareOptionsSchema = z
         indent: z.union([z.literal(2), z.literal(4), z.literal('tab')]),
         sortKeys: z.boolean(),
         rootName: z.string().max(60),
+        tsStyle: z.enum(['interface', 'type']),
+        tsReadonly: z.boolean(),
+        pythonStyle: z.enum(['dataclass', 'pydantic']),
         codeLanguage: z.enum(
             CODE_LANGUAGES.map((l) => l.value) as [CodeLanguage, ...CodeLanguage[]],
         ),
@@ -59,6 +63,9 @@ export const shareOptionsSchema = z
         textCase: z.enum(TEXT_CASES.map((c) => c.value) as [TextCase, ...TextCase[]]),
         jsonPath: z.string().max(2000),
         textClean: z.array(z.enum(CLEAN_STEPS.map((c) => c.value) as [CleanStep, ...CleanStep[]])),
+        aiClean: z.array(
+            z.enum(AI_CLEAN_STEPS.map((c) => c.value) as [AiCleanStep, ...AiCleanStep[]]),
+        ),
     })
     .partial();
 export type ShareOptions = z.infer<typeof shareOptionsSchema>;

@@ -212,7 +212,7 @@ function Validate({ operation }: { operation: Operation }) {
     }, [publish, v, query, schema]);
     return (
         <div data-enter-group className={SPLIT}>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-xl:min-h-[560px]">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 @max-[70rem]/workspace:min-h-[560px]">
                 <TextPane
                     title="Query"
                     text={query}
@@ -409,7 +409,7 @@ function Request({ operation }: { operation: Operation }) {
         <div data-enter-group className={SPLIT}>
             <TextPane
                 // Stacked on phones: room for the editor beside the endpoint, variables and headers
-                className="max-xl:min-h-[640px]"
+                className="@max-[70rem]/workspace:min-h-[640px]"
                 title="Query"
                 text={query}
                 setText={setQuery}
@@ -430,10 +430,10 @@ function Request({ operation }: { operation: Operation }) {
                         {busy === 'send' ? 'Sending…' : 'Send'}
                     </Button>
                 }
-                top={
+                settings={
                     <div
                         data-guide="gql-endpoint"
-                        className="flex flex-wrap items-start gap-2 border-b border-slate-200 p-3 dark:border-white/10"
+                        className="flex min-w-0 flex-1 flex-wrap items-start gap-2"
                     >
                         <TextBox
                             label="Endpoint"
@@ -444,6 +444,7 @@ function Request({ operation }: { operation: Operation }) {
                             onEnter={() => void run()}
                             invalid={endpoint.trim() ? invalid || undefined : undefined}
                             placeholder="https://api.example.com/graphql"
+                            className="min-w-36 basis-auto sm:max-w-none"
                             mono
                         />
                         <Button

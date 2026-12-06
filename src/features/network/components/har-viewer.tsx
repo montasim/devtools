@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { NoMatches } from '@/features/json/components/result/states';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { type Operation } from '@/features/security/components/security-workspace';
@@ -77,13 +78,16 @@ export default function HarViewer({ operation }: { operation: Operation }) {
         <Card label="HAR requests">
             <Bar
                 actions={
-                    operation.result && (
-                        <ResultActions
-                            operation={operation}
-                            copyLabel="timing-only HAR"
-                            filename="timing-only.har"
-                        />
-                    )
+                    <>
+                        <PaneImportButton onClick={() => file.current?.click()} />
+                        {operation.result && (
+                            <ResultActions
+                                operation={operation}
+                                copyLabel="timing-only HAR"
+                                filename="timing-only.har"
+                            />
+                        )}
+                    </>
                 }
             >
                 <input
@@ -97,9 +101,6 @@ export default function HarViewer({ operation }: { operation: Operation }) {
                         if (picked) void open(picked);
                     }}
                 />
-                <Button variant="primary" size="sm" onClick={() => file.current?.click()}>
-                    Open HAR
-                </Button>
                 <Input
                     aria-label="Filter requests"
                     className="h-8 min-w-0 flex-1 sm:max-w-xs"
