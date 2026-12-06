@@ -1,12 +1,13 @@
 import type { Change, Json, Language } from '../engine';
 import { colouredLines, INK } from './documents';
 
-/** Word (.docx): coloured lines in monospace, or the Compare changes as a list. Loaded on demand. */
+/** Word (.docx): coloured text, comparison changes, and optional illustrations. Loaded on demand. */
 export async function wordDocument(opts: {
     title: string;
     meta: string;
     code?: { text: string; language: Language };
     changes?: Change[];
+    png?: { data: ArrayBuffer; size: number };
 }): Promise<Blob> {
     const D = await import('docx');
     const hex = (c: string) => c.replace('#', '');
@@ -67,6 +68,22 @@ export async function wordDocument(opts: {
                     }),
                     new D.Paragraph(''),
                     ...body,
+                    ...(opts.png
+                        ? [
+                              new D.Paragraph({
+                                  children: [
+                                      new D.ImageRun({
+                                          type: 'png',
+                                          data: opts.png.data,
+                                          transformation: {
+                                              width: opts.png.size,
+                                              height: opts.png.size,
+                                          },
+                                      }),
+                                  ],
+                              }),
+                          ]
+                        : []),
                 ],
             },
         ],

@@ -23,6 +23,7 @@
 }
 
 .startup-brand {
+    position: relative;
     display: grid;
     justify-items: center;
     gap: 1rem;
@@ -54,8 +55,8 @@
 @media (prefers-reduced-motion: no-preference) {
     .startup-screen {
         transition:
-            opacity 240ms ease-out,
-            visibility 240ms step-end;
+            opacity 260ms ease-out,
+            visibility 260ms step-end;
     }
 
     [data-app-starting] .startup-screen {
@@ -63,12 +64,50 @@
     }
 
     .startup-brand {
-        animation: startup-brand-in 360ms var(--ease-out) both;
+        transform: scale(1.16);
+        transition: transform 260ms var(--ease-out);
     }
 
-    .startup-screen .logo-cursor,
-    .startup-line::after {
-        animation-play-state: paused;
+    [data-app-starting] .startup-brand {
+        transform: none;
+        transition: none;
+    }
+
+    [data-app-starting] .startup-brand::before {
+        position: absolute;
+        inset: -2rem 0 auto;
+        height: 8.5rem;
+        border-radius: 50%;
+        background: radial-gradient(
+            ellipse,
+            color-mix(in oklch, var(--color-brand-500) 30%, transparent),
+            transparent 70%
+        );
+        content: '';
+        animation: startup-glow 640ms ease-out both;
+    }
+
+    [data-app-starting] .startup-mark {
+        position: relative;
+        animation: startup-mark-in 400ms var(--ease-out) both;
+    }
+
+    [data-app-starting] .startup-screen .logo-prompt {
+        stroke-dasharray: 17;
+        animation: startup-draw 260ms ease-out 120ms both;
+    }
+
+    .startup-screen .logo-cursor {
+        animation: none;
+    }
+
+    [data-app-starting] .startup-screen .logo-cursor {
+        animation: startup-word-in 100ms ease-out 350ms both;
+    }
+
+    [data-app-starting] .startup-name,
+    [data-app-starting] .startup-line {
+        animation: startup-word-in 320ms var(--ease-out) 230ms both;
     }
 
     .startup-line::after {
@@ -78,18 +117,46 @@
         border-radius: inherit;
         background: var(--color-brand-500);
         content: '';
-        animation: startup-sweep 920ms ease-in-out infinite paused;
+        transform: translateX(-110%);
     }
 
-    [data-app-starting] .startup-screen .logo-cursor,
     [data-app-starting] .startup-line::after {
-        animation-play-state: running;
+        animation: startup-sweep 530ms ease-in-out 150ms both;
     }
 
-    @keyframes startup-brand-in {
+    @keyframes startup-mark-in {
         from {
             opacity: 0;
-            transform: translateY(7px) scale(0.96);
+            transform: translateY(8px) scale(0.82);
+        }
+    }
+
+    @keyframes startup-draw {
+        from {
+            stroke-dashoffset: 17;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @keyframes startup-glow {
+        from {
+            opacity: 0;
+        }
+        45% {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+            transform: scale(1.45);
+        }
+    }
+
+    @keyframes startup-word-in {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
         }
     }
 

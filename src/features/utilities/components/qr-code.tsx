@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { ToolError } from '@/features/security/components/security-results';
 import {
+    Bar,
     BarSelect,
     Empty,
     Motion,
@@ -47,7 +48,7 @@ function ColorSwatch({
     );
 }
 
-/** QR code: the content and its settings on the left, the code and its downloads on the right. */
+/** QR code: content on the left, with settings and downloads above the preview. */
 export default function QrCodePage({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('qr.text', '');
     const [size, setSize] = usePreference('qr.size', 320);
@@ -99,48 +100,67 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="A link, some text, a phone number (tel:+44…), an email (mailto:…)"
-                footer={
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                        <BarSelect
-                            label="Error correction"
-                            value={level}
-                            onChange={setLevel}
-                            options={LEVELS}
-                        />
-                        <NumberField
-                            label="PNG size"
-                            value={size}
-                            onChange={setSize}
-                            min={64}
-                            max={2048}
-                            step={32}
-                            suffix="px"
-                            width="w-24"
-                        />
-                        <NumberField
-                            label="Margin"
-                            value={margin}
-                            onChange={setMargin}
-                            min={0}
-                            max={10}
-                            width="w-16"
-                        />
-                        <ColorSwatch label="Code" value={dark} onChange={setDark} />
-                        <ColorSwatch label="Background" value={light} onChange={setLight} />
-                    </div>
-                }
             />
             <Panel
                 fill
                 title="QR code"
-                actions={
-                    ready && (
-                        <SplitDownload
-                            formats={imageFormats({ svg, png, base: 'qr-code', title: 'QR code' })}
-                        />
+                footer={
+                    ready ? (
+                        <>
+                            <span>
+                                {text.length.toLocaleString()}{' '}
+                                {text.length === 1 ? 'character' : 'characters'}
+                            </span>
+                            <span>Error correction {level}</span>
+                            <span>
+                                PNG {px.toLocaleString()} × {px.toLocaleString()} px
+                            </span>
+                        </>
+                    ) : error && text.trim() ? (
+                        'QR code unavailable'
+                    ) : (
+                        'Waiting for content'
                     )
                 }
+                actions={
+                    <SplitDownload
+                        disabled={!ready}
+                        formats={
+                            ready
+                                ? imageFormats({ svg, png, base: 'qr-code', title: 'QR code' })
+                                : []
+                        }
+                    />
+                }
             >
+                <Bar className="px-4">
+                    <BarSelect
+                        label="Error correction"
+                        value={level}
+                        onChange={setLevel}
+                        options={LEVELS}
+                    />
+                    <NumberField
+                        label="PNG size"
+                        value={size}
+                        onChange={setSize}
+                        min={64}
+                        max={2048}
+                        step={32}
+                        suffix="px"
+                        width="w-24"
+                    />
+                    <NumberField
+                        label="Margin"
+                        value={margin}
+                        onChange={setMargin}
+                        min={0}
+                        max={10}
+                        width="w-16"
+                    />
+                    <ColorSwatch label="Code" value={dark} onChange={setDark} />
+                    <ColorSwatch label="Background" value={light} onChange={setLight} />
+                </Bar>
                 <Motion
                     motionKey={!text.trim() ? 'empty' : error ? 'error' : 'code'}
                     className="flex min-h-0 flex-1 flex-col"
@@ -156,20 +176,14 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                         </div>
                     ) : (
                         <div className="grid flex-1 place-items-center p-6">
-                            <div className="grid justify-items-center gap-3">
-                                <div
-                                    key={svg}
-                                    role="img"
-                                    aria-label={`QR code for ${text.slice(0, 80)}`}
-                                    className="sec-swap w-[min(22rem,70vw)] rounded-xl border border-slate-200 p-2 dark:border-white/10 [&>svg]:block [&>svg]:size-full"
-                                    style={{ background: light }}
-                                    dangerouslySetInnerHTML={{ __html: svg }}
-                                />
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    {text.length.toLocaleString('en-US')} characters · error
-                                    correction {level}
-                                </p>
-                            </div>
+                            <div
+                                key={svg}
+                                role="img"
+                                aria-label={`QR code for ${text.slice(0, 80)}`}
+                                className="sec-swap w-full max-w-[22rem] rounded-xl border border-slate-200 p-2 dark:border-white/10 [&>svg]:block [&>svg]:size-full"
+                                style={{ background: light }}
+                                dangerouslySetInnerHTML={{ __html: svg }}
+                            />
                         </div>
                     )}
                 </Motion>

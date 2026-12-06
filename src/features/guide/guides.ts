@@ -169,7 +169,7 @@ export const APP_TOUR: GuideStep[] = [
     {
         target: 'app-library',
         title: 'My library',
-        body: 'Find saved, shared and recent work in Library. On tool pages the sidebar also lists tool categories. On a phone, open the navigation menu for both.',
+        body: 'Find saved, shared and recent work in Library. In the sidebar, star a tool to pin it above the categories in Favorites. On a phone, open the navigation menu.',
     },
     {
         target: 'app-search',

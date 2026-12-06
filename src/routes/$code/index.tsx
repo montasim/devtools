@@ -51,12 +51,11 @@ function SharedSkeleton() {
     return (
         <main
             id="main"
-            data-enter
             role="status"
             aria-live="polite"
-            className="grid min-h-0 flex-1 place-items-center px-4 py-10"
+            className="fixed inset-0 z-60 grid place-items-center overflow-y-auto bg-slate-50/40 px-4 py-10 backdrop-blur-sm dark:bg-zinc-900/40"
         >
-            <div className="max-w-sm text-center">
+            <div data-enter className="max-w-sm text-center">
                 <svg
                     viewBox="0 0 320 150"
                     aria-hidden="true"

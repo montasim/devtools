@@ -250,11 +250,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Use the short link',
-                body: 'It is copied for you. Open it, download its QR code as a PNG, or Stop it when it is no longer needed.',
+                body: 'The short link is copied when it’s created. Use Copy link to copy it again, Open to visit it, or Stop to turn it off. The QR card downloads PNG by default. Use its arrow for SVG, documents or link data.',
             },
             {
                 title: 'Follow your links',
-                body: 'Every link you made is listed beside it, live ones first, with its clicks. Pick one to see it.',
+                body: 'Your short links lists live and ended links with their click counts. Select a link to see its destination and expiry.',
             },
         ],
         settings: [
@@ -467,9 +467,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
                 body: 'How the text is shown on the link. Auto detects it; pick another if it guessed wrong.',
             },
             {
-                target: 'app-save',
+                target: 'share-action',
                 title: 'Share it',
-                body: 'Share makes the link. Choose when it expires and whether it needs a password.',
+                body: 'Select Share beside Format to make a link. Choose when it expires and whether it needs a password.',
             },
             {
                 target: 'share-links',

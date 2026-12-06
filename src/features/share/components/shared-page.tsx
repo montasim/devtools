@@ -21,6 +21,7 @@ import { useNow } from '@/hooks/use-now';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { LinkToolArt, PageHero } from '@/features/api/components/page-art';
 import { CodeView } from '@/features/json/components/result/code-view';
 import {
     ChangeDetail,
@@ -263,20 +264,17 @@ function Tag({
     children,
     tone,
     tip,
-    wide,
 }: {
     icon: IconSvgElement;
     children: ReactNode;
     tone?: string;
     tip?: string;
-    wide?: boolean;
 }) {
     return (
         <span
             title={tip}
             className={cn(
-                wide ? 'hidden sm:inline-flex' : 'inline-flex',
-                'shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium',
+                'inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium',
                 tone ?? 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300',
             )}
         >
@@ -350,16 +348,14 @@ function SharedContent({ view }: { view: OpenView }) {
 
     return (
         <>
-            <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
-                <div className="flex h-12 items-center gap-3 px-3 sm:px-4">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <h1
-                            className="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white"
-                            title={title}
-                        >
-                            {title}
-                        </h1>
-                        <span className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto">
+            <PageHero
+                title={title}
+                titleClassName="text-xl sm:text-2xl"
+                art={<LinkToolArt shorten={false} />}
+                className="mx-3 mt-3 mb-0 shrink-0 sm:mx-4"
+                details={
+                    <>
+                        <div className="flex flex-wrap items-center gap-1.5">
                             <Tag
                                 icon={def.icon}
                                 tone="border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
@@ -372,7 +368,6 @@ function SharedContent({ view }: { view: OpenView }) {
                             <Tag
                                 icon={ViewIcon}
                                 tip="You can view and copy, but not change the original"
-                                wide
                             >
                                 Read-only
                             </Tag>
@@ -383,47 +378,45 @@ function SharedContent({ view }: { view: OpenView }) {
                                         ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
                                         : undefined
                                 }
-                                wide
                             >
                                 {until(view.expiresAt)}
                             </Tag>
-                            {view.protected && (
-                                <Tag icon={SquareLock02Icon} wide>
-                                    Password
-                                </Tag>
-                            )}
-                        </span>
-                        <span className="hidden shrink-0 text-xs text-slate-500 lg:inline dark:text-slate-400">
+                            {view.protected && <Tag icon={SquareLock02Icon}>Password</Tag>}
+                        </div>
+                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                             Shared {ago(view.createdAt)} · {view.views} view
                             {view.views === 1 ? '' : 's'}
-                        </span>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                        <Button
-                            size="icon-sm"
-                            title="Copy this page’s link"
-                            aria-label="Copy link"
-                            onClick={() => copyLink(window.location.href, 'Link copied')}
-                            className={cn(linkCopied && 'copied')}
-                        >
-                            <HugeiconsIcon icon={linkCopied ? Tick02Icon : Link01Icon} size={14} />
-                        </Button>
-                        <Button
-                            size="sm"
-                            title={
-                                isSecurity
-                                    ? 'Open the result in the workspace'
-                                    : `Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`
-                            }
-                            onClick={editCopy}
-                            className="px-3"
-                        >
-                            <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
-                            {isSecurity ? 'Open in workspace' : 'Edit a copy'}
-                        </Button>
-                    </div>
-                </div>
-            </section>
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <Button
+                                size="icon-sm"
+                                title="Copy this page’s link"
+                                aria-label="Copy link"
+                                onClick={() => copyLink(window.location.href, 'Link copied')}
+                                className={cn(linkCopied && 'copied')}
+                            >
+                                <HugeiconsIcon
+                                    icon={linkCopied ? Tick02Icon : Link01Icon}
+                                    size={14}
+                                />
+                            </Button>
+                            <Button
+                                size="sm"
+                                title={
+                                    isSecurity
+                                        ? 'Open the result in the workspace'
+                                        : `Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`
+                                }
+                                onClick={editCopy}
+                                className="px-3"
+                            >
+                                <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
+                                {isSecurity ? 'Open in workspace' : 'Edit a copy'}
+                            </Button>
+                        </div>
+                    </>
+                }
+            />
 
             <main
                 id="main"
@@ -431,7 +424,7 @@ function SharedContent({ view }: { view: OpenView }) {
                 aria-live="polite"
                 className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
             >
-                <div className="space-y-3">
+                <div className="h-full">
                     {isSecurity ? (
                         <ResultPane
                             id="r"
@@ -441,10 +434,10 @@ function SharedContent({ view }: { view: OpenView }) {
                             actions={resultActionsNode}
                             status={resultStatus}
                             meta={resultMeta}
-                            className="h-[calc(100dvh-8rem-26px)]"
+                            className="h-full"
                         />
                     ) : isCompare ? (
-                        <>
+                        <div className="space-y-3">
                             <div className="grid gap-3 md:grid-cols-2">
                                 <InputPane
                                     id="a"
@@ -485,16 +478,16 @@ function SharedContent({ view }: { view: OpenView }) {
                                 meta={resultMeta}
                                 className="h-[55dvh]"
                             />
-                        </>
+                        </div>
                     ) : (
-                        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                        <div className="grid gap-3 xl:h-full xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                             <InputPane
                                 id="a"
                                 title={`Shared ${INPUT_COPY[kind].noun}`}
                                 badge={<PaneIcon icon={INPUT_COPY[kind].icon} />}
                                 text={view.content}
                                 kind={kind}
-                                className="h-[calc(100dvh-8rem-26px)]"
+                                className="h-[55dvh] xl:h-full"
                                 wrapByDefault
                             />
                             <ResultPane
@@ -505,7 +498,7 @@ function SharedContent({ view }: { view: OpenView }) {
                                 actions={resultActionsNode}
                                 status={resultStatus}
                                 meta={resultMeta}
-                                className="h-[calc(100dvh-8rem-26px)]"
+                                className="h-[55dvh] xl:h-full"
                             />
                         </div>
                     )}

@@ -38,6 +38,8 @@ interface TaskToolbarProps {
     library: boolean;
     /** Tooltip while there is nothing to save or share (tools whose "input" is settings, not text). */
     emptyHint?: string;
+    /** A workspace with a visible heading can omit the toolbar's screen-reader heading. */
+    showHeading?: boolean;
     onPick: (task: TaskId) => void;
     onSave: () => void;
     onShare: () => void;
@@ -55,6 +57,7 @@ export function TaskToolbar({
     inputEmpty,
     library,
     emptyHint,
+    showHeading = true,
     onPick,
     onSave,
     onShare,
@@ -114,7 +117,7 @@ export function TaskToolbar({
             {!(single && !library && !compareTask && !guideFor(task)) && (
                 <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
                     <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
-                        <h1 className="sr-only">{tool.name} workspace</h1>
+                        {showHeading && <h1 className="sr-only">{tool.name} workspace</h1>}
 
                         {/* How the page works (pages with a guide), first, then a divider before the tasks */}
                         {guideFor(task) && (
@@ -232,21 +235,27 @@ export function TaskToolbar({
                                         Save
                                     </span>
                                 </Button>
-                                <Button
-                                    size="sm"
-                                    onClick={onShare}
-                                    disabled={!canShare}
-                                    title={shareTitle}
-                                >
-                                    <HugeiconsIcon
-                                        icon={Share08Icon}
-                                        size={14}
-                                        className="nudge nudge-share"
-                                    />
-                                    <span className={phoneButtons ? undefined : 'hidden sm:inline'}>
-                                        Share
-                                    </span>
-                                </Button>
+                                {task !== 'text-share' && (
+                                    <Button
+                                        size="sm"
+                                        onClick={onShare}
+                                        disabled={!canShare}
+                                        title={shareTitle}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={Share08Icon}
+                                            size={14}
+                                            className="nudge nudge-share"
+                                        />
+                                        <span
+                                            className={
+                                                phoneButtons ? undefined : 'hidden sm:inline'
+                                            }
+                                        >
+                                            Share
+                                        </span>
+                                    </Button>
+                                )}
                             </div>
                         )}
                         {/* Without Save / Share, the switch still sits at the right end */}

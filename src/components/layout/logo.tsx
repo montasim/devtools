@@ -7,6 +7,7 @@ export function LogoMark({ className }: { className?: string }) {
         <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
             <rect width="32" height="32" rx="8" fill="currentColor" />
             <path
+                className="logo-prompt"
                 d="m9 10.5 5.5 5.5L9 21.5"
                 fill="none"
                 stroke="#fff"

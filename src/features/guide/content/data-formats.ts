@@ -53,7 +53,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Work with AI',
-                body: 'Right-click the input or result to open its full text in ChatGPT or Claude. Gemini and long prompts are copied for you to paste. Hold Shift when right-clicking for the browser’s menu.',
+                body: 'Right-click the input or result to work with its full text. For Gemini and long prompts, the prompt opens in a dialog where you can copy it, open the assistant and paste it into the chat. Hold Shift when right-clicking for the browser’s menu.',
             },
             {
                 title: 'Compare two versions',

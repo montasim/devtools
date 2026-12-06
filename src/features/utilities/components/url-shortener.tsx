@@ -1,6 +1,6 @@
 import {
+    ArrowRight01Icon,
     Cancel01Icon,
-    Download01Icon,
     Link01Icon,
     LinkSquare01Icon,
     LinkSquare02Icon,
@@ -9,25 +9,35 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useServerFn } from '@tanstack/react-start';
 import QRCode from 'qrcode';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { PaneClearButton, PaneButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { formatsFor } from '@/features/json/download/formats';
+import { wordDocument } from '@/features/json/download/office';
 import { ago, shareUrl, until } from '@/features/library/format';
 import type { LinkStat } from '@/features/library/hooks/use-link-stats';
 import type { OwnedLink } from '@/features/library/model';
+import { SHORTENER_HISTORY, SHORTENER_PANES } from '@/features/security/components/layout';
 import { ToolError } from '@/features/security/components/security-results';
 import type { Operation } from '@/features/security/components/security-workspace';
-import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
+import {
+    Bar,
+    BarSelect,
+    Card,
+    Empty,
+    Motion,
+    SplitDownload,
+} from '@/features/security/components/security-ui';
+import { imageFormats } from '@/features/security/components/text-formats';
 import { SHORT_EXPIRES as EXPIRES, safeDestination } from '@/features/share/destination';
 import { linkState, useOwnLinks } from '@/features/share/components/own-links';
 import { Band } from '@/features/share/components/shared-links';
 import type { Expiry } from '@/features/share/schemas';
 import { createShare } from '@/features/share/share.functions';
 import { useNow } from '@/hooks/use-now';
-import { saveFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 import { useLibraryStore } from '@/stores/library-store';
 
@@ -36,6 +46,7 @@ import { TextBox } from './kit';
 
 const WHEN: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
 const HOUR = 3_600_000;
+const QR_OPTIONS = { margin: 4, width: 480, errorCorrectionLevel: 'M' } as const;
 
 /** "developer.mozilla.org/en-US/docs/…" — the host and the path, without the scheme. */
 const where = (url: string) => {
@@ -49,33 +60,81 @@ const where = (url: string) => {
 
 /** The link as a QR code drawn in the browser (only while the link works). */
 function useQr(url: string, on: boolean) {
-    const [png, setPng] = useState('');
+    const [image, setImage] = useState<{ url: string; qr: { png: string; svg: string } | null }>();
     useEffect(() => {
         if (!on) return;
         let live = true;
-        QRCode.toDataURL(url, { margin: 1, width: 480, errorCorrectionLevel: 'M' }).then(
-            (data) => live && setPng(data),
-            () => live && setPng(''),
+        Promise.all([
+            QRCode.toDataURL(url, QR_OPTIONS),
+            QRCode.toString(url, { ...QR_OPTIONS, type: 'svg' }),
+        ]).then(
+            ([png, svg]) => live && setImage({ url, qr: { png, svg } }),
+            () => live && setImage({ url, qr: null }),
         );
         return () => {
             live = false;
         };
     }, [url, on]);
-    return on ? png : '';
+    return image?.url === url ? image.qr : undefined;
+}
+
+function linkDownloadFormats(
+    code: string,
+    url: string,
+    destination: string,
+    qr: { png: string; svg: string },
+) {
+    const base = `qr-${code}`;
+    const title = 'Short link QR code';
+    const png = async () => (await fetch(qr.png)).blob();
+    const images = imageFormats({ svg: qr.svg, png, base, title });
+    const value = { shortUrl: url, destination };
+    const text = JSON.stringify(value, null, 2);
+    const reports = formatsFor(
+        {
+            filename: `${base}.json`,
+            mime: 'application/json',
+            view: { kind: 'code', language: 'json', text },
+            copy: text,
+        },
+        { taskLabel: title, value, inputKindJson: true },
+    )
+        .filter((format) => format.group !== 'Images')
+        .map((format) => {
+            if (format.id === 'docx') {
+                return {
+                    ...format,
+                    hint: 'The short link and its QR code in a .docx',
+                    build: async () => ({
+                        data: await wordDocument({
+                            title,
+                            meta: url,
+                            code: { text, language: 'json' },
+                            png: { data: await (await png()).arrayBuffer(), size: 192 },
+                        }),
+                        mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    }),
+                };
+            }
+            return (
+                images.find((image) => image.id === format.id) ?? { ...format, isDefault: false }
+            );
+        });
+    return [...images.filter((format) => format.group === 'Images'), ...reports];
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
     return (
-        <div className="min-w-0">
-            <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
-            <p
+        <div className="min-w-0 px-3 py-2.5">
+            <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+            <dd
                 className={cn(
-                    'truncate text-lg font-semibold text-slate-900 tabular-nums dark:text-white',
+                    'mt-1 text-sm font-semibold break-words text-slate-900 tabular-nums dark:text-white',
                     tone,
                 )}
             >
                 {value}
-            </p>
+            </dd>
         </div>
     );
 }
@@ -98,11 +157,11 @@ function Focus({
     const state = linkState(link, stat);
     const live = state === 'live';
     const url = shareUrl(link.code);
-    const png = useQr(url, live);
+    const qr = useQr(url, live);
     const left = link.expiresAt == null ? null : link.expiresAt - now;
     return (
-        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
-            <div className="min-w-0">
+        <div className="mx-auto grid max-w-4xl gap-4 p-4 sm:p-6 @lg/short-link:grid-cols-[minmax(0,1fr)_11rem]">
+            <div className={cn('min-w-0', !live && 'col-span-full')}>
                 {!live && (
                     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600 dark:bg-white/5 dark:text-slate-300">
                         <span>
@@ -122,27 +181,61 @@ function Focus({
                         </Button>
                     </div>
                 )}
-                <p
-                    className={cn(
-                        'font-mono text-2xl font-semibold break-all',
-                        live ? 'text-slate-900 dark:text-white' : 'text-slate-400',
-                    )}
-                >
-                    {url.replace(/^https?:\/\//, '')}
-                </p>
-                <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-                    <span aria-hidden>→</span>
-                    <a
-                        href={link.title ?? '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="truncate hover:text-slate-900 hover:underline dark:hover:text-white"
-                        title={link.title ?? ''}
+                <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 dark:border-brand-500/20 dark:bg-brand-500/5">
+                    <p
+                        className={cn(
+                            'font-mono text-base font-semibold wrap-anywhere',
+                            live
+                                ? 'text-slate-900 dark:text-white'
+                                : 'text-slate-500 dark:text-slate-400',
+                        )}
                     >
-                        {where(link.title ?? '')}
-                    </a>
-                </p>
-                <div className="mt-5 grid max-w-md grid-cols-3 gap-4 border-y border-slate-100 py-3 dark:border-white/5">
+                        {url.replace(/^https?:\/\//, '')}
+                    </p>
+                    {link.title && (
+                        <a
+                            href={link.title}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-1 flex min-w-0 max-w-fit items-center gap-1.5 text-sm text-slate-600 hover:underline dark:text-slate-300"
+                            title={link.title}
+                        >
+                            <HugeiconsIcon
+                                icon={ArrowRight01Icon}
+                                size={14}
+                                className="shrink-0"
+                                aria-hidden
+                            />
+                            <span className="truncate">{where(link.title)}</span>
+                        </a>
+                    )}
+                    {live && (
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <CopyChip
+                                text={url}
+                                what="Short link copied"
+                                label="Copy link"
+                                iconOnly={false}
+                            />
+                            <Button asChild variant="outline" size="sm">
+                                <a href={url} target="_blank" rel="noopener noreferrer">
+                                    <HugeiconsIcon icon={LinkSquare02Icon} size={14} />
+                                    Open
+                                </a>
+                            </Button>
+                            <PaneDivider />
+                            <PaneButton
+                                danger
+                                onClick={onStop}
+                                title="Stop the link: it no longer opens"
+                            >
+                                <HugeiconsIcon icon={Cancel01Icon} size={14} />
+                                Stop
+                            </PaneButton>
+                        </div>
+                    )}
+                </div>
+                <dl className="mt-4 grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 dark:divide-white/10 dark:border-white/10">
                     <Stat label="Clicks" value={stat ? String(stat.views) : '…'} />
                     <Stat
                         label={live ? 'Time left' : 'Status'}
@@ -161,58 +254,40 @@ function Focus({
                                 : undefined
                         }
                     />
-                    <Stat label="Made" value={ago(link.createdAt, now)} />
-                </div>
+                    <Stat label="Created" value={ago(link.createdAt, now)} />
+                </dl>
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    Made {new Date(link.createdAt).toLocaleString(undefined, WHEN)}
+                    Created {new Date(link.createdAt).toLocaleString(undefined, WHEN)}
                     {link.expiresAt != null &&
                         ` · ${live ? 'works until' : 'was due to end'} ${new Date(link.expiresAt).toLocaleString(undefined, WHEN)}`}
                 </p>
-                {live && (
-                    <div className="mt-5 flex flex-wrap items-center gap-2">
-                        <CopyChip text={url} what="short link" label="Copy link" />
-                        <Button asChild variant="outline" size="sm">
-                            <a href={url} target="_blank" rel="noopener noreferrer">
-                                <HugeiconsIcon icon={LinkSquare02Icon} size={14} />
-                                Open
-                            </a>
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label="Download QR code as PNG"
-                            title="Download QR code as PNG"
-                            disabled={!png}
-                            onClick={() =>
-                                void fetch(png)
-                                    .then((r) => r.blob())
-                                    .then((b) => saveFile(b, `qr-${link.code}.png`, 'image/png'))
-                            }
-                        >
-                            <HugeiconsIcon icon={Download01Icon} size={14} />
-                        </Button>
-                        <PaneDivider />
-                        <PaneButton
-                            danger
-                            onClick={onStop}
-                            title="Stop the link: it no longer opens"
-                        >
-                            <HugeiconsIcon icon={Cancel01Icon} size={14} />
-                            Stop
-                        </PaneButton>
-                    </div>
-                )}
             </div>
-            {live &&
-                (png ? (
-                    <img
-                        src={png}
-                        alt={`QR code for ${url}`}
-                        className="size-44 justify-self-center rounded-xl border border-slate-200 bg-white p-2 sm:justify-self-end dark:border-white/10"
-                    />
-                ) : (
-                    <span className="sk size-44 justify-self-center rounded-xl sm:justify-self-end" />
-                ))}
+            {live && (
+                <figure className="grid w-full max-w-44 justify-self-center self-start rounded-xl border border-slate-200 dark:border-white/10">
+                    {qr ? (
+                        <img
+                            src={qr.png}
+                            alt={`QR code for ${url}`}
+                            className="aspect-square w-full rounded-t-xl bg-white"
+                        />
+                    ) : qr === undefined ? (
+                        <span className="sk aspect-square w-full rounded-t-xl" />
+                    ) : (
+                        <p className="grid aspect-square place-items-center p-3 text-center text-xs text-slate-500 dark:text-slate-400">
+                            QR code unavailable
+                        </p>
+                    )}
+                    <figcaption className="flex items-center justify-between gap-2 border-t border-slate-200 py-1 pr-1 pl-3 text-xs font-medium dark:border-white/10">
+                        QR code
+                        <SplitDownload
+                            formats={
+                                qr ? linkDownloadFormats(link.code, url, link.title ?? '', qr) : []
+                            }
+                            disabled={!qr}
+                        />
+                    </figcaption>
+                </figure>
+            )}
         </div>
     );
 }
@@ -237,13 +312,14 @@ function Row({
                 onClick={onPick}
                 aria-current={on}
                 className={cn(
-                    'sec-row grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-3 border-l-2 border-transparent px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5',
-                    on && 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/10',
+                    'sec-row grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-lg border border-transparent px-3 py-2.5 text-left text-xs hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-white/5',
+                    on &&
+                        'border-brand-200 bg-brand-50 hover:bg-brand-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:hover:bg-brand-500/10',
                 )}
             >
                 <span
                     className={cn(
-                        'truncate font-mono font-medium',
+                        'truncate font-mono text-sm font-medium',
                         live
                             ? 'text-slate-900 dark:text-white'
                             : 'text-slate-500 dark:text-slate-400',
@@ -262,10 +338,6 @@ function Row({
     );
 }
 
-/**
- * URL shortener: paste a link, get /<code>. The chosen link fills the page (its numbers, QR code and
- * actions); every link you made is listed beside it, live ones first. They also live in Library.
- */
 /** The address's host, for a short title ("Short link to example.com"). */
 const hostOf = (url: string) => {
     try {
@@ -284,6 +356,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const [picked, setPicked] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const detailHeading = useRef<HTMLHeadingElement>(null);
     // Checked as you type: Shorten waits for a real web address
     const typed = url.trim() ? safeDestination(url) : null;
     const notALink = typed && 'error' in typed ? typed.error : '';
@@ -326,6 +399,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     }, [code, dest, expiresAt, state, clicks, publish]);
 
     const shorten = async (value = url) => {
+        if (busy) return;
         const checked = safeDestination(value);
         if ('error' in checked) {
             setError(checked.error);
@@ -355,10 +429,12 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
             });
             setPicked(res.code);
             setUrl('');
-            void navigator.clipboard.writeText(res.url).then(
-                () => toast.success('Short link made and copied'),
-                () => toast.success('Short link made'),
-            );
+            try {
+                await navigator.clipboard.writeText(res.url);
+                toast.success('Short link made and copied');
+            } catch {
+                toast.success('Short link made');
+            }
         } catch (e) {
             setError((e as Error).message || 'Could not shorten that link');
         } finally {
@@ -367,14 +443,17 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     };
 
     const rows = (list: OwnedLink[]) => (
-        <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+        <ul className="sec-cascade space-y-1 p-2">
             {list.map((l) => (
                 <Row
                     key={l.code}
                     link={l}
                     stat={stats?.get(l.code)}
                     on={l.code === current?.code}
-                    onPick={() => setPicked(l.code)}
+                    onPick={() => {
+                        setPicked(l.code);
+                        detailHeading.current?.scrollIntoView({ block: 'nearest' });
+                    }}
                 />
             ))}
         </ul>
@@ -382,81 +461,96 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
 
     return (
         <Card label="URL shortener">
-            <Bar className="gap-x-3">
-                <TextBox
-                    label="Link to shorten"
-                    icon={Link01Icon}
-                    multiline
-                    value={url}
-                    onChange={(v) => {
-                        setUrl(v);
-                        setError('');
-                    }}
-                    onEnter={() => void shorten()}
-                    invalid={notALink || undefined}
-                    placeholder="https://example.com/a/very/long/link?with=parameters"
-                />
-                {/* How long it works, then Shorten at the right edge, on one row (phones too) */}
-                {/* Level with the middle of the two-line link field (54px), with or without an error under it */}
-                <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
-                    <BarSelect
-                        label="Works for"
-                        value={expiry}
-                        onChange={setExpiry}
-                        options={EXPIRES}
-                    />
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        // Green like the API tab's Send once there is a link to shorten
-                        className={cn('ml-auto px-3', canShorten && 'btn-accent')}
-                        disabled={!canShorten}
-                        title={notALink || undefined}
-                        onClick={() => void shorten()}
-                    >
-                        <HugeiconsIcon
-                            icon={LinkSquare01Icon}
-                            size={14}
-                            className="nudge nudge-send"
+            <div className={SHORTENER_PANES}>
+                <section
+                    aria-label="Short link workspace"
+                    className="@container/short-link flex min-h-0 min-w-0 flex-col"
+                >
+                    <Bar className="gap-x-3">
+                        <TextBox
+                            label="Link to shorten"
+                            icon={Link01Icon}
+                            multiline
+                            value={url}
+                            onChange={(v) => {
+                                setUrl(v);
+                                setError('');
+                            }}
+                            onEnter={() => void shorten()}
+                            invalid={notALink || undefined}
+                            placeholder="Paste a URL to shorten"
                         />
-                        {busy ? 'Shortening…' : 'Shorten'}
-                    </Button>
-                </div>
-            </Bar>
-            {error && (
-                <div className="border-b border-slate-200 p-4 dark:border-white/10">
-                    <ToolError message={error} />
-                </div>
-            )}
-            {!current ? (
-                <Empty task="url-shorten" title="Your short links will appear here">
-                    Paste a long link in the bar above and press Shorten. The short link is copied
-                    for you, gets a QR code, and counts its clicks.
-                </Empty>
-            ) : (
-                <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                    <Motion
-                        motionKey={current.code}
-                        className="min-h-0 overflow-y-auto border-b border-slate-200 lg:border-b-0 dark:border-white/10"
-                    >
-                        <Focus
-                            link={current}
-                            stat={stats?.get(current.code)}
-                            busy={busy}
-                            onStop={() => void stop(current)}
-                            onAgain={() => void shorten(current.title ?? '')}
-                        />
-                    </Motion>
-                    <aside
-                        aria-label="Your short links"
-                        className="min-h-0 overflow-y-auto border-slate-200 lg:border-l dark:border-white/10"
-                    >
+                        {/* Keep the controls aligned with the URL field when an error appears below it. */}
+                        <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
+                            <BarSelect
+                                label="Works for"
+                                value={expiry}
+                                onChange={setExpiry}
+                                options={EXPIRES}
+                            />
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                // Green like the API tab's Send once there is a link to shorten
+                                className={cn('ml-auto px-3', canShorten && 'btn-accent')}
+                                disabled={!canShorten}
+                                title={notALink || undefined}
+                                onClick={() => void shorten()}
+                            >
+                                <HugeiconsIcon
+                                    icon={LinkSquare01Icon}
+                                    size={14}
+                                    className="nudge nudge-send"
+                                />
+                                {busy ? 'Shortening…' : 'Shorten'}
+                            </Button>
+                        </div>
+                    </Bar>
+                    {error && (
+                        <div className="border-b border-slate-200 p-4 dark:border-white/10">
+                            <ToolError message={error} />
+                        </div>
+                    )}
+                    {!current ? (
+                        <Empty task="url-shorten" title="Shorten a link">
+                            Paste a long link in the bar above and press Shorten. The short link is
+                            copied for you, gets a QR code, and counts its clicks.
+                        </Empty>
+                    ) : (
+                        <div className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto">
+                            <header className="flex h-11 items-center border-b border-slate-200 px-4 sm:px-6 dark:border-white/10">
+                                <h2 ref={detailHeading} className="text-sm font-semibold">
+                                    Short link
+                                </h2>
+                            </header>
+                            <Motion motionKey={current.code}>
+                                <Focus
+                                    link={current}
+                                    stat={stats?.get(current.code)}
+                                    busy={busy}
+                                    onStop={() => void stop(current)}
+                                    onAgain={() => void shorten(current.title ?? '')}
+                                />
+                            </Motion>
+                        </div>
+                    )}
+                </section>
+                <aside aria-labelledby="short-link-history" className={SHORTENER_HISTORY}>
+                    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 px-4 dark:border-white/10">
+                        <h2 id="short-link-history" className="text-sm font-semibold">
+                            Your short links
+                        </h2>
+                        <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                            {links.length}
+                        </span>
+                    </header>
+                    <div className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto">
                         <Band title="Live" count={live.length} />
                         {live.length ? (
                             rows(live)
                         ) : (
                             <p className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-                                No live links. Paste one above to make one.
+                                {links.length ? 'No live links.' : 'No links yet.'}
                             </p>
                         )}
                         {ended.length > 0 && (
@@ -478,9 +572,9 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                                 {rows(ended)}
                             </>
                         )}
-                    </aside>
-                </div>
-            )}
+                    </div>
+                </aside>
+            </div>
         </Card>
     );
 }

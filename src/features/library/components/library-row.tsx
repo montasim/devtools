@@ -20,10 +20,9 @@ import type { OwnedLink, RecentItem, SavedItem } from '../model';
 
 // Rows of one list inside the section card: divided by a line, tinted on hover
 const ROW =
-    'lib-row group flex items-center gap-3 max-sm:flex-wrap border-b border-slate-100 px-4 py-3 last:border-b-0 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03]';
-// Actions show on hover or focus where there is a mouse; always on touch screens
+    'lib-row flex items-center gap-3 max-sm:flex-wrap border-b border-slate-100 px-4 py-3 last:border-b-0 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03]';
 const ACTIONS =
-    'flex shrink-0 items-center justify-end gap-0.5 transition-opacity max-sm:w-full max-sm:justify-start max-sm:pl-[4.75rem] sm:w-[6.5rem] pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100';
+    'flex shrink-0 items-center justify-end gap-0.5 max-sm:w-full max-sm:justify-start max-sm:pl-[4.75rem] sm:w-[6.5rem]';
 const ICON_BTN =
     'grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
 const DANGER = 'hover:bg-rose-50! hover:text-rose-600! dark:hover:bg-rose-500/10!';
