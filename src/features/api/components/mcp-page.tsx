@@ -192,13 +192,13 @@ export function McpPage() {
                         />
                     </header>
                     {groups.length ? (
-                        <div className="grid gap-x-6 gap-y-4 p-4 @2xl/workspace:grid-cols-2 @6xl/workspace:grid-cols-3">
+                        <div className="gap-6 p-4 @2xl/workspace:columns-2 @6xl/workspace:columns-3">
                             {groups.map((g) => (
-                                <div key={g.tool} className="grid content-start gap-1">
+                                <div key={g.tool} className="mb-4 break-inside-avoid-column">
                                     <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                                         {TOOLS[g.tool].name}
                                     </h3>
-                                    <ul className="grid gap-0.5">
+                                    <ul className="mt-1 grid gap-0.5">
                                         {g.names.map((n) => (
                                             <li key={n.name} className="text-sm" title={n.summary}>
                                                 <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
