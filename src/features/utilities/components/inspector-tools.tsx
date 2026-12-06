@@ -123,6 +123,7 @@ export default function InspectorTools({
                     placeholder="Paste PEM or Base64 DER, or open a local file"
                     actionLabel="Decode"
                     accept=".pem,.cer,.crt,.der,.csr,.txt"
+                    maxFileBytes={1_000_000}
                     run={async (input, file) => {
                         if (file && file.size > 1_000_000)
                             throw new Error('Choose a file smaller than 1 MB.');
@@ -201,6 +202,7 @@ export default function InspectorTools({
                     placeholder="Paste encoded data or open a DER file"
                     actionLabel="Inspect"
                     accept=".der,.cer,.bin"
+                    maxFileBytes={2_000_000}
                     settings={
                         <BarSelect
                             label="Format"

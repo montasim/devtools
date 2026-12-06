@@ -1,11 +1,9 @@
-import { Copy01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { StarIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import type { ContentCategory } from '@legacy/content-type/utils/content-type-data';
 import type { StatusCodeCategory } from '@legacy/http-status/utils/http-status-data';
 import type { MimeCategory } from '@legacy/mime-type/utils/mime-type-data';
-import { Button } from '@/components/ui/button';
-import { useCopy } from '@/hooks/use-copy';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
@@ -181,18 +179,12 @@ const contentCard = (c: Content) => ({
 
 /** Copies "Content-Type: …", the line you put in a request or response. */
 function HeaderButton({ type }: { type: string }) {
-    const { copy, copied } = useCopy();
     return (
-        <Button
-            variant="ghost"
-            size="sm"
-            title={`Copy the header Content-Type: ${type}`}
-            onClick={() => void copy(`Content-Type: ${type}`, 'Header')}
+        <CopyChip
+            text={`Content-Type: ${type}`}
+            what={`the Content-Type header for ${type}`}
             className="hidden md:inline-flex"
-        >
-            <HugeiconsIcon icon={Copy01Icon} size={14} />
-            {copied ? 'Copied' : 'Header'}
-        </Button>
+        />
     );
 }
 

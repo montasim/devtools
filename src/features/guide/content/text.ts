@@ -8,7 +8,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Open video',
-                body: 'Select Import and choose an MP4, MOV, M4V, 3GP, MKV or WebM file.',
+                body: 'Select Import to choose a supported video from your computer or enter a URL that allows browser access.',
             },
             {
                 title: 'Inspect and clean',
@@ -80,7 +80,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Enter data',
-                body: 'Paste encoded data or select Import for binary DER.',
+                body: 'Paste encoded data or select Import to open binary DER from your computer or a URL.',
             },
             {
                 title: 'Explore the tree',
@@ -119,7 +119,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { name: 'Preset', about: 'Select one of six CRC variants.' },
             {
                 name: 'Encoding',
-                about: 'Treat pasted input as UTF-8 or hex. Import reads local file bytes directly.',
+                about: 'Treat pasted input as UTF-8 or hex. Import reads the original file bytes from your computer or a URL.',
             },
             { name: 'Mode', about: 'Generate a check digit or validate a complete digit string.' },
         ],
@@ -648,7 +648,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Open files',
                 target: 'pdf-open',
-                body: 'Select Import and choose one or more PDFs or images. Files stay in the browser.',
+                body: 'Select Import to choose one or more PDFs or images, or enter a URL for one file. Processing stays in the browser.',
             },
             {
                 title: 'Arrange the output',
@@ -727,7 +727,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Open images',
-                body: 'Select Import or drop files into the list. Select a file in the list to see its results.',
+                body: 'Select Import to choose files from your computer or enter a URL. You can also drop files into the list. Select a file to see its results.',
             },
             {
                 title: 'Inspect or clean',
@@ -773,7 +773,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Enter a certificate',
-                body: 'Paste PEM or Base64 DER, or select Import. Choose Decode.',
+                body: 'Paste PEM or Base64 DER, or use Import to open a file from your computer or a URL. Choose Decode.',
             },
             {
                 title: 'Read the report',
@@ -819,7 +819,10 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'svg-css': {
         intro: 'Convert SVG into data URIs and ready-to-use snippets.',
         steps: [
-            { title: 'Open SVG', body: 'Paste SVG or select Import.' },
+            {
+                title: 'Open SVG',
+                body: 'Paste SVG or use Import to open an SVG from your computer or a URL.',
+            },
             {
                 title: 'Convert and review',
                 body: 'Compare URI byte counts, preview the cleaned image, and copy CSS or HTML.',

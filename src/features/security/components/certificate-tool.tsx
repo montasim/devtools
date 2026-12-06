@@ -146,7 +146,6 @@ export default function CertificateTool({ operation }: { operation: Operation })
                                                     key={index}
                                                     card={card}
                                                     code={group === 'Fingerprints' || !group}
-                                                    compact
                                                 />
                                             ))}
                                     </div>

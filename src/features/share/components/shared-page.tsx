@@ -400,15 +400,13 @@ function SharedContent({ view }: { view: OpenView }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         <Button
-                            size="sm"
+                            size="icon-sm"
                             title="Copy this page’s link"
+                            aria-label="Copy link"
                             onClick={() => copyLink(window.location.href, 'Link copied')}
                             className={cn(linkCopied && 'copied')}
                         >
                             <HugeiconsIcon icon={linkCopied ? Tick02Icon : Link01Icon} size={14} />
-                            <span className="hidden sm:inline">
-                                {linkCopied ? 'Copied' : 'Copy link'}
-                            </span>
                         </Button>
                         <Button
                             size="sm"

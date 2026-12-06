@@ -72,21 +72,28 @@ function Btn({
     );
 }
 
-/** Download with its ▾ for more formats, one outline in two halves. */
-function SplitBtn({ showLabel = false }: { showLabel?: boolean } = {}) {
+function IconBtn({ quiet = false }: { quiet?: boolean } = {}) {
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-lg',
+                !quiet && ['border', LINE],
+            )}
+        >
+            <Bone w={14} h={14} className="rounded" />
+        </span>
+    );
+}
+
+/** Download with its chevron for more formats. */
+function SplitBtn() {
     return (
         <span aria-hidden className={cn('flex h-8 shrink-0 rounded-lg border', LINE)}>
-            {/* The word Download shows from lg up; below, only its icon */}
-            <span
-                className={cn(
-                    'flex items-center gap-1.5 px-2.5',
-                    showLabel ? 'w-[100px]' : 'w-[35px] lg:w-[100px]',
-                )}
-            >
-                <Bone w={14} h={14} className="shrink-0 rounded" />
-                <Bone h={8} className={cn('flex-1', !showLabel && 'max-lg:hidden')} />
+            <span className="grid w-[31px] place-items-center">
+                <Bone w={14} h={14} className="rounded" />
             </span>
-            <span className={cn('grid w-[26px] place-items-center border-l', LINE)}>
+            <span className={cn('grid w-[25px] place-items-center border-l', LINE)}>
                 <Bone w={8} h={6} />
             </span>
         </span>
@@ -317,9 +324,9 @@ function Editor({
     const compact = !!(settings || importFile);
     const buttons = (
         <span className="ml-auto flex shrink-0 items-center gap-2">
-            {importFile && <Btn w={76} quiet phoneW={71} />}
+            {importFile && <IconBtn quiet />}
             {!clearOnly && <Btn w={58} quiet icon={false} phoneW={51} />}
-            <Btn w={70} quiet phoneW={63} />
+            <IconBtn quiet />
             {action && (clearOnly ? <span className="mr-2 flex">{action}</span> : action)}
         </span>
     );
@@ -631,7 +638,7 @@ function GeneratorSkeleton({ phrase, phraseOnly }: { phrase: boolean; phraseOnly
                 className="gap-x-4 gap-y-2"
                 actions={
                     <>
-                        <Btn w={74} />
+                        <IconBtn />
                         <SplitBtn />
                         <Divider />
                         <Btn w={93} />
@@ -884,7 +891,7 @@ function LicenseSkeleton() {
                 titleW={56}
                 actions={
                     <>
-                        <Btn w={74} />
+                        <IconBtn />
                         <SplitBtn />
                     </>
                 }
@@ -1214,7 +1221,7 @@ function IdsSkeleton({ nano }: { nano: boolean }) {
                 className="gap-x-4 gap-y-2"
                 actions={
                     <>
-                        <Btn w={74} />
+                        <IconBtn />
                         <SplitBtn />
                         <Divider />
                         <Btn w={93} />
@@ -1329,7 +1336,7 @@ function ColorPickerSkeleton() {
                     </div>
                 </div>
             </PanelShell>
-            <PanelShell titleW={60} actions={<Btn w={74} />}>
+            <PanelShell titleW={60} actions={<IconBtn />}>
                 <ValueRowsSkeleton rows={7} />
             </PanelShell>
         </div>
@@ -1484,7 +1491,7 @@ function ChmodSkeleton() {
                 className="gap-x-3"
                 actions={
                     <>
-                        <Btn w={74} />
+                        <IconBtn />
                         <SplitBtn />
                     </>
                 }
@@ -1527,7 +1534,7 @@ function LoremSkeleton() {
                 className="gap-x-4 gap-y-2"
                 actions={
                     <>
-                        <Btn w={74} />
+                        <IconBtn />
                         <SplitBtn />
                         <Divider />
                         <Btn w={98} />
@@ -1832,7 +1839,7 @@ function ImageSkeleton({ task }: { task: TaskId }) {
         );
     return (
         <div className={SPLIT}>
-            <PanelShell titleW={36} actions={<Btn w={76} quiet />}>
+            <PanelShell titleW={36} actions={<IconBtn quiet />}>
                 <EmptyState lines={3} phoneLines={3} />
             </PanelShell>
             <PanelShell
@@ -2254,7 +2261,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'csv-from-excel':
             return (
                 <div className={SPLIT}>
-                    <PanelShell titleW={68} actions={<Btn w={76} quiet />}>
+                    <PanelShell titleW={68} actions={<IconBtn quiet />}>
                         <EmptyState lines={2} phoneLines={3} />
                     </PanelShell>
                     <PanelShell titleW={40} actions={<Select w={74} />}>
@@ -2387,7 +2394,7 @@ function networkSkeleton(task: TaskId): ReactNode {
                 64,
                 <PanelShell
                     titleW={56}
-                    actions={<Btn w={74} />}
+                    actions={<IconBtn />}
                     settings={
                         <div className="flex min-w-0 flex-wrap gap-2">
                             <span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -2669,12 +2676,7 @@ function networkSkeleton(task: TaskId): ReactNode {
                                 >
                                     <Bone w={56} h={9} />
                                 </span>
-                                <span className="max-sm:hidden">
-                                    <Btn w={70} quiet />
-                                </span>
-                                <span className="sm:hidden">
-                                    <Btn w={63} quiet />
-                                </span>
+                                <IconBtn quiet />
                                 <span className="max-sm:hidden">
                                     <Select label={40} w={110} />
                                 </span>
@@ -2771,7 +2773,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'mail-read':
             page = (
                 <div className={SPLIT}>
-                    <PanelShell titleW={59} actions={<Btn w={76} quiet />}>
+                    <PanelShell titleW={59} actions={<IconBtn quiet />}>
                         <EmptyState lines={2} />
                     </PanelShell>
                     <PanelShell
@@ -2895,8 +2897,8 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         settings={<Select label={40} w={84} />}
                     />
                     <PanelShell
-                        titleW={123}
-                        actions={<SplitBtn showLabel />}
+                        titleW={53}
+                        actions={<SplitBtn />}
                         settings={
                             <>
                                 <Btn w={77} />
@@ -2935,7 +2937,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 <div className={SPLIT}>
                     <PanelShell
                         titleW={75}
-                        actions={<Btn w={76} quiet />}
+                        actions={<IconBtn quiet />}
                         settings={
                             <>
                                 <Select w={102} />
@@ -2975,7 +2977,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'pdf-pages':
             page = (
                 <div className={SPLIT}>
-                    <PanelShell titleW={38} actions={<Btn w={76} quiet />}>
+                    <PanelShell titleW={38} actions={<IconBtn quiet />}>
                         <EmptyState lines={2} />
                     </PanelShell>
                     <PanelShell
@@ -2995,7 +2997,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'har-view':
             page = (
                 <CardShell>
-                    <Bar actions={<Btn w={76} quiet />}>
+                    <Bar actions={<IconBtn quiet />}>
                         <Field className="min-w-0 flex-1 sm:max-w-xs" />
                     </Bar>
                     <EmptyState lines={2} card />
@@ -3242,7 +3244,7 @@ function KeyColumn({ labelW }: { labelW: number }) {
                 <Bone w={labelW} h={10} />
                 <Bone w={64} h={8} />
                 <span className="ml-auto flex items-center gap-2">
-                    <Btn w={74} />
+                    <IconBtn />
                     <Btn w={102} />
                 </span>
             </div>
@@ -3560,9 +3562,7 @@ export function WorkSkeleton({ kind, label }: { kind: WorkKind; label: string })
     let shape: ReactNode;
     switch (kind) {
         case 'hash':
-            shape = (
-                <ValueRow labelW={92} detailW={120} lines={[100, 38]} buttons={<Btn w={74} />} />
-            );
+            shape = <ValueRow labelW={92} detailW={120} lines={[100, 38]} buttons={<IconBtn />} />;
             break;
         case 'verify':
             shape = (
@@ -3606,7 +3606,7 @@ export function WorkSkeleton({ kind, label }: { kind: WorkKind; label: string })
                 <div className="grid content-start gap-3 p-4">
                     <div className="flex items-center justify-between">
                         <Bone w={64} h={10} />
-                        <Btn w={74} />
+                        <IconBtn />
                     </div>
                     <CodeBlock h={83} />
                 </div>

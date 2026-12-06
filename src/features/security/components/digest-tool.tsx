@@ -6,7 +6,7 @@ import {
     HASH_ALGORITHMS,
     HMAC_ALGORITHMS,
 } from '@legacy/hash/utils/hash-operations';
-import { ImportDialog } from '@/features/json/components/import-dialog';
+import { ImportDialog, readUtf8File } from '@/features/json/components/import-dialog';
 import { ResultActions, ResultValue, resultDividers, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
@@ -63,7 +63,9 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                         toast.error('Choose a text file smaller than 5 MB');
                         return;
                     }
-                    void file.text().then(changeText, () => toast.error('Could not read the file'));
+                    void readUtf8File(file).then(changeText, (error: Error) =>
+                        toast.error(error.message),
+                    );
                 }}
                 settings={
                     hmac && (
@@ -101,7 +103,7 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                     ) : digests ? (
                         <div aria-live="polite" className={`sec-cascade ${resultDividers}`}>
                             {digests.cards.map((card) => (
-                                <ResultValue key={card.label} card={card} code compact />
+                                <ResultValue key={card.label} card={card} code />
                             ))}
                         </div>
                     ) : (

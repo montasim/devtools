@@ -37,7 +37,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste your JSON',
-                body: 'Paste or type it on the left, or use Import for a file or a URL. You can also drop a file onto the editor.',
+                body: 'Paste or type JSON on the left, or use Import to choose a .json or .txt file or load from a URL. If the dialog recognizes a different format, use its Open in link. If you pasted PDF data, use Import original PDF to open the file from your computer or a URL.',
             },
             {
                 title: 'Pick a task',
@@ -50,6 +50,10 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Read the result',
                 body: 'The result updates as you type. Copy and Download sit in its header; Download offers every format the result has.',
+            },
+            {
+                title: 'Work with AI',
+                body: 'Right-click the input or result to open its full text in ChatGPT or Claude. Gemini and long prompts are copied for you to paste. Hold Shift when right-clicking for the browser’s menu.',
             },
             {
                 title: 'Compare two versions',
@@ -95,7 +99,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste your YAML',
-                body: 'Paste or type it on the left, or use Import for a file or a URL. From JSON takes JSON instead.',
+                body: 'Paste or type YAML on the left, or use Import for a .yaml, .yml, .json or .txt file or a URL. Use From JSON to convert JSON to YAML.',
             },
             {
                 title: 'Pick a task',
@@ -147,7 +151,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste your TOML',
-                body: 'Paste or type it on the left, or use Import for a file or a URL. From JSON takes JSON instead.',
+                body: 'Paste or type TOML on the left, or use Import for a .toml or .txt file or a URL. From JSON takes JSON instead.',
             },
             {
                 title: 'Pick a task',
@@ -192,7 +196,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste your .env file',
-                body: 'Paste or type it on the left, or use Import. From JSON takes a flat JSON object instead.',
+                body: 'Paste or type it on the left, or use Import for a .env, .env.example or .txt file. From JSON takes a flat JSON object instead.',
             },
             {
                 title: 'Check it',
@@ -237,7 +241,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste your XML',
-                body: 'Paste or type it on the left, or use Import for a file or a URL.',
+                body: 'Paste or type XML on the left, or use Import for a local XML document, such as an Atom feed or XSD schema, or a URL.',
             },
             {
                 title: 'Pick a task',

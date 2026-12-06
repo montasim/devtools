@@ -59,7 +59,8 @@ export function SchemaCheckView({ value, schemaText, onSchemaChange }: SchemaChe
                 {!parsed.ok && !parsed.empty && (
                     <p className="flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400">
                         <HugeiconsIcon icon={AlertCircleIcon} size={14} />
-                        The schema itself has an error on line {parsed.error.line}:{' '}
+                        {!parsed.error.kind &&
+                            `The schema itself has an error on line ${parsed.error.line}: `}
                         {parsed.error.message}
                     </p>
                 )}

@@ -10,6 +10,7 @@ import {
     useState,
 } from 'react';
 
+import { useFileRouting } from '@/features/library/file-routing';
 import { cn } from '@/lib/utils';
 
 import { highlight } from '../engine';
@@ -106,6 +107,17 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                 start + (lines[line - 1] ?? '').length,
             );
             el.scrollTop = Math.max(0, (line - 4) * LINE_HEIGHT);
+            const marker = gutter.current?.querySelector(`.gm-err[data-line="${line}"]`);
+            if (marker && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                marker.getAnimations().forEach((animation) => animation.cancel());
+                marker.animate(
+                    [
+                        { backgroundColor: 'rgb(244 63 94 / 0.45)' },
+                        { backgroundColor: 'rgb(244 63 94 / 0.14)' },
+                    ],
+                    { duration: 850, easing: 'ease-out' },
+                );
+            }
         },
     }));
 
@@ -137,6 +149,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
         return () => ro.disconnect();
     }, []);
 
+    const redirectFile = useFileRouting();
     const dragProps = onFileDrop
         ? {
               onDragEnter: (e: DragEvent) => {
@@ -157,7 +170,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                   const f = e.dataTransfer.files[0];
                   if (!f) return;
                   e.preventDefault();
-                  onFileDrop(f);
+                  void redirectFile(f).then((redirected) => {
+                      if (!redirected) onFileDrop(f);
+                  });
               },
           }
         : {};
@@ -176,6 +191,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                             <span key={i}>
                                 {/* Same kind on the line above/below: join into one block (rounded only at its ends) */}
                                 <span
+                                    data-line={i + 1}
                                     className={cn(
                                         'gm',
                                         `gm-${mark}`,

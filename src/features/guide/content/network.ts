@@ -8,7 +8,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Open a message',
-                body: 'Select Import or drop an EML or MSG file into the Message panel. Files stay in the browser.',
+                body: 'Select Import to choose an EML or MSG file from your computer or a URL. You can also drop files into the Message panel. Processing stays in the browser.',
             },
             {
                 title: 'Read the content',
@@ -57,7 +57,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Open a HAR file',
-                body: 'Export a HAR from the browser’s Network panel, then select Import. Captures are read locally.',
+                body: 'Export a HAR from the browser’s Network panel, then select Import and choose a file or enter its URL. Captures are processed in the browser.',
             },
             {
                 title: 'Find a request',

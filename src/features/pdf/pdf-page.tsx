@@ -1,3 +1,6 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
 import {
     ArrowDown01Icon,
     ArrowUp01Icon,
@@ -6,7 +9,7 @@ import {
     RotateRight01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
@@ -21,14 +24,8 @@ import { ToolError } from '@/features/security/components/security-results';
 import { BarSelect, Empty, Motion, Panel, SPLIT } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
-import {
-    buildPdf,
-    PDF_MAX_BYTES,
-    PDF_MAX_PAGES,
-    pdfPages,
-    readPdfSource,
-    type PdfPage,
-} from './pdf';
+import { buildPdf, pdfPages, readPdfSource, type PdfPage } from './pdf';
+import { PDF_MAX_BYTES, PDF_MAX_PAGES } from './limits';
 import { openPdf, renderPdfPage } from './pdf-render';
 
 const DPI = ['72', '150', '300'].map((value) => ({ value, label: value + ' DPI' }));
@@ -92,7 +89,8 @@ function PagePreview({ page }: { page: PdfPage }) {
 }
 
 export default function PdfPage() {
-    const input = useRef<HTMLInputElement>(null);
+    const [importOpen, setImportOpen] = useState(false);
+    const redirectFile = useFileRouting();
     const [pages, setPages] = useState<PdfPage[]>([]);
     const [focused, setFocused] = useState<string>();
     const [error, setError] = useState('');
@@ -104,6 +102,9 @@ export default function PdfPage() {
 
     const add = async (files: File[]) => {
         if (!files.length) return;
+        for (const file of files) {
+            if (await redirectFile(file)) return;
+        }
         const sizes = new Map(pages.map(({ source }) => [source.id, source.size]));
         const size = [...sizes.values(), ...files.map((file) => file.size)].reduce(
             (total, file) => total + file,
@@ -127,6 +128,8 @@ export default function PdfPage() {
             setLoading(false);
         }
     };
+
+    useIncomingFile('pdf-pages', (file) => void add([file]));
 
     const update = (id: string, changes: Partial<PdfPage>) =>
         setPages((current) =>
@@ -195,21 +198,20 @@ export default function PdfPage() {
                     <PaneImportButton
                         disabled={loading}
                         guide="pdf-open"
-                        onClick={() => input.current?.click()}
+                        onClick={() => setImportOpen(true)}
                     />
                 }
             >
-                <input
-                    ref={input}
-                    type="file"
-                    accept="application/pdf,.pdf,image/*"
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import PDFs or images"
+                    into="the page list"
+                    maxBytes={PDF_MAX_BYTES}
+                    fileLabel="PDF and image files"
+                    accept=".pdf,application/pdf,image/*"
                     multiple
-                    hidden
-                    onChange={(event) => {
-                        const files = Array.from(event.currentTarget.files ?? []);
-                        event.currentTarget.value = '';
-                        void add(files);
-                    }}
+                    onFiles={(files) => void add(files)}
                 />
                 {error && (
                     <div className="p-4">

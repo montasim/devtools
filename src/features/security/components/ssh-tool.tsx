@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { PaneDivider } from '@/features/json/components/editor-panel';
+import { PaneClearButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { usePreference } from '@/features/utilities/preferences';
 
@@ -85,17 +85,13 @@ export default function SshTool({ operation }: { operation: Operation }) {
                                     filename="ssh-key-pair.txt"
                                     copyLabel="key pair"
                                 />
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    className="px-3"
+                                <PaneClearButton
+                                    label="Clear keys"
                                     onClick={() => {
                                         setKey(undefined);
                                         operation.clear();
                                     }}
-                                >
-                                    Clear
-                                </Button>
+                                />
                                 <PaneDivider />
                             </>
                         )}

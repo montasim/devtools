@@ -21,22 +21,11 @@ export const diagramFormat = (
     build: async () => ({ data: await data(), mime }),
 });
 
-export function DiagramDownload({
-    formats,
-    showLabel,
-}: {
-    formats: DownloadFormat[];
-    showLabel?: boolean;
-}) {
+export function DiagramDownload({ formats }: { formats: DownloadFormat[] }) {
     const download = useDownload();
     return (
         <>
-            <DownloadButton
-                formats={formats}
-                disabled={!formats.length}
-                onPick={download.start}
-                showLabel={showLabel}
-            />
+            <DownloadButton formats={formats} disabled={!formats.length} onPick={download.start} />
             <FileNameDialog
                 request={download.pending}
                 onCancel={download.cancel}

@@ -2,8 +2,7 @@ import { degrees, PDFDocument, type PDFImage } from 'pdf-lib';
 
 import { readPicture, render } from '@/features/image/image';
 
-export const PDF_MAX_BYTES = 100 * 1024 * 1024;
-export const PDF_MAX_PAGES = 250;
+import { PDF_MAX_BYTES } from './limits';
 
 export type PdfSource =
     | { kind: 'pdf'; id: string; name: string; size: number; doc: PDFDocument }

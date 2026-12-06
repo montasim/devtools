@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { PaneButton, PaneDivider } from '@/features/json/components/editor-panel';
+import { PaneClearButton, PaneButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ago, shareUrl, until } from '@/features/library/format';
 import type { LinkStat } from '@/features/library/hooks/use-link-stats';
@@ -179,7 +179,9 @@ function Focus({
                         </Button>
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="icon-sm"
+                            aria-label="Download QR code as PNG"
+                            title="Download QR code as PNG"
                             disabled={!png}
                             onClick={() =>
                                 void fetch(png)
@@ -188,7 +190,6 @@ function Focus({
                             }
                         >
                             <HugeiconsIcon icon={Download01Icon} size={14} />
-                            QR code (PNG)
                         </Button>
                         <PaneDivider />
                         <PaneButton
@@ -464,17 +465,14 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                                     title="Ended"
                                     count={ended.length}
                                     action={
-                                        <button
-                                            type="button"
+                                        <PaneClearButton
+                                            label="Clear ended links"
+                                            title="Remove ended links from this list and from Library"
                                             onClick={() => {
                                                 clearEnded();
                                                 setPicked('');
                                             }}
-                                            title="Remove ended links from this list and from Library"
-                                            className="rounded-md px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-                                        >
-                                            Clear
-                                        </button>
+                                        />
                                     }
                                 />
                                 {rows(ended)}

@@ -9,7 +9,7 @@ import {
     type RsaKeySize,
 } from '@legacy/rsa-key/utils/rsa-operations';
 import { Button } from '@/components/ui/button';
-import { PaneDivider } from '@/features/json/components/editor-panel';
+import { PaneClearButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
@@ -82,17 +82,13 @@ export default function RsaTool({ operation }: { operation: Operation }) {
                                     filename="rsa-key-pair.txt"
                                     copyLabel="key pair"
                                 />
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    className="px-3"
+                                <PaneClearButton
+                                    label="Clear keys"
                                     onClick={() => {
                                         setKeys(undefined);
                                         operation.clear();
                                     }}
-                                >
-                                    Clear
-                                </Button>
+                                />
                                 <PaneDivider />
                             </>
                         )}

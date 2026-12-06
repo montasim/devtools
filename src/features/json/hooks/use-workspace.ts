@@ -112,8 +112,10 @@ export function useWorkspace(task: TaskId) {
     const marks = useMemo(() => {
         const a = new Map<number, LineMark>();
         const b = new Map<number, LineMark>();
-        if (outcome.status === 'error') a.set(outcome.read.error.line, 'err');
-        if (outcome.status === 'error-b') b.set(outcome.read.error.line, 'err');
+        if (outcome.status === 'error' && !outcome.read.error.kind)
+            a.set(outcome.read.error.line, 'err');
+        if (outcome.status === 'error-b' && !outcome.read.error.kind)
+            b.set(outcome.read.error.line, 'err');
         // Where each path sits in the editors (XML, YAML and CSV map their converted paths back to lines)
         const linesOf = (text: string, r: typeof read | null) => {
             if (r?.status !== 'ok') return pathLines(text);

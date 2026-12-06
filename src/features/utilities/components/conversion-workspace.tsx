@@ -1,7 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { PaneClearButton } from '@/features/json/components/editor-panel';
 import type { TaskId } from '@/features/json/tasks/registry';
+import { ImportDialog } from '@/features/json/components/import-dialog';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import type { Operation, Report } from '@/features/security/components/security-workspace';
 import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
@@ -17,6 +19,7 @@ interface Props {
     settings?: ReactNode;
     disabled?: boolean;
     accept?: string;
+    maxFileBytes?: number;
     run(input: string, file?: File): Report | Promise<Report>;
     render?(report: Report): ReactNode;
     allowEmpty?: boolean;
@@ -32,13 +35,14 @@ export default function ConversionWorkspace({
     settings,
     disabled,
     accept,
+    maxFileBytes = 5 * 1024 * 1024,
     run,
     render,
     allowEmpty,
 }: Props) {
+    const [importOpen, setImportOpen] = useState(false);
     const [input, setInput] = useState(operation.initialInput ?? '');
     const [file, setFile] = useState<File>();
-    const chooser = useRef<HTMLInputElement>(null);
     const chooseFile = (selected?: File) => {
         if (!selected) return;
         setFile(selected);
@@ -58,7 +62,7 @@ export default function ConversionWorkspace({
                 placeholder={placeholder}
                 wrap
                 onFileDrop={accept ? chooseFile : undefined}
-                onImportFile={accept ? () => chooser.current?.click() : undefined}
+                onImportFile={accept ? () => setImportOpen(true) : undefined}
                 action={
                     <Button
                         size="sm"
@@ -76,33 +80,18 @@ export default function ConversionWorkspace({
                     (settings || accept) && (
                         <>
                             {settings}
-                            {accept && (
-                                <input
-                                    hidden
-                                    type="file"
-                                    accept={accept === '*' ? undefined : accept}
-                                    ref={chooser}
-                                    onChange={(event) => {
-                                        chooseFile(event.currentTarget.files?.[0]);
-                                        event.currentTarget.value = '';
-                                    }}
-                                />
-                            )}
                             {file && (
                                 <>
                                     <span className="max-w-52 truncate text-xs" title={file.name}>
                                         {file.name}
                                     </span>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
+                                    <PaneClearButton
+                                        label="Clear file"
                                         onClick={() => {
                                             setFile(undefined);
                                             operation.clear();
                                         }}
-                                    >
-                                        Clear file
-                                    </Button>
+                                    />
                                 </>
                             )}
                         </>
@@ -154,6 +143,17 @@ export default function ConversionWorkspace({
                     )}
                 </Motion>
             </Panel>
+            {accept && (
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import"
+                    into={inputLabel}
+                    accept={accept === '*' ? undefined : accept}
+                    maxBytes={maxFileBytes}
+                    onFiles={([selected]) => chooseFile(selected)}
+                />
+            )}
         </div>
     );
 }

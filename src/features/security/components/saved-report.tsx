@@ -13,7 +13,7 @@ export default function SavedReport({ text, onClear }: { text: string; onClear: 
             <Bar
                 actions={
                     <>
-                        <CopyChip text={text} what="saved result" labelClassName="max-sm:hidden" />
+                        <CopyChip text={text} what="saved result" />
                         <Button variant="primary" size="sm" className="px-3" onClick={onClear}>
                             <HugeiconsIcon
                                 icon={RefreshIcon}

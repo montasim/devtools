@@ -1,6 +1,7 @@
 import {
     ApiIcon,
     Bookmark01Icon,
+    Cancel01Icon,
     ChartBarLineIcon,
     Clock01Icon,
     Delete02Icon,
@@ -591,13 +592,15 @@ export function LibraryPage() {
                                             : `Select all ${items(visible.length)}`}
                                     </span>
                                     {sel.length > 0 && (
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
                                             onClick={() => setPicked(new Set())}
-                                            className="text-xs text-slate-500 hover:text-slate-900 hover:underline dark:text-slate-400 dark:hover:text-white"
+                                            title="Clear selection"
+                                            aria-label="Clear selection"
                                         >
-                                            Clear
-                                        </button>
+                                            <HugeiconsIcon icon={Cancel01Icon} size={14} />
+                                        </Button>
                                     )}
                                     <span className="flex-1" />
                                     {sel.length > 0 && (

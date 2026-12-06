@@ -1,3 +1,4 @@
+import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -203,24 +204,21 @@ export default function DbPage({ operation }: { operation: Operation }) {
                 }
                 action={
                     importMode !== 'dbml' && (
-                        <Button
-                            size="sm"
-                            variant="primary"
+                        <PaneImportButton
+                            title="Import the schema into the diagram"
                             disabled={importBusy || !source.trim()}
                             onClick={() => void convertInput()}
-                        >
-                            Import
-                        </Button>
+                        />
                     )
                 }
             />
             <Panel
                 fill
-                title="Database diagram"
+                title="Diagram"
                 actions={
                     <div data-guide="db-export" className="flex items-center gap-2">
                         {parsed && <CopyChip text={parsed.source} what="DBML" />}
-                        <DiagramDownload showLabel formats={formats} />
+                        <DiagramDownload formats={formats} />
                     </div>
                 }
                 settings={

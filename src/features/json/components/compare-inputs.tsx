@@ -2,8 +2,6 @@ import {
     ArrowDataTransferHorizontalIcon,
     ArrowExpand01Icon,
     ArrowShrink01Icon,
-    Delete02Icon,
-    FileUploadIcon,
     Wrench01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -13,7 +11,15 @@ import type { WorkspaceModel } from '../hooks/use-workspace';
 import type { TaskId } from '../tasks/registry';
 import { sizeLabel } from '../tasks/run-task';
 import { type CodeEditorHandle, editorColour } from './code-editor';
-import { EditorPanel, type InputStatus, PaneButton, PaneDivider, SideBadge } from './editor-panel';
+import {
+    EditorPanel,
+    type InputStatus,
+    PaneButton,
+    PaneClearButton,
+    PaneDivider,
+    PaneImportButton,
+    SideBadge,
+} from './editor-panel';
 import { inputStatus } from './input-pane';
 
 interface CompareInputsProps {
@@ -45,7 +51,12 @@ export function CompareInputs({
         !readB || readB.status === 'empty'
             ? { tone: 'idle', label: 'Waiting for the changed version' }
             : readB.status === 'error'
-              ? { tone: 'err', label: `Line ${readB.error.line}: ${readB.error.hint}` }
+              ? {
+                    tone: 'err',
+                    label: readB.error.kind
+                        ? 'Unsupported format'
+                        : `Line ${readB.error.line}: ${readB.error.hint || readB.error.message}`,
+                }
               : { tone: 'ok', label: `Valid ${ws.tool.name}` };
 
     return (
@@ -74,34 +85,21 @@ export function CompareInputs({
                             <HugeiconsIcon icon={Wrench01Icon} size={14} />
                             <span className="hidden sm:inline">Open in Workspace</span>
                         </PaneButton>
-                        <PaneButton
+                        <PaneImportButton
                             onClick={() => onImport('a')}
+                            label="Import original version (A)"
                             title="Import from your computer or a URL (Ctrl+O)"
-                        >
-                            <HugeiconsIcon
-                                icon={FileUploadIcon}
-                                size={14}
-                                className="nudge nudge-up"
-                            />
-                            <span>Import</span>
-                        </PaneButton>
+                        />
                         <PaneDivider className="hidden sm:block" />
-                        <PaneButton
-                            danger
+                        <PaneClearButton
                             onClick={() => ws.clear('a')}
                             disabled={!ws.text}
                             title="Clear input"
-                        >
-                            <HugeiconsIcon
-                                icon={Delete02Icon}
-                                size={14}
-                                className="nudge nudge-tilt"
-                            />
-                            <span>Clear</span>
-                        </PaneButton>
+                        />
                     </div>
                 }
                 value={ws.text}
+                aiSource={ws.tool.id === 'json' ? 'original JSON' : undefined}
                 onChange={ws.setText}
                 placeholder='{ "paste": "the older version here" }'
                 colour={editorColour(ws.def.input)}
@@ -162,34 +160,21 @@ export function CompareInputs({
                             <HugeiconsIcon icon={Wrench01Icon} size={14} />
                             <span className="hidden sm:inline">Open in Workspace</span>
                         </PaneButton>
-                        <PaneButton
+                        <PaneImportButton
                             onClick={() => onImport('b')}
+                            label="Import changed version (B)"
                             title="Import the changed version (B) from your computer or a URL"
-                        >
-                            <HugeiconsIcon
-                                icon={FileUploadIcon}
-                                size={14}
-                                className="nudge nudge-up"
-                            />
-                            <span>Import</span>
-                        </PaneButton>
+                        />
                         <PaneDivider />
-                        <PaneButton
-                            danger
+                        <PaneClearButton
                             onClick={() => ws.clear('b')}
                             disabled={!ws.compareB}
-                            title="Clear B"
-                        >
-                            <HugeiconsIcon
-                                icon={Delete02Icon}
-                                size={14}
-                                className="nudge nudge-tilt"
-                            />
-                            <span className="hidden sm:inline">Clear</span>
-                        </PaneButton>
+                            label="Clear B"
+                        />
                     </>
                 }
                 value={ws.compareB}
+                aiSource={ws.tool.id === 'json' ? 'changed JSON' : undefined}
                 onChange={ws.setCompareB}
                 placeholder='{ "paste": "the newer version here" }'
                 colour={editorColour(ws.def.input)}

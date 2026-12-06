@@ -9,7 +9,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { PaneButton } from '@/features/json/components/editor-panel';
+import { PaneClearButton, PaneButton } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ago, preview, shareUrl, until } from '@/features/library/format';
 import type { LinkStat } from '@/features/library/hooks/use-link-stats';
@@ -193,14 +193,11 @@ export function SharedLinks({
                         title="Ended"
                         count={ended.length}
                         action={
-                            <button
-                                type="button"
-                                onClick={onClearEnded}
+                            <PaneClearButton
+                                label="Clear ended links"
                                 title="Remove ended links from this list and from Library"
-                                className="rounded-md px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-                            >
-                                Clear
-                            </button>
+                                onClick={onClearEnded}
+                            />
                         }
                     />
                     <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">

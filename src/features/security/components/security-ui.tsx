@@ -1,10 +1,4 @@
-import {
-    Delete02Icon,
-    FileUploadIcon,
-    LockPasswordIcon,
-    ViewIcon,
-    ViewOffSlashIcon,
-} from '@hugeicons/core-free-icons';
+import { LockPasswordIcon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 
@@ -18,7 +12,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { EditorColour } from '@/features/json/components/code-editor';
-import { EditorPanel, PaneButton, PaneImportButton } from '@/features/json/components/editor-panel';
+import {
+    EditorPanel,
+    PaneClearButton,
+    PaneImportButton,
+} from '@/features/json/components/editor-panel';
 import { BOX, FIELD } from '@/features/json/components/quick-input';
 import { Centered } from '@/features/json/components/result/states';
 import { ResultTransition } from '@/features/json/components/result-transition';
@@ -395,16 +393,9 @@ export function TextPane({
     const actions = (
         <>
             {onImportFile && <PaneImportButton onClick={onImportFile} />}
-            {onImport && (
-                <PaneButton onClick={onImport} title="Import from your computer or a URL">
-                    <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-                    Import
-                </PaneButton>
-            )}
-            <PaneButton danger onClick={() => setText('')} disabled={!text}>
-                <HugeiconsIcon icon={Delete02Icon} size={14} className="nudge nudge-tilt" />
-                Clear
-            </PaneButton>
+            {onImport && <PaneImportButton onClick={onImport} />}
+            <PaneClearButton onClick={() => setText('')} disabled={!text} />
+
             {action && <span className="mr-2 flex items-center">{action}</span>}
         </>
     );

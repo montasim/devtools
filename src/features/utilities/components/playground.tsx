@@ -1,3 +1,4 @@
+import { PaneClearButton } from '@/features/json/components/editor-panel';
 import { PlayIcon, RefreshIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -148,13 +149,11 @@ function Preview({ page, filename }: { page: string; filename: string }) {
                     </span>
                     <span className="text-slate-400 tabular-nums">{lines.length}</span>
                     {lines.length > 0 && (
-                        <button
-                            type="button"
+                        <PaneClearButton
+                            label="Clear console"
+                            className="ml-auto"
                             onClick={() => setLogs({ session, lines: [] })}
-                            className="ml-auto text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                        >
-                            Clear
-                        </button>
+                        />
                     )}
                 </div>
                 <ol className="ws-scroll max-h-35 overflow-y-auto font-mono text-xs">
