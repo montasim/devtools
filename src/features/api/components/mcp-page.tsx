@@ -192,9 +192,9 @@ export function McpPage() {
                         />
                     </header>
                     {groups.length ? (
-                        <div className="gap-6 p-4 @2xl/workspace:columns-2 @6xl/workspace:columns-3">
+                        <div className="gap-8 p-4 @2xl/workspace:columns-2 @6xl/workspace:columns-3">
                             {groups.map((g) => (
-                                <div key={g.tool} className="mb-4 break-inside-avoid-column">
+                                <div key={g.tool} className="mb-6 break-inside-avoid-column">
                                     <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                                         {TOOLS[g.tool].name}
                                     </h3>
