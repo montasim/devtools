@@ -160,13 +160,12 @@ export function SharedLinks({
     links: OwnedLink[];
     stats: Map<string, LinkStat> | null;
     onStop: (link: OwnedLink) => void;
-    onClearEnded: () => void;
+    onClearEnded?: () => void;
 }) {
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
     return (
         <div aria-label="Shared texts" className="@container/shared-links">
-            <Band title="Live" count={live.length} />
             {live.length ? (
                 <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
                     {live.map((l) => (
@@ -178,22 +177,24 @@ export function SharedLinks({
                         />
                     ))}
                 </ul>
-            ) : (
+            ) : onClearEnded ? (
                 <p className="px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
                     No live links. Press Share above to make one.
                 </p>
-            )}
+            ) : null}
             {ended.length > 0 && (
                 <>
                     <Band
                         title="Ended"
                         count={ended.length}
                         action={
-                            <PaneClearButton
-                                label="Clear ended links"
-                                title="Remove ended links from this list and from Library"
-                                onClick={onClearEnded}
-                            />
+                            onClearEnded && (
+                                <PaneClearButton
+                                    label="Clear ended links"
+                                    title="Remove ended links from this list and from Library"
+                                    onClick={onClearEnded}
+                                />
+                            )
                         }
                     />
                     <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">

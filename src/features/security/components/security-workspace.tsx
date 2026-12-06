@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import { SAVE_FORM_ID, SaveDialog } from '@/features/json/components/save-dialog';
 import { TaskToolbar } from '@/features/json/components/task-toolbar';
 import {
@@ -247,6 +248,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                 <main id="main" data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
                 </main>
+                {hasLinkToolHero(task) && <SiteFooter compact />}
             </Suspense>
             {library && (
                 <>

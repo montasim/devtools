@@ -18,6 +18,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useNow } from '@/hooks/use-now';
 import { toast } from 'sonner';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -435,12 +436,11 @@ export function LibraryPage() {
     const emptyIcon = filterWord ? Search01Icon : current.icon;
 
     return (
-        // Same frame as All tools: the content lines up with the header card on both sides
         <main
             id="main"
-            className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
+            className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:px-4"
         >
-            <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
+            <div data-enter-group className="flex-1">
                 <LibraryHero />
                 {/* Search and filters for the list tabs; Stats and API have nothing to filter */}
                 {tab !== 'stats' && tab !== 'api' && (
@@ -659,7 +659,7 @@ export function LibraryPage() {
                                         </p>
                                         {!filterWord && (
                                             <Button asChild className="mt-5 h-9 gap-2 px-4 text-sm">
-                                                <Link to="/tools">
+                                                <Link to="/" hash="tools">
                                                     <HugeiconsIcon icon={Wrench01Icon} size={14} />
                                                     Browse the tools
                                                 </Link>
@@ -672,6 +672,7 @@ export function LibraryPage() {
                     )}
                 </section>
             </div>
+            <SiteFooter compact className="mt-6 px-0 pb-0 sm:px-0" />
             <ConfirmDialog
                 request={confirm}
                 onCancel={() => setConfirm(null)}

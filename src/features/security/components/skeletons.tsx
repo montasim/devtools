@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import {
     isSingleTask,
     keepsInLibrary,
@@ -9,7 +10,7 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { guideFor } from '@/features/guide/guides';
-import { LinkToolHero } from '@/features/share/components/link-tool-hero';
+import { hasLinkToolHero, LinkToolHero } from '@/features/share/components/link-tool-hero';
 import { cn } from '@/lib/utils';
 
 import {
@@ -209,12 +210,14 @@ function PanelShell({
     actions,
     settings,
     footer,
+    flush,
     children,
 }: {
     titleW: number;
     actions?: ReactNode;
     settings?: ReactNode;
     footer?: ReactNode;
+    flush?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -233,7 +236,12 @@ function PanelShell({
                     </PaneControls>
                 )}
             </div>
-            <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div
+                className={cn(
+                    'flex min-h-0 flex-1 flex-col',
+                    !flush && 'panel-scroll overflow-y-auto',
+                )}
+            >
                 {children}
             </div>
             {footer && <div className={PANEL_FOOTER}>{footer}</div>}
@@ -1496,14 +1504,8 @@ function ShortenerSkeleton() {
                         <Bone w={106} h={10} />
                         <Bone w={8} h={8} />
                     </div>
-                    <div
-                        className={cn(
-                            'flex h-9 shrink-0 items-center gap-2 border-b bg-slate-50 px-4 dark:bg-zinc-800',
-                            LINE,
-                        )}
-                    >
-                        <Bone w={25} h={8} />
-                        <Bone w={8} h={8} />
+                    <div className={cn('flex shrink-0 border-b p-2', LINE)}>
+                        <Field />
                     </div>
                     <div className="px-4 py-3">
                         <Bone w={72} h={8} />
@@ -2747,8 +2749,13 @@ function networkSkeleton(task: TaskId): ReactNode {
                             </div>
                         }
                     />
-                    <PanelShell titleW={130}>
-                        <EmptyState lines={3} />
+                    <PanelShell titleW={130} settings={<Bone w={8} h={8} />} flush>
+                        <div className={cn('flex shrink-0 border-b p-2', LINE)}>
+                            <Field />
+                        </div>
+                        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                            <EmptyState lines={3} />
+                        </div>
                     </PanelShell>
                 </div>
             );
@@ -3253,6 +3260,7 @@ export function SecuritySkeleton({ task }: { task: TaskId }) {
             <main id="main" className={MAIN}>
                 <PageSkeleton task={task} label={TASKS[task].label} />
             </main>
+            {hasLinkToolHero(task) && <SiteFooter compact />}
         </>
     );
 }

@@ -76,7 +76,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
-import { taskLink, TOOLS } from '@/features/json/tasks/registry';
+import { type TaskId, taskLink, TOOLS } from '@/features/json/tasks/registry';
 
 /** Where a built tool lives in this app: its default task's page (just /emoji for a one-task tool). */
 export type ToolRoute = ReturnType<typeof taskLink>;
@@ -774,6 +774,12 @@ export const ALL_TOOLS: (CatalogTool & { group: string })[] = CATALOG.flatMap((g
 );
 
 export const TOOL_COUNT = ALL_TOOLS.length;
+
+/** The tool's tasks, in the order its menu lists them. */
+export function tasksOf(tool: CatalogTool): TaskId[] {
+    const id = tool.route?.params.tool;
+    return id ? TOOLS[id].groups.flatMap((group) => group.tasks) : [];
+}
 
 export const findTool = (name: string) => ALL_TOOLS.find((t) => t.name === name);
 

@@ -26,9 +26,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             const path = location.pathname.replace(/\/$/, '');
             const [, section, tool] = path.split('/');
             return (
+                path === '' ||
                 path === '/library' ||
                 path === '/mcp' ||
-                path === '/tools' ||
                 (section === 'tools' && isToolId(tool ?? ''))
             );
         },

@@ -135,9 +135,9 @@ export function NotFoundPage() {
                         </kbd>
                     </Button>
                     <Button asChild variant="primary" className="h-9 px-3.5">
-                        <Link to="/tools">
+                        <Link to="/" hash="tools">
                             <HugeiconsIcon icon={DashboardSquare01Icon} size={14} />
-                            Browse all tools
+                            Browse categories
                         </Link>
                     </Button>
                     <Button asChild variant="ghost" className="h-9 px-3.5">

@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { HomePage } from '@/features/home/components/home-page';
 
-/** / — the landing page: every tool, a live demo, and your latest work. */
+/** The homepage brings tool shortcuts, file routing and recent work together. */
 export const Route = createFileRoute('/')({
     head: () => ({
         meta: [

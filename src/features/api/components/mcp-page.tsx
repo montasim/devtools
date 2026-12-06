@@ -3,15 +3,18 @@ import {
     DashboardSquare01Icon,
     Key01Icon,
     PlugSocketIcon,
+    Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import { useHost } from '@/hooks/use-host';
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { NoMatches } from '@/features/json/components/result/states';
 import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
 import { muted, SecretField } from '@/features/security/components/security-ui';
-import { Chips } from '@/features/utilities/components/kit';
+import { Chips, TextBox } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
 import { API_ENDPOINTS } from '../endpoints';
@@ -80,6 +83,11 @@ const GROUPS = (Object.keys(API_ENDPOINTS) as ToolId[]).map((tool) => ({
     })),
 }));
 const COUNT = GROUPS.reduce((n, g) => n + g.names.length, 0);
+const searchWords = (value: string) =>
+    value
+        .toLowerCase()
+        .split(/[\s_-]+/)
+        .filter(Boolean);
 
 /** /mcp — connect an AI assistant to every tool through the MCP server, with an API key. */
 export function McpPage() {
@@ -89,14 +97,25 @@ export function McpPage() {
     // Only fills the snippets in; never saved or sent anywhere
     const [key, setKey] = useState('');
     const [client, setClient] = useState<Client>('claude-code');
+    const [search, setSearch] = useState('');
     const { where, code } = setup(client, url, key.trim() || 'dtk_YOUR_KEY');
+    const words = searchWords(search);
+    const groups = words.length
+        ? GROUPS.map((group) => ({
+              ...group,
+              names: group.names.filter(({ name, summary }) => {
+                  const text = searchWords(`${TOOLS[group.tool].name} ${name} ${summary}`).join(
+                      ' ',
+                  );
+                  return words.every((word) => text.includes(word));
+              }),
+          })).filter((group) => group.names.length)
+        : GROUPS;
+    const shown = groups.reduce((count, group) => count + group.names.length, 0);
 
     return (
-        <main
-            id="main"
-            className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
-        >
-            <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
+        <main id="main" className="ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
+            <div data-enter-group>
                 <PageHero
                     title="MCP server"
                     lede={`Let your AI assistant use every DevTools tool: ${COUNT} MCP tools covering all ${GROUPS.length} tools on the site, the same as the pages and the REST API. It needs your API key.`}
@@ -151,34 +170,57 @@ export function McpPage() {
                         </div>
                     </Section>
                 </div>
-                <section className={cn(CARD, 'mt-3')}>
-                    <header className="flex min-h-11 items-center gap-2.5 border-b border-slate-200 px-4 dark:border-white/10">
-                        <IconTile icon={DashboardSquare01Icon} />
-                        <h2 className="text-sm font-semibold">Tools ({COUNT})</h2>
+                <section aria-labelledby="mcp-tools" className={cn(CARD, 'mt-3')}>
+                    <header className="flex min-h-11 flex-wrap items-center gap-2.5 border-b border-slate-200 px-4 py-[5px] dark:border-white/10">
+                        <div className="flex shrink-0 items-center gap-2.5">
+                            <IconTile icon={DashboardSquare01Icon} />
+                            <h2 id="mcp-tools" className="text-sm font-semibold">
+                                Tools{' '}
+                                <span aria-live="polite">
+                                    ({words.length ? `${shown} of ${COUNT}` : COUNT})
+                                </span>
+                            </h2>
+                        </div>
+                        <TextBox
+                            label="Search MCP tools"
+                            icon={Search01Icon}
+                            type="search"
+                            value={search}
+                            onChange={setSearch}
+                            placeholder="Search MCP tools"
+                            className="ml-auto max-w-64 basis-36 sm:w-64 sm:flex-none"
+                        />
                     </header>
-                    <div className="grid gap-x-6 gap-y-4 p-4 @2xl/workspace:grid-cols-2 @6xl/workspace:grid-cols-3">
-                        {GROUPS.map((g) => (
-                            <div key={g.tool} className="grid content-start gap-1">
-                                <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                                    {TOOLS[g.tool].name}
-                                </h3>
-                                <ul className="grid gap-0.5">
-                                    {g.names.map((n) => (
-                                        <li key={n.name} className="text-sm" title={n.summary}>
-                                            <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
-                                                {n.name}
-                                            </code>{' '}
-                                            <span className="text-slate-500 dark:text-slate-400">
-                                                {n.summary}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
+                    {groups.length ? (
+                        <div className="grid gap-x-6 gap-y-4 p-4 @2xl/workspace:grid-cols-2 @6xl/workspace:grid-cols-3">
+                            {groups.map((g) => (
+                                <div key={g.tool} className="grid content-start gap-1">
+                                    <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                                        {TOOLS[g.tool].name}
+                                    </h3>
+                                    <ul className="grid gap-0.5">
+                                        {g.names.map((n) => (
+                                            <li key={n.name} className="text-sm" title={n.summary}>
+                                                <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
+                                                    {n.name}
+                                                </code>{' '}
+                                                <span className="text-slate-500 dark:text-slate-400">
+                                                    {n.summary}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <NoMatches title="No matching tools">
+                            Try a tool name or action, such as JSON, format, or checksum.
+                        </NoMatches>
+                    )}
                 </section>
             </div>
+            <SiteFooter compact className="mt-6 px-0 pb-0 sm:px-0" />
         </main>
     );
 }

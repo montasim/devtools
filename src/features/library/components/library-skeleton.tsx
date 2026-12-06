@@ -1,3 +1,5 @@
+import { SiteFooter } from '@/components/layout/site-footer';
+
 import { LibraryHero } from './library-hero';
 
 /** Row widths, so the placeholder list doesn't look stamped out. */
@@ -43,9 +45,9 @@ export function LibrarySkeleton() {
             id="main"
             aria-busy="true"
             aria-label="Loading your library"
-            className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
+            className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:px-4"
         >
-            <div className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
+            <div className="flex-1">
                 <LibraryHero />
                 <div className="mb-3 flex flex-wrap gap-2">
                     <span className="sk h-8 flex-1 rounded-lg max-sm:basis-full sm:w-56 sm:flex-none" />
@@ -73,6 +75,7 @@ export function LibrarySkeleton() {
                     </ul>
                 </section>
             </div>
+            <SiteFooter compact className="mt-6 px-0 pb-0 sm:px-0" />
         </main>
     );
 }

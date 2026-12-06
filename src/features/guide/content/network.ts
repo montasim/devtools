@@ -218,7 +218,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { title: 'Share it', body: 'Press Share in the task bar to make the link.' },
             {
                 title: 'Follow your links',
-                body: 'Links you make are listed beside the editor with how often they were opened.',
+                body: 'Links you make are listed beside the editor with how often they were opened. Use Search shared texts to find a link by its title or short address.',
             },
         ],
         settings: [
@@ -254,7 +254,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Follow your links',
-                body: 'Your short links lists live and ended links with their click counts. Select a link to see its destination and expiry.',
+                body: 'Your short links lists live and ended links with their click counts. Use Search short links to find a link by its destination URL, short URL or code. Select a link to see its destination and expiry.',
             },
         ],
         settings: [
@@ -474,7 +474,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'share-links',
                 title: 'Your shared texts',
-                body: 'Every link you made here, with how often it was opened and how long it has left. Stop one and it no longer opens.',
+                body: 'See how often each link was opened and how long it has left. Use Search shared texts to find a link by title or short address. Stop one and it no longer opens.',
             },
         ],
         settings: [

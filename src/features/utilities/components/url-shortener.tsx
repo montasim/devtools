@@ -5,6 +5,7 @@ import {
     LinkSquare01Icon,
     LinkSquare02Icon,
     RefreshIcon,
+    Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useServerFn } from '@tanstack/react-start';
@@ -15,6 +16,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PaneClearButton, PaneButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { NoMatches } from '@/features/json/components/result/states';
 import { formatsFor } from '@/features/json/download/formats';
 import { wordDocument } from '@/features/json/download/office';
 import { ago, shareUrl, until } from '@/features/library/format';
@@ -33,10 +35,11 @@ import {
 } from '@/features/security/components/security-ui';
 import { imageFormats } from '@/features/security/components/text-formats';
 import { SHORT_EXPIRES as EXPIRES, safeDestination } from '@/features/share/destination';
-import { linkState, useOwnLinks } from '@/features/share/components/own-links';
+import { linkState, matchesOwnedLink, useOwnLinks } from '@/features/share/components/own-links';
 import { Band } from '@/features/share/components/shared-links';
 import type { Expiry } from '@/features/share/schemas';
 import { createShare } from '@/features/share/share.functions';
+import { useHost } from '@/hooks/use-host';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { useLibraryStore } from '@/stores/library-store';
@@ -352,11 +355,14 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const addLink = useLibraryStore((s) => s.addLink);
     const { links, stats, stop, clearEnded } = useOwnLinks('url-shorten');
     const [url, setUrl] = useState('');
+    const [search, setSearch] = useState('');
     const [expiry, setExpiry] = usePreference<Expiry>('url.expiry', '30d');
     const [picked, setPicked] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const detailHeading = useRef<HTMLHeadingElement>(null);
+    const historyList = useRef<HTMLDivElement>(null);
+    const host = useHost();
     // Checked as you type: Shorten waits for a real web address
     const typed = url.trim() ? safeDestination(url) : null;
     const notALink = typed && 'error' in typed ? typed.error : '';
@@ -365,6 +371,16 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
     const current = links.find((l) => l.code === picked) ?? live[0] ?? ended[0];
+    const query = search.trim();
+    const matches = (link: OwnedLink) => matchesOwnedLink(link, query, host);
+    const visibleLive = live.filter(matches);
+    const visibleEnded = ended.filter(matches);
+    const matchCount = visibleLive.length + visibleEnded.length;
+
+    const searchHistory = (value: string) => {
+        setSearch(value);
+        if (historyList.current) historyList.current.scrollTop = 0;
+    };
 
     // Save and Share keep the link on show: where it goes, until when, and its clicks so far
     const { publish } = operation;
@@ -429,6 +445,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
             });
             setPicked(res.code);
             setUrl('');
+            searchHistory('');
             try {
                 await navigator.clipboard.writeText(res.url);
                 toast.success('Short link made and copied');
@@ -540,36 +557,57 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                         <h2 id="short-link-history" className="text-sm font-semibold">
                             Your short links
                         </h2>
-                        <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                            {links.length}
+                        <span
+                            aria-live="polite"
+                            className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
+                        >
+                            {query ? `${matchCount} of ${links.length}` : links.length}
                         </span>
                     </header>
-                    <div className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto">
-                        <Band title="Live" count={live.length} />
-                        {live.length ? (
-                            rows(live)
-                        ) : (
+                    <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
+                        <TextBox
+                            label="Search short links"
+                            icon={Search01Icon}
+                            type="search"
+                            value={search}
+                            onChange={searchHistory}
+                            placeholder="Search URLs or codes"
+                        />
+                    </div>
+                    <div
+                        ref={historyList}
+                        className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto"
+                    >
+                        {query && !matchCount && (
+                            <NoMatches title="No matching links">
+                                Try a different destination URL or short code.
+                            </NoMatches>
+                        )}
+                        {visibleLive.length > 0 && rows(visibleLive)}
+                        {!query && !visibleLive.length && (
                             <p className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                                 {links.length ? 'No live links.' : 'No links yet.'}
                             </p>
                         )}
-                        {ended.length > 0 && (
+                        {visibleEnded.length > 0 && (
                             <>
                                 <Band
                                     title="Ended"
-                                    count={ended.length}
+                                    count={visibleEnded.length}
                                     action={
-                                        <PaneClearButton
-                                            label="Clear ended links"
-                                            title="Remove ended links from this list and from Library"
-                                            onClick={() => {
-                                                clearEnded();
-                                                setPicked('');
-                                            }}
-                                        />
+                                        !query && (
+                                            <PaneClearButton
+                                                label="Clear ended links"
+                                                title="Remove ended links from this list and from Library"
+                                                onClick={() => {
+                                                    clearEnded();
+                                                    setPicked('');
+                                                }}
+                                            />
+                                        )
                                     }
                                 />
-                                {rows(ended)}
+                                {rows(visibleEnded)}
                             </>
                         )}
                     </div>

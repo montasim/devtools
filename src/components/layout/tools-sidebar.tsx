@@ -16,6 +16,7 @@ import { useEffect, useId, useState, type MouseEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogOverlay } from '@/components/ui/dialog';
+import { useFavoriteTools } from '@/features/catalog/favorites';
 import { ToolLink } from '@/features/catalog/tool-link';
 import { CATALOG, catalogGroupId, type CatalogTool } from '@/features/catalog/tools';
 import { taskLink, TOOLS, type ToolId } from '@/features/json/tasks/registry';
@@ -54,7 +55,6 @@ for (const group of GROUPS) {
         if (item.route) TOOLS_BY_ID.set(item.route.params.tool, item);
     }
 }
-const NO_FAVORITES: ToolId[] = [];
 const FAVORITES_ID = 'favorites';
 
 function ToolsNavigation({
@@ -71,15 +71,13 @@ function ToolsNavigation({
     const path = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, '') });
     const hash = useRouterState({ select: (s) => s.location.hash });
     const tool = path.split('/')[2];
-    const active = GROUPS.find((group) =>
-        path === '/tools'
-            ? group.id === hash
-            : !!tool && group.items.some((item) => item.route?.params.tool === tool),
-    )?.id;
+    const active = tool
+        ? GROUPS.find((group) => group.items.some((item) => item.route?.params.tool === tool))?.id
+        : undefined;
     const route = tool ?? `${path}#${hash}`;
     const [selection, setSelection] = useState<{ route: string; group?: string }>();
     const expanded = collapsed ? undefined : selection?.route === route ? selection.group : active;
-    const [favorites, setFavorites] = usePreference('navigation.favorite-tools', NO_FAVORITES);
+    const [favorites, setFavorites] = useFavoriteTools();
     const [favoritesExpanded, setFavoritesExpanded] = useState(true);
     const favoriteItems = favorites.flatMap((id) => TOOLS_BY_ID.get(id) ?? []);
     const groups = favoriteItems.length

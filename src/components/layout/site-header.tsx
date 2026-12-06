@@ -64,8 +64,7 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
     const mod = useModKey();
     const tabbed = TABS.some((t) => path.startsWith(t.path));
     const tool = path.startsWith('/tools/') ? path.split('/')[2] : '';
-    // Tool pages and the All tools page (/tools)
-    const onTool = (isToolId(tool) && !tabbed) || path.replace(/\/$/, '') === '/tools';
+    const onTool = isToolId(tool) && !tabbed;
 
     return (
         // A card like the page's own, 12px (16px from sm) from the edges; the task bar card sits 12px below
@@ -73,8 +72,6 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
             className={cn(
                 'relative z-40 shrink-0 px-3 pt-3 sm:px-4',
                 toolsNavigation && 'lg:hidden',
-                // On the landing page the strip around the card is the hero's colour, so they read as one
-                path === '/' && 'bg-white dark:bg-zinc-900',
             )}
         >
             <div
@@ -158,7 +155,7 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
                                 items={[
                                     {
                                         label: 'Tools',
-                                        link: { to: '/tools' },
+                                        link: { to: '/', hash: 'tools' },
                                         title: 'Every tool, by category',
                                         on: onTool,
                                     },
