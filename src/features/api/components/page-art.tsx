@@ -2,11 +2,11 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
 /**
- * The API keys and MCP pages' header and pictures. The art moves only with
+ * Shared page headers and pictures. The art moves only with
  * prefers-reduced-motion: no-preference (app.css, .ak-art); otherwise it holds still.
  */
 
-/** The page's header card: title, lede and three steps on the left, the picture on the right. */
+/** The page's header card: title, lede and optional steps on the left, the picture on the right. */
 export function PageHero({
     title,
     lede,
@@ -15,7 +15,7 @@ export function PageHero({
 }: {
     title: string;
     lede: ReactNode;
-    steps: { icon: IconSvgElement; label: string }[];
+    steps?: { icon: IconSvgElement; label: string }[];
     art: ReactNode;
 }) {
     return (
@@ -27,24 +27,26 @@ export function PageHero({
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                     {lede}
                 </p>
-                <ol className="sec-cascade mt-5 flex flex-wrap items-center gap-2">
-                    {steps.map((s, i) => (
-                        <li
-                            key={s.label}
-                            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-1 pr-3 pl-1 text-xs font-medium text-slate-700 shadow-xs dark:border-white/10 dark:bg-zinc-900/80 dark:text-slate-200"
-                        >
-                            <span className="grid size-6 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">
-                                {i + 1}
-                            </span>
-                            <HugeiconsIcon
-                                icon={s.icon}
-                                size={14}
-                                className="text-brand-600 dark:text-brand-400"
-                            />
-                            {s.label}
-                        </li>
-                    ))}
-                </ol>
+                {steps?.length ? (
+                    <ol className="sec-cascade mt-5 flex flex-wrap items-center gap-2">
+                        {steps.map((s, i) => (
+                            <li
+                                key={s.label}
+                                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-1 pr-3 pl-1 text-xs font-medium text-slate-700 shadow-xs dark:border-white/10 dark:bg-zinc-900/80 dark:text-slate-200"
+                            >
+                                <span className="grid size-6 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">
+                                    {i + 1}
+                                </span>
+                                <HugeiconsIcon
+                                    icon={s.icon}
+                                    size={14}
+                                    className="text-brand-600 dark:text-brand-400"
+                                />
+                                {s.label}
+                            </li>
+                        ))}
+                    </ol>
+                ) : null}
             </div>
             <div className="hidden w-64 shrink-0 sm:block lg:w-80">{art}</div>
         </header>
@@ -61,6 +63,119 @@ export const IconTile = ({ icon }: { icon: IconSvgElement }) => (
 const PANEL = 'fill-white stroke-slate-200 dark:fill-zinc-900 dark:stroke-white/15';
 const LINE = 'fill-slate-200 dark:fill-white/15';
 const BRAND = 'fill-brand-500 dark:fill-brand-400';
+
+/** A saved document and the library that holds it. */
+export function LibraryArt() {
+    return (
+        <svg
+            viewBox="0 0 360 150"
+            aria-hidden="true"
+            className="ak-art h-auto w-full overflow-visible"
+        >
+            <ellipse
+                cx="180"
+                cy="138"
+                rx="120"
+                ry="4"
+                className="fill-slate-200/70 dark:fill-white/[0.04]"
+            />
+            <g className="ak-float">
+                <rect
+                    x="34"
+                    y="29"
+                    width="76"
+                    height="88"
+                    rx="10"
+                    strokeWidth="2"
+                    transform="rotate(9 72 73)"
+                    className="fill-slate-50 stroke-slate-200 dark:fill-zinc-800 dark:stroke-white/10"
+                />
+                <rect
+                    x="18"
+                    y="22"
+                    width="76"
+                    height="88"
+                    rx="10"
+                    strokeWidth="2"
+                    className={PANEL}
+                />
+                <rect x="30" y="37" width="28" height="6" rx="3" className={`ak-line ${BRAND}`} />
+                <rect
+                    x="30"
+                    y="52"
+                    width="50"
+                    height="6"
+                    rx="3"
+                    className={`ak-line ak-l2 ${LINE}`}
+                />
+                <rect
+                    x="30"
+                    y="66"
+                    width="39"
+                    height="6"
+                    rx="3"
+                    className={`ak-line ak-l3 ${LINE}`}
+                />
+                <rect
+                    x="30"
+                    y="80"
+                    width="44"
+                    height="6"
+                    rx="3"
+                    className={`ak-line ak-l4 ${LINE}`}
+                />
+            </g>
+            <path
+                d="M120 72h45m-9-7 9 7-9 7"
+                fill="none"
+                strokeWidth="2"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="ak-trail stroke-brand-300 dark:stroke-brand-500/50"
+            />
+            <g className="ak-float ak-float-2">
+                <rect
+                    x="184"
+                    y="25"
+                    width="153"
+                    height="96"
+                    rx="12"
+                    strokeWidth="2"
+                    className={PANEL}
+                />
+                {[0, 1, 2].map((i) => (
+                    <g key={i}>
+                        <rect
+                            x="198"
+                            y={39 + i * 24}
+                            width="15"
+                            height="15"
+                            rx="4"
+                            className={i === 0 ? BRAND : LINE}
+                        />
+                        <rect
+                            x="221"
+                            y={43 + i * 24}
+                            width={[66, 95, 56][i]}
+                            height="7"
+                            rx="3.5"
+                            className={`ak-line ${['', 'ak-l2', 'ak-l3'][i]} ${LINE}`}
+                        />
+                    </g>
+                ))}
+                <circle cx="326" cy="29" r="16" className={BRAND} />
+                <path
+                    d="M321 22h10v14l-5-3.5-5 3.5z"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                />
+            </g>
+        </svg>
+    );
+}
 
 /** An email arrives, a key comes out of it, the key goes into a call. */
 export function KeyArt() {

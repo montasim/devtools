@@ -1,0 +1,334 @@
+import {
+    AiComputerIcon,
+    ArrowRight01Icon,
+    BookOpen01Icon,
+    Cancel01Icon,
+    Menu01Icon,
+    PanelLeftCloseIcon,
+    PanelLeftOpenIcon,
+    Search01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Link, useRouterState } from '@tanstack/react-router';
+import { Dialog as DialogPrimitive } from 'radix-ui';
+import { useEffect, useId, useState, type MouseEvent } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { DialogOverlay } from '@/components/ui/dialog';
+import { ToolLink } from '@/features/catalog/tool-link';
+import { CATALOG, catalogGroupId } from '@/features/catalog/tools';
+import { taskLink, TOOLS } from '@/features/json/tasks/registry';
+import { usePreference } from '@/features/utilities/preferences';
+import { cn } from '@/lib/utils';
+import { openShortcuts } from '@/stores/ui-store';
+
+import { Logo } from './logo';
+import { ShortcutsButton } from './shortcuts-dialog';
+import { SupportLink } from './support-link';
+import { ThemeToggle } from './theme';
+import { useModKey } from './use-mod-key';
+
+const ROW =
+    'flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-700 outline-hidden hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 dark:text-slate-200 dark:hover:bg-white/5';
+const ACTIVE =
+    'bg-brand-50 font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:hover:bg-brand-500/20';
+const PRIMARY_LINKS = [
+    { link: { to: '/library' }, label: 'Library', icon: BookOpen01Icon },
+    { link: taskLink(TOOLS.share.defaultTask), label: TOOLS.share.name, icon: TOOLS.share.icon },
+    {
+        link: taskLink(TOOLS['url-shortener'].defaultTask),
+        label: TOOLS['url-shortener'].name,
+        icon: TOOLS['url-shortener'].icon,
+    },
+    { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
+] as const;
+const GROUPS = CATALOG.map((group) => ({ ...group, id: catalogGroupId(group.group) }));
+
+function ToolsNavigation({
+    collapsed = false,
+    onExpand,
+    onNavigate,
+    onSearch,
+}: {
+    collapsed?: boolean;
+    onExpand?: () => void;
+    onNavigate?: () => void;
+    onSearch: () => void;
+}) {
+    const path = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, '') });
+    const hash = useRouterState({ select: (s) => s.location.hash });
+    const tool = path.split('/')[2];
+    const active = GROUPS.find((group) =>
+        path === '/tools'
+            ? group.id === hash
+            : !!tool && group.items.some((item) => item.route?.params.tool === tool),
+    )?.id;
+    const route = tool ?? `${path}#${hash}`;
+    const [selection, setSelection] = useState<{ route: string; group?: string }>();
+    const expanded = collapsed ? undefined : selection?.route === route ? selection.group : active;
+    const id = useId();
+    const mod = useModKey();
+    const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.();
+    };
+
+    return (
+        <nav aria-label="Tool navigation" className="flex min-h-0 flex-1 flex-col">
+            <div className="shrink-0 px-2 pt-2">
+                <button
+                    type="button"
+                    onClick={onSearch}
+                    title={collapsed ? 'Search everything' : undefined}
+                    data-action="open-search"
+                    data-guide="app-search"
+                    className={cn(
+                        ROW,
+                        'mb-2 w-full border border-slate-200 bg-white dark:border-white/10 dark:bg-white/5',
+                        collapsed && 'justify-center px-0',
+                    )}
+                >
+                    <HugeiconsIcon icon={Search01Icon} size={16} className="shrink-0" />
+                    <span className={cn('flex-1 text-left text-[13px]', collapsed && 'sr-only')}>
+                        Search everything
+                    </span>
+                    {!collapsed && (
+                        <kbd
+                            aria-hidden
+                            className="rounded-sm border border-slate-200 px-1 text-[10px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+                        >
+                            {mod} K
+                        </kbd>
+                    )}
+                </button>
+                <ul className="space-y-0.5">
+                    {PRIMARY_LINKS.map(({ link, label, icon }) => {
+                        const on = 'params' in link ? link.params.tool === tool : link.to === path;
+                        return (
+                            <li key={label}>
+                                <Link
+                                    {...link}
+                                    onClick={navigate}
+                                    title={collapsed ? label : undefined}
+                                    data-guide={label === 'Library' ? 'app-library' : undefined}
+                                    aria-current={on ? 'page' : undefined}
+                                    className={cn(
+                                        ROW,
+                                        collapsed && 'justify-center px-0',
+                                        on && ACTIVE,
+                                    )}
+                                >
+                                    <HugeiconsIcon icon={icon} size={17} className="shrink-0" />
+                                    <span className={cn(collapsed && 'sr-only')}>{label}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+                <div className="my-2 border-t border-slate-200 dark:border-white/10" />
+            </div>
+            <ul
+                aria-label="Tool categories"
+                className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-2"
+            >
+                {GROUPS.map((group) => {
+                    const open = group.id === expanded;
+                    const listId = `${id}-${group.id}`;
+                    return (
+                        <li key={group.id}>
+                            <button
+                                type="button"
+                                aria-expanded={open}
+                                aria-controls={listId}
+                                title={collapsed ? group.group : undefined}
+                                onClick={() => {
+                                    onExpand?.();
+                                    setSelection({ route, group: open ? undefined : group.id });
+                                }}
+                                className={cn(
+                                    ROW,
+                                    'w-full text-left',
+                                    collapsed && 'justify-center px-0',
+                                    group.id === active && ACTIVE,
+                                )}
+                            >
+                                <HugeiconsIcon
+                                    icon={group.items[0].icon}
+                                    size={17}
+                                    className="shrink-0"
+                                />
+                                <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>
+                                    {group.group}
+                                </span>
+                                {!collapsed && (
+                                    <>
+                                        <span
+                                            aria-hidden
+                                            className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
+                                        >
+                                            {group.items.length}
+                                        </span>
+                                        <HugeiconsIcon
+                                            icon={ArrowRight01Icon}
+                                            size={14}
+                                            className={cn(
+                                                'shrink-0 motion-safe:transition-transform',
+                                                open && 'rotate-90',
+                                            )}
+                                        />
+                                    </>
+                                )}
+                            </button>
+                            <ul
+                                id={listId}
+                                hidden={!open}
+                                className="mt-1 mb-2 ml-4 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/10"
+                            >
+                                {open &&
+                                    group.items.map((item) => {
+                                        const current =
+                                            !!item.route && item.route.params.tool === tool;
+                                        return (
+                                            <li key={item.name}>
+                                                <ToolLink
+                                                    tool={item}
+                                                    onClick={item.route ? navigate : undefined}
+                                                    aria-current={current ? 'page' : undefined}
+                                                    className={cn(
+                                                        ROW,
+                                                        'min-h-8 text-[13px]',
+                                                        current && ACTIVE,
+                                                    )}
+                                                >
+                                                    {item.name}
+                                                </ToolLink>
+                                            </li>
+                                        );
+                                    })}
+                            </ul>
+                        </li>
+                    );
+                })}
+            </ul>
+        </nav>
+    );
+}
+
+export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
+    const [collapsed, setCollapsed] = usePreference('navigation.tools-sidebar-collapsed', false);
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+
+    return (
+        <aside
+            aria-label="Tools sidebar"
+            className={cn(
+                'hidden min-h-0 shrink-0 flex-col border-r border-slate-200 bg-slate-50 lg:flex dark:border-white/10 dark:bg-zinc-900',
+                collapsed ? 'w-16' : 'w-62',
+            )}
+        >
+            <div
+                className={cn(
+                    'flex shrink-0 items-center px-3',
+                    collapsed ? 'flex-col gap-2 pt-4' : 'h-[68px] justify-between',
+                )}
+            >
+                <Logo alwaysShowName markOnly={collapsed} />
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setCollapsed(!collapsed)}
+                >
+                    <HugeiconsIcon icon={collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon} />
+                </Button>
+            </div>
+            <ToolsNavigation
+                collapsed={collapsed}
+                onExpand={() => setCollapsed(false)}
+                onSearch={onSearch}
+            />
+            <div
+                className={cn(
+                    'flex shrink-0 items-center gap-1 border-t border-slate-200 p-2 dark:border-white/10',
+                    collapsed && 'flex-col',
+                )}
+            >
+                <SupportLink iconOnly={collapsed} />
+                <ShortcutsButton className={collapsed ? undefined : 'ml-auto'} />
+                <ThemeToggle />
+            </div>
+        </aside>
+    );
+}
+
+export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 64rem)');
+        const closeOnDesktop = () => {
+            if (desktop.matches) setOpen(false);
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, []);
+
+    return (
+        <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+            <DialogPrimitive.Trigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open tool navigation"
+                    data-guide="app-library"
+                    className="lg:hidden"
+                >
+                    <HugeiconsIcon icon={Menu01Icon} size={20} />
+                </Button>
+            </DialogPrimitive.Trigger>
+            <DialogPrimitive.Portal>
+                <DialogOverlay />
+                <DialogPrimitive.Content
+                    data-slot="nav-drawer"
+                    data-side="left"
+                    aria-describedby={undefined}
+                    onKeyDown={(event) => {
+                        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')
+                            setOpen(false);
+                        if (event.key === '/') setOpen(false);
+                    }}
+                    className="fixed inset-y-3 left-3 z-50 flex w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900"
+                >
+                    <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-3 dark:border-white/10">
+                        <DialogPrimitive.Title className="sr-only">
+                            Tool navigation
+                        </DialogPrimitive.Title>
+                        <Logo alwaysShowName />
+                        <DialogPrimitive.Close asChild>
+                            <Button variant="ghost" size="icon" aria-label="Close tool navigation">
+                                <HugeiconsIcon icon={Cancel01Icon} />
+                            </Button>
+                        </DialogPrimitive.Close>
+                    </div>
+                    <ToolsNavigation
+                        onNavigate={() => setOpen(false)}
+                        onSearch={() => {
+                            setOpen(false);
+                            onSearch();
+                        }}
+                    />
+                    <div className="flex shrink-0 items-center gap-1 border-t border-slate-200 p-2 dark:border-white/10">
+                        <SupportLink />
+                        <ShortcutsButton
+                            className="ml-auto"
+                            onClick={() => {
+                                setOpen(false);
+                                openShortcuts();
+                            }}
+                        />
+                        <ThemeToggle />
+                    </div>
+                </DialogPrimitive.Content>
+            </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
+    );
+}

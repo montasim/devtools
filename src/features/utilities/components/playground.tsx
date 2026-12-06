@@ -124,7 +124,7 @@ function Preview({ page, filename }: { page: string; filename: string }) {
                         file={filename}
                         mime="text/html"
                         label="Web page"
-                        title="Web playground"
+                        title="Code Playground preview"
                         disabled={!page.trim()}
                     />
                 </>

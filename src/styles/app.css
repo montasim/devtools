@@ -754,6 +754,10 @@ textarea.has-hl::selection {
     [data-enter-group] > :nth-child(n + 7) {
         animation-delay: calc(var(--g, 0) * 70ms + 460ms);
     }
+    /* During the entrance, the animated wrapper would contain its fixed-position result. */
+    #panes > :has(> #pane-output.fixed) {
+        animation-name: none;
+    }
 
     .shake {
         animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -1094,16 +1098,19 @@ textarea.has-hl::selection {
     }
 }
 
-/* Phone menu: slides in from the right, its rows follow */
+/* Phone drawers enter from the edge they sit against. */
 @keyframes drawer-in {
     from {
-        transform: translateX(calc(100% + 12px));
+        transform: translateX(var(--drawer-offset, calc(100% + 12px)));
     }
 }
 @keyframes drawer-out {
     to {
-        transform: translateX(calc(100% + 12px));
+        transform: translateX(var(--drawer-offset, calc(100% + 12px)));
     }
+}
+[data-slot='nav-drawer'][data-side='left'] {
+    --drawer-offset: calc(-100% - 12px);
 }
 @media (prefers-reduced-motion: no-preference) {
     [data-slot='nav-drawer'][data-state='open'] {

@@ -530,7 +530,7 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
 /** A tool's API tab: Request (task, key, example, tabs) | Response. */
 function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
     return (
-        <div className={cn(SPLIT, 'max-xl:h-auto')}>
+        <div className={cn(SPLIT, '@max-[70rem]/workspace:h-auto')}>
             <PanelShell
                 titleW={60}
                 actions={
@@ -613,8 +613,11 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     ))}
                 </div>
             </PanelShell>
-            <PanelShell titleW={64} actions={<SplitBtn />}>
-                <TabBarSkeleton widths={[73, 55, 40, 62]} />
+            <PanelShell
+                titleW={64}
+                settings={<TabsSkeleton widths={[73, 55, 40, 62]} />}
+                actions={<SplitBtn />}
+            >
                 <EmptyState lines={1} />
             </PanelShell>
         </div>
@@ -1727,7 +1730,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
     if (task === 'graphql-validate')
         return (
             <div className={SPLIT}>
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 max-xl:min-h-[560px]">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 @max-[70rem]/workspace:min-h-[560px]">
                     <Editor titleW={42} lines={query} clearOnly fill />
                     <Editor titleW={123} lines={[22, 30, 6, 0, 18, 22, 6]} clearOnly fill />
                 </div>
@@ -1743,7 +1746,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
                     titleW={42}
                     lines={query}
                     clearOnly
-                    className="max-xl:min-h-[640px]"
+                    className="@max-[70rem]/workspace:min-h-[640px]"
                     action={<Btn w={73} phoneW={62} />}
                     settings={
                         <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">

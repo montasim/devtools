@@ -321,7 +321,7 @@ function apiGuide({
             {
                 target: 'japi-response',
                 title: 'Read the response',
-                body: 'Response is the full reply, Output is the result itself in its own format, Raw is what ?raw returns, and Schema describes the reply. The status, time and calls left sit beside the tabs.',
+                body: 'Use the tabs in the Response header next to Download. Response is the full reply, Output is the result in its own format, Raw is what ?raw returns, and Schema describes the reply. After sending a request, the header also shows the status, time and calls left.',
             },
         ],
         settings: [

@@ -32,9 +32,11 @@ export function LogoMark({ className }: { className?: string }) {
 export function Logo({
     className,
     alwaysShowName = false,
+    markOnly = false,
 }: {
     className?: string;
     alwaysShowName?: boolean;
+    markOnly?: boolean;
 }) {
     return (
         <Link
@@ -44,14 +46,16 @@ export function Logo({
             aria-label="DevTools home"
         >
             <LogoMark className="logo-mark size-8" />
-            <span
-                className={cn(
-                    'logo-text text-lg font-semibold tracking-tight',
-                    !alwaysShowName && 'hidden sm:inline',
-                )}
-            >
-                DevTools
-            </span>
+            {!markOnly && (
+                <span
+                    className={cn(
+                        'logo-text text-lg font-semibold tracking-tight',
+                        !alwaysShowName && 'hidden sm:inline',
+                    )}
+                >
+                    DevTools
+                </span>
+            )}
         </Link>
     );
 }

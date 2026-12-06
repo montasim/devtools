@@ -97,6 +97,8 @@ export interface CatalogGroup {
     items: CatalogTool[];
 }
 
+export const catalogGroupId = (group: string) => group.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 /** Every tool, grouped by what you're working on (prototype app.js → CATALOG + TABS). */
 export const CATALOG: CatalogGroup[] = [
     {
@@ -514,6 +516,14 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
+                name: TOOLS['web-playground'].name,
+                description:
+                    'Preview web pages with HTML and CSS, or run JavaScript and see console output',
+                icon: TOOLS['web-playground'].icon,
+                route: taskLink(TOOLS['web-playground'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'Video metadata cleaner',
                 description: 'Inspect and remove supported video metadata locally',
                 icon: PlayListIcon,
@@ -546,13 +556,6 @@ export const CATALOG: CatalogGroup[] = [
                 description: 'Format, minify and validate',
                 icon: BrowserIcon,
                 route: taskLink(TOOLS['html'].defaultTask),
-                tabs: [],
-            },
-            {
-                name: 'Web playground',
-                description: 'HTML, CSS and JS live',
-                icon: PlayListIcon,
-                route: taskLink(TOOLS['web-playground'].defaultTask),
                 tabs: [],
             },
             {

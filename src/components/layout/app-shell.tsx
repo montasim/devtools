@@ -1,10 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
+import { useRouterState } from '@tanstack/react-router';
 
 import { suggestPastedTask } from '@/features/library/paste-input';
-import type { TaskId } from '@/features/json/tasks/registry';
+import { isToolId, type TaskId } from '@/features/json/tasks/registry';
 
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { startClock } from '@/stores/clock-store';
 import { connectTheme } from '@/stores/theme-store';
 import { openSearch, openShortcuts, useUiStore } from '@/stores/ui-store';
@@ -12,12 +14,25 @@ import { openSearch, openShortcuts, useUiStore } from '@/stores/ui-store';
 import { SearchCommand } from './search-command';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { SiteHeader } from './site-header';
+import { ToolsSidebar } from './tools-sidebar';
 
 const isTyping = (el: Element | null) =>
     !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el as HTMLElement).isContentEditable);
 
 /** Header, global dialogs (⌘K search, shortcuts), toasts and app-wide keyboard shortcuts. */
 export function AppShell({ children }: { children: ReactNode }) {
+    const toolsNavigation = useRouterState({
+        select: ({ location }) => {
+            const path = location.pathname.replace(/\/$/, '');
+            const [, section, tool] = path.split('/');
+            return (
+                path === '/library' ||
+                path === '/mcp' ||
+                path === '/tools' ||
+                (section === 'tools' && isToolId(tool ?? ''))
+            );
+        },
+    });
     const [pasted, setPasted] = useState<{ task: TaskId; content: string }>();
     const searchOpen = useUiStore((s) => s.searchOpen);
     const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
@@ -76,15 +91,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     return (
         <TooltipProvider>
-            <div className="flex h-dvh flex-col overflow-hidden">
+            <div className="flex h-dvh overflow-hidden">
                 <a
                     href="#main"
                     className="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
                 >
                     Skip to content
                 </a>
-                <SiteHeader onSearch={openSearch} onShortcuts={openShortcuts} />
-                {children}
+                {toolsNavigation && <ToolsSidebar onSearch={openSearch} />}
+                <div
+                    className={cn(
+                        '@container/workspace flex min-w-0 flex-1 flex-col',
+                        toolsNavigation && 'lg:[--site-header-height:0px]',
+                    )}
+                >
+                    <SiteHeader onSearch={openSearch} toolsNavigation={toolsNavigation} />
+                    {children}
+                </div>
             </div>
             <SearchCommand
                 open={searchOpen}

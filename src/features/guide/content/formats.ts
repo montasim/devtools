@@ -405,11 +405,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     'web-playground': {
-        intro: 'Write HTML, CSS and JavaScript and see the page run live, with its console.',
+        intro: 'Preview HTML, CSS and JavaScript live, or run JavaScript on its own in an isolated worker.',
         steps: [
             {
                 title: 'Pick a task',
-                body: 'Playground takes one whole HTML page. Live editor gives HTML, CSS and JavaScript their own tabs and joins them into one page.',
+                body: 'Playground takes one whole HTML page. Live editor gives HTML, CSS and JavaScript their own tabs and joins them into one page. Run JavaScript shows standalone script output in the console.',
             },
             {
                 title: 'Write your code',

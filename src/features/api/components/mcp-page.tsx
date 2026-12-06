@@ -7,7 +7,6 @@ import {
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { useHost } from '@/hooks/use-host';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
@@ -108,7 +107,7 @@ export function McpPage() {
                     ]}
                     art={<McpArt />}
                 />
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <div className="grid grid-cols-1 gap-3 @5xl/workspace:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     <Section title="1. Your API key" icon={Key01Icon}>
                         <p className={muted}>
                             The MCP server uses the same key as the REST API, with the same limit
@@ -157,7 +156,7 @@ export function McpPage() {
                         <IconTile icon={DashboardSquare01Icon} />
                         <h2 className="text-sm font-semibold">Tools ({COUNT})</h2>
                     </header>
-                    <div className="grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-x-6 gap-y-4 p-4 @2xl/workspace:grid-cols-2 @6xl/workspace:grid-cols-3">
                         {GROUPS.map((g) => (
                             <div key={g.tool} className="grid content-start gap-1">
                                 <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
@@ -166,7 +165,7 @@ export function McpPage() {
                                 <ul className="grid gap-0.5">
                                     {g.names.map((n) => (
                                         <li key={n.name} className="text-sm" title={n.summary}>
-                                            <code className="font-mono text-xs text-brand-700 dark:text-brand-300">
+                                            <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
                                                 {n.name}
                                             </code>{' '}
                                             <span className="text-slate-500 dark:text-slate-400">
@@ -180,7 +179,6 @@ export function McpPage() {
                     </div>
                 </section>
             </div>
-            <SiteFooter />
         </main>
     );
 }
