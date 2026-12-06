@@ -1,19 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { LegalPage } from '@/features/legal/components/legal-page';
-import { disclaimer } from '@/features/legal/content/disclaimer';
-
-/** /disclaimer — Disclaimer. */
+/** Warranty and accuracy information now lives in the Terms. */
 export const Route = createFileRoute('/disclaimer')({
-    head: () => ({
-        meta: [
-            { title: `${disclaimer.title} · DevTools` },
-            { name: 'description', content: disclaimer.description },
-        ],
-    }),
-    component: DisclaimerRoute,
+    beforeLoad: () => {
+        throw redirect({ to: '/terms', hash: 'disclaimer', replace: true, statusCode: 301 });
+    },
 });
-
-function DisclaimerRoute() {
-    return <LegalPage doc={disclaimer} />;
-}

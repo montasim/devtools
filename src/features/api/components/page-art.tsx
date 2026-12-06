@@ -1,54 +1,84 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
+import { cn } from '@/lib/utils';
+
 /**
  * Shared page headers and pictures. The art moves only with
  * prefers-reduced-motion: no-preference (app.css, .ak-art); otherwise it holds still.
  */
 
-/** The page's header card: title, lede and optional steps on the left, the picture on the right. */
+/** The page's header card with a full-width row for optional setup steps. */
 export function PageHero({
     title,
     lede,
+    details,
     steps,
     art,
+    className,
+    titleClassName,
+    ledeClassName,
 }: {
     title: string;
-    lede: ReactNode;
+    lede?: ReactNode;
+    details?: ReactNode;
     steps?: { icon: IconSvgElement; label: string }[];
     art: ReactNode;
+    className?: string;
+    titleClassName?: string;
+    ledeClassName?: string;
 }) {
     return (
-        <header className="relative mb-3 flex items-center gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white px-5 py-6 sm:px-8 dark:border-white/10 dark:from-brand-500/10 dark:via-zinc-900 dark:to-zinc-900">
-            <div className="min-w-0 flex-1">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                    {title}
-                </h1>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {lede}
-                </p>
-                {steps?.length ? (
-                    <ol className="sec-cascade mt-5 flex flex-wrap items-center gap-2">
-                        {steps.map((s, i) => (
-                            <li
-                                key={s.label}
-                                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-1 pr-3 pl-1 text-xs font-medium text-slate-700 shadow-xs dark:border-white/10 dark:bg-zinc-900/80 dark:text-slate-200"
-                            >
-                                <span className="grid size-6 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">
-                                    {i + 1}
-                                </span>
-                                <HugeiconsIcon
-                                    icon={s.icon}
-                                    size={14}
-                                    className="text-brand-600 dark:text-brand-400"
-                                />
-                                {s.label}
-                            </li>
-                        ))}
-                    </ol>
-                ) : null}
+        <header
+            className={cn(
+                '@container/hero relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white px-5 py-6 sm:px-8 dark:border-white/10 dark:from-brand-500/10 dark:via-zinc-900 dark:to-zinc-900',
+                className,
+            )}
+        >
+            <div className="flex items-center justify-between gap-6">
+                <div className="min-w-0 flex-1">
+                    <h1
+                        className={cn(
+                            'text-2xl font-bold tracking-tight wrap-anywhere text-slate-900 sm:text-3xl dark:text-white',
+                            titleClassName,
+                        )}
+                    >
+                        {title}
+                    </h1>
+                    {lede && (
+                        <p
+                            className={cn(
+                                'mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300',
+                                ledeClassName,
+                            )}
+                        >
+                            {lede}
+                        </p>
+                    )}
+                    {details && <div className="mt-3">{details}</div>}
+                </div>
+                <div className="hidden w-1/3 max-w-80 shrink-0 @lg/hero:block">{art}</div>
             </div>
-            <div className="hidden w-64 shrink-0 sm:block lg:w-80">{art}</div>
+            {steps?.length ? (
+                <ol className="sec-cascade mt-5 flex flex-col items-start gap-2 @lg/hero:flex-row @lg/hero:flex-wrap">
+                    {steps.map((s, i) => (
+                        <li
+                            key={s.label}
+                            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-1 pr-3 pl-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-zinc-900/80 dark:text-slate-200"
+                        >
+                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">
+                                {i + 1}
+                            </span>
+                            <HugeiconsIcon
+                                icon={s.icon}
+                                size={14}
+                                className="shrink-0 text-brand-600 dark:text-brand-400"
+                            />
+                            {s.label}
+                        </li>
+                    ))}
+                </ol>
+            ) : null}
         </header>
     );
 }
@@ -63,6 +93,97 @@ export const IconTile = ({ icon }: { icon: IconSvgElement }) => (
 const PANEL = 'fill-white stroke-slate-200 dark:fill-zinc-900 dark:stroke-white/15';
 const LINE = 'fill-slate-200 dark:fill-white/15';
 const BRAND = 'fill-brand-500 dark:fill-brand-400';
+
+/** A note or a long address becomes a shareable link. */
+export function LinkToolArt({ shorten }: { shorten: boolean }) {
+    return (
+        <svg
+            viewBox="0 0 360 150"
+            aria-hidden="true"
+            className="ak-art h-auto w-full overflow-visible"
+        >
+            <ellipse
+                cx="180"
+                cy="138"
+                rx="120"
+                ry="4"
+                className="fill-slate-200/70 dark:fill-white/[0.04]"
+            />
+            <g className="ak-float">
+                <rect
+                    x="20"
+                    y={shorten ? 45 : 22}
+                    width={shorten ? 142 : 115}
+                    height={shorten ? 56 : 96}
+                    rx="12"
+                    strokeWidth="2"
+                    className={PANEL}
+                />
+                {shorten ? (
+                    <>
+                        <rect x="34" y="69" width="36" height="7" rx="3.5" className={BRAND} />
+                        <rect
+                            x="76"
+                            y="69"
+                            width="70"
+                            height="7"
+                            rx="3.5"
+                            className={`ak-line ${LINE}`}
+                        />
+                    </>
+                ) : (
+                    [38, 67, 54, 61].map((width, index) => (
+                        <rect
+                            key={width}
+                            x="34"
+                            y={40 + index * 17}
+                            width={width}
+                            height="6"
+                            rx="3"
+                            className={`ak-line ${index === 0 ? BRAND : LINE}`}
+                        />
+                    ))
+                )}
+            </g>
+            <path
+                d={shorten ? 'M173 73h40m-8-6 8 6-8 6' : 'M147 73h53m-8-6 8 6-8 6'}
+                fill="none"
+                strokeWidth="2"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="ak-trail stroke-brand-300 dark:stroke-brand-500/50"
+            />
+            <g className="ak-float ak-float-2">
+                <rect
+                    x="224"
+                    y="47"
+                    width="115"
+                    height="52"
+                    rx="12"
+                    strokeWidth="2"
+                    className={PANEL}
+                />
+                <rect x="236" y="60" width="26" height="26" rx="8" className={BRAND} />
+                <path
+                    d="m247 69 2-2a4 4 0 0 1 6 6l-2 2m-2 2-2 2a4 4 0 0 1-6-6l2-2m1 5 6-6"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                />
+                <rect
+                    x="272"
+                    y="69"
+                    width="52"
+                    height="7"
+                    rx="3.5"
+                    className={`ak-line ${BRAND}`}
+                />
+            </g>
+        </svg>
+    );
+}
 
 /** A saved document and the library that holds it. */
 export function LibraryArt() {

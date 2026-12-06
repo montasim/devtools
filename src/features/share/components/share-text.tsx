@@ -1,12 +1,19 @@
-import { useEffect, useMemo } from 'react';
+import { Search01Icon, Share08Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { SearchSelect } from '@/components/ui/search-select';
+import { NoMatches } from '@/features/json/components/result/states';
+import { SHARE_PANES } from '@/features/security/components/layout';
 import { Empty, Motion, Panel, TextPane } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { TextBox } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
+import { useHost } from '@/hooks/use-host';
 
 import { detectFormat, FORMAT, SHARE_FORMATS, type ShareFormat } from '../format';
-import { useOwnLinks } from './own-links';
+import { matchesOwnedLink, useOwnLinks } from './own-links';
 import { SharedLinks } from './shared-links';
 
 /** "Release checklist v2.4" → "release-checklist-v2-4"; "shared" when there's no title. */
@@ -30,7 +37,7 @@ function counts(text: string) {
 }
 
 /**
- * A text pad whose Share (in the task bar) turns the text into a read-only link, with an expiry
+ * A text pad whose Share action turns the text into a read-only link, with an expiry
  * and an optional password; the links made from here are listed beside it with their views.
  */
 export default function ShareText({ operation }: { operation: Operation }) {
@@ -40,6 +47,13 @@ export default function ShareText({ operation }: { operation: Operation }) {
     const detected = useMemo(() => detectFormat(text), [text]);
     const format: ShareFormat = picked === 'auto' ? detected : picked;
     const { links, stats, stop, clearEnded } = useOwnLinks('text-share');
+    const [search, setSearch] = useState('');
+    const historyList = useRef<HTMLDivElement>(null);
+    const host = useHost();
+    const query = search.trim();
+    const visible = links.filter((link) =>
+        matchesOwnedLink({ code: link.code, title: link.title?.trim() || 'Untitled' }, query, host),
+    );
 
     const { publish } = operation;
     useEffect(() => {
@@ -57,11 +71,9 @@ export default function ShareText({ operation }: { operation: Operation }) {
     }, [format, publish, text, title]);
 
     return (
-        <div
-            data-enter-group
-            className="grid h-full min-h-[360px] gap-3 *:min-h-[320px] lg:grid-cols-[minmax(0,1fr)_22rem]"
-        >
+        <div data-enter-group className={SHARE_PANES}>
             <TextPane
+                wrapHeader
                 title={
                     picked === 'auto' && text.trim()
                         ? `${FORMAT[format].label} · detected`
@@ -77,27 +89,50 @@ export default function ShareText({ operation }: { operation: Operation }) {
                         aria-label="Title"
                         placeholder="Untitled"
                         title="The link’s title, the name in Library and the file name"
-                        className="mr-auto h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-sm font-semibold text-slate-900 outline-hidden transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-zinc-900"
+                        className="mr-auto h-8 min-w-20 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-sm font-semibold text-slate-900 outline-hidden transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/30 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-zinc-900"
                     />
                 }
                 action={
-                    <div data-guide="share-format">
-                        <SearchSelect
-                            label="Format"
-                            placeholder="Search formats…"
-                            empty="No format matches"
-                            value={picked}
-                            onChange={setPicked}
-                            options={[
-                                {
-                                    value: 'auto',
-                                    label: text.trim()
-                                        ? `Auto (${FORMAT[detected].label})`
-                                        : 'Auto',
-                                },
-                                ...SHARE_FORMATS.map((f) => ({ value: f, label: FORMAT[f].label })),
-                            ]}
-                        />
+                    <div className="flex items-center gap-2">
+                        <div data-guide="share-format">
+                            <SearchSelect
+                                label="Format"
+                                placeholder="Search formats…"
+                                empty="No format matches"
+                                value={picked}
+                                onChange={setPicked}
+                                options={[
+                                    {
+                                        value: 'auto',
+                                        label: text.trim()
+                                            ? `Auto (${FORMAT[detected].label})`
+                                            : 'Auto',
+                                    },
+                                    ...SHARE_FORMATS.map((f) => ({
+                                        value: f,
+                                        label: FORMAT[f].label,
+                                    })),
+                                ]}
+                            />
+                        </div>
+                        <Button
+                            size="sm"
+                            data-guide="share-action"
+                            disabled={!text.trim() || !operation.share}
+                            onClick={operation.share}
+                            title={
+                                text.trim()
+                                    ? 'Share a read-only link to this text'
+                                    : 'Add text to share it'
+                            }
+                        >
+                            <HugeiconsIcon
+                                icon={Share08Icon}
+                                size={14}
+                                className="nudge nudge-share"
+                            />
+                            Share
+                        </Button>
                     </div>
                 }
                 text={text}
@@ -108,26 +143,58 @@ export default function ShareText({ operation }: { operation: Operation }) {
                 onFileDrop={(file) => void file.text().then(setText)}
                 meta={counts(text)}
             />
-            <Panel guide="share-links" fill flush title="Your shared texts">
-                <Motion
-                    motionKey={links.length ? 'list' : 'empty'}
-                    className="flex min-h-0 flex-1 flex-col overflow-y-auto"
-                >
-                    {!links.length ? (
-                        <Empty task="text-share" title="Share the text as a link">
-                            Write or paste on the left, then press Share in the bar above. Pick how
-                            long the link works and add a password if you like. Links you make are
-                            listed here with how often they were opened.
-                        </Empty>
-                    ) : (
-                        <SharedLinks
-                            links={links}
-                            stats={stats}
-                            onStop={(l) => void stop(l)}
-                            onClearEnded={clearEnded}
-                        />
-                    )}
-                </Motion>
+            <Panel
+                guide="share-links"
+                fill
+                flush
+                title="Your shared texts"
+                settings={
+                    <span
+                        aria-live="polite"
+                        className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
+                    >
+                        {query ? `${visible.length} of ${links.length}` : links.length}
+                    </span>
+                }
+            >
+                <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
+                    <TextBox
+                        label="Search shared texts"
+                        icon={Search01Icon}
+                        type="search"
+                        placeholder="Search titles or links"
+                        value={search}
+                        onChange={(value) => {
+                            setSearch(value);
+                            if (historyList.current) historyList.current.scrollTop = 0;
+                        }}
+                    />
+                </div>
+                <div ref={historyList} className="min-h-0 flex-1 overflow-y-auto">
+                    <Motion
+                        motionKey={links.length ? 'list' : 'empty'}
+                        className="flex min-h-full flex-col"
+                    >
+                        {query && !visible.length ? (
+                            <NoMatches title="No matching shared texts">
+                                Try a different title or short link.
+                            </NoMatches>
+                        ) : !links.length ? (
+                            <Empty task="text-share" title="Share the text as a link">
+                                Write or paste on the left, then press Share beside Format. Pick how
+                                long the link works and add a password if you like. Links you make
+                                are listed here with how often they were opened.
+                            </Empty>
+                        ) : (
+                            <SharedLinks
+                                links={visible}
+                                stats={stats}
+                                onStop={(l) => void stop(l)}
+                                onClearEnded={query ? undefined : clearEnded}
+                            />
+                        )}
+                    </Motion>
+                </div>
             </Panel>
         </div>
     );

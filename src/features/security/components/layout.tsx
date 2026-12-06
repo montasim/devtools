@@ -15,6 +15,18 @@ import { cn } from '@/lib/utils';
 export const SPLIT =
     'grid h-full min-h-[360px] gap-3 @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]';
 
+export const SHARE_PANES =
+    'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
+
+export const SHORTENER_PANES =
+    'grid min-h-0 flex-1 content-start overflow-y-auto @min-[58rem]/workspace:grid-cols-[minmax(0,1fr)_18rem] @min-[58rem]/workspace:grid-rows-[minmax(0,1fr)] @min-[58rem]/workspace:overflow-hidden';
+
+export const SHORTENER_HISTORY =
+    'flex min-h-0 min-w-0 flex-col border-t border-slate-200 @min-[58rem]/workspace:border-t-0 @min-[58rem]/workspace:border-l dark:border-white/10';
+
+export const PANEL_FOOTER =
+    'flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400';
+
 /** A pane title stays to the left. Its controls wrap together at the right. */
 export function PaneControls({ children }: { children: ReactNode }) {
     return (

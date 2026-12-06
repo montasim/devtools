@@ -11,6 +11,21 @@ import { revokeShare } from '../share.functions';
 
 export type LinkState = 'live' | 'expired' | 'stopped';
 
+/** Match the stored title or destination and the link's short address. */
+export function matchesOwnedLink(
+    { title, code }: Pick<OwnedLink, 'title' | 'code'>,
+    query: string,
+    host: string,
+): boolean {
+    const text = query.toLowerCase();
+    const short = text.replace(/^https?:\/\//, '');
+    return (
+        !text ||
+        !!title?.toLowerCase().includes(text) ||
+        (!!short && `${host.toLowerCase()}/${code.toLowerCase()}`.includes(short))
+    );
+}
+
 /** Where a link stands: the server's word when it has one, else what this browser knows. */
 export function linkState(l: OwnedLink, stat?: LinkStat): LinkState {
     if (l.revoked || stat?.state === 'revoked') return 'stopped';

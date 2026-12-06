@@ -65,26 +65,30 @@ export function LegalToc(props: TocProps) {
                     On this page
                 </p>
                 <TocList {...props} className="space-y-0.5" />
-                <a
-                    href={CONTACT_URL}
-                    target="_blank"
-                    rel="noopener"
-                    className="mt-6 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm hover:border-brand-300 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand-500/40"
-                >
+                <div className="mt-6 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-white/10 dark:bg-zinc-900">
                     <HugeiconsIcon
                         icon={Message01Icon}
                         size={18}
                         className="mt-0.5 shrink-0 text-brand-600 dark:text-brand-400"
                     />
-                    <span>
+                    <span className="min-w-0">
                         <span className="block font-medium text-slate-900 dark:text-white">
                             Questions?
                         </span>
                         <span className="block text-slate-500 dark:text-slate-400">
-                            Get in touch, we reply within 30 days.
+                            Get in touch{' '}
+                            <a
+                                href={CONTACT_URL}
+                                target="_blank"
+                                rel="noopener"
+                                aria-label="Get in touch here"
+                                className="text-brand-700 underline underline-offset-2 hover:text-brand-900 dark:text-brand-300 dark:hover:text-brand-200"
+                            >
+                                here
+                            </a>
                         </span>
                     </span>
-                </a>
+                </div>
             </div>
         </aside>
     );

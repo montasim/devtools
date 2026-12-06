@@ -1,5 +1,4 @@
 import { ChatGptIcon, ClaudeIcon, GoogleGeminiIcon } from '@hugeicons/core-free-icons';
-import { toast } from 'sonner';
 
 /**
  * "Work with AI": the current result, with what the person wants done, opened in an AI assistant.
@@ -48,20 +47,4 @@ export function aiLaunch(provider: AiProvider, prompt: string): { url: string; p
         case 'gemini':
             return { url: 'https://gemini.google.com/app', paste: true };
     }
-}
-export function openAiPrompt(provider: (typeof AI_PROVIDERS)[number], prompt: string) {
-    const { url, paste } = aiLaunch(provider.id, prompt);
-    // Start the clipboard write before the new tab takes focus.
-    const copied = paste ? navigator.clipboard?.writeText(prompt) : undefined;
-    window.open(url, '_blank', 'noopener,noreferrer');
-    if (!paste) return;
-    const failed = () => toast.error('Could not copy the prompt. Copy the text from DevTools.');
-    if (!copied) {
-        failed();
-        return;
-    }
-    void copied.then(
-        () => toast.success(`Prompt copied. Paste it into ${provider.label}.`),
-        failed,
-    );
 }

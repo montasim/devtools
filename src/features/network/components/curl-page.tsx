@@ -8,11 +8,17 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { highlight } from '@/features/json/engine';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
-import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
+import {
+    BarSelect,
+    Empty,
+    Motion,
+    Panel,
+    SPLIT,
+    TextPane,
+} from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { usePreference } from '@/features/utilities/preferences';
-import { Chips } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
 import { type CurlRequest, type Language, LANGUAGES, parseCurl, convertCurl } from '../curl';
@@ -122,12 +128,15 @@ function Convert({ operation }: { operation: Operation }) {
                 fill
                 flush
                 title="Code"
-                actions={
-                    <>
-                        <Chips label="Language" value={lang} onChange={setLang} items={LANGUAGES} />
-                        {code && <CopyChip text={code} what="code" />}
-                    </>
+                settings={
+                    <BarSelect
+                        label="Language"
+                        value={lang}
+                        onChange={setLang}
+                        options={LANGUAGES}
+                    />
                 }
+                actions={code && <CopyChip text={code} what="code" />}
             >
                 <Motion
                     motionKey={!parsed ? 'empty' : parsed.error ? 'error' : `${lang}`}
@@ -139,7 +148,7 @@ function Convert({ operation }: { operation: Operation }) {
                             title="The same request in code will appear here"
                         >
                             Paste a cURL command (Copy as cURL in your browser’s network panel gives
-                            one). Choose the client you want to generate.
+                            one). Pick a client from the Language dropdown.
                         </Empty>
                     ) : parsed.error || !parsed.req ? (
                         <div className="p-4">

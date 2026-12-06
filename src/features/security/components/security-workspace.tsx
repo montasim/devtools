@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import { SAVE_FORM_ID, SaveDialog } from '@/features/json/components/save-dialog';
 import { TaskToolbar } from '@/features/json/components/task-toolbar';
 import {
@@ -13,6 +14,7 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { usePastedInput } from '@/features/library/paste-input';
+import { hasLinkToolHero, LinkToolHero } from '@/features/share/components/link-tool-hero';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import type { ShareOptions } from '@/features/share/schemas';
 import { useLibraryStore } from '@/stores/library-store';
@@ -227,6 +229,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
         <>
             {/* While a page's code loads, its task bar and its content show in outline together */}
             <Suspense fallback={<SecuritySkeleton task={task} />}>
+                <LinkToolHero task={task} />
                 <TaskToolbar
                     task={task}
                     lastTask={task}
@@ -234,6 +237,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                     canSave={canSave}
                     canShare={canShare}
                     inputEmpty={!canSave}
+                    showHeading={!hasLinkToolHero(task)}
                     emptyHint={
                         busy ? 'Working…' : 'Nothing to save or share yet — make a result first'
                     }
@@ -244,6 +248,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                 <main id="main" data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
                 </main>
+                {hasLinkToolHero(task) && <SiteFooter />}
             </Suspense>
             {library && (
                 <>

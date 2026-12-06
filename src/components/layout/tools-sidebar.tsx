@@ -7,6 +7,7 @@ import {
     PanelLeftCloseIcon,
     PanelLeftOpenIcon,
     Search01Icon,
+    StarIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useRouterState } from '@tanstack/react-router';
@@ -15,9 +16,10 @@ import { useEffect, useId, useState, type MouseEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogOverlay } from '@/components/ui/dialog';
+import { useFavoriteTools } from '@/features/catalog/favorites';
 import { ToolLink } from '@/features/catalog/tool-link';
-import { CATALOG, catalogGroupId } from '@/features/catalog/tools';
-import { taskLink, TOOLS } from '@/features/json/tasks/registry';
+import { CATALOG, catalogGroupId, type CatalogTool } from '@/features/catalog/tools';
+import { taskLink, TOOLS, type ToolId } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
 import { cn } from '@/lib/utils';
 import { openShortcuts } from '@/stores/ui-store';
@@ -42,7 +44,18 @@ const PRIMARY_LINKS = [
     },
     { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
 ] as const;
-const GROUPS = CATALOG.map((group) => ({ ...group, id: catalogGroupId(group.group) }));
+const GROUPS = CATALOG.map((group) => ({
+    ...group,
+    id: catalogGroupId(group.group),
+    icon: group.items[0].icon,
+}));
+const TOOLS_BY_ID = new Map<ToolId, CatalogTool>();
+for (const group of GROUPS) {
+    for (const item of group.items) {
+        if (item.route) TOOLS_BY_ID.set(item.route.params.tool, item);
+    }
+}
+const FAVORITES_ID = 'favorites';
 
 function ToolsNavigation({
     collapsed = false,
@@ -58,14 +71,21 @@ function ToolsNavigation({
     const path = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, '') });
     const hash = useRouterState({ select: (s) => s.location.hash });
     const tool = path.split('/')[2];
-    const active = GROUPS.find((group) =>
-        path === '/tools'
-            ? group.id === hash
-            : !!tool && group.items.some((item) => item.route?.params.tool === tool),
-    )?.id;
+    const active = tool
+        ? GROUPS.find((group) => group.items.some((item) => item.route?.params.tool === tool))?.id
+        : undefined;
     const route = tool ?? `${path}#${hash}`;
     const [selection, setSelection] = useState<{ route: string; group?: string }>();
     const expanded = collapsed ? undefined : selection?.route === route ? selection.group : active;
+    const [favorites, setFavorites] = useFavoriteTools();
+    const [favoritesExpanded, setFavoritesExpanded] = useState(true);
+    const favoriteItems = favorites.flatMap((id) => TOOLS_BY_ID.get(id) ?? []);
+    const groups = favoriteItems.length
+        ? [
+              { id: FAVORITES_ID, group: 'Favorites', icon: StarIcon, items: favoriteItems },
+              ...GROUPS,
+          ]
+        : GROUPS;
     const id = useId();
     const mod = useModKey();
     const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -127,14 +147,23 @@ function ToolsNavigation({
                 <div className="my-2 border-t border-slate-200 dark:border-white/10" />
             </div>
             <ul
-                aria-label="Tool categories"
+                aria-label="Favorites and tool categories"
                 className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-2"
             >
-                {GROUPS.map((group) => {
-                    const open = group.id === expanded;
+                {groups.map((group) => {
+                    const isFavorites = group.id === FAVORITES_ID;
+                    const open = isFavorites
+                        ? !collapsed && favoritesExpanded
+                        : group.id === expanded;
                     const listId = `${id}-${group.id}`;
                     return (
-                        <li key={group.id}>
+                        <li
+                            key={group.id}
+                            className={cn(
+                                isFavorites &&
+                                    'pb-2 after:mt-2 after:block after:border-t after:border-slate-200 dark:after:border-white/10',
+                            )}
+                        >
                             <button
                                 type="button"
                                 aria-expanded={open}
@@ -142,6 +171,10 @@ function ToolsNavigation({
                                 title={collapsed ? group.group : undefined}
                                 onClick={() => {
                                     onExpand?.();
+                                    if (isFavorites) {
+                                        setFavoritesExpanded(!open);
+                                        return;
+                                    }
                                     setSelection({ route, group: open ? undefined : group.id });
                                 }}
                                 className={cn(
@@ -151,11 +184,7 @@ function ToolsNavigation({
                                     group.id === active && ACTIVE,
                                 )}
                             >
-                                <HugeiconsIcon
-                                    icon={group.items[0].icon}
-                                    size={17}
-                                    className="shrink-0"
-                                />
+                                <HugeiconsIcon icon={group.icon} size={17} className="shrink-0" />
                                 <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>
                                     {group.group}
                                 </span>
@@ -181,26 +210,75 @@ function ToolsNavigation({
                             <ul
                                 id={listId}
                                 hidden={!open}
-                                className="mt-1 mb-2 ml-4 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/10"
+                                className={cn(
+                                    'mt-1 ml-4 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/10',
+                                    !isFavorites && 'mb-2',
+                                )}
                             >
                                 {open &&
                                     group.items.map((item) => {
-                                        const current =
-                                            !!item.route && item.route.params.tool === tool;
+                                        const itemId = item.route?.params.tool;
+                                        const current = itemId === tool && itemId !== undefined;
+                                        const favorite =
+                                            itemId !== undefined && favorites.includes(itemId);
                                         return (
-                                            <li key={item.name}>
+                                            <li
+                                                key={item.name}
+                                                className={cn(
+                                                    'group/tool flex min-w-0 items-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/5',
+                                                    current && ACTIVE,
+                                                )}
+                                            >
                                                 <ToolLink
                                                     tool={item}
                                                     onClick={item.route ? navigate : undefined}
                                                     aria-current={current ? 'page' : undefined}
                                                     className={cn(
                                                         ROW,
-                                                        'min-h-8 text-[13px]',
-                                                        current && ACTIVE,
+                                                        'min-h-8 flex-1 text-[13px] hover:bg-transparent dark:hover:bg-transparent',
+                                                        current && 'text-inherit dark:text-inherit',
                                                     )}
                                                 >
-                                                    {item.name}
+                                                    <span className="truncate">{item.name}</span>
                                                 </ToolLink>
+                                                {itemId && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        aria-label={`Favorite ${item.name}`}
+                                                        aria-pressed={favorite}
+                                                        title={
+                                                            favorite
+                                                                ? 'Remove from Favorites'
+                                                                : 'Add to Favorites'
+                                                        }
+                                                        className={cn(
+                                                            'focus-visible:-outline-offset-2',
+                                                            favorite
+                                                                ? 'text-brand-500 dark:text-brand-300'
+                                                                : '[@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover/tool:opacity-100 group-focus-within/tool:opacity-100',
+                                                        )}
+                                                        onClick={() => {
+                                                            setFavorites(
+                                                                favorite
+                                                                    ? favorites.filter(
+                                                                          (id) => id !== itemId,
+                                                                      )
+                                                                    : [...favorites, itemId],
+                                                            );
+                                                            if (!favorite)
+                                                                setFavoritesExpanded(true);
+                                                        }}
+                                                    >
+                                                        <HugeiconsIcon
+                                                            icon={StarIcon}
+                                                            fill={
+                                                                favorite ? 'currentColor' : 'none'
+                                                            }
+                                                            aria-hidden
+                                                        />
+                                                    </Button>
+                                                )}
                                             </li>
                                         );
                                     })}
@@ -231,7 +309,7 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                     collapsed ? 'flex-col gap-2 pt-4' : 'h-[68px] justify-between',
                 )}
             >
-                <Logo alwaysShowName markOnly={collapsed} />
+                <Logo alwaysShowName markOnly={collapsed} showVersion />
                 <Button
                     variant="ghost"
                     size="icon"
@@ -302,7 +380,7 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                         <DialogPrimitive.Title className="sr-only">
                             Tool navigation
                         </DialogPrimitive.Title>
-                        <Logo alwaysShowName />
+                        <Logo alwaysShowName showVersion />
                         <DialogPrimitive.Close asChild>
                             <Button variant="ghost" size="icon" aria-label="Close tool navigation">
                                 <HugeiconsIcon icon={Cancel01Icon} />

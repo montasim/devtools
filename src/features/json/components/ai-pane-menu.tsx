@@ -2,7 +2,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ContextMenu } from 'radix-ui';
 import type { ReactNode } from 'react';
 
-import { AI_PROVIDERS, aiPrompt, openAiPrompt } from '@/features/share/ai-prompt';
+import { AI_PROVIDERS, aiPrompt } from '@/features/share/ai-prompt';
+import { useAiPromptHandoff } from '@/features/share/components/ai-prompt-handoff';
 
 export function AiPaneMenu({
     children,
@@ -15,6 +16,7 @@ export function AiPaneMenu({
     text: string;
     kind: 'input' | 'result';
 }) {
+    const handoff = useAiPromptHandoff();
     return (
         <ContextMenu.Root modal={false}>
             <ContextMenu.Trigger
@@ -37,7 +39,7 @@ export function AiPaneMenu({
                         <ContextMenu.Item
                             key={provider.id}
                             onSelect={() =>
-                                openAiPrompt(provider, aiPrompt('', source, text, kind))
+                                handoff.open(provider, aiPrompt('', source, text, kind))
                             }
                             className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 outline-none select-none data-highlighted:bg-slate-100 dark:data-highlighted:bg-white/5"
                         >
@@ -47,6 +49,7 @@ export function AiPaneMenu({
                     ))}
                 </ContextMenu.Content>
             </ContextMenu.Portal>
+            {handoff.dialog}
         </ContextMenu.Root>
     );
 }

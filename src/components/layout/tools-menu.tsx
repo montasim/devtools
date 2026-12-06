@@ -4,9 +4,8 @@ import { Link } from '@tanstack/react-router';
 import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { tasksOf } from '@/features/catalog/task-chips';
 import { ToolLink } from '@/features/catalog/tool-link';
-import { CATALOG, type CatalogTool, TOOL_COUNT } from '@/features/catalog/tools';
+import { CATALOG, type CatalogTool, tasksOf, TOOL_COUNT } from '@/features/catalog/tools';
 import { TASKS, taskLink } from '@/features/json/tasks/registry';
 import { cn } from '@/lib/utils';
 
@@ -309,11 +308,12 @@ export function ToolsMenu({
                             : `${TOOL_COUNT} tools in ${CATALOG.length} categories`}
                     </span>
                     <Link
-                        to="/tools"
+                        to="/"
+                        hash="tools"
                         onClick={close}
                         className="font-medium text-brand-700 hover:underline dark:text-brand-300"
                     >
-                        Browse all
+                        Browse categories
                     </Link>
                     <span className="ml-auto hidden sm:inline">
                         Search tools, tasks and your library with{' '}

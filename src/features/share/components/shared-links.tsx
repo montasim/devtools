@@ -65,8 +65,8 @@ function LiveCard({
     const now = useNow();
     const left = link.expiresAt == null ? null : link.expiresAt - now;
     return (
-        <li className="sec-row px-3 py-1.5">
-            <div className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20">
+        <li className="sec-row grid gap-2 px-4 py-3 @min-[24rem]/shared-links:grid-cols-[minmax(0,1fr)_auto] @min-[24rem]/shared-links:items-center">
+            <div className="min-w-0">
                 <p className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate text-sm font-medium text-slate-900 dark:text-white">
                         {preview(link.title ?? '') || 'Untitled'}
@@ -84,7 +84,7 @@ function LiveCard({
                 <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                     /{link.code}
                 </p>
-                <p className="mt-2 flex items-center gap-3 text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums dark:text-slate-300">
                     <span className="flex items-center gap-1" title="Times the link was opened">
                         <HugeiconsIcon icon={ViewIcon} size={13} className="text-slate-400" />
                         {views ?? '…'} view{views === 1 ? '' : 's'}
@@ -105,31 +105,27 @@ function LiveCard({
                             ? 'No expiry'
                             : `${until(link.expiresAt)?.replace(/^in /, '')} left`}
                     </span>
-                    <span className="ml-auto text-slate-400">{ago(link.createdAt)}</span>
+                    <span className="text-slate-500 dark:text-slate-400">
+                        {ago(link.createdAt, now)}
+                    </span>
                 </p>
-                <div className="mt-2.5 flex items-center gap-2">
-                    <CopyChip text={url} what="link" label="Copy link" />
-                    <Button asChild variant="outline" size="sm" aria-label="Open the link">
-                        <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open the link"
-                        >
-                            <HugeiconsIcon icon={LinkSquare02Icon} size={14} />
-                            Open
-                        </a>
-                    </Button>
-                    <PaneButton
-                        danger
-                        className="ml-auto"
-                        onClick={onStop}
-                        title="Stop the link: it no longer opens"
-                    >
-                        <HugeiconsIcon icon={Cancel01Icon} size={14} />
-                        Stop
-                    </PaneButton>
-                </div>
+            </div>
+            <div className="flex items-center gap-1 justify-self-end">
+                <CopyChip text={url} what="link" label="Copy link" variant="ghost" />
+                <Button asChild variant="ghost" size="icon-sm" aria-label="Open the link">
+                    <a href={url} target="_blank" rel="noopener noreferrer" title="Open the link">
+                        <HugeiconsIcon icon={LinkSquare02Icon} size={14} aria-hidden />
+                    </a>
+                </Button>
+                <PaneButton
+                    danger
+                    iconOnly
+                    aria-label="Stop the link"
+                    onClick={onStop}
+                    title="Stop the link: it no longer opens"
+                >
+                    <HugeiconsIcon icon={Cancel01Icon} size={14} aria-hidden />
+                </PaneButton>
             </div>
         </li>
     );
@@ -164,15 +160,14 @@ export function SharedLinks({
     links: OwnedLink[];
     stats: Map<string, LinkStat> | null;
     onStop: (link: OwnedLink) => void;
-    onClearEnded: () => void;
+    onClearEnded?: () => void;
 }) {
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
     return (
-        <div aria-label="Shared texts">
-            <Band title="Live" count={live.length} />
+        <div aria-label="Shared texts" className="@container/shared-links">
             {live.length ? (
-                <ul className="sec-cascade py-1.5">
+                <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
                     {live.map((l) => (
                         <LiveCard
                             key={l.code}
@@ -182,22 +177,24 @@ export function SharedLinks({
                         />
                     ))}
                 </ul>
-            ) : (
+            ) : onClearEnded ? (
                 <p className="px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
                     No live links. Press Share above to make one.
                 </p>
-            )}
+            ) : null}
             {ended.length > 0 && (
                 <>
                     <Band
                         title="Ended"
                         count={ended.length}
                         action={
-                            <PaneClearButton
-                                label="Clear ended links"
-                                title="Remove ended links from this list and from Library"
-                                onClick={onClearEnded}
-                            />
+                            onClearEnded && (
+                                <PaneClearButton
+                                    label="Clear ended links"
+                                    title="Remove ended links from this list and from Library"
+                                    onClick={onClearEnded}
+                                />
+                            )
                         }
                     />
                     <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">

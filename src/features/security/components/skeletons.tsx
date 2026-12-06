@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import { SiteFooter } from '@/components/layout/site-footer';
 import {
     isSingleTask,
     keepsInLibrary,
@@ -9,9 +10,18 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { guideFor } from '@/features/guide/guides';
+import { hasLinkToolHero, LinkToolHero } from '@/features/share/components/link-tool-hero';
 import { cn } from '@/lib/utils';
 
-import { Bar, PaneControls, SPLIT } from './layout';
+import {
+    Bar,
+    PANEL_FOOTER,
+    PaneControls,
+    SHARE_PANES,
+    SHORTENER_HISTORY,
+    SHORTENER_PANES,
+    SPLIT,
+} from './layout';
 
 /*
  * Loading outlines for the security pages. Each page gets its own, built from the same parts as the
@@ -199,11 +209,15 @@ function PanelShell({
     titleW,
     actions,
     settings,
+    footer,
+    flush,
     children,
 }: {
     titleW: number;
     actions?: ReactNode;
     settings?: ReactNode;
+    footer?: ReactNode;
+    flush?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -222,9 +236,15 @@ function PanelShell({
                     </PaneControls>
                 )}
             </div>
-            <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div
+                className={cn(
+                    'flex min-h-0 flex-1 flex-col',
+                    !flush && 'panel-scroll overflow-y-auto',
+                )}
+            >
                 {children}
             </div>
+            {footer && <div className={PANEL_FOOTER}>{footer}</div>}
         </div>
     );
 }
@@ -1248,7 +1268,14 @@ function QrSkeleton() {
     return (
         <div className={SPLIT}>
             <Editor titleW={56} lines={[52]} />
-            <PanelShell titleW={56}>
+            <PanelShell titleW={56} actions={<SplitBtn />} footer={<Bone w={108} h={8} />}>
+                <Bar className="px-4">
+                    <Select label={90} w={130} />
+                    <Num label={46} w={96} />
+                    <Num label={36} w={64} />
+                    <Num label={28} w={32} />
+                    <Num label={67} w={32} />
+                </Bar>
                 <EmptyState />
             </PanelShell>
         </div>
@@ -1457,16 +1484,34 @@ function TimezoneSkeleton() {
 function ShortenerSkeleton() {
     return (
         <CardShell>
-            <Bar className="gap-x-3">
-                <Field tall />
-                <div className="flex grow items-center gap-2 sm:grow-0">
-                    <Select label={55} w={95} />
-                    <span className="ml-auto">
-                        <Btn w={89} />
-                    </span>
+            <div className={SHORTENER_PANES}>
+                <div className="flex min-h-0 min-w-0 flex-col">
+                    <Bar className="gap-x-3">
+                        <Field tall />
+                        <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
+                            <Select label={55} w={95} />
+                            <span className="ml-auto">
+                                <Btn w={89} />
+                            </span>
+                        </div>
+                    </Bar>
+                    <EmptyState card />
                 </div>
-            </Bar>
-            <EmptyState card />
+                <div className={SHORTENER_HISTORY}>
+                    <div
+                        className={cn('flex h-11 shrink-0 items-center gap-2 border-b px-4', LINE)}
+                    >
+                        <Bone w={106} h={10} />
+                        <Bone w={8} h={8} />
+                    </div>
+                    <div className={cn('flex shrink-0 border-b p-2', LINE)}>
+                        <Field />
+                    </div>
+                    <div className="px-4 py-3">
+                        <Bone w={72} h={8} />
+                    </div>
+                </div>
+            </div>
         </CardShell>
     );
 }
@@ -2453,7 +2498,14 @@ function networkSkeleton(task: TaskId): ReactNode {
                 </PanelShell>,
             );
         case 'curl-convert':
-            return split(90, 36);
+            return (
+                <div className={SPLIT}>
+                    <Editor titleW={90} lines={[]} clearOnly />
+                    <PanelShell titleW={36} settings={<Select label={55} w={78} />}>
+                        <EmptyState />
+                    </PanelShell>
+                </div>
+            );
         case 'curl-run':
             return split(
                 90,
@@ -2668,39 +2720,42 @@ function networkSkeleton(task: TaskId): ReactNode {
         case 'text-share':
             // The text pad beside your shared texts
             return (
-                <div className="grid h-full min-h-[360px] gap-3 *:min-h-[320px] lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className={SHARE_PANES}>
                     <Editor
                         titleW={32}
                         lines={[]}
                         meta={175}
                         header={
-                            // The title field, Clear, then the Format picker
+                            // The title field, Clear, then Format and Share
                             <div
                                 className={cn(
-                                    'flex h-11 shrink-0 items-center gap-2 border-b px-3 sm:px-4',
+                                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b py-[5px] pr-2 pl-4 max-sm:pr-1 max-sm:pl-3',
                                     LINE,
                                 )}
                             >
                                 <span
                                     className={cn(
-                                        'flex h-8 min-w-0 flex-1 items-center rounded-lg border bg-slate-50 px-2.5 dark:bg-white/5',
+                                        'flex h-8 min-w-20 flex-1 items-center rounded-lg border bg-slate-50 px-2.5 dark:bg-white/5',
                                         LINE,
                                     )}
                                 >
                                     <Bone w={56} h={9} />
                                 </span>
                                 <IconBtn quiet />
-                                <span className="max-sm:hidden">
-                                    <Select label={40} w={110} />
-                                </span>
-                                <span className="sm:hidden">
-                                    <Select label={40} w={75} />
+                                <span className="mr-2 ml-auto flex items-center gap-2">
+                                    <Select label={38} w={75} />
+                                    <Btn w={73} phoneW={66} />
                                 </span>
                             </div>
                         }
                     />
-                    <PanelShell titleW={130}>
-                        <EmptyState lines={3} />
+                    <PanelShell titleW={130} settings={<Bone w={8} h={8} />} flush>
+                        <div className={cn('flex shrink-0 border-b p-2', LINE)}>
+                            <Field />
+                        </div>
+                        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                            <EmptyState lines={3} />
+                        </div>
                     </PanelShell>
                 </div>
             );
@@ -3158,7 +3213,7 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                         )}
                     >
                         <Btn w={70} />
-                        <Btn w={75} />
+                        {task !== 'text-share' && <Btn w={75} />}
                     </span>
                 ) : (
                     <span className="ml-auto hidden sm:block" />
@@ -3200,10 +3255,12 @@ export const MAIN = 'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4'
 export function SecuritySkeleton({ task }: { task: TaskId }) {
     return (
         <>
+            <LinkToolHero task={task} />
             <ToolbarSkeleton task={task} library={keepsInLibrary(task)} />
             <main id="main" className={MAIN}>
                 <PageSkeleton task={task} label={TASKS[task].label} />
             </main>
+            {hasLinkToolHero(task) && <SiteFooter />}
         </>
     );
 }

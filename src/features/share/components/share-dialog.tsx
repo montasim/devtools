@@ -44,7 +44,8 @@ import type { OwnedLink } from '@/features/library/model';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
-import { AI_PROVIDERS, aiLaunch, aiPrompt, openAiPrompt } from '../ai-prompt';
+import { AI_PROVIDERS, aiLaunch, aiPrompt } from '../ai-prompt';
+import { useAiPromptHandoff } from './ai-prompt-handoff';
 import {
     COMPOSE_LIMIT,
     composeUrl,
@@ -297,24 +298,37 @@ export function ShareDialog({
                             </div>
                         </div>
                         <div className="rounded-lg border border-slate-200 dark:border-white/10">
-                            <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2.5">
-                                <Checkbox
-                                    checked={locked}
-                                    onCheckedChange={(on) => {
-                                        setLocked(on);
-                                        if (!on) setPassword('');
-                                    }}
-                                />
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={locked}
+                                onClick={() => {
+                                    setLocked(!locked);
+                                    if (locked) {
+                                        setPassword('');
+                                        setShowPw(false);
+                                    }
+                                }}
+                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5"
+                            >
                                 <HugeiconsIcon
                                     icon={SquareLock02Icon}
                                     size={14}
                                     className="text-slate-500 dark:text-slate-400"
                                 />
                                 <span className="font-medium">Require a password</span>
-                                <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">
-                                    {locked ? 'Only people you tell' : 'Off'}
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        'ml-auto text-xs',
+                                        locked
+                                            ? 'text-brand-700 dark:text-brand-300'
+                                            : 'text-slate-500 dark:text-slate-400',
+                                    )}
+                                >
+                                    {locked ? 'On' : 'Off'}
                                 </span>
-                            </label>
+                            </button>
                             {locked && (
                                 <span className="relative block border-t border-slate-200 p-2 motion-safe:animate-[drop-in_.2s_ease-out] dark:border-white/10">
                                     <label htmlFor="share-password" className="sr-only">
@@ -981,6 +995,7 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
     const def = TASKS[task];
     const source = `${TOOLS[def.tool].name} · ${def.label}`;
     const [ask, setAsk] = useState('');
+    const handoff = useAiPromptHandoff();
     // Left empty, the first quick request is what goes
     const prompt = aiPrompt(ask.trim() || AI_ASKS[0], source, text);
 
@@ -1052,10 +1067,10 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
                                 key={p.id}
                                 type="button"
                                 disabled={!text}
-                                onClick={() => openAiPrompt(p, prompt)}
+                                onClick={() => handoff.open(p, prompt)}
                                 title={
                                     paste
-                                        ? `Opens ${p.label} in a new tab and copies the prompt for you to paste`
+                                        ? `Copies the prompt and shows a link to ${p.label}`
                                         : `Opens ${p.label} in a new tab with the prompt filled in`
                                 }
                                 className="group flex flex-col items-start gap-2 rounded-xl border border-slate-200 p-3 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-50 dark:border-white/10 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/5"
@@ -1077,7 +1092,7 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
                                         {p.label}
                                     </span>
                                     <span className="block text-xs text-slate-500 dark:text-slate-400">
-                                        {paste ? 'Prompt copied to paste' : 'Prompt filled in'}
+                                        {paste ? 'Copy and paste' : 'Prompt filled in'}
                                     </span>
                                 </span>
                             </button>
@@ -1090,6 +1105,7 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
                     </p>
                 )}
             </div>
+            {handoff.dialog}
         </div>
     );
 }

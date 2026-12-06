@@ -1,33 +1,19 @@
 # DevTools
 
-**A fast toolbox for formatting, generating, testing, and inspecting developer data.**
+**Free browser-based developer tools with a REST API and an MCP server.**
 
 [![CI](https://github.com/montasim/devtools/actions/workflows/ci.yml/badge.svg)](https://github.com/montasim/devtools/actions/workflows/ci.yml)
 [![Live app](https://img.shields.io/badge/live-devtoolsn.vercel.app-000000?logo=vercel)](https://devtoolsn.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Support on SupportKori](https://img.shields.io/badge/support-SupportKori-ffdd00)](https://www.supportkori.com/montasim)
 
-DevTools puts more than 50 everyday utilities behind one searchable interface:
-JSON and text transforms, encoders, generators, network diagnostics, security
-inspectors, and reference tables. Most transformations run locally in the
-browser, while account sync, saved shares, short links, webhooks, and selected
-network checks use server-side APIs.
+DevTools brings together formatters, converters, encoders, generators, network
+diagnostics, and reference tools. Most transformations run locally in the browser.
+Sharing, URL shortening, webhook capture, and selected network checks use server
+APIs.
 
 **[Open DevTools](https://devtoolsn.vercel.app)** · Press `Ctrl+K` or `Cmd+K`
 inside the app to jump directly to a tool.
-
-> **Project status:** the public tool suite is actively deployed. Local-only
-> transforms need nothing but the browser; sharing, short links, the webhook
-> inbox and server-assisted network tools depend on the server APIs and
-> PostgreSQL. CI validates lint, TypeScript, and a production build for changes
-> targeting `main`.
-
-## Why DevTools?
-
-Small developer tasks often mean searching for many unrelated websites,
-rechecking how each handles pasted data, and losing context between tools.
-DevTools keeps those workflows in one consistent, searchable interface and
-makes the local-versus-network processing boundary explicit.
 
 ## Tool collection
 
@@ -38,22 +24,24 @@ makes the local-versus-network processing boundary explicit.
 | Generators        | UUID/ULID/NanoID, hashes, bcrypt/Argon2, RSA keys, passwords, passphrases, QR codes, sample data, and Git branch names                               |
 | Network and APIs  | Request builder, header parser, WebSocket tester, CORS checker, DNS lookup, STUN/TURN checks, webhook inbox, certificate decoding, and IP/CIDR tools |
 | References        | Regex, HTTP status, MIME and Content-Type, Unicode, ASCII, emoji, time zones, and cron expressions                                                   |
-| Browser utilities | Markdown preview, color and unit conversion, web playground, email-domain checks, spam-word checks, and RSS analysis                                 |
+| Browser utilities | Code Playground, Markdown preview, PDF tools, image editing and conversion, video metadata cleaning, and email reading                               |
 
 The task registry in [`src/features/json/tasks/registry.ts`](src/features/json/tasks/registry.ts)
-is the source of truth for the tools and their tasks; the catalogue in
+is the source of truth for the tools and their tasks. The catalogue in
 [`src/features/catalog/tools.ts`](src/features/catalog/tools.ts) feeds the
-Tools menu, the All tools page and search.
+homepage categories, sidebar, Tools menu, and search.
 
 ## Using DevTools
 
 ### Run a local transformation
 
-1. Open [DevTools](https://devtoolsn.vercel.app) and press `Ctrl+K` or `Cmd+K`.
-2. Search for a formatter, encoder, generator, parser, or reference page.
-3. Paste or generate the input and choose the relevant tab or operation.
-4. Review the result before copying or downloading it.
-5. Clear the browser state when working on a shared device.
+1. Open [DevTools](https://devtoolsn.vercel.app). Pick a quick action, expand a
+   category, or search with `Ctrl+K` or `Cmd+K`.
+2. Use **Open with a tool** on the homepage to drop a supported file or paste text
+   and get a tool suggestion. You can also enter input directly in a tool.
+3. Choose an operation, then copy, download, or save the result where available.
+4. Star a tool to pin it in Favorites. Reopen recent results from the homepage or
+   Library.
 
 ### Run a network check
 
@@ -67,24 +55,33 @@ Tools menu, the All tools page and search.
 
 ### Save or share work
 
-Save keeps a result in your Library, in this browser only. Share creates a
-read-only link (optionally expiring and password-protected), stored on the
-server; links can be revoked from the Library at any time.
+Save keeps a result in Library on the current browser. Share creates a read-only
+link that can expire or require a password. Search shared texts by title or short
+link, and search shortened URLs by destination or short link. Revoke links from
+their history or Library.
+
+### Use the REST API or MCP server
+
+Get a key from [API keys](https://devtoolsn.vercel.app/api-keys). Supported REST
+operations use `POST /api/v1/tools/<tool>/<task>` with the key as a bearer token.
+See the [OpenAPI specification](https://devtoolsn.vercel.app/api/v1/openapi.json)
+for endpoints and request schemas.
+
+The [MCP page](https://devtoolsn.vercel.app/mcp) provides setup for Claude, Cursor,
+VS Code, and other Streamable HTTP clients. The server runs at `/api/mcp`, uses
+the same key as the REST API, and provides a searchable list of MCP tool names
+in the app.
 
 ## Privacy boundary
 
-“Browser-based” does not mean every feature is offline. The boundary is:
-
 - Formatters, encoders, generators, parsers, and most reference tools process
   their current input in the browser.
-- API, WebSocket, DNS, CORS, IP, STUN/TURN, email-domain, leaked-password, RSS,
-  and webhook utilities necessarily contact the selected target or a server
-  endpoint.
+- REST API and MCP requests execute on the server. Network tools such as
+  WebSocket, DNS, CORS, RSS, and webhooks contact a target or server endpoint.
 - Creating a share link or a shortened URL stores the submitted state in
   PostgreSQL. Password-protected shares store a password hash, but their
   content is still held server-side.
-- The Library (saved items and recent work) and preferences stay in local
-  storage in that browser.
+- Saved items, recent work, favorites, and preferences stay in the current browser.
 
 Do not paste credentials, production private keys, personal data, or classified
 content into a networked workflow. Inspect the destination before sending an
@@ -106,6 +103,7 @@ API or WebSocket request.
 ## Platform features
 
 - Command palette (`Ctrl+K` / `Cmd+K`) across tools, tasks and the Library
+- Homepage quick actions, file routing, favorites, and recent work
 - Library of saved items, shared links and recent work, with stats
 - Expiring, optionally password-protected share links
 - URL shortening with click counts
@@ -158,6 +156,7 @@ the host provides the same variables. [`.env.example`](.env.example) lists them:
 | `pnpm start`                                              | Serve the production build                                  |
 | `pnpm lint` / `pnpm lint:fix`                             | Run ESLint / apply safe fixes                               |
 | `pnpm typecheck`                                          | Check TypeScript without emitting files                     |
+| `pnpm check:api` / `pnpm check:mcp`                       | Check the REST and MCP tool contracts                       |
 | `pnpm format` / `pnpm format:check`                       | Rewrite / check formatting with Prettier                    |
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations and studio                               |
 | `pnpm email:art`                                          | Redraw the animated email header (`public/email/share.gif`) |

@@ -234,7 +234,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Convert: pick a language',
-                body: 'Pick a client. The summary above the code shows the method, address, header and form counts, and options that need attention.',
+                body: 'Pick a client from the Language dropdown in the Code header. The summary above the code shows the method, address, header and form counts, and options that need attention.',
             },
             {
                 title: 'Test: send it',

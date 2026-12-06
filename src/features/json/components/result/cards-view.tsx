@@ -16,6 +16,7 @@ export function CopyChip({
     className,
     iconOnly = true,
     label = 'Copy',
+    variant = 'primary',
 }: {
     text: string;
     what: string;
@@ -24,17 +25,22 @@ export function CopyChip({
     className?: string;
     /** Just the icon (tight cards); the tooltip and screen readers still say what it copies. */
     iconOnly?: boolean;
+    variant?: 'primary' | 'ghost';
 }) {
     const { copy, copied: done } = useCopy();
     const actionLabel = label === 'Copy' ? `Copy ${what}` : label;
     return (
         <Button
-            variant="primary"
+            variant={variant}
             size={iconOnly ? 'icon-sm' : 'sm'}
             title={actionLabel}
             aria-label={actionLabel}
             onClick={() => void copy(text, what)}
-            className={cn(!iconOnly && 'px-3', done && 'copied', className)}
+            className={cn(
+                !iconOnly && 'px-3',
+                done && (variant === 'ghost' ? 'text-brand-700 dark:text-brand-300' : 'copied'),
+                className,
+            )}
         >
             <HugeiconsIcon key={String(done)} icon={done ? Tick02Icon : Copy01Icon} size={14} />
             {!iconOnly && <span>{done ? 'Copied' : label}</span>}

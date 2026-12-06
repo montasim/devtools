@@ -28,7 +28,7 @@ import { useDownload } from '@/features/json/download/use-download';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { cn } from '@/lib/utils';
 
-import { PaneControls } from './layout';
+import { PANEL_FOOTER, PaneControls } from './layout';
 import type { Report } from './security-workspace';
 import { textFormats } from './text-formats';
 
@@ -188,6 +188,7 @@ export function Panel({
     title,
     actions,
     settings,
+    footer,
     children,
     className,
     fill,
@@ -198,6 +199,7 @@ export function Panel({
     actions?: ReactNode;
     /** Settings shown with the result actions at the right of the header. */
     settings?: ReactNode;
+    footer?: ReactNode;
     children: ReactNode;
     className?: string;
     fill?: boolean;
@@ -235,6 +237,7 @@ export function Panel({
             >
                 {children}
             </div>
+            {footer && <footer className={PANEL_FOOTER}>{footer}</footer>}
         </section>
     );
 }
@@ -363,6 +366,7 @@ export function TextPane({
     colour,
     heading,
     action,
+    wrapHeader,
     wrap,
     className,
 }: {
@@ -384,6 +388,8 @@ export function TextPane({
     colour?: EditorColour;
     /** In place of the title in the header (a field for the title, say); the title still names the pane. */
     heading?: ReactNode;
+    /** Allow the header controls to wrap when the title and actions need more room. */
+    wrapHeader?: boolean;
     /** Start with Wrap lines on. */
     wrap?: boolean;
     className?: string;
@@ -396,7 +402,11 @@ export function TextPane({
             {onImport && <PaneImportButton onClick={onImport} />}
             <PaneClearButton onClick={() => setText('')} disabled={!text} />
 
-            {action && <span className="mr-2 flex items-center">{action}</span>}
+            {action && (
+                <span className={cn('mr-2 flex items-center', wrapHeader && 'ml-auto')}>
+                    {action}
+                </span>
+            )}
         </>
     );
     return (
@@ -413,7 +423,7 @@ export function TextPane({
                 heading={
                     heading ?? <h2 className="mr-auto shrink-0 text-sm font-semibold">{title}</h2>
                 }
-                wrapHeader={compact}
+                wrapHeader={wrapHeader || compact}
                 actions={
                     compact ? (
                         <PaneControls>
