@@ -89,13 +89,25 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 
 Every tool page gets a REST API that does everything the page does (the JSON tool is the model).
 
-**Exception: the image tools** (resize, compress, convert, favicons, palette, EXIF) and the **QR
+**Exception: the video metadata cleaner**. It inspects and rewrites local files in the browser, like the image tools.
+
+**Exception: Mermaid rendering and PNG export**. Diagram rendering uses the browser DOM and canvas. The REST API exposes the editable flowchart structure.
+
+**Exception: the image tools** (resize, compress, convert, edit, favicons, palette, EXIF) and the **QR
 reader** have no API. They work on the user's files in the browser and never upload them; an API
 would mean sending images to the server.
 A new page that only works on local files can be exempt in the same way: say so here.
 
+**Exception: PDF tools** reads, edits, renders and exports local files on the device. It has no REST API or Library entry for source files.
+
+**Exception: redaction restoration** uses an in-memory map of original secrets. The REST API returns redacted text and counts. Restore stays on the device.
+
+**Exception: Email reader** opens EML and Outlook MSG files locally. It has no REST API or Library entry for messages and attachments.
+
 **Exception: the HAR viewer** works with HAR files opened on the user's device. Raw captures can
 contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.
+
+**Exception: stopwatch and standalone JavaScript execution**. Elapsed time belongs to the browser session, and arbitrary JavaScript runs only inside the isolated browser runner. Media metadata and checksum file inputs are local; checksum text and hex have a REST API.
 
 **Exception: the hash cost tester** (`password-cost`) has no API. It times hashing on the user's
 device; timing the shared server says nothing about the user's own server, and would be an easy

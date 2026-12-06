@@ -111,11 +111,11 @@ function RegexTest({ operation }: { operation: Operation }) {
                     setText={setText}
                     placeholder="The text to search"
                     onFileDrop={(file) => void file.text().then(setText)}
-                    top={
-                        <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
+                    settings={
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                             <div
                                 data-guide="regex-pattern"
-                                className="flex flex-wrap items-center gap-2"
+                                className="flex min-w-0 flex-wrap items-center gap-2"
                             >
                                 <TextBox
                                     label="Pattern"
@@ -125,7 +125,7 @@ function RegexTest({ operation }: { operation: Operation }) {
                                     placeholder="e.g. \d{3}-\d{4}"
                                     mono
                                     invalid={error ? 'Invalid' : undefined}
-                                    className="min-w-56 flex-1 sm:max-w-none"
+                                    className="min-w-36 flex-1 sm:max-w-none"
                                 />
                                 <div
                                     role="group"
@@ -147,7 +147,7 @@ function RegexTest({ operation }: { operation: Operation }) {
                                     ))}
                                 </div>
                             </div>
-                            <div data-guide="regex-replace" className="flex">
+                            <div data-guide="regex-replace" className="flex min-w-36 flex-1">
                                 <TextBox
                                     label="Replace with"
                                     icon={SearchReplaceIcon}

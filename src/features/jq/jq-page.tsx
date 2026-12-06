@@ -100,31 +100,33 @@ export default function JqPage({ operation }: { operation: Operation }) {
                         </>
                     )
                 }
+                settings={
+                    <>
+                        <TextBox
+                            label="jq filter"
+                            icon={FilterIcon}
+                            value={filter}
+                            onChange={setFilter}
+                            placeholder=".items[] | select(.price < 10) | .name"
+                            mono
+                            className="min-w-36 basis-auto sm:max-w-none"
+                        />
+                        {JQ_FLAGS.map((f) => (
+                            <label
+                                key={f.value}
+                                title={f.title}
+                                className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                <Checkbox
+                                    checked={flags.includes(f.value)}
+                                    onCheckedChange={(on) => toggle(f.value, on)}
+                                />
+                                {f.label}
+                            </label>
+                        ))}
+                    </>
+                }
             >
-                <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 px-3 py-2 dark:border-white/10">
-                    <TextBox
-                        label="jq filter"
-                        icon={FilterIcon}
-                        value={filter}
-                        onChange={setFilter}
-                        placeholder=".items[] | select(.price < 10) | .name"
-                        mono
-                        className="basis-full sm:basis-full"
-                    />
-                    {JQ_FLAGS.map((f) => (
-                        <label
-                            key={f.value}
-                            title={f.title}
-                            className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
-                        >
-                            <Checkbox
-                                checked={flags.includes(f.value)}
-                                onCheckedChange={(on) => toggle(f.value, on)}
-                            />
-                            {f.label}
-                        </label>
-                    ))}
-                </div>
                 <Motion
                     motionKey={
                         operation.busy && !result ? 'busy' : error ? 'error' : reportKey(result)

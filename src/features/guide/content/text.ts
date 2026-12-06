@@ -3,12 +3,154 @@ import type { TaskId, ToolId } from '@/features/json/tasks/registry';
 import type { Guide } from '../guides';
 
 export const tools: Partial<Record<ToolId, Guide>> = {
+    'video-metadata': {
+        intro: 'Inspect and clean video metadata without re-encoding.',
+        steps: [
+            {
+                title: 'Open video',
+                body: 'Select Import and choose an MP4, MOV, M4V, 3GP, MKV or WebM file.',
+            },
+            {
+                title: 'Inspect and clean',
+                body: 'Inspect metadata, review the removal settings, then select Clean. The result is rescanned.',
+            },
+            {
+                title: 'Download',
+                body: 'Download the clean copy. Check any warnings about an incomplete scan.',
+            },
+        ],
+        settings: [
+            { name: 'Clear dates', about: 'Remove supported recording dates.' },
+            { name: 'Remove metadata tracks', about: 'Remove supported extra metadata tracks.' },
+            { name: 'Keep fonts', about: 'Retain supported attached fonts.' },
+        ],
+        tips: ['Files stay local. Video content bytes are preserved.'],
+    },
+    mermaid: {
+        intro: 'Render Mermaid diagrams and edit supported flowcharts visually.',
+        steps: [
+            { title: 'Enter Mermaid', body: 'Paste Mermaid source. Preview updates as you type.' },
+            {
+                title: 'Draw a flowchart',
+                body: 'Switch Mode to Draw flowchart to add or remove nodes, change their labels and shapes, or connect two nodes.',
+            },
+            { title: 'Export', body: 'Copy SVG or download SVG, PNG, or the Mermaid source.' },
+        ],
+        settings: [
+            { name: 'Mode', about: 'Preview renders Mermaid. Draw edits supported flowcharts.' },
+            { name: 'Theme', about: 'Set the preview colors.' },
+            { name: 'Zoom', about: 'Scale the preview.' },
+            { name: 'Direction', about: 'Choose the flowchart orientation.' },
+            { name: 'Shape', about: 'Change the selected node shape.' },
+        ],
+        tips: ['Flowchart subgraphs are edited in source.'],
+    },
+    'db-diagram': {
+        intro: 'Edit a database schema from text or on a canvas.',
+        steps: [
+            {
+                target: 'db-source',
+                title: 'Enter your schema',
+                body: 'In the editor header, choose Source, then paste DBML or use Import for Mermaid ER or SQL.',
+            },
+            {
+                target: 'db-add-table',
+                title: 'Edit the diagram',
+                body: 'Add a table or select a table to rename it and edit its columns. Drag handles to connect tables.',
+            },
+            {
+                target: 'db-export',
+                title: 'Export',
+                body: 'Use the SQL selector in the diagram header to choose a dialect, then use Download to export SQL, DBML, Mermaid, SVG, or JSON.',
+            },
+        ],
+        settings: [
+            { name: 'Source', about: 'Choose DBML, Mermaid ER or the SQL dialect.' },
+            { name: 'SQL dialect', about: 'Choose the dialect used when exporting SQL.' },
+            {
+                name: 'Column',
+                about: 'Choose the field to edit. Drag between column handles to add relationships.',
+            },
+            { name: 'Primary key, Not null, Unique', about: 'Set flags on the selected column.' },
+        ],
+        tips: [],
+    },
+    asn1: {
+        intro: 'Inspect definite-length ASN.1 DER or BER.',
+        steps: [
+            {
+                title: 'Enter data',
+                body: 'Paste encoded data or select Import for binary DER.',
+            },
+            {
+                title: 'Explore the tree',
+                body: 'Inspect, then expand a row to see the bytes and child elements.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Format',
+                about: 'Choose Hex, PEM or Base64 for pasted input. A local file is read as binary.',
+            },
+        ],
+        tips: [
+            'Decoded fields can contain private material. Save and Share are disabled for this tool.',
+        ],
+    },
+    checksum: {
+        intro: 'Calculate a CRC or work with Luhn check digits.',
+        steps: [
+            {
+                title: 'Choose a task',
+                body: 'Use CRC checksum for bytes or Luhn check digit for digit strings.',
+            },
+            {
+                target: 'checksum-options',
+                title: 'Choose the settings',
+                body: 'Use the dropdowns in the editor header to choose a CRC preset and encoding, or set the Luhn mode.',
+            },
+            {
+                target: 'conversion-run',
+                title: 'Calculate',
+                body: 'Enter the input and choose Calculate.',
+            },
+        ],
+        settings: [
+            { name: 'Preset', about: 'Select one of six CRC variants.' },
+            {
+                name: 'Encoding',
+                about: 'Treat pasted input as UTF-8 or hex. Import reads local file bytes directly.',
+            },
+            { name: 'Mode', about: 'Generate a check digit or validate a complete digit string.' },
+        ],
+        tips: [],
+    },
+    stopwatch: {
+        intro: 'Track elapsed time and record lap splits, or count down from a preset or custom duration.',
+        steps: [
+            {
+                title: 'Stopwatch',
+                body: 'Select Stopwatch, then Start. Use Lap to record a split.',
+            },
+            {
+                title: 'Timer',
+                body: 'Select Timer and choose a preset, or select Custom and enter Minutes and Seconds. Select Start to count down. The timer displays Time’s up! at zero.',
+            },
+            {
+                title: 'Pause or reset',
+                body: 'Pause freezes the clock and Resume continues. Reset clears stopwatch laps or restores the timer to its selected duration so you can change it.',
+            },
+            { title: 'Export', body: 'Copy recorded laps or download the CSV.' },
+        ],
+        settings: [],
+        tips: ['Use 25 min for a Pomodoro focus session and 5 min for a short break.'],
+    },
     text: {
         intro: 'Change the case of text, clean it up line by line, or compare two texts.',
         steps: [
             {
                 title: 'Pick the job',
-                body: 'Change case converts every line, Clean up tidies lines, and Diff compares two texts line by line.',
+                body: 'Change case converts each line, Clean up tidies lines, AI text cleaner normalizes copied text, and Diff compares two texts.',
             },
             {
                 title: 'Paste your text',
@@ -473,12 +615,70 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
         tips: ['Every record is made up: safe for demos and tests, never real people.'],
     },
+    'token-counter': {
+        intro: 'Count text tokens locally and check how much context the input and expected reply will use.',
+        steps: [
+            {
+                title: 'Set the context',
+                target: 'token-settings',
+                body: 'Enter the context window and expected output size, both in tokens.',
+            },
+            {
+                title: 'Count your text',
+                target: 'token-count',
+                body: 'Paste the text and press Count tokens. The input count uses o200k_base.',
+            },
+            {
+                title: 'Review the counts',
+                target: 'token-result',
+                body: 'Check context use and the estimates for Claude, Gemini and Llama. Save or Share keeps only the counts.',
+            },
+        ],
+        settings: [
+            { name: 'Context window', about: 'The total token capacity, default 128,000.' },
+            { name: 'Expected output', about: 'Tokens reserved for the reply, default zero.' },
+        ],
+        tips: [
+            'The result counts raw text. Chat framing, tool definitions and other provider overhead are outside the count.',
+        ],
+    },
+    pdf: {
+        intro: 'Arrange pages from PDFs and images, and export them on your device.',
+        steps: [
+            {
+                title: 'Open files',
+                target: 'pdf-open',
+                body: 'Select Import and choose one or more PDFs or images. Files stay in the browser.',
+            },
+            {
+                title: 'Arrange the output',
+                target: 'pdf-arrange',
+                body: 'Select which pages to include. Use the arrows to move a page, rotate it or remove it.',
+            },
+            {
+                title: 'Save the result',
+                target: 'pdf-export',
+                body: 'Download the selected pages as a single PDF, individual PDFs in a ZIP, or PNG or JPG images.',
+            },
+        ],
+        settings: [
+            { name: 'Include page', about: 'A checked page is included in the export.' },
+            {
+                name: 'Image resolution',
+                about: '72, 150 or 300 DPI for PNG and JPG. Large pages are scaled to fit the rendering limit.',
+            },
+        ],
+        tips: [
+            'The workspace accepts up to 100 MB and 250 pages. Image export accepts up to 40 selected pages.',
+            'Open an unencrypted copy of password-protected PDFs. Newly exported PDFs do not copy source document metadata.',
+        ],
+    },
     image: {
-        intro: 'Resize, compress and convert images, make favicons, and find a picture’s colours, all in your browser.',
+        intro: 'Resize, compress, edit and convert images, make favicons, and find a picture’s colours, all in your browser.',
         steps: [
             {
                 title: 'Open an image',
-                body: 'Drop an image on the Image panel, press Choose, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
+                body: 'Drop an image on the Image panel, select Import, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
             },
             {
                 title: 'Resize, Compress or Convert',
@@ -504,11 +704,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'Format',
-                about: 'PNG (lossless, keeps transparency), JPEG (no transparency: a white background) or WebP.',
+                about: 'PNG (lossless, keeps transparency), JPEG (white background), WebP or AVIF.',
             },
             {
                 name: 'Quality',
-                about: 'Compress, for JPEG and WebP: lower is smaller, with more visible loss. PNG has no quality to set.',
+                about: 'Compress, for JPEG, WebP and AVIF: lower is smaller, with more visible loss. PNG has no quality to set.',
             },
             { name: 'To', about: 'Convert: the format to save in.' },
             { name: 'Show', about: 'Favicon: the Icons, or the HTML and manifest to use them.' },
@@ -522,12 +722,177 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    'image-metadata-clean': {
+        intro: 'Inspect image metadata and export clean copies locally.',
+        steps: [
+            {
+                title: 'Open images',
+                body: 'Select Import or drop files into the list. Select a file in the list to see its results.',
+            },
+            {
+                title: 'Inspect or clean',
+                body: 'Inspect shows findings. Clean builds a copy and rescans supported output.',
+            },
+            {
+                title: 'Download',
+                body: 'Choose a clean copy or the ZIP of all successful results.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Output',
+                about: 'Original format removes metadata without re-encoding JPEG, PNG or WebP. Choose another format to re-encode through the image converter.',
+            },
+            { name: 'Keep color profile', about: 'Retain color profile data in Original format.' },
+            {
+                name: 'Keep orientation',
+                about: 'Retain a minimal orientation tag in Original format.',
+            },
+            { name: 'Quality', about: 'Set encoder quality for lossy output.' },
+        ],
+        tips: ['Up to 25 files and 30 MB per file.'],
+    },
+
+    'xml-inspect': {
+        intro: 'Query XML using XPath.',
+        steps: [
+            { title: 'Enter XML', body: 'Paste an XML document.' },
+            { title: 'Choose an XPath', body: 'Enter an XPath expression and select Inspect.' },
+        ],
+        settings: [
+            {
+                name: 'XPath',
+                about: 'Leave blank to show the complete document. Queries can return nodes, text, numbers or booleans.',
+            },
+            { name: 'Namespaces', about: 'Use one prefix=URI mapping per line.' },
+        ],
+        tips: [],
+    },
+    'cert-details': {
+        intro: 'Decode certificates and CSRs and check signatures between certificates in a supplied bundle.',
+        steps: [
+            {
+                title: 'Enter a certificate',
+                body: 'Paste PEM or Base64 DER, or select Import. Choose Decode.',
+            },
+            {
+                title: 'Read the report',
+                body: 'Review names, validity, extensions, fingerprints and chain signatures.',
+            },
+        ],
+        settings: [],
+        tips: ['Chain signatures do not establish browser trust or check revocation.'],
+    },
+    'web-run-js': {
+        intro: 'Run JavaScript locally in an isolated worker.',
+        steps: [
+            {
+                title: 'Enter code',
+                body: 'Enter JavaScript, then select Run. You can use await at the top level.',
+            },
+            {
+                title: 'Read the console',
+                body: 'Console messages, a returned value or an error appear on the right. Stop ends the current run.',
+            },
+        ],
+        settings: [],
+        tips: ['Network calls are blocked. Each run has five seconds.'],
+    },
+    'html-jsx': {
+        intro: 'Convert pasted HTML into JSX.',
+        steps: [
+            { title: 'Enter markup', body: 'Paste HTML and select Convert.' },
+            {
+                title: 'Review the JSX',
+                body: 'Copy the output or download it. Replace any placeholder event handlers.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Wrap in component',
+                about: 'Return JSX from a named exported React function.',
+            },
+            { name: 'Component name', about: 'Enter a name beginning with a capital letter.' },
+        ],
+        tips: [],
+    },
+    'svg-css': {
+        intro: 'Convert SVG into data URIs and ready-to-use snippets.',
+        steps: [
+            { title: 'Open SVG', body: 'Paste SVG or select Import.' },
+            {
+                title: 'Convert and review',
+                body: 'Compare URI byte counts, preview the cleaned image, and copy CSS or HTML.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Optimize SVG',
+                about: 'Run SVGO after removing active markup and external references.',
+            },
+        ],
+        tips: [],
+    },
+    'text-ai-clean': {
+        intro: 'Remove common formatting artifacts from copied text.',
+        steps: [
+            {
+                title: 'Paste text',
+                body: 'Paste the text to clean. The result updates as you type.',
+            },
+            {
+                title: 'Choose Steps',
+                body: 'Toggle the cleanup rules to match what you want to keep.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Steps',
+                about: 'Remove invisible characters, Normalize spaces, Straighten quotes and ellipses, Replace long dashes, Remove common Markdown, Remove citation markers, and Trim whitespace.',
+            },
+        ],
+        tips: [
+            'Markdown and citation cleanup preserve inline and fenced code. The cleaner preserves emoji and script joiners.',
+        ],
+    },
+    'image-edit': {
+        intro: 'Crop, rotate or flip an image locally.',
+        steps: [
+            {
+                title: 'Set the crop',
+                target: 'image-crop',
+                body: 'Choose an image, then enter the crop’s position and size in original image pixels.',
+            },
+            {
+                title: 'Rotate or flip',
+                target: 'image-transform',
+                body: 'Adjust the crop with Rotate 90°, Flip horizontal or Flip vertical. Reset restores the full image.',
+            },
+            {
+                title: 'Download',
+                target: 'image-edit-result',
+                body: 'Choose Format and download the preview as PNG, JPEG, WebP or AVIF.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Left, Top, Crop width and Crop height',
+                about: 'The crop rectangle in original image pixels.',
+            },
+            {
+                name: 'Rotate 90°, Flip horizontal and Flip vertical',
+                about: 'Apply the transform after cropping.',
+            },
+            { name: 'Format', about: 'The default format for the Download button.' },
+        ],
+        tips: ['The preview and exported picture use the same crop.'],
+    },
     'image-exif': {
         intro: 'See what a photo says about itself (camera, date, place), and save a copy without it.',
         steps: [
             {
                 title: 'Open a photo',
-                body: 'Drop it on the Image panel, press Choose, or paste it. It is read in your browser and never uploaded.',
+                body: 'Drop it on the Image panel, select Import, or paste it. It is read in your browser and never uploaded.',
             },
             {
                 title: 'Read the metadata',
@@ -554,7 +919,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Open an image',
-                body: 'Drop it on the Image panel, press Choose, or paste a screenshot. It is never uploaded.',
+                body: 'Drop it on the Image panel, select Import, or paste a screenshot. It is never uploaded.',
             },
             {
                 title: 'Read the swatches',

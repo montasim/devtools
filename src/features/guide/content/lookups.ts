@@ -230,11 +230,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste the command',
-                body: 'Paste a cURL command. Copy as cURL in your browser’s network panel gives one. Both tasks share the same command.',
+                body: 'Paste a cURL command. Convert understands POSIX shells and Chrome’s Copy as cURL (cmd) output.',
             },
             {
                 title: 'Convert: pick a language',
-                body: 'Pick fetch, axios, Python, Go, HTTPie or PowerShell. A line above the code shows the method, address, and how many headers and form fields were read.',
+                body: 'Pick a client. The summary above the code shows the method, address, header and form counts, and options that need attention.',
             },
             {
                 title: 'Test: send it',
@@ -248,8 +248,9 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         settings: [
             {
                 name: 'Language (Convert)',
-                about: 'fetch, axios, Python, Go, HTTPie or PowerShell: the code the command is turned into.',
+                about: 'Choose fetch, axios, Node.js, Python, Go, PHP, Rust, HTTPie or PowerShell.',
             },
+            { name: 'Async Rust', about: 'Use the async reqwest client with Tokio.' },
         ],
         tips: [
             'Test reaches public addresses only, not localhost or your network.',

@@ -221,10 +221,8 @@ function JwtDecode({ operation }: { operation: Operation }) {
                 setText={setToken}
                 placeholder="Paste a token: eyJhbGciOi…"
                 meta={d ? `${alg || 'no alg'} · ${token.trim().length} characters` : undefined}
-                // The key to verify with sits in the header, beside the token's name
-                heading={
-                    <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
-                        <h2 className="shrink-0 text-sm font-semibold">JWT</h2>
+                settings={
+                    <>
                         <SecretBox
                             label={isHmac(alg) ? 'Secret' : 'Public key'}
                             placeholder={
@@ -236,9 +234,9 @@ function JwtDecode({ operation }: { operation: Operation }) {
                             }
                             value={key}
                             onChange={setKey}
-                            className="basis-auto sm:max-w-none"
+                            className="w-44 flex-none basis-auto sm:w-56"
                         />
-                    </div>
+                    </>
                 }
                 footer={keyError && <FieldError message={keyError} className="px-3.5 py-2" />}
             />
@@ -382,10 +380,8 @@ function JwtSign({ operation }: { operation: Operation }) {
                 setText={setPayload}
                 placeholder='{ "sub": "1234567890" }'
                 colour="json"
-                heading={
-                    <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
-                        {/* On phones the key needs the room; the editor is still named Payload */}
-                        <h2 className="shrink-0 text-sm font-semibold max-sm:sr-only">Payload</h2>
+                settings={
+                    <>
                         <span className="shrink-0">
                             <BarSelect
                                 label="Algorithm"
@@ -404,9 +400,9 @@ function JwtSign({ operation }: { operation: Operation }) {
                             }
                             value={key}
                             onChange={setKey}
-                            className="basis-auto sm:max-w-none"
+                            className="w-44 flex-none basis-auto sm:w-56"
                         />
-                    </div>
+                    </>
                 }
                 footer={
                     <div className="grid gap-1 px-3 py-2">

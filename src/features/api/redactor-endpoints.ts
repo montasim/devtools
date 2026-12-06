@@ -1,6 +1,8 @@
-import { redactText } from '@/features/security/redact';
+import { z } from 'zod';
 
-import { type Endpoint, noOptions } from './endpoint';
+import { redactText, type RedactionStyle } from '@/features/security/redact';
+
+import type { Endpoint } from './endpoint';
 
 export const REDACTOR_ENDPOINTS: Endpoint[] = [
     {
@@ -11,10 +13,18 @@ export const REDACTOR_ENDPOINTS: Endpoint[] = [
             'Mask common credentials and email addresses. Review the output for sensitive values the patterns miss.',
         input: 'text',
         output: 'text',
-        options: noOptions,
+        options: z
+            .object({
+                style: z.enum(['mask', 'placeholder']).default('mask'),
+                personalData: z.boolean().default(false),
+            })
+            .strict(),
         secretReply: true,
-        run: (_options, input) => {
-            const { output, count } = redactText(input);
+        run: (options, input) => {
+            const { output, count } = redactText(input, {
+                style: options.style as RedactionStyle,
+                personalData: options.personalData === true,
+            });
             return {
                 view: { kind: 'code', text: output, language: 'text' },
                 copy: output,

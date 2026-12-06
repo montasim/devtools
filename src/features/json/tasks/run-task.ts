@@ -22,6 +22,7 @@ import {
     parseJs,
     toCode,
     CODE_FILE,
+    codeLanguage,
     toXML,
     toYAML,
     unescapeJsonString,
@@ -74,6 +75,7 @@ import {
     type SqlDialect,
     unescapeSqlString,
 } from '../engine';
+import { cleanAiText } from '../engine/ai-text';
 import { diagramSvg, sqlDiagram } from '../engine/sql-diagram';
 import { queryJsonPath } from '../engine/jsonpath';
 import type { LineCounter } from 'yaml';
@@ -426,16 +428,10 @@ export function runTask(
         case 'json-code': {
             const lang = options.codeLanguage ?? 'go';
             const root = options.rootName || 'Root';
-            const { code: s, types } = toCode(v, lang, root);
-            return code(
-                s,
-                lang === 'zod' ? 'typescript' : 'text',
-                CODE_FILE[lang](root),
-                'text/plain',
-                {
-                    meta: `${types} type${types === 1 ? '' : 's'}`,
-                },
-            );
+            const { code: s, types } = toCode(v, lang, root, options);
+            return code(s, codeLanguage(lang), CODE_FILE[lang](root), 'text/plain', {
+                meta: `${types} type${types === 1 ? '' : 's'}`,
+            });
         }
         case 'yaml':
             return code(toYAML(v), 'yaml', 'data.yaml', 'text/yaml');
@@ -870,6 +866,10 @@ export function runTask(
         case 'text-case': {
             const s = convertCase(input.text, options.textCase);
             return code(s, 'text', 'text.txt', 'text/plain', { meta: sizeLabel(s) });
+        }
+        case 'text-ai-clean': {
+            const text = cleanAiText(input.text, options.aiClean);
+            return code(text, 'text', 'cleaned.txt', 'text/plain', { meta: sizeLabel(text) });
         }
         case 'text-clean': {
             const s = cleanText(input.text, options.textClean);

@@ -18,7 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { EditorColour } from '@/features/json/components/code-editor';
-import { EditorPanel, PaneButton } from '@/features/json/components/editor-panel';
+import { EditorPanel, PaneButton, PaneImportButton } from '@/features/json/components/editor-panel';
 import { BOX, FIELD } from '@/features/json/components/quick-input';
 import { Centered } from '@/features/json/components/result/states';
 import { ResultTransition } from '@/features/json/components/result-transition';
@@ -30,6 +30,7 @@ import { useDownload } from '@/features/json/download/use-download';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { cn } from '@/lib/utils';
 
+import { PaneControls } from './layout';
 import type { Report } from './security-workspace';
 import { textFormats } from './text-formats';
 
@@ -79,6 +80,7 @@ export function BarSelect<T extends string>({
     options,
     disabled,
     hideLabel,
+    guide,
 }: {
     label: string;
     value: T;
@@ -87,9 +89,13 @@ export function BarSelect<T extends string>({
     disabled?: boolean;
     /** Name it for screen readers only (a panel header, where the value says enough). */
     hideLabel?: boolean;
+    guide?: string;
 }) {
     return (
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div
+            data-guide={guide}
+            className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+        >
             {!hideLabel && (
                 <span aria-hidden className="whitespace-nowrap">
                     {label}
@@ -183,6 +189,7 @@ export function Empty({
 export function Panel({
     title,
     actions,
+    settings,
     children,
     className,
     fill,
@@ -191,6 +198,8 @@ export function Panel({
 }: {
     title: string;
     actions?: ReactNode;
+    /** Settings shown with the result actions at the right of the header. */
+    settings?: ReactNode;
     children: ReactNode;
     className?: string;
     fill?: boolean;
@@ -207,9 +216,14 @@ export function Panel({
                 fill && 'min-h-0 flex-1',
             )}
         >
-            <header className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-1.5 dark:border-white/10">
-                <h2 className="text-sm font-semibold">{title}</h2>
-                {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-[5px] dark:border-white/10">
+                <h2 className="shrink-0 text-sm font-semibold">{title}</h2>
+                {(settings || actions) && (
+                    <PaneControls>
+                        {settings}
+                        {actions}
+                    </PaneControls>
+                )}
             </header>
             <div
                 className={cn(
@@ -343,8 +357,9 @@ export function TextPane({
     setText,
     placeholder,
     onImport,
+    onImportFile,
     onFileDrop,
-    top,
+    settings,
     footer,
     meta,
     colour,
@@ -360,9 +375,10 @@ export function TextPane({
     /** The pane's main button (Send, Run…), last in its header. */
     action?: ReactNode;
     onImport?: () => void;
+    onImportFile?: () => void;
     onFileDrop?: (file: File) => void;
-    /** Above the editor (the HMAC secret key). */
-    top?: ReactNode;
+    /** Controls shown with Import and Clear at the right of the header. */
+    settings?: ReactNode;
     footer?: ReactNode;
     /** The status bar's right-hand text, in place of lines and size. */
     meta?: string;
@@ -375,6 +391,23 @@ export function TextPane({
     className?: string;
 }) {
     const id = useId();
+    const compact = !!(settings || onImportFile);
+    const actions = (
+        <>
+            {onImportFile && <PaneImportButton onClick={onImportFile} />}
+            {onImport && (
+                <PaneButton onClick={onImport} title="Import from your computer or a URL">
+                    <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
+                    Import
+                </PaneButton>
+            )}
+            <PaneButton danger onClick={() => setText('')} disabled={!text}>
+                <HugeiconsIcon icon={Delete02Icon} size={14} className="nudge nudge-tilt" />
+                Clear
+            </PaneButton>
+            {action && <span className="mr-2 flex items-center">{action}</span>}
+        </>
+    );
     return (
         <div
             className={cn(
@@ -382,38 +415,23 @@ export function TextPane({
                 className,
             )}
         >
-            {top}
             <EditorPanel
                 block="a"
                 id={id}
                 label={title}
-                heading={heading ?? <h2 className="mr-auto text-sm font-semibold">{title}</h2>}
+                heading={
+                    heading ?? <h2 className="mr-auto shrink-0 text-sm font-semibold">{title}</h2>
+                }
+                wrapHeader={compact}
                 actions={
-                    <>
-                        {onImport && (
-                            <PaneButton
-                                onClick={onImport}
-                                title="Import from your computer or a URL"
-                            >
-                                <HugeiconsIcon
-                                    icon={FileUploadIcon}
-                                    size={14}
-                                    className="nudge nudge-up"
-                                />
-                                Import
-                            </PaneButton>
-                        )}
-                        <PaneButton danger onClick={() => setText('')} disabled={!text}>
-                            <HugeiconsIcon
-                                icon={Delete02Icon}
-                                size={14}
-                                className="nudge nudge-tilt"
-                            />
-                            Clear
-                        </PaneButton>
-                        {/* The header keeps 8px on the right for quiet buttons; a boxed main control gets 8px more, matching the left */}
-                        {action && <span className="mr-2 flex items-center">{action}</span>}
-                    </>
+                    compact ? (
+                        <PaneControls>
+                            {settings}
+                            <div className="flex shrink-0 items-center gap-2">{actions}</div>
+                        </PaneControls>
+                    ) : (
+                        actions
+                    )
                 }
                 value={text}
                 onChange={setText}

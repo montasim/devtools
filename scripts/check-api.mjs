@@ -7,6 +7,8 @@ import { createServer } from 'vite';
 
 const vite = await createServer({
     configFile: false,
+    // Keep the API runner's dependency cache separate from the live development server.
+    cacheDir: 'node_modules/.vite-check-api',
     logLevel: 'error',
     server: { middlewareMode: true, hmr: false },
     resolve: {
@@ -50,11 +52,70 @@ for (const [tool, list] of Object.entries(API_ENDPOINTS))
 // Every raw output builds from its endpoint's example (live ones need the network: checked by hand)
 for (const [tool, list] of Object.entries(API_ENDPOINTS))
     for (const e of list.filter((x) => x.raws && !x.example.live))
-        await check(`raws ${tool}/${e.slug}`, () => {
-            const out = runEndpoint(e, e.example.body);
+        await check(`raws ${tool}/${e.slug}`, async () => {
+            const out = await runEndpoint(e, e.example.body);
             for (const [name, raw] of Object.entries(e.raws))
                 assert.ok(raw.build(out.ran).length > 0, name);
         });
+
+await check('reference tool parity: code targets and invalid input', async () => {
+    const sample = { input: '[{"id":1},{"id":2,"nickname":"Ada"}]' };
+    for (const [language, text] of Object.entries({
+        typescript: 'readonly',
+        go: 'struct',
+        rust: 'serde',
+        python: 'dataclass',
+        swift: 'Codable',
+        kotlin: 'data class',
+        'json-schema': '2020-12',
+    })) {
+        const result = await run('code', { ...sample, options: { language, tsReadonly: true } });
+        assert.ok(result.ok, JSON.stringify(result.error));
+        assert.ok(result.result.output.includes(text), language);
+    }
+    const schema = JSON.parse(
+        (
+            await run('code', {
+                ...sample,
+                options: { language: 'json-schema' },
+            })
+        ).result.output,
+    );
+    const root = schema.$defs?.RootItem ?? schema.items;
+    if (root.required) assert.deepEqual(root.required, ['id']);
+
+    assert.ok(
+        !(
+            await call('xml', 'inspect', {
+                input: '<!DOCTYPE a><a/>',
+                options: { expression: '/a' },
+            })
+        ).ok,
+    );
+    assert.ok(!(await call('asn1', 'inspect', { input: '30800000' })).ok);
+    assert.ok(!(await call('cert-decoder', 'inspect', { input: 'invalid certificate' })).ok);
+    assert.ok(!(await call('checksum', 'crc', { input: 'xyz', options: { encoding: 'hex' } })).ok);
+    assert.ok(
+        !(
+            await call('html', 'jsx', {
+                input: '<div/>',
+                options: { component: true, componentName: 'bad-name' },
+            })
+        ).ok,
+    );
+    assert.ok(!(await call('db-diagram', 'convert', { input: 'Table {' })).ok);
+    const svg = await call('svg-optimizer', 'css', {
+        input: '<svg><script>alert(1)</script><image href="https://example.test/"/><path d="M0 0h1"/></svg>',
+        options: { optimize: false },
+    });
+    assert.ok(svg.ok, JSON.stringify(svg.error));
+    assert.doesNotMatch(svg.result.svg, /<script|<image|https:\/\/example/);
+    const rust = await call('curl', 'convert', {
+        input: 'curl https://example.test/items',
+        options: { language: 'rust', rustAsync: true },
+    });
+    assert.ok(rust.result.output.includes('.await'));
+});
 
 await check('format: 4 spaces, tab, sort keys', () => {
     assert.equal(
@@ -374,6 +435,70 @@ await check('SQL diagrams: inline and composite keys, malformed DDL, quoted iden
     );
     const quoted = call('sql', 'diagram', { input: 'CREATE TABLE "my table" ("primary" INT)' });
     assert.match(quoted.result.output, /my_table/);
+});
+
+await check('AI text cleaner: punctuation, citations and code', () => {
+    const input = '“hello”\u200b 【4†source】\n\n`value[1]` and 🌈\u200d⭐';
+    const out = call('text', 'ai-clean', { input });
+    assert.ok(out.ok);
+    assert.equal(out.result.output, '"hello"\n\n`value[1]` and 🌈\u200d⭐');
+    assert.equal(
+        call('text', 'ai-clean', { input, options: { steps: ['unknown'] } }).error.code,
+        'bad_options',
+    );
+});
+
+await check('email headers: folded fields, oldest delivery first, body ignored', () => {
+    const input = [
+        'Received: from relay.example.test by mx.example.test with ESMTPS; Sun, 06 Dec 2026 12:00:05 +0000',
+        'Received: from sender.example.test (host [192.0.2.9])',
+        ' by relay.example.test; Sun, 06 Dec 2026 12:00:02 +0000',
+        'Date: Sun, 06 Dec 2026 12:00:00 +0000',
+        'ARC-Authentication-Results: i=1; mx.example.test; dkim=pass (note; detail) header.d=example.test; arc=pass',
+        'Received-SPF: softfail smtp.mailfrom=private@example.test',
+        'Authorization: Bearer fixture-text',
+        '',
+        'Received: from ignored.example.test by never.example.test',
+    ].join('\r\n');
+    const out = call('email-headers', 'analyze', { input });
+    assert.ok(out.ok);
+    assert.equal(out.result.hops.length, 2);
+    assert.equal(out.result.hops[0].from, 'sender.example.test');
+    assert.equal(out.result.hops[0].ip, '192.0.2.9');
+    assert.equal(out.result.hops[1].delayMs, 3000);
+    assert.equal(out.result.totalDelayMs, 5000);
+    assert.deepEqual(
+        out.result.auth.map(({ method, result }) => [method, result]),
+        [
+            ['dkim', 'pass'],
+            ['arc', 'pass'],
+            ['spf', 'softfail'],
+        ],
+    );
+    assert.doesNotMatch(JSON.stringify(out.result), /private@|fixture-text|ignored\.example/);
+    assert.equal(call('email-headers', 'analyze', { input: 'hello' }).error.status, 422);
+});
+
+await check('token count: invalid context and non-text input', async () => {
+    assert.equal(
+        (await call('token-counter', 'count', { input: 'hello', options: { context: 0 } })).error
+            .code,
+        'bad_options',
+    );
+    assert.equal((await call('token-counter', 'count', { input: 123 })).error.code, 'bad_input');
+});
+
+await check('redactor: placeholders repeat, the restore map stays out of API results', () => {
+    const out = call('redactor', 'redact', {
+        input: 'ada@example.com, ada@example.com',
+        options: { style: 'placeholder' },
+    });
+    assert.deepEqual(out.result, { output: '<REDACTED_1>, <REDACTED_1>', count: 2 });
+    const cards = call('redactor', 'redact', {
+        input: 'card: 4111 1111 1111 1111',
+        options: { personalData: true },
+    });
+    assert.deepEqual(cards.result, { output: 'card: [REDACTED]', count: 1 });
 });
 
 await check('redactor: quoted credentials, private keys, and no matches', () => {

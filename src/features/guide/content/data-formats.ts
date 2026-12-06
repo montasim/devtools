@@ -41,7 +41,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Pick a task',
-                body: 'Format, Minify, Validate, Schema, Tree view, Inspect, or a conversion to TypeScript, code types (Go, Python, Zod, Rust, C#), YAML, CSV, XML, TOON or an escaped string. Your input stays when you switch.',
+                body: 'Format, Minify, Validate, Schema, Tree view, Inspect, or a conversion to code types (TypeScript, Go, Rust, Python, Swift, Kotlin, JSON Schema, Zod, C#), YAML, CSV, XML, TOON or an escaped string. Your input stays when you switch.',
             },
             {
                 title: 'Fix errors in place',
@@ -64,8 +64,8 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Create writes a JSON Schema (draft-07) from your data. Check lets you paste a schema and lists every rule your data breaks.',
             },
             {
-                name: 'Type name (TypeScript)',
-                about: 'The name of the top-level interface and of the downloaded file. Left empty, it is Root.',
+                name: 'Type name (Code types)',
+                about: 'The name of the top-level type and of the downloaded file. Left empty, it is Root.',
             },
             {
                 name: 'Expand · Collapse (Tree view)',
@@ -365,7 +365,7 @@ function apiGuide({
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
     'json-code': {
-        intro: 'Types for your JSON in Go, Python, Zod, Rust or C#, ready to paste into your code.',
+        intro: 'Generate TypeScript, Go, Rust, Python, Swift, Kotlin, JSON Schema, Zod or C# from your JSON.',
         steps: [
             {
                 title: 'Paste the JSON',
@@ -373,7 +373,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             },
             {
                 title: 'Pick a language',
-                body: 'Choose Go structs, Python dataclasses, a Zod schema, Rust structs (serde) or C# records in the result header, and set the Type name.',
+                body: 'Choose Language and enter a Type name in the result header.',
             },
             {
                 title: 'Copy or download',
@@ -381,7 +381,15 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             },
         ],
         settings: [
-            { name: 'Language', about: 'Go, Python, Zod, Rust or C#.' },
+            {
+                name: 'Language',
+                about: 'TypeScript, Go, Rust, Python, Swift, Kotlin, JSON Schema, Zod or C#.',
+            },
+            {
+                name: 'Declaration and Readonly',
+                about: 'TypeScript can use an interface or type alias with readonly fields.',
+            },
+            { name: 'Python model', about: 'Choose a dataclass or Pydantic model.' },
             {
                 name: 'Type name',
                 about: 'The name of the top-level type and of the downloaded file. Left empty, it is Root. A top-level list gets an item type (RootItem) and the list itself.',
@@ -389,7 +397,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         ],
         tips: [
             'The objects in a list are merged: a key missing from some items becomes optional, and a null makes a field nullable (a pointer in Go, Optional in Python, Option in Rust, ? in C#).',
-            'Values of mixed types become the language’s “any value”: interface{}, Any, z.any(), serde_json::Value or object.',
+            'TypeScript and JSON Schema represent mixed values as unions. Targets without a matching union can use a general JSON value type.',
             'Keys that aren’t valid names keep their JSON name through a tag or attribute (json:"first-name", rename, JsonPropertyName); Python notes it in a comment.',
             'Identical shapes share one type, so a repeated address is written once.',
         ],
@@ -468,12 +476,56 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         validate:
             'The delimiter is found by itself; set options.delimiter when a file is read wrongly. Validate answers unreadable CSV with 200 and valid: false. From Excel takes the file as base64 (up to 3 MB); To Excel answers with base64, or the file itself with ?raw=1.',
     }),
+    'mail-headers-api': apiGuide({
+        page: 'Email header analyzer',
+        tool: 'email-headers',
+        tasks: 'Analyze email headers',
+        validate:
+            'Send raw headers as input, up to 200,000 characters. The result contains relay timing and reported authentication, with no original body or header values.',
+    }),
+    'svg-css-api': apiGuide({
+        page: 'SVG to CSS',
+        tool: 'svg-optimizer',
+        tasks: 'SVG to CSS',
+        validate: 'Invalid inputs return a readable error.',
+    }),
+    'check-api': apiGuide({
+        page: 'Checksum',
+        tool: 'checksum',
+        tasks: 'CRC checksum and Luhn check digit',
+        validate: 'Invalid inputs return a readable error.',
+    }),
+    'asn-api': apiGuide({
+        page: 'ASN.1 inspector',
+        tool: 'asn1',
+        tasks: 'Inspect ASN.1',
+        validate: 'Invalid inputs return a readable error.',
+    }),
+    'mermaid-api': apiGuide({
+        page: 'Mermaid renderer',
+        tool: 'mermaid',
+        tasks: 'Inspect Mermaid flowchart',
+        validate: 'Invalid inputs return a readable error.',
+    }),
+    'db-diagram-api': apiGuide({
+        page: 'DB diagram',
+        tool: 'db-diagram',
+        tasks: 'Convert a database diagram',
+        validate: 'Invalid inputs return a readable error.',
+    }),
+    'token-api': apiGuide({
+        page: 'Token counter',
+        tool: 'token-counter',
+        tasks: 'Count tokens',
+        validate:
+            'Send up to 200,000 characters. The optional context and expectedOutput settings calculate context usage. Claude, Gemini and Llama counts are estimates.',
+    }),
     'redactor-api': apiGuide({
         page: 'Secret & PII redactor',
         tool: 'redactor',
         tasks: 'Redact',
         validate:
-            'Send a string in input. The result gives masked text and a count. The API sends input to the server. Use the Redact tab for local processing.',
+            'Send a string in input. Set style to mask or placeholder, and personalData to include phone and card patterns. The result contains only redacted text and a count. The Redact tab keeps the restore map locally.',
     }),
     'sql-api': apiGuide({
         page: 'SQL',
@@ -714,7 +766,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'text-api': apiGuide({
         page: 'Text tools',
         tool: 'text',
-        tasks: 'Change case, Clean up and Compare',
+        tasks: 'Change case, Clean up, AI text cleaner and Compare',
         validate:
             'case and steps take the names in the list (snake, kebab… trim-lines, sort…); steps always run in their listed order.',
     }),

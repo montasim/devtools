@@ -1,3 +1,5 @@
+import { usePastedInput } from './paste-input';
+
 import { useSecuritySnapshot } from '@/features/security/snapshot';
 import { isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { documentKey, workspaceKeys } from '@/features/json/workspace-keys';
@@ -12,6 +14,11 @@ export function loadIntoWorkspace(item: {
     content: string;
     contentB?: string | null;
 }) {
+    if (item.task === 'db-diagram-edit' || item.task === 'mermaid-render') {
+        useSecuritySnapshot.getState().clear();
+        usePastedInput.getState().open(item.task, item.content);
+        return;
+    }
     if (isSecurityTask(item.task)) {
         useSecuritySnapshot.getState().open({ task: item.task, content: item.content });
         return;

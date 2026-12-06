@@ -519,7 +519,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Drop the file',
-                body: 'Drop an .xlsx, .xls or .ods file on Workbook, or press Choose. Files up to 30 MB work.',
+                body: 'Drop an .xlsx, .xls or .ods file on Workbook, or select Import. Files up to 30 MB work.',
             },
             {
                 title: 'Pick a sheet',

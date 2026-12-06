@@ -16,10 +16,12 @@ import {
     REGEX_ENDPOINTS,
     TEXT_ENDPOINTS,
 } from './code-endpoints';
+import { CHECKSUM_ENDPOINTS, HTML_JSX_ENDPOINT, SVG_ENDPOINTS } from './converters-endpoints';
 import { CHMOD_ENDPOINTS } from './chmod-endpoints';
 import { SEMVER_ENDPOINTS } from './semver-endpoints';
 import { PROJECT_FILES_ENDPOINTS } from './project-files-endpoints';
 import { BINARY_ENDPOINTS } from './binary-endpoints';
+import { DB_DIAGRAM_ENDPOINTS, MERMAID_ENDPOINTS } from './diagram-endpoints';
 import { DOCKER_ENDPOINTS } from './docker-endpoints';
 import { CSV_ENDPOINTS } from './csv-endpoints';
 import {
@@ -27,10 +29,12 @@ import {
     SPAM_WORDS_ENDPOINTS,
     TEMP_EMAIL_ENDPOINTS,
 } from './email-endpoints';
+import { EMAIL_HEADER_ENDPOINTS } from './email-header-endpoints';
 import { BASE64_ENDPOINTS, HTML_ENTITY_ENDPOINTS, URL_ENDPOINTS } from './encode-endpoints';
 import type { Endpoint } from './endpoint';
 import { GRAPHQL_ENDPOINTS } from './graphql-endpoints';
 import { JQ_ENDPOINTS } from './jq-endpoints';
+import { ASN_ENDPOINTS, CERT_DETAILS_ENDPOINT, XML_INSPECT_ENDPOINT } from './inspector-endpoints';
 import { JSON_ENDPOINTS } from './json-endpoints';
 import { ENCRYPT_ENDPOINTS } from './encrypt-endpoints';
 import { JWT_ENDPOINTS } from './jwt-endpoints';
@@ -75,6 +79,7 @@ import {
     PASSWORD_ENDPOINTS,
     RSA_ENDPOINTS,
 } from './security-endpoints';
+import { TOKEN_ENDPOINTS } from './token-endpoints';
 import { TOTP_ENDPOINTS } from './totp-endpoints';
 import { REDACTOR_ENDPOINTS } from './redactor-endpoints';
 import { SQL_ENDPOINTS } from './sql-endpoints';
@@ -87,14 +92,21 @@ import { ENV_ENDPOINTS } from './env-endpoints';
 /** Every tool with a REST API (/api/v1/tools/<tool>/<slug>) and its endpoints, in catalogue order. */
 export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     json: JSON_ENDPOINTS,
+    checksum: CHECKSUM_ENDPOINTS,
+    'svg-optimizer': SVG_ENDPOINTS,
     jq: JQ_ENDPOINTS,
-    xml: XML_ENDPOINTS,
+    xml: [...XML_ENDPOINTS, XML_INSPECT_ENDPOINT],
+    asn1: ASN_ENDPOINTS,
     yaml: YAML_ENDPOINTS,
     toml: TOML_ENDPOINTS,
     env: ENV_ENDPOINTS,
     csv: CSV_ENDPOINTS,
     sql: SQL_ENDPOINTS,
+    mermaid: MERMAID_ENDPOINTS,
+    'db-diagram': DB_DIAGRAM_ENDPOINTS,
     redactor: REDACTOR_ENDPOINTS,
+    'email-headers': EMAIL_HEADER_ENDPOINTS,
+    'token-counter': TOKEN_ENDPOINTS,
     markdown: MARKDOWN_ENDPOINTS,
     sample: SAMPLE_ENDPOINTS,
     base64: BASE64_ENDPOINTS,
@@ -109,7 +121,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     password: PASSWORD_ENDPOINTS,
     passphrase: PASSPHRASE_ENDPOINTS,
     'rsa-key': RSA_ENDPOINTS,
-    'cert-decoder': CERT_ENDPOINTS,
+    'cert-decoder': [...CERT_ENDPOINTS, CERT_DETAILS_ENDPOINT],
     jwt: JWT_ENDPOINTS,
     encrypt: ENCRYPT_ENDPOINTS,
     totp: TOTP_ENDPOINTS,
@@ -137,7 +149,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     regex: REGEX_ENDPOINTS,
     css: CSS_ENDPOINTS,
     javascript: JS_ENDPOINTS,
-    html: HTML_ENDPOINTS,
+    html: [...HTML_ENDPOINTS, HTML_JSX_ENDPOINT],
     text: TEXT_ENDPOINTS,
     chmod: CHMOD_ENDPOINTS,
     semver: SEMVER_ENDPOINTS,

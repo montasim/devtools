@@ -3,6 +3,13 @@
  * the request it makes, and write that request in other languages.
  */
 
+import {
+    generateCode,
+    isCmdSyntax,
+    parseCurl as parseSnippet,
+    type CurlRequest as SnippetRequest,
+} from './curl-snippets';
+
 export interface CurlRequest {
     method: string;
     url: string;
@@ -198,6 +205,9 @@ export const LANGUAGES = [
     { value: 'go', label: 'Go', language: 'text' },
     { value: 'httpie', label: 'HTTPie', language: 'text' },
     { value: 'powershell', label: 'PowerShell', language: 'text' },
+    { value: 'node', label: 'Node.js', language: 'typescript' },
+    { value: 'php', label: 'PHP', language: 'text' },
+    { value: 'rust', label: 'Rust', language: 'text' },
 ] as const;
 export type Language = (typeof LANGUAGES)[number]['value'];
 
@@ -219,6 +229,10 @@ const isJson = (r: CurlRequest) =>
 export function toCode(r: CurlRequest, lang: Language): string {
     const json = isJson(r);
     switch (lang) {
+        case 'node':
+        case 'php':
+        case 'rust':
+            throw new Error('This target requires the original cURL command.');
         case 'fetch': {
             const lines = [
                 `const response = await fetch(${q(r.url)}, {`,
@@ -382,6 +396,66 @@ export function toCode(r: CurlRequest, lang: Language): string {
 }
 
 /** Back to a cURL command (the API builder's "Copy as cURL"). */
+export function convertCurl(source: string, lang: Language, asyncRust = false) {
+    const rich = parseSnippet(source);
+    const richSyntax = isCmdSyntax(source) || /^\s*(?:\$\s+|curl\.exe\b)/i.test(source);
+    const original = richSyntax ? requestSummary(rich) : parseCurl(source);
+    const target = lang === 'fetch' ? 'javascript' : lang;
+    const needsRich =
+        richSyntax ||
+        rich.insecure ||
+        rich.followRedirects ||
+        rich.body?.kind === 'multipart' ||
+        rich.http2 ||
+        rich.timeout !== null ||
+        rich.compressed ||
+        rich.notes.length > 0;
+    const code =
+        target === 'node' ||
+        target === 'php' ||
+        target === 'rust' ||
+        ((target === 'javascript' ||
+            target === 'python' ||
+            target === 'go' ||
+            target === 'httpie') &&
+            needsRich)
+            ? generateCode(rich, target, { rustAsync: asyncRust })
+            : toCode(original, lang);
+    const request = needsRich ? requestSummary(rich) : original;
+    return { code, request };
+}
+
+function requestSummary(request: SnippetRequest): CurlRequest {
+    const { method, url, body, notes, ignoredFlags, unknownFlags } = request;
+    const headers = [...request.headers];
+    if (request.auth && !headers.some(([name]) => /^authorization$/i.test(name))) {
+        const credentials = new TextEncoder().encode(
+            request.auth.user + ':' + request.auth.password,
+        );
+        let binary = '';
+        for (const byte of credentials) binary += String.fromCharCode(byte);
+        headers.push(['Authorization', 'Basic ' + btoa(binary)]);
+    }
+    return {
+        method,
+        url,
+        headers,
+        body: body && body.kind !== 'multipart' ? body.text : null,
+        form:
+            body?.kind === 'multipart'
+                ? body.fields.map((field) => [
+                      field.name,
+                      'file' in field ? '@' + field.file : field.value,
+                  ])
+                : [],
+        notes: [
+            ...notes,
+            ...ignoredFlags.map((flag) => flag + ' was ignored'),
+            ...unknownFlags.map((flag) => flag + ' was not recognized'),
+        ],
+    };
+}
+
 export function toCurl(r: Pick<CurlRequest, 'method' | 'url' | 'headers' | 'body'>): string {
     const sq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
     const parts = ['curl', ...(r.method !== 'GET' ? [`-X ${r.method}`] : []), sq(r.url)];

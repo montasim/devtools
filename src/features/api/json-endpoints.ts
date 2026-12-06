@@ -322,14 +322,17 @@ export const JSON_ENDPOINTS: Endpoint[] = [
         task: 'json-code',
         summary: 'Code types',
         description:
-            'Types that describe the data in Go (structs with json tags), Python (dataclasses), Zod, Rust (serde structs) or C# (records). The objects in a list are merged: missing keys become optional, nulls nullable.',
+            'Generate types from JSON in TypeScript, Go, Python, Rust, Swift, Kotlin, JSON Schema, Zod or C#. Missing keys become optional and nulls nullable.',
         input: 'json',
         output: 'text',
         options: z.object({
             language: z
                 .enum(CODE_LANGUAGES.map((l) => l.value) as [CodeLanguage, ...CodeLanguage[]])
                 .default('go')
-                .describe('go, python, zod, rust or csharp'),
+                .describe('Target language'),
+            tsStyle: z.enum(['interface', 'type']).default('interface'),
+            tsReadonly: z.boolean().default(false),
+            pythonStyle: z.enum(['dataclass', 'pydantic']).default('dataclass'),
             rootName: z
                 .string()
                 .regex(/^[A-Za-z_]\w*$/, 'A type name: letters, digits and _')
@@ -339,6 +342,9 @@ export const JSON_ENDPOINTS: Endpoint[] = [
         }),
         apply: (o, into) => {
             into.codeLanguage = o.language as CodeLanguage;
+            into.tsStyle = o.tsStyle as TaskOptions['tsStyle'];
+            into.tsReadonly = o.tsReadonly as boolean;
+            into.pythonStyle = o.pythonStyle as TaskOptions['pythonStyle'];
             into.rootName = o.rootName as string;
         },
         shape: ({ result }) => ({ output: result.copy ?? '' }),

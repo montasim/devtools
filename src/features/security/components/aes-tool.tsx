@@ -61,34 +61,6 @@ function Block({ title, text }: { title: string; text: string }) {
     );
 }
 
-function KeyHeading({
-    title,
-    label,
-    placeholder,
-    secret,
-    setSecret,
-}: {
-    title: string;
-    label: string;
-    placeholder: string;
-    secret: string;
-    setSecret: (v: string) => void;
-}) {
-    return (
-        <div className="mr-auto flex min-w-0 flex-1 items-center gap-3">
-            {/* On phones the password needs the room; the editor is still named */}
-            <h2 className="shrink-0 text-sm font-semibold max-sm:sr-only">{title}</h2>
-            <SecretBox
-                label={label}
-                placeholder={placeholder}
-                value={secret}
-                onChange={setSecret}
-                className="basis-auto sm:max-w-none"
-            />
-        </div>
-    );
-}
-
 /** What Save, Share and Email keep: the encrypted text and how it was made. Never the password. */
 function encryptedReport(cipher: string, format: AesFormat, use: Use): Report {
     const how = `${AES_FORMAT_NAMES[format]} · ${use === 'key' ? 'a key' : 'a password'}`;
@@ -124,15 +96,15 @@ function AesEncrypt({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="The text to encrypt"
-                heading={
-                    <KeyHeading
-                        title="Text"
+                settings={
+                    <SecretBox
                         label={use === 'key' ? 'Key' : 'Password'}
                         placeholder={
                             use === 'key' ? '64 hex characters, or base64' : 'The password'
                         }
-                        secret={secret}
-                        setSecret={setSecret}
+                        value={secret}
+                        onChange={setSecret}
+                        className="w-48 flex-none basis-auto sm:w-60"
                     />
                 }
                 footer={
@@ -261,13 +233,13 @@ function AesDecrypt({ operation }: { operation: Operation }) {
                 setText={setText}
                 placeholder="Paste the encrypted text (this tool’s, or openssl enc -a output)"
                 meta={how || undefined}
-                heading={
-                    <KeyHeading
-                        title="Encrypted text"
+                settings={
+                    <SecretBox
                         label={ok?.usedKey ? 'Key' : 'Password'}
                         placeholder={ok?.usedKey ? 'The key, in hex or base64' : 'The password'}
-                        secret={secret}
-                        setSecret={setSecret}
+                        value={secret}
+                        onChange={setSecret}
+                        className="w-48 flex-none basis-auto sm:w-60"
                     />
                 }
             />

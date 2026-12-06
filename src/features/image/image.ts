@@ -9,6 +9,7 @@ export const OUTPUT_TYPES = [
     { value: 'image/png', label: 'PNG', ext: 'png', lossy: false },
     { value: 'image/jpeg', label: 'JPEG', ext: 'jpg', lossy: true },
     { value: 'image/webp', label: 'WebP', ext: 'webp', lossy: true },
+    { value: 'image/avif', label: 'AVIF', ext: 'avif', lossy: true },
 ] as const;
 export type OutputType = (typeof OUTPUT_TYPES)[number]['value'];
 export const extOf = (type: string) => OUTPUT_TYPES.find((t) => t.value === type)?.ext ?? 'png';
@@ -106,6 +107,24 @@ export function fitSize(
 
 export const MAX_SIDE = 8192;
 
+export interface ImageEdit {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    turn: number;
+    flipX: boolean;
+    flipY: boolean;
+}
+
+let avifEncoder: Promise<typeof import('@jsquash/avif/encode.js')> | undefined;
+function loadAvifEncoder() {
+    return (avifEncoder ??= import('@jsquash/avif/encode.js').catch((error: unknown) => {
+        avifEncoder = undefined;
+        throw error;
+    }));
+}
+
 /** Draw the picture at w × h and encode it. JPEG has no transparency: it gets a white background. */
 export async function render(
     bitmap: ImageBitmap,
@@ -113,6 +132,7 @@ export async function render(
     h: number,
     type: OutputType,
     quality = 0.85,
+    edit?: ImageEdit,
 ): Promise<Blob> {
     if (w > MAX_SIDE || h > MAX_SIDE) throw new Error(`Each side can be at most ${MAX_SIDE} px`);
     const canvas: OffscreenCanvas | HTMLCanvasElement =
@@ -127,7 +147,36 @@ export async function render(
         ctx.fillRect(0, 0, w, h);
     }
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, 0, 0, w, h);
+    if (edit) {
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(edit.flipX ? -1 : 1, edit.flipY ? -1 : 1);
+        ctx.rotate((edit.turn * Math.PI) / 2);
+        ctx.drawImage(
+            bitmap,
+            edit.x,
+            edit.y,
+            edit.width,
+            edit.height,
+            -edit.width / 2,
+            -edit.height / 2,
+            edit.width,
+            edit.height,
+        );
+    } else {
+        ctx.drawImage(bitmap, 0, 0, w, h);
+    }
+    if (type === 'image/avif') {
+        const { default: encode } = await loadAvifEncoder();
+        return new Blob(
+            [
+                await encode(ctx.getImageData(0, 0, w, h), {
+                    quality: Math.round(quality * 100),
+                    speed: 8,
+                }),
+            ],
+            { type },
+        );
+    }
     const blob =
         'convertToBlob' in canvas
             ? await canvas.convertToBlob({ type, quality })

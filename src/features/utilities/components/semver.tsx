@@ -219,18 +219,21 @@ function SortVersions({ operation }: Props) {
                         )}
                     </>
                 }
+                settings={
+                    <>
+                        <TextBox
+                            className="min-w-36 basis-auto sm:max-w-none"
+                            label="Range"
+                            icon={FilterIcon}
+                            value={rangeText}
+                            onChange={setRangeText}
+                            placeholder="Range (optional): ^1.2.0 marks the versions in it"
+                            mono
+                            invalid={rangeError}
+                        />
+                    </>
+                }
             >
-                <div className="border-b border-slate-200 p-3 dark:border-white/10">
-                    <TextBox
-                        label="Range"
-                        icon={FilterIcon}
-                        value={rangeText}
-                        onChange={setRangeText}
-                        placeholder="Range (optional): ^1.2.0 marks the versions in it"
-                        mono
-                        invalid={rangeError}
-                    />
-                </div>
                 <Motion
                     motionKey={outcome ? ('error' in outcome ? 'error' : 'ok') : 'empty'}
                     className="ws-scroll min-h-0 flex-1 overflow-y-auto"

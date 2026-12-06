@@ -38,7 +38,7 @@ function marked(text: string, q: string): ReactNode {
 
 /**
  * One tool in the site map: its name (opens the tool) over the list of its tasks (each opens that
- * task). A tool with a single page shows what it does instead.
+ * task). A tool with a single page only needs the tool link.
  */
 function ToolBlock({
     tool,
@@ -70,7 +70,7 @@ function ToolBlock({
                 </span>
                 <span className="min-w-0 truncate">{marked(tool.name, q)}</span>
             </ToolLink>
-            {tasks.length > 1 ? (
+            {tasks.length > 1 && (
                 <ul
                     aria-label={`${tool.name} tasks`}
                     className="mt-1 ml-3.5 border-l border-slate-200 pl-[21px] dark:border-white/10"
@@ -89,10 +89,6 @@ function ToolBlock({
                         </li>
                     ))}
                 </ul>
-            ) : (
-                <p className="mt-0.5 ml-[38px] text-xs text-slate-500 dark:text-slate-400">
-                    {marked(tool.description, q)}
-                </p>
             )}
         </div>
     );

@@ -1,18 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { NoMatches } from '@/features/json/components/result/states';
 
-import { redactText } from '../redact';
+import { redactText, REDACTION_STYLES, restoreRedacted, type RedactionStyle } from '../redact';
 import { ResultActions, ToolError } from './security-results';
 import { type Operation } from './security-workspace';
-import { Empty, Motion, Panel, SPLIT, TextPane } from './security-ui';
+import { BarSelect, Empty, Motion, Panel, SPLIT, TextPane } from './security-ui';
 
 export default function Redactor({ operation }: { operation: Operation }) {
     const [input, setInput] = useState(operation.initialInput ?? '');
+    const [style, setStyle] = useState<RedactionStyle>('mask');
+    const [personalData, setPersonalData] = useState(false);
+    const [reply, setReply] = useState('');
     const { publish } = operation;
     const tooLong = input.length > 1_000_000;
-    const result = useMemo(() => (tooLong ? undefined : redactText(input)), [input, tooLong]);
+    const result = useMemo(
+        () => (tooLong ? undefined : redactText(input, { style, personalData })),
+        [input, tooLong, style, personalData],
+    );
+    const restored =
+        result?.originals.size && reply ? restoreRedacted(reply, result.originals) : '';
     const count = result?.count ?? 0;
     const output = count ? result?.output : undefined;
 
@@ -33,7 +43,36 @@ export default function Redactor({ operation }: { operation: Operation }) {
             <TextPane
                 title="Original text"
                 text={input}
-                setText={setInput}
+                setText={(value) => {
+                    setInput(value);
+                    setReply('');
+                }}
+                settings={
+                    <div
+                        data-guide="redaction-options"
+                        className="flex min-w-0 flex-wrap items-center gap-2"
+                    >
+                        <BarSelect
+                            label="Mask style"
+                            value={style}
+                            options={REDACTION_STYLES}
+                            onChange={(value) => {
+                                setStyle(value);
+                                setReply('');
+                            }}
+                        />
+                        <label className="flex items-center gap-2 text-xs">
+                            <Checkbox
+                                checked={personalData}
+                                onCheckedChange={(value) => {
+                                    setPersonalData(value === true);
+                                    setReply('');
+                                }}
+                            />
+                            Phone and card numbers
+                        </label>
+                    </div>
+                }
                 placeholder="Paste logs, JSON, or text containing credentials or email addresses"
                 wrap
             />
@@ -70,6 +109,31 @@ export default function Redactor({ operation }: { operation: Operation }) {
                                 for anything the patterns missed.
                             </p>
                             <CodeView text={output} language="text" wrap numbers={false} />
+                            {result?.originals.size ? (
+                                <details className="shrink-0 border-t border-slate-200 p-3 text-sm dark:border-white/10">
+                                    <summary className="cursor-pointer font-medium">
+                                        Restore placeholders
+                                    </summary>
+                                    <textarea
+                                        className="mt-2 w-full rounded-md border p-2 font-mono"
+                                        aria-label="Reply with placeholders"
+                                        placeholder="Paste a reply with placeholders"
+                                        value={reply}
+                                        onChange={(event) => setReply(event.target.value)}
+                                        rows={2}
+                                    />
+                                    {restored && (
+                                        <div className="mt-2 grid gap-2">
+                                            <div>
+                                                <CopyChip text={restored} what="restored text" />
+                                            </div>
+                                            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all">
+                                                {restored}
+                                            </pre>
+                                        </div>
+                                    )}
+                                </details>
+                            ) : null}
                         </>
                     ) : input.trim() ? (
                         <NoMatches title="No sensitive values detected">

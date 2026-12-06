@@ -74,10 +74,30 @@ const OgPreview = lazy(() => import('@/features/network/components/og-preview'))
 const RobotsPage = lazy(() => import('@/features/network/components/robots'));
 const GraphqlPage = lazy(() => import('@/features/graphql/graphql-page'));
 const Redactor = lazy(() => import('@/features/security/components/redactor'));
+const EmailReader = lazy(() => import('@/features/email/components/email-reader-page'));
+const EmailHeaders = lazy(() => import('@/features/email/components/email-header-page'));
+const ConverterTools = lazy(() => import('./converter-tools'));
+const StopwatchPage = lazy(() => import('./stopwatch-page'));
+const InspectorTools = lazy(() => import('./inspector-tools'));
+const JavaScriptRunPage = lazy(() => import('./javascript-run-page'));
+const MermaidPage = lazy(() => import('@/features/diagrams/mermaid-page'));
+const DbPage = lazy(() => import('@/features/diagrams/db-page'));
+const MediaPage = lazy(() => import('@/features/media-metadata/media-page'));
+const TokenCounter = lazy(() => import('./token-counter'));
+const PdfPage = lazy(() => import('@/features/pdf/pdf-page'));
 const HarViewer = lazy(() => import('@/features/network/components/har-viewer'));
 const ImagePage = lazy(() => import('@/features/image/image-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
+    'time-stopwatch',
+    'mermaid-render',
+    'db-diagram-edit',
+    'html-jsx',
+    'svg-css',
+    'check-crc',
+    'check-luhn',
+    'cert-details',
+    'xml-inspect',
     'url-shorten',
     'http-status-ref',
     'mime-ref',
@@ -233,6 +253,10 @@ export const UTILITY_LIVE = new Set<TaskId>([
     'graphql-request',
     'graphql-api',
     'redactor-api',
+    'token-api',
+    'mail-analyze',
+    'mail-headers-api',
+    'token-count',
     'redact-text',
     'har-view',
 ]);
@@ -255,6 +279,34 @@ export function UtilityContent({ task, operation }: Props) {
     switch (task) {
         case 'redact-text':
             return <Redactor operation={operation} />;
+        case 'mail-read':
+            return <EmailReader />;
+        case 'mail-analyze':
+            return <EmailHeaders operation={operation} />;
+        case 'html-jsx':
+        case 'svg-css':
+        case 'check-crc':
+        case 'check-luhn':
+            return <ConverterTools {...props} />;
+        case 'time-stopwatch':
+            return <StopwatchPage {...props} />;
+        case 'xml-inspect':
+        case 'cert-details':
+        case 'asn-inspect':
+            return <InspectorTools {...props} />;
+        case 'web-run-js':
+            return <JavaScriptRunPage {...props} />;
+        case 'mermaid-render':
+            return <MermaidPage {...props} />;
+        case 'db-diagram-edit':
+            return <DbPage {...props} />;
+        case 'image-metadata-clean':
+        case 'video-clean':
+            return <MediaPage {...props} />;
+        case 'token-count':
+            return <TokenCounter operation={operation} />;
+        case 'pdf-pages':
+            return <PdfPage />;
         case 'har-view':
             return <HarViewer operation={operation} />;
         case 'http-status-ref':
@@ -385,6 +437,13 @@ export function UtilityContent({ task, operation }: Props) {
         case 'robots-api':
         case 'graphql-api':
         case 'redactor-api':
+        case 'svg-css-api':
+        case 'check-api':
+        case 'asn-api':
+        case 'mermaid-api':
+        case 'db-diagram-api':
+        case 'token-api':
+        case 'mail-headers-api':
             return <ToolApiPage {...props} />;
         case 'api-request':
         case 'api-load':
@@ -478,6 +537,7 @@ export function UtilityContent({ task, operation }: Props) {
         case 'image-favicon':
         case 'image-palette':
         case 'image-exif':
+        case 'image-edit':
         case 'qr-read':
             return <ImagePage {...props} />;
         default:

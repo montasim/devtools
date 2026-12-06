@@ -7,6 +7,7 @@ import type {
     SqlDialect,
 } from '../engine';
 import type { EntityMode, UrlMode } from '../engine/encode';
+import { type AiCleanStep, DEFAULT_AI_STEPS } from '../engine/ai-text';
 import type { CleanStep, TextCase } from '../engine/text';
 
 /** Per-task settings shown in the result header. Persisted so the workspace reopens as you left it. */
@@ -17,6 +18,9 @@ export interface TaskOptions {
     rootName: string;
     /** Code types: the language to write them in. */
     codeLanguage: CodeLanguage;
+    tsStyle?: 'interface' | 'type';
+    tsReadonly?: boolean;
+    pythonStyle?: 'dataclass' | 'pydantic';
     schemaMode: 'generate' | 'check';
     schemaText: string;
     compare: CompareOptions;
@@ -44,6 +48,7 @@ export interface TaskOptions {
     textCase: TextCase;
     /** Text tools Clean up: the steps to apply (always run in their listed order). */
     textClean: CleanStep[];
+    aiClean: AiCleanStep[];
     /** JSON Query: the JSONPath query. */
     jsonPath: string;
 }
@@ -76,5 +81,6 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     skinTone: 'default',
     textCase: 'title',
     textClean: ['trim-lines', 'spaces', 'empty'],
+    aiClean: DEFAULT_AI_STEPS,
     jsonPath: '$.*',
 };

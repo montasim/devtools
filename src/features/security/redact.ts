@@ -13,25 +13,80 @@ const URI_CREDENTIALS = /(\b[a-z][a-z0-9+.-]*:\/\/)[^/\s@]+:[^/\s@]+@/gi;
 
 const EMAIL = /\b[A-Z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 
-export function redactText(input: string) {
+export const REDACTION_STYLES = [
+    { value: 'mask', label: 'Mask' },
+    { value: 'placeholder', label: 'Placeholders' },
+] as const;
+
+export type RedactionStyle = (typeof REDACTION_STYLES)[number]['value'];
+export interface RedactionOptions {
+    style?: RedactionStyle;
+    personalData?: boolean;
+}
+
+const PLACEHOLDER = /<REDACTED_\d+>/g;
+const CARD = /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g;
+const PHONE = /(?<![\p{L}\d])(?:\+\d{1,3}[ .-])?(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4}(?!\d)/gu;
+
+function validCard(value: string) {
+    const digits = value.replace(/\D/g, '');
+    if (new Set(digits).size < 2) return false;
+    let sum = 0;
+    for (let i = digits.length - 1; i >= 0; i--) {
+        const digit = Number(digits[i]);
+        const weighted = (digits.length - i) % 2 === 0 ? digit * 2 : digit;
+        sum += weighted > 9 ? weighted - 9 : weighted;
+    }
+    return sum % 10 === 0;
+}
+
+export function restoreRedacted(text: string, originals: ReadonlyMap<string, string>) {
+    return text.replace(PLACEHOLDER, (token) => originals.get(token) ?? token);
+}
+
+export function redactText(
+    input: string,
+    { style = 'mask', personalData = false }: RedactionOptions = {},
+) {
     let count = 0;
-    const mask = () => {
+    let next = 1;
+    const labels = new Map<string, string>();
+    const originals = new Map<string, string>();
+    const reserved =
+        style === 'placeholder' ? new Set(input.match(PLACEHOLDER)) : new Set<string>();
+    const mask = (value: string) => {
         count++;
-        return MASK;
+        if (style === 'mask') return MASK;
+        const known = labels.get(value);
+        if (known) return known;
+        let token: string;
+        do {
+            token = '<REDACTED_' + next++ + '>';
+        } while (reserved.has(token));
+        labels.set(value, token);
+        originals.set(token, value);
+        return token;
     };
-    const output = input
+    let output = input
         .replace(SECRET_HEADER, (match: string, prefix: string) =>
-            match.slice(prefix.length) === MASK ? match : prefix + mask(),
+            match.slice(prefix.length) === MASK ? match : prefix + mask(match.slice(prefix.length)),
         )
-        .replace(URI_CREDENTIALS, (_match: string, scheme: string) => scheme + mask() + '@')
+        .replace(
+            URI_CREDENTIALS,
+            (match: string, scheme: string) => scheme + mask(match.slice(scheme.length, -1)) + '@',
+        )
         .replace(NAMED_SECRET, (match: string, prefix: string) => {
             const value = match.slice(prefix.length);
-            if (value === MASK || value === '"' + MASK + '"' || value === "'" + MASK + "'")
-                return match;
             const quote = /^["']/.test(value) ? value[0] : '';
-            return prefix + quote + mask() + quote;
+            const content = quote ? value.slice(1, value.endsWith(quote) ? -1 : undefined) : value;
+            if (content === MASK || /^<REDACTED_\d+>$/.test(content)) return match;
+            return prefix + quote + mask(content) + quote;
         })
         .replace(CREDENTIAL, mask)
         .replace(EMAIL, mask);
-    return { output, count };
+    if (personalData)
+        output = output
+            .replace(CARD, (value) => (validCard(value) ? mask(value) : value))
+            .replace(PHONE, mask);
+    return { output, count, originals };
 }

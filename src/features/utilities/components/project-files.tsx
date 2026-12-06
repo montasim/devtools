@@ -66,16 +66,19 @@ function Gitignore({ operation }: Props) {
                         </button>
                     )
                 }
+                settings={
+                    <>
+                        <TextBox
+                            className="min-w-36 basis-auto"
+                            label="Search templates"
+                            icon={Search01Icon}
+                            value={query}
+                            onChange={setQuery}
+                            placeholder="Search: node, python, macos, vs code…"
+                        />
+                    </>
+                }
             >
-                <div className="shrink-0 border-b border-slate-200 p-3 dark:border-white/10">
-                    <TextBox
-                        label="Search templates"
-                        icon={Search01Icon}
-                        value={query}
-                        onChange={setQuery}
-                        placeholder="Search: node, python, macos, vs code…"
-                    />
-                </div>
                 <div className="ws-scroll min-h-0 flex-1 overflow-y-auto">
                     {shown.length === 0 ? (
                         <NoMatches title={`No template matches “${query.trim()}”`}>
@@ -192,25 +195,32 @@ function License({ operation }: Props) {
 
     return (
         <div data-enter-group className={SPLIT}>
-            <Panel fill flush title="License">
-                <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-200 p-3 dark:border-white/10">
-                    <TextBox
-                        label="Year"
-                        icon={Calendar03Icon}
-                        value={year}
-                        onChange={setYear}
-                        placeholder={String(new Date().getFullYear())}
-                        invalid={yearError}
-                        className="sm:max-w-36"
-                    />
-                    <TextBox
-                        label="Copyright holder"
-                        icon={UserIcon}
-                        value={name}
-                        onChange={setName}
-                        placeholder="Copyright holder: you or your company"
-                    />
-                </div>
+            <Panel
+                fill
+                flush
+                title="License"
+                settings={
+                    <>
+                        <TextBox
+                            label="Year"
+                            icon={Calendar03Icon}
+                            value={year}
+                            onChange={setYear}
+                            placeholder={String(new Date().getFullYear())}
+                            invalid={yearError}
+                            className="min-w-28 basis-auto sm:max-w-36"
+                        />
+                        <TextBox
+                            className="min-w-36 basis-auto sm:max-w-none"
+                            label="Copyright holder"
+                            icon={UserIcon}
+                            value={name}
+                            onChange={setName}
+                            placeholder="Copyright holder: you or your company"
+                        />
+                    </>
+                }
+            >
                 <div
                     role="radiogroup"
                     aria-label="License"

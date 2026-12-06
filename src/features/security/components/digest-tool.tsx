@@ -65,17 +65,15 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                     }
                     void file.text().then(changeText, () => toast.error('Could not read the file'));
                 }}
-                top={
+                settings={
                     hmac && (
-                        <div className="shrink-0 border-b border-slate-200 px-3 py-2 dark:border-white/10">
-                            <SecretBox
-                                label="Secret key"
-                                placeholder="Secret key"
-                                value={secret}
-                                onChange={change(setSecret)}
-                                className="sm:max-w-none"
-                            />
-                        </div>
+                        <SecretBox
+                            label="Secret key"
+                            placeholder="Secret key"
+                            value={secret}
+                            onChange={change(setSecret)}
+                            className="min-w-36 basis-auto sm:max-w-none"
+                        />
                     )
                 }
             />

@@ -4,6 +4,7 @@
  * writes it in each language. TypeScript keeps its own generator (convert.ts), so its output and
  * links stay as they were.
  */
+import { inferModel, emitCode, type CodeOptions } from './inferred-code';
 import type { Json } from './types';
 
 export const CODE_LANGUAGES = [
@@ -12,6 +13,10 @@ export const CODE_LANGUAGES = [
     { value: 'zod', label: 'Zod' },
     { value: 'rust', label: 'Rust' },
     { value: 'csharp', label: 'C#' },
+    { value: 'typescript', label: 'TypeScript' },
+    { value: 'swift', label: 'Swift' },
+    { value: 'kotlin', label: 'Kotlin' },
+    { value: 'json-schema', label: 'JSON Schema' },
 ] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]['value'];
 export const CODE_FILE: Record<CodeLanguage, (root: string) => string> = {
@@ -20,6 +25,10 @@ export const CODE_FILE: Record<CodeLanguage, (root: string) => string> = {
     zod: (r) => `${r}.ts`,
     rust: (r) => `${snake(r)}.rs`,
     csharp: (r) => `${r}.cs`,
+    typescript: (r) => `${r}.ts`,
+    swift: (r) => `${r}.swift`,
+    kotlin: (r) => `${r}.kt`,
+    'json-schema': (r) => `${r}.schema.json`,
 };
 
 // ---------- Shape ----------
@@ -168,7 +177,29 @@ interface Printed {
     types: number;
 }
 
-export function toCode(value: Json, language: CodeLanguage, rootName = 'Root'): Printed {
+export const codeLanguage = (language: CodeLanguage) =>
+    language === 'typescript' || language === 'zod'
+        ? 'typescript'
+        : language === 'json-schema'
+          ? 'json'
+          : 'text';
+
+export function toCode(
+    value: Json,
+    language: CodeLanguage,
+    rootName = 'Root',
+    options: CodeOptions = {},
+): Printed {
+    if (
+        language === 'typescript' ||
+        language === 'swift' ||
+        language === 'kotlin' ||
+        language === 'json-schema' ||
+        (language === 'python' && options.pythonStyle === 'pydantic')
+    ) {
+        const model = inferModel(value, rootName);
+        return { code: emitCode(model, language, options), types: model.types.length || 1 };
+    }
     const root = pascal(rootName) || 'Root';
     const shape = infer(value, root);
     // A list at the top: its items are the struct, named after the root
@@ -191,7 +222,7 @@ interface Input {
 
 const isAny = (s: Shape) => ['any', 'null', 'none'].includes(s.kind);
 
-const PRINTERS: Record<CodeLanguage, (i: Input) => string> = {
+const PRINTERS: Record<'go' | 'python' | 'zod' | 'rust' | 'csharp', (i: Input) => string> = {
     go({ top, root, structs, ref }) {
         const type = (s: Shape, optional = false): string => {
             const base =

@@ -15,7 +15,7 @@ import { usePreference } from '@/features/utilities/preferences';
 import { Chips } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
-import { type CurlRequest, type Language, LANGUAGES, parseCurl, toCode } from '../curl';
+import { type CurlRequest, type Language, LANGUAGES, parseCurl, convertCurl } from '../curl';
 import { sendRequest } from '../network.functions';
 import { type ResponseData, ResponseView } from './response-view';
 
@@ -68,13 +68,20 @@ function useParsed(text: string) {
 }
 
 function Convert({ operation }: { operation: Operation }) {
-    const [preferred, setPreferred] = usePreference('curl.text', '');
-    const [pasted, setPasted] = useState(operation.initialInput);
-    const text = pasted ?? preferred;
-    const setText = pasted === undefined ? setPreferred : setPasted;
+    const [text, setText] = useState(operation.initialInput ?? '');
     const [lang, setLang] = usePreference<Language>('curl.lang', 'fetch');
-    const parsed = useParsed(text);
-    const code = parsed?.req ? toCode(parsed.req, lang) : '';
+    const [asyncRust, setAsyncRust] = useState(false);
+    const input = useDeferredValue(text);
+    const parsed = useMemo(() => {
+        if (!input.trim()) return null;
+        try {
+            const result = convertCurl(input, lang, asyncRust);
+            return { req: result.request, code: result.code, error: '' };
+        } catch (cause) {
+            return { req: null, code: '', error: (cause as Error).message };
+        }
+    }, [input, lang, asyncRust]);
+    const code = parsed?.code ?? '';
     const language = LANGUAGES.find((l) => l.value === lang)!.language;
 
     const { publish } = operation;
@@ -98,6 +105,18 @@ function Convert({ operation }: { operation: Operation }) {
                 text={text}
                 setText={setText}
                 placeholder="curl https://api.example.com -H 'Accept: application/json'"
+                settings={
+                    lang === 'rust' && (
+                        <label className="flex items-center gap-2 text-xs">
+                            <input
+                                type="checkbox"
+                                checked={asyncRust}
+                                onChange={(event) => setAsyncRust(event.target.checked)}
+                            />
+                            Async Rust
+                        </label>
+                    )
+                }
             />
             <Panel
                 fill
@@ -120,7 +139,7 @@ function Convert({ operation }: { operation: Operation }) {
                             title="The same request in code will appear here"
                         >
                             Paste a cURL command (Copy as cURL in your browser’s network panel gives
-                            one). Pick fetch, axios, Python, Go, HTTPie or PowerShell.
+                            one). Choose the client you want to generate.
                         </Empty>
                     ) : parsed.error || !parsed.req ? (
                         <div className="p-4">
