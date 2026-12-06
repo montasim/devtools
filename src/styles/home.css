@@ -1,22 +1,5 @@
-/* Shared scroll reveal and tool menu motion. */
+/* Tool menu motion. */
 @media (prefers-reduced-motion: no-preference) {
-    /* ---- Scroll reveal (useScrollReveal adds .is-in as items come on screen; --d staggers siblings) ---- */
-    [data-motion] [data-reveal] {
-        opacity: 0;
-        transform: translateY(16px);
-        filter: blur(3px);
-        transition:
-            opacity 0.8s var(--ease-out),
-            transform 0.8s var(--ease-out),
-            filter 0.8s var(--ease-out);
-        transition-delay: var(--d, 0ms);
-    }
-    [data-motion] [data-reveal].is-in {
-        opacity: 1;
-        transform: none;
-        filter: none;
-    }
-
     /* ---- "All tools" menu: groups cascade in; an item's icon grows on hover ---- */
     [data-tools-menu][data-state='open'] [data-tools-group] {
         animation: rise 0.35s var(--ease-out) both;

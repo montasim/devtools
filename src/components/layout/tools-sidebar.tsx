@@ -309,7 +309,7 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                     collapsed ? 'flex-col gap-2 pt-4' : 'h-[68px] justify-between',
                 )}
             >
-                <Logo alwaysShowName markOnly={collapsed} />
+                <Logo alwaysShowName markOnly={collapsed} showVersion />
                 <Button
                     variant="ghost"
                     size="icon"
@@ -380,7 +380,7 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                         <DialogPrimitive.Title className="sr-only">
                             Tool navigation
                         </DialogPrimitive.Title>
-                        <Logo alwaysShowName />
+                        <Logo alwaysShowName showVersion />
                         <DialogPrimitive.Close asChild>
                             <Button variant="ghost" size="icon" aria-label="Close tool navigation">
                                 <HugeiconsIcon icon={Cancel01Icon} />

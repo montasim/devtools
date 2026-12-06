@@ -1,19 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { LegalPage } from '@/features/legal/components/legal-page';
-import { cookiePolicy } from '@/features/legal/content/cookies';
-
-/** /cookies — Cookie Policy. */
+/** Browser storage is explained in Privacy. Keep old cookie-policy links working. */
 export const Route = createFileRoute('/cookies')({
-    head: () => ({
-        meta: [
-            { title: `${cookiePolicy.title} · DevTools` },
-            { name: 'description', content: cookiePolicy.description },
-        ],
-    }),
-    component: CookiesRoute,
+    beforeLoad: () => {
+        throw redirect({
+            to: '/privacy',
+            hash: 'information-we-collect',
+            replace: true,
+            statusCode: 301,
+        });
+    },
 });
-
-function CookiesRoute() {
-    return <LegalPage doc={cookiePolicy} />;
-}

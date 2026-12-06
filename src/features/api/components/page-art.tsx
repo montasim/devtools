@@ -17,6 +17,7 @@ export function PageHero({
     art,
     className,
     titleClassName,
+    ledeClassName,
 }: {
     title: string;
     lede?: ReactNode;
@@ -25,6 +26,7 @@ export function PageHero({
     art: ReactNode;
     className?: string;
     titleClassName?: string;
+    ledeClassName?: string;
 }) {
     return (
         <header
@@ -44,7 +46,12 @@ export function PageHero({
                         {title}
                     </h1>
                     {lede && (
-                        <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p
+                            className={cn(
+                                'mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300',
+                                ledeClassName,
+                            )}
+                        >
                             {lede}
                         </p>
                     )}

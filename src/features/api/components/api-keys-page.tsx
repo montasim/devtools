@@ -620,7 +620,7 @@ export function ApiKeysPage() {
                 </div>
                 <WaysToUse />
             </div>
-            <SiteFooter />
+            <SiteFooter className="mt-6" />
         </main>
     );
 }

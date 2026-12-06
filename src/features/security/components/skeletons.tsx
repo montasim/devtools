@@ -3260,7 +3260,7 @@ export function SecuritySkeleton({ task }: { task: TaskId }) {
             <main id="main" className={MAIN}>
                 <PageSkeleton task={task} label={TASKS[task].label} />
             </main>
-            {hasLinkToolHero(task) && <SiteFooter compact />}
+            {hasLinkToolHero(task) && <SiteFooter />}
         </>
     );
 }

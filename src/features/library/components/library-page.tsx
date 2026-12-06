@@ -672,7 +672,7 @@ export function LibraryPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter compact className="mt-6 px-0 pb-0 sm:px-0" />
+            <SiteFooter className="mt-6 px-0 pb-0 sm:px-0" />
             <ConfirmDialog
                 request={confirm}
                 onCancel={() => setConfirm(null)}

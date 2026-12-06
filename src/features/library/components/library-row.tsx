@@ -1,5 +1,6 @@
 import {
     Bookmark01Icon,
+    Clock01Icon,
     Copy01Icon,
     Delete02Icon,
     LinkSquare01Icon,
@@ -11,26 +12,22 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { TASKS, type TaskId } from '@/features/json/tasks/registry';
+import { type TaskId, toolOf } from '@/features/json/tasks/registry';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
 import { ago, preview, toolLabel, until } from '../format';
 import type { OwnedLink, RecentItem, SavedItem } from '../model';
+import { LIBRARY_ROW, LIBRARY_ROW_ACTIONS, LIBRARY_ROW_DETAILS } from './library-row-layout';
 
-// Rows of one list inside the section card: divided by a line, tinted on hover
-const ROW =
-    'lib-row flex items-center gap-3 max-sm:flex-wrap border-b border-slate-100 px-4 py-3 last:border-b-0 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03]';
-const ACTIONS =
-    'flex shrink-0 items-center justify-end gap-0.5 max-sm:w-full max-sm:justify-start max-sm:pl-[4.75rem] sm:w-[6.5rem]';
 const ICON_BTN =
-    'grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
+    'grid size-8 place-items-center text-slate-500 first:rounded-l-[7px] last:rounded-r-[7px] hover:bg-slate-100 hover:text-slate-900 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
 const DANGER = 'hover:bg-rose-50! hover:text-rose-600! dark:hover:bg-rose-500/10!';
-/** Right-hand column: when (and for links, views); hidden on phones, where it joins the meta line. */
-const WHEN =
-    'hidden w-32 shrink-0 text-right text-xs whitespace-nowrap text-slate-500 tabular-nums sm:block dark:text-slate-400';
+const META = 'text-xs text-slate-500 tabular-nums dark:text-slate-400';
+const PREVIEW =
+    'min-w-0 max-w-full truncate rounded bg-slate-100/80 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300';
 
-/** The task's icon on a soft tile (grows a little when the row is hovered). */
+/** The tool's icon on a soft tile. */
 const TaskTile = ({ task, muted }: { task: TaskId; muted?: boolean }) => (
     <span
         className={cn(
@@ -40,7 +37,7 @@ const TaskTile = ({ task, muted }: { task: TaskId; muted?: boolean }) => (
                 : 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400',
         )}
     >
-        <HugeiconsIcon icon={TASKS[task].icon} size={16} />
+        <HugeiconsIcon icon={toolOf(task).icon} size={16} />
     </span>
 );
 
@@ -116,42 +113,68 @@ interface ItemRowProps {
     onPick: (on: boolean) => void;
 }
 
-/** Saved or Recent: the whole row opens it; Copy · (Save) · Delete on hover. */
+/** Saved or Recent work opens from its title and preview. */
 export function ItemRow({ item, kind, onOpen, onKeep, onDelete, picked, onPick }: ItemRowProps) {
     const tname = toolLabel(item.task);
     const when = ago(item.createdAt);
+    const title = kind === 'saved' ? (item as SavedItem).title : tname;
+    const excerpt = preview(item.content);
     return (
-        <li data-row={item.id} className={cn(ROW, pickedRow(picked))}>
+        <li
+            data-row={item.id}
+            className={cn(
+                LIBRARY_ROW,
+                'hover:bg-slate-50/80 dark:hover:bg-white/[0.03]',
+                pickedRow(picked),
+            )}
+        >
             <PickBox
                 picked={picked}
                 onPick={onPick}
-                name={kind === 'saved' ? (item as SavedItem).title : `${tname}, ${when}`}
+                name={kind === 'saved' ? title : `${tname}, ${when}`}
             />
             <button
                 type="button"
                 onClick={onOpen}
                 title={`Open in ${tname}`}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left max-sm:basis-[calc(100%-1.75rem)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
+                className="group flex min-w-0 items-center gap-3 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
             >
                 <TaskTile task={item.task} />
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">
-                        {kind === 'saved' ? (item as SavedItem).title : tname}
+                    <span className="block truncate text-sm font-semibold text-slate-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+                        {title}
                     </span>
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        {kind === 'saved' && <span className="shrink-0">{tname} ·</span>}
-                        <span className="shrink-0 whitespace-nowrap sm:hidden">{when} ·</span>
-                        <span className="truncate font-mono">{preview(item.content)}</span>
+                    <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+                        {kind === 'saved' && (
+                            <span
+                                className={cn(
+                                    META,
+                                    'max-w-full truncate sm:max-w-[55%] sm:shrink-0',
+                                )}
+                            >
+                                {tname}
+                            </span>
+                        )}
+                        {excerpt && <span className={PREVIEW}>{excerpt}</span>}
                     </span>
                 </span>
             </button>
-            <span className={WHEN}>{when}</span>
-            <div className={ACTIONS}>
-                <CopyButton text={item.content} label="Copy content" what="Content copied" />
-                {onKeep && (
-                    <IconButton icon={Bookmark01Icon} label="Save to Library" onClick={onKeep} />
-                )}
-                <IconButton icon={Delete02Icon} label="Delete" onClick={onDelete} danger />
+            <div className={LIBRARY_ROW_DETAILS}>
+                <span className={cn(META, 'inline-flex items-center gap-1.5 sm:justify-self-end')}>
+                    <HugeiconsIcon icon={Clock01Icon} size={13} aria-hidden />
+                    {when}
+                </span>
+                <div className={LIBRARY_ROW_ACTIONS}>
+                    <CopyButton text={item.content} label="Copy content" what="Content copied" />
+                    {onKeep && (
+                        <IconButton
+                            icon={Bookmark01Icon}
+                            label="Save to Library"
+                            onClick={onKeep}
+                        />
+                    )}
+                    <IconButton icon={Delete02Icon} label="Delete" onClick={onDelete} danger />
+                </div>
             </div>
         </li>
     );
@@ -191,78 +214,102 @@ export function LinkRow({
           ? 'Revoked'
           : 'Expired';
     return (
-        <li data-row={link.code} className={cn(ROW, pickedRow(picked))}>
+        <li
+            data-row={link.code}
+            className={cn(
+                LIBRARY_ROW,
+                'hover:bg-slate-50/80 dark:hover:bg-white/[0.03]',
+                pickedRow(picked),
+            )}
+        >
             <PickBox picked={picked} onPick={onPick} name={link.title || `link ${link.code}`} />
-            <TaskTile task={link.task} muted={!live} />
-            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4.75rem)]">
-                <p className="flex min-w-0 items-center gap-1.5">
-                    <span
-                        className={cn(
-                            'truncate text-sm font-medium',
-                            !live
-                                ? 'text-slate-500 dark:text-slate-400'
-                                : link.title
-                                  ? 'text-slate-900 dark:text-white'
-                                  : 'text-slate-600 italic dark:text-slate-300',
+            <div className="flex min-w-0 items-center gap-3">
+                <TaskTile task={link.task} muted={!live} />
+                <div className="min-w-0 flex-1">
+                    <p className="flex min-w-0 items-center gap-1.5">
+                        <span
+                            className={cn(
+                                'truncate text-sm font-semibold',
+                                !live
+                                    ? 'text-slate-500 dark:text-slate-400'
+                                    : link.title
+                                      ? 'text-slate-900 dark:text-white'
+                                      : 'text-slate-600 italic dark:text-slate-300',
+                            )}
+                        >
+                            {link.title || 'Untitled link'}
+                        </span>
+                        {link.protected && (
+                            <HugeiconsIcon
+                                icon={SquareLock02Icon}
+                                size={12}
+                                className="shrink-0 text-slate-400"
+                                aria-label="Password protected"
+                            />
                         )}
-                    >
-                        {link.title || 'Untitled link'}
-                    </span>
-                    {link.protected && (
-                        <HugeiconsIcon
-                            icon={SquareLock02Icon}
-                            size={12}
-                            className="shrink-0 text-slate-400"
-                            aria-label="Password protected"
-                        />
-                    )}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-                    <code className="font-mono">
-                        {host}/{link.code}
-                    </code>{' '}
-                    · {toolLabel(link.task)}
-                    <span className="sm:hidden"> · {status}</span>
-                </p>
+                    </p>
+                    <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <code className={PREVIEW}>
+                            {host}/{link.code}
+                        </code>
+                        <span className={cn(META, 'max-w-full truncate')}>
+                            {toolLabel(link.task)}
+                        </span>
+                    </div>
+                </div>
             </div>
-            <span className={WHEN}>
-                <span
+            <div className={LIBRARY_ROW_DETAILS}>
+                <div
                     className={cn(
-                        'inline-flex items-center gap-1.5',
-                        live ? 'text-slate-700 dark:text-slate-200' : '',
+                        META,
+                        'flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-col sm:items-end',
                     )}
                 >
                     <span
                         className={cn(
-                            'size-1.5 rounded-full',
-                            live ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600',
+                            'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium whitespace-nowrap',
+                            live
+                                ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/10 dark:text-brand-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-400',
                         )}
-                    />
-                    {status}
-                </span>
-                <span className="mt-0.5 flex items-center justify-end gap-1">
-                    <HugeiconsIcon icon={ViewIcon} size={12} />
-                    {views == null ? '…' : `${views} view${views === 1 ? '' : 's'}`}
-                </span>
-            </span>
-            <div className={ACTIONS}>
-                {live ? (
-                    <>
-                        <IconButton
-                            icon={LinkSquare01Icon}
-                            label="Open in a new tab"
-                            onClick={() => window.open(url, '_blank', 'noopener')}
+                    >
+                        <span
+                            className={cn(
+                                'size-1.5 rounded-full',
+                                live ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600',
+                            )}
                         />
-                        <CopyButton text={url} label="Copy link" what="Link copied" />
-                        <IconButton icon={Unlink02Icon} label="Revoke" onClick={onRevoke} danger />
-                    </>
-                ) : (
-                    <IconButton
-                        icon={Delete02Icon}
-                        label="Remove from the list"
-                        onClick={onRemove}
-                    />
-                )}
+                        {status}
+                    </span>
+                    <span className="mt-0.5 flex items-center justify-end gap-1">
+                        <HugeiconsIcon icon={ViewIcon} size={12} />
+                        {views == null ? '…' : `${views} view${views === 1 ? '' : 's'}`}
+                    </span>
+                </div>
+                <div className={LIBRARY_ROW_ACTIONS}>
+                    {live ? (
+                        <>
+                            <IconButton
+                                icon={LinkSquare01Icon}
+                                label="Open in a new tab"
+                                onClick={() => window.open(url, '_blank', 'noopener')}
+                            />
+                            <CopyButton text={url} label="Copy link" what="Link copied" />
+                            <IconButton
+                                icon={Unlink02Icon}
+                                label="Revoke"
+                                onClick={onRevoke}
+                                danger
+                            />
+                        </>
+                    ) : (
+                        <IconButton
+                            icon={Delete02Icon}
+                            label="Remove from the list"
+                            onClick={onRemove}
+                        />
+                    )}
+                </div>
             </div>
         </li>
     );

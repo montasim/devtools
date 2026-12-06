@@ -248,7 +248,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                 <main id="main" data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
                 </main>
-                {hasLinkToolHero(task) && <SiteFooter compact />}
+                {hasLinkToolHero(task) && <SiteFooter />}
             </Suspense>
             {library && (
                 <>

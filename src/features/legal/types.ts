@@ -1,4 +1,3 @@
-import type { IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
 /** Callout colours from the prototype (`.legal-box.tone-*`). `warn` is tagged in the markup but has no styles of its own. */
@@ -18,7 +17,6 @@ export interface LegalDocument {
     title: string;
     /** Intro under the title; also the page's meta description. */
     description: string;
-    icon: IconSvgElement;
     lastUpdated: string;
     sections: LegalSectionData[];
 }
