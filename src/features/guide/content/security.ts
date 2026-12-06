@@ -452,7 +452,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'From your own code',
-                body: 'The API task does the same check over REST with your API key, up to 1,000 addresses at a time, with examples in cURL and JavaScript and a form to try it.',
+                body: 'The API task does the same check over REST with your API key, up to 1,000 addresses at a time. Use Example language to choose a code sample, or use the form to try the call.',
             },
         ],
         settings: [],

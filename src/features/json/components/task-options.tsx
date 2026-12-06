@@ -730,12 +730,19 @@ function CaseControl({ options, setOption }: Pick<TaskOptionsBarProps, 'options'
             value={options.textCase ?? 'title'}
             onValueChange={(v) => setOption('textCase', v as TextCase)}
         >
-            <SelectTrigger aria-label="Case" className="h-8 pr-9 pl-3 text-xs">
+            <SelectTrigger
+                aria-label="Case"
+                className="h-8 bg-transparent pr-9 pl-3 text-xs data-[state=open]:shadow-none! dark:bg-transparent"
+            >
                 <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="shadow-none">
                 {TEXT_CASES.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
+                    <SelectItem
+                        key={c.value}
+                        value={c.value}
+                        className="data-[state=checked]:data-highlighted:bg-transparent dark:data-[state=checked]:data-highlighted:bg-transparent"
+                    >
                         {c.label}
                     </SelectItem>
                 ))}

@@ -13,6 +13,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
+import { FullScreenButton } from '@/components/ui/full-screen-button';
 import { Segmented } from '@/components/ui/segmented';
 import { DownloadButton } from '@/features/json/components/download-button';
 import { CodeView } from '@/features/json/components/result/code-view';
@@ -34,11 +35,17 @@ import {
 } from '@/features/security/components/security-ui';
 import type { Operation, Report } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { useFullScreen } from '@/hooks/use-full-screen';
 import { useHost } from '@/hooks/use-host';
 import { cn } from '@/lib/utils';
 
 import { type Endpoint, inputAbout } from '../endpoint';
 import { API_ENDPOINTS } from '../endpoints';
+import {
+    API_EXAMPLE_LANGUAGES,
+    apiRequestExample,
+    type ApiExampleLanguage,
+} from '../request-examples';
 import { apiKeyError } from '@/lib/validate';
 import { FieldError } from '@/features/utilities/components/kit';
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
@@ -192,27 +199,12 @@ const languageOfMime = (mime: string): Language =>
                       ? 'html'
                       : 'text';
 
-const curl = (url: string, body: string) => `curl -X POST ${url} \\
-  -H "Authorization: Bearer $DEVTOOLS_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '${body.replace(/'/g, "'\\''")}'`;
-const javascript = (url: string, body: string) => `const response = await fetch('${url}', {
-  method: 'POST',
-  headers: {
-    Authorization: \`Bearer \${process.env.DEVTOOLS_API_KEY}\`,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(${body}),
-});
-const { result } = await response.json();`;
-
 /** What Save / Share would keep. The key the person typed (and a secret reply) is never part of it. */
 function report(e: Endpoint, url: string, response: string): Report {
-    const body = JSON.stringify(e.example.body);
     const cards = [
         { label: 'Endpoint', text: `POST ${url}`, detail: e.description },
-        { label: 'cURL', text: curl(url, body) },
-        { label: 'JavaScript', text: javascript(url, body) },
+        { label: 'cURL', text: apiRequestExample('curl', url, e.example.body) },
+        { label: 'JavaScript', text: apiRequestExample('javascript', url, e.example.body) },
         // A reply with new passwords or a private key is never kept
         ...(response && !e.secretReply ? [{ label: 'Last response', text: response }] : []),
     ];
@@ -364,8 +356,10 @@ interface RawReply {
 
 type RequestTab = 'body' | 'params' | 'schema';
 type ResponseTab = 'response' | 'output' | 'raw' | 'schema';
+type ApiPane = 'example' | 'request' | 'response';
 
 const NO_ENDPOINTS: Endpoint[] = [];
+const fullScreenPane = 'fixed inset-0 z-40 flex flex-col bg-white dark:bg-zinc-900';
 
 /** A tool's API tab: a Request card (body, parameters, schema, code) and a Response card. */
 export default function ApiPage({ task, operation }: { task: TaskId; operation: Operation }) {
@@ -379,7 +373,14 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
     const url = `${origin}${path}`;
     const [requestTab, setRequestTab] = useState<RequestTab>('body');
     const [responseTab, setResponseTab] = useState<ResponseTab>('response');
-    const [language, setLanguage] = useState<'curl' | 'js'>('curl');
+    const [language, setLanguage] = useState<ApiExampleLanguage>('curl');
+    const [activePane, setActivePane] = useState<ApiPane>('example');
+    const { full, toggle } = useFullScreen();
+    const isFull = (pane: ApiPane) => full && activePane === pane;
+    const togglePane = (pane: ApiPane) => {
+        if (!full || activePane === pane) toggle();
+        setActivePane(pane);
+    };
     // Kept in memory only: never saved, shared or put in a URL
     const [key, setKey] = useState('');
     const example = pretty(endpoint.example.body);
@@ -412,8 +413,9 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
         [endpoint],
     );
     const responseSchemaText = useMemo(() => pretty(responseSchema(endpoint)), [endpoint]);
-    const compact = JSON.stringify(endpoint.example.body);
-    const snippet = language === 'curl' ? curl(url, compact) : javascript(url, compact);
+    const snippet = apiRequestExample(language, url, endpoint.example.body);
+    const snippetLanguage =
+        language === 'javascript' || language === 'typescript' ? language : 'text';
     const rawKinds = ['1', ...Object.keys(endpoint.raws ?? {})];
     const valid = useMemo(() => {
         try {
@@ -661,9 +663,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                             </span>
                             <code className="min-w-0 truncate text-[13px]">
                                 <span className="text-slate-400 dark:text-slate-500">{origin}</span>
-                                <span className="font-semibold text-slate-900 dark:text-white">
-                                    {path}
-                                </span>
+                                <span className="text-slate-600 dark:text-slate-300">{path}</span>
                             </code>
                         </div>
                     </Motion>
@@ -731,110 +731,143 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                     </form>
                 </div>
 
-                {/* The call from code, always in view: cURL or JavaScript */}
                 <div
                     data-guide="japi-example"
-                    className="shrink-0 border-b border-slate-200 dark:border-white/10"
+                    className={
+                        isFull('example')
+                            ? fullScreenPane
+                            : 'shrink-0 border-b border-slate-200 dark:border-white/10'
+                    }
                 >
-                    <TabBar
-                        label="Example language"
-                        value={language}
-                        onChange={setLanguage}
-                        tabs={[
-                            { value: 'curl', label: 'cURL' },
-                            { value: 'js', label: 'JavaScript' },
-                        ]}
+                    <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/60 px-4 py-1.5 dark:border-white/10 dark:bg-white/[0.02]">
+                        <BarSelect
+                            label="Example language"
+                            value={language}
+                            onChange={setLanguage}
+                            options={API_EXAMPLE_LANGUAGES}
+                        />
+                        <div className="ml-auto flex min-w-0 items-center gap-2">
+                            <span className={cn(muted, 'hidden sm:inline')}>
+                                Add{' '}
+                                <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-white/10">
+                                    ?raw={rawKinds.join('|')}
+                                </code>{' '}
+                                for the output alone
+                            </span>
+                            <FullScreenButton
+                                label="Request example"
+                                full={isFull('example')}
+                                onToggle={() => togglePane('example')}
+                            />
+                            <CopyChip text={snippet} what="example call" iconOnly />
+                        </div>
+                    </div>
+                    <div
+                        className={cn(
+                            'overflow-auto',
+                            isFull('example') ? 'min-h-0 flex-1' : 'max-h-36',
+                        )}
                     >
-                        <span className={cn(muted, 'hidden whitespace-nowrap sm:inline')}>
-                            Add{' '}
-                            <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-white/10">
-                                ?raw={rawKinds.join('|')}
-                            </code>{' '}
-                            for the output alone
-                        </span>
-                        <CopyChip text={snippet} what="example call" iconOnly />
-                    </TabBar>
-                    <div className="max-h-36 overflow-auto">
                         <Motion motionKey={`${slug}:${language}`}>
-                            <CodeView text={snippet} language="text" wrap={false} />
+                            <CodeView text={snippet} language={snippetLanguage} wrap={false} />
                         </Motion>
                     </div>
                 </div>
 
-                <TabBar
-                    label="Request"
-                    guide="japi-tabs"
-                    value={requestTab}
-                    onChange={setRequestTab}
-                    tabs={[
-                        { value: 'body', label: 'Body' },
-                        { value: 'params', label: 'Parameters' },
-                        { value: 'schema', label: 'Schema' },
-                    ]}
+                <div
+                    className={cn(
+                        'flex min-h-0 flex-1 flex-col',
+                        isFull('request') && fullScreenPane,
+                    )}
                 >
-                    {requestTab === 'body' && (
-                        <>
-                            <span
-                                key={String(valid)}
-                                className={cn(
-                                    'sec-swap inline-flex items-center gap-1.5 text-xs whitespace-nowrap',
-                                    valid
-                                        ? 'text-emerald-700 dark:text-emerald-400'
-                                        : 'text-rose-600 dark:text-rose-400',
-                                )}
-                            >
-                                <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                                {valid ? (
-                                    <>
-                                        <span className="max-sm:sr-only">Valid </span>JSON
-                                    </>
-                                ) : (
-                                    'Not valid JSON'
-                                )}
-                            </span>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setBody(example)}
-                                disabled={body === example || busy}
-                                title="Put the example body back"
-                                className="max-sm:w-8 max-sm:px-0"
-                            >
-                                <HugeiconsIcon
-                                    icon={RefreshIcon}
-                                    size={14}
-                                    className="nudge nudge-spin"
-                                />
-                                <span className="max-sm:sr-only">Reset</span>
-                            </Button>
-                        </>
-                    )}
-                    {requestTab === 'schema' && (
-                        <CopyChip text={requestSchemaText} what="request schema" iconOnly />
-                    )}
-                </TabBar>
-
-                <TabBody motionKey={`${slug}:${requestTab}`}>
-                    {requestTab === 'body' && (
-                        <textarea
-                            aria-label="Request body"
-                            value={body}
-                            onChange={(e) => setBody(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                                    e.preventDefault();
-                                    void run();
-                                }
-                            }}
-                            disabled={busy}
-                            spellCheck={false}
-                            aria-invalid={!valid}
-                            className="min-h-72 w-full flex-1 resize-none bg-transparent px-4 py-3 font-mono text-[13px] leading-6 outline-none focus:bg-brand-50/30 aria-invalid:bg-rose-50/40 dark:focus:bg-white/[0.02] dark:aria-invalid:bg-rose-500/5"
+                    <TabBar
+                        label="Request"
+                        guide="japi-tabs"
+                        value={requestTab}
+                        onChange={setRequestTab}
+                        tabs={[
+                            { value: 'body', label: 'Body' },
+                            { value: 'params', label: 'Parameters' },
+                            { value: 'schema', label: 'Schema' },
+                        ]}
+                    >
+                        {requestTab === 'body' && (
+                            <>
+                                <span
+                                    key={String(valid)}
+                                    className={cn(
+                                        'sec-swap inline-flex items-center gap-1.5 text-xs whitespace-nowrap',
+                                        valid
+                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                            : 'text-rose-600 dark:text-rose-400',
+                                    )}
+                                >
+                                    <span
+                                        aria-hidden
+                                        className="size-1.5 rounded-full bg-current"
+                                    />
+                                    {valid ? (
+                                        <>
+                                            <span className="max-sm:sr-only">Valid </span>JSON
+                                        </>
+                                    ) : (
+                                        'Not valid JSON'
+                                    )}
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setBody(example)}
+                                    disabled={body === example || busy}
+                                    title="Put the example body back"
+                                    className="max-sm:w-8 max-sm:px-0"
+                                >
+                                    <HugeiconsIcon
+                                        icon={RefreshIcon}
+                                        size={14}
+                                        className="nudge nudge-spin"
+                                    />
+                                    <span className="max-sm:sr-only">Reset</span>
+                                </Button>
+                            </>
+                        )}
+                        <FullScreenButton
+                            label="Request body and schema"
+                            full={isFull('request')}
+                            onToggle={() => togglePane('request')}
                         />
-                    )}
-                    {requestTab === 'params' && <Fields fields={fields} />}
-                    {requestTab === 'schema' && <Code text={requestSchemaText} language="json" />}
-                </TabBody>
+                        {requestTab === 'body' && (
+                            <CopyChip text={body} what="request body" iconOnly />
+                        )}
+                        {requestTab === 'schema' && (
+                            <CopyChip text={requestSchemaText} what="request schema" iconOnly />
+                        )}
+                    </TabBar>
+
+                    <TabBody motionKey={`${slug}:${requestTab}`}>
+                        {requestTab === 'body' && (
+                            <textarea
+                                aria-label="Request body"
+                                value={body}
+                                onChange={(e) => setBody(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                                        e.preventDefault();
+                                        void run();
+                                    }
+                                }}
+                                disabled={busy}
+                                spellCheck={false}
+                                aria-invalid={!valid}
+                                className="min-h-72 w-full flex-1 resize-none bg-transparent px-4 py-3 font-mono text-[13px] leading-6 outline-none focus:bg-brand-50/30 aria-invalid:bg-rose-50/40 dark:focus:bg-white/[0.02] dark:aria-invalid:bg-rose-500/5"
+                            />
+                        )}
+                        {requestTab === 'params' && <Fields fields={fields} />}
+                        {requestTab === 'schema' && (
+                            <Code text={requestSchemaText} language="json" />
+                        )}
+                    </TabBody>
+                </div>
             </Panel>
 
             {/* Response: the reply, its output, the raw output, and the reply's schema */}
@@ -843,6 +876,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                 flush
                 title="Response"
                 guide="japi-response"
+                fullScreen={isFull('response')}
                 settings={
                     <>
                         <Segmented
@@ -882,6 +916,11 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                 }
                 actions={
                     <div className="flex shrink-0 items-center gap-2">
+                        <FullScreenButton
+                            label="Response"
+                            full={isFull('response')}
+                            onToggle={() => togglePane('response')}
+                        />
                         {copyText && <CopyChip text={copyText} what="response" />}
                         <DownloadButton formats={formats} disabled={busy} onPick={download.start} />
                         <FileNameDialog

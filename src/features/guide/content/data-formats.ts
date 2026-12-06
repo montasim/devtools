@@ -310,12 +310,12 @@ function apiGuide({
             {
                 target: 'japi-example',
                 title: 'Copy the call',
-                body: 'The call for cURL or JavaScript, ready to paste into your own code. It reads your key from DEVTOOLS_API_KEY, so set that in your environment first.',
+                body: 'Choose an Example language, then copy the call or open it full screen. Set DEVTOOLS_API_KEY in your environment first. The JavaScript and TypeScript examples use Node.js.',
             },
             {
                 target: 'japi-tabs',
                 title: 'Read and edit the request',
-                body: 'Body is the request you will send, ready to edit. Parameters lists every field with its type and default, and Schema gives the same as JSON Schema.',
+                body: 'Edit or copy the current request in Body, see field types and defaults in Parameters, or open and copy the JSON Schema in Schema. The full screen button works in all three tabs.',
             },
             {
                 target: 'japi-try',
@@ -325,7 +325,7 @@ function apiGuide({
             {
                 target: 'japi-response',
                 title: 'Read the response',
-                body: 'Use the tabs in the Response header next to Download. Response is the full reply, Output is the result in its own format, Raw is what ?raw returns, and Schema describes the reply. After sending a request, the header also shows the status, time and calls left.',
+                body: 'Response shows the full reply, Output shows the result in its own format, Raw shows what ?raw returns, and Schema describes the reply. After a call, the header shows the status, time and calls left. Use the full screen button to expand this panel and Esc to return.',
             },
         ],
         settings: [
@@ -338,8 +338,8 @@ function apiGuide({
                 about: 'The request: the body to send, its fields with types and defaults, and its JSON Schema.',
             },
             {
-                name: 'cURL · JavaScript',
-                about: 'The language of the example call above the tabs. It reads your key from DEVTOOLS_API_KEY.',
+                name: 'Example language',
+                about: 'Select a language or command-line client. The example uses the selected task’s sample body and reads the key from DEVTOOLS_API_KEY.',
             },
             {
                 name: 'Reset (Body)',

@@ -9,11 +9,20 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 import { DialogOverlay } from '@/components/ui/dialog';
+import { EmptyArt } from '@/features/api/components/page-art';
 import { TASKS, type TaskId, toolOf, toolOrder, TOOLS } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
 import { cn } from '@/lib/utils';
@@ -55,7 +64,8 @@ function useFirstVisit(steps: GuideStep[] | undefined, seen: boolean, when = tru
         const t = window.setInterval(() => {
             if (find(mark) || ++tries > 30) {
                 window.clearInterval(t);
-                if (tries <= 30) setOpen(true);
+                if (tries <= 30 && !document.querySelector('[role="dialog"][data-state="open"]'))
+                    setOpen(true);
             }
         }, 200);
         return () => window.clearInterval(t);
@@ -244,22 +254,11 @@ function settingsFor(settings: Guide['settings'], task: TaskId) {
     });
 }
 
-function Section({
-    title,
-    count,
-    children,
-}: {
-    title: string;
-    count: number;
-    children: ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="mt-6">
-            <h3 className="flex items-center gap-2 px-2 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+        <section>
+            <h3 className="mb-2 text-sm font-semibold text-slate-950 dark:text-slate-100">
                 {title}
-                <span className="rounded-full bg-slate-100 px-1.5 text-[11px] tracking-normal text-slate-500 tabular-nums dark:bg-white/5 dark:text-slate-400">
-                    {count}
-                </span>
             </h3>
             {children}
         </section>
@@ -267,9 +266,10 @@ function Section({
 }
 
 /** Opens and closes its content smoothly (height from 0 to its own). */
-function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+function Reveal({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
     return (
         <div
+            id={id}
             className="grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200"
             style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
         >
@@ -280,109 +280,58 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
     );
 }
 
-/** A step on the "How to use it" timeline: numbered dots joined by a line; its detail opens under it. */
+/** A numbered disclosure with instructions beneath the step title. */
 function Step({
     n,
-    last,
     title,
     body,
     open,
     onToggle,
 }: {
     n: number;
-    last: boolean;
     title: string;
     body: string;
     open: boolean;
     onToggle: () => void;
 }) {
+    const detailId = useId();
     return (
-        <li className="relative">
-            {/* The line to the next step */}
-            {!last && (
-                <span
-                    aria-hidden
-                    className="absolute top-[30px] -bottom-1.5 left-[19.5px] w-px bg-slate-200 dark:bg-white/10"
-                />
-            )}
+        <li className={cn(open && 'bg-brand-50/50 dark:bg-brand-500/10')}>
             <button
                 type="button"
                 aria-expanded={open}
+                aria-controls={detailId}
                 onClick={onToggle}
-                className="group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-brand-500"
+                className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-white/5"
             >
                 <span
                     className={cn(
-                        'relative grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums motion-safe:transition-colors',
+                        'grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold tabular-nums motion-safe:transition-colors',
                         open
-                            ? 'bg-brand-500 text-white dark:bg-brand-500 dark:text-white'
-                            : 'bg-white text-slate-500 ring-1 ring-slate-200 group-hover:text-brand-700 group-hover:ring-brand-300 dark:bg-zinc-900 dark:text-slate-400 dark:ring-white/15 dark:group-hover:text-brand-300',
+                            ? 'bg-brand-100 text-brand-800 dark:bg-brand-500/25 dark:text-brand-200'
+                            : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
                     )}
                 >
                     {n}
                 </span>
-                <span
-                    className={cn(
-                        'min-w-0 flex-1',
-                        open
-                            ? 'font-medium text-slate-900 dark:text-white'
-                            : 'text-slate-700 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white',
-                    )}
-                >
+                <span className="min-w-0 flex-1 text-sm font-medium text-slate-800 dark:text-slate-100">
                     {title}
-                </span>
-            </button>
-            <Reveal open={open}>
-                <p className="pr-2 pb-2 pl-11 text-[13px] text-slate-600 dark:text-slate-400">
-                    {body}
-                </p>
-            </Reveal>
-        </li>
-    );
-}
-
-/** A setting: its name and the start of what it does; the rest opens on tap. */
-function Setting({
-    name,
-    about,
-    open,
-    onToggle,
-}: {
-    name: string;
-    about: string;
-    open: boolean;
-    onToggle: () => void;
-}) {
-    return (
-        <li>
-            <button
-                type="button"
-                aria-expanded={open}
-                onClick={onToggle}
-                className="flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-white/[0.03]"
-            >
-                <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-medium text-slate-900 dark:text-white">
-                        {name}
-                    </span>
-                    <span
-                        className={cn(
-                            'block text-xs text-slate-500 dark:text-slate-400',
-                            !open && 'truncate',
-                        )}
-                    >
-                        {about}
-                    </span>
                 </span>
                 <HugeiconsIcon
                     icon={ArrowDown01Icon}
                     size={14}
+                    aria-hidden="true"
                     className={cn(
-                        'mt-0.5 shrink-0 text-slate-400 motion-safe:transition-transform',
+                        'shrink-0 text-slate-500 motion-safe:transition-transform dark:text-slate-400',
                         open && 'rotate-180',
                     )}
                 />
             </button>
+            <Reveal id={detailId} open={open}>
+                <p className="pr-4 pb-3 pl-12 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    {body}
+                </p>
+            </Reveal>
         </li>
     );
 }
@@ -394,6 +343,7 @@ function Panel({
     open,
     onOpenChange,
     onTour,
+    onReturnFocus,
 }: {
     task: TaskId;
     guide: Guide;
@@ -401,103 +351,107 @@ function Panel({
     onOpenChange: (on: boolean) => void;
     /** `true`: the tour of the app (task bar, Save, Library, search) rather than this page's. */
     onTour: (app?: boolean) => void;
+    onReturnFocus: () => void;
 }) {
-    const [openRow, setOpenRow] = useState<string | null>(null);
-    const toggle = (key: string) => setOpenRow((k) => (k === key ? null : key));
+    const [openStep, setOpenStep] = useState<number | null>(0);
     const settings = settingsFor(guide.settings, task);
+    const pageTour = hasTour(guide);
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
                 <DialogOverlay />
                 <DialogPrimitive.Content
                     data-slot="nav-drawer"
-                    aria-describedby="guide-intro"
-                    className="fixed inset-y-3 right-3 z-50 flex w-[min(26rem,calc(100vw-1.5rem))] flex-col rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        onReturnFocus();
+                    }}
+                    className="fixed inset-y-3 right-3 z-50 flex w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
                 >
-                    <div className="flex shrink-0 items-start gap-3 border-b border-slate-200 p-4 dark:border-white/10">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                            <HugeiconsIcon icon={TASKS[task].icon} size={18} />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <DialogPrimitive.Title className="font-semibold">
-                                {toolOf(task).name} · {TASKS[task].label}
-                            </DialogPrimitive.Title>
-                            <p
-                                id="guide-intro"
-                                className="text-sm text-slate-500 dark:text-slate-400"
-                            >
-                                {guide.intro}
-                            </p>
-                        </div>
+                    <div className="relative shrink-0 border-b border-slate-200 bg-linear-to-br from-brand-50 via-white to-white px-4 pt-4 pb-3 sm:px-5 dark:border-white/10 dark:from-brand-500/15 dark:via-zinc-900 dark:to-zinc-900">
                         <DialogPrimitive.Close
                             aria-label="Close the guide"
-                            className="grid size-8 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+                            className="absolute top-3 right-3 grid size-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-300 dark:hover:bg-white/10"
                         >
                             <HugeiconsIcon icon={Cancel01Icon} size={16} />
                         </DialogPrimitive.Close>
-                    </div>
-                    <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-                        <div className="flex gap-2">
-                            {hasTour(guide) && (
-                                <Button
-                                    variant="primary"
-                                    className="h-9 flex-1"
-                                    onClick={() => onTour()}
-                                >
+                        <div className="flex items-center gap-3 pr-8">
+                            <div className="min-w-0 flex-1">
+                                <DialogPrimitive.Title className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg dark:text-white">
+                                    {toolOf(task).name} · {TASKS[task].label}
+                                </DialogPrimitive.Title>
+                                <DialogPrimitive.Description className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                    {guide.intro}
+                                </DialogPrimitive.Description>
+                            </div>
+                            <div className="relative hidden h-16 w-28 shrink-0 min-[420px]:block">
+                                <div className="absolute top-0 right-0 origin-top-right scale-[.62]">
+                                    <EmptyArt icon={TASKS[task].icon} />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {pageTour && (
+                                <Button size="sm" onClick={() => onTour()}>
                                     <HugeiconsIcon icon={PlayIcon} size={14} />
                                     Take the tour
                                 </Button>
                             )}
                             <Button
-                                variant={hasTour(guide) ? 'ghost' : 'primary'}
-                                className={cn('h-9', !hasTour(guide) && 'flex-1')}
+                                size="sm"
+                                variant={pageTour ? 'ghost' : 'primary'}
                                 onClick={() => onTour(true)}
                                 title="The parts every tool shares: tasks, Save and Share, Library, search"
                             >
-                                {!hasTour(guide) && <HugeiconsIcon icon={PlayIcon} size={14} />}
+                                {!pageTour && <HugeiconsIcon icon={PlayIcon} size={14} />}
                                 App tour
                             </Button>
                         </div>
-
-                        <Section title="How to use it" count={guide.steps.length}>
-                            <ol className="mt-1.5">
-                                {guide.steps.map((st, n) => (
-                                    <Step
-                                        key={st.title}
-                                        n={n + 1}
-                                        last={n === guide.steps.length - 1}
-                                        title={st.title}
-                                        body={st.body}
-                                        open={openRow === `step-${n}`}
-                                        onToggle={() => toggle(`step-${n}`)}
-                                    />
-                                ))}
-                            </ol>
-                        </Section>
-
-                        {settings.length > 0 && (
-                            <Section title="Settings" count={settings.length}>
-                                <ul className="mt-2 divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 dark:divide-white/5 dark:border-white/10">
-                                    {settings.map((st) => (
-                                        <Setting
-                                            key={st.name}
-                                            name={st.name}
-                                            about={st.about}
-                                            open={openRow === st.name}
-                                            onToggle={() => toggle(st.name)}
+                    </div>
+                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 text-sm sm:px-5">
+                        {guide.steps.length > 0 && (
+                            <Section title="How to use it">
+                                <ol className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-white/5 dark:border-white/10">
+                                    {guide.steps.map((st, n) => (
+                                        <Step
+                                            key={st.title}
+                                            n={n + 1}
+                                            title={st.title}
+                                            body={st.body}
+                                            open={openStep === n}
+                                            onToggle={() =>
+                                                setOpenStep((current) => (current === n ? null : n))
+                                            }
                                         />
                                     ))}
-                                </ul>
+                                </ol>
+                            </Section>
+                        )}
+
+                        {settings.length > 0 && (
+                            <Section title="Settings">
+                                <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-white/5 dark:border-white/10">
+                                    {settings.map((st) => (
+                                        <div key={st.name} className="px-3 py-2.5">
+                                            <dt className="text-[13px] font-medium text-slate-900 dark:text-white">
+                                                {st.name}
+                                            </dt>
+                                            <dd className="mt-0.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                                                {st.about}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
                             </Section>
                         )}
 
                         {guide.tips.length > 0 && (
-                            <aside className="mt-6 rounded-lg bg-brand-50/70 p-3 dark:bg-brand-500/10">
-                                <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300">
-                                    <HugeiconsIcon icon={BulbIcon} size={14} />
+                            <aside className="rounded-xl border border-brand-100 bg-brand-50/70 p-3 dark:border-brand-500/20 dark:bg-brand-500/10">
+                                <h3 className="flex items-center gap-2 text-sm font-semibold text-brand-800 dark:text-brand-200">
+                                    <HugeiconsIcon icon={BulbIcon} size={16} />
                                     {guide.tips.length === 1 ? 'Tip' : 'Tips'}
-                                </p>
-                                <ul className="mt-1.5 space-y-1.5 text-[13px] text-slate-700 dark:text-slate-300">
+                                </h3>
+                                <ul className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
                                     {guide.tips.map((t) => (
                                         <li key={t} className="flex gap-2">
                                             <span
@@ -523,6 +477,7 @@ function Panel({
  */
 export function GuideButton({ task, className }: { task: TaskId; className?: string }) {
     const guide = guideFor(task);
+    const trigger = useRef<HTMLButtonElement>(null);
     const [panel, setPanel] = useState(false);
     // A page's tour only runs when asked for (Guide → Take the tour); only the app tour starts by itself
     const [tour, setTour] = useState(false);
@@ -532,6 +487,7 @@ export function GuideButton({ task, className }: { task: TaskId; className?: str
     return (
         <>
             <Button
+                ref={trigger}
                 size="sm"
                 variant="ghost"
                 onClick={() => setPanel(true)}
@@ -547,6 +503,7 @@ export function GuideButton({ task, className }: { task: TaskId; className?: str
                 guide={guide}
                 open={panel}
                 onOpenChange={setPanel}
+                onReturnFocus={() => trigger.current?.focus()}
                 onTour={(app) => {
                     setPanel(false);
                     // After the panel's closing slide, so the spotlight measures the settled page

@@ -544,7 +544,7 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
     return (
         <div
             className={cn(
-                'flex min-h-11 shrink-0 items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
                 LINE,
             )}
         >
@@ -600,15 +600,19 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     </div>
                 </div>
                 <div className={cn('shrink-0 border-b', LINE)}>
-                    <TabBarSkeleton
-                        widths={[46, 77]}
-                        right={
-                            <>
-                                <Bone w={192} h={8} className="max-sm:hidden" />
-                                <span className={cn('size-8 rounded-lg border', LINE)} />
-                            </>
-                        }
-                    />
+                    <div
+                        className={cn(
+                            'flex min-h-11 flex-wrap items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                            LINE,
+                        )}
+                    >
+                        <Select label={98} w={70} />
+                        <span className="ml-auto flex items-center gap-2">
+                            <Bone w={192} h={8} className="max-sm:hidden" />
+                            <IconBtn />
+                            <span className={cn('size-8 rounded-lg border', LINE)} />
+                        </span>
+                    </div>
                     <div className="flex h-[130px] sm:h-[120px]">
                         <div className={cn('w-11 shrink-0 border-r', LINE)} />
                         <div className="grid flex-1 content-start gap-4 px-3 pt-4">
@@ -631,6 +635,8 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                             <span className="flex size-8 items-center justify-center sm:hidden">
                                 <Bone w={14} h={14} className="rounded" />
                             </span>
+                            <IconBtn />
+                            <IconBtn />
                         </>
                     }
                 />
@@ -643,7 +649,12 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
             <PanelShell
                 titleW={64}
                 settings={<TabsSkeleton widths={[73, 55, 40, 62]} />}
-                actions={<SplitBtn />}
+                actions={
+                    <>
+                        <IconBtn />
+                        <SplitBtn />
+                    </>
+                }
             >
                 <EmptyState lines={1} />
             </PanelShell>

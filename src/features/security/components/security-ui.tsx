@@ -193,6 +193,7 @@ export function Panel({
     className,
     fill,
     flush,
+    fullScreen,
     guide,
 }: {
     title: string;
@@ -205,6 +206,7 @@ export function Panel({
     fill?: boolean;
     /** Edge-to-edge rows that scroll themselves: no reserved scrollbar strip on the right. */
     flush?: boolean;
+    fullScreen?: boolean;
     /** Marks the panel for the page's guided tour (`data-guide`). */
     guide?: string;
 }) {
@@ -212,7 +214,10 @@ export function Panel({
         <section
             data-guide={guide}
             className={cn(
-                'flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900',
+                'flex min-w-0 flex-col overflow-hidden bg-white dark:bg-zinc-900',
+                fullScreen
+                    ? 'fixed inset-0 z-40'
+                    : 'rounded-xl border border-slate-200 shadow-soft dark:border-white/10',
                 fill && 'min-h-0 flex-1',
             )}
         >
