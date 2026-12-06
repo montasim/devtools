@@ -352,7 +352,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Choose what to remove',
-                body: 'On Optimize, tick what to strip under the input and set how many decimals numbers keep.',
+                body: 'On Optimize, open Remove in the Your SVG header and select any combination of the six options. The dropdown stays open while you select. Use Decimals to set how many decimal places numbers keep.',
             },
             {
                 title: 'Check the drawing',

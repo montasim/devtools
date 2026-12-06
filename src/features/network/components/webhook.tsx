@@ -291,7 +291,7 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                         {requests === null ? (
                             <WorkSkeleton kind="inbox" label="Opening the inbox…" />
                         ) : !requests.length ? (
-                            <div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                            <div className="grid min-h-full content-center px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                                 <EmptyArt icon={SentIcon} />
                                 <p className="mt-2">No requests yet.</p>
                             </div>

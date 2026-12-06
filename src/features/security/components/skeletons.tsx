@@ -2234,7 +2234,20 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'free-email-check':
             return (
                 <div className={SPLIT}>
-                    <Editor titleW={task === 'spam-check' ? 64 : 120} lines={[]} />
+                    <Editor
+                        titleW={task === 'svg-optimize' ? 55 : task === 'spam-check' ? 64 : 120}
+                        lines={[]}
+                        clearOnly={task === 'svg-optimize'}
+                        settings={
+                            task === 'svg-optimize' && (
+                                <>
+                                    <Select w={144} />
+                                    <Select label={48} w={64} />
+                                    <Check w={64} />
+                                </>
+                            )
+                        }
+                    />
                     <PanelShell titleW={task === 'svg-preview' ? 56 : 72}>
                         <EmptyState />
                     </PanelShell>
