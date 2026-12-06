@@ -497,6 +497,14 @@ export const CATALOG: CatalogGroup[] = [
                 tabs: [],
             },
             {
+                name: 'HTML head generator',
+                description:
+                    'Build HTML metadata, canonical and favicon links, and Open Graph tags',
+                icon: SourceCodeIcon,
+                route: taskLink(TOOLS['html-head'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'robots.txt & sitemap checker',
                 description: 'Test URLs against robots.txt and check sitemaps',
                 icon: RoboticIcon,

@@ -1,14 +1,9 @@
-import {
-    ArrowExpand01Icon,
-    ArrowShrink01Icon,
-    Copy01Icon,
-    Tick02Icon,
-    ZapIcon,
-} from '@hugeicons/core-free-icons';
+import { Copy01Icon, Tick02Icon, ZapIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { FullScreenButton } from '@/components/ui/full-screen-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCopy } from '@/hooks/use-copy';
 import { useFullScreen } from '@/hooks/use-full-screen';
@@ -145,18 +140,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
 
     const headerActions = (
         <>
-            {act.fullScreen && (
-                <Button
-                    variant="primary"
-                    size="icon-sm"
-                    onClick={toggleFull}
-                    title={full ? 'Exit full screen (Esc)' : 'Full screen'}
-                    aria-label={full ? 'Exit full screen' : 'Full screen'}
-                    aria-pressed={full}
-                >
-                    <HugeiconsIcon icon={full ? ArrowShrink01Icon : ArrowExpand01Icon} size={14} />
-                </Button>
-            )}
+            {act.fullScreen && <FullScreenButton full={full} onToggle={toggleFull} />}
             {act.copy && (
                 <Button
                     variant="primary"

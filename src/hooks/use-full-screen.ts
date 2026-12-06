@@ -11,7 +11,11 @@ export function useFullScreen() {
     useEffect(() => {
         if (!full) return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !document.querySelector('[role=menu], [role=dialog]'))
+            if (
+                e.key === 'Escape' &&
+                !e.defaultPrevented &&
+                !document.querySelector('[role=menu], [role=dialog], [role=listbox]')
+            )
                 setFull(false);
         };
         window.addEventListener('keydown', onKey);

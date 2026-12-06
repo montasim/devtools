@@ -39,6 +39,7 @@ import { JSON_ENDPOINTS } from './json-endpoints';
 import { ENCRYPT_ENDPOINTS } from './encrypt-endpoints';
 import { JWT_ENDPOINTS } from './jwt-endpoints';
 import { LOREM_ENDPOINTS } from './lorem-endpoints';
+import { HTML_HEAD_ENDPOINTS } from './html-head-endpoints';
 import {
     OG_ENDPOINTS,
     ROBOTS_ENDPOINTS,
@@ -129,6 +130,7 @@ export const API_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     'qr-code': QR_ENDPOINTS,
     'git-branch': GIT_BRANCH_ENDPOINTS,
     lorem: LOREM_ENDPOINTS,
+    'html-head': HTML_HEAD_ENDPOINTS,
     cron: CRON_ENDPOINTS,
     'url-shortener': SHORTENER_ENDPOINTS,
     share: SHARE_ENDPOINTS,

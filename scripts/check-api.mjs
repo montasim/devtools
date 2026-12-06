@@ -58,6 +58,55 @@ for (const [tool, list] of Object.entries(API_ENDPOINTS))
                 assert.ok(raw.build(out.ran).length > 0, name);
         });
 
+await check('HTML head: social metadata, escaping and invalid options', async () => {
+    const generate = (options) => call('html-head', 'generate', { options });
+    const social = {
+        title: 'Studio </title> & Co.',
+        description: 'A "short" description',
+        canonical: 'https://example.com/page?a=1&b=2',
+        favicon: '/favicon.ico',
+        robots: 'noindex, nofollow',
+        social: true,
+        image: 'https://example.com/preview.png',
+        imageAlt: 'Studio logo',
+    };
+    const result = await generate(social);
+    assert.ok(result.ok, JSON.stringify(result.error));
+    assert.equal(
+        result.result.output,
+        [
+            '<head>',
+            '  <meta charset="utf-8">',
+            '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+            '  <title>Studio &lt;/title&gt; &amp; Co.</title>',
+            '  <meta name="description" content="A &quot;short&quot; description">',
+            '  <link rel="canonical" href="https://example.com/page?a=1&amp;b=2">',
+            '  <link rel="icon" href="/favicon.ico">',
+            '  <meta name="robots" content="noindex, nofollow">',
+            '  <meta property="og:title" content="Studio &lt;/title&gt; &amp; Co.">',
+            '  <meta property="og:type" content="website">',
+            '  <meta property="og:url" content="https://example.com/page?a=1&amp;b=2">',
+            '  <meta property="og:image" content="https://example.com/preview.png">',
+            '  <meta property="og:image:alt" content="Studio logo">',
+            '  <meta property="og:description" content="A &quot;short&quot; description">',
+            '</head>',
+        ].join('\n'),
+    );
+    for (const options of [
+        {},
+        { title: ' ' },
+        { title: 'Site', canonical: '/page' },
+        { title: 'Site', favicon: 'javascript:alert(1)' },
+        { title: 'Site', favicon: '//example.com/favicon.ico' },
+        { ...social, canonical: '' },
+        { ...social, image: '' },
+        { ...social, image: '/preview.png' },
+    ]) {
+        const result = await generate(options);
+        assert.equal(result.error?.code, 'bad_options', JSON.stringify(options));
+    }
+});
+
 await check('reference tool parity: code targets and invalid input', async () => {
     const sample = { input: '[{"id":1},{"id":2,"nickname":"Ada"}]' };
     for (const [language, text] of Object.entries({

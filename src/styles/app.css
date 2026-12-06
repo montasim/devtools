@@ -3,7 +3,6 @@
 @import './workspace.css';
 @import './results.css';
 @import './legal.css';
-@import './home.css';
 @import './startup.css';
 
 @custom-variant dark (&:is(.dark *));
@@ -11,6 +10,7 @@
 /* ---------- Design tokens (shadcn) mapped to the approved prototype ---------- */
 :root {
     --radius: 0.5rem;
+    --logo: oklch(0.6487 0.1538 150.3071);
     --background: oklch(0.984 0.003 247.858); /* slate-50 */
     --foreground: oklch(0.279 0.041 260.031); /* slate-800 */
     --card: oklch(1 0 0);
@@ -289,7 +289,6 @@
 
 /* ---------- Logo: primary green, blinking cursor, shimmering wordmark ---------- */
 .logo {
-    --logo: oklch(0.6487 0.1538 150.3071);
     color: var(--logo);
 }
 .logo-mark,

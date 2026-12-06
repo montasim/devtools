@@ -39,6 +39,28 @@ export function AppShell({ children }: { children: ReactNode }) {
     const setSearchOpen = useUiStore((s) => s.setSearchOpen);
     const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
 
+    useEffect(() => {
+        const probe = document.createElement('div');
+        probe.style.cssText =
+            'position:fixed;top:0;width:100px;height:100px;visibility:hidden;overflow-y:auto;scrollbar-gutter:stable';
+        document.body.append(probe);
+        const root = document.documentElement;
+        const measure = () => {
+            root.style.setProperty(
+                '--page-scrollbar-width',
+                `${probe.offsetWidth - probe.clientWidth}px`,
+            );
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(probe);
+        measure();
+        return () => {
+            observer.disconnect();
+            probe.remove();
+            root.style.removeProperty('--page-scrollbar-width');
+        };
+    }, []);
+
     // Browser-only stores: the theme (light until dark is picked) and the clock
     useEffect(() => {
         const stopTheme = connectTheme();

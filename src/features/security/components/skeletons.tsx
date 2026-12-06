@@ -544,7 +544,7 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
     return (
         <div
             className={cn(
-                'flex min-h-11 shrink-0 items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
                 LINE,
             )}
         >
@@ -600,15 +600,19 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     </div>
                 </div>
                 <div className={cn('shrink-0 border-b', LINE)}>
-                    <TabBarSkeleton
-                        widths={[46, 77]}
-                        right={
-                            <>
-                                <Bone w={192} h={8} className="max-sm:hidden" />
-                                <span className={cn('size-8 rounded-lg border', LINE)} />
-                            </>
-                        }
-                    />
+                    <div
+                        className={cn(
+                            'flex min-h-11 flex-wrap items-center gap-2 border-b bg-slate-50/60 px-4 py-1.5 dark:bg-white/[0.02]',
+                            LINE,
+                        )}
+                    >
+                        <Select label={98} w={70} />
+                        <span className="ml-auto flex items-center gap-2">
+                            <Bone w={192} h={8} className="max-sm:hidden" />
+                            <IconBtn />
+                            <span className={cn('size-8 rounded-lg border', LINE)} />
+                        </span>
+                    </div>
                     <div className="flex h-[130px] sm:h-[120px]">
                         <div className={cn('w-11 shrink-0 border-r', LINE)} />
                         <div className="grid flex-1 content-start gap-4 px-3 pt-4">
@@ -631,6 +635,8 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                             <span className="flex size-8 items-center justify-center sm:hidden">
                                 <Bone w={14} h={14} className="rounded" />
                             </span>
+                            <IconBtn />
+                            <IconBtn />
                         </>
                     }
                 />
@@ -643,7 +649,12 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
             <PanelShell
                 titleW={64}
                 settings={<TabsSkeleton widths={[73, 55, 40, 62]} />}
-                actions={<SplitBtn />}
+                actions={
+                    <>
+                        <IconBtn />
+                        <SplitBtn />
+                    </>
+                }
             >
                 <EmptyState lines={1} />
             </PanelShell>
@@ -1572,6 +1583,37 @@ function ChmodSkeleton() {
     );
 }
 
+function HtmlHeadSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={76}>
+                <div className="grid gap-4 p-4">
+                    {[60, 70, 82, 75].map((width) => (
+                        <div key={width} className="grid gap-1.5">
+                            <TextLine w={width} />
+                            <Field className="h-10" />
+                        </div>
+                    ))}
+                    <Select label={37} w={166} />
+                    <Check w={108} />
+                    <TextLine w={101} />
+                </div>
+            </PanelShell>
+            <PanelShell
+                titleW={33}
+                actions={
+                    <>
+                        <IconBtn quiet />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <EmptyState lines={2} />
+            </PanelShell>
+        </div>
+    );
+}
+
 function LoremSkeleton() {
     return (
         <CardShell>
@@ -1997,6 +2039,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <ImageSkeleton task={task} />;
         case 'lorem-generate':
             return <LoremSkeleton />;
+        case 'html-head-generate':
+            return <HtmlHeadSkeleton />;
         case 'url-shorten':
             return <ShortenerSkeleton />;
         case 'timestamp-convert':
@@ -2409,6 +2453,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <JsonApiSkeleton selectW={95} />;
         case 'lorem-api':
             return <JsonApiSkeleton selectW={102} />;
+        case 'html-head-api':
+            return <JsonApiSkeleton selectW={155} />;
         case 'jwt-api':
         case 'encrypt-api':
             return <JsonApiSkeleton selectW={94} />;
@@ -3163,7 +3209,7 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
         <div
             aria-hidden
             className={cn(
-                'relative z-30 mx-3 mt-3 shrink-0 rounded-xl border bg-white sm:mx-4 dark:bg-zinc-900',
+                'relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border bg-white dark:bg-zinc-900',
                 LINE,
             )}
         >
@@ -3249,7 +3295,7 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
 }
 
 /** The page area under the task bar (the same classes as the real one). */
-export const MAIN = 'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4';
+export const MAIN = 'page-scroll min-h-0 flex-1 overflow-y-auto';
 
 /** A security page while its code loads: the task bar and the page, both in outline. */
 export function SecuritySkeleton({ task }: { task: TaskId }) {

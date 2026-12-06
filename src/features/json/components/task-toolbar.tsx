@@ -115,7 +115,7 @@ export function TaskToolbar({
             <AppTour />
             {/* Nothing to offer (one task, nothing to save, no Compare): no toolbar at all */}
             {!(single && !library && !compareTask && !guideFor(task)) && (
-                <section className="relative z-30 mx-3 mt-3 shrink-0 rounded-xl border border-slate-200 bg-white sm:mx-4 motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+                <section className="relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
                     <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
                         {showHeading && <h1 className="sr-only">{tool.name} workspace</h1>}
 

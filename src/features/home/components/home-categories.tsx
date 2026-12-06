@@ -46,7 +46,7 @@ const categoryArt: Record<string, { color: string; fragments: [string, string] }
 };
 
 const tile =
-    'absolute grid h-8 min-w-9 place-items-center rounded-md border border-current/15 bg-white/95 px-1.5 font-mono text-xs font-semibold shadow-xs dark:bg-zinc-900';
+    'absolute grid h-8 min-w-9 place-items-center rounded-md border border-current/15 bg-white/95 px-1.5 font-mono text-xs font-semibold shadow-xs motion-safe:transition-[translate,rotate] motion-safe:duration-300 motion-safe:ease-out-quint dark:bg-zinc-900';
 
 export function HomeCategories() {
     const [openGroup, setOpenGroup] = useState<string>();
@@ -91,10 +91,14 @@ export function HomeCategories() {
                                 >
                                     {art ? (
                                         <>
-                                            <span className={`${tile} top-1 left-0 -rotate-12`}>
+                                            <span
+                                                className={`${tile} top-1 left-0 -rotate-12 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-18 motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-focus-visible:-rotate-18 motion-safe:group-aria-expanded:-translate-y-1 motion-safe:group-aria-expanded:-rotate-18`}
+                                            >
                                                 {art.fragments[0]}
                                             </span>
-                                            <span className={`${tile} right-0 bottom-1 rotate-8`}>
+                                            <span
+                                                className={`${tile} right-0 bottom-1 rotate-8 motion-safe:delay-75 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:rotate-14 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-focus-visible:rotate-14 motion-safe:group-aria-expanded:translate-x-0.5 motion-safe:group-aria-expanded:-translate-y-0.5 motion-safe:group-aria-expanded:rotate-14`}
+                                            >
                                                 {art.fragments[1]}
                                             </span>
                                         </>

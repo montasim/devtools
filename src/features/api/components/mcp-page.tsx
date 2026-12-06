@@ -114,7 +114,7 @@ export function McpPage() {
     const shown = groups.reduce((count, group) => count + group.names.length, 0);
 
     return (
-        <main id="main" className="ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
+        <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <div data-enter-group>
                 <PageHero
                     title="MCP server"
@@ -220,7 +220,7 @@ export function McpPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter className="mt-6 px-0 pb-0 sm:px-0" />
+            <SiteFooter withinPage className="mt-6" />
         </main>
     );
 }

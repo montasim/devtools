@@ -64,6 +64,7 @@ const DockerPage = lazy(() => import('./docker-page'));
 const BinaryPage = lazy(() => import('./binary-page'));
 const HashCost = lazy(() => import('@/features/security/components/hash-cost'));
 const Lorem = lazy(() => import('./lorem'));
+const HtmlHead = lazy(() => import('./html-head'));
 const JwtTool = lazy(() => import('@/features/security/components/jwt-tool'));
 const AesTool = lazy(() => import('@/features/security/components/aes-tool'));
 const TotpTool = lazy(() => import('@/features/security/components/totp-tool'));
@@ -89,6 +90,7 @@ const HarViewer = lazy(() => import('@/features/network/components/har-viewer'))
 const ImagePage = lazy(() => import('@/features/image/image-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
+    'html-head-generate',
     'time-stopwatch',
     'mermaid-render',
     'db-diagram-edit',
@@ -427,6 +429,7 @@ export function UtilityContent({ task, operation }: Props) {
         case 'docker-api':
         case 'binary-api':
         case 'lorem-api':
+        case 'html-head-api':
         case 'jwt-api':
         case 'encrypt-api':
         case 'totp-api':
@@ -506,6 +509,8 @@ export function UtilityContent({ task, operation }: Props) {
             return <HashCost {...props} />;
         case 'lorem-generate':
             return <Lorem {...props} />;
+        case 'html-head-generate':
+            return <HtmlHead {...props} />;
         case 'jwt-decode':
         case 'jwt-sign':
             return <JwtTool {...props} />;

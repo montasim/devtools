@@ -423,6 +423,62 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             'A capital S or T means the special bit is on but execute is off.',
         ],
     },
+    'html-head': {
+        intro: 'Generate an HTML head block with page metadata, crawler directives and Open Graph tags.',
+        steps: [
+            {
+                target: 'head-details',
+                title: 'Enter the page details',
+                body: 'Start with Page title. Add a Description, Canonical URL and Favicon URL if you have them. Leave Robots at its default unless you want to restrict crawlers.',
+            },
+            {
+                target: 'head-social',
+                title: 'Add Open Graph tags',
+                body: 'Turn on Open Graph tags for social previews. Supply a Canonical URL and a Social image URL. Add Social image alt text to describe the image.',
+            },
+            {
+                target: 'head-output',
+                title: 'Copy or download the HTML',
+                body: 'The HTML updates as you type. Use Copy or Download in the HTML panel, or Save or Share from the task toolbar.',
+            },
+        ],
+        settings: [
+            {
+                name: 'Page title',
+                about: 'Required. Sets the browser tab title and the Open Graph title when enabled.',
+            },
+            {
+                name: 'Description',
+                about: 'Optional summary of the page. Also used in Open Graph tags when enabled.',
+            },
+            {
+                name: 'Canonical URL',
+                about: 'The preferred absolute HTTP or HTTPS URL for this page.',
+            },
+            {
+                name: 'Favicon URL',
+                about: 'An absolute HTTP or HTTPS URL, or a path like /favicon.ico.',
+            },
+            { name: 'Robots', about: 'Use crawler defaults or add noindex, nofollow, or both.' },
+            {
+                name: 'Open Graph tags',
+                about: 'Add social metadata for a website. Requires a canonical URL and an image URL.',
+            },
+            {
+                name: 'Social image URL',
+                about: 'The absolute HTTP or HTTPS URL of the image used in social previews.',
+            },
+            {
+                name: 'Social image alt text',
+                about: 'A short description of what the social image shows.',
+            },
+        ],
+        tips: [
+            'UTF-8 and responsive viewport tags are included automatically.',
+            'If the page already has a head block, merge the needed tags into it and avoid duplicating existing tags.',
+            'The HEAD reference link explains other tags you can add by hand.',
+        ],
+    },
     lorem: {
         intro: 'Placeholder text for designs and tests: paragraphs, sentences, words or a list, as plain text, HTML or Markdown.',
         steps: [

@@ -173,7 +173,7 @@ export function HomePage() {
     const [favorites, setFavorites] = useFavoriteTools();
 
     return (
-        <main id="main" className="ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
+        <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <div data-enter-group className="space-y-6">
                 <div className="grid gap-3 @4xl/workspace:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
                     <header className="relative isolate flex min-w-0 flex-col items-start justify-center overflow-hidden rounded-2xl border border-emerald-100 bg-white px-5 py-6 text-slate-900 sm:px-7 sm:py-7 dark:border-emerald-500/20 dark:bg-zinc-900 dark:text-white">
@@ -264,7 +264,7 @@ export function HomePage() {
 
                 <HomeCategories />
             </div>
-            <SiteFooter className="mt-6 px-0 pb-0 sm:px-0" />
+            <SiteFooter withinPage className="mt-6" />
         </main>
     );
 }

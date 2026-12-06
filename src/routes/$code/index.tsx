@@ -53,7 +53,7 @@ function SharedSkeleton() {
             id="main"
             role="status"
             aria-live="polite"
-            className="fixed inset-0 z-60 grid place-items-center overflow-y-auto bg-slate-50/40 px-4 py-10 backdrop-blur-sm dark:bg-zinc-900/40"
+            className="fixed inset-0 z-60 grid place-items-center overflow-y-auto bg-slate-50/40 p-(--page-gutter) backdrop-blur-sm dark:bg-zinc-900/40"
         >
             <div data-enter className="max-w-sm text-center">
                 <svg

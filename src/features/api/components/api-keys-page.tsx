@@ -598,11 +598,8 @@ export function ApiKeysPage() {
     }, []);
 
     return (
-        <main
-            id="main"
-            className="min-h-0 flex-1 overflow-y-auto pointer-fine:[scrollbar-gutter:stable]"
-        >
-            <div data-enter-group className="px-6 py-6 sm:px-8 pointer-fine:sm:pr-[22px]">
+        <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
+            <div data-enter-group>
                 <PageHero
                     title="API keys"
                     lede="Use every DevTools tool from your own code or your AI assistant. A key is free and comes by email; 300 calls a minute each."
@@ -620,7 +617,7 @@ export function ApiKeysPage() {
                 </div>
                 <WaysToUse />
             </div>
-            <SiteFooter className="mt-6" />
+            <SiteFooter withinPage className="mt-6" />
         </main>
     );
 }
