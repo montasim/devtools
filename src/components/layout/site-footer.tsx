@@ -4,9 +4,12 @@ import { Link } from '@tanstack/react-router';
 
 import { cn } from '@/lib/utils';
 
-const LEGAL = [
+import { SUPPORT_URL } from './support-link';
+
+const PAGE_LINKS = [
     { label: 'Privacy', to: '/privacy' },
     { label: 'Terms', to: '/terms' },
+    { label: 'MCP', to: '/mcp' },
 ] as const;
 
 const PROJECT_LINKS = [
@@ -29,10 +32,18 @@ export function SiteFooter({ className }: { className?: string }) {
     return (
         <footer data-site-footer className={cn('relative shrink-0 px-3 pb-3 sm:px-4', className)}>
             <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 sm:px-6 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-400">
-                <p>© {new Date().getFullYear()} DevTools. Free and open source.</p>
+                <p>
+                    © {new Date().getFullYear()} DevTools. Free and open source. Built by{' '}
+                    <a
+                        href="http://montasim.dev"
+                        className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white"
+                    >
+                        Montasim
+                    </a>
+                </p>
                 <div className="flex flex-wrap items-center gap-3">
                     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        {LEGAL.map(({ label, to }) => (
+                        {PAGE_LINKS.map(({ label, to }) => (
                             <li key={to}>
                                 <Link
                                     to={to}
@@ -42,6 +53,17 @@ export function SiteFooter({ className }: { className?: string }) {
                                 </Link>
                             </li>
                         ))}
+                        <li>
+                            <a
+                                href={SUPPORT_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Support DevTools (opens in a new tab)"
+                                className="hover:text-slate-900 dark:hover:text-white"
+                            >
+                                Support
+                            </a>
+                        </li>
                     </ul>
                     <div className="flex items-center gap-2">
                         {PROJECT_LINKS.map(({ label, title, href, icon }) => (
