@@ -108,15 +108,15 @@ function CopyGroup({ items, label }: { items: EmailCheck[]; label: string }) {
     return (
         <Button
             variant="primary"
-            size="sm"
-            className="px-3"
+            size="icon-sm"
+            aria-label={`Copy ${items.length} ${label}`}
+            title={`Copy ${items.length} ${label}`}
             disabled={!items.length}
             onClick={() =>
                 void copy(items.map((r) => r.input).join('\n'), `${items.length} ${label}`)
             }
         >
             <HugeiconsIcon icon={copied ? CheckmarkCircle02Icon : Copy01Icon} size={14} />
-            Copy {items.length} {label}
         </Button>
     );
 }

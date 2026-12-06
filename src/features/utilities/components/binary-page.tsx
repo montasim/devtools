@@ -334,7 +334,6 @@ function Encode({ operation, task, format }: Props & { format: 'msgpack' | 'cbor
                             <CopyChip
                                 text={view === 'base64' ? ok.base64 : ok.hex}
                                 what={view === 'base64' ? 'base64' : 'hex'}
-                                labelClassName="max-sm:hidden"
                             />
                             <DownloadButton
                                 formats={formats}

@@ -218,7 +218,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Paste or drop',
-                body: 'Paste text or Base64 into the input. On From file, drop a file or choose one (up to 5 MB).',
+                body: 'Paste text or Base64 into the input. On Encode, use Import or drop a file to open it in From file. In From file, use Import to choose a file from your computer or a URL, or drop it onto the input. Files can be any type, up to 5 MB.',
             },
             {
                 title: 'Read the result',
@@ -519,7 +519,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Drop the file',
-                body: 'Drop an .xlsx, .xls or .ods file on Workbook, or select Import. Files up to 30 MB work.',
+                body: 'Drop an .xlsx, .xls or .ods file on Workbook, or use Import to choose a file from your computer or a URL. Files up to 30 MB work.',
             },
             {
                 title: 'Pick a sheet',

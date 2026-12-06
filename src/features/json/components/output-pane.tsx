@@ -22,6 +22,7 @@ import type { ChangeKind, Json } from '../engine';
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import type { TaskOptions } from '../tasks/options';
 import { isSingleTask, resultActions, TASK_IDS, type TaskId } from '../tasks/registry';
+import { AiPaneMenu } from './ai-pane-menu';
 import type { CodeEditorHandle } from './code-editor';
 import { DownloadButton } from './download-button';
 import { DiffSummary } from './result/compare-view';
@@ -142,6 +143,43 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
         refA.current?.revealLine(line, col);
     };
 
+    const headerActions = (
+        <>
+            {act.fullScreen && (
+                <Button
+                    variant="primary"
+                    size="icon-sm"
+                    onClick={toggleFull}
+                    title={full ? 'Exit full screen (Esc)' : 'Full screen'}
+                    aria-label={full ? 'Exit full screen' : 'Full screen'}
+                    aria-pressed={full}
+                >
+                    <HugeiconsIcon icon={full ? ArrowShrink01Icon : ArrowExpand01Icon} size={14} />
+                </Button>
+            )}
+            {act.copy && (
+                <Button
+                    variant="primary"
+                    size="icon-sm"
+                    disabled={!canCopy}
+                    onClick={copyResult}
+                    title="Copy result (Ctrl+Shift+C)"
+                    aria-label="Copy result"
+                    className={cn(copied && 'copied')}
+                >
+                    <HugeiconsIcon
+                        key={String(copied)}
+                        icon={copied ? Tick02Icon : Copy01Icon}
+                        size={14}
+                    />
+                </Button>
+            )}
+            {act.download && (
+                <DownloadButton formats={formats} disabled={!canCopy} onPick={download.start} />
+            )}
+        </>
+    );
+
     const stackedActions = (
         <>
             {hasTaskOptions(task) && !optionsInBar(def) && (
@@ -149,40 +187,22 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     <TaskOptionsBar task={task} options={options} setOption={setOption} />
                 </div>
             )}
-            {act.copy && (
-                <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={!canCopy}
-                    onClick={copyResult}
-                    title="Copy result (Ctrl+Shift+C)"
-                    className={cn('px-3', copied && 'copied')}
-                >
-                    <HugeiconsIcon
-                        key={String(copied)}
-                        icon={copied ? Tick02Icon : Copy01Icon}
-                        size={14}
-                    />
-                    <span className="hidden md:inline">{copied ? 'Copied' : 'Copy'}</span>
-                </Button>
-            )}
-            {act.download && (
-                <DownloadButton formats={formats} disabled={!canCopy} onPick={download.start} />
-            )}
-            {act.fullScreen && (
-                <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={toggleFull}
-                    title={full ? 'Exit full screen (Esc)' : 'Full screen'}
-                    aria-label={full ? 'Exit full screen' : 'Full screen'}
-                    aria-pressed={full}
-                    className="px-2"
-                >
-                    <HugeiconsIcon icon={full ? ArrowShrink01Icon : ArrowExpand01Icon} size={14} />
-                </Button>
-            )}
+            {headerActions}
         </>
+    );
+
+    const body = (
+        <ResultTransition
+            motionKey={result?.view.kind === 'sql-diagram' ? result.view.svg : motion.key}
+            dir={motion.dir}
+            // Opaque, so the browser can scroll it on the GPU instead of repainting every frame
+            className={cn(
+                'min-h-0 flex-1 overflow-auto bg-white dark:bg-zinc-900',
+                ws.isCompare && 'no-scrollbar',
+            )}
+        >
+            {renderBody()}
+        </ResultTransition>
     );
 
     return (
@@ -258,54 +278,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                             />
                         )}
                         <div className="col-start-3 flex items-center justify-end gap-3">
-                            <div className="flex shrink-0 items-center gap-2">
-                                {act.fullScreen && (
-                                    <Button
-                                        variant="primary"
-                                        size="sm"
-                                        onClick={toggleFull}
-                                        title={
-                                            full
-                                                ? 'Exit full screen (Esc)'
-                                                : 'Show the result full screen'
-                                        }
-                                        aria-pressed={full}
-                                        className="px-3"
-                                    >
-                                        <HugeiconsIcon
-                                            icon={full ? ArrowShrink01Icon : ArrowExpand01Icon}
-                                            size={14}
-                                        />
-                                        <span className="hidden lg:inline">
-                                            {full ? 'Exit full screen' : 'Full screen'}
-                                        </span>
-                                    </Button>
-                                )}
-                                {act.copy && (
-                                    <Button
-                                        variant="primary"
-                                        size="sm"
-                                        disabled={!canCopy}
-                                        onClick={copyResult}
-                                        title="Copy result (Ctrl+Shift+C)"
-                                        className={cn('px-3', copied && 'copied')}
-                                    >
-                                        <HugeiconsIcon
-                                            key={String(copied)}
-                                            icon={copied ? Tick02Icon : Copy01Icon}
-                                            size={14}
-                                        />
-                                        {copied ? 'Copied' : 'Copy'}
-                                    </Button>
-                                )}
-                                {act.download && (
-                                    <DownloadButton
-                                        formats={formats}
-                                        disabled={!canCopy}
-                                        onPick={download.start}
-                                    />
-                                )}
-                            </div>
+                            <div className="flex shrink-0 items-center gap-2">{headerActions}</div>
                             {ws.isCompare && (
                                 <>
                                     <span
@@ -337,17 +310,17 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     </div>
                 )}
 
-                <ResultTransition
-                    motionKey={result?.view.kind === 'sql-diagram' ? result.view.svg : motion.key}
-                    dir={motion.dir}
-                    // Opaque, so the browser can scroll it on the GPU instead of repainting every frame
-                    className={cn(
-                        'min-h-0 flex-1 overflow-auto bg-white dark:bg-zinc-900',
-                        ws.isCompare && 'no-scrollbar',
-                    )}
-                >
-                    {renderBody()}
-                </ResultTransition>
+                {ws.tool.id === 'json' ? (
+                    <AiPaneMenu
+                        source={`JSON · ${def.label}`}
+                        kind="result"
+                        text={result?.copy ?? ''}
+                    >
+                        {body}
+                    </AiPaneMenu>
+                ) : (
+                    body
+                )}
 
                 {/* Status bar. Not in Compare: its header already shows the count, and Wrap lines does not apply there */}
                 {/* Not on single-card pages either: their bar already shows the count, and there is nothing to wrap */}

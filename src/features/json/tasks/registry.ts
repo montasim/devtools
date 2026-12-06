@@ -4904,7 +4904,7 @@ export const INPUT_COPY: Record<
         icon: FileScriptIcon,
         placeholder: 'paste: your YAML here',
         noun: 'YAML',
-        accept: '.yaml,.yml,.txt,text/yaml,text/plain',
+        accept: '.yaml,.yml,.json,.txt,text/yaml,application/json,text/plain',
     },
     toml: {
         title: 'Your TOML',
@@ -4918,14 +4918,14 @@ export const INPUT_COPY: Record<
         icon: FileSecurityIcon,
         placeholder: 'API_URL=https://example.com',
         noun: '.env file',
-        accept: '.env,.txt,text/plain',
+        accept: '.env,.env.example,.txt,text/plain',
     },
     xml: {
         title: 'Your XML',
         icon: Xml01Icon,
         placeholder: '<note>paste your XML here</note>',
         noun: 'XML',
-        accept: '.xml,.svg,.rss,.txt,application/xml,text/xml,text/plain',
+        accept: '.xml,.svg,.rss,.atom,.xsd,.xsl,.xslt,.txt,application/xml,text/xml,text/plain',
     },
 };
 

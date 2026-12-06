@@ -1,3 +1,6 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
 import {
     Image01Icon,
     ImageCompositionIcon,
@@ -5,7 +8,7 @@ import {
     Unlink01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { type DragEvent, useEffect, useRef, useState } from 'react';
+import { type DragEvent, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DownloadButton } from '@/features/json/components/download-button';
@@ -33,6 +36,7 @@ import {
     OUTPUT_TYPES,
     type OutputType,
     type Picture,
+    MAX_BYTES,
     readPicture,
     render,
     sizeLabel,
@@ -419,11 +423,13 @@ function Favicons({ pic }: { pic: Picture | null }) {
 
 /** The image on the left (dropped or chosen, never uploaded); the task's result on the right. */
 export default function ImagePage({ task }: { task: TaskId; operation: Operation }) {
+    const redirectFile = useFileRouting();
     const [pic, setPic] = useState<Picture | null>(kept);
     const [error, setError] = useState('');
     const [over, setOver] = useState(false);
-    const input = useRef<HTMLInputElement>(null);
+    const [importOpen, setImportOpen] = useState(false);
     const open = async (file: File | undefined) => {
+        if (file && (await redirectFile(file))) return;
         if (!file) return;
         try {
             const p = await readPicture(file);
@@ -435,6 +441,7 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
             setError((e as Error).message);
         }
     };
+    useIncomingFile(task, (file) => void open(file));
     // A pasted picture (a screenshot) opens like a dropped one; pasting text into a field is left alone
     useEffect(() => {
         const onPaste = (e: ClipboardEvent) => {
@@ -459,14 +466,17 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                 fill
                 flush
                 title="Image"
-                actions={<PaneImportButton onClick={() => input.current?.click()} />}
+                actions={<PaneImportButton onClick={() => setImportOpen(true)} />}
             >
-                <input
-                    ref={input}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(e) => void open(e.target.files?.[0])}
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import image"
+                    into="the image panel"
+                    maxBytes={MAX_BYTES}
+                    fileLabel="Image files"
+                    accept="image/*,.heic,.heif"
+                    onFiles={([file]) => void open(file)}
                 />
                 <div
                     onDragOver={(e) => {

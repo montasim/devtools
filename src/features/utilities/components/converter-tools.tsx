@@ -94,6 +94,7 @@ export default function ConverterTools({
                     resultLabel="CSS and data URIs"
                     placeholder="Paste SVG markup"
                     accept=".svg,image/svg+xml"
+                    maxFileBytes={500_000}
                     settings={
                         <label className="flex items-center gap-2 text-xs">
                             <input
@@ -196,9 +197,10 @@ export default function ConverterTools({
                     operation={operation}
                     inputLabel="Text or hex"
                     resultLabel="Checksum"
-                    placeholder="Paste text or hex, or open a local file"
+                    placeholder="Paste text or hex, or import a file"
                     actionLabel="Calculate"
                     accept="*"
+                    maxFileBytes={50_000_000}
                     allowEmpty
                     settings={
                         <>

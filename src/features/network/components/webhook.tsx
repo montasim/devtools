@@ -1,4 +1,5 @@
-import { Delete02Icon, RefreshIcon, SentIcon } from '@hugeicons/core-free-icons';
+import { PaneClearButton } from '@/features/json/components/editor-panel';
+import { RefreshIcon, SentIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState } from 'react';
 
@@ -274,15 +275,11 @@ export default function WebhookInbox({ operation }: { operation: Operation }) {
                                 Listening
                             </span>
                             {!!requests?.length && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => void clear()}
+                                <PaneClearButton
+                                    label="Clear requests"
                                     title="Delete every request in this inbox"
-                                >
-                                    <HugeiconsIcon icon={Delete02Icon} size={14} />
-                                    Clear
-                                </Button>
+                                    onClick={() => void clear()}
+                                />
                             )}
                         </>
                     }

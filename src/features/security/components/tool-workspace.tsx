@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 
 import { Workspace } from '@/features/json/components/workspace';
 import { isSecurityTask, type TaskId, toolOf } from '@/features/json/tasks/registry';
+import { FileRoutingProvider } from '@/features/library/file-routing';
 
 import { SecuritySkeleton } from './skeletons';
 
@@ -14,11 +15,15 @@ const SecurityWorkspace = lazy(() => import('./security-workspace'));
  */
 export function ToolWorkspace({ task }: { task: TaskId }) {
     const tool = toolOf(task).id;
-    if (!isSecurityTask(task)) return <Workspace key={tool} task={task} />;
     return (
-        // The first security page you open loads this code; meanwhile its bar and page show in outline
-        <Suspense key={tool} fallback={<SecuritySkeleton task={task} />}>
-            <SecurityWorkspace task={task} />
-        </Suspense>
+        <FileRoutingProvider task={task}>
+            {isSecurityTask(task) ? (
+                <Suspense key={tool} fallback={<SecuritySkeleton task={task} />}>
+                    <SecurityWorkspace task={task} />
+                </Suspense>
+            ) : (
+                <Workspace key={tool} task={task} />
+            )}
+        </FileRoutingProvider>
     );
 }

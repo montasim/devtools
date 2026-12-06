@@ -59,9 +59,7 @@ export function ResultActions({
 }) {
     return (
         <>
-            {copyLabel && (
-                <CopyChip text={operation.text} what={copyLabel} labelClassName="max-sm:hidden" />
-            )}
+            {copyLabel && <CopyChip text={operation.text} what={copyLabel} />}
             {filename && <ReportDownload operation={operation} filename={filename} />}
         </>
     );
@@ -79,15 +77,7 @@ export function ToolError({ message }: { message: string }) {
     );
 }
 
-export function ResultValue({
-    card,
-    code = false,
-    compact = false,
-}: {
-    card: ReportCard;
-    code?: boolean;
-    compact?: boolean;
-}) {
+export function ResultValue({ card, code = false }: { card: ReportCard; code?: boolean }) {
     return (
         <div className="sec-row min-w-0 p-4 hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -100,9 +90,7 @@ export function ResultValue({
                     )}
                 </div>
                 <div className="flex items-center gap-2">
-                    {card.text && (
-                        <CopyChip text={card.text} what={card.label} iconOnly={compact} />
-                    )}
+                    {card.text && <CopyChip text={card.text} what={card.label} />}
                     {card.file && <DownloadAction text={card.text} file={card.file} />}
                 </div>
             </div>

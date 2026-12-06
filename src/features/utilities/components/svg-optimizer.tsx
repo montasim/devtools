@@ -38,6 +38,7 @@ import { imageFormats } from '@/features/security/components/text-formats';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
 
+import { useIncomingFile } from '@/features/library/file-handoff';
 import { usePreference } from '../preferences';
 import { Chips, NumberField, Section, ValueRows, type ValueRow } from './kit';
 
@@ -103,6 +104,7 @@ function inspect(svg: string): { rows: ValueRow[]; error: string } {
 
 function Optimize({ operation }: { operation: Operation }) {
     const [svg, setSvg] = usePreference('svg.text', '');
+    useIncomingFile('svg-optimize', (file) => void file.text().then(setSvg));
     const [opts, setOpts] = usePreference<SVGOptimizerOptions>(
         'svg.options',
         DEFAULT_OPTIMIZER_OPTIONS,
@@ -605,9 +607,13 @@ function FullScreenDrawing({
             }}
         >
             <DialogTrigger asChild>
-                <Button variant="primary" size="sm" className="px-3" title="Full screen">
+                <Button
+                    variant="primary"
+                    size="icon-sm"
+                    title="Full screen"
+                    aria-label="Full screen"
+                >
                     <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
-                    <span className="max-sm:sr-only">Full screen</span>
                 </Button>
             </DialogTrigger>
             <DialogContent

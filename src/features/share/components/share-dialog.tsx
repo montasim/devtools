@@ -1,9 +1,6 @@
 import {
     AiChat02Icon,
     ArrowDown01Icon,
-    ChatGptIcon,
-    ClaudeIcon,
-    GoogleGeminiIcon,
     CheckmarkCircle02Icon,
     GoogleIcon,
     MicrosoftIcon,
@@ -47,7 +44,7 @@ import type { OwnedLink } from '@/features/library/model';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
-import { aiLaunch, aiPrompt, type AiProvider } from '../ai-prompt';
+import { AI_PROVIDERS, aiLaunch, aiPrompt, openAiPrompt } from '../ai-prompt';
 import {
     COMPOSE_LIMIT,
     composeUrl,
@@ -973,11 +970,6 @@ function EmailContentForm({
     );
 }
 
-const AI_PROVIDERS: { id: AiProvider; label: string; icon: typeof Mail01Icon }[] = [
-    { id: 'chatgpt', label: 'ChatGPT', icon: ChatGptIcon },
-    { id: 'claude', label: 'Claude', icon: ClaudeIcon },
-    { id: 'gemini', label: 'Gemini', icon: GoogleGeminiIcon },
-];
 /** One-click requests; the field below takes anything else. */
 const AI_ASKS = ['Explain this', 'Find problems', 'Summarize it', 'Suggest improvements'];
 
@@ -991,18 +983,6 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
     const [ask, setAsk] = useState('');
     // Left empty, the first quick request is what goes
     const prompt = aiPrompt(ask.trim() || AI_ASKS[0], source, text);
-
-    const open = (provider: AiProvider, label: string) => {
-        const { url, paste } = aiLaunch(provider, prompt);
-        // Copy before opening: once the new tab has focus, the browser refuses clipboard writes here.
-        // Both happen inside the click, so neither the copy nor the new tab is blocked.
-        const copied = paste ? navigator.clipboard.writeText(prompt) : null;
-        window.open(url, '_blank', 'noopener,noreferrer');
-        copied?.then(
-            () => toast.success(`Prompt copied — paste it into ${label} (Ctrl+V)`),
-            () => toast.error('Could not copy the prompt — use Copy on the result instead'),
-        );
-    };
 
     return (
         <div className="share-step-1 mt-5 space-y-4 text-sm">
@@ -1072,7 +1052,7 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
                                 key={p.id}
                                 type="button"
                                 disabled={!text}
-                                onClick={() => open(p.id, p.label)}
+                                onClick={() => openAiPrompt(p, prompt)}
                                 title={
                                     paste
                                         ? `Opens ${p.label} in a new tab and copies the prompt for you to paste`

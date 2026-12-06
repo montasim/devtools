@@ -1,4 +1,7 @@
-import { useRef, useState } from 'react';
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +16,7 @@ import {
     type OutputType,
     zip,
 } from '@/features/image/image';
-import { PaneImportButton } from '@/features/json/components/editor-panel';
+import { PaneClearButton, PaneImportButton } from '@/features/json/components/editor-panel';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -70,8 +73,9 @@ function Findings({ items }: { items: MetadataFinding[] }) {
 }
 
 export default function MediaPage({ task }: { task: TaskId }) {
+    const redirectFile = useFileRouting();
     const video = task === 'video-clean';
-    const picker = useRef<HTMLInputElement>(null);
+    const [importOpen, setImportOpen] = useState(false);
     const [files, setFiles] = useState<File[]>([]);
     const [output, setOutput] = useState<Output[]>([]);
     const [active, setActive] = useState(0);
@@ -85,12 +89,18 @@ export default function MediaPage({ task }: { task: TaskId }) {
     const [videoOptions, setVideoOptions] = useState(DEFAULT_VIDEO_OPTIONS);
     const item = output[active];
 
-    const select = (incoming: FileList | null) => {
+    const select = async (incoming: FileList | File[] | null) => {
         if (busy || !incoming?.length) return;
-        setFiles(Array.from(incoming).slice(0, video ? 1 : 25));
+        const selected = Array.from(incoming).slice(0, video ? 1 : 25);
+        for (const file of selected) {
+            if (await redirectFile(file)) return;
+        }
+        setFiles(selected);
         setOutput([]);
         setActive(0);
     };
+    useIncomingFile(task, (file) => void select([file]));
+
     const check = (label: string, checked: boolean, change: (value: boolean) => void) => (
         <label key={label} className="flex items-center gap-2 text-xs">
             <input
@@ -257,21 +267,18 @@ export default function MediaPage({ task }: { task: TaskId }) {
                 title={video ? 'Video file' : 'Image files'}
                 actions={
                     <>
-                        <input
-                            ref={picker}
-                            hidden
-                            type="file"
+                        <ImportDialog
+                            open={importOpen}
+                            onOpenChange={setImportOpen}
+                            title="Import media"
+                            into="the file list"
+                            maxBytes={video ? MAX_VIDEO_BYTES : MAX_BYTES}
+                            fileLabel={video ? 'Video files' : 'Image files'}
+                            accept={video ? VIDEO_ACCEPT : 'image/*,.heic,.heif'}
                             multiple={!video}
-                            accept={video ? VIDEO_ACCEPT : 'image/*,.heic'}
-                            onChange={(event) => {
-                                select(event.currentTarget.files);
-                                event.currentTarget.value = '';
-                            }}
+                            onFiles={(files) => void select(files)}
                         />
-                        <PaneImportButton
-                            disabled={!!busy}
-                            onClick={() => picker.current?.click()}
-                        />
+                        <PaneImportButton disabled={!!busy} onClick={() => setImportOpen(true)} />
                     </>
                 }
                 settings={
@@ -360,7 +367,7 @@ export default function MediaPage({ task }: { task: TaskId }) {
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
                         event.preventDefault();
-                        select(event.dataTransfer.files);
+                        void select(event.dataTransfer.files);
                     }}
                 >
                     {files.length > 0 ? (
@@ -401,18 +408,15 @@ export default function MediaPage({ task }: { task: TaskId }) {
                                 >
                                     Clean
                                 </Button>
-                                <Button
-                                    size="sm"
-                                    variant="outline"
+                                <PaneClearButton
+                                    label="Clear files"
                                     disabled={!!busy}
                                     onClick={() => {
                                         setFiles([]);
                                         setOutput([]);
                                         setActive(0);
                                     }}
-                                >
-                                    Clear
-                                </Button>
+                                />
                             </Bar>
                         </>
                     ) : (

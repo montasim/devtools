@@ -1,5 +1,6 @@
 import { CheckmarkCircle02Icon, NoteEditIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -17,13 +18,15 @@ import {
     INPUT_COPY,
     keepsInLibrary,
     TASKS,
+    taskLink,
     type TaskId,
     toolOf,
     toolOrder,
 } from '../tasks/registry';
+import { documentKey } from '../workspace-keys';
 import type { CodeEditorHandle } from './code-editor';
 import { CompareInputs } from './compare-inputs';
-import { ImportDialog, readFileAs } from './import-dialog';
+import { ImportDialog, readFileAs, readUtf8File } from './import-dialog';
 import { InputPane } from './input-pane';
 import { OutputPane } from './output-pane';
 import { QuickInput } from './quick-input';
@@ -42,6 +45,10 @@ const COMPARE_OUTPUT_HEIGHT =
 /** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
+    const navigate = useNavigate();
+    const fileEncode = task === 'b64-encode';
+    const inputImport = INPUT_COPY[ws.def.input];
+    const binaryImport = fileEncode || inputImport.binary;
     const save = useLibraryStore((s) => s.save);
     const addLink = useLibraryStore((s) => s.addLink);
     const tool = toolOf(task);
@@ -73,7 +80,6 @@ export function Workspace({ task }: { task: TaskId }) {
         if (!ws.isCompare) exitInputsFull();
     }, [ws.isCompare, exitInputsFull]);
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
-
     const stacked = !!ws.def.stacked && !ws.isCompare;
     const inputEmpty = !ws.text.trim();
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
@@ -116,12 +122,33 @@ export function Workspace({ task }: { task: TaskId }) {
         return () => window.removeEventListener('keydown', onKey);
     }, [canSave, saveOpen, task, ws, tool.id]);
 
+    const encodeFile = (data: string, name: string) => {
+        const destination = 'b64-from-file';
+        const key = documentKey(destination);
+        const { docs, setDoc } = useWorkspaceStore.getState();
+        const previous = docs[key] ?? '';
+        setDoc(key, data);
+        void navigate(taskLink(destination));
+        toast(`Opened ${name}`, {
+            action: previous ? { label: 'Undo', onClick: () => setDoc(key, previous) } : undefined,
+        });
+    };
+
     // Dropping a file straight onto the editor still works
     const openFile = async (file: File) => {
-        if (file.size > MAX_FILE)
-            return void toast.error('That file is over 5 MB — try a smaller one');
-        ws.setText(await readFileAs(file, INPUT_COPY[ws.def.input].binary));
-        toast(`Opened ${file.name}`);
+        try {
+            if (file.size > MAX_FILE)
+                return void toast.error('That file is over 5 MB — try a smaller one');
+            const data =
+                binaryImport || inputImport.accept
+                    ? await readFileAs(file, binaryImport)
+                    : await readUtf8File(file);
+            if (fileEncode) return encodeFile(data, file.name);
+            ws.setText(data);
+            toast(`Opened ${file.name}`);
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Couldn’t read that file.');
+        }
     };
 
     return (
@@ -336,9 +363,10 @@ export function Workspace({ task }: { task: TaskId }) {
                           ? 'the original version'
                           : 'your input'
                 }
-                accept={INPUT_COPY[ws.def.input].accept}
-                binary={INPUT_COPY[ws.def.input].binary}
+                accept={inputImport.accept}
+                binary={binaryImport}
                 onImport={(text, from) => {
+                    if (fileEncode) return encodeFile(text, from);
                     const setter = importTarget === 'b' ? ws.setCompareB : ws.setText;
                     const prev = importTarget === 'b' ? ws.compareB : ws.text;
                     setter(text);

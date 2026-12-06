@@ -1,3 +1,6 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
 import { useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -16,7 +19,8 @@ const PAGE_SIZE = 100;
 const ms = (n: number) => `${Math.round(n).toLocaleString()} ms`;
 
 export default function HarViewer({ operation }: { operation: Operation }) {
-    const file = useRef<HTMLInputElement>(null);
+    const redirectFile = useFileRouting();
+    const [importOpen, setImportOpen] = useState(false);
     const revision = useRef(0);
     const [capture, setCapture] = useState<HarRequest[]>();
     const [busy, setBusy] = useState(false);
@@ -38,6 +42,7 @@ export default function HarViewer({ operation }: { operation: Operation }) {
     );
 
     const open = async (chosen: File) => {
+        if (await redirectFile(chosen)) return;
         const next = ++revision.current;
         setError('');
         setCapture(undefined);
@@ -73,13 +78,14 @@ export default function HarViewer({ operation }: { operation: Operation }) {
             if (next === revision.current) setBusy(false);
         }
     };
+    useIncomingFile('har-view', (file) => void open(file));
 
     return (
         <Card label="HAR requests">
             <Bar
                 actions={
                     <>
-                        <PaneImportButton onClick={() => file.current?.click()} />
+                        <PaneImportButton onClick={() => setImportOpen(true)} />
                         {operation.result && (
                             <ResultActions
                                 operation={operation}
@@ -90,16 +96,15 @@ export default function HarViewer({ operation }: { operation: Operation }) {
                     </>
                 }
             >
-                <input
-                    ref={file}
-                    type="file"
-                    accept=".har,.json,application/json"
-                    className="hidden"
-                    onChange={(event) => {
-                        const picked = event.currentTarget.files?.[0];
-                        event.currentTarget.value = '';
-                        if (picked) void open(picked);
-                    }}
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import HAR"
+                    into="the requests panel"
+                    maxBytes={MAX_FILE}
+                    fileLabel="HAR files"
+                    accept=".har,.json"
+                    onFiles={([file]) => void open(file)}
                 />
                 <Input
                     aria-label="Filter requests"

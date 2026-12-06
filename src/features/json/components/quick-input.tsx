@@ -1,13 +1,6 @@
-import {
-    Cancel01Icon,
-    Delete02Icon,
-    File02Icon,
-    FileUploadIcon,
-    Search01Icon,
-    Upload04Icon,
-} from '@hugeicons/core-free-icons';
+import { Cancel01Icon, File02Icon, Search01Icon, Upload04Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { type DragEvent, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useMemo, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -15,7 +8,7 @@ import { formatBytes } from '../engine';
 import { mediaInfo } from '../engine/encode';
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import { INPUT_COPY, type TaskDef } from '../tasks/registry';
-import { PaneButton, PaneDivider } from './editor-panel';
+import { PaneClearButton, PaneDivider, PaneImportButton } from './editor-panel';
 import { hasTaskOptions, TaskOptionsBar } from './task-options';
 
 /** Filters (category, style group, skin tone) sit in the bar next to what they narrow. Not for files. */
@@ -45,7 +38,8 @@ export const FIELD =
  */
 export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
     const kind = ws.def.input;
-    if (kind === 'file') return <FileDrop ws={ws} onFile={onFile} actions={actions} />;
+    if (kind === 'file')
+        return <FileDrop ws={ws} onFile={onFile} onImport={onImport} actions={actions} />;
     const copy = INPUT_COPY[kind];
     const search = kind === 'search';
     return (
@@ -99,43 +93,33 @@ export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
                 )}
             </label>
             {optionsInBar(ws.def) && (
-                <div className="order-last flex min-h-[38px] items-center gap-2 text-xs sm:order-none">
+                <div className="flex min-h-[38px] items-center gap-2 text-xs">
                     <TaskOptionsBar task={ws.task} options={ws.options} setOption={ws.setOption} />
                 </div>
             )}
-            {!search && (
-                <div className="flex min-h-[38px] shrink-0 items-center gap-0.5 sm:gap-1">
-                    <>
-                        <PaneButton
+            <div
+                className={cn(
+                    'ml-auto flex shrink-0 items-center gap-2',
+                    search && !actions && 'max-sm:hidden',
+                )}
+            >
+                <ResultCount ws={ws} />
+                {!search && (
+                    <div className="flex min-h-[38px] items-center gap-0.5 sm:gap-1">
+                        <PaneImportButton
                             onClick={onImport}
                             title="Import from your computer or a URL (Ctrl+O)"
-                        >
-                            <HugeiconsIcon
-                                icon={FileUploadIcon}
-                                size={14}
-                                className="nudge nudge-up"
-                            />
-                            <span>Import</span>
-                        </PaneButton>
+                        />
                         <PaneDivider className="hidden sm:block" />
-                        <PaneButton
-                            danger
+                        <PaneClearButton
                             onClick={() => ws.clear('a')}
                             disabled={!ws.text}
                             title="Clear"
-                        >
-                            <HugeiconsIcon
-                                icon={Delete02Icon}
-                                size={14}
-                                className="nudge nudge-tilt"
-                            />
-                            <span className="hidden sm:inline">Clear</span>
-                        </PaneButton>
-                    </>
-                </div>
-            )}
-            <ResultCount ws={ws} />
-            <Actions>{actions}</Actions>
+                        />
+                    </div>
+                )}
+                <Actions>{actions}</Actions>
+            </div>
         </div>
     );
 }
@@ -146,7 +130,7 @@ function ResultCount({ ws }: { ws: WorkspaceModel }) {
     return (
         <p
             aria-live="polite"
-            className="ml-auto hidden min-h-[38px] shrink-0 items-center text-xs whitespace-nowrap text-slate-500 sm:flex dark:text-slate-400"
+            className="hidden min-h-[38px] shrink-0 items-center text-xs whitespace-nowrap text-slate-500 sm:flex dark:text-slate-400"
         >
             {meta}
         </p>
@@ -158,7 +142,7 @@ function ResultCount({ ws }: { ws: WorkspaceModel }) {
 function Actions({ children }: { children: React.ReactNode }) {
     if (!children) return null;
     return (
-        <div className="order-last flex min-h-[38px] shrink-0 items-center gap-2 sm:order-none sm:ml-auto">
+        <div className="flex min-h-[38px] shrink-0 items-center gap-2">
             <PaneDivider className="mx-0 hidden sm:block" />
             {children}
         </div>
@@ -178,13 +162,14 @@ const SEARCH_HINT: Partial<Record<string, string>> = {
 function FileDrop({
     ws,
     onFile,
+    onImport,
     actions,
 }: {
     ws: WorkspaceModel;
     onFile: (file: File) => void;
+    onImport: () => void;
     actions?: React.ReactNode;
 }) {
-    const picker = useRef<HTMLInputElement>(null);
     const [over, setOver] = useState(false);
     const info = useMemo(() => {
         if (!ws.text.trim()) return null;
@@ -208,21 +193,8 @@ function FileDrop({
             if (f) onFile(f);
         },
     };
-    const browse = () => picker.current?.click();
-
     return (
         <div className={BAR}>
-            <input
-                ref={picker}
-                type="file"
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) onFile(f);
-                    e.target.value = '';
-                }}
-            />
             {/* The drop target: dashed while empty (or while a file is dragged over), solid once a file is in */}
             <div
                 {...drop}
@@ -250,15 +222,7 @@ function FileDrop({
                     <p className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">
                         <span className="font-medium text-slate-800 dark:text-slate-100">
                             Drop a file here
-                        </span>{' '}
-                        or{' '}
-                        <button
-                            type="button"
-                            onClick={browse}
-                            className="font-medium text-brand-600 hover:underline dark:text-brand-400"
-                        >
-                            browse
-                        </button>
+                        </span>
                         <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
                             {' '}
                             — images, PDF, audio, video… up to 5 MB
@@ -266,25 +230,25 @@ function FileDrop({
                     </p>
                 )}
             </div>
-            <div className="flex min-h-[38px] shrink-0 items-center gap-0.5 sm:gap-1">
-                {info && (
-                    <PaneButton onClick={browse} title="Choose another file">
-                        <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-                        <span className="hidden sm:inline">Replace</span>
-                    </PaneButton>
-                )}
-                <PaneDivider className="hidden sm:block" />
-                <PaneButton
-                    danger
-                    onClick={() => ws.clear('a')}
-                    disabled={!ws.text}
-                    title="Remove the file"
-                >
-                    <HugeiconsIcon icon={Delete02Icon} size={14} className="nudge nudge-tilt" />
-                    <span className="hidden sm:inline">Clear</span>
-                </PaneButton>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+                <div className="flex min-h-[38px] items-center gap-0.5 sm:gap-1">
+                    <PaneImportButton
+                        onClick={onImport}
+                        label={info ? 'Replace file' : 'Import'}
+                        title={
+                            info ? 'Replace using a file from your computer or a URL' : undefined
+                        }
+                    />
+                    <PaneDivider className="hidden sm:block" />
+                    <PaneClearButton
+                        onClick={() => ws.clear('a')}
+                        disabled={!ws.text}
+                        label="Clear file"
+                        title="Remove the file"
+                    />
+                </div>
+                <Actions>{actions}</Actions>
             </div>
-            <Actions>{actions}</Actions>
         </div>
     );
 }

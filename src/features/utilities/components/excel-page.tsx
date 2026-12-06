@@ -1,6 +1,9 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
 import { Download01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { type DragEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
@@ -51,7 +54,8 @@ const HEAD =
 
 /** A spreadsheet file in, a sheet out as CSV or JSON. The file never leaves the browser. */
 function FromExcel({ operation, task }: Props) {
-    const input = useRef<HTMLInputElement>(null);
+    const redirectFile = useFileRouting();
+    const [importOpen, setImportOpen] = useState(false);
     const [book, setBook] = useState<{ file: string; bytes: number; sheets: SheetData[] } | null>(
         null,
     );
@@ -62,6 +66,7 @@ function FromExcel({ operation, task }: Props) {
     const [format, setFormat] = usePreference<Format>('excel.format', 'csv');
 
     const open = async (file?: File) => {
+        if (file && (await redirectFile(file))) return;
         if (!file) return;
         if (file.size > MAX_BYTES) {
             setError(`${file.name} is ${formatBytes(file.size)}; the limit is 30 MB`);
@@ -86,6 +91,7 @@ function FromExcel({ operation, task }: Props) {
             setBusy(false);
         }
     };
+    useIncomingFile(task, (file) => void open(file));
 
     const sheet = book?.sheets[picked];
     const text = useMemo(() => {
@@ -121,17 +127,17 @@ function FromExcel({ operation, task }: Props) {
                 fill
                 flush
                 title="Workbook"
-                actions={<PaneImportButton onClick={() => input.current?.click()} />}
+                actions={<PaneImportButton onClick={() => setImportOpen(true)} />}
             >
-                <input
-                    ref={input}
-                    type="file"
-                    accept=".xlsx,.xlsm,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet"
-                    hidden
-                    onChange={(e) => {
-                        void open(e.target.files?.[0]);
-                        e.target.value = '';
-                    }}
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import workbook"
+                    into="the workbook panel"
+                    maxBytes={MAX_BYTES}
+                    fileLabel="Excel and OpenDocument spreadsheets"
+                    accept=".xlsx,.xls,.xlsm,.ods"
+                    onFiles={([file]) => void open(file)}
                 />
                 <div
                     onDragOver={(e) => {
@@ -315,13 +321,14 @@ function ToExcel({ operation, task }: Props) {
                     table && (
                         <Button
                             variant="primary"
-                            size="sm"
-                            className="px-3"
+                            size="icon-sm"
+                            aria-label="Download Excel workbook"
+                            title={busy ? 'Making Excel workbook…' : 'Download .xlsx'}
+                            aria-busy={busy}
                             disabled={busy}
                             onClick={() => void download()}
                         >
                             <HugeiconsIcon icon={Download01Icon} size={14} />
-                            {busy ? 'Making…' : 'Download .xlsx'}
                         </Button>
                     )
                 }

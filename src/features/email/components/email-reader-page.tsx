@@ -1,3 +1,6 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { useFileRouting } from '@/features/library/file-routing';
 import { File01Icon } from '@hugeicons/core-free-icons';
 import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -29,7 +32,8 @@ type View = (typeof VIEWS)[number]['value'];
 type ReadResult = { mail?: MailMessage; error?: string };
 
 export default function EmailReaderPage() {
-    const fileInput = useRef<HTMLInputElement>(null);
+    const redirectFile = useFileRouting();
+    const [importOpen, setImportOpen] = useState(false);
     const worker = useRef<Worker | undefined>(undefined);
     const revision = useRef(0);
     const [name, setName] = useState('');
@@ -52,6 +56,7 @@ export default function EmailReaderPage() {
     );
 
     const open = async (file?: File) => {
+        if (file && (await redirectFile(file))) return;
         if (!file) return;
         const current = ++revision.current;
         worker.current?.terminate();
@@ -89,6 +94,7 @@ export default function EmailReaderPage() {
             });
         }
     };
+    useIncomingFile('mail-read', (file) => void open(file));
     const drop = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
         void open(event.dataTransfer.files[0]);
@@ -118,18 +124,17 @@ export default function EmailReaderPage() {
             <Panel
                 fill
                 title="Message"
-                actions={<PaneImportButton onClick={() => fileInput.current?.click()} />}
+                actions={<PaneImportButton onClick={() => setImportOpen(true)} />}
             >
-                <input
-                    ref={fileInput}
-                    type="file"
-                    accept=".eml,.msg,message/rfc822,application/vnd.ms-outlook"
-                    hidden
-                    onChange={(event) => {
-                        const file = event.currentTarget.files?.[0];
-                        event.currentTarget.value = '';
-                        void open(file);
-                    }}
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    title="Import email message"
+                    into="the message panel"
+                    maxBytes={MAX_EMAIL_BYTES}
+                    fileLabel="EML and Outlook MSG files"
+                    accept=".eml,.msg"
+                    onFiles={([file]) => void open(file)}
                 />
                 <div
                     onDragOver={(event) => event.preventDefault()}
@@ -237,7 +242,6 @@ export default function EmailReaderPage() {
                                           ? 'headers'
                                           : 'message text'
                                 }
-                                labelClassName="max-sm:hidden"
                             />
                         )}
                         <DownloadButton

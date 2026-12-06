@@ -94,20 +94,20 @@ export const PaneLetter = ({ letter, className }: { letter: string; className: s
 );
 
 const PANE_BUTTON =
-    'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5';
+    'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5';
 
-/** Copy in a pane header; confirms with a tick and "Copied" for a moment. */
+/** Copy in a pane header; confirms with a tick. */
 export function PaneCopyButton({ text, what }: { text: string; what: string }) {
     const { copy, copied } = useCopy();
     return (
         <button
             type="button"
-            title="Copy"
+            title={`Copy ${what}`}
+            aria-label={`Copy ${what}`}
             onClick={() => copy(text, what)}
             className={cn(PANE_BUTTON, copied && 'copied')}
         >
             <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} />
-            <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
         </button>
     );
 }

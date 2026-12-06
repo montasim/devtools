@@ -1,6 +1,7 @@
 import {
     AlertCircleIcon,
     CheckmarkCircle02Icon,
+    Delete02Icon,
     FileUploadIcon,
     InformationCircleIcon,
 } from '@hugeicons/core-free-icons';
@@ -12,33 +13,68 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../engine';
+import { AiPaneMenu } from './ai-pane-menu';
 import { CodeEditor, type CodeEditorHandle, type LineMark, type EditorColour } from './code-editor';
+import { UnsupportedPdf } from './result/states';
 
 export type InputStatus = { tone: 'idle' | 'ok' | 'err'; label: string };
 
 /** The quiet buttons in a pane header (Sample, Compare ▾, Import, Clear, Open in Workspace). */
-export function PaneButton({ danger, ...props }: ComponentProps<'button'> & { danger?: boolean }) {
-    return <Button variant={danger ? 'danger-ghost' : 'ghost'} size="sm" {...props} />;
+export function PaneButton({
+    danger,
+    iconOnly,
+    ...props
+}: ComponentProps<'button'> & { danger?: boolean; iconOnly?: boolean }) {
+    return (
+        <Button
+            variant={danger ? 'danger-ghost' : 'ghost'}
+            size={iconOnly ? 'icon-sm' : 'sm'}
+            {...props}
+        />
+    );
 }
+
+type PaneActionProps = { onClick: () => void; disabled?: boolean; label?: string; title?: string };
 
 export function PaneImportButton({
     onClick,
     disabled,
     guide,
-}: {
-    onClick: () => void;
-    disabled?: boolean;
-    guide?: string;
-}) {
+    label = 'Import',
+    title = 'Import from your computer or a URL',
+}: PaneActionProps & { guide?: string }) {
     return (
         <PaneButton
-            title="Import a file from your computer"
+            iconOnly
+            title={title}
+            aria-label={label}
             disabled={disabled}
             data-guide={guide}
             onClick={onClick}
         >
             <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-            Import
+        </PaneButton>
+    );
+}
+
+export function PaneClearButton({
+    onClick,
+    disabled,
+    label = 'Clear',
+    title = label,
+    className,
+}: PaneActionProps & { className?: string }) {
+    return (
+        <PaneButton
+            iconOnly
+            danger
+            title={title}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onClick}
+            className={className}
+        >
+            <HugeiconsIcon icon={Delete02Icon} size={14} className="nudge nudge-tilt" />
         </PaneButton>
     );
 }
@@ -91,6 +127,7 @@ interface EditorPanelProps {
     wrapTitle?: string;
     /** Start with Wrap lines on (one long line, like a token). */
     wrapFirst?: boolean;
+    aiSource?: string;
 }
 
 const STATUS_STYLE = {
@@ -120,12 +157,28 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
         onFileDrop,
         wrapTitle,
         wrapFirst = false,
+        aiSource,
     },
     ref,
 ) {
     const [wrap, setWrap] = useState(wrapFirst);
     const [style, icon] = STATUS_STYLE[status?.tone ?? 'idle'];
     const editorRef = ref as React.RefObject<CodeEditorHandle | null>;
+    const editor = (
+        <CodeEditor
+            ref={ref}
+            id={id}
+            label={label}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            colour={colour}
+            wrap={wrap}
+            marks={marks}
+            ariaDescribedBy={block === 'a' ? `${id}-status` : undefined}
+            onFileDrop={onFileDrop}
+        />
+    );
 
     return (
         <div id={`${block}-block`} className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -139,22 +192,20 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
                 {actions}
             </div>
 
-            <CodeEditor
-                ref={ref}
-                id={id}
-                label={label}
-                value={value}
-                onChange={onChange}
-                placeholder={placeholder}
-                colour={colour}
-                wrap={wrap}
-                marks={marks}
-                ariaDescribedBy={block === 'a' ? `${id}-status` : undefined}
-                onFileDrop={onFileDrop}
-            />
+            {error?.kind === 'unsupported-format' ? (
+                <div className="grid min-h-0 flex-1 overflow-auto">
+                    <UnsupportedPdf message={error.message} />
+                </div>
+            ) : aiSource ? (
+                <AiPaneMenu source={aiSource} kind="input" text={value}>
+                    {editor}
+                </AiPaneMenu>
+            ) : (
+                editor
+            )}
 
             {/* Error explanation (only when the input is invalid) */}
-            {error && (
+            {error && !error.kind && (
                 <div
                     id="error-box"
                     role="alert"
@@ -168,14 +219,13 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
                         />
                         <div className="min-w-0 flex-1">
                             <p className="font-medium text-rose-800 dark:text-rose-200">
-                                {error.hint}
+                                Line {error.line}, column {error.col}: {error.message}
                             </p>
-                            <p className="mt-0.5 text-xs text-rose-700/80 dark:text-rose-300/80">
-                                <span>
-                                    Line {error.line}, column {error.col}:
-                                </span>{' '}
-                                <span>{error.message}</span>
-                            </p>
+                            {error.hint && (
+                                <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300">
+                                    {error.hint}
+                                </p>
+                            )}
                         </div>
                         <button
                             type="button"

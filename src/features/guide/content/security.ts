@@ -164,7 +164,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Enter the message',
-                body: 'Type or paste it on the left, drop a text file (up to 5 MB), or use Import.',
+                body: 'Type or paste it on the left, or use Import or drop to open a UTF-8 text file up to 5 MB. Text files can have any extension.',
             },
             {
                 title: 'Add a key for HMAC',

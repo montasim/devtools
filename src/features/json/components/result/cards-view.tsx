@@ -14,32 +14,30 @@ export function CopyChip({
     text,
     what,
     className,
-    iconOnly = false,
-    labelClassName,
+    iconOnly = true,
     label = 'Copy',
 }: {
     text: string;
     what: string;
-    /** The button's word, when "Copy" alone wouldn't say what (Copy as cURL). */
+    /** Explicit action label for the tooltip and assistive technology. */
     label?: string;
     className?: string;
     /** Just the icon (tight cards); the tooltip and screen readers still say what it copies. */
     iconOnly?: boolean;
-    /** E.g. hide the word on phones, where a bar has no room for it. */
-    labelClassName?: string;
 }) {
     const { copy, copied: done } = useCopy();
+    const actionLabel = label === 'Copy' ? `Copy ${what}` : label;
     return (
         <Button
             variant="primary"
             size={iconOnly ? 'icon-sm' : 'sm'}
-            title={`Copy ${what}`}
-            aria-label={`Copy ${what}`}
+            title={actionLabel}
+            aria-label={actionLabel}
             onClick={() => void copy(text, what)}
             className={cn(!iconOnly && 'px-3', done && 'copied', className)}
         >
             <HugeiconsIcon key={String(done)} icon={done ? Tick02Icon : Copy01Icon} size={14} />
-            {!iconOnly && <span className={labelClassName}>{done ? 'Copied' : label}</span>}
+            {!iconOnly && <span>{done ? 'Copied' : label}</span>}
         </Button>
     );
 }

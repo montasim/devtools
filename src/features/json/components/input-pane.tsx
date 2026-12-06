@@ -1,9 +1,4 @@
-import {
-    ArrowDown01Icon,
-    Delete02Icon,
-    FileUploadIcon,
-    GitCompareIcon,
-} from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, GitCompareIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { RefObject } from 'react';
 
@@ -19,7 +14,15 @@ import type { WorkspaceModel } from '../hooks/use-workspace';
 import { INPUT_COPY, TASKS } from '../tasks/registry';
 import { sizeLabel } from '../tasks/run-task';
 import { type CodeEditorHandle, editorColour } from './code-editor';
-import { EditorPanel, type InputStatus, PaneButton, PaneDivider, SideBadge } from './editor-panel';
+import {
+    EditorPanel,
+    type InputStatus,
+    PaneButton,
+    PaneClearButton,
+    PaneDivider,
+    PaneImportButton,
+    SideBadge,
+} from './editor-panel';
 
 interface InputPaneProps {
     ws: WorkspaceModel;
@@ -35,7 +38,12 @@ export function inputStatus(ws: WorkspaceModel): InputStatus {
             label: ws.def.browse ? 'Showing everything — type to search' : 'Waiting for input',
         };
     if (ws.read.status === 'error')
-        return { tone: 'err', label: `Problem on line ${ws.read.error.line}` };
+        return {
+            tone: 'err',
+            label: ws.read.error.kind
+                ? 'Unsupported format'
+                : `Problem on line ${ws.read.error.line}`,
+        };
     // Only languages that are actually checked say "Valid …"; text-like inputs are just ready
     return {
         tone: 'ok',
@@ -125,26 +133,20 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
                     {ws.tool.compareTask && ws.def.input === TASKS[ws.tool.compareTask].input && (
                         <ToCompareMenu noun={ws.tool.name} onPick={ws.sendToCompare} />
                     )}
-                    <PaneButton
+                    <PaneImportButton
                         onClick={onImport}
                         title="Import from your computer or a URL (Ctrl+O)"
-                    >
-                        <HugeiconsIcon icon={FileUploadIcon} size={14} className="nudge nudge-up" />
-                        <span>Import</span>
-                    </PaneButton>
+                    />
                     <PaneDivider className="hidden sm:block" />
-                    <PaneButton
-                        danger
+                    <PaneClearButton
                         onClick={() => ws.clear('a')}
                         disabled={!ws.text}
                         title="Clear input"
-                    >
-                        <HugeiconsIcon icon={Delete02Icon} size={14} className="nudge nudge-tilt" />
-                        <span>Clear</span>
-                    </PaneButton>
+                    />
                 </div>
             }
             value={ws.text}
+            aiSource={ws.tool.id === 'json' ? copy.noun : undefined}
             onChange={ws.setText}
             placeholder={copy.placeholder}
             colour={editorColour(ws.def.input)}

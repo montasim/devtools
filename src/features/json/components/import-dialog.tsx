@@ -23,99 +23,215 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
+import type { TaskId } from '@/features/json/tasks/registry';
+import { detectFileFormat } from '@/features/library/file-format';
 import { cn } from '@/lib/utils';
 
 import { formatBytes } from '../engine';
+import {
+    FileDestinationLink,
+    useFileDestination,
+    useFileRouting,
+    useOpenFileInTool,
+} from '@/features/library/file-routing';
 import { urlError } from '@/lib/validate';
 import { FieldError } from '@/features/utilities/components/kit';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const EXAMPLE_URL = 'https://jsonplaceholder.typicode.com/users/1';
 
-interface ImportDialogProps {
+interface ImportDialogCommon {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** "Import JSON", "Import original version (A)" or "Import changed version (B)". */
     title: string;
     /** Where it goes, e.g. "your input" or "the changed version". */
     into: string;
-    onImport: (text: string, from: string) => void;
-    /** File types the picker offers (default: text files). */
+    /** Filename extensions accepted for local files. Without a list, accept UTF-8 text files. */
     accept?: string;
     /** Read the file as a data: URL (Base64 From file) instead of text. */
     binary?: boolean;
 }
 
+type ImportDialogProps = ImportDialogCommon &
+    (
+        | {
+              onImport: (text: string, from: string) => void;
+              onFiles?: never;
+              maxBytes?: never;
+              multiple?: never;
+              fileLabel?: never;
+              destinationTask?: never;
+          }
+        | {
+              onImport?: never;
+              onFiles: (files: File[]) => void | Promise<void>;
+              maxBytes: number;
+              multiple?: boolean;
+              fileLabel?: string;
+              /** The file is being selected for a tool other than the current workspace. */
+              destinationTask?: TaskId;
+          }
+    );
+
 /** A file's contents: text, or a data: URL for binary tools. */
-export const readFileAs = (file: Blob, binary = false): Promise<string> =>
-    binary
-        ? new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result));
-              reader.onerror = () => reject(new Error('Couldn’t read that file.'));
-              reader.readAsDataURL(file);
-          })
-        : file.text();
+export async function readFileAs(file: Blob, binary = false): Promise<string> {
+    if (!binary) return file.text();
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Couldn’t read that file.'));
+        reader.readAsDataURL(file);
+    });
+}
+
+export async function readUtf8File(file: File): Promise<string> {
+    try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+        if (!text.includes('\0')) return text;
+    } catch {
+        // A text import needs decodable text.
+    }
+    throw new Error('Choose a UTF-8 text file.');
+}
 
 type Source = 'file' | 'url';
 
-/** Bring JSON in from your computer or from a URL (CORS permitting). 5 MB limit. */
+/** Import from your computer or a CORS-enabled HTTP URL. */
 export function ImportDialog({
     open,
     onOpenChange,
     title,
     into,
     onImport,
-    accept = '.txt,text/plain',
+    onFiles,
+    maxBytes = MAX_BYTES,
+    multiple = false,
+    fileLabel,
+    destinationTask,
+    accept,
     binary = false,
 }: ImportDialogProps) {
+    const redirectFile = useFileRouting();
+    const findDestination = useFileDestination(destinationTask);
+    const openFile = useOpenFileInTool();
     const [source, setSource] = useState<Source>('file');
-    const [file, setFile] = useState<File | null>(null);
+    const [selection, setSelection] = useState<{ files: File[]; text?: string } | null>(null);
+    const maxSize =
+        maxBytes % 1_000_000 === 0
+            ? `${maxBytes / 1_000_000} MB`
+            : formatBytes(maxBytes).replace('.00 ', ' ');
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
+    const [suggestion, setSuggestion] = useState<Awaited<ReturnType<typeof findDestination>>>();
     const [busy, setBusy] = useState(false);
     const [over, setOver] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const urlInput = useRef<HTMLInputElement>(null);
     const goBtn = useRef<HTMLButtonElement>(null);
+    const request = useRef<AbortController>(null);
+    const filters = (accept ?? '')
+        .toLowerCase()
+        .split(',')
+        .map((type) => type.trim())
+        .filter((type) => type.startsWith('.') || (onFiles && type.includes('/')));
+    const extensions = filters.filter((type) => type.startsWith('.'));
+    const fileTypes = extensions.join(', ');
+    const restrictTypes = !binary && filters.length > 0;
+    const checkDestination = async (file: File) => {
+        if (!destinationTask) return false;
+        const format = await detectFileFormat(file);
+        if (format?.task === destinationTask) return false;
+        setError(`Choose a supported file. This import accepts ${fileLabel ?? fileTypes}.`);
+        if (format) setSuggestion({ file, format });
+        return true;
+    };
 
     useEffect(() => {
         if (!open) return;
         setSource('file');
-        setFile(null);
+        setSelection(null);
         setUrl('');
         setError('');
+        setSuggestion(undefined);
         setBusy(false);
+        return () => request.current?.abort();
     }, [open]);
 
     const pickSource = (s: Source) => {
         setSource(s);
         setError('');
+        setSuggestion(undefined);
         if (s === 'url') requestAnimationFrame(() => urlInput.current?.focus());
     };
 
-    const choose = (f: File | undefined) => {
+    const choose = async (files: File[]) => {
+        const f = files[0];
+        if (!f || busy) return;
         setError('');
-        if (!f) return;
-        if (f.size > MAX_BYTES) {
-            setFile(null);
-            return setError(`“${f.name}” is over the 5 MB limit. Try a smaller file.`);
+        setSelection(null);
+        setSuggestion(undefined);
+        const rejected =
+            restrictTypes &&
+            files.find(
+                (file) =>
+                    !filters.some((filter) => {
+                        if (filter.startsWith('.')) return file.name.toLowerCase().endsWith(filter);
+                        return filter.endsWith('/*')
+                            ? file.type.startsWith(filter.slice(0, -1))
+                            : file.type === filter;
+                    }),
+            );
+        if (rejected) {
+            setError(
+                fileLabel
+                    ? `Choose a supported file. This tool accepts ${fileLabel}.`
+                    : `Allowed file extensions are ${fileTypes}.`,
+            );
+            setSuggestion(await findDestination(rejected));
+            return;
         }
-        setFile(f);
-        requestAnimationFrame(() => goBtn.current?.focus());
+        for (const picked of files) {
+            if (await checkDestination(picked)) return;
+            if (!destinationTask && (await redirectFile(picked))) {
+                onOpenChange(false);
+                return;
+            }
+            if (picked.size > maxBytes)
+                return setError(`“${picked.name}” is over the ${maxSize} limit.`);
+        }
+        try {
+            const text = !onFiles && !binary && !restrictTypes ? await readUtf8File(f) : undefined;
+            setSelection({ files, text });
+            requestAnimationFrame(() => goBtn.current?.focus());
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Couldn’t read that file.');
+        }
     };
 
     const removeFile = () => {
-        setFile(null);
+        setSelection(null);
         if (fileInput.current) fileInput.current.value = '';
     };
 
     const run = async () => {
         setError('');
         if (source === 'file') {
-            if (!file) return;
-            onImport(await readFileAs(file, binary), file.name);
-            return onOpenChange(false);
+            if (!selection) return;
+            setBusy(true);
+            try {
+                if (onFiles) await onFiles(selection.files);
+                else {
+                    const file = selection.files[0];
+                    onImport?.(selection.text ?? (await readFileAs(file, binary)), file.name);
+                }
+                onOpenChange(false);
+            } catch (e) {
+                setError(e instanceof Error ? e.message : 'Couldn’t read that file.');
+            } finally {
+                setBusy(false);
+            }
+            return;
         }
         let target: URL;
         try {
@@ -125,31 +241,73 @@ export function ImportDialog({
             return setError('Enter a full web address that starts with https:// or http://');
         }
         setBusy(true);
+        const controller = new AbortController();
+        request.current = controller;
         try {
             const res = await fetch(target, {
-                headers: { Accept: 'application/json, text/plain;q=0.9, */*;q=0.5' },
+                signal: controller.signal,
+                headers: {
+                    Accept: onFiles ? '*/*' : 'application/json, text/plain;q=0.9, */*;q=0.5',
+                },
             });
             if (!res.ok)
                 throw new Error(
                     `${`The site answered with ${res.status} ${res.statusText || ''}`.trim()}. Check the address.`,
                 );
-            const text = binary ? await readFileAs(await res.blob(), true) : await res.text();
-            if (text.length > MAX_BYTES)
-                throw new Error('That response is over 5 MB — try a smaller one.');
-            onImport(text, target.hostname + target.pathname);
+            const name = new URL(res.url || target.href).pathname.split('/').pop() || 'download';
+            const reader = res.body?.getReader();
+            const chunks: Uint8Array<ArrayBuffer>[] = [];
+            let bytes = 0;
+            while (reader) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                bytes += value.byteLength;
+                if (bytes > maxBytes) {
+                    void reader.cancel().catch(() => undefined);
+                    throw new Error(`That response is over the ${maxSize} limit.`);
+                }
+                chunks.push(value);
+            }
+            const downloaded = new File(chunks, name, {
+                type: res.headers.get('content-type') ?? '',
+            });
+            if (await checkDestination(downloaded)) return;
+            if (!destinationTask && (await redirectFile(downloaded))) {
+                onOpenChange(false);
+                return;
+            }
+            if (onFiles) await onFiles([downloaded]);
+            else
+                onImport?.(await readFileAs(downloaded, binary), target.hostname + target.pathname);
             onOpenChange(false);
         } catch (e) {
+            if (controller.signal.aborted) return;
             setError(
                 e instanceof TypeError
                     ? 'Couldn’t load that address. The site may not allow loading from other websites, or it’s offline. Try downloading the file and importing it from your computer.'
                     : (e as Error).message,
             );
         } finally {
-            setBusy(false);
+            if (request.current === controller) {
+                request.current = null;
+                if (!controller.signal.aborted) setBusy(false);
+            }
         }
     };
 
-    const ready = source === 'file' ? !!file : !urlError(url);
+    const ready = source === 'file' ? !!selection : !urlError(url);
+    const openSuggestion = async () => {
+        if (!suggestion || busy) return;
+        setBusy(true);
+        try {
+            await openFile(suggestion);
+            onOpenChange(false);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Couldn’t open that file.');
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -199,7 +357,12 @@ export function ImportDialog({
                             onDrop={(e) => {
                                 e.preventDefault();
                                 setOver(false);
-                                choose(e.dataTransfer.files[0]);
+                                void choose(
+                                    Array.from(e.dataTransfer.files).slice(
+                                        0,
+                                        multiple ? undefined : 1,
+                                    ),
+                                );
                             }}
                             className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-6 py-8 text-center text-sm transition-colors hover:border-brand-400 hover:bg-brand-50/40 data-[over=true]:border-brand-500 data-[over=true]:bg-brand-50 dark:border-white/15 dark:hover:bg-brand-500/5 dark:data-[over=true]:bg-brand-500/10"
                         >
@@ -218,13 +381,11 @@ export function ImportDialog({
                                 </span>
                             </span>
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                                {binary
-                                    ? 'Any file'
-                                    : accept
-                                          .split(',')
-                                          .filter((a) => a.startsWith('.'))
-                                          .join(', ')}{' '}
-                                · up to 5 MB
+                                {fileLabel ||
+                                    (binary || onFiles
+                                        ? fileTypes || 'Any file'
+                                        : fileTypes || 'UTF-8 text files')}{' '}
+                                · up to {maxSize}
                             </span>
                         </label>
                         <input
@@ -232,11 +393,16 @@ export function ImportDialog({
                             id="imp-file"
                             type="file"
                             className="sr-only"
-                            accept={binary ? undefined : accept}
-                            onChange={(e) => choose(e.target.files?.[0])}
+                            multiple={multiple}
+                            accept={restrictTypes ? filters.join(',') : undefined}
+                            onChange={(event) => {
+                                const picked = Array.from(event.currentTarget.files ?? []);
+                                event.currentTarget.value = '';
+                                void choose(picked);
+                            }}
                         />
                         {/* Chosen file */}
-                        {file && (
+                        {selection && (
                             <div className="ws-pop mt-3 flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-white/10">
                                 <HugeiconsIcon
                                     icon={File01Icon}
@@ -244,9 +410,18 @@ export function ImportDialog({
                                     className="text-brand-600 dark:text-brand-400"
                                 />
                                 <span className="min-w-0 flex-1">
-                                    <span className="block truncate font-medium">{file.name}</span>
+                                    <span className="block truncate font-medium">
+                                        {selection.files.length === 1
+                                            ? selection.files[0].name
+                                            : `${selection.files.length} files`}
+                                    </span>
                                     <span className="block text-xs text-slate-500 dark:text-slate-400">
-                                        {formatBytes(file.size)}
+                                        {formatBytes(
+                                            selection.files.reduce(
+                                                (total, file) => total + file.size,
+                                                0,
+                                            ),
+                                        )}
                                     </span>
                                 </span>
                                 <button
@@ -272,7 +447,11 @@ export function ImportDialog({
                             type="url"
                             inputMode="url"
                             autoComplete="url"
-                            placeholder="https://example.com/data.json"
+                            placeholder={
+                                onFiles
+                                    ? 'https://example.com/file'
+                                    : 'https://example.com/data.json'
+                            }
                             aria-describedby="imp-url-hint"
                             value={url}
                             onChange={(e) => {
@@ -294,16 +473,18 @@ export function ImportDialog({
                             className="mt-1.5 text-xs text-slate-500 dark:text-slate-400"
                         >
                             Must allow cross-site requests (CORS).{' '}
-                            <button
-                                type="button"
-                                className="font-medium text-brand-600 hover:underline dark:text-brand-400"
-                                onClick={() => {
-                                    setUrl(EXAMPLE_URL);
-                                    goBtn.current?.focus();
-                                }}
-                            >
-                                Try an example
-                            </button>
+                            {!onFiles && (
+                                <button
+                                    type="button"
+                                    className="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                                    onClick={() => {
+                                        setUrl(EXAMPLE_URL);
+                                        goBtn.current?.focus();
+                                    }}
+                                >
+                                    Try an example
+                                </button>
+                            )}
                         </p>
                     </div>
                 )}
@@ -318,7 +499,20 @@ export function ImportDialog({
                             size={14}
                             className="mt-px shrink-0"
                         />
-                        <span>{error}</span>
+                        <span>
+                            {error}
+                            {suggestion && (
+                                <>
+                                    {' '}
+                                    <FileDestinationLink
+                                        task={suggestion.format.task}
+                                        className="rounded-sm font-semibold underline underline-offset-2 focus-visible:outline-2"
+                                        onOpen={() => void openSuggestion()}
+                                        busy={busy}
+                                    />
+                                </>
+                            )}
+                        </span>
                     </p>
                 )}
 

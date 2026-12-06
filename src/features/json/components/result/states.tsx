@@ -9,6 +9,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 
 import { EmptyArt } from '@/features/api/components/page-art';
+import { OpenPdfButton } from '@/features/pdf/open-pdf-button';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../../engine';
@@ -134,11 +135,13 @@ export function ErrorState({
     onShowLine,
     input = 'json',
 }: ErrorStateProps) {
+    if (error.kind === 'unsupported-format') return <UnsupportedPdf message={error.message} />;
     if (which)
         return (
             <Centered icon={AlertCircleIcon} tone="rose" title="Fix the changed version (B)">
                 <Body>
-                    There’s a problem on <strong>line {error.line}</strong> of B. {error.hint}
+                    There’s a problem on <strong>line {error.line}</strong> of B.{' '}
+                    {error.hint || error.message}
                 </Body>
             </Centered>
         );
@@ -147,7 +150,8 @@ export function ErrorState({
     return (
         <Centered icon={AlertCircleIcon} tone="rose" title="Fix the input to see the result">
             <Body>
-                There’s a problem on <strong>line {error.line}</strong>. {error.hint}
+                There’s a problem on <strong>line {error.line}</strong>.{' '}
+                {error.hint || error.message}
             </Body>
             <button
                 type="button"
@@ -157,6 +161,20 @@ export function ErrorState({
                 <HugeiconsIcon icon={CursorEdit02Icon} size={14} />
                 Show me line {error.line}
             </button>
+        </Centered>
+    );
+}
+
+export function UnsupportedPdf({ message }: { message: string }) {
+    return (
+        <Centered icon={AlertCircleIcon} tone="rose" title="PDF documents need PDF Tools">
+            <Body>
+                {message} Import the original PDF from your computer or a URL to open it in PDF
+                Tools.
+            </Body>
+            <div className="mt-5">
+                <OpenPdfButton />
+            </div>
         </Centered>
     );
 }
@@ -250,9 +268,11 @@ function ValidateErrorView({
                 title={`Not valid ${noun} yet`}
                 body={`Line ${error.line}, column ${error.col}: ${error.message}`}
             >
-                <p className="mt-2 text-sm text-rose-700 dark:text-rose-300">
-                    <strong>How to fix:</strong> {error.hint}
-                </p>
+                {error.hint && (
+                    <p className="mt-2 text-sm text-rose-700 dark:text-rose-300">
+                        <strong>How to fix:</strong> {error.hint}
+                    </p>
+                )}
                 <button
                     type="button"
                     onClick={onShowLine}
