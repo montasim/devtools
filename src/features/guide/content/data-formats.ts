@@ -719,6 +719,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Convert',
         validate: 'Send digits (755) or letters (rwxr-xr-x); anything else is answered with 422.',
     }),
+    'html-head-api': apiGuide({
+        page: 'HTML head generator',
+        tool: 'html-head',
+        tasks: 'Generate HTML head',
+        validate:
+            'Send options.title. For Open Graph, set options.social to true and include absolute canonical and image URLs. The result has an output HTML string.',
+    }),
     'lorem-api': apiGuide({
         page: 'Lorem ipsum',
         tool: 'lorem',

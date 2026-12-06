@@ -1572,6 +1572,37 @@ function ChmodSkeleton() {
     );
 }
 
+function HtmlHeadSkeleton() {
+    return (
+        <div className={SPLIT}>
+            <PanelShell titleW={76}>
+                <div className="grid gap-4 p-4">
+                    {[60, 70, 82, 75].map((width) => (
+                        <div key={width} className="grid gap-1.5">
+                            <TextLine w={width} />
+                            <Field className="h-10" />
+                        </div>
+                    ))}
+                    <Select label={37} w={166} />
+                    <Check w={108} />
+                    <TextLine w={101} />
+                </div>
+            </PanelShell>
+            <PanelShell
+                titleW={33}
+                actions={
+                    <>
+                        <IconBtn quiet />
+                        <SplitBtn />
+                    </>
+                }
+            >
+                <EmptyState lines={2} />
+            </PanelShell>
+        </div>
+    );
+}
+
 function LoremSkeleton() {
     return (
         <CardShell>
@@ -1997,6 +2028,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <ImageSkeleton task={task} />;
         case 'lorem-generate':
             return <LoremSkeleton />;
+        case 'html-head-generate':
+            return <HtmlHeadSkeleton />;
         case 'url-shorten':
             return <ShortenerSkeleton />;
         case 'timestamp-convert':
@@ -2409,6 +2442,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <JsonApiSkeleton selectW={95} />;
         case 'lorem-api':
             return <JsonApiSkeleton selectW={102} />;
+        case 'html-head-api':
+            return <JsonApiSkeleton selectW={155} />;
         case 'jwt-api':
         case 'encrypt-api':
             return <JsonApiSkeleton selectW={94} />;

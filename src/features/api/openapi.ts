@@ -88,6 +88,7 @@ const TAG: Partial<Record<ToolId, string>> = {
     binary: 'MessagePack, CBOR & Protobuf: binary data as JSON, and JSON as MessagePack or CBOR',
     chmod: 'chmod calculator: Unix file permissions between octal and rwx, explained',
     lorem: 'Lorem ipsum: placeholder paragraphs, sentences, words or list items',
+    'html-head': 'HTML head generator: page metadata, canonical links, favicons and Open Graph',
     jwt: 'JWT: decode, verify and sign JSON Web Tokens',
     encrypt: 'Encrypt / decrypt: AES text encryption with a password or key, OpenSSL compatible',
     totp: 'TOTP / 2FA: authenticator codes from a secret, and new secrets with their otpauth:// address',
