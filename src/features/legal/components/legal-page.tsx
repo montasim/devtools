@@ -69,34 +69,32 @@ function ReadingProgress({
 
 function LegalHeading({ doc, readMinutes }: { doc: LegalDocument; readMinutes: number | null }) {
     return (
-        <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
-            <PageHero
-                title={doc.title}
-                lede={doc.description}
-                titleClassName="text-xl sm:text-2xl"
-                ledeClassName="text-[13px] leading-5"
-                art={<LibraryArt />}
-                className="mb-0"
-                details={
-                    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+        <PageHero
+            title={doc.title}
+            lede={doc.description}
+            titleClassName="text-xl sm:text-2xl"
+            ledeClassName="text-[13px] leading-5"
+            art={<LibraryArt />}
+            className="mb-0"
+            details={
+                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                        <HugeiconsIcon icon={Calendar03Icon} size={12} />
+                        Last updated {doc.lastUpdated}
+                    </span>
+                    {readMinutes !== null && (
                         <span className="inline-flex items-center gap-1">
-                            <HugeiconsIcon icon={Calendar03Icon} size={12} />
-                            Last updated {doc.lastUpdated}
+                            <HugeiconsIcon icon={Clock01Icon} size={12} />
+                            {readMinutes} min read
                         </span>
-                        {readMinutes !== null && (
-                            <span className="inline-flex items-center gap-1">
-                                <HugeiconsIcon icon={Clock01Icon} size={12} />
-                                {readMinutes} min read
-                            </span>
-                        )}
-                        <span className="inline-flex items-center gap-1">
-                            <HugeiconsIcon icon={ListViewIcon} size={12} />
-                            {doc.sections.length} sections
-                        </span>
-                    </p>
-                }
-            />
-        </div>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                        <HugeiconsIcon icon={ListViewIcon} size={12} />
+                        {doc.sections.length} sections
+                    </span>
+                </p>
+            }
+        />
     );
 }
 
@@ -114,27 +112,28 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
     useReveal(mainRef);
 
     return (
-        <main id="main" ref={mainRef} className="min-h-0 flex-1 overflow-y-auto">
+        <main id="main" ref={mainRef} className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <ReadingProgress mainRef={mainRef} contentRef={contentRef} />
-            <LegalHeading doc={doc} readMinutes={readMinutes} />
-
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-                <LegalToc sections={doc.sections} activeId={activeId} onJump={onJump} />
-                <div
-                    id="content"
-                    ref={(el) => {
-                        contentRef.current = el;
-                        measureReading(el);
-                    }}
-                    className="min-w-0 space-y-4"
-                >
-                    {doc.sections.map((s, i) => (
-                        <LegalSection key={s.id} section={s} number={i + 1} />
-                    ))}
+            <div className="mx-auto max-w-6xl">
+                <LegalHeading doc={doc} readMinutes={readMinutes} />
+                <div className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+                    <LegalToc sections={doc.sections} activeId={activeId} onJump={onJump} />
+                    <div
+                        id="content"
+                        ref={(el) => {
+                            contentRef.current = el;
+                            measureReading(el);
+                        }}
+                        className="min-w-0 space-y-4"
+                    >
+                        {doc.sections.map((s, i) => (
+                            <LegalSection key={s.id} section={s} number={i + 1} />
+                        ))}
+                    </div>
                 </div>
             </div>
 
-            <SiteFooter className="mt-6" />
+            <SiteFooter withinPage className="mt-6" />
         </main>
     );
 }

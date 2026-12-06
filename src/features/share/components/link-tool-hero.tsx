@@ -16,7 +16,7 @@ export function LinkToolHero({ task }: { task: TaskId }) {
                     : 'Share a note, snippet or log as a read-only link with an expiry and optional password.'
             }
             art={<LinkToolArt shorten={shorten} />}
-            className="mx-3 mt-3 mb-0 shrink-0 sm:mx-4"
+            className="mx-(--page-gutter) mt-(--page-gutter) mb-0 shrink-0"
         />
     );
 }

@@ -3163,7 +3163,7 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
         <div
             aria-hidden
             className={cn(
-                'relative z-30 mx-3 mt-3 shrink-0 rounded-xl border bg-white sm:mx-4 dark:bg-zinc-900',
+                'relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border bg-white dark:bg-zinc-900',
                 LINE,
             )}
         >
@@ -3249,7 +3249,7 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
 }
 
 /** The page area under the task bar (the same classes as the real one). */
-export const MAIN = 'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4';
+export const MAIN = 'page-scroll min-h-0 flex-1 overflow-y-auto';
 
 /** A security page while its code loads: the task bar and the page, both in outline. */
 export function SecuritySkeleton({ task }: { task: TaskId }) {

@@ -436,10 +436,7 @@ export function LibraryPage() {
     const emptyIcon = filterWord ? Search01Icon : current.icon;
 
     return (
-        <main
-            id="main"
-            className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:px-4"
-        >
+        <main id="main" className="page-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div data-enter-group className="flex-1">
                 <LibraryHero />
                 {/* Search and filters for the list tabs; Stats and API have nothing to filter */}
@@ -672,7 +669,7 @@ export function LibraryPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter className="mt-6 px-0 pb-0 sm:px-0" />
+            <SiteFooter withinPage className="mt-6" />
             <ConfirmDialog
                 request={confirm}
                 onCancel={() => setConfirm(null)}

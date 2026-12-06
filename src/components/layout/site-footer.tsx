@@ -28,9 +28,22 @@ const PROJECT_LINKS = [
 ];
 
 /** Project and legal links shared by every page that renders a footer. */
-export function SiteFooter({ className }: { className?: string }) {
+export function SiteFooter({
+    className,
+    withinPage = false,
+}: {
+    className?: string;
+    withinPage?: boolean;
+}) {
     return (
-        <footer data-site-footer className={cn('relative shrink-0 px-3 pb-3 sm:px-4', className)}>
+        <footer
+            data-site-footer
+            className={cn(
+                'relative shrink-0',
+                !withinPage && 'px-(--page-gutter) pb-(--page-gutter)',
+                className,
+            )}
+        >
             <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 sm:px-6 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-400">
                 <p>
                     © {new Date().getFullYear()} DevTools. Free and open source. Built by{' '}

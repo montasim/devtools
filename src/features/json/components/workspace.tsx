@@ -34,8 +34,6 @@ import { SAVE_FORM_ID, SaveDialog } from './save-dialog';
 import { TaskToolbar } from './task-toolbar';
 
 const MAX_FILE = 5 * 1024 * 1024;
-const PANE_HEIGHT =
-    'h-[calc(100dvh-140px-var(--site-header-height,68px))] min-h-[360px] @min-[70rem]/workspace:h-[calc(100dvh-86px-var(--site-header-height,68px))]';
 /** In a wide workspace, comparison panes take 75% of the screen height. */
 const COMPARE_INPUT_HEIGHT =
     'h-[calc(100dvh-140px-var(--site-header-height,68px))] min-h-[360px] @min-[70rem]/workspace:h-[75dvh] @min-[70rem]/workspace:min-h-[320px]';
@@ -169,11 +167,7 @@ export function Workspace({ task }: { task: TaskId }) {
             <main
                 id="main"
                 data-guide="app-main"
-                className={cn(
-                    'ws-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4',
-                    // Single-card pages: the same gap on every side (16px; 12px on phones)
-                    stacked && 'sm:py-4',
-                )}
+                className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 {/* Short inputs (search, a few words, one file): a bar above a full-width result */}
                 {stacked ? (
@@ -195,11 +189,11 @@ export function Workspace({ task }: { task: TaskId }) {
                         />
                     </div>
                 ) : (
-                    <div className="min-w-0">
+                    <div className={cn('min-w-0', !ws.isCompare && 'flex h-full flex-col')}>
                         {/* Small screens: switch between input and result */}
                         <Segmented
                             variant="tabs"
-                            className="mb-3 border border-slate-200 @min-[70rem]/workspace:hidden dark:border-white/10"
+                            className="mb-3 shrink-0 border border-slate-200 @min-[70rem]/workspace:hidden dark:border-white/10"
                             itemClassName="text-slate-800 dark:text-slate-100"
                             ariaLabel="Show"
                             items={[
@@ -234,7 +228,8 @@ export function Workspace({ task }: { task: TaskId }) {
                             data-enter-group
                             className={cn(
                                 'grid gap-3',
-                                !ws.isCompare && '@min-[70rem]/workspace:grid-cols-2',
+                                !ws.isCompare &&
+                                    'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
                             )}
                         >
                             <section
@@ -256,7 +251,7 @@ export function Workspace({ task }: { task: TaskId }) {
                                               'rounded-xl border shadow-soft',
                                               ws.isCompare
                                                   ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
-                                                  : PANE_HEIGHT,
+                                                  : 'min-h-0',
                                           ),
                                     pane === 'output' && !inputsFull && 'hidden',
                                 )}
@@ -283,7 +278,7 @@ export function Workspace({ task }: { task: TaskId }) {
                             <div
                                 className={cn(
                                     'flex min-h-0 @min-[70rem]/workspace:flex',
-                                    ws.isCompare ? COMPARE_OUTPUT_HEIGHT : PANE_HEIGHT,
+                                    ws.isCompare && COMPARE_OUTPUT_HEIGHT,
                                     pane === 'input' && 'hidden',
                                 )}
                             >

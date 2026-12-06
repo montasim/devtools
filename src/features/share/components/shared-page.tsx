@@ -105,7 +105,7 @@ function StateCard({
             id="main"
             data-enter-group
             aria-live="polite"
-            className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+            className="page-scroll min-h-0 flex-1 overflow-y-auto"
         >
             <div className="grid min-h-full place-items-center p-6">
                 <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft dark:border-white/10 dark:bg-zinc-900">
@@ -352,7 +352,7 @@ function SharedContent({ view }: { view: OpenView }) {
                 title={title}
                 titleClassName="text-xl sm:text-2xl"
                 art={<LinkToolArt shorten={false} />}
-                className="mx-3 mt-3 mb-0 shrink-0 sm:mx-4"
+                className="mx-(--page-gutter) mt-(--page-gutter) mb-0 shrink-0"
                 details={
                     <>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -422,7 +422,7 @@ function SharedContent({ view }: { view: OpenView }) {
                 id="main"
                 data-enter-group
                 aria-live="polite"
-                className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+                className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 <div className="h-full">
                     {isSecurity ? (

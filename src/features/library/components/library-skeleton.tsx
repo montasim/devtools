@@ -49,7 +49,7 @@ export function LibrarySkeleton() {
             id="main"
             aria-busy="true"
             aria-label="Loading your library"
-            className="ws-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:px-4"
+            className="page-scroll flex min-h-0 flex-1 flex-col overflow-y-auto"
         >
             <div className="flex-1">
                 <LibraryHero />
@@ -79,7 +79,7 @@ export function LibrarySkeleton() {
                     </ul>
                 </section>
             </div>
-            <SiteFooter className="mt-6 px-0 pb-0 sm:px-0" />
+            <SiteFooter withinPage className="mt-6" />
         </main>
     );
 }

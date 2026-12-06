@@ -14,7 +14,11 @@ import { openSearch } from '@/stores/ui-store';
 /** A whole page with nothing else on it: the state, centred, with ways forward under it. */
 function PageState({ children }: { children: ReactNode }) {
     return (
-        <main id="main" data-enter className="grid min-h-0 flex-1 place-items-center px-4 py-10">
+        <main
+            id="main"
+            data-enter
+            className="page-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto"
+        >
             {children}
         </main>
     );

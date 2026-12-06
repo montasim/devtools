@@ -19,10 +19,9 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
     const mod = useModKey();
 
     return (
-        // A card like the page's own, 12px (16px from sm) from the edges; the task bar card sits 12px below
         <header
             className={cn(
-                'relative z-40 shrink-0 px-3 pt-3 sm:px-4',
+                'relative z-40 shrink-0 px-(--page-gutter) pt-(--page-gutter)',
                 toolsNavigation && 'lg:hidden',
             )}
         >

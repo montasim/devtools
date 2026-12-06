@@ -1,7 +1,30 @@
 /* Workspace-specific styles ported from prototype/assets/prototype.css */
 
-/* The scrolling content area keeps its right edge in line with the toolbar above:
-   always reserve the 10px scrollbar track, and take those 10px out of the right padding (16px → 6px). */
+:root {
+    --page-gutter: 0.75rem;
+    --page-scrollbar-width: 0px;
+}
+
+@media (min-width: 640px) {
+    :root {
+        --page-gutter: 1rem;
+    }
+}
+
+@media (pointer: fine) {
+    :root {
+        --page-scrollbar-width: 10px;
+    }
+}
+
+.page-scroll {
+    padding: var(--page-gutter);
+    /* A classic scrollbar sits inside the right gutter. Overlay scrollbars take no space. */
+    scrollbar-gutter: stable;
+    padding-inline-end: max(0px, calc(var(--page-gutter) - var(--page-scrollbar-width)));
+}
+
+/* Keep space for nested workspace scrollbars. */
 @media (pointer: fine) {
     .ws-scroll {
         scrollbar-gutter: stable;
