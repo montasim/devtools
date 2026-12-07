@@ -23,30 +23,39 @@ export async function decodeAudio(file: Blob, rate?: number): Promise<PcmAudio> 
         return rate && rate !== wav.sampleRate
             ? sampleSpeed(wav, wav.sampleRate / rate, rate)
             : wav;
-    if (!rate) {
-        const metadata = await audioTags(file);
-        rate = metadata?.format.sampleRate ?? 48000;
-    }
+    const metadata = rate ? undefined : await inspectAudio(file);
+    const sampleRate = rate ?? metadata?.tags.format.sampleRate ?? 48000;
+    let decoded: AudioBuffer;
     try {
-        const decoded = await new OfflineAudioContext(1, 1, rate).decodeAudioData(buffer);
-        assertAudioSize(decoded.length, decoded.numberOfChannels);
-        return {
-            sampleRate: decoded.sampleRate,
-            channels: Array.from({ length: decoded.numberOfChannels }, (_, index) =>
-                decoded.getChannelData(index),
-            ),
-        };
+        decoded = await new OfflineAudioContext(1, 1, sampleRate).decodeAudioData(buffer);
     } catch {
+        const inspection = rate ? await inspectAudio(file) : metadata;
+        if (inspection?.videoWithoutAudio)
+            throw new Error(
+                'This video has no audio track. Choose a recording with sound or a separate audio file.',
+            );
         throw new Error(
             'Could not decode this audio in your browser. Choose a supported audio or video file with an audio track.',
         );
     }
+    assertAudioSize(decoded.length, decoded.numberOfChannels);
+    return {
+        sampleRate: decoded.sampleRate,
+        channels: Array.from({ length: decoded.numberOfChannels }, (_, index) =>
+            decoded.getChannelData(index),
+        ),
+    };
 }
 
-async function audioTags(file: Blob) {
+async function inspectAudio(file: Blob) {
     try {
-        const { parseBlob } = await import('music-metadata');
-        return await parseBlob(file, { skipCovers: true });
+        const { parseBlob, TrackType } = await import('music-metadata');
+        const tags = await parseBlob(file, { skipCovers: true });
+        const tracks = tags.format.trackInfo;
+        const videoWithoutAudio =
+            tracks.some(({ type }) => type === TrackType.video) &&
+            tracks.every(({ type }) => type !== undefined && type !== TrackType.audio);
+        return { tags, videoWithoutAudio };
     } catch {
         return undefined;
     }
@@ -298,7 +307,7 @@ export async function processAudio(
     signal.throwIfAborted();
     switch (slug) {
         case 'audio-inspector': {
-            const tags = await audioTags(source);
+            const tags = (await inspectAudio(source))?.tags;
             const rows = [
                 { label: 'File', value: source.name },
                 { label: 'Size', value: new Intl.NumberFormat().format(source.size) + ' bytes' },
