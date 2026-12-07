@@ -649,7 +649,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Choose a dataset',
-                body: 'Choose People, Companies, Orders or Products. For People, tick the fields to include. For your own schema, open Mock CSV Generator.',
+                body: 'Choose People, Companies, Orders or Products. On smaller screens, open Fields to choose individual fields for People. Use Select all to include every field and Reset fields to restore the default set. For your own schema, open Mock CSV Generator.',
             },
             {
                 title: 'How many, and how',

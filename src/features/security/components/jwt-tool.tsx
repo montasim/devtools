@@ -413,14 +413,14 @@ function JwtSign({ operation }: { operation: Operation }) {
                                 onChange={setExpires}
                                 options={EXPIRES}
                             />
-                            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <label className="flex min-w-0 flex-[1_1_15rem] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                 <span className="shrink-0">Extra header</span>
                                 <input
                                     value={header}
                                     onChange={(e) => setHeader(e.target.value)}
                                     placeholder='{ "kid": "key-1" } (optional)'
                                     spellCheck={false}
-                                    className="h-8 min-w-40 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                                    className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
                                 />
                             </label>
                         </div>

@@ -35,6 +35,7 @@ interface CompareInputsProps {
 
 const roundBtn =
     'grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white';
+const workspaceLabel = 'hidden @min-[60rem]/workspace:inline';
 
 /** Original (A) | swap & sample | Changed (B) — side by side from md, stacked on phones. */
 export function CompareInputs({
@@ -70,7 +71,7 @@ export function CompareInputs({
                     <div className="mr-auto flex min-w-0 items-baseline gap-2">
                         <h2 className="flex shrink-0 items-center gap-2 self-center text-sm font-semibold text-slate-900 dark:text-white">
                             <SideBadge side="a" />
-                            <span id="input-heading" className="hidden sm:inline">
+                            <span id="input-heading" className="sr-only sm:not-sr-only">
                                 Original version
                             </span>
                         </h2>
@@ -80,17 +81,18 @@ export function CompareInputs({
                     <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1">
                         <PaneButton
                             onClick={() => ws.openInWorkspace('a', lastTask)}
+                            aria-label="Open original in Workspace"
                             title="Open the original (A) in the Workspace to format, convert or check it"
                         >
                             <HugeiconsIcon icon={Wrench01Icon} size={14} />
-                            <span className="hidden sm:inline">Open in Workspace</span>
+                            <span className={workspaceLabel}>Open in Workspace</span>
                         </PaneButton>
                         <PaneImportButton
                             onClick={() => onImport('a')}
                             label="Import original version (A)"
                             title="Import from your computer or a URL (Ctrl+O)"
                         />
-                        <PaneDivider className="hidden sm:block" />
+                        <PaneDivider className="hidden @min-[60rem]/workspace:block" />
                         <PaneClearButton
                             onClick={() => ws.clear('a')}
                             disabled={!ws.text}
@@ -148,24 +150,25 @@ export function CompareInputs({
                 heading={
                     <h3 className="mr-auto flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                         <SideBadge side="b" />
-                        Changed version
+                        <span className="sr-only sm:not-sr-only">Changed version</span>
                     </h3>
                 }
                 actions={
                     <>
                         <PaneButton
                             onClick={() => ws.openInWorkspace('b', lastTask)}
+                            aria-label="Open changed version in Workspace"
                             title="Open the changed version (B) in the Workspace to format, convert or check it"
                         >
                             <HugeiconsIcon icon={Wrench01Icon} size={14} />
-                            <span className="hidden sm:inline">Open in Workspace</span>
+                            <span className={workspaceLabel}>Open in Workspace</span>
                         </PaneButton>
                         <PaneImportButton
                             onClick={() => onImport('b')}
                             label="Import changed version (B)"
                             title="Import the changed version (B) from your computer or a URL"
                         />
-                        <PaneDivider />
+                        <PaneDivider className="hidden @min-[60rem]/workspace:block" />
                         <PaneClearButton
                             onClick={() => ws.clear('b')}
                             disabled={!ws.compareB}

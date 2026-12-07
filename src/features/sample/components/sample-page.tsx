@@ -1,7 +1,12 @@
-import { ArrowRight01Icon, DiceIcon, Search01Icon } from '@hugeicons/core-free-icons';
+import {
+    ArrowDown01Icon,
+    ArrowRight01Icon,
+    DiceIcon,
+    Search01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 
 import { SAMPLE_DATA_LIST, type SampleDataEntry } from '@legacy/sample/utils/sample-data';
 import { Button } from '@/components/ui/button';
@@ -85,6 +90,8 @@ function Generate({ operation }: { operation: Operation }) {
     const [rawCount, setCount] = usePreference('sample.count', 25);
     const [seed, setSeed] = usePreference('sample.seed', 1);
     const [view, setView] = usePreference<View>('sample.view', 'table');
+    const [fieldsOpen, setFieldsOpen] = useState(false);
+    const fieldListId = useId();
     const count = Math.max(1, Math.min(1000, Math.round(rawCount) || 1));
     const fields = useMemo(() => ordered(picked), [picked]);
     const format: Format = view === 'table' ? 'csv' : view;
@@ -162,7 +169,8 @@ function Generate({ operation }: { operation: Operation }) {
             <div
                 className={cn(
                     'grid min-h-0 flex-1',
-                    dataset === 'people' && 'lg:grid-cols-[15rem_minmax(0,1fr)]',
+                    dataset === 'people' &&
+                        'grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1',
                 )}
             >
                 {dataset === 'people' && (
@@ -171,11 +179,30 @@ function Generate({ operation }: { operation: Operation }) {
                         className="border-b border-slate-200 lg:overflow-y-auto lg:border-r lg:border-b-0 dark:border-white/10"
                     >
                         <div className="flex h-10 items-center gap-2 px-4 text-xs text-slate-500 dark:text-slate-400">
-                            <span className="font-semibold tracking-wide uppercase">Fields</span>
-                            <span className="tabular-nums">{fields.length}</span>
-                            <button
-                                type="button"
-                                className="ml-auto hover:text-slate-900 dark:hover:text-white"
+                            <span className="hidden items-center gap-2 lg:inline-flex">
+                                <span className="font-semibold tracking-wide uppercase">
+                                    Fields
+                                </span>
+                                <span className="tabular-nums">{fields.length}</span>
+                            </span>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="-ml-2.5 lg:hidden"
+                                aria-expanded={fieldsOpen}
+                                aria-controls={fieldListId}
+                                onClick={() => setFieldsOpen(!fieldsOpen)}
+                            >
+                                Fields <span className="tabular-nums">{fields.length}</span>
+                                <HugeiconsIcon
+                                    icon={ArrowDown01Icon}
+                                    className={cn(fieldsOpen && 'rotate-180')}
+                                />
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="ml-auto"
                                 onClick={() =>
                                     setPicked(
                                         fields.length === FIELDS.length
@@ -184,10 +211,16 @@ function Generate({ operation }: { operation: Operation }) {
                                     )
                                 }
                             >
-                                {fields.length === FIELDS.length ? 'Defaults' : 'All'}
-                            </button>
+                                {fields.length === FIELDS.length ? 'Reset fields' : 'Select all'}
+                            </Button>
                         </div>
-                        <div className="grid grid-cols-2 gap-x-4 px-4 pb-3 sm:grid-cols-4 lg:grid-cols-1">
+                        <div
+                            id={fieldListId}
+                            className={cn(
+                                'grid grid-cols-2 gap-x-4 px-4 pb-3 sm:grid-cols-4 lg:grid-cols-1',
+                                !fieldsOpen && 'max-lg:hidden',
+                            )}
+                        >
                             {FIELD_GROUPS.map((g) => (
                                 <fieldset key={g.title} className="mb-2 min-w-0">
                                     <legend className="mb-1 text-[11px] font-medium text-slate-400">
