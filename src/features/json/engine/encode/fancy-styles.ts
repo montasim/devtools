@@ -7,7 +7,7 @@
 export interface StyleDef {
     id: string;
     name: string;
-    transform: (text: string) => string;
+    transform: (text: string, random?: () => number) => string;
 }
 
 // ---------------------------------------------------------------------------
@@ -389,7 +389,7 @@ const COMBINING_BELOW = Array.from({ length: 0x032a - 0x0316 + 1 }, (_, i) =>
 const zalgo: StyleDef = {
     id: 'zalgo',
     name: 'Zalgo',
-    transform: (text: string) => {
+    transform: (text: string, random = Math.random) => {
         let out = '';
         for (const ch of text) {
             if (ch === ' ' || ch === '\n') {
@@ -398,14 +398,14 @@ const zalgo: StyleDef = {
             }
             out += ch;
             // 1-4 combining marks above
-            const aboveCount = 1 + Math.floor(Math.random() * 4);
+            const aboveCount = 1 + Math.floor(random() * 4);
             for (let i = 0; i < aboveCount; i++) {
-                out += COMBINING_ABOVE[Math.floor(Math.random() * COMBINING_ABOVE.length)];
+                out += COMBINING_ABOVE[Math.floor(random() * COMBINING_ABOVE.length)];
             }
             // 0-2 combining marks below
-            const belowCount = Math.floor(Math.random() * 3);
+            const belowCount = Math.floor(random() * 3);
             for (let i = 0; i < belowCount; i++) {
-                out += COMBINING_BELOW[Math.floor(Math.random() * COMBINING_BELOW.length)];
+                out += COMBINING_BELOW[Math.floor(random() * COMBINING_BELOW.length)];
             }
         }
         return out;
@@ -881,14 +881,15 @@ const doubleUnderline: StyleDef = {
 };
 
 // Crossed Out Bold — bold text + strikethrough
+function addCombiningMark(text: string, mark: string): string {
+    return Array.from(text, (char) => (char === '\n' ? char : char + mark)).join('');
+}
+
 const crossedBold: StyleDef = {
     id: 'crossed-bold',
     name: 'Crossed Bold',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d400, 0x1d41a))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d400, 0x1d41a)), '\u0336'),
 };
 
 // ---------------------------------------------------------------------------
@@ -1266,40 +1267,28 @@ const boldUnderline: StyleDef = {
     id: 'bold-underline',
     name: 'Bold Underline',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d400, 0x1d41a))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d400, 0x1d41a)), '\u0332'),
 };
 
 const boldWavy: StyleDef = {
     id: 'bold-wavy',
     name: 'Bold Wavy',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d400, 0x1d41a))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0330'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d400, 0x1d41a)), '\u0330'),
 };
 
 const italicStrikethrough: StyleDef = {
     id: 'italic-strikethrough',
     name: 'Italic Strikethrough',
     transform: (text: string) =>
-        applyMap(text, { ...offsetMap(0x1d434, 0x1d44e), h: '\u210E' })
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+        addCombiningMark(applyMap(text, { ...offsetMap(0x1d434, 0x1d44e), h: '\u210E' }), '\u0336'),
 };
 
 const boldOverline: StyleDef = {
     id: 'bold-overline',
     name: 'Bold Overline',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d400, 0x1d41a))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0305'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d400, 0x1d41a)), '\u0305'),
 };
 
 // ---------------------------------------------------------------------------
@@ -1693,7 +1682,7 @@ const greek: StyleDef = {
 const zalgoLight: StyleDef = {
     id: 'zalgo-light',
     name: 'Zalgo Light',
-    transform: (text: string) => {
+    transform: (text: string, random = Math.random) => {
         let out = '';
         for (const ch of text) {
             if (ch === ' ' || ch === '\n') {
@@ -1701,7 +1690,7 @@ const zalgoLight: StyleDef = {
                 continue;
             }
             out += ch;
-            out += COMBINING_ABOVE[Math.floor(Math.random() * COMBINING_ABOVE.length)];
+            out += COMBINING_ABOVE[Math.floor(random() * COMBINING_ABOVE.length)];
         }
         return out;
     },
@@ -1710,7 +1699,7 @@ const zalgoLight: StyleDef = {
 const zalgoHeavy: StyleDef = {
     id: 'zalgo-heavy',
     name: 'Zalgo Heavy',
-    transform: (text: string) => {
+    transform: (text: string, random = Math.random) => {
         let out = '';
         for (const ch of text) {
             if (ch === ' ' || ch === '\n') {
@@ -1719,10 +1708,10 @@ const zalgoHeavy: StyleDef = {
             }
             out += ch;
             for (let i = 0; i < 5; i++) {
-                out += COMBINING_ABOVE[Math.floor(Math.random() * COMBINING_ABOVE.length)];
+                out += COMBINING_ABOVE[Math.floor(random() * COMBINING_ABOVE.length)];
             }
             for (let i = 0; i < 4; i++) {
-                out += COMBINING_BELOW[Math.floor(Math.random() * COMBINING_BELOW.length)];
+                out += COMBINING_BELOW[Math.floor(random() * COMBINING_BELOW.length)];
             }
         }
         return out;
@@ -1737,116 +1726,96 @@ const scriptUnderline: StyleDef = {
     id: 'script-underline',
     name: 'Script Underline',
     transform: (text: string) =>
-        applyMap(text, {
-            ...offsetMap(0x1d49c, 0x1d4b6),
-            B: '\u212C',
-            D: '\u2145',
-            F: '\u2131',
-            H: '\u210B',
-            I: '\u2110',
-            K: '\u2133',
-            L: '\u2112',
-        })
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(
+            applyMap(text, {
+                ...offsetMap(0x1d49c, 0x1d4b6),
+                B: '\u212C',
+                D: '\u2145',
+                F: '\u2131',
+                H: '\u210B',
+                I: '\u2110',
+                K: '\u2133',
+                L: '\u2112',
+            }),
+            '\u0332',
+        ),
 };
 
 const frakturStrikethrough: StyleDef = {
     id: 'fraktur-strikethrough',
     name: 'Fraktur Strikethrough',
     transform: (text: string) =>
-        applyMap(text, {
-            ...offsetMap(0x1d504, 0x1d51e),
-            C: '\u212D',
-            H: '\u210C',
-            I: '\u2111',
-            R: '\u211B',
-            Z: '\u2128',
-        })
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+        addCombiningMark(
+            applyMap(text, {
+                ...offsetMap(0x1d504, 0x1d51e),
+                C: '\u212D',
+                H: '\u210C',
+                I: '\u2111',
+                R: '\u211B',
+                Z: '\u2128',
+            }),
+            '\u0336',
+        ),
 };
 
 const sansBoldStrikethrough: StyleDef = {
     id: 'sans-bold-strikethrough',
     name: 'Sans Bold Strikethrough',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d5d4, 0x1d5ee))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d5d4, 0x1d5ee)), '\u0336'),
 };
 
 const sansBoldUnderline: StyleDef = {
     id: 'sans-bold-underline',
     name: 'Sans Bold Underline',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d5d4, 0x1d5ee))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d5d4, 0x1d5ee)), '\u0332'),
 };
 
 const monospaceStrikethrough: StyleDef = {
     id: 'monospace-strikethrough',
     name: 'Monospace Strikethrough',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d670, 0x1d68a))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d670, 0x1d68a)), '\u0336'),
 };
 
 const doubleStruckUnderline: StyleDef = {
     id: 'double-struck-underline',
     name: 'Double-struck Underline',
     transform: (text: string) =>
-        applyMap(text, {
-            ...offsetMap(0x1d538, 0x1d552),
-            C: '\u2102',
-            H: '\u210D',
-            N: '\u2115',
-            P: '\u2119',
-            Q: '\u211A',
-            R: '\u211D',
-            Z: '\u2124',
-        })
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(
+            applyMap(text, {
+                ...offsetMap(0x1d538, 0x1d552),
+                C: '\u2102',
+                H: '\u210D',
+                N: '\u2115',
+                P: '\u2119',
+                Q: '\u211A',
+                R: '\u211D',
+                Z: '\u2124',
+            }),
+            '\u0332',
+        ),
 };
 
 const boldItalicUnderline: StyleDef = {
     id: 'bold-italic-underline',
     name: 'Bold Italic Underline',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d468, 0x1d482))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d468, 0x1d482)), '\u0332'),
 };
 
 const sansItalicUnderline: StyleDef = {
     id: 'sans-italic-underline',
     name: 'Sans Italic Underline',
     transform: (text: string) =>
-        applyMap(text, offsetMap(0x1d608, 0x1d622))
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0332'))
-            .join(''),
+        addCombiningMark(applyMap(text, offsetMap(0x1d608, 0x1d622)), '\u0332'),
 };
 
 const fullwidthStrikethrough: StyleDef = {
     id: 'fullwidth-strikethrough',
     name: 'Fullwidth Strikethrough',
-    transform: (text: string) =>
-        fullwidthCaps
-            .transform(text)
-            .split('')
-            .map((ch) => (ch === '\n' ? ch : ch + '\u0336'))
-            .join(''),
+    transform: (text: string) => addCombiningMark(fullwidthCaps.transform(text), '\u0336'),
 };
 
 // ---------------------------------------------------------------------------
