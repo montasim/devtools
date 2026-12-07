@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { useModKey } from '@/components/layout/use-mod-key';
 import { Button } from '@/components/ui/button';
 import { useFavoriteTools } from '@/features/catalog/favorites';
+import { QuickToolCards } from '@/features/catalog/quick-tool-cards';
 import { TOOL_COUNT } from '@/features/catalog/tools';
 import {
     isToolId,
@@ -170,7 +171,6 @@ function HomeActivity() {
 
 export function HomePage() {
     const mod = useModKey();
-    const [favorites, setFavorites] = useFavoriteTools();
 
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
@@ -186,7 +186,7 @@ export function HomePage() {
                             className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-2/3 bg-[radial-gradient(#10956936_1px,transparent_1px)] bg-[length:16px_16px] [mask-image:linear-gradient(to_left,black,transparent)] dark:bg-[radial-gradient(#7ee6bd45_1px,transparent_1px)]"
                         />
                         <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
-                            {TOOL_COUNT} free browser tools
+                            {TOOL_COUNT} free tool workspaces
                         </p>
                         <h1 className="mt-2 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                             Developer tools, ready to use
@@ -210,54 +210,14 @@ export function HomePage() {
                     <h2 id="home-quick" className={sectionTitle}>
                         Quick actions
                     </h2>
-                    <ul className="mt-3 grid grid-cols-2 gap-2 @xl/workspace:grid-cols-3 @6xl/workspace:grid-cols-6">
-                        {quickTools.map(({ task, label }) => {
-                            const { tool } = TASKS[task];
-                            const favorite = favorites.includes(tool);
-                            return (
-                                <li
-                                    key={task}
-                                    className={cn(
-                                        panel,
-                                        'group relative min-w-0 transition-colors hover:border-brand-300 dark:hover:border-brand-500/45',
-                                    )}
-                                >
-                                    <Link
-                                        {...taskLink(task)}
-                                        className="flex h-full min-w-0 flex-col rounded-xl p-1.5 text-sm leading-snug font-medium focus-visible:outline-2 focus-visible:outline-brand-500"
-                                    >
-                                        <QuickToolIllustration task={task} />
-                                        <span className="flex min-h-10 items-center px-1.5 py-2">
-                                            {label}
-                                        </span>
-                                    </Link>
-                                    <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        aria-label={`Favorite ${toolOf(task).name}`}
-                                        aria-pressed={favorite}
-                                        title={
-                                            favorite ? 'Remove from favorites' : 'Add to favorites'
-                                        }
-                                        onClick={() =>
-                                            setFavorites(
-                                                favorite
-                                                    ? favorites.filter((id) => id !== tool)
-                                                    : [...favorites, tool],
-                                            )
-                                        }
-                                        className={cn(
-                                            'absolute top-2.5 right-2.5 dark:bg-zinc-900 dark:hover:bg-zinc-800',
-                                            favorite &&
-                                                'text-brand-600 dark:text-brand-400 [&_svg]:fill-current',
-                                        )}
-                                    >
-                                        <HugeiconsIcon icon={StarIcon} />
-                                    </Button>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <QuickToolCards
+                        showFavorites
+                        tools={quickTools.map(({ task, label }) => ({
+                            task,
+                            label,
+                            art: <QuickToolIllustration task={task} />,
+                        }))}
+                    />
                 </section>
 
                 <HomeActivity />

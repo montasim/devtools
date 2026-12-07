@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 
 import { suggestPastedTask } from '@/features/library/paste-input';
+import { isCollectionId } from '@/features/catalog/collections';
 import { isToolId, type TaskId } from '@/features/json/tasks/registry';
 
 import { Toaster } from '@/components/ui/sonner';
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 path === '' ||
                 path === '/library' ||
                 path === '/mcp' ||
+                (section === 'browse' && isCollectionId(tool ?? '')) ||
                 (section === 'tools' && isToolId(tool ?? ''))
             );
         },
