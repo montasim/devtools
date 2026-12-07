@@ -1,5 +1,7 @@
 import type { ChangeKind } from '../../engine';
 import type { TaskOptions } from '../../tasks/options';
+import type { TaskId } from '../../tasks/registry';
+import { TokenList } from './token-list';
 import type { ResultView } from '../../tasks/run-task';
 import { CodeView } from './code-view';
 import { CardsView } from './cards-view';
@@ -22,6 +24,7 @@ import { TreeView } from './tree-view';
 
 interface ResultContentProps {
     view: ResultView;
+    task?: TaskId;
     options: TaskOptions;
     wrap: boolean;
     /** Workspace-only interactions; the shared page renders read-only. */
@@ -36,6 +39,7 @@ interface ResultContentProps {
 /** Renders any task result. Used by the workspace's result pane and the shared page. */
 export function ResultContent({
     view,
+    task,
     options,
     wrap,
     onCheckSchema,
@@ -94,12 +98,25 @@ export function ResultContent({
         case 'tree':
             return <TreeView value={view.value} />;
         case 'table':
+            if (task === 'text-extract-hashtags' || task === 'text-extract-mentions')
+                return (
+                    <TokenList
+                        items={view.rows.map((row) => String(row.Match ?? ''))}
+                        label={
+                            task === 'text-extract-hashtags'
+                                ? 'Extracted hashtags'
+                                : 'Extracted mentions'
+                        }
+                        empty={view.empty}
+                    />
+                );
             return (
                 <TableView
                     cols={view.cols}
                     rows={view.rows}
                     numbered={view.numbered}
                     note={view.note}
+                    empty={view.empty}
                 />
             );
         case 'schema-check':

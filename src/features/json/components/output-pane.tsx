@@ -393,6 +393,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
         }
         return (
             <ResultContent
+                task={task}
                 view={outcome.result.view}
                 options={options}
                 wrap={wrap}

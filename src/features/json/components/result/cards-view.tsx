@@ -15,6 +15,7 @@ export function CopyChip({
     what,
     className,
     iconOnly = true,
+    disabled,
     label = 'Copy',
     variant = 'primary',
 }: {
@@ -25,6 +26,7 @@ export function CopyChip({
     className?: string;
     /** Just the icon (tight cards); the tooltip and screen readers still say what it copies. */
     iconOnly?: boolean;
+    disabled?: boolean;
     variant?: 'primary' | 'ghost';
 }) {
     const { copy, copied: done } = useCopy();
@@ -35,6 +37,7 @@ export function CopyChip({
             size={iconOnly ? 'icon-sm' : 'sm'}
             title={actionLabel}
             aria-label={actionLabel}
+            disabled={disabled}
             onClick={() => void copy(text, what)}
             className={cn(
                 !iconOnly && 'px-3',
@@ -104,8 +107,8 @@ export function CardsView({
             ref={measure}
             className={cn(
                 'grid grid-cols-1 gap-3 p-4',
-                (!art || artFitsTwo) && 'md:grid-cols-2',
-                !art && 'xl:grid-cols-3',
+                art && artFitsTwo && 'md:grid-cols-2',
+                !art && (width >= 780 ? 'grid-cols-3' : width >= 520 && 'grid-cols-2'),
                 // Charts vary in height: each card keeps its own; same-size style results line up
                 layout === 'grid' ? 'items-start' : 'items-stretch',
             )}
