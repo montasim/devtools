@@ -16,10 +16,10 @@ import {
  */
 export function parseColor(input: string): ColorState | null {
     const s = input.trim().toLowerCase();
-    let m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s);
+    let m = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s);
     if (m) {
         let h = m[1];
-        if (h.length === 3) h = [...h].map((c) => c + c).join('');
+        if (h.length <= 4) h = [...h].map((c) => c + c).join('');
         const alpha = h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1;
         return { ...colorFromHex(`#${h.slice(0, 6)}`), alpha: round(alpha) };
     }
@@ -59,6 +59,16 @@ export function parseColor(input: string): ColorState | null {
         if (![l, c, h].every((x) => x && Number.isFinite(x.v))) return null;
         return colorFromOklch({ l: l.pct ? l.v / 100 : l.v, c: c.v, h: h.v }, alphaOf(a));
     }
+    m = /^hsva?\((.+)\)$/.exec(s);
+    if (m) {
+        const [h, sat, value, a] = nums(m[1].replace(/deg/g, ''));
+        if (![h, sat, value].every((x) => x && Number.isFinite(x.v))) return null;
+        const v = clamp(value.v / 100, 0, 1);
+        const sv = clamp(sat.v / 100, 0, 1);
+        const l = v * (1 - sv / 2);
+        const sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l);
+        return colorFromHsl({ h: ((h.v % 360) + 360) % 360, s: sl * 100, l: l * 100 }, alphaOf(a));
+    }
     return null;
 }
 
@@ -92,3 +102,16 @@ export const formats = (c: ColorState) => ({
     hsl: formatHsl(c),
     oklch: formatOklch(c),
 });
+
+export function formatHsv(c: ColorState) {
+    const channels = [c.rgb.r, c.rgb.g, c.rgb.b].map((value) => value / 255);
+    const hi = Math.max(...channels);
+    const lo = Math.min(...channels);
+    const saturation = hi ? (hi - lo) / hi : 0;
+    return (
+        'hsv(' +
+        [round(c.hsl.h), round(saturation * 100) + '%', round(hi * 100) + '%'].join(', ') +
+        (c.alpha < 1 ? ' / ' + c.alpha : '') +
+        ')'
+    );
+}

@@ -1,6 +1,77 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { SiteFooter } from '@/components/layout/site-footer';
+import { DESIGN_SPECS, designSlug, isDesignTask } from '@/features/design/specs';
+import {
+    everydaySpec,
+    isBarcode,
+    isEverydayTask,
+    isLiveClock,
+    isRandomUtility,
+} from '@/features/everyday/specs';
+import { utilityFields } from '@/features/everyday/engine';
+import {
+    documentKind,
+    documentSpec,
+    hasItemDate,
+    hasPrices,
+    hasShipping,
+    hasTax,
+    isDocumentTask,
+} from '@/features/business/specs';
+import {
+    fieldsFor,
+    isDeveloperTask,
+    isReference,
+    isRequestSnippet,
+    specFor,
+} from '@/features/developer/specs';
+import {
+    isSocialImage,
+    isSocialTask,
+    requiresPhoto,
+    SOCIAL_PRESETS,
+    socialSlug,
+    type PresetId,
+} from '@/features/social/specs';
+import {
+    SOCIAL_ARTWORK_FIELDS,
+    SOCIAL_CAMPAIGN_FIELDS,
+    SOCIAL_WRITING_LAYOUT,
+    SOCIAL_FIELDS,
+    SOCIAL_FRAME,
+    SOCIAL_PREVIEW_META,
+    SOCIAL_SETTINGS,
+    SOCIAL_STAGE,
+    socialFrameSize,
+} from '@/features/social/editor-layout';
+import { isPrivacyTask, isRandomTask } from '@/features/security/parity-specs';
+import { isCsvDataTask, isStatsTask } from '@/features/data-tools/specs';
+import { folderTask, imageBatchTask, isLocalFilesTask } from '@/features/files/specs';
+import {
+    EDIT_PDF,
+    defaultsForPdf,
+    pdfVisibleFields,
+    READ_PDF,
+    isPdfWorkflow,
+    pdfWorkflowSlug,
+} from '@/features/pdf/pdf-workflows';
+import {
+    isMediaGenerator,
+    isMediaTask,
+    isRecorder,
+    mediaDefaults,
+    mediaFields,
+    mediaSlug,
+} from '@/features/media/media-workflows';
+import {
+    AUTOMATIC_IMAGE_TASKS,
+    imageDefaults,
+    imageEffect,
+    imageSettingsLayout,
+    imageWorkflowSlug,
+    isImageWorkflow,
+} from '@/features/image/image-workflows';
 import {
     isSingleTask,
     keepsInLibrary,
@@ -16,10 +87,16 @@ import { cn } from '@/lib/utils';
 import {
     Bar,
     PANEL_FOOTER,
+    PANEL_HEADER_ROW,
+    PANEL_SETTINGS,
     PaneControls,
     SHARE_PANES,
     SHORTENER_HISTORY,
     SHORTENER_PANES,
+    DOCUMENT_EDITOR_HEIGHT,
+    EVEN_SPLIT,
+    WORKSPACE_DROP_ZONE,
+    FILE_WORKSPACE,
     SPLIT,
 } from './layout';
 
@@ -111,6 +188,37 @@ function SplitBtn() {
 }
 
 const Divider = () => <span aria-hidden className="mx-1 h-5 w-px bg-slate-200 dark:bg-white/10" />;
+
+function FileDropSkeleton({
+    className = 'm-4',
+    hint = true,
+}: {
+    className?: string;
+    hint?: boolean;
+}) {
+    return (
+        <div
+            aria-hidden="true"
+            className={cn(
+                'flex shrink-0 flex-col items-center gap-2 rounded-xl border-2 border-dashed py-5',
+                LINE,
+                className,
+            )}
+        >
+            <div className="grid h-20 place-items-center">
+                <Bone w={72} h={56} className="rounded-lg" />
+            </div>
+            <div className="grid h-5 max-w-full place-items-center">
+                <Bone w={148} h={10} />
+            </div>
+            {hint && (
+                <div className="grid h-4 max-w-full place-items-center">
+                    <Bone w={104} h={8} />
+                </div>
+            )}
+        </div>
+    );
+}
 
 /** A labelled dropdown as in the bars: the label, then the outlined box with its text and chevron. */
 function Select({ label, w }: { label?: number; w: number }) {
@@ -204,6 +312,14 @@ function CardShell({ children }: { children: ReactNode }) {
     return <div className={cn(SHELL, 'h-full min-h-[360px]')}>{children}</div>;
 }
 
+function CenteredFileDropSkeleton({ compact = false }: { compact?: boolean } = {}) {
+    return (
+        <div className={compact ? 'flex' : 'flex min-h-64 flex-1 items-center'}>
+            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+        </div>
+    );
+}
+
 /** A titled panel: the 44px header (title, then actions at the right) over its body. */
 function PanelShell({
     titleW,
@@ -221,20 +337,13 @@ function PanelShell({
     children: ReactNode;
 }) {
     return (
-        <div className={SHELL}>
-            <div
-                className={cn(
-                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-[5px]',
-                    LINE,
-                )}
-            >
-                <TextLine w={titleW} />
-                {(settings || actions) && (
-                    <PaneControls>
-                        {settings}
-                        {actions}
-                    </PaneControls>
-                )}
+        <div className={SHELL} data-workspace-panel>
+            <div className={cn('shrink-0 border-b', LINE)}>
+                <div className={PANEL_HEADER_ROW}>
+                    <TextLine w={titleW} />
+                    {actions && <PaneControls>{actions}</PaneControls>}
+                </div>
+                {settings && <div className={PANEL_SETTINGS}>{settings}</div>}
             </div>
             <div
                 className={cn(
@@ -1278,14 +1387,14 @@ function IdsSkeleton({ nano }: { nano: boolean }) {
 function QrSkeleton() {
     return (
         <div className={SPLIT}>
-            <Editor titleW={56} lines={[52]} />
+            <Editor titleW={56} lines={[52]} settings={<Select label={74} w={100} />} />
             <PanelShell titleW={56} actions={<SplitBtn />} footer={<Bone w={108} h={8} />}>
                 <Bar className="px-4">
-                    <Select label={90} w={130} />
-                    <Num label={46} w={96} />
-                    <Num label={36} w={64} />
+                    <Select label={91} w={132} />
+                    <Num label={48} w={96} />
+                    <Num label={37} w={64} />
                     <Num label={28} w={32} />
-                    <Num label={67} w={32} />
+                    <Num label={69} w={32} />
                 </Bar>
                 <EmptyState />
             </PanelShell>
@@ -1515,9 +1624,6 @@ function ShortenerSkeleton() {
                         <Bone w={106} h={10} />
                         <Bone w={8} h={8} />
                     </div>
-                    <div className={cn('flex shrink-0 border-b p-2', LINE)}>
-                        <Field />
-                    </div>
                     <div className="px-4 py-3">
                         <Bone w={72} h={8} />
                     </div>
@@ -1672,13 +1778,10 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
                         <div className="grid gap-1 px-3 py-2">
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <Select label={40} w={92} />
-                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                <span className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
                                     <Bone w={66} h={8} />
                                     <span
-                                        className={cn(
-                                            'h-8 min-w-40 flex-1 rounded-lg border',
-                                            LINE,
-                                        )}
+                                        className={cn('h-8 min-w-0 flex-1 rounded-lg border', LINE)}
                                     />
                                 </span>
                             </div>
@@ -1897,7 +2000,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
     );
 }
 
-/** Image tools: the image panel beside the result, its settings in the result header. */
+/** Image tools share an import and result card. */
 function ImageSkeleton({ task }: { task: TaskId }) {
     const settings =
         task === 'image-resize' ? (
@@ -1925,29 +2028,15 @@ function ImageSkeleton({ task }: { task: TaskId }) {
             <Select label={14} w={83} />
         );
     return (
-        <div className={SPLIT}>
-            <PanelShell titleW={36} actions={<IconBtn quiet />}>
-                <EmptyState lines={3} phoneLines={3} />
-            </PanelShell>
+        <div className={FILE_WORKSPACE}>
             <PanelShell
                 titleW={64}
                 actions={
-                    task === 'image-edit' ? (
-                        <SplitBtn />
-                    ) : (
-                        task !== 'image-favicon' &&
-                        task !== 'qr-read' &&
-                        (task === 'image-exif' ? (
-                            <SplitBtn />
-                        ) : (
-                            <>
-                                <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
-                                    {settings}
-                                </span>
-                                <SplitBtn />
-                            </>
-                        ))
-                    )
+                    <>
+                        {task === 'qr-read' && <Btn w={142} />}
+                        <IconBtn quiet />
+                        {task !== 'image-favicon' && task !== 'qr-read' && <SplitBtn />}
+                    </>
                 }
                 settings={
                     task === 'image-edit' ? (
@@ -1965,13 +2054,19 @@ function ImageSkeleton({ task }: { task: TaskId }) {
                                 <Select label={36} w={82} />
                             </div>
                         </>
+                    ) : task === 'image-resize' ||
+                      task === 'image-compress' ||
+                      task === 'image-convert' ? (
+                        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
+                            {settings}
+                        </span>
                     ) : undefined
                 }
             >
-                <EmptyState
-                    lines={['image-favicon', 'qr-read', 'image-exif'].includes(task) ? 3 : 2}
-                    phoneLines={task === 'image-resize' ? 3 : 4}
-                />
+                {task === 'image-palette' && <Bar>{settings}</Bar>}
+                <div className="flex min-h-64 flex-1 items-center">
+                    <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+                </div>
             </PanelShell>
         </div>
     );
@@ -1979,6 +2074,19 @@ function ImageSkeleton({ task }: { task: TaskId }) {
 
 function utilitySkeleton(task: TaskId): ReactNode {
     switch (task) {
+        case 'design-api':
+        case 'media-api':
+        case 'math-tools-api':
+        case 'money-tools-api':
+        case 'daily-tools-api':
+        case 'barcode-api':
+        case 'business-calculators-api':
+        case 'business-documents-api':
+        case 'text-bytes-api':
+        case 'social-api':
+        case 'stats-api':
+        case 'random-values-api':
+            return <JsonApiSkeleton />;
         case 'http-status-ref':
             return <GroupedSkeleton cards />;
         case 'ascii-ref':
@@ -2364,7 +2472,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return (
                 <div className={SPLIT}>
                     <PanelShell titleW={68} actions={<IconBtn quiet />}>
-                        <EmptyState lines={2} phoneLines={3} />
+                        <FileDropSkeleton />
                     </PanelShell>
                     <PanelShell titleW={40} actions={<Select w={74} />}>
                         <EmptyState card lines={3} phoneLines={4} />
@@ -2719,12 +2827,13 @@ function networkSkeleton(task: TaskId): ReactNode {
                             </>
                         }
                     >
+                        <Select label={47} w={110} />
                         <span className="flex items-center gap-2">
                             <Bone w={30} h={8} />
                             <span className={cn('h-8 w-20 rounded-lg border', LINE)} />
                         </span>
                         <span className="flex gap-1.5">
-                            {[52, 48, 44, 44].map((w, i) => (
+                            {[52, 48, 44, 44, 88].map((w, i) => (
                                 <span
                                     key={i}
                                     className="sk h-7 rounded-full"
@@ -2733,19 +2842,22 @@ function networkSkeleton(task: TaskId): ReactNode {
                             ))}
                         </span>
                     </Bar>
-                    <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                        <div
-                            className={cn(
-                                'grid content-start gap-2.5 border-b px-4 py-3 lg:border-r lg:border-b-0',
-                                LINE,
-                            )}
-                        >
-                            {Array.from({ length: 12 }, (_, i) => (
-                                <span key={i} className="flex items-center gap-2">
-                                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
-                                    <Bone w={60 + ((i * 23) % 50)} h={8} />
-                                </span>
-                            ))}
+                    <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1">
+                        <div className={cn('border-b lg:border-r lg:border-b-0', LINE)}>
+                            <div className="flex h-10 items-center justify-between px-4">
+                                <Bone w={66} h={10} />
+                                <Bone w={48} h={10} />
+                            </div>
+                            <div className="hidden content-start gap-2.5 px-4 pb-3 lg:grid">
+                                {Array.from({ length: 12 }, (_, i) => (
+                                    <span key={i} className="flex items-center gap-2">
+                                        <span
+                                            className={cn('size-3.5 rounded-[4px] border', LINE)}
+                                        />
+                                        <Bone w={60 + ((i * 23) % 50)} h={8} />
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                         <div>
                             <div
@@ -2796,9 +2908,6 @@ function networkSkeleton(task: TaskId): ReactNode {
                         }
                     />
                     <PanelShell titleW={130} settings={<Bone w={8} h={8} />} flush>
-                        <div className={cn('flex shrink-0 border-b p-2', LINE)}>
-                            <Field />
-                        </div>
                         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                             <EmptyState lines={3} />
                         </div>
@@ -2852,6 +2961,987 @@ function networkSkeleton(task: TaskId): ReactNode {
 
 /** The loading outline for a security page: its own layout, at its own sizes. */
 export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
+    if (isDocumentTask(task)) {
+        const kind = documentKind(task);
+        const spec = documentSpec(kind);
+        const field = (label: number, height = 32) => (
+            <div className="grid min-w-0 flex-1 gap-1">
+                <span className="flex h-4 items-center">
+                    <Bone w={label} h={8} />
+                </span>
+                <span className={cn('rounded-lg border', LINE)} style={{ height }} />
+            </div>
+        );
+        return (
+            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
+                <PanelShell titleW={104} settings={hasPrices(kind) && <Select label={44} w={75} />}>
+                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+                        {field(98)}
+                        {field(67)}
+                        {field(43, 64)}
+                        {field(52, 64)}
+                        {spec.deadline && field(61)}
+                        {spec.reference && field(113)}
+                    </div>
+                    <div className={cn('border-y', LINE)}>
+                        <Bar actions={<Btn w={83} />}>
+                            <Bone w={62} h={12} />
+                        </Bar>
+                        <div className="grid gap-2 p-4">
+                            <div className="flex items-end gap-2">
+                                {field(72)}
+                                <IconBtn />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                {hasItemDate(kind) && field(58)}
+                                {field(55)}
+                                {hasPrices(kind) && field(48)}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="grid gap-3 p-4">
+                        {hasTax(kind) && (
+                            <div className="grid grid-cols-2 gap-3">
+                                {field(67)}
+                                {field(45)}
+                                {hasShipping(kind) && field(53)}
+                            </div>
+                        )}
+                        {field(32, 64)}
+                    </div>
+                </PanelShell>
+                <PanelShell titleW={50} flush>
+                    <EmptyState lines={2} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isEverydayTask(task)) {
+        const [, slug] = everydaySpec(task);
+        const fields = utilityFields(slug).filter(
+            (field) => slug !== 'scientific' || !['answer', 'memory'].includes(field.key),
+        );
+        const manual = slug === 'scientific' || isRandomUtility(slug) || isLiveClock(slug);
+        return (
+            <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
+                <PanelShell
+                    titleW={Math.min(196, label.length * 7)}
+                    settings={
+                        <>
+                            {fields.map((field) => (
+                                <div key={field.key} className="flex items-center gap-2">
+                                    <Bone w={Math.min(115, field.label.length * 6)} h={9} />
+                                    {field.kind === 'choice' ? (
+                                        <Select w={106} />
+                                    ) : (
+                                        <Btn
+                                            w={
+                                                field.kind === 'number'
+                                                    ? 84
+                                                    : field.kind === 'multiline'
+                                                      ? 256
+                                                      : 176
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            ))}
+                            {slug === 'countdown' && <Num label={110} w={208} />}
+                            {slug === 'pomodoro' &&
+                                [62, 90, 92, 136].map((width) => (
+                                    <Num key={width} label={width} w={64} />
+                                ))}
+                        </>
+                    }
+                    actions={
+                        slug === 'pomodoro' ? (
+                            <>
+                                <Btn w={61} />
+                                <Btn w={52} />
+                                <Btn w={58} />
+                            </>
+                        ) : manual ? (
+                            <Btn w={84} />
+                        ) : (
+                            <>
+                                <IconBtn />
+                                <IconBtn />
+                            </>
+                        )
+                    }
+                >
+                    {slug === 'scientific' && (
+                        <div
+                            className={cn(
+                                'flex flex-wrap items-start gap-3 border-b px-4 py-3',
+                                LINE,
+                            )}
+                        >
+                            {[16, 12].map((count) => (
+                                <div key={count} className="grid min-w-0 grid-cols-4 gap-1.5">
+                                    {Array.from({ length: count }, (_, index) => (
+                                        <Btn key={index} w={40} />
+                                    ))}
+                                </div>
+                            ))}
+                            <div className="flex flex-wrap gap-2">
+                                {[54, 54, 60].map((width, index) => (
+                                    <Btn key={index} w={width} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    {isBarcode(slug) ? (
+                        <WorkSkeleton
+                            kind="image"
+                            label="Rendering barcode"
+                            image={{ width: 352, height: 96 }}
+                        />
+                    ) : manual ? (
+                        <EmptyState lines={1} />
+                    ) : (
+                        <ValueRowsSkeleton rows={3} />
+                    )}
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isDeveloperTask(task)) {
+        const [, slug] = specFor(task);
+        if (isReference(slug) || slug === 'browser' || slug === 'keyboard')
+            return (
+                <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
+                    <PanelShell
+                        titleW={slug === 'browser' ? 107 : 68}
+                        settings={isReference(slug) && <Field className="w-64 max-w-full" />}
+                        actions={
+                            <>
+                                <IconBtn />
+                                <IconBtn />
+                            </>
+                        }
+                    >
+                        {slug === 'keyboard' ? (
+                            <EmptyState lines={1} />
+                        ) : (
+                            <NRows n={8} cols={[100, 180]} />
+                        )}
+                    </PanelShell>
+                </div>
+            );
+        const fields = fieldsFor(slug);
+        const structured = isRequestSnippet(slug) || slug === 'conventional-commit';
+        const settings = fields.some((field) => field.kind !== 'multiline') && (
+            <>
+                {fields
+                    .filter((field) => field.kind !== 'multiline')
+                    .map((field) =>
+                        field.kind === 'number' ? (
+                            <Num key={field.key} label={64} w={84} />
+                        ) : field.kind === 'choice' ? (
+                            <Select key={field.key} label={64} w={100} />
+                        ) : (
+                            <Field key={field.key} className="w-44" />
+                        ),
+                    )}
+            </>
+        );
+        const extra = fields.some((field) => field.kind === 'multiline') && (
+            <div className="grid gap-3 px-4 py-3">
+                {fields
+                    .filter((field) => field.kind === 'multiline')
+                    .map((field) => (
+                        <div key={field.key} className="grid gap-1">
+                            <Bone w={85} h={16} />
+                            <CodeBlock h={64} />
+                        </div>
+                    ))}
+            </div>
+        );
+        return (
+            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
+                {structured ? (
+                    <PanelShell
+                        titleW={slug === 'conventional-commit' ? 102 : 57}
+                        settings={settings}
+                    >
+                        <div className={cn('grid gap-1 border-b px-4 py-3', LINE)}>
+                            <Bone w={44} h={16} />
+                            <Field className="w-full" />
+                        </div>
+                        {extra}
+                    </PanelShell>
+                ) : (
+                    <Editor titleW={40} lines={[180, 144, 156, 98]} importFile />
+                )}
+                <PanelShell titleW={45} settings={!structured && settings}>
+                    {!structured && extra}
+                    <EmptyState lines={1} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isMediaTask(task)) {
+        const slug = mediaSlug(task);
+        const recording = isRecorder(slug);
+        const file = !recording && !isMediaGenerator(slug);
+        const defaults = mediaDefaults(slug);
+        const fields = mediaFields(slug).filter(
+            ({ key }) =>
+                !(
+                    slug === 'video-frames' &&
+                    defaults.mode === 'Single frame' &&
+                    (key === 'end' || key === 'interval')
+                ),
+        );
+        const controls = (
+            <>
+                {fields.map((field) => {
+                    const width = Math.round(field.label.length * 5.5);
+                    return field.kind === 'number' ? (
+                        <Num key={field.key} label={width} w={84} />
+                    ) : field.kind === 'choice' ? (
+                        <Select key={field.key} label={width} w={100} />
+                    ) : (
+                        <span key={field.key} className="flex items-center gap-2">
+                            <Bone w={width} h={8} />
+                            {field.kind === 'color' && <Btn w={36} />}
+                            <Btn w={field.kind === 'color' ? 112 : 176} />
+                        </span>
+                    );
+                })}
+            </>
+        );
+        return (
+            <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                <PanelShell
+                    titleW={recording ? 66 : 43}
+                    settings={fields.length > 0 && controls}
+                    actions={
+                        <>
+                            {file && <IconBtn quiet />}
+                            <Btn w={recording ? 109 : file ? 73 : 83} />
+                        </>
+                    }
+                >
+                    {file ? <CenteredFileDropSkeleton /> : <EmptyState lines={1} />}
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isPdfWorkflow(task)) {
+        const slug = pdfWorkflowSlug(task);
+        const initial = pdfVisibleFields(slug, defaultsForPdf(slug));
+        const images = slug === 'images-to-pdf';
+        const password =
+            !images && !['html-to-pdf', 'word-to-pdf', 'powerpoint-to-pdf'].includes(slug);
+        const settings = (
+            <>
+                {initial.map((field) => {
+                    const width = images
+                        ? field.key === 'paper'
+                            ? 59
+                            : 63
+                        : Math.round(field.label.length * 5.5);
+                    return field.kind === 'number' ? (
+                        <Num key={field.key} label={width} w={84} />
+                    ) : field.kind === 'choice' ? (
+                        <Select
+                            key={field.key}
+                            label={width}
+                            w={images ? (field.key === 'paper' ? 111 : 92) : 100}
+                        />
+                    ) : (
+                        <span key={field.key} className="flex items-center gap-2">
+                            <Bone w={width} h={8} />
+                            {field.kind === 'color' && <Btn w={36} />}
+                            <Btn w={field.kind === 'color' ? 112 : 176} />
+                        </span>
+                    );
+                })}
+            </>
+        );
+        return (
+            <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                <PanelShell
+                    titleW={EDIT_PDF.includes(slug) ? 78 : READ_PDF.includes(slug) ? 96 : 43}
+                    actions={
+                        <>
+                            <IconBtn />
+                            <Btn w={93} />
+                            {EDIT_PDF.includes(slug) && <Btn w={86} />}
+                        </>
+                    }
+                    settings={
+                        (password || initial.length > 0) && (
+                            <>
+                                {password && <Field eye className="w-48" />}
+                                {settings}
+                            </>
+                        )
+                    }
+                >
+                    {slug === 'html-to-pdf' && (
+                        <div className="p-4">
+                            <Bone w={75} h={10} />
+                            <div className={cn('mt-2 min-h-48 rounded-lg border', LINE)} />
+                        </div>
+                    )}
+                    <div className="flex min-h-64 flex-1 items-center">
+                        <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+                    </div>
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isImageWorkflow(task)) {
+        const slug = imageWorkflowSlug(task);
+        const webcam = slug === 'webcam';
+        const { fields, groups } = imageSettingsLayout(slug, imageDefaults(slug));
+        const manual =
+            !AUTOMATIC_IMAGE_TASKS.includes(slug) && !imageEffect(slug) && slug !== 'viewer';
+        const group = groups?.[0];
+        const controls = (items: typeof fields) =>
+            items.map((field) => {
+                const labelWidth = Math.round(field.label.length * 5.7);
+                if (field.key === 'position') return <Range key={field.key} labelW={labelWidth} />;
+                if (field.kind === 'number')
+                    return <Num key={field.key} label={labelWidth} w={84} />;
+                if (field.kind === 'choice')
+                    return (
+                        <Select
+                            key={field.key}
+                            label={labelWidth}
+                            w={Math.round(String(field.initial).length * 6.2 + 50)}
+                        />
+                    );
+                return (
+                    <span key={field.key} className="flex items-center gap-2">
+                        <Bone w={labelWidth} h={8} />
+                        {field.kind === 'color' && <Btn w={36} />}
+                        <Btn w={field.kind === 'color' ? 112 : 176} />
+                    </span>
+                );
+            });
+        return (
+            <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                <PanelShell
+                    titleW={slug === 'viewer' ? 91 : webcam ? 37 : 43}
+                    actions={
+                        slug === 'dimensions' ? (
+                            <span
+                                className={cn(
+                                    'inline-flex h-[34px] items-center rounded-lg border',
+                                    LINE,
+                                )}
+                            >
+                                <IconBtn quiet />
+                                <IconBtn quiet />
+                                <span className="grid w-8 place-items-center">
+                                    <Bone w={14} h={14} />
+                                </span>
+                                <span className="grid w-6 place-items-center">
+                                    <Bone w={8} h={6} />
+                                </span>
+                            </span>
+                        ) : webcam ? (
+                            <Btn w={112} />
+                        ) : (
+                            <>
+                                <IconBtn />
+                                {manual && <Btn w={slug === 'gif-maker' ? 79 : 111} />}
+                            </>
+                        )
+                    }
+                    settings={
+                        (group ||
+                            fields.length > 0 ||
+                            slug === 'extract-images' ||
+                            slug === 'viewer') && (
+                            <div className="grid min-w-0 gap-2.5">
+                                {slug === 'extract-images' && <Field eye className="w-48" />}
+                                {groups && (
+                                    <div>
+                                        <TabsSkeleton
+                                            widths={groups.map(({ label }) =>
+                                                Math.round(label.length * 6.2 + 16),
+                                            )}
+                                        />
+                                    </div>
+                                )}
+                                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                                    {controls(group?.fields ?? fields)}
+                                    {slug === 'viewer' && (
+                                        <>
+                                            <Btn w={74} />
+                                            <Btn w={50} />
+                                            <Num label={54} />
+                                            <Btn w={40} />
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        )
+                    }
+                >
+                    {webcam ? (
+                        <>
+                            <EmptyState lines={1} />
+                        </>
+                    ) : (
+                        <div className="flex min-h-64 flex-1 items-center">
+                            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+                        </div>
+                    )}
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isLocalFilesTask(task)) {
+        const configurable =
+            imageBatchTask(task) || task === 'zip-create' || task === 'file-rename';
+        const settings = configurable && (
+            <>
+                {task === 'zip-create' && (
+                    <>
+                        <Field />
+                        <Check w={74} />
+                    </>
+                )}
+                {task === 'file-rename' && (
+                    <>
+                        <Field />
+                        <Field />
+                        <Field />
+                        <Select label={57} w={86} />
+                        <Num label={70} w={96} />
+                        <Num label={82} w={96} />
+                    </>
+                )}
+                {task === 'image-batch' && (
+                    <>
+                        <Select label={73} w={87} />
+                        <Num label={48} w={96} />
+                        <Num label={53} w={96} />
+                        <Check w={100} />
+                    </>
+                )}
+                {task === 'image-contact-sheet' && (
+                    <>
+                        <Num label={49} w={96} />
+                        <Num label={69} w={96} />
+                        <Check w={107} />
+                        <Select label={68} w={85} />
+                    </>
+                )}
+            </>
+        );
+        if (imageBatchTask(task)) {
+            return (
+                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                    <PanelShell
+                        titleW={42}
+                        settings={settings}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                <Btn w={88} />
+                            </>
+                        }
+                    >
+                        <CenteredFileDropSkeleton />
+                    </PanelShell>
+                </div>
+            );
+        }
+        const drop = (
+            <FileDropSkeleton
+                className=""
+                hint={['zip-create', 'file-rename', 'file-duplicates'].includes(task)}
+            />
+        );
+        return (
+            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
+                <PanelShell
+                    titleW={73}
+                    actions={
+                        <>
+                            {folderTask(task) && <Btn w={101} />}
+                            <IconBtn />
+                            {!configurable && task !== 'file-hex' && <Btn w={107} />}
+                        </>
+                    }
+                >
+                    <div className="grid gap-2 p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(14rem,100%),1fr))]">
+                        {drop}
+                        {task === 'file-compare' && drop}
+                    </div>
+                </PanelShell>
+                <PanelShell
+                    titleW={
+                        task.startsWith('zip-') && task !== 'zip-create'
+                            ? 108
+                            : task === 'file-rename'
+                              ? 101
+                              : 42
+                    }
+                    settings={settings}
+                    actions={configurable && <Btn w={107} />}
+                >
+                    <EmptyState lines={1} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isCsvDataTask(task) || isStatsTask(task) || task === 'sample-mock-csv') {
+        const csv = isCsvDataTask(task);
+        const studio = task === 'csv-studio';
+        const clean = task === 'csv-clean';
+        const chart = task === 'csv-charts';
+        const outputDelimiter =
+            csv &&
+            ![
+                'csv-from-tsv',
+                'csv-to-tsv',
+                'csv-to-sql',
+                'csv-analyze',
+                'csv-missing',
+                'csv-charts',
+            ].includes(task);
+        return (
+            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
+                <Editor
+                    titleW={csv ? 64 : 78}
+                    lines={[]}
+                    importFile={csv}
+                    settings={csv && task !== 'csv-from-tsv' && <Select label={82} w={103} />}
+                    fill
+                />
+                <PanelShell
+                    titleW={70}
+                    actions={<SplitBtn />}
+                    settings={
+                        <>
+                            {outputDelimiter && <Select label={94} w={88} />}
+                            {studio && <Select label={29} w={78} />}
+                            {(clean ||
+                                task === 'csv-duplicates' ||
+                                task === 'csv-split' ||
+                                task === 'csv-merge') && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    {clean ? (
+                                        <>
+                                            <Check w={52} />
+                                            <Check w={82} />
+                                            <Select label={42} w={102} />
+                                            <Num label={60} w={112} />
+                                            <Select label={65} w={70} />
+                                            <Check w={81} />
+                                        </>
+                                    ) : task === 'csv-duplicates' ? (
+                                        <Check w={111} />
+                                    ) : (
+                                        <>
+                                            <Select label={52} w={104} />
+                                            <Num label={60} w={112} />
+                                            <Num label={72} w={112} />
+                                            <Check w={106} />
+                                        </>
+                                    )}
+                                    {clean && <Check w={111} />}
+                                </div>
+                            )}
+                            {task === 'csv-sort-filter' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Select label={42} w={120} />
+                                    <Check w={66} />
+                                    <Select label={70} w={98} />
+                                    <Select label={34} w={88} />
+                                    <Num label={30} w={112} />
+                                    <Check w={69} />
+                                </div>
+                            )}
+                            {(task === 'csv-analyze' || task === 'csv-missing') && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={92} w={112} />
+                                </div>
+                            )}
+                            {chart && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Select label={58} w={65} />
+                                    <Select label={72} w={100} />
+                                    <Select label={58} w={100} />
+                                </div>
+                            )}
+                            {task === 'csv-to-sql' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={67} w={112} />
+                                    <Select label={42} w={106} />
+                                    <Check w={71} />
+                                    <Num label={102} w={81} />
+                                    <Check w={153} />
+                                    <Check w={101} />
+                                </div>
+                            )}
+                            {task === 'sample-mock-csv' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={30} w={80} />
+                                    <Num label={30} w={80} />
+                                    <Select label={52} w={80} />
+                                </div>
+                            )}
+                            {task === 'stats-percentile' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={62} w={80} />
+                                </div>
+                            )}
+                        </>
+                    }
+                >
+                    {studio && (
+                        <>
+                            <div className={cn('flex h-9 items-center border-b px-4', LINE)}>
+                                <TextLine w={48} />
+                            </div>
+                            <div className={cn('flex h-9 items-center border-b px-4', LINE)}>
+                                <TextLine w={87} />
+                            </div>
+                        </>
+                    )}
+                    <EmptyState lines={1} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isPrivacyTask(task)) {
+        if (isRandomTask(task) || task === 'keys-generate')
+            return (
+                <div className="sec-skeleton h-full min-h-[360px]" aria-label={label}>
+                    <PanelShell
+                        titleW={task === 'keys-generate' ? 54 : 43}
+                        actions={
+                            <>
+                                <Btn w={84} />
+                                <SplitBtn />
+                            </>
+                        }
+                        settings={
+                            <>
+                                {' '}
+                                {task === 'keys-generate' ? (
+                                    <Select label={62} w={155} />
+                                ) : (
+                                    <Num label={48} w={86} />
+                                )}
+                                {task === 'random-key' && <Select label={65} w={106} />}
+                                {task === 'random-string' && <Field />}
+                            </>
+                        }
+                    >
+                        <EmptyState lines={1} />
+                    </PanelShell>
+                </div>
+            );
+        const redact = task === 'image-redact' || task === 'pdf-redact';
+        const locked = task.startsWith('aes-') || task.startsWith('pdf-');
+        const permission = ['pdf-protect', 'pdf-restrict', 'pdf-change-password'].includes(task);
+        const options = locked && (
+            <div className="grid gap-3 p-4">
+                <Field />
+                {permission && (
+                    <>
+                        {task !== 'pdf-restrict' && <Field />}
+                        <Field />
+                        <div className="flex gap-3">
+                            <Check w={35} />
+                            <Check w={30} />
+                            <Check w={32} />
+                        </div>
+                    </>
+                )}
+            </div>
+        );
+        if (redact || task.startsWith('pdf-')) {
+            return (
+                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                    <PanelShell
+                        titleW={redact ? 49 : 40}
+                        settings={task === 'image-redact' && <Select label={60} w={100} />}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                {!redact && <Btn w={60} />}
+                                <SplitBtn />
+                            </>
+                        }
+                    >
+                        {options}
+                        <CenteredFileDropSkeleton />
+                    </PanelShell>
+                </div>
+            );
+        }
+        return (
+            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
+                <PanelShell titleW={70} actions={<IconBtn />}>
+                    <FileDropSkeleton hint={task !== 'inspect-file'} />
+                    {options}
+                    {task !== 'hash-file' && <Bar actions={<Btn w={82} />}>{null}</Bar>}
+                </PanelShell>
+                <PanelShell
+                    titleW={48}
+                    settings={task === 'hash-file' && <Select label={58} w={95} />}
+                    actions={
+                        <>
+                            {task === 'hash-file' && <Btn w={79} />}
+                            <SplitBtn />
+                        </>
+                    }
+                >
+                    {task === 'hash-file' && (
+                        <div className={cn('grid gap-1.5 border-b px-4 py-3', LINE)}>
+                            <TextLine w={128} />
+                            <Field />
+                        </div>
+                    )}
+                    <EmptyState lines={1} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isSocialTask(task)) {
+        const slug = socialSlug(task);
+        if (isSocialImage(slug)) {
+            const photo = requiresPhoto(slug);
+            const hasTypography = !photo || slug === 'meme' || slug === 'caption-image';
+            const hasBackground = slug !== 'meme' && slug !== 'caption-image';
+            const dimensions = SOCIAL_PRESETS[slug as PresetId] ?? SOCIAL_PRESETS['instagram-post'];
+            const guides = 'safe' in dimensions || 'avatar' in dimensions;
+            const presets = slug === 'image-maker' || slug === 'image-resizer';
+            return (
+                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
+                    <PanelShell
+                        titleW={50}
+                        settings={
+                            <>
+                                {presets && <Select label={62} w={125} />}
+                                {guides && <Check w={98} />}
+                            </>
+                        }
+                        actions={
+                            <>
+                                <Btn w={80} />
+                                <Btn w={92} />
+                                <SplitBtn />
+                            </>
+                        }
+                    >
+                        {photo ? (
+                            <CenteredFileDropSkeleton />
+                        ) : (
+                            <div className={SOCIAL_STAGE}>
+                                <div
+                                    className={SOCIAL_FRAME}
+                                    style={socialFrameSize(dimensions.width, dimensions.height)}
+                                />
+                                <div className={cn(SOCIAL_PREVIEW_META, 'min-h-4 items-center')}>
+                                    <Bone w={91} h={8} />
+                                    {guides && <Bone w="min(21rem, 100%)" h={8} />}
+                                </div>
+                            </div>
+                        )}
+                        {hasTypography && (
+                            <div
+                                className={cn(
+                                    SOCIAL_FIELDS,
+                                    photo
+                                        ? slug === 'meme' && '@min-[36rem]/workspace:grid-cols-2'
+                                        : SOCIAL_ARTWORK_FIELDS,
+                                )}
+                            >
+                                {(photo ? (slug === 'meme' ? [52, 64] : [52]) : [58, 48, 37]).map(
+                                    (width) => (
+                                        <div key={width} className="grid gap-1.5">
+                                            <span className="flex h-5 items-center">
+                                                <Bone w={width} h={8} />
+                                            </span>
+                                            <div className={cn('h-10 rounded-lg border', LINE)} />
+                                        </div>
+                                    ),
+                                )}
+                            </div>
+                        )}
+                        <div
+                            className={cn(
+                                SOCIAL_SETTINGS,
+                                hasTypography &&
+                                    hasBackground &&
+                                    '@min-[52rem]/workspace:grid-cols-2',
+                                !hasTypography && 'pt-4',
+                            )}
+                        >
+                            {[hasTypography && 75, hasBackground && 73]
+                                .filter(Boolean)
+                                .map((width) => (
+                                    <div
+                                        key={String(width)}
+                                        className={cn(
+                                            'flex h-[42px] items-center rounded-lg border px-3',
+                                            LINE,
+                                        )}
+                                    >
+                                        <Bone w={Number(width)} h={8} />
+                                    </div>
+                                ))}
+                        </div>
+                    </PanelShell>
+                </div>
+            );
+        }
+        const link = slug === 'utm' || slug === 'url-cleaner';
+        return (
+            <div
+                className={cn(link ? FILE_WORKSPACE : SOCIAL_WRITING_LAYOUT, 'sec-skeleton')}
+                aria-label={label}
+            >
+                {!link && (
+                    <Editor titleW={86} lines={[]} fill importFile={false} className="min-h-0" />
+                )}
+                <PanelShell
+                    titleW={slug === 'character-counter' ? 90 : 74}
+                    actions={link && <IconBtn quiet />}
+                    settings={
+                        slug !== 'utm' &&
+                        slug !== 'character-counter' && (
+                            <>
+                                {(slug === 'caption' || slug === 'line-breaks') && (
+                                    <>
+                                        <Check w={185} />
+                                        <Check w={72} />
+                                        <Check w={114} />
+                                        <Check w={146} />
+                                        <Select label={97} w={94} />
+                                    </>
+                                )}
+                                {slug === 'thread' && (
+                                    <>
+                                        <Select label={48} w={122} />
+                                        <Select label={65} w={68} />
+                                    </>
+                                )}
+                                {slug === 'hashtags' && (
+                                    <>
+                                        <Select label={31} w={105} />
+                                        <Num label={60} w={84} />
+                                        <Check w={72} />
+                                    </>
+                                )}
+                                {slug === 'url-cleaner' && (
+                                    <>
+                                        <Check w={156} />
+                                        <Check w={118} />
+                                    </>
+                                )}
+                            </>
+                        )
+                    }
+                >
+                    {link && (
+                        <div className={cn('shrink-0 border-b', LINE)}>
+                            <div className={SOCIAL_CAMPAIGN_FIELDS}>
+                                {Array.from({ length: slug === 'utm' ? 4 : 1 }, (_, index) => (
+                                    <div
+                                        key={index}
+                                        className={cn(
+                                            'grid gap-1.5',
+                                            index === 0 && 'col-span-full',
+                                        )}
+                                    >
+                                        <span className="flex h-5 items-center">
+                                            <Bone w={64} h={8} />
+                                        </span>
+                                        <div className={cn('h-10 rounded-lg border', LINE)} />
+                                    </div>
+                                ))}
+                            </div>
+                            {slug === 'utm' ? (
+                                <div
+                                    className={cn(
+                                        'mx-4 mb-4 flex h-[42px] items-center rounded-lg border px-3',
+                                        LINE,
+                                    )}
+                                >
+                                    <Bone w={142} h={8} />
+                                </div>
+                            ) : null}
+                        </div>
+                    )}
+                    <EmptyState lines={1} />
+                </PanelShell>
+            </div>
+        );
+    }
+    if (isDesignTask(task)) {
+        const spec = DESIGN_SPECS[designSlug(task)];
+        const editor = spec.fields.some(({ kind }) => kind === 'multiline');
+        const settings = spec.fields.filter(({ kind }) => kind !== 'multiline');
+        const result = (
+            <div className={SHELL}>
+                <Bar
+                    actions={
+                        <>
+                            <IconBtn />
+                            <SplitBtn />
+                        </>
+                    }
+                >
+                    {spec.local && spec.local !== 'svg' && <Btn w={80} />}
+                    {['contrast', 'gradient', 'background', 'mesh-gradient'].includes(
+                        designSlug(task),
+                    ) && <Btn w={116} />}
+                    {settings
+                        .slice(0, settings.length > 5 ? 4 : 5)
+                        .map((field) =>
+                            field.kind === 'choice' ? (
+                                <Select key={field.key} label={60} w={82} />
+                            ) : (
+                                <Num key={field.key} label={60} w={84} />
+                            ),
+                        )}
+                    {settings.length > 5 && <Btn w={115} />}
+                </Bar>
+                {spec.local === 'font' || spec.local === 'images' ? (
+                    <FileDropSkeleton hint={spec.local === 'font'} />
+                ) : spec.local && spec.local !== 'image' ? (
+                    <EmptyState lines={1} />
+                ) : (
+                    <div className="p-4">
+                        <div className="h-44 rounded-xl bg-slate-100 dark:bg-white/5" />
+                    </div>
+                )}
+            </div>
+        );
+        return (
+            <div className="sec-skeleton h-full" aria-label={label}>
+                {editor ? (
+                    <div
+                        className={
+                            designSlug(task) === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT
+                        }
+                    >
+                        <Editor
+                            titleW={92}
+                            lines={[170, 115, 138]}
+                            importFile={spec.local === 'svg'}
+                        />
+                        {result}
+                    </div>
+                ) : (
+                    result
+                )}
+            </div>
+        );
+    }
     let page: ReactNode;
     switch (task) {
         case 'redact-text':
@@ -2888,7 +3978,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             page = (
                 <div className={SPLIT}>
                     <PanelShell titleW={59} actions={<IconBtn quiet />}>
-                        <EmptyState lines={2} />
+                        <FileDropSkeleton />
                     </PanelShell>
                     <PanelShell
                         titleW={57}
@@ -3046,23 +4136,55 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             );
             break;
         case 'image-metadata-clean':
-        case 'video-clean':
             page = (
-                <div className={SPLIT}>
+                <div className={FILE_WORKSPACE}>
                     <PanelShell
-                        titleW={75}
-                        actions={<IconBtn quiet />}
+                        titleW={62}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                <Btn w={68} />
+                                <Btn w={59} />
+                                <IconBtn quiet />
+                                <SplitBtn />
+                            </>
+                        }
                         settings={
                             <>
-                                <Select w={102} />
-                                <Check w={110} />
+                                <Select label={36} w={136} />
+                                <Check w={105} />
+                                <Check w={98} />
                             </>
                         }
                     >
-                        <EmptyState lines={2} />
+                        <CenteredFileDropSkeleton />
                     </PanelShell>
-                    <PanelShell titleW={70} actions={<SplitBtn />}>
-                        <EmptyState lines={2} />
+                </div>
+            );
+            break;
+        case 'video-clean':
+            page = (
+                <div className={FILE_WORKSPACE}>
+                    <PanelShell
+                        titleW={62}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                <Btn w={68} />
+                                <Btn w={59} />
+                                <IconBtn quiet />
+                                <SplitBtn />
+                            </>
+                        }
+                        settings={
+                            <>
+                                <Check w={72} />
+                                <Check w={156} />
+                                <Check w={68} />
+                            </>
+                        }
+                    >
+                        <CenteredFileDropSkeleton />
                     </PanelShell>
                 </div>
             );
@@ -3088,22 +4210,68 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 </div>
             );
             break;
-        case 'pdf-pages':
+        case 'latex-compile':
             page = (
-                <div className={SPLIT}>
-                    <PanelShell titleW={38} actions={<IconBtn quiet />}>
+                <div className={FILE_WORKSPACE}>
+                    <div data-workspace-panel className={DOCUMENT_EDITOR_HEIGHT}>
+                        <Editor
+                            titleW={78}
+                            lines={[78]}
+                            settings={<Select w={100} />}
+                            importFile
+                            action={<Btn w={92} />}
+                            className="h-full rounded-none border-0 shadow-none"
+                        />
+                    </div>
+                    <PanelShell titleW={78} actions={<SplitBtn />}>
                         <EmptyState lines={2} />
                     </PanelShell>
+                </div>
+            );
+            break;
+        case 'pdf-to-text':
+        case 'image-to-ascii':
+            page = (
+                <div className={FILE_WORKSPACE}>
                     <PanelShell
-                        titleW={50}
-                        actions={<SplitBtn />}
-                        settings={
+                        titleW={task === 'pdf-to-text' ? 90 : 48}
+                        actions={
                             <>
-                                <Select label={96} w={99} />
+                                <IconBtn quiet />
+                                <SplitBtn />
                             </>
                         }
+                        settings={
+                            task === 'image-to-ascii' && (
+                                <>
+                                    <Select w={99} />
+                                    <Select w={94} />
+                                    <Check w={52} />
+                                </>
+                            )
+                        }
                     >
-                        <EmptyState lines={2} />
+                        <CenteredFileDropSkeleton />
+                    </PanelShell>
+                </div>
+            );
+            break;
+        case 'pdf-pages':
+            page = (
+                <div className={FILE_WORKSPACE}>
+                    <PanelShell
+                        titleW={50}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                <SplitBtn />
+                            </>
+                        }
+                        settings={<Select label={96} w={99} />}
+                    >
+                        <div className="flex min-h-64 flex-1 items-center">
+                            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+                        </div>
                     </PanelShell>
                 </div>
             );
@@ -3114,7 +4282,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Bar actions={<IconBtn quiet />}>
                         <Field className="min-w-0 flex-1 sm:max-w-xs" />
                     </Bar>
-                    <EmptyState lines={2} card />
+                    <FileDropSkeleton />
                 </CardShell>
             );
             break;
@@ -3402,7 +4570,10 @@ function ReportGroup({ titleW, rows }: { titleW: number; rows: number[][] }) {
 }
 
 export type WorkKind =
+    | 'files'
     | 'har'
+    | 'image'
+    | 'media'
     | 'hash'
     | 'verify'
     | 'keys'
@@ -3674,9 +4845,51 @@ function networkWork(kind: WorkKind): ReactNode {
 }
 
 /** The result being worked out, in outline, with what is happening for screen readers. */
-export function WorkSkeleton({ kind, label }: { kind: WorkKind; label: string }) {
+export function WorkSkeleton({
+    kind,
+    label,
+    image,
+}: {
+    kind: WorkKind;
+    label: string;
+    image?: { width: number; height: number };
+}) {
     let shape: ReactNode;
     switch (kind) {
+        case 'files':
+            shape = <NRows n={4} cols={[24, 0, 72]} />;
+            break;
+        case 'media':
+            shape = (
+                <div className="grid gap-4 p-4">
+                    <Bone w={150} h={20} />
+                    {image ? (
+                        <div
+                            className="sk max-h-[48vh] rounded-lg"
+                            style={{ aspectRatio: image.width / image.height }}
+                        />
+                    ) : (
+                        <div className="sk h-[54px] rounded-full" />
+                    )}
+                </div>
+            );
+            break;
+        case 'image': {
+            const { width, height } = image ?? { width: 352, height: 352 };
+            const ratio = width / height;
+            shape = (
+                <div className="grid min-h-40 flex-1 place-items-center p-4">
+                    <div
+                        className="sk rounded-lg"
+                        style={{
+                            aspectRatio: ratio,
+                            width: `min(100%, ${width}px, ${65 * ratio}vh)`,
+                        }}
+                    />
+                </div>
+            );
+            break;
+        }
         case 'hash':
             shape = <ValueRow labelW={92} detailW={120} lines={[100, 38]} buttons={<IconBtn />} />;
             break;

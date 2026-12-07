@@ -114,7 +114,7 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
                             }
                         >
                             {hmac
-                                ? 'Enter a secret key and a message — HMAC-SHA256, SHA1 and SHA512 update as you type.'
+                                ? 'Enter a secret key and a message to calculate the HMAC digests.'
                                 : 'Type or drop a message on the left — MD5, SHA-1, SHA-256 and SHA-512 update as you type.'}
                         </Empty>
                     )}

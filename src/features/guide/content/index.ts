@@ -7,8 +7,37 @@ import * as lookups from './lookups';
 import * as network from './network';
 import * as security from './security';
 import * as text from './text';
+import * as design from './design';
+import * as social from './social';
+import * as privacyTools from './privacy-tools';
+import * as dataTools from './data-tools';
+import * as files from './files';
+import * as images from './images';
+import * as pdf from './pdf';
+import * as media from './media';
+import * as developer from './developer';
+import * as everyday from './everyday';
+import * as business from './business';
 
-const AREAS = [dataFormats, formats, security, text, network, lookups];
+const AREAS = [
+    dataFormats,
+    formats,
+    security,
+    text,
+    network,
+    lookups,
+    design,
+    social,
+    privacyTools,
+    dataTools,
+    files,
+    images,
+    pdf,
+    media,
+    developer,
+    everyday,
+    business,
+];
 
 /** One guide per tool, written by area in this folder. */
 export const TOOL_GUIDES: Partial<Record<ToolId, Guide>> = Object.assign(

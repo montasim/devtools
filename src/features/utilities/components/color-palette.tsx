@@ -20,7 +20,9 @@ import { formats, parseColor } from './color-model';
 import { Section, TextBox, ValueRows, type ValueRow } from './kit';
 
 const MODES = [
-    { value: 'shades', label: 'Shades' },
+    { value: 'shades', label: 'Full scale' },
+    { value: 'tints', label: 'Tints' },
+    { value: 'darker', label: 'Darker shades' },
     { value: 'analogous', label: 'Analogous' },
     { value: 'complementary', label: 'Complementary' },
     { value: 'triadic', label: 'Triadic' },

@@ -24,6 +24,7 @@ import {
     CommandList,
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { WorkflowArt, workflowPalettes } from '@/features/catalog/collection-art';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
 import {
     isSecurityTask,
@@ -64,6 +65,7 @@ interface Entry {
     /** Saved/recent content: searched last. */
     content?: string;
     icon: IconSvgElement;
+    task?: TaskId;
     run: () => void;
 }
 
@@ -176,7 +178,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
     }, [justOpened]);
 
     const now = useNow();
-    const index = useMemo<Entry[]>(() => {
+    const index = useMemo(() => {
         if (!open) return [];
         const go = (fn: () => void) => () => {
             onOpenChange(false);
@@ -202,6 +204,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                           title: `Open in ${TOOLS[suggestion.tool].name}`,
                           sub: suggestion.label,
                           icon: suggestion.icon,
+                          task: pasted.task,
                           run: go(() => {
                               if (isSecurityTask(pasted.task)) {
                                   useSecuritySnapshot.getState().clear();
@@ -223,6 +226,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                     sub: t.description,
                     icon: t.icon,
                     kw: t.group,
+                    task: t.route ? TOOLS[t.route.params.tool].defaultTask : undefined,
                     run: t.route
                         ? openTask(TOOLS[t.route.params.tool].defaultTask)
                         : notBuilt(t.name),
@@ -235,7 +239,9 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                               title: TASKS[id].label,
                               crumb: t.name,
                               sub: TASKS[id].description,
+                              kw: TASKS[id].searchAliases,
                               icon: TASKS[id].icon,
+                              task: id,
                               run: openTask(id),
                           }),
                       )
@@ -255,6 +261,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 title: x.title,
                 sub: `${toolLabel(x.task)} · ${short(x.content)}`,
                 icon: TASKS[x.task].icon,
+                task: x.task,
                 content: x.content,
                 run: openItem(x),
             })),
@@ -271,6 +278,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                     title: l.title || url,
                     sub: `${l.title ? `${url} · ` : ''}${toolLabel(l.task)} · ${state}`,
                     icon: Link01Icon,
+                    task: l.task,
                     kw: `${l.code} shared link`,
                     run: openLibrary('shared'),
                 };
@@ -281,6 +289,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 title: toolLabel(x.task),
                 sub: short(x.content),
                 icon: TASKS[x.task].icon,
+                task: x.task,
                 content: x.content,
                 kw: 'recent history',
                 run: openItem(x),
@@ -340,10 +349,21 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 run: go(onShowShortcuts),
             },
         ];
-        return out;
+        return out.map((entry, index) => ({
+            ...entry,
+            palette: workflowPalettes[index % workflowPalettes.length],
+        }));
     }, [open, saved, recent, links, navigate, onOpenChange, toggle, onShowShortcuts, now, pasted]);
 
-    const words = useMemo(() => q.trim().toLowerCase().split(/\s+/).filter(Boolean), [q]);
+    const words = useMemo(
+        () =>
+            q
+                .trim()
+                .toLowerCase()
+                .split(/\s+/)
+                .filter((word) => word && word !== '&'),
+        [q],
+    );
 
     const sections = useMemo(() => {
         if (!words.length) {
@@ -425,10 +445,10 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 data-parts="custom"
                 data-just-opened={justOpened ? '' : undefined}
                 aria-describedby={undefined}
-                className="top-[10vh] w-[min(94vw,704px)] translate-y-0 overflow-hidden p-0"
+                className="top-[8dvh] flex max-h-[86dvh] w-[min(94vw,704px)] translate-y-0 overflow-hidden p-0"
             >
                 <DialogTitle className="sr-only">Search everything</DialogTitle>
-                <Command loop shouldFilter={false} label="Search everything">
+                <Command loop shouldFilter={false} label="Search everything" className="min-h-0">
                     <CommandInput
                         value={q}
                         onValueChange={setQ}
@@ -441,7 +461,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                             <HugeiconsIcon
                                 icon={Search01Icon}
                                 size={24}
-                                className="mx-auto mb-2 block text-slate-400"
+                                className="mx-auto mb-2 block text-slate-600 dark:text-slate-300"
                             />
                             Nothing matches “{q.trim()}”.
                             <br />
@@ -464,33 +484,36 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                             >
                                 {s.items.map((e) => (
                                     <CommandItem key={e.id} value={e.id} onSelect={e.run}>
-                                        <span className="cmd-tile grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300">
-                                            <HugeiconsIcon icon={e.icon} size={16} />
-                                        </span>
+                                        <WorkflowArt
+                                            icon={e.icon}
+                                            palette={e.palette}
+                                            size="thumbnail"
+                                            workflow={e.task ? { task: e.task } : undefined}
+                                        />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-sm font-medium">
+                                            <span className="block truncate text-sm leading-snug font-medium text-slate-800 dark:text-slate-100">
                                                 {e.crumb && (
-                                                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                                                    <span className="font-normal text-slate-600 dark:text-slate-300">
                                                         {e.crumb} ›{' '}
                                                     </span>
                                                 )}
                                                 <Marked text={e.title} words={words} />
                                             </span>
-                                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                                            <span className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:line-clamp-1 dark:text-slate-300">
                                                 <Marked text={e.sub ?? ''} words={words} />
                                             </span>
                                         </span>
                                         <HugeiconsIcon
                                             icon={ArrowRight02Icon}
                                             size={14}
-                                            className="shrink-0 text-slate-400 opacity-0 group-data-[selected=true]:opacity-100"
+                                            className="shrink-0 text-brand-700 opacity-0 group-data-[selected=true]:opacity-100 dark:text-brand-300"
                                         />
                                     </CommandItem>
                                 ))}
                             </CommandGroup>
                         ))}
                     </CommandList>
-                    <div className="flex items-center gap-4 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-700 dark:border-white/10 dark:bg-zinc-950/40 dark:text-slate-300">
                         <span>
                             <Kbd>↑</Kbd> <Kbd>↓</Kbd> move
                         </span>
@@ -500,7 +523,9 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                         <span>
                             <Kbd>Esc</Kbd> close
                         </span>
-                        <span className="ml-auto">Searches tools, tabs and your library</span>
+                        <span className="ml-auto hidden sm:inline">
+                            Searches tools, tabs and your library
+                        </span>
                     </div>
                 </Command>
             </DialogContent>

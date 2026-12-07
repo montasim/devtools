@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 /** The page's header card with a full-width row for optional setup steps. */
 export function PageHero({
+    eyebrow,
     title,
     lede,
     details,
@@ -19,6 +20,7 @@ export function PageHero({
     titleClassName,
     ledeClassName,
 }: {
+    eyebrow?: ReactNode;
     title: string;
     lede?: ReactNode;
     details?: ReactNode;
@@ -37,6 +39,7 @@ export function PageHero({
         >
             <div className="flex items-center justify-between gap-6">
                 <div className="min-w-0 flex-1">
+                    {eyebrow && <div className="mb-2">{eyebrow}</div>}
                     <h1
                         className={cn(
                             'text-2xl font-bold tracking-tight wrap-anywhere text-slate-900 sm:text-3xl dark:text-white',
@@ -384,7 +387,7 @@ export function KeyArt() {
                     strokeWidth="2"
                     className={PANEL}
                 />
-                <circle cx="272" cy="40" r="2.5" className="fill-rose-300" />
+                <circle cx="272" cy="40" r="2.5" className="fill-sky-300" />
                 <circle cx="280" cy="40" r="2.5" className="fill-amber-300" />
                 <circle cx="288" cy="40" r="2.5" className="fill-emerald-300" />
                 <rect x="270" y="54" width="44" height="6" rx="3" className={`ak-line ${LINE}`} />

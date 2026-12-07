@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { NoMatches } from '@/features/json/components/result/states';
@@ -14,12 +15,20 @@ export default function Redactor({ operation }: { operation: Operation }) {
     const [input, setInput] = useState(operation.initialInput ?? '');
     const [style, setStyle] = useState<RedactionStyle>('mask');
     const [personalData, setPersonalData] = useState(false);
+    const [names, setNames] = useState('');
     const [reply, setReply] = useState('');
     const { publish } = operation;
     const tooLong = input.length > 1_000_000;
     const result = useMemo(
-        () => (tooLong ? undefined : redactText(input, { style, personalData })),
-        [input, tooLong, style, personalData],
+        () =>
+            tooLong
+                ? undefined
+                : redactText(input, {
+                      style,
+                      personalData,
+                      names: names.split(',').slice(0, 100),
+                  }),
+        [input, tooLong, style, personalData, names],
     );
     const restored =
         result?.originals.size && reply ? restoreRedacted(reply, result.originals) : '';
@@ -74,6 +83,23 @@ export default function Redactor({ operation }: { operation: Operation }) {
                     </div>
                 }
                 placeholder="Paste logs, JSON, or text containing credentials or email addresses"
+                footer={
+                    <label className="flex flex-wrap items-center gap-2 p-2 px-4 text-xs">
+                        Names to mask
+                        <Input
+                            className="h-8 min-w-36 flex-1 text-xs"
+                            value={names}
+                            maxLength={5000}
+                            placeholder="Separate names with commas"
+                            autoComplete="off"
+                            spellCheck={false}
+                            onChange={(event) => {
+                                setNames(event.target.value);
+                                setReply('');
+                            }}
+                        />
+                    </label>
+                }
                 wrap
             />
             <Panel

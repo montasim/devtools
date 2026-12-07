@@ -1,7 +1,8 @@
-import { Cancel01Icon, File02Icon, Search01Icon, Upload04Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, File02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type DragEvent, useMemo, useState } from 'react';
 
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { cn } from '@/lib/utils';
 
 import { formatBytes } from '../engine';
@@ -195,20 +196,18 @@ function FileDrop({
     };
     return (
         <div className={BAR}>
-            {/* The drop target: dashed while empty (or while a file is dragged over), solid once a file is in */}
-            <div
-                {...drop}
-                className={cn(
-                    BOX,
-                    'min-h-9 items-center py-1 sm:max-w-[45rem]',
-                    !info && 'border-dashed bg-transparent',
-                    over && 'border-solid border-brand-500 bg-brand-50/60 dark:bg-brand-500/10',
-                )}
-            >
-                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                    <HugeiconsIcon icon={info ? File02Icon : Upload04Icon} size={16} />
-                </span>
-                {info ? (
+            {info ? (
+                <div
+                    {...drop}
+                    className={cn(
+                        BOX,
+                        'min-h-9 items-center py-1 sm:max-w-[45rem]',
+                        over && 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10',
+                    )}
+                >
+                    <span className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
+                        <HugeiconsIcon icon={File02Icon} size={16} />
+                    </span>
                     <p className="min-w-0 flex-1 truncate text-sm">
                         <span className="font-medium text-slate-800 dark:text-slate-100">
                             {info.mime}
@@ -218,18 +217,17 @@ function FileDrop({
                             · {formatBytes(info.bytes)} · drop another file to replace it
                         </span>
                     </p>
-                ) : (
-                    <p className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">
-                        <span className="font-medium text-slate-800 dark:text-slate-100">
-                            Drop a file here
-                        </span>
-                        <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
-                            {' '}
-                            — images, PDF, audio, video… up to 5 MB
-                        </span>
-                    </p>
-                )}
-            </div>
+                </div>
+            ) : (
+                <FileDropZone
+                    compact
+                    className="min-h-9 flex-1 basis-full sm:max-w-[45rem] sm:basis-auto"
+                    prompt="Drop a file here"
+                    hint="Up to 5 MB"
+                    onChooseFiles={([file]) => onFile(file)}
+                    onDropFiles={(files) => onFile(files[0])}
+                />
+            )}
             <div className="ml-auto flex shrink-0 items-center gap-2">
                 <div className="flex min-h-[38px] items-center gap-0.5 sm:gap-1">
                     <PaneImportButton

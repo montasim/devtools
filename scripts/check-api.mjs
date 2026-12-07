@@ -1,6 +1,7 @@
 // Self-check for the REST API's runner: every tool's documented examples, plus error cases.
 // Run: pnpm check:api   (no database or server needed)
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { createServer } from 'vite';
@@ -106,6 +107,784 @@ await check('HTML head: social metadata, escaping and invalid options', async ()
         assert.equal(result.error?.code, 'bad_options', JSON.stringify(options));
     }
 });
+
+await check(
+    'text catalog: Unicode counts, line options, literal replacement and no matches',
+    async () => {
+        const counts = await call('text', 'character-count', { input: '👩‍💻 e\u0301' });
+        assert.ok(counts.ok);
+        assert.match(counts.result.output, /Characters\t3\nWithout whitespace\t2/);
+
+        const spaces = await call('text', 'whitespace', { input: ' \t\n' });
+        assert.ok(spaces.ok);
+        assert.deepEqual(spaces.result, { output: '·→⏎\n' });
+
+        const sorted = await call('text', 'sort-lines', {
+            input: 'aa\nbbbb\nc',
+            options: { order: 'length', descending: true },
+        });
+        assert.ok(sorted.ok);
+        assert.deepEqual(sorted.result, { output: 'bbbb\naa\nc' });
+
+        const missing = await call('text', 'extract-emails', { input: 'no email' });
+        assert.ok(missing.ok);
+        assert.deepEqual(missing.result, { output: '' });
+        const invalid = await call('text', 'repeated-phrases', {
+            input: 'word',
+            options: { phraseLength: 1 },
+        });
+        assert.equal(invalid.error.code, 'bad_options');
+
+        const replaced = await call('regex', 'test', {
+            input: 'this.is a dot.',
+            options: { pattern: '.', replace: '$&', literal: true },
+        });
+        assert.ok(replaced.ok);
+        assert.equal(replaced.result.replaced, 'this$&is a dot$&');
+        const removed = await call('regex', 'test', {
+            input: 'aaaa',
+            options: { pattern: 'a', deleteMatches: true },
+        });
+        assert.ok(removed.ok);
+        assert.equal(removed.result.replaced, '');
+    },
+);
+
+await check(
+    'Markdown catalog: safe markup, GitHub anchors and explicit name redaction',
+    async () => {
+        const html = await call('markdown', 'to-html', {
+            input: '<script>unsafe()</script>\n\n<a href="java&#x09;script:unsafe()" onclick="unsafe()">Hello</a>',
+        });
+        assert.ok(html.ok);
+        assert.equal(html.result.output.trim(), '<p><a>Hello</a></p>');
+        const toc = await call('markdown', 'toc', {
+            input: '# Note\n\n## Note\n\n~~~md\n# Ignored\n~~~',
+        });
+        assert.ok(toc.ok);
+        assert.deepEqual(toc.result, { output: '- [Note](#note)\n  - [Note](#note-1)' });
+        const redacted = await call('redactor', 'redact', {
+            input: 'Ada Lovelace called. The record says ada lovelace and Adaline.',
+            options: { names: ['Ada', 'Ada Lovelace'] },
+        });
+        assert.ok(redacted.ok);
+        assert.deepEqual(redacted.result, {
+            output: '[REDACTED] called. The record says [REDACTED] and Adaline.',
+            count: 2,
+        });
+    },
+);
+
+await check('PDF workflows: ranges, booklet order, resize, duplicate and interleave', async () => {
+    const { PDFDocument, degrees } = await import('pdf-lib');
+    const { pageGroups, bookletOrder } = await vite.ssrLoadModule(
+        '/src/features/pdf/pdf-layout.ts',
+    );
+    const { processPdfPages } = await vite.ssrLoadModule(
+        '/src/features/pdf/pdf-page-operations.ts',
+    );
+    assert.deepEqual(pageGroups('2–3, 5', 5), [[1, 2], [4]]);
+    assert.throws(() => pageGroups('3-9', 5), /between 1 and 5/);
+    assert.deepEqual(bookletOrder(5), [
+        [undefined, 0],
+        [1, undefined],
+        [undefined, 2],
+        [3, 4],
+    ]);
+    const source = await PDFDocument.create();
+    source.addPage([200, 300]).setRotation(degrees(90));
+    source.addPage([201, 301]);
+    source.addPage([202, 302]);
+    const front = new File([await source.save()], 'front.pdf', { type: 'application/pdf' });
+    const back = new File([await source.save()], 'back.pdf', { type: 'application/pdf' });
+    const signal = new AbortController().signal;
+    const process = async (slug, files, values) => {
+        const output = await processPdfPages(slug, files, values, '', signal);
+        return PDFDocument.load(await output.files[0].arrayBuffer());
+    };
+    assert.equal((await process('duplicate-pages', [front], { range: '1,3' })).getPageCount(), 5);
+    assert.equal(
+        (await process('interleave', [front, back], { backs: 'Reverse' })).getPage(1).getWidth(),
+        202,
+    );
+    const resized = await process('resize', [front], { range: '1', paper: 'Letter' });
+    assert.equal(resized.getPage(0).getWidth(), 612);
+    assert.equal(resized.getPage(1).getWidth(), 201);
+    await assert.rejects(
+        () => process('remove-range', [front], { range: '1-3' }),
+        /leave no pages/,
+    );
+});
+
+await check('Developer tools: UTF-8 round trips, SQL quoting and CIDR boundaries', async () => {
+    const { runDeveloper } = await vite.ssrLoadModule('/src/features/developer/engine.ts');
+    const text = 'DevTools — café 🌱';
+    for (const slug of ['binary', 'ascii', 'octal', 'base32', 'unicode-escape', 'code-points']) {
+        const { output } = runDeveloper(slug, text, { direction: 'Encode' });
+        assert.equal(runDeveloper(slug, output, { direction: 'Decode' }).output, text);
+    }
+    assert.throws(() => runDeveloper('hex-decode', 'FF', {}), /UTF-8/);
+    assert.throws(() => runDeveloper('base32', 'MZ======', { direction: 'Decode' }), /Base32/);
+    assert.equal(
+        runDeveloper('range-to-cidr', ':: ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff', {}).output,
+        '::/0',
+    );
+    assert.throws(() => runDeveloper('split-subnet', '192.0.2.0/24', { prefix: 34 }), /prefix/);
+    assert.equal(
+        runDeveloper('in-clause', '"can\'t","can\'t","a,b"', {
+            source: 'CSV',
+            dialect: 'PostgreSQL',
+            type: 'Text',
+            unique: 'Yes',
+        }).output,
+        "IN ('can''t', 'a,b')",
+    );
+    assert.equal(
+        runDeveloper('insert', '[{"name":"O\u0027Neil"}]', {
+            source: 'JSON',
+            table: 'items',
+            create: 'No',
+            batch: 100,
+            dialect: 'SQL Server',
+        }).output,
+        "INSERT INTO [items] ([name]) VALUES\n  (N'O''Neil');",
+    );
+    assert.equal(
+        runDeveloper('clean-utm', 'https://example.com/?utm_source=ads&q=%20&q=second#page', {})
+            .output,
+        'https://example.com/?q=%20&q=second#page',
+    );
+    const schema =
+        '{"type":"object","properties":{"id":{"type":"integer","minimum":4,"maximum":4},"tag":{"enum":["x"]}}}';
+    assert.deepEqual(JSON.parse(runDeveloper('mock-json', schema, { count: 2, seed: 4 }).output), [
+        { id: 4, tag: 'x' },
+        { id: 4, tag: 'x' },
+    ]);
+});
+
+for (const [category, count] of [
+    ['text', 69],
+    ['design', 45],
+    ['social', 33],
+    ['security', 36],
+    ['data', 38],
+    ['files', 17],
+    ['images', 99],
+    ['pdf', 62],
+    ['media', 41],
+    ['developer', 134],
+    ['utilities', 91],
+    ['business', 32],
+]) {
+    await check(
+        'JellyKit ' + category + ' inventory: every entry resolves to a catalogued task',
+        async () => {
+            const audit = await readFile(
+                new URL('../docs/jellykit-' + category + '-parity.md', import.meta.url),
+                'utf8',
+            );
+            const routes = [
+                ...audit.matchAll(/^\|[^|\n]+\|\s+\x60(\/tools\/[^\x60\n]+)\x60/gm),
+            ].map(([, route]) => route);
+            assert.equal(routes.length, count);
+            const { taskBySlug, TOOLS } = await vite.ssrLoadModule(
+                '/src/features/json/tasks/registry.ts',
+            );
+            const { ALL_TOOLS } = await vite.ssrLoadModule('/src/features/catalog/tools.ts');
+            const catalog = new Set(ALL_TOOLS.map((entry) => entry.route?.params.tool));
+            for (const route of routes) {
+                const [, , tool, slug] = route.split('/');
+                assert.ok(catalog.has(tool), route);
+                assert.ok(slug ? taskBySlug(tool, slug) : TOOLS[tool]?.defaultTask, route);
+            }
+            const { COLLECTION_ENTRIES } = await vite.ssrLoadModule(
+                '/src/features/catalog/collection-entries.ts',
+            );
+            if (Object.hasOwn(COLLECTION_ENTRIES, category)) {
+                const published = COLLECTION_ENTRIES[category].map(([task]) => task);
+                const distinct = new Set(published);
+                assert.equal(distinct.size, published.length);
+                for (const route of routes) {
+                    const [, , tool, slug] = route.split('/');
+                    assert.ok(
+                        distinct.has(slug ? taskBySlug(tool, slug) : TOOLS[tool].defaultTask),
+                        route,
+                    );
+                }
+            }
+        },
+    );
+}
+
+await check(
+    'Utilities: scientific precedence, exact fractions, dates, units and loan schedules',
+    async () => {
+        const { runUtility } = await vite.ssrLoadModule('/src/features/everyday/engine.ts');
+        assert.equal(
+            runUtility('scientific', { expression: '-2^2 + 2^3^2 + nCr(10,3)' }).rows[0].value,
+            '628',
+        );
+        assert.equal(runUtility('factorial', { value: 21 }).rows[0].value, '51090942171709440000');
+        assert.equal(runUtility('week-number', { date: '2021-01-01' }).rows[1].value, '2020');
+        assert.equal(
+            runUtility('duration', { durations: '1h 30m + 2:20:00 − 5m' }).rows[0].value,
+            '03:45:00',
+        );
+        assert.equal(
+            runUtility('relative-time', { date: '2026-01-01T02:00', reference: '2026-01-01T00:00' })
+                .rows[0].value,
+            'in 2 hours',
+        );
+        assert.equal(
+            runUtility('working-days', {
+                start: '2026-01-01',
+                end: '2026-01-07',
+                holidays: '2026-01-01\n2026-01-03',
+            }).rows[0].value,
+            '4',
+        );
+        assert.equal(
+            runUtility('age', { birth: '2000-02-29', asOf: '2025-02-28' }).rows[0].value,
+            '25',
+        );
+        assert.equal(runUtility('roman', { number: '3999' }).rows[1].value, 'MMMCMXCIX');
+        assert.equal(
+            runUtility('loan', { principal: 1200, rate: 0, months: 12 }).table.rows.at(-1)[4],
+            '0.00',
+        );
+        const conversion = await call('units', 'measure', {
+            options: { category: 'Temperature', from: 'Celsius', to: 'Fahrenheit', value: 0 },
+        });
+        assert.equal(conversion.result.output, 'Fahrenheit: 32');
+        assert.equal(
+            (await call('units', 'temperature', { options: { value: -300 } })).error.code,
+            'cannot_run',
+        );
+        assert.equal(
+            (await call('daily-tools', 'roman', { options: { number: 'IIII' } })).error.code,
+            'cannot_run',
+        );
+    },
+);
+await check('Utilities: random bounds, check digits, SVG and schedule exports', async () => {
+    const { runUtility } = await vite.ssrLoadModule('/src/features/everyday/engine.ts');
+    const random = runUtility('random-number', {
+        min: 1,
+        max: 5,
+        count: 5,
+        duplicates: 'Unique',
+        order: 'Ascending',
+    });
+    assert.equal(random.rows[0].value, '1, 2, 3, 4, 5');
+    const ean = await call('barcode', 'ean-13', { options: { value: '400638133393' } });
+    assert.deepEqual(ean.result, { format: 'EAN-13', value: '4006381333931' });
+    assert.match(ean.ran.result.copy, /^<svg\b/);
+    assert.equal(ean.ran.result.mime, 'image/svg+xml');
+    assert.equal(
+        (await call('barcode', 'ean-13', { options: { value: '4006381333932' } })).error.code,
+        'cannot_run',
+    );
+    const mortgage = await call('money-tools', 'mortgage', {
+        options: { tax: 1200, insurance: 600 },
+    });
+    assert.match(mortgage.result.output, /Estimated monthly payment: 627.42/);
+    assert.match(
+        apiEndpoint('money-tools', 'mortgage').raws.csv.build(mortgage.ran),
+        /^"Month","Payment","Principal","Interest","Balance"/,
+    );
+});
+
+await check(
+    'Business calculations: whole-unit break-even, losses, and zero denominators',
+    async () => {
+        const loss = await call('business-calculators', 'margin', {
+            options: { cost: 120, price: 100 },
+        });
+        assert.match(loss.result.output, /Profit margin: -20%/);
+        const breakEven = await call('business-calculators', 'break-even', {
+            options: { fixed: 1001, price: 100, cost: 60 },
+        });
+        assert.match(
+            breakEven.result.output,
+            /Break-even units: 26\nRevenue at whole units: 2600.00/,
+        );
+        assert.equal(
+            (await call('business-calculators', 'break-even', { options: { price: 10, cost: 15 } }))
+                .error.code,
+            'cannot_run',
+        );
+        assert.equal(
+            (await call('business-calculators', 'roas', { options: { spend: 0 } })).error.code,
+            'cannot_run',
+        );
+    },
+);
+
+await check('Business documents: rounding, safe HTML, validation, and multi-page PDF', async () => {
+    const invoice = apiEndpoint('business-documents', 'invoice');
+    const base = invoice.example.body.options.document;
+    const runDocument = (slug, changes) =>
+        call('business-documents', slug, { options: { document: { ...base, ...changes } } });
+    const taxed = await runDocument('invoice', { discount: 10, tax: 5, shipping: 2 });
+    assert.equal(taxed.result.total, 'USD 49.25');
+    const hours = await runDocument('timesheet', {
+        currency: 'KWD',
+        items: [{ description: 'Review', quantity: 1.25, rate: 17.333, date: '2026-01-10' }],
+    });
+    assert.equal(hours.result.total, 'KWD 21.666');
+    const packed = await runDocument('packing', { discount: 10, tax: 5, shipping: 20 });
+    assert.equal(packed.result.total, '2');
+    assert.doesNotMatch(packed.ran.result.copy, /USD|Unit price|Subtotal/);
+    assert.equal((await runDocument('credit', {})).error.code, 'cannot_run');
+    assert.equal((await runDocument('quote', { deadline: '2026-01-01' })).error.code, 'cannot_run');
+    assert.equal((await runDocument('invoice', { items: [] })).error.code, 'bad_options');
+    const many = await runDocument('invoice', {
+        from: 'Developer <script>alert(1)</script>',
+        items: Array.from({ length: 70 }, (_, index) => ({
+            description: 'Line ' + (index + 1),
+            quantity: 2,
+            rate: 25,
+        })),
+    });
+    assert.equal(many.result.total, 'USD 3,500.00');
+    assert.match(invoice.raws.html.build(many.ran), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    const raw = invoice.raw(many.ran);
+    assert.equal(raw.mime, 'application/pdf');
+    const { PDFDocument } = await import('pdf-lib');
+    assert.ok((await PDFDocument.load(raw.body)).getPageCount() > 1);
+    const unicode = await runDocument('invoice', { from: '事業者' });
+    assert.equal(unicode.result.pdf, false);
+    assert.match(invoice.raw(unicode.ran).body, /事業者/);
+});
+
+await check(
+    'Media generators: WAV exports, stereo channels, audio rate and invalid options',
+    async () => {
+        const { readPcmWav, encodeWav, sampleSpeed, stretchAudio } = await vite.ssrLoadModule(
+            '/src/features/media/audio-pcm.ts',
+        );
+        for (const endpoint of API_ENDPOINTS.media) {
+            const output = await runEndpoint(endpoint, endpoint.example.body);
+            assert.ok(output.ok);
+            const raw = endpoint.raw(output.ran);
+            assert.equal(raw.mime, 'audio/wav');
+            const audio = readPcmWav(raw.body.buffer);
+            assert.equal(audio.sampleRate, output.result.sampleRate);
+            assert.equal(audio.channels.length, output.result.channels);
+            assert.equal(audio.channels[0].length, output.result.sampleFrames);
+            assert.ok(audio.channels[0].some((sample) => sample !== 0));
+            if (endpoint.slug === 'binaural')
+                assert.notDeepEqual(audio.channels[0], audio.channels[1]);
+            for (const depth of ['16-bit PCM', '24-bit PCM', '32-bit float'])
+                assert.equal(
+                    readPcmWav(encodeWav(audio, depth).buffer).channels[0].length,
+                    audio.channels[0].length,
+                );
+        }
+        const sine = {
+            sampleRate: 24000,
+            channels: [
+                Float32Array.from({ length: 24000 }, (_, i) =>
+                    Math.sin((2 * Math.PI * i * 440) / 24000),
+                ),
+            ],
+        };
+        const tempo = stretchAudio(sine, 1.5);
+        const speed = sampleSpeed(sine, 1.5);
+        const crossings = ({ channels: [wave] }) =>
+            wave.reduce((sum, value, i) => sum + Number(value >= 0 && wave[i - 1] < 0), 0);
+        assert.equal(tempo.channels[0].length, 16000);
+        assert.equal(speed.channels[0].length, 16000);
+        assert.ok(Math.abs(crossings(tempo) - 440 / 1.5) < 5);
+        assert.ok(Math.abs(crossings(speed) - 440) < 5);
+        assert.equal((await call('media', 'tone', { options: { duration: -1 } })).ok, false);
+        assert.equal((await call('media', 'dtmf', { options: { digits: '?' } })).ok, false);
+    },
+);
+
+await check(
+    'local Files tools: ZIP round trip, CRC, unsafe paths and unsupported entries',
+    async () => {
+        const { zip } = await vite.ssrLoadModule('/src/features/image/image.ts');
+        const { readZip, extractEntry, exportEntries } = await vite.ssrLoadModule(
+            '/src/features/files/zip-reader.ts',
+        );
+        const signal = new AbortController().signal;
+        const data = new TextEncoder().encode('DevTools '.repeat(200));
+        const archive = new File(
+            [
+                await zip([
+                    { name: 'folder/é.txt', data },
+                    { name: 'empty.txt', data: new Uint8Array() },
+                    { name: '../unsafe.txt', data },
+                ]),
+            ],
+            'example.zip',
+        );
+        const { entries, start } = await readZip(archive);
+        assert.deepEqual(
+            entries.map((entry) => entry.name),
+            ['folder/é.txt', 'empty.txt', '../unsafe.txt'],
+        );
+        assert.equal(entries[0].method, 8);
+        assert.equal(entries[1].method, 0);
+        assert.equal(entries[2].extractable, false);
+        assert.deepEqual(await extractEntry(archive, entries[0], start, signal), data);
+        assert.equal((await extractEntry(archive, entries[1], start, signal)).length, 0);
+        await assert.rejects(
+            () => extractEntry(archive, { ...entries[0], crc: 0 }, start, signal),
+            /checksum/,
+        );
+        await assert.rejects(
+            () => extractEntry(archive, entries[2], start, signal),
+            /cannot be extracted/,
+        );
+        const selected = await exportEntries(archive, entries.slice(0, 2), start, signal);
+        assert.equal(selected.name, 'example-selected.zip');
+        assert.equal((await readZip(selected)).entries.length, 2);
+        assert.equal((await readZip(new File([await zip([])], 'empty.zip'))).entries.length, 0);
+        await assert.rejects(() => readZip(new File(['not a zip'], 'broken.zip')), /complete ZIP/);
+    },
+);
+
+await check(
+    'local Files tools: exact compare, duplicate groups, batch rename and hex search',
+    async () => {
+        const {
+            compareFiles,
+            duplicates,
+            renamePaths,
+            RENAME_DEFAULTS,
+            summarizeFiles,
+            uniquePaths,
+            READ_BLOCK,
+        } = await vite.ssrLoadModule('/src/features/files/file-operations.ts');
+        const { findBytes, inspectOffset, searchBytes } = await vite.ssrLoadModule(
+            '/src/features/files/hex.ts',
+        );
+        const signal = new AbortController().signal;
+        const item = (path, contents) => ({
+            path,
+            file: new File([contents], path.split('/').at(-1)),
+        });
+        const files = [
+            item('intake/a.txt', 'x'),
+            item('intake/A.TXT', 'x'),
+            item('other/b.bin', 'xz'),
+        ];
+        assert.deepEqual(uniquePaths(files.map((file) => file.path)), [
+            'intake/a.txt',
+            'intake/A (2).TXT',
+            'other/b.bin',
+        ]);
+        assert.deepEqual(
+            renamePaths(files, { ...RENAME_DEFAULTS, pattern: 'item-{n}{dotext}', start: 7 }),
+            ['intake/item-07.txt', 'intake/item-08.TXT', 'other/item-09.bin'],
+        );
+        assert.throws(
+            () => renamePaths(files, { ...RENAME_DEFAULTS, pattern: '../secret' }),
+            /invalid filename/,
+        );
+        assert.throws(() => uniquePaths(['same', 'same/file']), /file and folder/i);
+        assert.equal((await duplicates(files, signal))[0].members.length, 2);
+        assert.equal(summarizeFiles(files, 'type')[0].count, 2);
+        assert.equal(await compareFiles(files[0].file, files[1].file, signal), undefined);
+        assert.equal(await compareFiles(files[0].file, files[2].file, signal), 1);
+        const bytes = new File([new Uint8Array(READ_BLOCK - 1), 'abc'], 'binary');
+        const needle = searchBytes('61 62 63', 'hex');
+        assert.equal(await findBytes(bytes, needle, 0, signal), READ_BLOCK - 1);
+        assert.equal(await findBytes(bytes, needle, READ_BLOCK, signal), undefined);
+        assert.throws(() => searchBytes('F', 'hex'), /complete hex bytes/);
+        assert.equal((await inspectOffset(bytes, READ_BLOCK - 1, true))[2].detail, '25185 / 25185');
+    },
+);
+
+await check(
+    'Security additions: random generators, key formats, EdDSA and local files',
+    async () => {
+        const pin = await call('random-values', 'pin', { options: { size: 24 } });
+        assert.match(pin.result.value, /^\d{24}$/);
+        const hex = await call('random-values', 'hex', { options: { size: 16 } });
+        assert.match(hex.result.value, /^[0-9a-f]{32}$/);
+        const key = await call('random-values', 'key', { options: { encoding: 'base64url' } });
+        assert.equal(Buffer.from(key.result.value, 'base64url').length, 32);
+        const random = await call('random-values', 'string', {
+            options: { size: 64, charset: 'z絵' },
+        });
+        assert.match(random.result.value, /^[z絵]{64}$/u);
+        assert.equal(
+            (await call('random-values', 'string', { options: { charset: 'aa' } })).error.code,
+            'cannot_run',
+        );
+        assert.ok(API_ENDPOINTS['random-values'].every(({ secretReply }) => secretReply));
+        for (const algorithm of ['ed25519', 'rsa-3072', 'ecdsa-p256']) {
+            const pair = (await call('rsa-key', 'key-pair', { options: { algorithm } })).result;
+            assert.match(pair.publicPem, /BEGIN PUBLIC KEY/);
+            assert.match(pair.privatePem, /BEGIN PRIVATE KEY/);
+            assert.match(pair.privateSsh, /BEGIN OPENSSH PRIVATE KEY/);
+            const publicKey = JSON.parse(pair.publicJwk);
+            const privateKey = JSON.parse(pair.privateJwk);
+            assert.equal(publicKey.kty, privateKey.kty);
+            assert.ok(privateKey.d);
+            assert.equal(publicKey.d, undefined);
+            if (algorithm !== 'ed25519') continue;
+            const { signJwt, verifyJwt } = await vite.ssrLoadModule(
+                '/src/features/security/jwt.ts',
+            );
+            const token = await signJwt({}, { sub: 'sample' }, 'EdDSA', pair.privatePem);
+            assert.ok((await verifyJwt(token, pair.publicPem)).valid);
+        }
+        const { encryptFile, decryptFile, hashFile, inspectLocalFile } = await vite.ssrLoadModule(
+            '/src/features/security/local-file.ts',
+        );
+        const original = Uint8Array.of(0, 10, 65, 255);
+        const ciphertext = await encryptFile(original.buffer, 'local trial phrase');
+        const decoded = await decryptFile(await ciphertext.arrayBuffer(), 'local trial phrase');
+        assert.deepEqual(new Uint8Array(await decoded.arrayBuffer()), original);
+        await assert.rejects(decryptFile(await ciphertext.arrayBuffer(), 'wrong'), /password/);
+        const changed = new Uint8Array(await ciphertext.arrayBuffer());
+        changed[changed.length - 1] ^= 1;
+        await assert.rejects(decryptFile(changed.buffer, 'local trial phrase'), /damaged/);
+        const digest = await hashFile(new TextEncoder().encode('hello').buffer, 'SHA-384', '');
+        assert.equal(
+            digest.digest,
+            '59e1748777448c69de6b800d7a33bbfb9ff1b463e44354c3553bcdb9c666fa90125a3c79f90397bdf5f6a13de828684f',
+        );
+        const report = await inspectLocalFile(new File(['%PDF-1.7'], 'unknown.bin'));
+        assert.equal(report.signature, 'PDF');
+        assert.match(report.hex, /25 50 44 46 2d 31 2e 37/);
+    },
+);
+
+await check('CSV transformations, statistics, mock schemas, JSON paths and SQL', async () => {
+    const merged = await call('csv', 'merge-columns', {
+        input: 'first,last,qty\nAda,Lovelace,3',
+        options: { mergeColumns: ['last', 'first'], mergeName: 'full', mergeWith: ', ' },
+    });
+    assert.equal(merged.result.output, 'qty,full\n3,"Lovelace, Ada"');
+    const sorted = await call('csv', 'sort-filter', {
+        input: 'name,qty\nAda,14\nLin,3\nIra,2\nLu,11',
+        options: { filterBy: 'qty', filter: 'greater-than', filterText: '2', sortBy: 'qty' },
+    });
+    assert.equal(sorted.result.output, 'name,qty\nLin,3\nLu,11\nAda,14');
+    const analyzer = await call('csv', 'analyze', { input: 'score\n1\n2\n2\n3\n100' });
+    assert.deepEqual(analyzer.result.report[0].stats.outliers, [100]);
+    for (const chartType of ['bar', 'line', 'histogram', 'scatter', 'pie']) {
+        const chart = await call('csv', 'charts', {
+            input: 'x,y\n1,2\n2,6',
+            options: { chartType },
+        });
+        assert.match(chart.result.svg, /^<svg/);
+        assert.equal(chart.result.chart.type, chartType);
+    }
+    const tsv = await call('csv', 'to-tsv', { input: 'a,b\n"x\ty",7' });
+    assert.equal(tsv.result.output, 'a\tb\n"x\ty"\t7');
+    const format = await call('csv', 'format', {
+        input: 'a\n" x "',
+        options: { trim: false, lineEndings: 'crlf' },
+    });
+    assert.equal(format.result.output, 'a\r\n" x "');
+    assert.equal((await call('csv', 'validate', { input: 'a\n"x"bad' })).result.valid, false);
+    assert.deepEqual(
+        (await call('csv', 'validate', { input: 'a,a,a (2)\n1,2,3' })).result.stats
+            .duplicateHeaders,
+        ['a'],
+    );
+    const perc = await call('statistics', 'percentile', {
+        input: '1, 3, 5, 7',
+        options: { percentile: 25 },
+    });
+    assert.equal(perc.result.value, 2.5);
+    assert.equal(
+        (await call('statistics', 'deviation', { input: '2 4 6' })).result.sampleVariance,
+        4,
+    );
+    assert.equal(
+        (await call('statistics', 'deviation', { input: '7' })).result.sampleDeviation,
+        null,
+    );
+    assert.equal(
+        (await call('statistics', 'summary', { input: '1 NaN' })).error.code,
+        'cannot_run',
+    );
+    const object = JSON.parse(
+        '{"child":{"":"v",".":"p","__proto__":{"x":true}},"arr":[1,2],"empty":{}}',
+    );
+    const keyOrder = await call('json', 'sort-keys', { input: { 2: true, 10: false } });
+    assert.ok(keyOrder.result.output.indexOf('"10"') < keyOrder.result.output.indexOf('"2"'));
+    const flat = await call('json', 'flatten', { input: object });
+    const nested = await call('json', 'unflatten', { input: JSON.parse(flat.result.output) });
+    assert.deepEqual(JSON.parse(nested.result.output), object);
+    assert.equal(
+        (await call('json', 'unflatten', { input: { a: 1, 'a.b': 2 } })).error.code,
+        'cannot_convert',
+    );
+    const sql = await call('json', 'to-sql', {
+        input: [{ 'full name': "O'Reilly", qty: 2 }, { qty: 3 }],
+        options: { dialect: 'sqlite' },
+    });
+    assert.match(sql.result.output, /'O''Reilly'/);
+    assert.match(sql.result.output, /\(NULL, 3\)/);
+    const csvSql = await call('csv', 'to-sql', {
+        input: 'id,active\n001,true\n,',
+        options: { dialect: 'sqlite' },
+    });
+    assert.match(csvSql.result.output, /\('001', TRUE\)/);
+    const sample = await call('sample', 'generate', {
+        options: { dataset: 'orders', count: 2, format: 'typescript' },
+    });
+    assert.equal(sample.result.count, 2);
+    assert.match(sample.result.output, /total: number/);
+    const mock = await call('sample', 'mock-csv', {
+        input: 'id:id\nqty:integer:5:5\ntier:choice:basic|pro',
+        options: { count: 3 },
+    });
+    assert.deepEqual(
+        mock.result.rows.map((row) => row.slice(0, 2)),
+        [
+            ['1', '5'],
+            ['2', '5'],
+            ['3', '5'],
+        ],
+    );
+    assert.equal(
+        (await call('sample', 'mock-csv', { input: 'name:unknown' })).error.code,
+        'cannot_run',
+    );
+});
+
+await check('Social formatting, counting, campaign links and QR content', async () => {
+    const caption = await call('social', 'caption', {
+        input: 'First\n\nSecond #DevTools #devtools',
+    });
+    assert.equal(caption.result.output, 'First\n\u2800\nSecond\n\u2800\n.\n.\n.\n#DevTools');
+    const hashtags = await call('social', 'hashtags', {
+        input: 'Open source, 42 tools, Open Source',
+    });
+    assert.equal(hashtags.result.output, '#OpenSource #42Tools');
+    const link = 'https://example.com/' + 'x'.repeat(500);
+    const input =
+        Array.from({ length: 12 }, () => 'A description for social media. '.repeat(10)).join('\n') +
+        link;
+    const thread = await call('social', 'thread', { input, options: { numbering: 'parentheses' } });
+    assert.ok(thread.ok);
+    assert.ok(thread.result.posts.length >= 10);
+    assert.ok(thread.result.posts.every(({ used, limit }) => used <= limit && limit === 280));
+    assert.equal(thread.result.posts.filter(({ text }) => text.includes(link)).length, 1);
+    const sms = await call('social', 'thread', {
+        input: '👩‍💻'.repeat(60),
+        options: { platform: 'sms' },
+    });
+    assert.ok(sms.ok);
+    assert.ok(sms.result.posts.every(({ used, limit }) => used <= limit && limit === 70));
+    const clean = await call('social', 'url-cleaner', {
+        input: 'https://example.com/?ref=a%20b&utm_source=email&%66bclid=2&ref=c#top',
+    });
+    assert.equal(clean.result.output, 'https://example.com/?ref=a%20b&ref=c#top');
+    assert.deepEqual(clean.result.removed, ['utm_source', 'fbclid']);
+    const utm = await call('social', 'utm', {
+        input: 'https://example.com/?ref=a%2Bb&UTM_SOURCE=old#top',
+        options: { source: 'new list', medium: 'email', campaign: 'summer & fall' },
+    });
+    assert.equal(
+        utm.result.output,
+        'https://example.com/?ref=a%2Bb&utm_source=new%20list&utm_medium=email&utm_campaign=summer%20%26%20fall#top',
+    );
+    assert.equal(
+        (await call('social', 'url-cleaner', { input: 'file:///tmp/notes' })).error.code,
+        'cannot_run',
+    );
+    assert.equal((await call('social', 'utm', { input: 'https://example.com/' })).ok, false);
+    const { qrContent } = await vite.ssrLoadModule('/src/features/utilities/qr.ts');
+    assert.equal(
+        qrContent('wifi', { address: 'A;B', detail: 'a:b', security: 'WPA', hidden: true }),
+        'WIFI:T:WPA;S:A\\;B;P:a\\:b;H:true;;',
+    );
+    assert.equal(
+        qrContent('contact', { address: 'Ada', detail: '+4420', message: 'ada@example.com' }),
+        'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ada\r\nN:Ada;;;;\r\nTEL:+4420\r\nEMAIL:ada@example.com\r\nEND:VCARD',
+    );
+    const { mcpReply } = await vite.ssrLoadModule('/src/server/mcp.server.ts');
+    const { result: list } = await mcpReply({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    const socialTools = list.tools.filter(({ name }) => name.startsWith('social_'));
+    assert.equal(socialTools.length, 7);
+    const { result: reply } = await mcpReply({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+            name: socialTools.find(({ name }) => name.endsWith('_utm')).name,
+            arguments: {
+                input: 'https://example.com/',
+                options: { source: 'subscriber list', medium: 'email', campaign: 'launch' },
+            },
+        },
+    });
+    assert.equal(
+        reply.structuredContent.output,
+        'https://example.com/?utm_source=subscriber%20list&utm_medium=email&utm_campaign=launch',
+    );
+});
+
+await check('Design calculators, export formats and SVG inspection', async () => {
+    const contrast = await call('design', 'contrast', {
+        options: { foreground: '#000', background: '#fff' },
+    });
+    assert.ok(contrast.ok);
+    assert.match(contrast.result.output, /Contrast: 21\.00:1/);
+    assert.match(contrast.result.output, /AAA normal text: Pass/);
+    const aspect = await call('design', 'aspect-ratio', {
+        options: { width: 1920, height: 1080, target: 640 },
+    });
+    assert.ok(aspect.ok);
+    assert.match(aspect.result.output, /Aspect ratio: 16:9/);
+    assert.match(aspect.result.output, /Scaled height: 360px/);
+    const clamp = await call('design', 'clamp', { options: { from: 1000, to: 500 } });
+    assert.equal(clamp.error.code, 'cannot_run');
+    const gradient = await call('design', 'gradient', {
+        options: { kind: 'conic', angle: 90, midpoint: 0 },
+    });
+    assert.ok(gradient.ok);
+    assert.match(gradient.result.output, /conic-gradient\(from 90deg,[^\n]+#8b5cf6 0%/);
+    const svg = await call('design', 'svg-inspector', {
+        input: '<svg><script>alert(1)</script><path onclick="x()"/></svg>',
+    });
+    assert.ok(svg.ok);
+    assert.match(svg.result.output, /Markup to review:[^\n]*<script>/);
+    assert.match(svg.result.output, /Markup to review:[^\n]*Event handlers/);
+    const placeholder = await call('design', 'placeholder', {
+        options: { width: 300, height: 150, label: '<Sample>' },
+    });
+    assert.ok(placeholder.ok);
+    assert.match(placeholder.result.output, /width="300" height="150"/);
+    assert.match(placeholder.result.output, /&lt;Sample&gt;/);
+    const hsv = await call('color', 'convert', { input: 'hsv(120, 100%, 100%)' });
+    assert.ok(hsv.ok);
+    assert.equal(hsv.result.hex, '#00ff00');
+});
+
+await check(
+    'Browser document engines: paginated plain-text PDF and LaTeX ZIP round trip',
+    async () => {
+        const { makePlainPdf } = await vite.ssrLoadModule('/src/features/pdf/plain-text-pdf.ts');
+        const { PDFDocument } = await import('pdf-lib');
+        const firstPdf = await makePlainPdf('PDF export.\n'.repeat(110));
+        assert.ok((await PDFDocument.load(await firstPdf.arrayBuffer())).getPageCount() > 1);
+
+        const { exportLatexProject, importLatexProject } = await vite.ssrLoadModule(
+            '/src/features/text-files/latex-projects.ts',
+        );
+        const latex = '\\documentclass{article}\n\\begin{document}Hello\\end{document}';
+        const sourceZip = await exportLatexProject(latex, 'notes/main.tex', [
+            new File(['@misc{example}'], 'notes/refs.bib'),
+        ]);
+        const project = await importLatexProject(new File([sourceZip], 'notes.zip'));
+        assert.equal(project.mainFile, 'notes/main.tex');
+        assert.equal(project.source, latex);
+        assert.equal(project.files[0].name, 'notes/refs.bib');
+        assert.equal(await project.files[0].text(), '@misc{example}');
+    },
+);
 
 await check('reference tool parity: code targets and invalid input', async () => {
     const sample = { input: '[{"id":1},{"id":2,"nickname":"Ada"}]' };

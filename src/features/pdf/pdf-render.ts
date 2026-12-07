@@ -30,7 +30,7 @@ class PdfAssets {
     }
 }
 
-export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
+export async function openPdf(bytes: Uint8Array, password?: string): Promise<PDFDocumentProxy> {
     const [pdf, worker] = await Promise.all([
         import('pdfjs-dist/legacy/build/pdf.mjs'),
         import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
@@ -38,6 +38,7 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
     pdf.GlobalWorkerOptions.workerSrc = worker.default;
     return pdf.getDocument({
         data: bytes,
+        password,
         useWorkerFetch: false,
         BinaryDataFactory: PdfAssets,
         enableXfa: false,
@@ -47,9 +48,10 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
 export async function renderPdfPage(
     doc: PDFDocumentProxy,
     index: number,
-    format: 'png' | 'jpeg',
+    format: 'png' | 'jpeg' | 'webp',
     dpi: number,
     maxSide = 5000,
+    quality = 0.92,
 ): Promise<Blob> {
     const page = await doc.getPage(index + 1);
     const full = page.getViewport({ scale: 1 });
@@ -62,9 +64,10 @@ export async function renderPdfPage(
     try {
         await page.render({ canvas, viewport, background: '#ffffff' }).promise;
         const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, 'image/' + format, 0.92),
+            canvas.toBlob(resolve, 'image/' + format, quality),
         );
-        if (!blob) throw new Error('The page could not be rendered.');
+        if (!blob || blob.type !== 'image/' + format)
+            throw new Error('The browser could not encode ' + format.toUpperCase() + ' images.');
         return blob;
     } finally {
         canvas.width = 0;

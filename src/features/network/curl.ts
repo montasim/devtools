@@ -211,7 +211,14 @@ export const LANGUAGES = [
 ] as const;
 export type Language = (typeof LANGUAGES)[number]['value'];
 
-const q = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+const q = (s: string) =>
+    "'" +
+    JSON.stringify(s)
+        .slice(1, -1)
+        .replace(/'/g, "\\'")
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029') +
+    "'";
 const dq = (s: string) => JSON.stringify(s);
 const isJson = (r: CurlRequest) =>
     r.headers.some(([k, v]) => /^content-type$/i.test(k) && /json/i.test(v)) &&
@@ -458,7 +465,7 @@ function requestSummary(request: SnippetRequest): CurlRequest {
 
 export function toCurl(r: Pick<CurlRequest, 'method' | 'url' | 'headers' | 'body'>): string {
     const sq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
-    const parts = ['curl', ...(r.method !== 'GET' ? [`-X ${r.method}`] : []), sq(r.url)];
+    const parts = ['curl', ...(r.method !== 'GET' || r.body ? [`-X ${r.method}`] : []), sq(r.url)];
     for (const [k, v] of r.headers) parts.push(`-H ${sq(`${k}: ${v}`)}`);
     if (r.body) parts.push(`--data-raw ${sq(r.body)}`);
     return parts.join(' \\\n  ');

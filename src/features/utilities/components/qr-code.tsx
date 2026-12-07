@@ -1,6 +1,9 @@
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ToolError } from '@/features/security/components/security-results';
 import {
     Bar,
@@ -8,15 +11,25 @@ import {
     Empty,
     Motion,
     Panel,
+    SecretBox,
     SPLIT,
     SplitDownload,
     TextPane,
 } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { imageFormats } from '@/features/security/components/text-formats';
 
 import { usePreference } from '../preferences';
-import { LEVELS, qrErrorMessage, type Level } from '../qr';
+import {
+    LEVELS,
+    QR_CONTENT_TYPES,
+    QR_WIFI_SECURITY,
+    qrContent,
+    qrErrorMessage,
+    type Level,
+    type QrContentType,
+} from '../qr';
 import { NumberField } from './kit';
 
 /** A color swatch that opens the color picker. */
@@ -51,22 +64,32 @@ function ColorSwatch({
 /** QR code: content on the left, with settings and downloads above the preview. */
 export default function QrCodePage({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('qr.text', '');
+    const [type, setType] = useState<QrContentType>('text');
+    const [address, setAddress] = useState('');
+    const [detail, setDetail] = useState('');
+    const [message, setMessage] = useState('');
+    const [security, setSecurity] = useState<(typeof QR_WIFI_SECURITY)[number]['value']>('WPA');
+    const [hidden, setHidden] = useState(false);
     const [size, setSize] = usePreference('qr.size', 320);
     const [level, setLevel] = usePreference<Level>('qr.level', 'M');
     const [margin, setMargin] = usePreference('qr.margin', 2);
     const [dark, setDark] = usePreference('qr.dark', '#000000');
     const [light, setLight] = usePreference('qr.light', '#ffffff');
-    const [svg, setSvg] = useState('');
-    const [error, setError] = useState('');
+    const [result, setResult] = useState<{ key: string; svg?: string; error?: string }>();
+    const payload =
+        type === 'text' ? text : qrContent(type, { address, detail, message, security, hidden });
     const px = Number.isFinite(size) ? Math.min(2048, Math.max(64, size)) : 320;
     const marginN = Number.isFinite(margin) ? Math.min(10, Math.max(0, margin)) : 2;
     const options = { errorCorrectionLevel: level, margin: marginN, color: { dark, light } };
+    const key = JSON.stringify([payload, level, marginN, dark, light]);
+    const svg = result?.key === key ? (result.svg ?? '') : '';
+    const error = result?.key === key ? result.error : undefined;
 
     // The code follows the content and settings (drawn as SVG; PNG is made on download)
     useEffect(() => {
         let alive = true;
-        if (!text.trim()) return;
-        QRCode.toString(text, {
+        if (!payload.trim()) return;
+        QRCode.toString(payload, {
             errorCorrectionLevel: level,
             margin: marginN,
             color: { dark, light },
@@ -74,33 +97,110 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
         }).then(
             (out) => {
                 if (!alive) return;
-                setSvg(out);
-                setError('');
+                setResult({ key, svg: out });
             },
-            (e: Error) => alive && setError(qrErrorMessage(e)),
+            (e: Error) => alive && setResult({ key, error: qrErrorMessage(e) }),
         );
         return () => {
             alive = false;
         };
-    }, [text, level, marginN, dark, light]);
+    }, [payload, key, level, marginN, dark, light]);
 
     const { publish } = operation;
     useEffect(() => {
-        publish(text.trim() ? { cards: [{ label: 'QR code content', text }], text } : undefined);
-    }, [publish, text]);
+        publish(
+            type !== 'wifi' && svg
+                ? { cards: [{ label: 'QR code content', text: payload }], text: payload }
+                : undefined,
+        );
+    }, [publish, payload, svg, type]);
 
     // PNG at the chosen size (the SVG has none)
     const png = async () =>
-        (await fetch(await QRCode.toDataURL(text, { ...options, width: px }))).blob();
-    const ready = !!text.trim() && !error && !!svg;
+        (await fetch(await QRCode.toDataURL(payload, { ...options, width: px }))).blob();
+    const ready = !!payload.trim() && !error && !!svg;
+    const typePicker = (
+        <BarSelect
+            label="Content type"
+            value={type}
+            options={QR_CONTENT_TYPES}
+            onChange={(next) => {
+                setType(next);
+                setAddress('');
+                setDetail('');
+                setMessage('');
+                setHidden(false);
+            }}
+        />
+    );
+    const field = (label: string, value: string, update: (value: string) => void) => (
+        <label className="grid gap-1.5 text-sm">
+            {label}
+            <Input value={value} onChange={(event) => update(event.target.value)} />
+        </label>
+    );
     return (
         <div data-enter-group className={SPLIT}>
-            <TextPane
-                title="Content"
-                text={text}
-                setText={setText}
-                placeholder="A link, some text, a phone number (tel:+44…), an email (mailto:…)"
-            />
+            {type === 'text' ? (
+                <TextPane
+                    title="Content"
+                    text={text}
+                    setText={setText}
+                    settings={typePicker}
+                    placeholder="A link, some text, a phone number (tel:+44…), an email (mailto:…)"
+                />
+            ) : (
+                <Panel fill title="Content" settings={typePicker}>
+                    <div className="grid gap-3 p-4">
+                        {type === 'wifi' && (
+                            <>
+                                {field('Network name (SSID)', address, setAddress)}
+                                <BarSelect
+                                    label="Security"
+                                    value={security}
+                                    options={QR_WIFI_SECURITY}
+                                    onChange={setSecurity}
+                                />
+                                {security !== 'nopass' && (
+                                    <SecretBox
+                                        label="Network password"
+                                        placeholder="Enter the password"
+                                        value={detail}
+                                        onChange={setDetail}
+                                    />
+                                )}
+                                <label className="flex items-center gap-2 text-sm">
+                                    <Checkbox
+                                        checked={hidden}
+                                        onCheckedChange={(next) => setHidden(next === true)}
+                                    />{' '}
+                                    Hidden network
+                                </label>
+                            </>
+                        )}
+                        {type === 'contact' && (
+                            <>
+                                {field('Name', address, setAddress)}
+                                {field('Phone', detail, setDetail)}
+                                {field('Email', message, setMessage)}
+                            </>
+                        )}
+                        {type === 'email' && (
+                            <>
+                                {field('Recipient', address, setAddress)}
+                                {field('Subject', detail, setDetail)}
+                                {field('Message', message, setMessage)}
+                            </>
+                        )}
+                        {type === 'sms' && (
+                            <>
+                                {field('Phone', address, setAddress)}
+                                {field('Message', message, setMessage)}
+                            </>
+                        )}
+                    </div>
+                </Panel>
+            )}
             <Panel
                 fill
                 title="QR code"
@@ -108,29 +208,32 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                     ready ? (
                         <>
                             <span>
-                                {text.length.toLocaleString()}{' '}
-                                {text.length === 1 ? 'character' : 'characters'}
+                                {payload.length.toLocaleString()}{' '}
+                                {payload.length === 1 ? 'character' : 'characters'}
                             </span>
                             <span>Error correction {level}</span>
                             <span>
                                 PNG {px.toLocaleString()} × {px.toLocaleString()} px
                             </span>
                         </>
-                    ) : error && text.trim() ? (
+                    ) : error ? (
                         'QR code unavailable'
                     ) : (
                         'Waiting for content'
                     )
                 }
                 actions={
-                    <SplitDownload
-                        disabled={!ready}
-                        formats={
-                            ready
-                                ? imageFormats({ svg, png, base: 'qr-code', title: 'QR code' })
-                                : []
-                        }
-                    />
+                    <>
+                        {ready && <CopyChip text={payload} what="QR code content" />}
+                        <SplitDownload
+                            disabled={!ready}
+                            formats={
+                                ready
+                                    ? imageFormats({ svg, png, base: 'qr-code', title: 'QR code' })
+                                    : []
+                            }
+                        />
+                    </>
                 }
             >
                 <Bar className="px-4">
@@ -162,24 +265,25 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                     <ColorSwatch label="Background" value={light} onChange={setLight} />
                 </Bar>
                 <Motion
-                    motionKey={!text.trim() ? 'empty' : error ? 'error' : 'code'}
+                    motionKey={!payload.trim() ? 'empty' : error ? 'error' : 'code'}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    {!text.trim() ? (
+                    {!payload.trim() ? (
                         <Empty task="qr-create" title="Your QR code will appear here">
-                            Type or paste a link or some text on the left. The code updates as you
-                            type; download it as PNG or SVG.
+                            Fill in the content to generate a code you can download as PNG or SVG.
                         </Empty>
                     ) : error ? (
                         <div className="p-4">
                             <ToolError message={error} />
                         </div>
+                    ) : !svg ? (
+                        <WorkSkeleton kind="image" label="Generating QR code" />
                     ) : (
                         <div className="grid flex-1 place-items-center p-6">
                             <div
                                 key={svg}
                                 role="img"
-                                aria-label={`QR code for ${text.slice(0, 80)}`}
+                                aria-label="Generated QR code"
                                 className="sec-swap w-full max-w-[22rem] rounded-xl border border-slate-200 p-2 dark:border-white/10 [&>svg]:block [&>svg]:size-full"
                                 style={{ background: light }}
                                 dangerouslySetInnerHTML={{ __html: svg }}

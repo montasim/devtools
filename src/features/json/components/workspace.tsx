@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Segmented } from '@/components/ui/segmented';
 import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
 import { withoutValues } from '@/features/json/engine/env';
+import { DOCUMENT_EDITOR_HEIGHT, FILE_WORKSPACE } from '@/features/security/components/layout';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useLibraryStore } from '@/stores/library-store';
@@ -79,7 +80,8 @@ export function Workspace({ task }: { task: TaskId }) {
     }, [ws.isCompare, exitInputsFull]);
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
-    const inputEmpty = !ws.text.trim();
+    const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf';
+    const inputEmpty = !(ws.def.preserveWhitespace ? ws.text : ws.text.trim());
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
     // Save and Share wait for input that reads (valid JSON on the JSON tool, and so on)
@@ -193,7 +195,10 @@ export function Workspace({ task }: { task: TaskId }) {
                         {/* Small screens: switch between input and result */}
                         <Segmented
                             variant="tabs"
-                            className="mb-3 shrink-0 border border-slate-200 @min-[70rem]/workspace:hidden dark:border-white/10"
+                            className={cn(
+                                'mb-3 shrink-0 border border-slate-200 @min-[70rem]/workspace:hidden dark:border-white/10',
+                                pdfDocument && 'hidden',
+                            )}
                             itemClassName="text-slate-800 dark:text-slate-100"
                             ariaLabel="Show"
                             items={[
@@ -227,8 +232,9 @@ export function Workspace({ task }: { task: TaskId }) {
                             id="panes"
                             data-enter-group
                             className={cn(
-                                'grid gap-3',
-                                !ws.isCompare &&
+                                pdfDocument ? FILE_WORKSPACE : 'grid gap-3',
+                                !pdfDocument &&
+                                    !ws.isCompare &&
                                     'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
                             )}
                         >
@@ -242,18 +248,21 @@ export function Workspace({ task }: { task: TaskId }) {
                                           : undefined
                                 }
                                 aria-labelledby="input-heading"
+                                data-workspace-panel={pdfDocument ? '' : undefined}
                                 className={cn(
                                     'flex flex-col overflow-hidden border-slate-200 bg-white @min-[70rem]/workspace:flex dark:border-white/10 dark:bg-zinc-900',
                                     // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
                                     inputsFull
                                         ? 'fixed inset-0 z-40 md:flex-row'
-                                        : cn(
-                                              'rounded-xl border shadow-soft',
-                                              ws.isCompare
-                                                  ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
-                                                  : 'min-h-0',
-                                          ),
-                                    pane === 'output' && !inputsFull && 'hidden',
+                                        : pdfDocument
+                                          ? DOCUMENT_EDITOR_HEIGHT
+                                          : cn(
+                                                'rounded-xl border shadow-soft',
+                                                ws.isCompare
+                                                    ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
+                                                    : 'min-h-0',
+                                            ),
+                                    !pdfDocument && pane === 'output' && !inputsFull && 'hidden',
                                 )}
                             >
                                 {ws.isCompare ? (
@@ -276,10 +285,13 @@ export function Workspace({ task }: { task: TaskId }) {
                                 )}
                             </section>
                             <div
+                                data-workspace-panel={pdfDocument ? '' : undefined}
                                 className={cn(
                                     'flex min-h-0 @min-[70rem]/workspace:flex',
+                                    pdfDocument &&
+                                        'flex-1 [&>section]:rounded-none [&>section]:border-0 [&>section]:shadow-none',
                                     ws.isCompare && COMPARE_OUTPUT_HEIGHT,
-                                    pane === 'input' && 'hidden',
+                                    !pdfDocument && pane === 'input' && 'hidden',
                                 )}
                             >
                                 <OutputPane

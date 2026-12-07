@@ -157,19 +157,21 @@ export default function ShareText({ operation }: { operation: Operation }) {
                     </span>
                 }
             >
-                <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
-                    <TextBox
-                        label="Search shared texts"
-                        icon={Search01Icon}
-                        type="search"
-                        placeholder="Search titles or links"
-                        value={search}
-                        onChange={(value) => {
-                            setSearch(value);
-                            if (historyList.current) historyList.current.scrollTop = 0;
-                        }}
-                    />
-                </div>
+                {links.length > 0 && (
+                    <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
+                        <TextBox
+                            label="Search shared texts"
+                            icon={Search01Icon}
+                            type="search"
+                            placeholder="Search titles or links"
+                            value={search}
+                            onChange={(value) => {
+                                setSearch(value);
+                                if (historyList.current) historyList.current.scrollTop = 0;
+                            }}
+                        />
+                    </div>
+                )}
                 <div ref={historyList} className="min-h-0 flex-1 overflow-y-auto">
                     <Motion
                         motionKey={links.length ? 'list' : 'empty'}
@@ -181,9 +183,8 @@ export default function ShareText({ operation }: { operation: Operation }) {
                             </NoMatches>
                         ) : !links.length ? (
                             <Empty task="text-share" title="Share the text as a link">
-                                Write or paste on the left, then press Share beside Format. Pick how
-                                long the link works and add a password if you like. Links you make
-                                are listed here with how often they were opened.
+                                Write or paste in the editor, then choose Share. Your links and
+                                their view counts appear here.
                             </Empty>
                         ) : (
                             <SharedLinks

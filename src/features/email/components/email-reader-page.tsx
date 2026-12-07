@@ -1,3 +1,4 @@
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
@@ -148,9 +149,13 @@ export default function EmailReaderPage() {
                             <ToolError message={error} />
                         </div>
                     ) : !mail ? (
-                        <Empty task="mail-read" title="Drop an email file here">
-                            Choose an EML or Outlook MSG file up to 20 MB. It stays in your browser.
-                        </Empty>
+                        <FileDropZone
+                            className="m-4"
+                            accept=".eml,.msg"
+                            onChooseFiles={([file]) => void open(file)}
+                            prompt="Drop an email file here"
+                            hint="EML and Outlook MSG files up to 20 MB."
+                        />
                     ) : (
                         <div className="sec-cascade space-y-4 p-4">
                             <p className="text-xs break-all text-slate-500">

@@ -16,10 +16,27 @@ import { useEffect, useId, useState, type MouseEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogOverlay } from '@/components/ui/dialog';
+import { categoryArt } from '@/features/catalog/category-art';
 import { useFavoriteTools } from '@/features/catalog/favorites';
+import { COLLECTION_IDS, isCollectionId, type CollectionId } from '@/features/catalog/collections';
+import { COLLECTION_ENTRIES } from '@/features/catalog/collection-entries';
+import {
+    allWorkflowsLink,
+    CATALOG_NAVIGATION_GROUPS,
+    NAVIGATION_GROUPS,
+    navigationGroupCount,
+    type NavigationGroup,
+} from '@/features/catalog/navigation-groups';
 import { ToolLink } from '@/features/catalog/tool-link';
-import { CATALOG, catalogGroupId, type CatalogTool } from '@/features/catalog/tools';
-import { taskLink, TOOLS, type ToolId } from '@/features/json/tasks/registry';
+import type { CatalogTool } from '@/features/catalog/tools';
+import {
+    isToolId,
+    taskBySlug,
+    taskLink,
+    TASKS,
+    TOOLS,
+    type ToolId,
+} from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
 import { cn } from '@/lib/utils';
 import { openShortcuts } from '@/stores/ui-store';
@@ -34,6 +51,11 @@ const ROW =
     'flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-700 outline-hidden hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 dark:text-slate-200 dark:hover:bg-white/5';
 const ACTIVE =
     'bg-brand-50 font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300 dark:hover:bg-brand-500/20';
+const GROUP_ROW = 'relative w-full text-left lg:min-h-8 motion-safe:transition-colors';
+const GROUP_ACTIVE = cn(
+    ACTIVE,
+    'bg-brand-100/75 ring-1 ring-inset ring-brand-200/70 dark:ring-brand-500/25',
+);
 const PRIMARY_LINKS = [
     { link: { to: '/library' }, label: 'Library', icon: BookOpen01Icon },
     { link: taskLink(TOOLS.share.defaultTask), label: TOOLS.share.name, icon: TOOLS.share.icon },
@@ -44,13 +66,19 @@ const PRIMARY_LINKS = [
     },
     { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
 ] as const;
-const GROUPS = CATALOG.map((group) => ({
-    ...group,
-    id: catalogGroupId(group.group),
-    icon: group.items[0].icon,
-}));
+const COLLECTION_BY_TOOL = new Map<string, CollectionId>([
+    ['image', 'images'],
+    ['pdf', 'pdf'],
+    ['json', 'data'],
+    ['csv', 'data'],
+    ['statistics', 'data'],
+    ['design', 'design'],
+    ['media', 'media'],
+    ['business-documents', 'business'],
+    ['business-calculators', 'business'],
+]);
 const TOOLS_BY_ID = new Map<ToolId, CatalogTool>();
-for (const group of GROUPS) {
+for (const group of CATALOG_NAVIGATION_GROUPS) {
     for (const item of group.items) {
         if (item.route) TOOLS_BY_ID.set(item.route.params.tool, item);
     }
@@ -70,22 +98,34 @@ function ToolsNavigation({
 }) {
     const path = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, '') });
     const hash = useRouterState({ select: (s) => s.location.hash });
-    const tool = path.split('/')[2];
-    const active = tool
-        ? GROUPS.find((group) => group.items.some((item) => item.route?.params.tool === tool))?.id
-        : undefined;
+    const [, section, slug, taskSlug] = path.split('/');
+    const tool = section === 'tools' && slug && isToolId(slug) ? slug : undefined;
+    const task = tool && (taskSlug ? taskBySlug(tool, taskSlug) : TOOLS[tool].defaultTask);
+    const collection =
+        section === 'browse' && isCollectionId(slug ?? '')
+            ? slug
+            : tool
+              ? (COLLECTION_BY_TOOL.get(tool) ??
+                COLLECTION_IDS.find((id) =>
+                    COLLECTION_ENTRIES[id].some(([entry]) => entry === task),
+                ) ??
+                COLLECTION_IDS.find((id) =>
+                    COLLECTION_ENTRIES[id].some(([entry]) => TASKS[entry].tool === tool),
+                ))
+              : undefined;
+    const active = collection ? 'browse-' + collection : undefined;
     const route = tool ?? `${path}#${hash}`;
     const [selection, setSelection] = useState<{ route: string; group?: string }>();
     const expanded = collapsed ? undefined : selection?.route === route ? selection.group : active;
     const [favorites, setFavorites] = useFavoriteTools();
     const [favoritesExpanded, setFavoritesExpanded] = useState(true);
     const favoriteItems = favorites.flatMap((id) => TOOLS_BY_ID.get(id) ?? []);
-    const groups = favoriteItems.length
-        ? [
-              { id: FAVORITES_ID, group: 'Favorites', icon: StarIcon, items: favoriteItems },
-              ...GROUPS,
-          ]
-        : GROUPS;
+    const groups: NavigationGroup[] = [
+        ...(favoriteItems.length
+            ? [{ id: FAVORITES_ID, group: 'Favorites', icon: StarIcon, items: favoriteItems }]
+            : []),
+        ...NAVIGATION_GROUPS,
+    ];
     const id = useId();
     const mod = useModKey();
     const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -148,10 +188,13 @@ function ToolsNavigation({
             </div>
             <ul
                 aria-label="Favorites and tool categories"
-                className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-2"
+                className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-2 pb-2"
             >
                 {groups.map((group) => {
                     const isFavorites = group.id === FAVORITES_ID;
+                    const category = group.collection;
+                    const all = category ? allWorkflowsLink(category) : undefined;
+                    const count = navigationGroupCount(group);
                     const open = isFavorites
                         ? !collapsed && favoritesExpanded
                         : group.id === expanded;
@@ -164,10 +207,21 @@ function ToolsNavigation({
                                     'pb-2 after:mt-2 after:block after:border-t after:border-slate-200 dark:after:border-white/10',
                             )}
                         >
+                            {group.id === NAVIGATION_GROUPS[0].id && !collapsed && (
+                                <p
+                                    className="px-2.5 pt-1 pb-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                                    aria-hidden="true"
+                                >
+                                    Tools
+                                </p>
+                            )}
                             <button
                                 type="button"
                                 aria-expanded={open}
                                 aria-controls={listId}
+                                aria-label={
+                                    category ? `${group.group}, ${count} workflows` : undefined
+                                }
                                 title={collapsed ? group.group : undefined}
                                 onClick={() => {
                                     onExpand?.();
@@ -179,12 +233,21 @@ function ToolsNavigation({
                                 }}
                                 className={cn(
                                     ROW,
-                                    'w-full text-left',
+                                    GROUP_ROW,
                                     collapsed && 'justify-center px-0',
-                                    group.id === active && ACTIVE,
+                                    group.id === active && GROUP_ACTIVE,
                                 )}
                             >
-                                <HugeiconsIcon icon={group.icon} size={17} className="shrink-0" />
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        'grid size-[22px] shrink-0 place-items-center rounded-md ring-1 ring-inset ring-current/10',
+                                        categoryArt[group.id]?.color ??
+                                            'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+                                    )}
+                                >
+                                    <HugeiconsIcon icon={group.icon} size={14} />
+                                </span>
                                 <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>
                                     {group.group}
                                 </span>
@@ -194,13 +257,13 @@ function ToolsNavigation({
                                             aria-hidden
                                             className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
                                         >
-                                            {group.items.length}
+                                            {count}
                                         </span>
                                         <HugeiconsIcon
                                             icon={ArrowRight01Icon}
                                             size={14}
                                             className={cn(
-                                                'shrink-0 motion-safe:transition-transform',
+                                                'shrink-0 text-slate-500 motion-safe:transition-transform dark:text-slate-400',
                                                 open && 'rotate-90',
                                             )}
                                         />
@@ -211,14 +274,20 @@ function ToolsNavigation({
                                 id={listId}
                                 hidden={!open}
                                 className={cn(
-                                    'mt-1 ml-4 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/10',
+                                    'mt-1 ml-5 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/10',
                                     !isFavorites && 'mb-2',
                                 )}
                             >
                                 {open &&
                                     group.items.map((item) => {
-                                        const itemId = item.route?.params.tool;
-                                        const current = itemId === tool && itemId !== undefined;
+                                        const params = item.route?.params;
+                                        const itemId = params?.tool;
+                                        const itemTask =
+                                            params && 'task' in params ? params.task : undefined;
+                                        const current =
+                                            itemId === tool &&
+                                            itemId !== undefined &&
+                                            (!category || itemTask === taskSlug);
                                         const favorite =
                                             itemId !== undefined && favorites.includes(itemId);
                                         return (
@@ -235,13 +304,13 @@ function ToolsNavigation({
                                                     aria-current={current ? 'page' : undefined}
                                                     className={cn(
                                                         ROW,
-                                                        'min-h-8 flex-1 text-[13px] hover:bg-transparent dark:hover:bg-transparent',
+                                                        'min-h-8 flex-1 px-2 text-[13px] hover:bg-transparent lg:min-h-7 dark:hover:bg-transparent',
                                                         current && 'text-inherit dark:text-inherit',
                                                     )}
                                                 >
                                                     <span className="truncate">{item.name}</span>
                                                 </ToolLink>
-                                                {itemId && (
+                                                {itemId && !category && (
                                                     <Button
                                                         variant="ghost"
                                                         size="icon-sm"
@@ -282,6 +351,33 @@ function ToolsNavigation({
                                             </li>
                                         );
                                     })}
+                                {open && all && (
+                                    <li>
+                                        <Link
+                                            {...all.route}
+                                            onClick={navigate}
+                                            aria-current={
+                                                section === 'browse' && category === collection
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={cn(
+                                                ROW,
+                                                'min-h-8 px-2 text-[13px] lg:min-h-7',
+                                                section === 'browse' &&
+                                                    category === collection &&
+                                                    ACTIVE,
+                                            )}
+                                        >
+                                            {all.label}
+                                            <HugeiconsIcon
+                                                icon={ArrowRight01Icon}
+                                                size={14}
+                                                className="ml-auto shrink-0"
+                                            />
+                                        </Link>
+                                    </li>
+                                )}
                             </ul>
                         </li>
                     );

@@ -15,6 +15,17 @@ import { cn } from '@/lib/utils';
 export const SPLIT =
     'grid h-full min-h-[360px] gap-3 @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]';
 
+export const EVEN_SPLIT =
+    SPLIT + ' grid-rows-[repeat(2,minmax(320px,1fr))] @min-[70rem]/workspace:grid-rows-1';
+
+/** One card for file workflows, with an optional import section above the editing or result area. */
+export const FILE_WORKSPACE =
+    'flex min-h-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900 [&>[data-workspace-panel]]:rounded-none [&>[data-workspace-panel]]:border-0 [&>[data-workspace-panel]]:shadow-none [&>[data-workspace-panel]:first-child:not(:only-child)]:flex-none [&>[data-workspace-panel]+[data-workspace-panel]]:min-h-64 [&>[data-workspace-panel]+[data-workspace-panel]]:border-t [&>[data-workspace-panel]+[data-workspace-panel]]:border-slate-200 dark:[&>[data-workspace-panel]+[data-workspace-panel]]:border-white/10';
+
+export const WORKSPACE_DROP_ZONE = 'my-4 mx-auto w-[calc(100%-2rem)] max-w-2xl';
+
+export const DOCUMENT_EDITOR_HEIGHT = 'h-[min(45vh,24rem)] min-h-60';
+
 export const SHARE_PANES =
     'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
 
@@ -27,7 +38,13 @@ export const SHORTENER_HISTORY =
 export const PANEL_FOOTER =
     'flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400';
 
-/** A pane title stays to the left. Its controls wrap together at the right. */
+export const PANEL_HEADER_ROW =
+    'flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-[5px]';
+
+export const PANEL_SETTINGS =
+    'flex min-w-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/70 px-4 py-2 dark:border-white/10 dark:bg-white/3';
+
+/** Keep pane actions together at the end of the title row. */
 export function PaneControls({ children }: { children: ReactNode }) {
     return (
         <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">

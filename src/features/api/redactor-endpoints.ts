@@ -10,13 +10,18 @@ export const REDACTOR_ENDPOINTS: Endpoint[] = [
         task: 'redact-text',
         summary: 'Redact',
         description:
-            'Mask common credentials and email addresses. Review the output for sensitive values the patterns miss.',
+            'Mask common credentials, email addresses, optional phone and card numbers, and supplied names.',
         input: 'text',
         output: 'text',
         options: z
             .object({
                 style: z.enum(['mask', 'placeholder']).default('mask'),
                 personalData: z.boolean().default(false),
+                names: z
+                    .array(z.string().max(200))
+                    .max(100)
+                    .default([])
+                    .describe('Names to match as whole phrases'),
             })
             .strict(),
         secretReply: true,
@@ -24,6 +29,7 @@ export const REDACTOR_ENDPOINTS: Endpoint[] = [
             const { output, count } = redactText(input, {
                 style: options.style as RedactionStyle,
                 personalData: options.personalData === true,
+                names: options.names as string[],
             });
             return {
                 view: { kind: 'code', text: output, language: 'text' },

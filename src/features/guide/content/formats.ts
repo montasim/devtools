@@ -183,11 +183,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     markdown: {
-        intro: 'Preview Markdown as you write, get its HTML, or compare two drafts.',
+        intro: 'Write, preview, format, convert and inspect Markdown.',
         steps: [
             {
                 title: 'Pick a task',
-                body: 'Preview shows it rendered, To HTML gives the HTML code, Compare finds changed lines between two drafts.',
+                body: 'Preview renders your document as you write. Formatter tidies the source, Table of contents builds heading links, and Link extractor lists links, images and references.',
             },
             {
                 title: 'Write or paste',
@@ -199,14 +199,14 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Use the HTML',
-                body: 'To HTML gives the HTML for a web page or email; Copy or Download it from the result’s header.',
+                body: 'To HTML gives you clean HTML. HTML to Markdown converts in the other direction. Markdown to PDF opens your browser’s print dialog from Download.',
             },
             COMPARE_STEP,
         ],
         settings: [IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
         tips: [
             'It reads GitHub-flavoured Markdown (tables, task lists, strikethrough), and a single line break stays a line break.',
-            'The HTML is not cleaned: raw HTML in your Markdown is kept as it is.',
+            'Preview and To HTML keep common document markup and remove scripts, event handlers and unsafe link schemes.',
         ],
     },
     base64: {

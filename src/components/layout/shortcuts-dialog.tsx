@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui
 import { openShortcuts } from '@/stores/ui-store';
 
 import { Keys } from './search-command';
+import { SHORTCUTS } from './shortcuts';
 import { useModKey } from './use-mod-key';
 
 export function ShortcutsButton({
@@ -28,16 +29,6 @@ export function ShortcutsButton({
         </Button>
     );
 }
-
-/** Same rows and order as the prototype; `mod` becomes ⌘ on a Mac and Ctrl elsewhere. */
-const SHORTCUTS: [string, string[]][] = [
-    ['Search everything', ['mod', 'K']],
-    ['Copy result', ['mod', 'Shift', 'C']],
-    ['Save to library', ['mod', 'S']],
-    ['Import a file or URL', ['mod', 'O']],
-    ['Next / previous task', ['Alt', '↓', '/', '↑']],
-    ['Show this list', ['?']],
-];
 
 export function ShortcutsDialog({
     open,

@@ -4,12 +4,16 @@
  * (`openssh-key-v1`, unencrypted) and PKCS#8 PEM. The fingerprint is `ssh-keygen -l`'s SHA256 one.
  */
 
-export type SshType = 'ed25519' | 'rsa-3072' | 'rsa-4096';
+export type SshType = 'ed25519' | 'rsa-3072' | 'rsa-4096' | 'ecdsa-p256';
 export const SSH_TYPES: { value: SshType; label: string }[] = [
     { value: 'ed25519', label: 'Ed25519 (recommended)' },
     { value: 'rsa-3072', label: 'RSA 3072' },
     { value: 'rsa-4096', label: 'RSA 4096' },
 ];
+export const KEY_PAIR_TYPES = [
+    ...SSH_TYPES,
+    { value: 'ecdsa-p256', label: 'ECDSA P-256' },
+] as const satisfies readonly { value: SshType; label: string }[];
 
 /** The key material, so the comment and private key format can change without a new key. */
 export interface SshKey {
@@ -19,6 +23,9 @@ export interface SshKey {
     /** The private key's fields, in openssh-key-v1 order after the key type. */
     secret: Uint8Array[];
     pkcs8: Uint8Array;
+    spki: Uint8Array;
+    publicJwk: JsonWebKey;
+    privateJwk: JsonWebKey;
     /** The two equal check numbers at the start of the private section. */
     check: number;
     /** `SHA256:…`, as ssh-keygen -l shows it. */
@@ -68,7 +75,8 @@ const pem = (label: string, b: Uint8Array, width: number) =>
         .match(new RegExp(`.{1,${width}}`, 'g'))!
         .join('\n')}\n-----END ${label}-----\n`;
 
-const algName = (t: SshType) => (t === 'ed25519' ? 'ssh-ed25519' : 'ssh-rsa');
+const algName = (t: SshType) =>
+    t === 'ed25519' ? 'ssh-ed25519' : t === 'ecdsa-p256' ? 'ecdsa-sha2-nistp256' : 'ssh-rsa';
 
 /** Whether this browser makes Ed25519 keys (current Chrome, Firefox and Safari do). */
 export async function ed25519Supported() {
@@ -83,9 +91,8 @@ export async function ed25519Supported() {
 export async function generateSshKey(type: SshType): Promise<SshKey> {
     let blob: Uint8Array;
     let secret: Uint8Array[];
-    let pkcs8: Uint8Array;
+    let pair: CryptoKeyPair;
     if (type === 'ed25519') {
-        let pair: CryptoKeyPair;
         try {
             pair = (await subtle().generateKey({ name: 'Ed25519' }, true, [
                 'sign',
@@ -96,14 +103,13 @@ export async function generateSshKey(type: SshType): Promise<SshKey> {
                 'This browser can’t make Ed25519 keys. Update it, or pick RSA 3072 or 4096.',
             );
         }
-        const pub = new Uint8Array(await subtle().exportKey('raw', pair.publicKey));
-        pkcs8 = new Uint8Array(await subtle().exportKey('pkcs8', pair.privateKey));
-        // An Ed25519 PKCS#8 key ends with its 32-byte seed; OpenSSH keeps seed + public key
-        const seed = pkcs8.subarray(pkcs8.length - 32);
-        blob = concat([str('ssh-ed25519'), str(pub)]);
-        secret = [str(pub), str(concat([seed, pub]))];
+    } else if (type === 'ecdsa-p256') {
+        pair = await subtle().generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+            'sign',
+            'verify',
+        ]);
     } else {
-        const pair = (await subtle().generateKey(
+        pair = await subtle().generateKey(
             {
                 name: 'RSASSA-PKCS1-v1_5',
                 modulusLength: type === 'rsa-4096' ? 4096 : 3072,
@@ -112,9 +118,28 @@ export async function generateSshKey(type: SshType): Promise<SshKey> {
             },
             true,
             ['sign', 'verify'],
-        )) as CryptoKeyPair;
-        const jwk = await subtle().exportKey('jwk', pair.privateKey);
-        pkcs8 = new Uint8Array(await subtle().exportKey('pkcs8', pair.privateKey));
+        );
+    }
+    const [pkcs8Bytes, spki, publicJwk, privateJwk] = await Promise.all([
+        subtle().exportKey('pkcs8', pair.privateKey),
+        subtle().exportKey('spki', pair.publicKey),
+        subtle().exportKey('jwk', pair.publicKey),
+        subtle().exportKey('jwk', pair.privateKey),
+    ]);
+    const pkcs8 = new Uint8Array(pkcs8Bytes);
+    if (type === 'ed25519') {
+        const pub = fromBase64Url(publicJwk.x!);
+        // An Ed25519 PKCS#8 key ends with its 32-byte seed; OpenSSH keeps seed + public key
+        const seed = pkcs8.subarray(pkcs8.length - 32);
+        blob = concat([str('ssh-ed25519'), str(pub)]);
+        secret = [str(pub), str(concat([seed, pub]))];
+    } else if (type === 'ecdsa-p256') {
+        const point = new Uint8Array(await subtle().exportKey('raw', pair.publicKey));
+        const fields = [str('nistp256'), str(point)];
+        blob = concat([str(algName(type)), ...fields]);
+        secret = [...fields, mpint(fromBase64Url(privateJwk.d!))];
+    } else {
+        const jwk = privateJwk;
         const [n, e, d, p, q, qi] = [jwk.n, jwk.e, jwk.d, jwk.p, jwk.q, jwk.qi].map((v) =>
             fromBase64Url(v!),
         );
@@ -129,6 +154,9 @@ export async function generateSshKey(type: SshType): Promise<SshKey> {
         blob,
         secret,
         pkcs8,
+        spki: new Uint8Array(spki),
+        publicJwk,
+        privateJwk,
         check: globalThis.crypto.getRandomValues(new Uint32Array(1))[0],
         fingerprint: `SHA256:${toBase64(digest).replace(/=+$/, '')}`,
     };
@@ -163,6 +191,7 @@ export function openSshPrivate(k: SshKey, comment: string) {
 
 /** The private key as PKCS#8 PEM (BEGIN PRIVATE KEY), for tools other than OpenSSH. */
 export const pkcs8Pem = (k: SshKey) => pem('PRIVATE KEY', k.pkcs8, 64);
+export const spkiPem = (k: SshKey) => pem('PUBLIC KEY', k.spki, 64);
 
 export const typeLabel = (t: SshType) =>
-    SSH_TYPES.find((x) => x.value === t)!.label.replace(' (recommended)', '');
+    KEY_PAIR_TYPES.find((x) => x.value === t)!.label.replace(' (recommended)', '');

@@ -72,7 +72,16 @@ export function useWorkspace(task: TaskId) {
     const deferredB = useDeferredValue(compareB);
     // CSV reads with the chosen delimiter (auto-detected by default), SQL in the chosen dialect
     const { csvDelimiter, sqlDialect } = options;
-    const settings = useMemo(() => ({ csvDelimiter, sqlDialect }), [csvDelimiter, sqlDialect]);
+    const { preserveWhitespace } = def;
+    const settings = useMemo(
+        () => ({
+            csvDelimiter,
+            sqlDialect,
+            preserveWhitespace,
+            csvStrict: task === 'csv-validate',
+        }),
+        [csvDelimiter, sqlDialect, preserveWhitespace, task],
+    );
     // Read again once an on-demand engine (terser) is in
     const engine = useEngineReady(def.input);
     const read = useMemo(

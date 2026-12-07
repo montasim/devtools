@@ -66,12 +66,18 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 01234567
 export function fancyChart(query: string, group = 'all'): Card[] {
     return STYLE_DEFS.map((s) => {
         const map = extractCharMap(s.id);
+        // Reference previews must agree on the server and in the browser.
+        let seed = 1;
+        const random = () => {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            return seed / 2 ** 32;
+        };
         return {
             id: s.id,
             name: s.name,
             group: categorize(s.id),
             description: describeStyle(s.id),
-            text: s.transform(ALPHABET),
+            text: s.transform(ALPHABET, random),
             chart: map ? [...map.entries()] : undefined,
         };
     }).filter((c) => inGroup(c, group) && matches(c, query));

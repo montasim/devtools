@@ -4,11 +4,14 @@ import { SAMPLE_DATA_LIST } from '@legacy/sample/utils/sample-data';
 import type { Language } from '@/features/json/engine';
 import {
     DEFAULT_FIELDS,
+    DATASETS,
+    FORMATS,
+    type Dataset,
     FIELDS,
     type FieldId,
     type Format,
-    generate,
-    render,
+    generateDataset,
+    sampleExtension,
 } from '@/features/sample/fake';
 
 import type { Endpoint } from './endpoint';
@@ -23,6 +26,7 @@ const MIME: Record<Format, string> = {
     json: 'application/json',
     csv: 'text/csv',
     sql: 'application/sql',
+    typescript: 'text/plain',
 };
 const CATEGORIES = [
     'json',
@@ -60,10 +64,14 @@ export const SAMPLE_ENDPOINTS: Endpoint[] = [
         task: 'sample-generate',
         summary: 'Generate',
         description:
-            'Fake people and companies as JSON, CSV or SQL. The same seed always gives the same records; emails, phones and IPs are reserved for examples.',
+            'Synthetic people, companies, orders or products as JSON, CSV, SQL or TypeScript. The same seed always gives the same records.',
         input: 'none',
         output: (o) => o.format as Language,
         options: z.object({
+            dataset: z
+                .enum(DATASETS)
+                .default('people')
+                .describe('People fields are customizable; other datasets use their own schema'),
             fields: z
                 .array(z.enum(FIELD_IDS))
                 .min(1)
@@ -78,19 +86,23 @@ export const SAMPLE_ENDPOINTS: Endpoint[] = [
                 .describe('How many records (1–1000)'),
             seed: z.number().int().default(1).describe('The same seed gives the same records'),
             format: z
-                .enum(['json', 'csv', 'sql'])
+                .enum(FORMATS)
                 .default('json')
-                .describe('"json", "csv" or "sql"'),
+                .describe('"json", "csv", "sql" or "typescript"'),
         }),
         run: (o) => {
             const fields = FIELD_IDS.filter((id) => (o.fields as FieldId[]).includes(id));
             const format = o.format as Format;
-            const rows = generate(fields, o.count as number, o.seed as number);
-            const text = render(rows, fields, format);
+            const dataset = o.dataset as Dataset;
+            const {
+                columns,
+                records,
+                output: text,
+            } = generateDataset(dataset, fields, o.count as number, o.seed as number, format);
             return {
-                view: { kind: 'table', cols: fields, rows: rows as Record<string, string>[] },
+                view: { kind: 'table', cols: columns, rows: records },
                 copy: text,
-                filename: `people.${format}`,
+                filename: dataset + '.' + sampleExtension(format),
                 mime: MIME[format],
             };
         },

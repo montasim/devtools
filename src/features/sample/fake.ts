@@ -1,3 +1,7 @@
+import { toTypeScript } from '@/features/json/engine/convert';
+import { writeCsv } from '@/features/json/engine/csv';
+import { INSERT_DEFAULTS, jsonToInsert } from '@/features/data-tools/sql-insert';
+
 /*
  * Fake people and companies, the same for the same seed (so a saved or shared result reopens
  * identical). Nothing points at anyone real: emails and websites use the reserved example.*
@@ -180,11 +184,15 @@ const SQL_TYPE: Record<string, string> = {
     bool: 'BOOLEAN',
 };
 
-export const FORMATS = ['json', 'csv', 'sql'] as const;
+export const FORMATS = ['json', 'csv', 'sql', 'typescript'] as const;
 export type Format = (typeof FORMATS)[number];
+export const DATASETS = ['people', 'companies', 'orders', 'products'] as const;
+export type Dataset = (typeof DATASETS)[number];
+export const sampleExtension = (format: Format) => (format === 'typescript' ? 'ts' : format);
 
 export function render(rows: Record_[], fields: FieldId[], format: Format, table = 'people') {
     if (format === 'json') return JSON.stringify(rows, null, 2);
+    if (format === 'typescript') return toTypeScript(rows);
     if (format === 'csv')
         return [
             fields.join(','),
@@ -203,4 +211,84 @@ export function render(rows: Record_[], fields: FieldId[], format: Format, table
               .join(',\n')};`
         : '';
     return [create, insert].filter(Boolean).join('\n\n');
+}
+
+export function generateDataset(
+    dataset: Dataset,
+    fields: FieldId[],
+    count: number,
+    seed: number,
+    format: Format,
+) {
+    if (dataset === 'people') {
+        const records = fields.length ? generate(fields, count, seed) : [];
+        return {
+            columns: fields,
+            records,
+            output: records.length ? render(records, fields, format) : '',
+        };
+    }
+    const r = random(seed);
+    const people =
+        dataset === 'products'
+            ? []
+            : generate(['id', 'fullName', 'email', 'company', 'website', 'country'], count, seed);
+    const categories = ['Books', 'Office', 'Electronics', 'Home', 'Outdoors'];
+    const products = ['Notebook', 'Desk lamp', 'Cable', 'Water bottle', 'Organizer', 'Backpack'];
+    const records = Array.from(
+        { length: count },
+        (_, i): Record<string, string | number | boolean> => {
+            const person = people[i];
+            const category = pick(r, categories);
+            const product = pick(r, products);
+            const price = int(r, 450, 40_000) / 100;
+            const quantity = int(r, 1, 12);
+            switch (dataset) {
+                case 'companies':
+                    return {
+                        id: i + 1,
+                        name: person.company!,
+                        website: person.website!,
+                        country: person.country!,
+                        employees: int(r, 5, 4500),
+                    };
+                case 'orders':
+                    return {
+                        id: i + 1,
+                        customer: person.fullName!,
+                        email: person.email!,
+                        item: product,
+                        quantity,
+                        unitPrice: price,
+                        total: Math.round(price * 100 * quantity) / 100,
+                        status: pick(r, ['pending', 'paid', 'shipped', 'refunded']),
+                        orderedOn: new Date(Date.UTC(2026, 0, 1) - int(r, 0, 365) * 86_400_000)
+                            .toISOString()
+                            .slice(0, 10),
+                    };
+                case 'products':
+                    return {
+                        id: i + 1,
+                        name: product,
+                        category,
+                        price,
+                        sku: 'SKU-' + pad(i + 1, 5),
+                        inStock: r() >= 0.15,
+                    };
+            }
+        },
+    );
+    const columns = Object.keys(records[0] ?? {});
+    const output =
+        format === 'json'
+            ? JSON.stringify(records, null, 2)
+            : format === 'typescript'
+              ? toTypeScript(records)
+              : format === 'sql'
+                ? jsonToInsert(records, { ...INSERT_DEFAULTS, tableName: dataset })
+                : writeCsv(
+                      columns,
+                      records.map((row) => columns.map((key) => String(row[key]))),
+                  );
+    return { records, columns, output };
 }

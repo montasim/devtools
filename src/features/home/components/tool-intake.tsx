@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
 import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { detectFileFormat } from '@/features/library/file-format';
 import { fileDestinationName, useOpenFileInTool } from '@/features/library/file-routing';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
@@ -25,7 +26,7 @@ const INPUT_MODES: SegmentedItem<InputMode>[] = [
 export function ToolIntake() {
     const navigate = useNavigate();
     const openFile = useOpenFileInTool();
-    const picker = useRef<HTMLInputElement>(null);
+    const replacement = useRef<HTMLInputElement>(null);
     const [mode, setMode] = useState<InputMode>('file');
     const [text, setText] = useState('');
     const [selection, setSelection] = useState<{ file: File; format: DetectedFormat }>();
@@ -46,7 +47,7 @@ export function ToolIntake() {
         setError('');
     }
 
-    async function choose(files: FileList) {
+    async function choose(files: ArrayLike<File>) {
         if (busy || !files.length) return;
         setMode('file');
         setError('');
@@ -146,15 +147,6 @@ export function ToolIntake() {
                     className="min-h-8"
                 />
             </div>
-            <input
-                ref={picker}
-                type="file"
-                hidden
-                onChange={(event) => {
-                    if (event.currentTarget.files) void choose(event.currentTarget.files);
-                    event.currentTarget.value = '';
-                }}
-            />
             {mode === 'text' ? (
                 <textarea
                     aria-label="Paste text to find a tool"
@@ -184,31 +176,12 @@ export function ToolIntake() {
                     </div>
                 </div>
             ) : (
-                <Button
-                    variant="ghost"
-                    aria-label="Choose file"
-                    onClick={() => picker.current?.click()}
+                <FileDropZone
+                    onChooseFiles={(files) => void choose(files)}
                     disabled={busy}
-                    className={cn(
-                        'group h-auto min-h-28 flex-wrap justify-start gap-x-3 gap-y-2 whitespace-normal rounded-xl border border-dashed border-brand-300 bg-brand-50/50 px-3 py-3 text-left text-brand-900 hover:bg-brand-50 sm:px-4 dark:border-brand-500/40 dark:bg-brand-500/10 dark:text-brand-100 dark:hover:bg-brand-500/15',
-                        dragging && 'border-brand-500 bg-brand-100 dark:bg-brand-500/20',
-                    )}
-                >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-brand-200 bg-white text-brand-700 shadow-xs dark:border-brand-500/30 dark:bg-zinc-900 dark:text-brand-300">
-                        <HugeiconsIcon icon={FileUploadIcon} className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1 basis-24">
-                        <span className="block font-semibold">
-                            {dragging ? 'Release to detect format' : 'Drop a file here'}
-                        </span>
-                        <span className="mt-0.5 block text-xs leading-snug font-normal text-slate-600 dark:text-slate-300">
-                            PDFs, images, data, and text.
-                        </span>
-                    </span>
-                    <span className="rounded-lg border border-brand-200 bg-white px-2.5 py-1.5 text-xs font-medium text-brand-800 shadow-xs group-hover:border-brand-300 dark:border-brand-500/30 dark:bg-zinc-900 dark:text-brand-200">
-                        Choose file
-                    </span>
-                </Button>
+                    prompt="Drop a file here"
+                    hint="PDFs, images, data, and text."
+                />
             )}
             {error && (
                 <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
@@ -219,9 +192,19 @@ export function ToolIntake() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     {selectedFile && (
                         <div className="flex flex-wrap gap-2">
+                            <input
+                                ref={replacement}
+                                hidden
+                                type="file"
+                                onChange={(event) => {
+                                    const files = Array.from(event.currentTarget.files ?? []);
+                                    event.currentTarget.value = '';
+                                    void choose(files);
+                                }}
+                            />
                             <Button
                                 size="sm"
-                                onClick={() => picker.current?.click()}
+                                onClick={() => replacement.current?.click()}
                                 disabled={busy}
                             >
                                 Choose another file

@@ -1,0 +1,621 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { sizeLabel } from '@/features/image/image';
+import { CopyChip } from '@/features/json/components/result/cards-view';
+import { NoMatches } from '@/features/json/components/result/states';
+import { inspectLocalFile } from '@/features/security/local-file';
+import { downloadFile } from '@/features/security/components/local-file-page';
+import { Bar, EVEN_SPLIT, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { ToolError } from '@/features/security/components/security-results';
+import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
+import { WorkSkeleton } from '@/features/security/components/skeletons';
+
+import { processImages, contactSheet } from './file-images';
+import { FileInput } from './file-input';
+import {
+    compareFiles,
+    duplicates,
+    MAX_FILE_BYTES,
+    MAX_FILE_COUNT,
+    renamePaths,
+    safeArchivePath,
+    summarizeFiles,
+    uniquePaths,
+    zipSources,
+    type FileRow,
+    type SourceFile,
+} from './file-operations';
+import { FILE_DEFAULTS, FileSettings, type FileOptions } from './file-settings';
+import { HexViewer } from './hex-viewer';
+import { archiveReader, imageBatchTask, singleFileTask, type LocalFilesTask } from './specs';
+import { exportEntries, readZip } from './zip-reader';
+
+type Archive = Awaited<ReturnType<typeof readZip>>;
+interface Result {
+    rows: FileRow[];
+    summary?: string;
+    file?: File;
+    extra?: File;
+    archive?: Archive;
+}
+type SelectedFile = SourceFile & { slot?: number };
+
+async function runFiles(
+    task: LocalFilesTask,
+    sources: SourceFile[],
+    options: FileOptions,
+    paths: string[],
+    signal: AbortSignal,
+): Promise<Result> {
+    const first = sources[0].file;
+    switch (task) {
+        case 'file-type': {
+            const info = await inspectLocalFile(first);
+            return {
+                summary: info.signature,
+                rows: [
+                    { name: 'Detected MIME type', detail: info.detectedMime || 'Unknown' },
+                    { name: 'Browser-reported MIME type', detail: first.type || 'Unknown' },
+                    { name: 'File size', detail: sizeLabel(first.size) },
+                ],
+            };
+        }
+        case 'file-compare': {
+            const second = sources[1].file;
+            const offset = await compareFiles(first, second, signal);
+            return {
+                summary: offset === undefined ? 'Files are identical' : 'Files differ',
+                rows: [
+                    ...sources.map(({ path, file }) => ({
+                        name: path,
+                        detail: sizeLabel(file.size),
+                    })),
+                    ...(offset === undefined
+                        ? []
+                        : [
+                              {
+                                  name: 'First difference',
+                                  detail:
+                                      'Offset ' +
+                                      offset.toLocaleString() +
+                                      ' (0x' +
+                                      offset.toString(16) +
+                                      ')',
+                              },
+                          ]),
+                ],
+            };
+        }
+        case 'zip-extract':
+        case 'zip-browse': {
+            const archive = await readZip(first);
+            return { rows: [], archive };
+        }
+        case 'zip-create':
+        case 'file-rename': {
+            const archive =
+                task === 'file-rename'
+                    ? 'renamed-files'
+                    : options.archiveName.trim().replace(/\.zip$/i, '');
+            if (!archive || /[/\\]/.test(archive) || !safeArchivePath(archive + '.zip'))
+                throw new Error('Enter a valid archive name.');
+            const file = await zipSources(
+                sources,
+                paths,
+                archive + '.zip',
+                signal,
+                task !== 'zip-create' || options.compress,
+            );
+            return {
+                rows: sources.map(({ path, file }, i) => ({
+                    name: paths[i],
+                    detail: path + ' · ' + sizeLabel(file.size),
+                })),
+                file,
+            };
+        }
+        case 'file-folder':
+        case 'file-sizes': {
+            const summary =
+                sources.length +
+                ' files · ' +
+                sizeLabel(sources.reduce((bytes, entry) => bytes + entry.file.size, 0));
+            const groups = summarizeFiles(sources, task === 'file-folder' ? 'type' : 'folder');
+            return {
+                summary,
+                rows:
+                    task === 'file-folder'
+                        ? groups
+                        : [
+                              ...groups.map((group) => ({ ...group, name: group.name + '/' })),
+                              ...sources
+                                  .map(({ file, path }) => ({
+                                      name: path,
+                                      detail: sizeLabel(file.size),
+                                      bytes: file.size,
+                                  }))
+                                  .sort((a, b) => b.bytes - a.bytes),
+                          ],
+            };
+        }
+        case 'file-duplicates': {
+            const groups = await duplicates(sources, signal);
+            const reclaimable = groups.reduce(
+                (sum, group) => sum + (group.members.length - 1) * group.members[0].file.size,
+                0,
+            );
+            return {
+                summary:
+                    groups.length +
+                    ' duplicate groups · ' +
+                    sizeLabel(reclaimable) +
+                    ' in extra copies',
+                rows: groups.flatMap(({ digest, members }, index) => [
+                    {
+                        name: 'Group ' + (index + 1),
+                        detail: members.length + ' files · SHA-256 ' + digest,
+                    },
+                    ...members.map(({ path, file }) => ({
+                        name: path,
+                        detail: sizeLabel(file.size),
+                    })),
+                ]),
+            };
+        }
+        case 'image-batch':
+            return processImages(sources, options.batch, signal);
+        case 'image-contact-sheet':
+            return contactSheet(sources, options.sheet, signal);
+        default:
+            throw new Error('Choose a file to view its bytes.');
+    }
+}
+
+function ImagePreview({ file }: { file: File }) {
+    const [preview, setPreview] = useState<{ file: File; url: string }>();
+    useEffect(() => {
+        const url = URL.createObjectURL(file);
+        const frame = requestAnimationFrame(() => setPreview({ file, url }));
+        return () => {
+            cancelAnimationFrame(frame);
+            URL.revokeObjectURL(url);
+        };
+    }, [file]);
+    return (
+        preview?.file === file && (
+            <img
+                className="mx-auto max-w-full rounded border border-slate-200 dark:border-white/10"
+                src={preview.url}
+                alt="Generated image contact sheet"
+            />
+        )
+    );
+}
+
+function Rows({ rows }: { rows: FileRow[] }) {
+    return (
+        <dl className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+            {rows.map((row, index) => (
+                <div key={index} className="grid min-w-0 gap-1 px-4 py-2.5">
+                    <dt className="wrap-anywhere text-sm font-medium">{row.name}</dt>
+                    <dd className="wrap-anywhere text-xs text-slate-500">{row.detail}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
+const localText = (name: string, text: string) =>
+    new File([text + '\n'], name, { type: 'text/plain' });
+
+export default function FilesPage({ task }: { task: LocalFilesTask }) {
+    const [sources, setSources] = useState<SelectedFile[]>([]);
+    const [options, setOptions] = useState(FILE_DEFAULTS);
+    const [result, setResult] = useState<Result>();
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [query, setQuery] = useState('');
+    const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
+    const [extracted, setExtracted] = useState<File>();
+    const [version, setVersion] = useState(0);
+    const workRef = useRef<AbortController>(null);
+    const zipWork = archiveReader(task);
+    const configurable = task === 'zip-create' || task === 'file-rename' || imageBatchTask(task);
+    const hex = task === 'file-hex';
+    useEffect(() => () => workRef.current?.abort(), []);
+
+    function invalidate() {
+        workRef.current?.abort();
+        setResult(undefined);
+        setError('');
+        setBusy(false);
+        setExtracted(undefined);
+        setSelected(new Set());
+        setQuery('');
+        setVersion((value) => value + 1);
+    }
+
+    function add(incoming: SourceFile[], slot?: number) {
+        if (!incoming.length) return;
+        let next: SelectedFile[] = [...sources, ...incoming];
+        if (singleFileTask(task)) next = incoming.slice(0, 1);
+        if (task === 'file-compare') {
+            if (slot !== undefined || incoming.length === 1) {
+                const position = slot ?? (sources.some((source) => source.slot === 0) ? 1 : 0);
+                next = [
+                    ...sources.filter((source) => source.slot !== position),
+                    { ...incoming[0], slot: position },
+                ];
+            } else
+                next = incoming
+                    .slice(0, 2)
+                    .map((source, position) => ({ ...source, slot: position }));
+            next.sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
+        }
+        const limit = imageBatchTask(task) ? 100 : MAX_FILE_COUNT;
+        if (next.length > limit) {
+            setError('Choose at most ' + limit.toLocaleString() + ' files.');
+            return;
+        }
+        const readsAll = configurable || task === 'file-duplicates';
+        if (
+            readsAll &&
+            next.reduce((bytes, source) => bytes + source.file.size, 0) > MAX_FILE_BYTES
+        ) {
+            setError('Choose files totaling up to 160 MB.');
+            return;
+        }
+        invalidate();
+        setSources(next);
+    }
+
+    let paths: string[] = [];
+    let pathError = '';
+    try {
+        if (task === 'file-rename') paths = renamePaths(sources, options.rename);
+        else if (task === 'zip-create') paths = uniquePaths(sources.map((source) => source.path));
+    } catch (error) {
+        pathError = (error as Error).message;
+    }
+
+    async function perform(action: (signal: AbortSignal) => Promise<void>) {
+        const work = new AbortController();
+        workRef.current?.abort();
+        workRef.current = work;
+        setError('');
+        setBusy(true);
+        try {
+            await action(work.signal);
+        } catch (error) {
+            if (!work.signal.aborted) setError((error as Error).message);
+        } finally {
+            if (!work.signal.aborted) setBusy(false);
+        }
+    }
+
+    function run() {
+        setExtracted(undefined);
+        setSelected(new Set());
+        setQuery('');
+        void perform(async (signal) => {
+            const next = await runFiles(task, sources, options, paths, signal);
+            if (signal.aborted) return;
+            setResult(next);
+            setVersion((value) => value + 1);
+        });
+    }
+
+    const archive = result?.archive;
+    const needle = query.trim().toLowerCase();
+    const archiveRows =
+        archive?.entries
+            .map((entry, index) => ({ entry, index }))
+            .filter(({ entry }) => entry.name.toLowerCase().includes(needle)) ?? [];
+    const visible = archiveRows.filter(({ entry }) => entry.extractable).map(({ index }) => index);
+    const allSelected = visible.length > 0 && visible.every((index) => selected.has(index));
+    const rows =
+        result?.rows ??
+        (paths.length
+            ? sources.map((source, index) => ({
+                  name: paths[index],
+                  detail: source.path + ' · ' + sizeLabel(source.file.size),
+              }))
+            : []);
+    const filtered = rows.filter(({ name, detail }) =>
+        (name + ' ' + detail).toLowerCase().includes(needle),
+    );
+    const outputFiles = [extracted ?? result?.file, result?.extra].filter((file): file is File =>
+        Boolean(file),
+    );
+    const listing = archive?.entries
+        .map((entry) => entry.name + '\t' + entry.size + '\t' + entry.packed)
+        .join('\n');
+    const report =
+        listing !== undefined
+            ? 'Path\tBytes\tCompressed bytes\n' + listing
+            : result && !result.file
+              ? [result.summary, ...rows.map(({ name, detail }) => name + ': ' + detail)]
+                    .filter(Boolean)
+                    .join('\n')
+              : '';
+    const formats = outputFiles.map(downloadFile);
+    if (report && !formats.length)
+        formats.push(
+            downloadFile(localText(zipWork ? 'zip-entries.tsv' : 'file-report.txt', report)),
+        );
+    const canRun = sources.length >= (task === 'file-compare' ? 2 : 1) && !busy && !pathError;
+    const actionLabel =
+        task === 'zip-create'
+            ? 'Create ZIP'
+            : task === 'file-rename'
+              ? 'Package renamed files'
+              : task === 'image-batch'
+                ? 'Process images'
+                : task === 'image-contact-sheet'
+                  ? 'Build sheet'
+                  : task === 'file-compare'
+                    ? 'Compare files'
+                    : zipWork
+                      ? 'Open ZIP'
+                      : task === 'file-type'
+                        ? 'Detect file type'
+                        : 'Analyze files';
+    const action = (
+        <Button variant="primary" size="sm" disabled={!canRun} onClick={run}>
+            {actionLabel}
+        </Button>
+    );
+
+    function extract(indices: number[]) {
+        if (!archive || !indices.length) return;
+        void perform(async (signal) => {
+            const file = await exportEntries(
+                sources[0].file,
+                indices.map((index) => archive.entries[index]),
+                archive.start,
+                signal,
+            );
+            if (!signal.aborted) setExtracted(file);
+        });
+    }
+
+    function toggle(indices: number[], checked: boolean) {
+        setSelected((previous) => {
+            const next = new Set(previous);
+            for (const index of indices) {
+                if (checked) next.add(index);
+                else next.delete(index);
+            }
+            return next;
+        });
+    }
+
+    const image = imageBatchTask(task);
+    const renderResult = (importButton?: ReactNode, source?: ReactNode) =>
+        hex && sources[0] ? (
+            <HexViewer key={version} file={sources[0].file} />
+        ) : (
+            <Panel
+                title={
+                    zipWork
+                        ? 'Archive contents'
+                        : task === 'file-rename'
+                          ? 'Rename preview'
+                          : 'Result'
+                }
+                fill
+                guide="files-result"
+                settings={
+                    configurable && (
+                        <FileSettings
+                            task={task}
+                            options={options}
+                            onChange={(next) => {
+                                invalidate();
+                                setOptions(next);
+                            }}
+                        />
+                    )
+                }
+                actions={
+                    <>
+                        {importButton}
+                        {configurable && action}
+                        {report && (
+                            <CopyChip
+                                text={report}
+                                what={archive ? 'archive listing' : 'file report'}
+                            />
+                        )}
+                        {formats.length > 0 && <SplitDownload formats={formats} />}
+                    </>
+                }
+            >
+                {(error || pathError) && <ToolError message={error || pathError} />}
+                {(archive || rows.length > 3) && (
+                    <Bar
+                        actions={
+                            task === 'zip-extract' ? (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={busy || !selected.size}
+                                    onClick={() => extract([...selected])}
+                                >
+                                    Extract selected
+                                    {selected.size ? ' (' + selected.size + ')' : ''}
+                                </Button>
+                            ) : undefined
+                        }
+                    >
+                        <Input
+                            type="search"
+                            aria-label="Filter results"
+                            placeholder={archive ? 'Filter entries' : 'Filter results'}
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            className="w-52 max-w-full"
+                        />
+                    </Bar>
+                )}
+                {source}
+                {image && !sources.length ? null : busy ? (
+                    <WorkSkeleton
+                        kind={task === 'image-contact-sheet' ? 'image' : 'files'}
+                        label="Processing local files"
+                    />
+                ) : (
+                    <Motion
+                        motionKey={String(version) + (result ? ':result' : ':idle')}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
+                        {extracted && (
+                            <div
+                                role="status"
+                                className="border-b border-slate-100 px-4 py-2 text-sm text-brand-700 dark:border-white/10 dark:text-brand-300"
+                            >
+                                Ready to download · {extracted.name}
+                            </div>
+                        )}
+                        {result?.summary && (
+                            <p className="px-4 py-3 text-sm font-semibold">{result.summary}</p>
+                        )}
+                        {task === 'image-contact-sheet' && result?.file && (
+                            <div className="p-4">
+                                <ImagePreview file={result.file} />
+                            </div>
+                        )}
+                        {archive ? (
+                            archiveRows.length ? (
+                                <>
+                                    {task === 'zip-extract' && visible.length > 0 && (
+                                        <label className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-xs dark:border-white/10">
+                                            <Checkbox
+                                                checked={allSelected}
+                                                ref={(node) => {
+                                                    if (node)
+                                                        node.indeterminate =
+                                                            !allSelected &&
+                                                            visible.some((index) =>
+                                                                selected.has(index),
+                                                            );
+                                                }}
+                                                onCheckedChange={(checked) =>
+                                                    toggle(visible, checked === true)
+                                                }
+                                            />
+                                            Select visible entries
+                                        </label>
+                                    )}
+                                    <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+                                        {archiveRows.map(({ entry, index }) => (
+                                            <li
+                                                key={index}
+                                                className="flex items-center gap-2 px-4 py-2"
+                                            >
+                                                {task === 'zip-extract' && entry.extractable && (
+                                                    <Checkbox
+                                                        aria-label={'Select ' + entry.name}
+                                                        checked={selected.has(index)}
+                                                        onCheckedChange={(checked) =>
+                                                            toggle([index], checked === true)
+                                                        }
+                                                    />
+                                                )}
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="wrap-anywhere text-sm font-medium">
+                                                        {entry.name}
+                                                    </p>
+                                                    <p className="text-xs text-slate-500">
+                                                        {entry.directory
+                                                            ? 'Folder'
+                                                            : sizeLabel(entry.size) +
+                                                              ' · ' +
+                                                              sizeLabel(entry.packed) +
+                                                              ' compressed · ' +
+                                                              (entry.method === 0
+                                                                  ? 'Stored'
+                                                                  : entry.method === 8
+                                                                    ? 'Deflate'
+                                                                    : 'Method ' + entry.method)}
+                                                        {!entry.directory &&
+                                                            !entry.extractable &&
+                                                            ' · Extraction unavailable'}
+                                                    </p>
+                                                </div>
+                                                {task === 'zip-extract' && entry.extractable && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        aria-label={'Extract ' + entry.name}
+                                                        onClick={() => extract([index])}
+                                                    >
+                                                        Extract
+                                                    </Button>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            ) : (
+                                <NoMatches
+                                    title={needle ? 'No matching entries' : 'This ZIP is empty'}
+                                >
+                                    {needle
+                                        ? 'Try a different file or folder name.'
+                                        : 'Open another ZIP to view its files.'}
+                                </NoMatches>
+                            )
+                        ) : filtered.length ? (
+                            <Rows rows={filtered} />
+                        ) : result || needle ? (
+                            <NoMatches
+                                title={
+                                    !needle && task === 'file-duplicates'
+                                        ? 'No duplicate files'
+                                        : 'No matching results'
+                                }
+                            >
+                                {needle
+                                    ? 'Clear or change the filter.'
+                                    : 'Choose other files to check.'}
+                            </NoMatches>
+                        ) : (
+                            <Empty
+                                task={task}
+                                title={
+                                    task === 'file-rename'
+                                        ? 'Renamed files will appear here'
+                                        : 'Results will appear here'
+                                }
+                            >
+                                {hex
+                                    ? 'Choose a source file to view its bytes.'
+                                    : 'Choose your files to get started.'}
+                            </Empty>
+                        )}
+                    </Motion>
+                )}
+            </Panel>
+        );
+    return (
+        <div className={image ? FILE_WORKSPACE : EVEN_SPLIT} data-enter-group>
+            <FileInput
+                task={task}
+                sources={sources}
+                actions={!hex && !configurable ? action : undefined}
+                onAdd={add}
+                onError={setError}
+                onRemove={(index) => {
+                    invalidate();
+                    setSources(sources.filter((_, current) => current !== index));
+                }}
+                render={image ? renderResult : undefined}
+            />
+            {!image && renderResult()}
+        </div>
+    );
+}

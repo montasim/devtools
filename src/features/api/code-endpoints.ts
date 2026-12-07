@@ -5,7 +5,8 @@ import { AI_CLEAN_STEPS, DEFAULT_AI_STEPS } from '@/features/json/engine/ai-text
 import { CLEAN_STEPS, TEXT_CASES } from '@/features/json/engine/text';
 import type { TaskOptions } from '@/features/json/tasks/options';
 import type { TaskResult } from '@/features/json/tasks/run-task';
-import { escapeRows, matchRegex, replaceRegex } from '@/features/utilities/regex';
+import { escapeRegex, escapeRows, matchRegex, replaceRegex } from '@/features/utilities/regex';
+import { TEXT_OPERATION_ENDPOINTS } from './text-operations-endpoints';
 
 import {
     bytes,
@@ -365,6 +366,7 @@ export const TEXT_ENDPOINTS: Endpoint[] = [
             },
         },
     },
+    ...TEXT_OPERATION_ENDPOINTS,
 ];
 
 // ---------- Regex tester ----------
@@ -384,7 +386,10 @@ const REGEX_TIMEOUT_MS = 1000;
 type Vm = typeof import('node:vm');
 let vm: Vm | undefined;
 /** Run on the server with a time limit (a catastrophic pattern would block every other call). */
-function limited<T>(work: () => T): T {
+export async function readyRegex() {
+    vm ??= await import('node:vm');
+}
+export function limited<T>(work: () => T): T {
     if (!vm) throw new Error('Still starting; try again.');
     try {
         return vm.runInNewContext('work()', { work }, { timeout: REGEX_TIMEOUT_MS }) as T;
@@ -408,6 +413,11 @@ export const REGEX_ENDPOINTS: Endpoint[] = [
         inputAbout: 'The text to search',
         options: z.object({
             pattern: z.string().min(1).describe('The pattern, without slashes: \\d{3}-\\d{4}'),
+            literal: z.boolean().default(false).describe('Search and replace plain text'),
+            deleteMatches: z
+                .boolean()
+                .default(false)
+                .describe('Replace matched text with an empty string'),
             flags: z
                 .string()
                 .regex(/^(?!.*(.).*\1)[gimsuy]*$/, 'flags: each of g, i, m, s, u, y at most once')
@@ -420,16 +430,18 @@ export const REGEX_ENDPOINTS: Endpoint[] = [
                     'Replace each match with this ($1, $<name>, $&); leave out to only match',
                 ),
         }),
-        ready: async () => {
-            vm ??= await import('node:vm');
-        },
+        ready: readyRegex,
         run: (o, text) => {
-            const pattern = o.pattern as string;
+            const literal = o.literal === true;
+            const pattern = literal ? escapeRegex(o.pattern as string) : (o.pattern as string);
             const flags = o.flags as string;
-            const by = o.replace as string;
+            const by = o.deleteMatches ? '' : (o.replace as string);
             const { matches, error } = limited(() => matchRegex(pattern, flags, text));
             if (error) throw new Error(`This pattern doesn’t compile: ${error}`);
-            const replaced = by ? limited(() => replaceRegex(pattern, flags, text, by)) : null;
+            const replaced =
+                by || o.deleteMatches
+                    ? limited(() => replaceRegex(pattern, flags, text, by, literal))
+                    : null;
             return carrying(
                 [
                     `/${pattern}/${flags}`,

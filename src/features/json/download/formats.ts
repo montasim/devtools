@@ -16,6 +16,7 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 
 import { fileBase, fileExt } from '@/lib/download';
+import { makePlainPdf, supportsPlainPdf } from '@/features/pdf/plain-text-pdf';
 
 import {
     formatJson,
@@ -92,6 +93,34 @@ export function formatsFor(
     const content = copy ?? '';
     const list: DownloadFormat[] = [];
     const isCompare = view.kind === 'compare';
+    if (result.printHtml !== undefined) {
+        const fragment = result.printHtml;
+        const direct = result.plainPdf && supportsPlainPdf(content);
+        const print: DownloadFormat = {
+            id: 'print-pdf',
+            group: 'Documents',
+            label: 'Print / Save as PDF',
+            hint: 'Open your browser’s print dialog',
+            icon: Pdf01Icon,
+            file: filename,
+            isDefault: !direct,
+            print: () => markdownPage(fragment, { title: base }),
+        };
+        if (!direct) return [print];
+        return [
+            {
+                id: 'pdf',
+                group: 'Documents',
+                label: 'PDF file',
+                hint: 'Download a paginated PDF',
+                icon: Pdf01Icon,
+                file: filename,
+                isDefault: true,
+                build: async () => ({ data: await makePlainPdf(content), mime: 'application/pdf' }),
+            },
+            print,
+        ];
+    }
     // XML and YAML results (their Tree view copies XML / YAML) are drawn as XML in pages, images and Word
     const language: Language =
         view.kind === 'code'

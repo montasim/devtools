@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { markdownStats } from '@/features/json/engine';
 
-import { compareParts, type Endpoint, noOptions } from './endpoint';
+import { compareParts, type Endpoint, noOptions, output } from './endpoint';
 
 /** The Markdown tool's REST API (/api/v1/tools/markdown/<slug>): one endpoint per task on the page. */
 
@@ -45,6 +45,66 @@ export const MARKDOWN_ENDPOINTS: Endpoint[] = [
             result: {
                 output: '<h1>Notes</h1>\n<p>Some <strong>bold</strong> text and a <a href="https://example.com">link</a>.</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>',
             },
+        },
+    },
+    {
+        slug: 'from-html',
+        task: 'md-from-html',
+        summary: 'HTML to Markdown',
+        description: 'Convert sanitized HTML into Markdown.',
+        input: 'text',
+        inputAbout: 'HTML text',
+        output: 'markdown',
+        options: noOptions,
+        shape: output,
+        example: {
+            body: { input: '<h1>Notes</h1><p>A <strong>bold</strong> line.</p>' },
+            result: { output: '# Notes\n\nA **bold** line.' },
+        },
+    },
+    {
+        slug: 'format',
+        task: 'md-format',
+        summary: 'Formatter',
+        description: 'Normalize Markdown headings, bullet styles and spacing.',
+        input: 'text',
+        inputAbout: about,
+        output: 'markdown',
+        options: noOptions,
+        shape: output,
+        example: {
+            body: { input: 'Notes\n=====\n\n* apples' },
+            result: { output: '# Notes\n\n- apples\n' },
+        },
+    },
+    {
+        slug: 'toc',
+        task: 'md-toc',
+        summary: 'Table of contents',
+        description: 'Generate a Markdown table of contents with GitHub-style anchors.',
+        input: 'text',
+        inputAbout: about,
+        output: 'markdown',
+        options: noOptions,
+        shape: output,
+        example: {
+            body: { input: '# Notes\n\n## More notes' },
+            result: { output: '- [Notes](#notes)\n  - [More notes](#more-notes)' },
+        },
+    },
+    {
+        slug: 'links',
+        task: 'md-links',
+        summary: 'Link extractor',
+        description: 'List links, images and references as tab-separated text.',
+        input: 'text',
+        inputAbout: about,
+        output: 'text',
+        options: noOptions,
+        shape: output,
+        example: {
+            body: { input: '[Example](https://example.com)' },
+            result: { output: 'Type\tLabel\tURL\nLink\tExample\thttps://example.com' },
         },
     },
     {

@@ -280,12 +280,26 @@ export function generateTetradicPalette(baseHsl: HSL): ColorState[] {
 }
 
 export type PaletteMode =
-    'shades' | 'analogous' | 'complementary' | 'triadic' | 'split-complementary' | 'tetradic';
+    | 'shades'
+    | 'tints'
+    | 'darker'
+    | 'analogous'
+    | 'complementary'
+    | 'triadic'
+    | 'split-complementary'
+    | 'tetradic';
 
 export function generatePaletteByMode(baseHsl: HSL, mode: PaletteMode): ColorState[] {
     switch (mode) {
         case 'shades':
             return generatePalette(baseHsl);
+        case 'tints':
+        case 'darker': {
+            const end = mode === 'tints' ? 100 : 0;
+            return Array.from({ length: 10 }, (_, index) =>
+                colorFromHsl({ ...baseHsl, l: baseHsl.l + ((end - baseHsl.l) * index) / 9 }),
+            );
+        }
         case 'analogous':
             return generateAnalogousPalette(baseHsl);
         case 'complementary':

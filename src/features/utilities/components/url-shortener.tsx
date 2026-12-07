@@ -530,8 +530,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                     )}
                     {!current ? (
                         <Empty task="url-shorten" title="Shorten a link">
-                            Paste a long link in the bar above and press Shorten. The short link is
-                            copied for you, gets a QR code, and counts its clicks.
+                            Paste a URL above and select Shorten to get a link and QR code.
                         </Empty>
                     ) : (
                         <div className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto">
@@ -564,16 +563,18 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                             {query ? `${matchCount} of ${links.length}` : links.length}
                         </span>
                     </header>
-                    <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
-                        <TextBox
-                            label="Search short links"
-                            icon={Search01Icon}
-                            type="search"
-                            value={search}
-                            onChange={searchHistory}
-                            placeholder="Search URLs or codes"
-                        />
-                    </div>
+                    {links.length > 0 && (
+                        <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
+                            <TextBox
+                                label="Search short links"
+                                icon={Search01Icon}
+                                type="search"
+                                value={search}
+                                onChange={searchHistory}
+                                placeholder="Search URLs or codes"
+                            />
+                        </div>
+                    )}
                     <div
                         ref={historyList}
                         className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto"

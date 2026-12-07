@@ -1,3 +1,5 @@
+import { escapeRegex } from '@/features/utilities/regex';
+
 const MASK = '[REDACTED]';
 
 /** Common credential formats plus values in named fields. Keep delimiters and JSON quotes. */
@@ -22,6 +24,7 @@ export type RedactionStyle = (typeof REDACTION_STYLES)[number]['value'];
 export interface RedactionOptions {
     style?: RedactionStyle;
     personalData?: boolean;
+    names?: string[];
 }
 
 const PLACEHOLDER = /<REDACTED_\d+>/g;
@@ -46,7 +49,7 @@ export function restoreRedacted(text: string, originals: ReadonlyMap<string, str
 
 export function redactText(
     input: string,
-    { style = 'mask', personalData = false }: RedactionOptions = {},
+    { style = 'mask', personalData = false, names = [] }: RedactionOptions = {},
 ) {
     let count = 0;
     let next = 1;
@@ -88,5 +91,17 @@ export function redactText(
         output = output
             .replace(CARD, (value) => (validCard(value) ? mask(value) : value))
             .replace(PHONE, mask);
+    const namesToMask = [...new Set(names.map((name) => name.trim()).filter(Boolean))]
+        .sort((a, b) => b.length - a.length)
+        .map((name) => name.split(/\s+/).map(escapeRegex).join('[ \\t]+'));
+    if (namesToMask.length) {
+        const pattern =
+            '\\[REDACTED\\]|<REDACTED_\\d+>|(?<![\\p{L}\\p{M}\\p{N}_])(' +
+            namesToMask.join('|') +
+            ')(?![\\p{L}\\p{M}\\p{N}_])';
+        output = output.replace(new RegExp(pattern, 'giu'), (match, name: string | undefined) =>
+            name ? mask(match) : match,
+        );
+    }
     return { output, count, originals };
 }

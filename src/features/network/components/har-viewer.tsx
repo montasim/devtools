@@ -1,3 +1,4 @@
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
@@ -9,7 +10,7 @@ import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { NoMatches } from '@/features/json/components/result/states';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { type Operation } from '@/features/security/components/security-workspace';
-import { Bar, Card, Empty, Motion } from '@/features/security/components/security-ui';
+import { Bar, Card, Motion } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { readHar, timingHar, type HarRequest } from '../har';
@@ -130,9 +131,13 @@ export default function HarViewer({ operation }: { operation: Operation }) {
                         <ToolError message={error} />
                     </div>
                 ) : !capture ? (
-                    <Empty task="har-view" title="Requests will appear here">
-                        Open a HAR file exported from your browser’s Network panel.
-                    </Empty>
+                    <FileDropZone
+                        className="m-4"
+                        accept=".har,.json"
+                        onChooseFiles={([file]) => void open(file)}
+                        prompt="Drop a HAR file here"
+                        hint="HAR files up to 5 MB."
+                    />
                 ) : !filtered.length ? (
                     <NoMatches
                         title={capture.length ? 'No requests match' : 'No requests in this capture'}

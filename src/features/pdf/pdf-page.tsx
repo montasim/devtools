@@ -1,4 +1,6 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
+import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
+import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
 import {
@@ -9,7 +11,7 @@ import {
     RotateRight01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
@@ -21,7 +23,7 @@ import { useDownload } from '@/features/json/download/use-download';
 import { zip } from '@/features/image/image';
 import { NoMatches } from '@/features/json/components/result/states';
 import { ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Empty, Motion, Panel, SPLIT } from '@/features/security/components/security-ui';
+import { BarSelect, Motion, Panel } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { buildPdf, pdfPages, readPdfSource, type PdfPage } from './pdf';
@@ -29,7 +31,6 @@ import { PDF_MAX_BYTES, PDF_MAX_PAGES } from './limits';
 import { openPdf, renderPdfPage } from './pdf-render';
 
 const DPI = ['72', '150', '300'].map((value) => ({ value, label: value + ' DPI' }));
-const task = 'pdf-pages';
 const message = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 const pageFile = (index: number, extension: string) =>
     'page-' + String(index + 1).padStart(3, '0') + '.' + extension;
@@ -96,6 +97,7 @@ export default function PdfPage() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [dpi, setDpi] = useState('150');
+    const draggedPage = useRef<string>(null);
     const download = useDownload();
     const selected = pages.filter((page) => page.selected);
     const preview = pages.find(({ id }) => id === focused) ?? pages[0];
@@ -189,17 +191,45 @@ export default function PdfPage() {
     }
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div
+            data-enter-group
+            className={FILE_WORKSPACE}
+            onDragOver={(event) => {
+                if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+            }}
+            onDrop={(event) => {
+                if (!event.dataTransfer.files.length) return;
+                event.preventDefault();
+                void add(Array.from(event.dataTransfer.files));
+            }}
+        >
             <Panel
                 fill
-                title="Pages"
-                guide="pdf-arrange"
+                title="Preview"
+                guide="pdf-export"
                 actions={
-                    <PaneImportButton
-                        disabled={loading}
-                        guide="pdf-open"
-                        onClick={() => setImportOpen(true)}
-                    />
+                    <>
+                        <PaneImportButton
+                            disabled={loading}
+                            guide="pdf-open"
+                            onClick={() => setImportOpen(true)}
+                        />
+                        <DownloadButton
+                            formats={formats}
+                            disabled={loading || !selected.length}
+                            onPick={download.start}
+                        />
+                    </>
+                }
+                settings={
+                    <>
+                        <BarSelect
+                            label="Image resolution"
+                            value={dpi}
+                            onChange={setDpi}
+                            options={DPI}
+                        />
+                    </>
                 }
             >
                 <ImportDialog
@@ -221,14 +251,55 @@ export default function PdfPage() {
                 {loading ? (
                     <WorkSkeleton kind="report" label="Reading files" />
                 ) : !pages.length ? (
-                    <Empty task={task} title="Pages will appear here">
-                        Add PDFs or images to arrange and export their pages.
-                    </Empty>
+                    <div data-guide="pdf-arrange" className="flex min-h-64 flex-1 items-center">
+                        <FileDropZone
+                            className={WORKSPACE_DROP_ZONE}
+                            accept=".pdf,application/pdf,image/*"
+                            multiple
+                            onChooseFiles={(files) => void add(files)}
+                            prompt="Drop PDFs or images here"
+                            hint={`Up to ${formatImportLimit(PDF_MAX_BYTES)} total`}
+                        />
+                    </div>
                 ) : (
-                    <div className="sec-cascade divide-y divide-slate-200 dark:divide-white/10">
+                    <div
+                        data-guide="pdf-arrange"
+                        className="sec-cascade max-h-52 shrink-0 overflow-y-auto border-b border-slate-200 divide-y divide-slate-200 dark:divide-white/10"
+                    >
                         {pages.map((page, index) => (
                             <div
                                 key={page.id}
+                                draggable
+                                onDragStart={(event) => {
+                                    draggedPage.current = page.id;
+                                    event.dataTransfer.effectAllowed = 'move';
+                                    event.dataTransfer.setData('text/x-devtools-pdf-page', page.id);
+                                }}
+                                onDragOver={(event) => {
+                                    if (draggedPage.current) event.preventDefault();
+                                }}
+                                onDrop={(event) => {
+                                    if (!draggedPage.current) return;
+                                    event.preventDefault();
+                                    const from = draggedPage.current;
+                                    draggedPage.current = null;
+                                    setPages((current) => {
+                                        const source = current.findIndex(
+                                            (item) => item.id === from,
+                                        );
+                                        const target = current.findIndex(
+                                            (item) => item.id === page.id,
+                                        );
+                                        if (source < 0 || target < 0 || source === target)
+                                            return current;
+                                        const next = current.slice();
+                                        next.splice(target, 0, next.splice(source, 1)[0]);
+                                        return next;
+                                    });
+                                }}
+                                onDragEnd={() => {
+                                    draggedPage.current = null;
+                                }}
                                 className="flex flex-wrap items-center gap-2 px-3 py-2"
                             >
                                 <Checkbox
@@ -294,36 +365,8 @@ export default function PdfPage() {
                         ))}
                     </div>
                 )}
-            </Panel>
-            <Panel
-                fill
-                title="Preview"
-                guide="pdf-export"
-                actions={
-                    <DownloadButton
-                        formats={formats}
-                        disabled={loading || !selected.length}
-                        onPick={download.start}
-                    />
-                }
-                settings={
-                    <>
-                        <BarSelect
-                            label="Image resolution"
-                            value={dpi}
-                            onChange={setDpi}
-                            options={DPI}
-                        />
-                    </>
-                }
-            >
-                {loading ? (
-                    <WorkSkeleton kind="report" label="Preparing the preview" />
-                ) : !preview ? (
-                    <Empty task={task} title="Preview will appear here">
-                        Add a file, then select a page in the list.
-                    </Empty>
-                ) : !selected.length ? (
+
+                {loading || !preview ? null : !selected.length ? (
                     <NoMatches title="No pages selected">
                         Select a page to enable downloads.
                     </NoMatches>

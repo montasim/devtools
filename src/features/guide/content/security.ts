@@ -34,6 +34,10 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Also match common North American phone formats and numbers that pass a card checksum.',
             },
             {
+                name: 'Names to mask',
+                about: 'Enter names separated by commas. Whole names match regardless of capitalization.',
+            },
+            {
                 name: 'Restore placeholders',
                 about: 'Paste a reply containing the exact labels. Restored text and original values stay in this page’s memory.',
             },
@@ -160,7 +164,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     hash: {
-        intro: 'Work out the MD5, SHA-1, SHA-256 and SHA-512 digests of a message, or keyed HMAC digests.',
+        intro: 'Work out the MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests of a message, or keyed HMAC digests.',
         steps: [
             {
                 title: 'Enter the message',
@@ -172,7 +176,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the digests',
-                body: 'Generate shows MD5, SHA-1, SHA-256 and SHA-512; HMAC shows HMAC-SHA256, HMAC-SHA1 and HMAC-SHA512. They update as you type, each with its own Copy.',
+                body: 'Generate shows MD5, SHA-1, SHA-256, SHA-384 and SHA-512. HMAC shows SHA-1, SHA-256, SHA-384 and SHA-512 with a key. The digests update as you type.',
             },
         ],
         settings: [],
@@ -399,22 +403,32 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     'qr-code': {
-        intro: 'Make a QR code for a link or any text and download it as PNG or SVG, or read one from a picture.',
+        intro: 'Make a QR code for a link, text, Wi-Fi network, contact, email or SMS and download it as PNG or SVG.',
         steps: [
             {
                 title: 'Enter the content',
-                body: 'Type or paste a link or text on the left. A phone number works as tel:+44…, an email as mailto:….',
+                body: 'Choose a content type and fill in its fields. Link or text also accepts prepared payloads such as tel:+44… or a vCard.',
             },
             {
                 title: 'Adjust the look',
-                body: 'Below the QR code toolbar, set Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
+                body: 'Use the settings above the preview to adjust Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
             },
             {
                 title: 'Download',
-                body: 'Use PNG or SVG in the QR code header.',
+                body: 'Copy the encoded content or choose PNG or SVG in the QR code header.',
             },
         ],
         settings: [
+            { name: 'Content type', about: 'Choose Link or text, Wi-Fi, Contact, Email, or SMS.' },
+            {
+                name: 'Network name (SSID) / Security / Network password / Hidden network',
+                about: 'Enter the Wi-Fi connection details. Open networks use no password.',
+            },
+            { name: 'Name / Phone / Email', about: 'Add a named contact as a vCard.' },
+            {
+                name: 'Recipient / Subject / Message',
+                about: 'Prepare an email. For SMS, fill in Phone and optionally Message.',
+            },
             {
                 name: 'Error correction',
                 about: 'How much of the code can be damaged and still scan: Low 7%, Medium 15%, Quartile 25%, High 30%. Higher makes a denser code.',
@@ -432,7 +446,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: [
             'If the content is too long for one code, shorten it or lower the error correction.',
             'Test the code with a phone before you print it.',
-            'The content and settings are remembered on this device.',
+            'Plain text and styling settings are remembered on this device. The Wi-Fi form does not save its password. Anyone who scans a downloaded Wi-Fi code can read the connection details.',
         ],
     },
     'temp-email': {
@@ -552,11 +566,11 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         ],
     },
     'qr-read': {
-        intro: 'Read the QR code in a screenshot or photo, and see what it holds.',
+        intro: 'Read a QR code from an image, screenshot, or your camera.',
         steps: [
             {
                 title: 'Open the picture',
-                body: 'Drop it on the Image panel, select Import, or paste a screenshot. It is read in your browser and never uploaded.',
+                body: 'Drop an image into the workspace, select Import, or paste a screenshot. You can also select Scan with camera and point the camera at the code. The scanner runs locally.',
             },
             {
                 title: 'Read the result',

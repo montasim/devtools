@@ -21,17 +21,21 @@ function CommandInput({
     ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
     return (
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10">
-            <HugeiconsIcon icon={Search01Icon} size={18} className="shrink-0 text-slate-400" />
+        <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 dark:border-white/10 dark:bg-zinc-950/40">
+            <HugeiconsIcon
+                icon={Search01Icon}
+                size={18}
+                className="shrink-0 text-slate-600 dark:text-slate-300"
+            />
             <CommandPrimitive.Input
                 data-slot="command-input"
                 className={cn(
-                    'h-14 flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden',
+                    'h-14 min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden',
                     className,
                 )}
                 {...props}
             />
-            <kbd className="rounded-sm border border-slate-200 px-1.5 text-[11px] text-slate-500 dark:border-white/10">
+            <kbd className="rounded-sm border border-slate-300 bg-white px-1.5 text-[11px] text-slate-700 dark:border-white/15 dark:bg-zinc-900 dark:text-slate-300">
                 Esc
             </kbd>
         </div>
@@ -42,7 +46,10 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     return (
         <CommandPrimitive.List
             data-slot="command-list"
-            className={cn('max-h-[60vh] overflow-auto px-2 pb-2', className)}
+            className={cn(
+                'min-h-0 max-h-[60dvh] overflow-y-auto overscroll-contain px-2 pt-2 pb-3 sm:px-3',
+                className,
+            )}
             {...props}
         />
     );
@@ -55,13 +62,16 @@ function CommandEmpty({
     return (
         <CommandPrimitive.Empty
             data-slot="command-empty"
-            className={cn('px-3 py-10 text-center text-sm text-slate-500', className)}
+            className={cn(
+                'px-3 py-10 text-center text-sm text-slate-700 dark:text-slate-300',
+                className,
+            )}
             {...props}
         />
     );
 }
 
-/** Group heading: 11px uppercase, slate-400; an optional extra (e.g. "See all") sits on the right. */
+/** An optional group action such as “See all” sits beside the heading. */
 function CommandGroup({
     className,
     ...props
@@ -70,7 +80,7 @@ function CommandGroup({
         <CommandPrimitive.Group
             data-slot="command-group"
             className={cn(
-                '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-slate-400 [&_[cmdk-group-heading]]:uppercase dark:[&_[cmdk-group-heading]]:text-slate-500',
+                'not-first:mt-3 not-first:border-t not-first:border-slate-200 not-first:pt-2 dark:not-first:border-white/10 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-slate-700 dark:[&_[cmdk-group-heading]]:text-slate-300',
                 className,
             )}
             {...props}
@@ -78,13 +88,13 @@ function CommandGroup({
     );
 }
 
-/** Result row: rounded-lg, px-3 py-2, slate-100 when selected (hover or arrow keys). */
+/** The selected result uses the same treatment with a pointer or the arrow keys. */
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
     return (
         <CommandPrimitive.Item
             data-slot="command-item"
             className={cn(
-                'group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-white/5',
+                'group flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-2.5 py-2.5 outline-none not-first:mt-0.5 sm:px-3 data-[selected=true]:border-brand-400 data-[selected=true]:bg-brand-50 dark:data-[selected=true]:border-brand-500 dark:data-[selected=true]:bg-brand-900/45',
                 className,
             )}
             {...props}

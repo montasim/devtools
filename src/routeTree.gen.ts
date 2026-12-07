@@ -20,6 +20,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CodeIndexRouteImport } from './routes/$code/index'
 import { Route as CodeTaskRouteImport } from './routes/$code/$task'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as BrowseCollectionRouteImport } from './routes/browse/$collection'
 import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
 import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
@@ -90,6 +91,11 @@ const CodeTaskRoute = CodeTaskRouteImport.update({
 const ApiMcpRoute = ApiMcpRouteImport.update({
   id: '/api/mcp',
   path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrowseCollectionRoute = BrowseCollectionRouteImport.update({
+  id: '/browse/$collection',
+  path: '/browse/$collection',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/browse/$collection': typeof BrowseCollectionRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/browse/$collection': typeof BrowseCollectionRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code': typeof CodeIndexRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/browse/$collection': typeof BrowseCollectionRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
+    | '/browse/$collection'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
+    | '/browse/$collection'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
+    | '/browse/$collection'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
@@ -362,6 +374,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   CodeTaskRoute: typeof CodeTaskRoute
   ApiMcpRoute: typeof ApiMcpRoute
+  BrowseCollectionRoute: typeof BrowseCollectionRoute
   PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
   CodeIndexRoute: typeof CodeIndexRoute
@@ -458,6 +471,13 @@ declare module '@tanstack/react-router' {
       path: '/api/mcp'
       fullPath: '/api/mcp'
       preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/browse/$collection': {
+      id: '/browse/$collection'
+      path: '/browse/$collection'
+      fullPath: '/browse/$collection'
+      preLoaderRoute: typeof BrowseCollectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/password-hash/': {
@@ -586,6 +606,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   CodeTaskRoute: CodeTaskRoute,
   ApiMcpRoute: ApiMcpRoute,
+  BrowseCollectionRoute: BrowseCollectionRoute,
   PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
   CodeIndexRoute: CodeIndexRoute,

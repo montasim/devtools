@@ -1,3 +1,4 @@
+import { categoryArt, illustrationInk } from '@/features/catalog/category-art';
 import { cn } from '@/lib/utils';
 
 const palettes = {
@@ -5,7 +6,7 @@ const palettes = {
     'b64-encode': 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
     'regex-test': 'bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
     'qr-create': 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-    'pdf-pages': 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
+    'pdf-pages': categoryArt['browse-pdf'].color,
     'timestamp-convert': 'bg-cyan-50 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300',
 };
 
@@ -55,7 +56,7 @@ function Preview({ task }: { task: IllustratedTask }) {
                     <div className="border-b border-current/15 pb-1.5">{'/[A-Z]+/g'}</div>
                     <div className="mt-1.5 whitespace-nowrap text-slate-700 dark:text-slate-300">
                         ref{' '}
-                        <span className="rounded-sm bg-violet-200 px-1 text-violet-900 dark:bg-violet-800 dark:text-violet-100">
+                        <span className="rounded-sm bg-brand-100 px-1 text-brand-800 dark:bg-brand-900 dark:text-brand-100">
                             API
                         </span>{' '}
                         24
@@ -98,7 +99,7 @@ function Preview({ task }: { task: IllustratedTask }) {
                             'absolute inset-y-0 left-1/2 flex w-12 -translate-x-1/2 flex-col items-start gap-1.5 p-2',
                         )}
                     >
-                        <span className="rounded-sm bg-rose-100 px-1 text-[9px] font-semibold dark:bg-rose-900">
+                        <span className="rounded-sm bg-slate-100 px-1 text-[9px] font-semibold dark:bg-slate-800">
                             PDF
                         </span>
                         <span className="h-0.5 w-full rounded-full bg-current/25" />
@@ -138,7 +139,12 @@ export function QuickToolIllustration({ task }: { task: IllustratedTask }) {
             )}
         >
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(currentColor_0.7px,transparent_0.7px)] bg-[size:12px_12px] opacity-15 [mask-image:radial-gradient(ellipse_at_center,black,transparent_85%)]" />
-            <div className="translate-y-1 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-y-0.5">
+            <div
+                className={cn(
+                    'translate-y-1 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-y-0.5',
+                    illustrationInk,
+                )}
+            >
                 <Preview task={task} />
             </div>
         </div>

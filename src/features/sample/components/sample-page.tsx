@@ -1,13 +1,19 @@
-import { ArrowRight01Icon, DiceIcon, Search01Icon } from '@hugeicons/core-free-icons';
+import {
+    ArrowDown01Icon,
+    ArrowRight01Icon,
+    DiceIcon,
+    Search01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 
 import { SAMPLE_DATA_LIST, type SampleDataEntry } from '@legacy/sample/utils/sample-data';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
+import { TableView } from '@/features/json/components/result/table-view';
 import { highlight, type Language } from '@/features/json/engine';
 import { taskLink, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
@@ -21,12 +27,14 @@ import { cn } from '@/lib/utils';
 
 import {
     DEFAULT_FIELDS,
+    DATASETS,
+    type Dataset,
     type FieldId,
     FIELDS,
     type Format,
-    generate,
+    generateDataset,
     type Record_,
-    render,
+    sampleExtension,
 } from '../fake';
 
 /* ------------------------------------------------------------------------------------------ */
@@ -59,29 +67,43 @@ const VIEWS = [
     { value: 'json' as const, label: 'JSON' },
     { value: 'csv' as const, label: 'CSV' },
     { value: 'sql' as const, label: 'SQL' },
+    { value: 'typescript' as const, label: 'TypeScript' },
 ];
-const LANG: Record<Format, Language> = { json: 'json', csv: 'csv', sql: 'sql' };
+const LANG: Record<Format, Language> = {
+    json: 'json',
+    csv: 'csv',
+    sql: 'sql',
+    typescript: 'typescript',
+};
+const DATASET_OPTIONS = DATASETS.map((value) => ({
+    value,
+    label: value[0].toUpperCase() + value.slice(1),
+}));
 const SHOWN = 100;
 
 /** The chosen fields, in the order of the list, whatever order they were ticked in. */
 const ordered = (picked: FieldId[]) => FIELDS.map((f) => f.id).filter((id) => picked.includes(id));
 
 function Generate({ operation }: { operation: Operation }) {
+    const [dataset, setDataset] = usePreference<Dataset>('sample.dataset', 'people');
     const [picked, setPicked] = usePreference<FieldId[]>('sample.fields', DEFAULT_FIELDS);
     const [rawCount, setCount] = usePreference('sample.count', 25);
     const [seed, setSeed] = usePreference('sample.seed', 1);
     const [view, setView] = usePreference<View>('sample.view', 'table');
+    const [fieldsOpen, setFieldsOpen] = useState(false);
+    const fieldListId = useId();
     const count = Math.max(1, Math.min(1000, Math.round(rawCount) || 1));
     const fields = useMemo(() => ordered(picked), [picked]);
-    const rows = useMemo(
-        () => (fields.length ? generate(fields, count, seed) : []),
-        [fields, count, seed],
-    );
     const format: Format = view === 'table' ? 'csv' : view;
-    const text = useMemo(
-        () => (rows.length ? render(rows, fields, format) : ''),
-        [rows, fields, format],
+    const {
+        records: rows,
+        output: text,
+        columns,
+    } = useMemo(
+        () => generateDataset(dataset, fields, count, seed, format),
+        [dataset, fields, count, seed, format],
     );
+    const filename = dataset + '.' + sampleExtension(format);
 
     const { publish } = operation;
     useEffect(() => {
@@ -90,14 +112,16 @@ function Generate({ operation }: { operation: Operation }) {
                 ? {
                       cards: rows.slice(0, SHOWN).map((r, i) => ({
                           label: String(r.fullName ?? r.email ?? `Row ${i + 1}`),
-                          text: fields.map((f) => `${LABEL[f]}: ${r[f]}`).join('\n'),
+                          text: Object.entries(r)
+                              .map(([key, value]) => `${LABEL[key as FieldId] ?? key}: ${value}`)
+                              .join('\n'),
                       })),
                       text,
-                      file: `people.${format}`,
+                      file: filename,
                   }
                 : undefined,
         );
-    }, [fields, format, publish, rows, text]);
+    }, [filename, publish, rows, text]);
 
     const toggle = (id: FieldId) =>
         setPicked(picked.includes(id) ? picked.filter((f) => f !== id) : [...picked, id]);
@@ -111,7 +135,7 @@ function Generate({ operation }: { operation: Operation }) {
                             variant="outline"
                             size="sm"
                             onClick={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
-                            disabled={!fields.length}
+                            disabled={dataset === 'people' && !fields.length}
                         >
                             <HugeiconsIcon icon={DiceIcon} size={14} className="nudge nudge-tilt" />
                             Regenerate
@@ -119,13 +143,19 @@ function Generate({ operation }: { operation: Operation }) {
                         {rows.length > 0 && (
                             <ResultActions
                                 operation={operation}
-                                filename={`people.${format}`}
+                                filename={filename}
                                 copyLabel={view === 'table' ? 'CSV' : format.toUpperCase()}
                             />
                         )}
                     </>
                 }
             >
+                <BarSelect
+                    label="Dataset"
+                    options={DATASET_OPTIONS}
+                    value={dataset}
+                    onChange={setDataset}
+                />
                 <NumberField
                     label="Rows"
                     value={rawCount}
@@ -136,62 +166,101 @@ function Generate({ operation }: { operation: Operation }) {
                 />
                 <Chips label="View" value={view} onChange={setView} items={VIEWS} />
             </Bar>
-            <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                <aside
-                    aria-label="Fields"
-                    className="border-b border-slate-200 lg:overflow-y-auto lg:border-r lg:border-b-0 dark:border-white/10"
-                >
-                    <div className="flex h-10 items-center gap-2 px-4 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold tracking-wide uppercase">Fields</span>
-                        <span className="tabular-nums">{fields.length}</span>
-                        <button
-                            type="button"
-                            className="ml-auto hover:text-slate-900 dark:hover:text-white"
-                            onClick={() =>
-                                setPicked(
-                                    fields.length === FIELDS.length
-                                        ? DEFAULT_FIELDS
-                                        : FIELDS.map((f) => f.id),
-                                )
-                            }
+            <div
+                className={cn(
+                    'grid min-h-0 flex-1',
+                    dataset === 'people' &&
+                        'grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1',
+                )}
+            >
+                {dataset === 'people' && (
+                    <aside
+                        aria-label="Fields"
+                        className="border-b border-slate-200 lg:overflow-y-auto lg:border-r lg:border-b-0 dark:border-white/10"
+                    >
+                        <div className="flex h-10 items-center gap-2 px-4 text-xs text-slate-500 dark:text-slate-400">
+                            <span className="hidden items-center gap-2 lg:inline-flex">
+                                <span className="font-semibold tracking-wide uppercase">
+                                    Fields
+                                </span>
+                                <span className="tabular-nums">{fields.length}</span>
+                            </span>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="-ml-2.5 lg:hidden"
+                                aria-expanded={fieldsOpen}
+                                aria-controls={fieldListId}
+                                onClick={() => setFieldsOpen(!fieldsOpen)}
+                            >
+                                Fields <span className="tabular-nums">{fields.length}</span>
+                                <HugeiconsIcon
+                                    icon={ArrowDown01Icon}
+                                    className={cn(fieldsOpen && 'rotate-180')}
+                                />
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="ml-auto"
+                                onClick={() =>
+                                    setPicked(
+                                        fields.length === FIELDS.length
+                                            ? DEFAULT_FIELDS
+                                            : FIELDS.map((f) => f.id),
+                                    )
+                                }
+                            >
+                                {fields.length === FIELDS.length ? 'Reset fields' : 'Select all'}
+                            </Button>
+                        </div>
+                        <div
+                            id={fieldListId}
+                            className={cn(
+                                'grid grid-cols-2 gap-x-4 px-4 pb-3 sm:grid-cols-4 lg:grid-cols-1',
+                                !fieldsOpen && 'max-lg:hidden',
+                            )}
                         >
-                            {fields.length === FIELDS.length ? 'Defaults' : 'All'}
-                        </button>
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-4 px-4 pb-3 sm:grid-cols-4 lg:grid-cols-1">
-                        {FIELD_GROUPS.map((g) => (
-                            <fieldset key={g.title} className="mb-2 min-w-0">
-                                <legend className="mb-1 text-[11px] font-medium text-slate-400">
-                                    {g.title}
-                                </legend>
-                                {g.ids.map((id) => (
-                                    <label
-                                        key={id}
-                                        className="flex h-7 cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200"
-                                    >
-                                        <Checkbox
-                                            checked={picked.includes(id)}
-                                            onCheckedChange={() => toggle(id)}
-                                        />
-                                        <span className="truncate">{LABEL[id]}</span>
-                                    </label>
-                                ))}
-                            </fieldset>
-                        ))}
-                    </div>
-                </aside>
+                            {FIELD_GROUPS.map((g) => (
+                                <fieldset key={g.title} className="mb-2 min-w-0">
+                                    <legend className="mb-1 text-[11px] font-medium text-slate-400">
+                                        {g.title}
+                                    </legend>
+                                    {g.ids.map((id) => (
+                                        <label
+                                            key={id}
+                                            className="flex h-7 cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200"
+                                        >
+                                            <Checkbox
+                                                checked={picked.includes(id)}
+                                                onCheckedChange={() => toggle(id)}
+                                            />
+                                            <span className="truncate">{LABEL[id]}</span>
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            ))}
+                        </div>
+                    </aside>
+                )}
                 <Motion
-                    motionKey={!fields.length ? 'none' : `${view}${seed}${count}${fields.join()}`}
+                    motionKey={
+                        !rows.length ? 'none' : `${dataset}${view}${seed}${count}${fields.join()}`
+                    }
                     className="flex min-h-0 min-w-0 flex-col max-lg:min-h-[420px]"
                 >
-                    {!fields.length ? (
+                    {!rows.length ? (
                         <Empty task="sample-generate" title="Pick the fields to fill">
                             Tick fields on the left: names, emails, phones, addresses, companies,
                             dates, IDs. Every record is fake, and the same seed gives the same
                             people.
                         </Empty>
                     ) : view === 'table' ? (
-                        <RecordTable rows={rows} fields={fields} />
+                        dataset === 'people' ? (
+                            <RecordTable rows={rows as Record_[]} fields={fields} />
+                        ) : (
+                            <TableView cols={columns} rows={rows} note="" />
+                        )
                     ) : (
                         <pre
                             className="min-h-0 flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre"

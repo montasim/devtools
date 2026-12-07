@@ -102,8 +102,41 @@ export const catalogGroupId = (group: string) => group.toLowerCase().replace(/[^
 /** Every tool, grouped by what you're working on (prototype app.js → CATALOG + TABS). */
 export const CATALOG: CatalogGroup[] = [
     {
+        group: 'Files',
+        items: [
+            {
+                name: 'ZIP tools',
+                description: 'Create, browse and extract ZIP archives',
+                icon: TOOLS.zip.icon,
+                route: taskLink(TOOLS.zip.defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'File organizer',
+                description: 'Analyze folder sizes, find duplicate files and batch rename',
+                icon: TOOLS['file-organizer'].icon,
+                route: taskLink(TOOLS['file-organizer'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'File inspector',
+                description: 'Detect file types, view bytes and compare local files',
+                icon: TOOLS['file-inspector'].icon,
+                route: taskLink(TOOLS['file-inspector'].defaultTask),
+                tabs: [],
+            },
+        ],
+    },
+    {
         group: 'Data & formats',
         items: [
+            {
+                name: 'Statistics',
+                description: 'Calculate distributions, variance, quartiles and percentiles',
+                icon: TOOLS.statistics.icon,
+                route: taskLink(TOOLS.statistics.defaultTask),
+                tabs: [],
+            },
             {
                 name: 'DB diagram',
                 description: 'Edit database tables and relationships from DBML, SQL or Mermaid',
@@ -188,6 +221,13 @@ export const CATALOG: CatalogGroup[] = [
         group: 'Encode & decode',
         items: [
             {
+                name: 'Text encodings',
+                description: 'Hex, Base32, binary, Morse, Unicode and other text encodings',
+                icon: BinaryCodeIcon,
+                route: taskLink(TOOLS['text-bytes'].defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'Base64',
                 description: 'Encode and decode text and files',
                 icon: Exchange01Icon,
@@ -254,6 +294,13 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Security',
         items: [
+            {
+                name: 'Random values',
+                description: 'Generate random strings, hexadecimal, secret keys and PINs',
+                icon: TOOLS['random-values'].icon,
+                route: taskLink(TOOLS['random-values'].defaultTask),
+                tabs: [],
+            },
             {
                 name: 'Checksum',
                 description: 'Calculate CRCs and generate or validate Luhn check digits',
@@ -337,6 +384,21 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Generators',
         items: [
+            {
+                name: TOOLS['business-documents'].name,
+                description:
+                    'Create invoices, receipts, estimates, orders and other printable documents',
+                icon: TOOLS['business-documents'].icon,
+                route: taskLink(TOOLS['business-documents'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: TOOLS.barcode.name,
+                description: 'Create EAN, UPC, Code 128, and Code 39 barcodes',
+                icon: TOOLS.barcode.icon,
+                route: taskLink(TOOLS.barcode.defaultTask),
+                tabs: [],
+            },
             {
                 name: 'UUID & IDs',
                 description: 'UUID, ULID and Nano ID',
@@ -582,9 +644,26 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'Text tools',
-                description: 'Case, clean up and diff',
+                description:
+                    'Change case, count words, extract matches, clean up lines and compare text',
                 icon: TextIcon,
                 route: taskLink(TOOLS['text'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Social tools',
+                description:
+                    'Make social images, format captions and threads, and build campaign links',
+                icon: TOOLS.social.icon,
+                route: taskLink(TOOLS.social.defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'Design tools',
+                description:
+                    'Generate gradients, CSS effects, type scales, patterns, wallpapers and image assets',
+                icon: TOOLS.design.icon,
+                route: taskLink(TOOLS.design.defaultTask),
                 tabs: [],
             },
             {
@@ -634,6 +713,29 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Convert & time',
         items: [
+            {
+                name: TOOLS['business-calculators'].name,
+                description: 'Profit, pricing, revenue and marketing metrics',
+                icon: TOOLS['business-calculators'].icon,
+                route: taskLink(TOOLS['business-calculators'].defaultTask),
+                tabs: [],
+            },
+            ...(
+                [
+                    ['math-tools', 'Scientific calculator, percentages, fractions, and algebra'],
+                    ['money-tools', 'Loans, interest, savings, taxes, and pay'],
+                    [
+                        'daily-tools',
+                        'Dates, random generators, number words, and everyday calculations',
+                    ],
+                ] as const
+            ).map(([id, description]) => ({
+                name: TOOLS[id].name,
+                description,
+                icon: TOOLS[id].icon,
+                route: taskLink(TOOLS[id].defaultTask),
+                tabs: [],
+            })),
             {
                 name: 'Stopwatch',
                 description:
@@ -686,16 +788,32 @@ export const CATALOG: CatalogGroup[] = [
             },
             {
                 name: 'PDF tools',
-                description: 'Merge, split, rotate, reorder and export PDF pages',
+                description: 'Edit, sign, organize, compress, inspect and convert PDFs locally',
                 icon: File01Icon,
                 route: taskLink(TOOLS.pdf.defaultTask),
                 tabs: [],
             },
             {
+                name: 'Media tools',
+                description:
+                    'Inspect, edit and convert audio and video, generate sounds, and record on your device',
+                icon: TOOLS.media.icon,
+                route: taskLink(TOOLS.media.defaultTask),
+                tabs: [],
+            },
+            {
                 name: 'Image tools',
-                description: 'Resize, compress, convert; favicons and palettes. In your browser',
+                description:
+                    'Edit, compare, convert and batch-process images, apply effects, and make GIFs',
                 icon: Image01Icon,
                 route: taskLink(TOOLS['image'].defaultTask),
+                tabs: [],
+            },
+            {
+                name: 'LaTeX editor',
+                description: 'Compile LaTeX documents to PDF in your browser',
+                icon: TOOLS.latex.icon,
+                route: taskLink(TOOLS.latex.defaultTask),
                 tabs: [],
             },
         ],
@@ -703,6 +821,13 @@ export const CATALOG: CatalogGroup[] = [
     {
         group: 'Reference',
         items: [
+            {
+                name: 'Browser and keyboard',
+                description: 'Inspect browser capabilities and keyboard events',
+                icon: TOOLS['developer-reference'].icon,
+                route: taskLink(TOOLS['developer-reference'].defaultTask),
+                tabs: [],
+            },
             {
                 name: 'HTTP status codes',
                 description: 'What each code means',

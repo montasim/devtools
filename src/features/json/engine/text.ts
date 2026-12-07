@@ -14,6 +14,7 @@ export const TEXT_CASES = [
     { value: 'constant', label: 'CONSTANT_CASE' },
     { value: 'kebab', label: 'kebab-case' },
     { value: 'dot', label: 'dot.case' },
+    { value: 'path', label: 'path/case' },
     { value: 'slug', label: 'url-slug' },
     { value: 'inverse', label: 'iNVERSE cASE' },
 ] as const;
@@ -135,6 +136,8 @@ function convertLine(line: string, to: TextCase): string {
                     return ws.map((w) => w.toLowerCase()).join('-');
                 case 'dot':
                     return ws.map((w) => w.toLowerCase()).join('.');
+                case 'path':
+                    return ws.map((w) => w.toLowerCase()).join('/');
             }
         }
     }

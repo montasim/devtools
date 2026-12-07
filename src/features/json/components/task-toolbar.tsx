@@ -83,20 +83,31 @@ export function TaskToolbar({
     const noChips = single || lone;
     // Share and URL shortener: Save and Share stay as buttons on phones (no Actions menu)
     const phoneButtons = tool.id === 'share' || tool.id === 'url-shortener';
-    const [menuOpen, setMenuOpen] = useState(false);
+    const [shownTasks, setShownTasks] = useState<TaskId[] | null>(null);
+    const menuOpen = shownTasks !== null;
     const moreBtn = useRef<HTMLButtonElement>(null);
     const chipRow = useRef<HTMLDivElement>(null);
-
-    const closeMenu = (focusButton: boolean) => {
-        setMenuOpen(false);
-        if (focusButton) moreBtn.current?.focus();
-    };
 
     useEffect(() => {
         chipRow.current
             ?.querySelector('[aria-checked="true"]')
             ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, [task]);
+
+    function openTaskMenu() {
+        const row = chipRow.current?.querySelector('[role="radiogroup"]');
+        const viewport = row?.getBoundingClientRect();
+        const visibleChips = chips.filter((id) => {
+            const rect = row?.querySelector(`[data-value="${id}"]`)?.getBoundingClientRect();
+            return (
+                rect &&
+                viewport &&
+                rect.left >= viewport.left - 1 &&
+                rect.right <= viewport.right + 1
+            );
+        });
+        setShownTasks(apiTask ? [...visibleChips, apiTask] : visibleChips);
+    }
 
     const saveTitle = inputEmpty
         ? (emptyHint ?? 'Add some input to save it')
@@ -115,7 +126,12 @@ export function TaskToolbar({
             <AppTour />
             {/* Nothing to offer (one task, nothing to save, no Compare): no toolbar at all */}
             {!(single && !library && !compareTask && !guideFor(task)) && (
-                <section className="relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900">
+                <section
+                    className={cn(
+                        'relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900',
+                        menuOpen && 'z-45',
+                    )}
+                >
                     <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
                         {showHeading && <h1 className="sr-only">{tool.name} workspace</h1>}
 
@@ -188,10 +204,10 @@ export function TaskToolbar({
                                     <button
                                         ref={moreBtn}
                                         type="button"
-                                        aria-haspopup="true"
+                                        aria-haspopup="dialog"
                                         aria-expanded={menuOpen}
                                         aria-controls="task-menu"
-                                        onClick={() => setMenuOpen((o) => !o)}
+                                        onClick={openTaskMenu}
                                         title={`All ${toolOrder(tool.id).length} tasks (Alt+↓ / Alt+↑ to step through)`}
                                         className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 aria-expanded:border-solid aria-expanded:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:text-white dark:aria-expanded:bg-white/10"
                                     >
@@ -201,13 +217,13 @@ export function TaskToolbar({
                                 )}
                             </nav>
                         )}
-                        {menuOpen && (
+                        {shownTasks && (
                             <TaskMenu
                                 active={task}
                                 onPick={onPick}
-                                onClose={closeMenu}
+                                onClose={() => setShownTasks(null)}
                                 buttonRef={moreBtn}
-                                shown={apiTask ? [...chips, apiTask] : chips}
+                                shown={shownTasks}
                             />
                         )}
 

@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
+import { useTimerAlert } from '@/features/everyday/clock-page';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -40,6 +41,10 @@ export default function StopwatchPage({ operation }: { operation: Operation }) {
     const finished = timerStarted && remaining === 0;
     const timerLocked = timerStarted && !finished;
     const ticking = timerRunning || (running && !isTimer);
+    const { prepare, ring } = useTimerAlert();
+    useEffect(() => {
+        if (finished) ring();
+    }, [finished, ring]);
     const active = isTimer ? timerRunning : running;
     const paused = isTimer ? timerLocked : state.elapsed > 0;
     const { publish } = operation;
@@ -87,6 +92,7 @@ export default function StopwatchPage({ operation }: { operation: Operation }) {
 
     const toggleTimer = () => {
         const time = Date.now();
+        if (!timerRunning) prepare();
         setNow(time);
         setTimer((current) => {
             if (timerRunning) return stopwatchAction(current, 'pause', time);

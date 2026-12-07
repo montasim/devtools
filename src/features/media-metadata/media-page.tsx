@@ -1,4 +1,6 @@
+import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
+import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
 import { useState } from 'react';
@@ -19,14 +21,7 @@ import {
 import { PaneClearButton, PaneImportButton } from '@/features/json/components/editor-panel';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    BarSelect,
-    Empty,
-    Motion,
-    Panel,
-    SPLIT,
-} from '@/features/security/components/security-ui';
+import { BarSelect, Empty, Motion, Panel } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { cleanFileName, fileBase } from '@/lib/download';
 
@@ -260,229 +255,235 @@ export default function MediaPage({ task }: { task: TaskId }) {
                   : []),
           ];
 
-    return (
-        <div data-enter-group className={SPLIT}>
-            <Panel
-                fill
-                title={video ? 'Video file' : 'Image files'}
-                actions={
-                    <>
-                        <ImportDialog
-                            open={importOpen}
-                            onOpenChange={setImportOpen}
-                            title="Import media"
-                            into="the file list"
-                            maxBytes={video ? MAX_VIDEO_BYTES : MAX_BYTES}
-                            fileLabel={video ? 'Video files' : 'Image files'}
-                            accept={video ? VIDEO_ACCEPT : 'image/*,.heic,.heif'}
-                            multiple={!video}
-                            onFiles={(files) => void select(files)}
-                        />
-                        <PaneImportButton disabled={!!busy} onClick={() => setImportOpen(true)} />
-                    </>
-                }
-                settings={
-                    <>
-                        {video ? (
-                            <>
-                                {check('Clear dates', videoOptions.clearDates, (value) =>
-                                    setVideoOptions({ ...videoOptions, clearDates: value }),
-                                )}
-                                {check(
-                                    'Remove metadata tracks',
-                                    videoOptions.removeMetadataTracks,
-                                    (value) =>
-                                        setVideoOptions({
-                                            ...videoOptions,
-                                            removeMetadataTracks: value,
-                                        }),
-                                )}
-                                {check('Keep fonts', videoOptions.keepFonts, (value) =>
-                                    setVideoOptions({ ...videoOptions, keepFonts: value }),
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                <BarSelect
-                                    label="Output"
+    const importActions = (
+        <>
+            <ImportDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                title="Import media"
+                into="the file list"
+                maxBytes={video ? MAX_VIDEO_BYTES : MAX_BYTES}
+                fileLabel={video ? 'Video files' : 'Image files'}
+                accept={video ? VIDEO_ACCEPT : 'image/*,.heic,.heif'}
+                multiple={!video}
+                onFiles={(files) => void select(files)}
+            />
+            <PaneImportButton disabled={!!busy} onClick={() => setImportOpen(true)} />
+        </>
+    );
+    const settings = (
+        <>
+            {video ? (
+                <>
+                    {check('Clear dates', videoOptions.clearDates, (value) =>
+                        setVideoOptions({ ...videoOptions, clearDates: value }),
+                    )}
+                    {check('Remove metadata tracks', videoOptions.removeMetadataTracks, (value) =>
+                        setVideoOptions({
+                            ...videoOptions,
+                            removeMetadataTracks: value,
+                        }),
+                    )}
+                    {check('Keep fonts', videoOptions.keepFonts, (value) =>
+                        setVideoOptions({ ...videoOptions, keepFonts: value }),
+                    )}
+                </>
+            ) : (
+                <>
+                    <BarSelect
+                        label="Output"
+                        disabled={!!busy}
+                        value={format}
+                        options={[{ value: 'original', label: 'Original format' }, ...OUTPUT_TYPES]}
+                        onChange={(value) => {
+                            setFormat(value);
+                            setOutput([]);
+                        }}
+                    />
+                    {format === 'original' ? (
+                        <>
+                            {check('Keep color profile', imageOptions.keepColorProfile, (value) =>
+                                setImageOptions({
+                                    ...imageOptions,
+                                    keepColorProfile: value,
+                                }),
+                            )}
+                            {check('Keep orientation', imageOptions.keepOrientation, (value) =>
+                                setImageOptions({
+                                    ...imageOptions,
+                                    keepOrientation: value,
+                                }),
+                            )}
+                        </>
+                    ) : (
+                        OUTPUT_TYPES.find((entry) => entry.value === format)?.lossy && (
+                            <label className="flex items-center gap-2 text-xs">
+                                Quality
+                                <Input
+                                    type="range"
+                                    min={1}
+                                    max={100}
+                                    className="w-28"
+                                    value={quality}
                                     disabled={!!busy}
-                                    value={format}
-                                    options={[
-                                        { value: 'original', label: 'Original format' },
-                                        ...OUTPUT_TYPES,
-                                    ]}
-                                    onChange={(value) => {
-                                        setFormat(value);
+                                    onChange={(event) => {
+                                        setQuality(Number(event.target.value));
                                         setOutput([]);
                                     }}
                                 />
-                                {format === 'original' ? (
-                                    <>
-                                        {check(
-                                            'Keep color profile',
-                                            imageOptions.keepColorProfile,
-                                            (value) =>
-                                                setImageOptions({
-                                                    ...imageOptions,
-                                                    keepColorProfile: value,
-                                                }),
-                                        )}
-                                        {check(
-                                            'Keep orientation',
-                                            imageOptions.keepOrientation,
-                                            (value) =>
-                                                setImageOptions({
-                                                    ...imageOptions,
-                                                    keepOrientation: value,
-                                                }),
-                                        )}
-                                    </>
-                                ) : (
-                                    OUTPUT_TYPES.find((entry) => entry.value === format)?.lossy && (
-                                        <label className="flex items-center gap-2 text-xs">
-                                            Quality
-                                            <Input
-                                                type="range"
-                                                min={1}
-                                                max={100}
-                                                className="w-28"
-                                                value={quality}
-                                                disabled={!!busy}
-                                                onChange={(event) => {
-                                                    setQuality(Number(event.target.value));
-                                                    setOutput([]);
-                                                }}
-                                            />
-                                            {quality}%
-                                        </label>
-                                    )
-                                )}
-                            </>
-                        )}
+                                {quality}%
+                            </label>
+                        )
+                    )}
+                </>
+            )}
+        </>
+    );
+    const intake = (
+        <div
+            className={files.length ? 'shrink-0' : 'flex min-h-64 flex-1 flex-col justify-center'}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+                event.preventDefault();
+                void select(event.dataTransfer.files);
+            }}
+        >
+            {files.length > 0 ? (
+                <>
+                    <ul className="max-h-36 overflow-y-auto divide-y border-b">
+                        {files.map((file, index) => (
+                            <li key={file.name + index}>
+                                <button
+                                    type="button"
+                                    className="flex w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm aria-pressed:bg-brand-50 dark:aria-pressed:bg-zinc-800"
+                                    aria-pressed={active === index}
+                                    onClick={() => setActive(index)}
+                                >
+                                    <span className="min-w-0 truncate" title={file.name}>
+                                        {file.name}
+                                    </span>
+                                    <span className="shrink-0 text-xs text-slate-500">
+                                        {sizeLabel(file.size)}
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ) : (
+                <FileDropZone
+                    className={WORKSPACE_DROP_ZONE}
+                    accept={video ? VIDEO_ACCEPT : 'image/*,.heic,.heif'}
+                    multiple={!video}
+                    onChooseFiles={(files) => void select(files)}
+                    disabled={!!busy}
+                    prompt={video ? 'Drop a video here' : 'Drop images here'}
+                    hint={
+                        video
+                            ? `MP4, MOV, M4V, 3GP, MKV or WebM · up to ${formatImportLimit(MAX_VIDEO_BYTES)}`
+                            : `JPEG, PNG or WebP for original-format export · up to ${formatImportLimit(MAX_BYTES)} per image`
+                    }
+                />
+            )}
+        </div>
+    );
+    return (
+        <div data-enter-group className={FILE_WORKSPACE}>
+            <Panel
+                fill
+                title="Metadata"
+                settings={settings}
+                actions={
+                    <>
+                        {importActions}
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!!busy || !files.length}
+                            onClick={() => void start(false)}
+                        >
+                            Inspect
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={!!busy || !files.length}
+                            onClick={() => void start(true)}
+                        >
+                            Clean
+                        </Button>
+                        <PaneClearButton
+                            label="Clear files"
+                            disabled={!!busy || !files.length}
+                            onClick={() => {
+                                setFiles([]);
+                                setOutput([]);
+                                setActive(0);
+                            }}
+                        />
+
+                        <DiagramDownload formats={formats} />
                     </>
                 }
             >
-                <div
-                    className="flex min-h-0 flex-1 flex-col"
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                        event.preventDefault();
-                        void select(event.dataTransfer.files);
-                    }}
-                >
-                    {files.length > 0 ? (
-                        <>
-                            <ul className="divide-y">
-                                {files.map((file, index) => (
-                                    <li key={file.name + index}>
-                                        <button
-                                            type="button"
-                                            className="flex w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm aria-pressed:bg-brand-50 dark:aria-pressed:bg-zinc-800"
-                                            aria-pressed={active === index}
-                                            onClick={() => setActive(index)}
-                                        >
-                                            <span className="min-w-0 truncate" title={file.name}>
-                                                {file.name}
-                                            </span>
-                                            <span className="shrink-0 text-xs text-slate-500">
-                                                {sizeLabel(file.size)}
-                                            </span>
-                                        </button>
-                                    </li>
+                {intake}
+                {!!files.length && (
+                    <Motion
+                        motionKey={
+                            busy ??
+                            (item ? active + '-' + (item.file ? 'clean' : 'inspection') : 'empty')
+                        }
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
+                        {busy ? (
+                            <WorkSkeleton
+                                kind="report"
+                                label={
+                                    busy === 'scan'
+                                        ? 'Inspecting metadata'
+                                        : 'Cleaning and rescanning'
+                                }
+                            />
+                        ) : item?.error ? (
+                            <div className="p-4">
+                                <ToolError message={item.error} />
+                            </div>
+                        ) : item ? (
+                            <div className="sec-cascade">
+                                {item.warnings?.map((warning) => (
+                                    <p
+                                        key={warning}
+                                        className="border-b px-4 py-2 text-sm text-amber-800 dark:text-amber-300"
+                                    >
+                                        {warning}
+                                    </p>
                                 ))}
-                            </ul>
-                            <Bar>
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={!!busy}
-                                    onClick={() => void start(false)}
-                                >
-                                    Inspect
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    disabled={!!busy}
-                                    onClick={() => void start(true)}
-                                >
-                                    Clean
-                                </Button>
-                                <PaneClearButton
-                                    label="Clear files"
-                                    disabled={!!busy}
-                                    onClick={() => {
-                                        setFiles([]);
-                                        setOutput([]);
-                                        setActive(0);
-                                    }}
-                                />
-                            </Bar>
-                        </>
-                    ) : (
-                        <Empty task={task} title={video ? 'Drop a video here' : 'Drop images here'}>
-                            {video
-                                ? 'Open MP4, MOV, M4V, 3GP, MKV or WebM.'
-                                : 'Original format supports JPEG, PNG and WebP. Select a different output format to re-encode.'}{' '}
-                            Files stay in your browser.
-                        </Empty>
-                    )}
-                </div>
-            </Panel>
-            <Panel fill title="Metadata" actions={<DiagramDownload formats={formats} />}>
-                <Motion
-                    motionKey={
-                        busy ??
-                        (item ? active + '-' + (item.file ? 'clean' : 'inspection') : 'empty')
-                    }
-                    className="flex min-h-0 flex-1 flex-col"
-                >
-                    {busy ? (
-                        <WorkSkeleton
-                            kind="report"
-                            label={
-                                busy === 'scan' ? 'Inspecting metadata' : 'Cleaning and rescanning'
-                            }
-                        />
-                    ) : item?.error ? (
-                        <div className="p-4">
-                            <ToolError message={item.error} />
-                        </div>
-                    ) : item ? (
-                        <div className="sec-cascade">
-                            {item.warnings?.map((warning) => (
-                                <p
-                                    key={warning}
-                                    className="border-b px-4 py-2 text-sm text-amber-800 dark:text-amber-300"
-                                >
-                                    {warning}
-                                </p>
-                            ))}
-                            {item.removed !== undefined && (
-                                <p className="px-4 py-2 text-sm">
-                                    {item.removed} removable metadata{' '}
-                                    {item.removed === 1 ? 'entry' : 'entries'} targeted
-                                </p>
-                            )}
-                            <h3 className="border-y px-4 py-2 text-xs font-semibold">
-                                {item.file ? 'Before cleaning' : 'Inspection'}
-                            </h3>
-                            <Findings items={item.before} />
-                            {item.after && (
-                                <>
-                                    <h3 className="border-y px-4 py-2 text-xs font-semibold">
-                                        After cleaning
-                                    </h3>
-                                    <Findings items={item.after} />
-                                </>
-                            )}
-                        </div>
-                    ) : (
-                        <Empty task={task} title="Metadata will appear here">
-                            Choose a file and select Inspect or Clean.
-                        </Empty>
-                    )}
-                </Motion>
+                                {item.removed !== undefined && (
+                                    <p className="px-4 py-2 text-sm">
+                                        {item.removed} removable metadata{' '}
+                                        {item.removed === 1 ? 'entry' : 'entries'} targeted
+                                    </p>
+                                )}
+                                <h3 className="border-y px-4 py-2 text-xs font-semibold">
+                                    {item.file ? 'Before cleaning' : 'Inspection'}
+                                </h3>
+                                <Findings items={item.before} />
+                                {item.after && (
+                                    <>
+                                        <h3 className="border-y px-4 py-2 text-xs font-semibold">
+                                            After cleaning
+                                        </h3>
+                                        <Findings items={item.after} />
+                                    </>
+                                )}
+                            </div>
+                        ) : (
+                            <Empty task={task} title="Metadata will appear here">
+                                Choose a file and select Inspect or Clean.
+                            </Empty>
+                        )}
+                    </Motion>
+                )}
             </Panel>
         </div>
     );
