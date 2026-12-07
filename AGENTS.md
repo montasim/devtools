@@ -96,9 +96,25 @@ Every tool page gets a REST API that does everything the page does (the JSON too
 **Exception: the image tools** (resize, compress, convert, edit, favicons, palette, EXIF) and the **QR
 reader** have no API. They work on the user's files in the browser and never upload them; an API
 would mean sending images to the server.
+
+**Design asset exports** use the browser canvas for PNG, JPEG, WebP and favicon packages. The Design API returns the CSS, text or SVG source for generated assets. Local fonts, SVG rasterization, image simulation and sprite sheets keep file inputs in the browser.
 A new page that only works on local files can be exempt in the same way: say so here.
 
 **Exception: PDF tools** reads, edits, renders and exports local files on the device. It has no REST API or Library entry for source files.
+
+**Exception: PDF to text, Image to ASCII art, browser printing and LaTeX compilation.** PDF and image sources are opened locally. Text and Markdown PDF exports use the browser’s print dialog. LaTeX compilation runs in a browser worker and keeps project files local.
+
+**Exception: social image tools.** The image maker, resizer, platform presets, profile pictures, memes and image captions render and export with browser Canvas. They keep source photos and generated images on the device. Social text and link tools have REST endpoints.
+
+**Exception: local file security tools.** File hashing, inspection, encryption and decryption, image redaction, and PDF privacy accept local files and keep their inputs and outputs in the browser. The random value and key pair generators have REST endpoints, with secret results excluded from Library and Share.
+
+**Exception: Files tools and batch image tools.** ZIP creation, browsing and extraction, batch renaming, folder analyses, file comparison, hex viewing and detection, image batch processing and contact sheets keep their source files and results in the browser. They have no REST API or Library or Share payload.
+
+**Exception: local image workflows.** Photo editing, image effects, composition, batch conversion, GIFs, icon packages, embedded PDF images and camera capture work with local inputs and exports. These tasks have no REST API or Library or Share payload.
+
+**Exception: Media files and recordings.** Audio and video inspection, editing and recording keep files, streams and exports on the device. They do not have REST, Library or Share payloads. The audio generators use the same synthesis engine for the workspace and REST API, and Save and Share use the generator settings.
+
+**Exception: browser and keyboard inspection.** Browser capabilities and focused key events describe the current device. They have no REST endpoint or Library or Share payload. Request snippet tools have REST endpoints, but their inputs and outputs can contain credentials and are excluded from Library and Share.
 
 **Exception: redaction restoration** uses an in-memory map of original secrets. The REST API returns redacted text and counts. Restore stays on the device.
 
@@ -108,6 +124,10 @@ A new page that only works on local files can be exempt in the same way: say so 
 contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.
 
 **Exception: stopwatch and standalone JavaScript execution**. Elapsed time belongs to the browser session, and arbitrary JavaScript runs only inside the isolated browser runner. Media metadata and checksum file inputs are local; checksum text and hex have a REST API.
+
+**Exception: live countdowns, Pomodoro sessions, and barcode PNG export.** The timers run in the browser and keep their in-progress state out of Library and Share. Barcode creation has an API with SVG output. The browser rasterizes PNG downloads locally.
+
+**Business documents** render from the same validated data in the browser and API. For scripts outside the embedded PDF font’s coverage, use browser printing with system fonts. The API returns printable HTML for those documents.
 
 **Exception: the hash cost tester** (`password-cost`) has no API. It times hashing on the user's
 device; timing the shared server says nothing about the user's own server, and would be an easy
