@@ -463,8 +463,28 @@ export function PdfEditorPage({ task }: { task: PdfWorkflowTask }) {
 
             title="Page editor"
 
+            settings={
+                <div data-guide="pdf-settings" className="max-w-full">
+                    {' '}
+                    <SecretBox
+                        label="PDF password"
+                        className="w-48 max-w-full"
+                        value={password}
+                        placeholder="PDF password (optional)"
+                        onChange={setPassword}
+                    />
+                </div>
+            }
             actions={
                 <>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={!files.length || Boolean(busy)}
+                        onClick={() => load(files)}
+                    >
+                        Open PDF
+                    </Button>
                     {output && <SplitDownload formats={[downloadFile(output)]} />}
                     <Button
                         size="sm"
@@ -478,27 +498,6 @@ export function PdfEditorPage({ task }: { task: PdfWorkflowTask }) {
             }
             options={
                 <>
-                    <div data-guide="pdf-settings">
-                        <Bar
-                            actions={
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    disabled={!files.length || Boolean(busy)}
-                                    onClick={() => load(files)}
-                                >
-                                    Open PDF
-                                </Button>
-                            }
-                        >
-                            <SecretBox
-                                label="PDF password"
-                                value={password}
-                                placeholder="Optional"
-                                onChange={setPassword}
-                            />
-                        </Bar>
-                    </div>
                     {!!pages.length && (
                         <>
                             <ul className="sec-cascade max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-white/10">

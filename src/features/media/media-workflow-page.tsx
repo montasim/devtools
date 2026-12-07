@@ -13,13 +13,7 @@ import { useIncomingFile } from '@/features/library/file-handoff';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    Empty,
-    Motion,
-    Panel,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows } from '@/features/utilities/components/kit';
@@ -91,6 +85,7 @@ function Result({
     copy,
     dimensions,
     controls,
+    settings,
     actions,
     title = 'Result',
     empty,
@@ -104,6 +99,7 @@ function Result({
     copy?: string;
     dimensions?: MediaDimensions;
     controls?: React.ReactNode;
+    settings?: React.ReactNode;
     actions?: React.ReactNode;
     title?: string;
     empty?: React.ReactNode;
@@ -130,6 +126,7 @@ function Result({
             fill
             title={title}
             guide="media-result"
+            settings={settings}
             actions={
                 <>
                     {actions}
@@ -379,26 +376,29 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                             guide="media-source"
                             onClick={() => setImportOpen(true)}
                         />
-                        {!hasSettings && action}
+                        {action}
                     </>
                 }
                 empty={files.length < (multi ? 2 : 1) ? upload : undefined}
+                settings={
+                    hasSettings && (
+                        <div
+                            data-guide="media-settings"
+                            className="flex min-w-0 flex-wrap items-center gap-2"
+                        >
+                            <Settings
+                                slug={slug}
+                                values={values}
+                                change={(key, value) => {
+                                    invalidate();
+                                    setValues({ ...values, [key]: value });
+                                }}
+                            />
+                        </div>
+                    )
+                }
                 controls={
                     <>
-                        {hasSettings && (
-                            <div data-guide="media-settings">
-                                <Bar actions={action}>
-                                    <Settings
-                                        slug={slug}
-                                        values={values}
-                                        change={(key, value) => {
-                                            invalidate();
-                                            setValues({ ...values, [key]: value });
-                                        }}
-                                    />
-                                </Bar>
-                            </div>
-                        )}
                         {!!files.length && (
                             <ul
                                 aria-label="Source files"
@@ -537,27 +537,27 @@ function Generator({
     return (
         <div className={FILE_WORKSPACE} data-enter-group>
             <Result
-                controls={
-                    <div data-guide="media-settings">
+                actions={
+                    <Button size="sm" variant="primary" onClick={generate}>
+                        Generate
+                    </Button>
+                }
+                settings={
+                    <div
+                        data-guide="media-settings"
+                        className="flex min-w-0 flex-wrap items-center gap-2"
+                    >
                         {' '}
-                        <Bar
-                            actions={
-                                <Button size="sm" variant="primary" onClick={generate}>
-                                    Generate
-                                </Button>
-                            }
-                        >
-                            <Settings
-                                slug={slug}
-                                values={values}
-                                change={(key, value) => {
-                                    setValues({ ...values, [key]: value });
-                                    setResult(undefined);
-                                    setError('');
-                                    operation.clear();
-                                }}
-                            />
-                        </Bar>
+                        <Settings
+                            slug={slug}
+                            values={values}
+                            change={(key, value) => {
+                                setValues({ ...values, [key]: value });
+                                setResult(undefined);
+                                setError('');
+                                operation.clear();
+                            }}
+                        />
                     </div>
                 }
                 task={task}
@@ -591,51 +591,43 @@ function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) 
         <div className={FILE_WORKSPACE} data-enter-group>
             <Result
                 title="Recording"
+                actions={
+                    live ? (
+                        <>
+                            <Button size="sm" onClick={capture.pause}>
+                                {capture.state === 'paused' ? 'Resume' : 'Pause'}
+                            </Button>
+                            <Button size="sm" variant="primary" onClick={capture.stop}>
+                                Stop
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={settingsDisabled}
+                            data-guide="media-source"
+                            onClick={() => void capture.start()}
+                        >
+                            Start recording
+                        </Button>
+                    )
+                }
+                settings={
+                    <fieldset
+                        data-guide="media-settings"
+                        disabled={settingsDisabled}
+                        className="flex min-w-0 flex-wrap items-center gap-2 disabled:opacity-60"
+                    >
+                        <Settings
+                            slug={slug}
+                            values={values}
+                            change={(key, value) => setValues({ ...values, [key]: value })}
+                        />
+                    </fieldset>
+                }
                 controls={
                     <>
-                        <div data-guide="media-settings">
-                            <Bar
-                                actions={
-                                    live ? (
-                                        <>
-                                            <Button size="sm" onClick={capture.pause}>
-                                                {capture.state === 'paused' ? 'Resume' : 'Pause'}
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                variant="primary"
-                                                onClick={capture.stop}
-                                            >
-                                                Stop
-                                            </Button>
-                                        </>
-                                    ) : (
-                                        <Button
-                                            size="sm"
-                                            variant="primary"
-                                            disabled={settingsDisabled}
-                                            data-guide="media-source"
-                                            onClick={() => void capture.start()}
-                                        >
-                                            Start recording
-                                        </Button>
-                                    )
-                                }
-                            >
-                                <fieldset
-                                    disabled={settingsDisabled}
-                                    className="flex min-w-0 flex-wrap items-center gap-2 disabled:opacity-60"
-                                >
-                                    <Settings
-                                        slug={slug}
-                                        values={values}
-                                        change={(key, value) =>
-                                            setValues({ ...values, [key]: value })
-                                        }
-                                    />
-                                </fieldset>
-                            </Bar>
-                        </div>
                         {capture.preview && (
                             <div className="p-4">
                                 <video

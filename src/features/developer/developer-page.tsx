@@ -191,40 +191,38 @@ function Workbench({ task, operation }: { task: DeveloperTask; operation: Operat
     const extra = fields.filter((field) => field.kind === 'multiline');
     const request = isRequestSnippet(slug);
     const structured = request || slug === 'conventional-commit';
-    const settings = fields.length ? (
-        <div data-guide="developer-settings">
-            <Bar>
-                {basic.map((field) => (
-                    <Setting
-                        key={field.key}
-                        field={field}
-                        value={options[field.key]}
-                        set={(value) => setOptions({ ...options, [field.key]: value })}
-                    />
-                ))}
-            </Bar>
-            {!!extra.length && (
-                <div className="grid gap-3 px-4 py-3">
-                    {extra.map((field) => (
-                        <label
-                            key={field.key}
-                            className="grid gap-1 text-xs text-slate-600 dark:text-slate-400"
-                        >
-                            {field.label}
-                            <textarea
-                                className="min-h-16 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs dark:border-white/10 dark:bg-zinc-900"
-                                maxLength={'max' in field ? field.max : undefined}
-                                value={options[field.key]}
-                                onChange={(event) =>
-                                    setOptions({ ...options, [field.key]: event.target.value })
-                                }
-                            />
-                        </label>
-                    ))}
-                </div>
-            )}
+    const settings = basic.length > 0 && (
+        <div data-guide="developer-settings" className="flex min-w-0 flex-wrap items-center gap-2">
+            {basic.map((field) => (
+                <Setting
+                    key={field.key}
+                    field={field}
+                    value={options[field.key]}
+                    set={(value) => setOptions({ ...options, [field.key]: value })}
+                />
+            ))}
         </div>
-    ) : undefined;
+    );
+    const extraFields = extra.length > 0 && (
+        <div className="grid gap-3 px-4 py-3">
+            {extra.map((field) => (
+                <label
+                    key={field.key}
+                    className="grid gap-1 text-xs text-slate-600 dark:text-slate-400"
+                >
+                    {field.label}
+                    <textarea
+                        className="min-h-16 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs dark:border-white/10 dark:bg-zinc-900"
+                        maxLength={'max' in field ? field.max : undefined}
+                        value={options[field.key]}
+                        onChange={(event) =>
+                            setOptions({ ...options, [field.key]: event.target.value })
+                        }
+                    />
+                </label>
+            ))}
+        </div>
+    );
     const message = inputError || (input.length > 100000 ? 'Use up to 100,000 characters.' : error);
     return (
         <div className={EVEN_SPLIT} data-enter-group>
@@ -242,7 +240,7 @@ function Workbench({ task, operation }: { task: DeveloperTask; operation: Operat
                     }}
                 />
                 {structured ? (
-                    <Panel title={request ? 'Request' : 'Commit message'} fill>
+                    <Panel title={request ? 'Request' : 'Commit message'} fill settings={settings}>
                         <label className="grid shrink-0 gap-1 border-b border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-400">
                             {request ? 'URL' : 'Subject'}
                             <Input
@@ -254,7 +252,7 @@ function Workbench({ task, operation }: { task: DeveloperTask; operation: Operat
                                 maxLength={request ? 8192 : 500}
                             />
                         </label>
-                        {settings}
+                        {extraFields}
                     </Panel>
                 ) : (
                     <TextPane
@@ -275,9 +273,10 @@ function Workbench({ task, operation }: { task: DeveloperTask; operation: Operat
                 title="Result"
                 fill
                 guide="developer-result"
+                settings={!structured && settings}
                 actions={result ? <ResultActions result={result} slug={slug} /> : undefined}
             >
-                {!structured && settings}
+                {!structured && extraFields}
                 <Motion
                     className="flex min-h-0 min-w-0 flex-1 flex-col"
                     motionKey={
@@ -318,10 +317,8 @@ function ReferencePage({ task, operation }: { task: DeveloperTask; operation: Op
                 title="Reference"
                 fill
                 guide="developer-result"
-                actions={<ResultActions result={result} slug={slug} />}
-            >
-                <div data-guide="developer-input">
-                    <Bar>
+                settings={
+                    <div data-guide="developer-input" className="min-w-0 max-w-full">
                         <Input
                             type="search"
                             aria-label="Filter reference"
@@ -330,8 +327,10 @@ function ReferencePage({ task, operation }: { task: DeveloperTask; operation: Op
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                         />
-                    </Bar>
-                </div>
+                    </div>
+                }
+                actions={<ResultActions result={result} slug={slug} />}
+            >
                 <Motion className="flex min-h-0 flex-1 flex-col" motionKey={query}>
                     {result.rows?.length ? (
                         <ValueRows

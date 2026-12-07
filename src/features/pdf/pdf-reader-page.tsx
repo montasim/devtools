@@ -227,8 +227,130 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
             needsUpload={files.length < (compare ? 2 : 1)}
             title={compare ? 'Comparison' : 'Page preview'}
             fullScreen={full}
+            settings={
+                <>
+                    {!full && (
+                        <div data-guide="pdf-settings" className="max-w-full">
+                            <SecretBox
+                                label="PDF password"
+                                className="w-48 max-w-full"
+                                value={password}
+                                placeholder="PDF password (optional)"
+                                onChange={(value) => {
+                                    reset();
+                                    setPassword(value);
+                                }}
+                            />
+                        </div>
+                    )}
+                    {docs && (
+                        <>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={!page}
+                                onClick={() => goto(page - 1)}
+                            >
+                                Previous
+                            </Button>
+                            <NumberField
+                                label={'Page of ' + total}
+                                min={1}
+                                max={total}
+                                value={page + 1}
+                                onChange={(value) => goto(Math.floor(value || 1) - 1)}
+                            />
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={page + 1 === total}
+                                onClick={() => goto(page + 1)}
+                            >
+                                Next
+                            </Button>
+                            {compare ? (
+                                <>
+                                    <BarSelect
+                                        label="Comparison view"
+                                        options={modes}
+                                        value={mode}
+                                        onChange={setMode}
+                                    />
+                                    {mode === 'Overlay' && (
+                                        <label className="flex items-center gap-2 text-xs">
+                                            Opacity (%)
+                                            <input
+                                                type="range"
+                                                min={0}
+                                                max={100}
+                                                value={opacity}
+                                                onChange={(e) => setOpacity(e.target.valueAsNumber)}
+                                            />
+                                        </label>
+                                    )}
+                                </>
+                            ) : !screen ? (
+                                <BarSelect
+                                    label="Zoom"
+                                    options={['Fit', '100%', '150%', '200%'].map((value) => ({
+                                        value,
+                                        label: value,
+                                    }))}
+                                    value={zoom}
+                                    onChange={setZoom}
+                                />
+                            ) : null}
+                            {screen && (
+                                <>
+                                    <NumberField
+                                        label="Capture DPI"
+                                        min={72}
+                                        max={600}
+                                        value={dpi}
+                                        onChange={(value) =>
+                                            setDpi(Math.min(600, Math.max(72, value || 72)))
+                                        }
+                                    />
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={Boolean(running)}
+                                        onClick={() =>
+                                            run('Capturing page region', async (signal) => {
+                                                const result = await captureRegion(
+                                                    docs[0],
+                                                    page,
+                                                    region ?? { x: 0, y: 0, width: 1, height: 1 },
+                                                    dpi,
+                                                );
+                                                if (!signal.aborted) setCaptured(result);
+                                            })
+                                        }
+                                    >
+                                        Capture {region ? 'area' : 'page'}
+                                    </Button>
+                                </>
+                            )}
+                        </>
+                    )}
+                </>
+            }
             actions={
                 <>
+                    {!full && (
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            disabled={files.length !== (compare ? 2 : 1) || Boolean(isOpening)}
+                            onClick={() => {
+                                reset();
+                                setIndex(0);
+                                setRequest({ files, password, id: crypto.randomUUID() });
+                            }}
+                        >
+                            Open {compare ? 'PDFs' : 'PDF'}
+                        </Button>
+                    )}
                     {!!formats.length && <SplitDownload formats={formats} />}
                     {docs && !screen && !compare && (
                         <Button variant="outline" size="sm" onClick={togglePresentation}>
@@ -239,36 +361,6 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
             }
             options={
                 <>
-                    <div data-guide="pdf-settings">
-                        <Bar
-                            actions={
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    disabled={
-                                        files.length !== (compare ? 2 : 1) || Boolean(isOpening)
-                                    }
-                                    onClick={() => {
-                                        reset();
-                                        setIndex(0);
-                                        setRequest({ files, password, id: crypto.randomUUID() });
-                                    }}
-                                >
-                                    Open {compare ? 'PDFs' : 'PDF'}
-                                </Button>
-                            }
-                        >
-                            <SecretBox
-                                label="PDF password"
-                                value={password}
-                                placeholder="Optional"
-                                onChange={(value) => {
-                                    reset();
-                                    setPassword(value);
-                                }}
-                            />
-                        </Bar>
-                    </div>
                     {docs && !compare && !screen && (
                         <form
                             onSubmit={(event) => {
@@ -367,94 +459,6 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
                 </Empty>
             ) : (
                 <>
-                    <Bar>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!page}
-                            onClick={() => goto(page - 1)}
-                        >
-                            Previous
-                        </Button>
-                        <NumberField
-                            label={'Page of ' + total}
-                            min={1}
-                            max={total}
-                            value={page + 1}
-                            onChange={(value) => goto(Math.floor(value || 1) - 1)}
-                        />
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={page + 1 === total}
-                            onClick={() => goto(page + 1)}
-                        >
-                            Next
-                        </Button>
-                        {compare ? (
-                            <>
-                                <BarSelect
-                                    label="Comparison view"
-                                    options={modes}
-                                    value={mode}
-                                    onChange={setMode}
-                                />
-                                {mode === 'Overlay' && (
-                                    <label className="flex items-center gap-2 text-xs">
-                                        Opacity (%)
-                                        <input
-                                            type="range"
-                                            min={0}
-                                            max={100}
-                                            value={opacity}
-                                            onChange={(e) => setOpacity(e.target.valueAsNumber)}
-                                        />
-                                    </label>
-                                )}
-                            </>
-                        ) : !screen ? (
-                            <BarSelect
-                                label="Zoom"
-                                options={['Fit', '100%', '150%', '200%'].map((value) => ({
-                                    value,
-                                    label: value,
-                                }))}
-                                value={zoom}
-                                onChange={setZoom}
-                            />
-                        ) : null}
-                        {screen && (
-                            <>
-                                <NumberField
-                                    label="Capture DPI"
-                                    min={72}
-                                    max={600}
-                                    value={dpi}
-                                    onChange={(value) =>
-                                        setDpi(Math.min(600, Math.max(72, value || 72)))
-                                    }
-                                />
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={Boolean(running)}
-                                    onClick={() =>
-                                        run('Capturing page region', async (signal) => {
-                                            const result = await captureRegion(
-                                                docs[0],
-                                                page,
-                                                region ?? { x: 0, y: 0, width: 1, height: 1 },
-                                                dpi,
-                                            );
-                                            if (!signal.aborted) setCaptured(result);
-                                        })
-                                    }
-                                >
-                                    Capture {region ? 'area' : 'page'}
-                                </Button>
-                            </>
-                        )}
-                    </Bar>
                     {shown?.error ? (
                         <ToolError message={shown.error} />
                     ) : !url ? (

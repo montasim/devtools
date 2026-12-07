@@ -28,7 +28,7 @@ import { useDownload } from '@/features/json/download/use-download';
 import { sizeLabel } from '@/features/json/tasks/run-task';
 import { cn } from '@/lib/utils';
 
-import { PANEL_FOOTER, PaneControls } from './layout';
+import { PANEL_FOOTER, PANEL_HEADER_ROW, PANEL_SETTINGS, PaneControls } from './layout';
 import type { Report } from './security-workspace';
 import { textFormats } from './text-formats';
 
@@ -198,7 +198,7 @@ export function Panel({
 }: {
     title: string;
     actions?: ReactNode;
-    /** Settings shown with the result actions at the right of the header. */
+    /** Controls in the toolbar below the title and actions. */
     settings?: ReactNode;
     footer?: ReactNode;
     children: ReactNode;
@@ -222,14 +222,12 @@ export function Panel({
                 fill && 'min-h-0 flex-1',
             )}
         >
-            <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-[5px] dark:border-white/10">
-                <h2 className="shrink-0 text-sm font-semibold">{title}</h2>
-                {(settings || actions) && (
-                    <PaneControls>
-                        {settings}
-                        {actions}
-                    </PaneControls>
-                )}
+            <header className="shrink-0 border-b border-slate-200 dark:border-white/10">
+                <div className={PANEL_HEADER_ROW}>
+                    <h2 className="min-w-0 text-sm font-semibold">{title}</h2>
+                    {actions && <PaneControls>{actions}</PaneControls>}
+                </div>
+                {settings && <div className={PANEL_SETTINGS}>{settings}</div>}
             </header>
             <div
                 className={cn(

@@ -16,7 +16,7 @@ import {
     type RandomEncoding,
 } from '../random-values';
 import { KEY_PAIR_TYPES, type SshType } from '../ssh';
-import { Bar, BarSelect, Empty, Motion, Panel, SplitDownload } from './security-ui';
+import { BarSelect, Empty, Motion, Panel, SplitDownload } from './security-ui';
 import { ResultValue, ToolError } from './security-results';
 import { WorkSkeleton } from './skeletons';
 
@@ -99,23 +99,12 @@ export default function RandomValuesPage({ task }: { task: RandomTask | 'keys-ge
                 fill
                 title={random ? 'Result' : 'Key pair'}
                 guide="privacy-result"
-                actions={
-                    <>
-                        {text && !busy && (
-                            <CopyChip text={text} what={random ? 'value' : 'public PEM'} />
-                        )}
-                        <SplitDownload formats={formats} disabled={!result || busy} />
-                    </>
-                }
-            >
-                <div data-guide="privacy-options">
-                    <Bar
-                        actions={
-                            <Button size="sm" onClick={() => void run()} disabled={busy}>
-                                Generate
-                            </Button>
-                        }
+                settings={
+                    <div
+                        data-guide="privacy-options"
+                        className="flex min-w-0 flex-wrap items-center gap-2"
                     >
+                        {' '}
                         {random ? (
                             <>
                                 <NumberField
@@ -169,8 +158,20 @@ export default function RandomValuesPage({ task }: { task: RandomTask | 'keys-ge
                                 }}
                             />
                         )}
-                    </Bar>
-                </div>
+                    </div>
+                }
+                actions={
+                    <>
+                        <Button size="sm" onClick={() => void run()} disabled={busy}>
+                            Generate
+                        </Button>
+                        {text && !busy && (
+                            <CopyChip text={text} what={random ? 'value' : 'public PEM'} />
+                        )}
+                        <SplitDownload formats={formats} disabled={!result || busy} />
+                    </>
+                }
+            >
                 <Motion
                     motionKey={busy ? 'busy' : error || text || 'empty'}
                     className="flex min-h-0 flex-1 flex-col"

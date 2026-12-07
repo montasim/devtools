@@ -125,8 +125,8 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 body: recorder
                     ? 'Choose the format and which audio sources to request before starting.'
                     : generator
-                      ? 'Adjust the sound settings, then select Generate.'
-                      : 'Use Preview source to play the original when available. Adjust the settings and run the tool from the workspace.',
+                      ? 'Adjust the sound settings in the Result toolbar, then select Generate.'
+                      : 'Adjust the settings and run the tool from the Result toolbar. Use Preview source to play the original when available.',
                 target: needsTour ? 'media-settings' : undefined,
             });
         steps.push({
@@ -149,6 +149,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 ? ['Load a saved preset to generate the same sound again.']
                 : [
                       'Input and output formats depend on your browser’s codecs.',
+                      ...(!recorder && (!isVideoWorkflow(slug) || slug === 'extract-audio')
+                          ? ['Video inputs need an audio track for this tool.']
+                          : []),
                       ...(recorder ? ['The browser requires permission for recording.'] : []),
                   ],
         };

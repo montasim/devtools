@@ -408,9 +408,22 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                 }
                 fill
                 guide="files-result"
+                settings={
+                    configurable && (
+                        <FileSettings
+                            task={task}
+                            options={options}
+                            onChange={(next) => {
+                                invalidate();
+                                setOptions(next);
+                            }}
+                        />
+                    )
+                }
                 actions={
                     <>
                         {importButton}
+                        {configurable && action}
                         {report && (
                             <CopyChip
                                 text={report}
@@ -421,17 +434,6 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                     </>
                 }
             >
-                {configurable && (
-                    <FileSettings
-                        task={task}
-                        options={options}
-                        onChange={(next) => {
-                            invalidate();
-                            setOptions(next);
-                        }}
-                        actions={action}
-                    />
-                )}
                 {(error || pathError) && <ToolError message={error || pathError} />}
                 {(archive || rows.length > 3) && (
                     <Bar

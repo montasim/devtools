@@ -17,7 +17,6 @@ import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/compone
 import { RegionPicker } from '@/features/security/components/region-picker';
 import { ToolError } from '@/features/security/components/security-results';
 import {
-    Bar,
     Empty,
     Motion,
     Panel,
@@ -439,19 +438,6 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                     ))}
                 </ul>
             )}
-            {pdf && (
-                <Bar>
-                    <SecretBox
-                        label="PDF password"
-                        value={password}
-                        placeholder="Optional"
-                        onChange={(value) => {
-                            setPassword(value);
-                            setManual(undefined);
-                        }}
-                    />
-                </Bar>
-            )}
             {error && <ToolError message={error} />}
         </>
     );
@@ -492,25 +478,44 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                     fill
                     guide="image-result"
                     settings={
-                        group && groups ? (
-                            <div data-guide="image-settings" className="min-w-0">
-                                <Segmented
-                                    variant="options"
-                                    className="max-w-full flex-wrap"
-                                    ariaLabel="Image settings"
-                                    items={groups.map(({ label }) => ({ value: label, label }))}
-                                    value={group.label}
-                                    onChange={setActiveGroup}
-                                />
+                        (pdf || group || fields.length > 0) && (
+                            <div data-guide="image-settings" className="grid min-w-0 gap-2.5">
+                                {pdf && (
+                                    <SecretBox
+                                        label="PDF password"
+                                        className="w-48 max-w-full"
+                                        value={password}
+                                        placeholder="PDF password (optional)"
+                                        onChange={(value) => {
+                                            setPassword(value);
+                                            setManual(undefined);
+                                        }}
+                                    />
+                                )}
+
+                                {group && groups && (
+                                    <Segmented
+                                        variant="options"
+                                        className="max-w-full flex-wrap justify-self-start"
+                                        ariaLabel="Image settings"
+                                        items={groups.map(({ label }) => ({ value: label, label }))}
+                                        value={group.label}
+                                        onChange={setActiveGroup}
+                                    />
+                                )}
+                                {slug === 'photo-editor' &&
+                                group?.label === 'Overlay' &&
+                                files.length < 2 ? (
+                                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                                        Add a second image to overlay it on the photo.
+                                    </p>
+                                ) : (
+                                    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                                        {renderSettings(group?.fields ?? fields)}
+                                    </div>
+                                )}
                             </div>
-                        ) : fields.length > 0 && fields.length <= 3 ? (
-                            <div
-                                data-guide="image-settings"
-                                className="flex min-w-0 flex-wrap items-center justify-end gap-2"
-                            >
-                                {renderSettings(fields)}
-                            </div>
-                        ) : undefined
+                        )
                     }
                     actions={
                         slug === 'dimensions' ? (
@@ -549,19 +554,6 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                     }
                 >
                     {sourceBar}
-                    {group ? (
-                        slug === 'photo-editor' && group.label === 'Overlay' && files.length < 2 ? (
-                            <p className="border-b border-slate-200 px-4 py-3 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
-                                Add a second image to overlay it on the photo.
-                            </p>
-                        ) : (
-                            <Bar>{renderSettings(group.fields)}</Bar>
-                        )
-                    ) : fields.length > 3 ? (
-                        <div data-guide="image-settings">
-                            <Bar>{renderSettings(fields)}</Bar>
-                        </div>
-                    ) : null}
                     {canMark && marking ? (
                         <>
                             <details className="border-b border-slate-100 px-4 py-2 dark:border-white/10">

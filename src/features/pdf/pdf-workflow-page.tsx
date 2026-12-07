@@ -250,14 +250,27 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
             needsUpload={needsUpload}
             title="Result"
             settings={
-                outputFields.length > 0 && outputFields.length <= 3 ? (
+                (hasPassword(slug) || outputFields.length > 0) && (
                     <div
                         data-guide="pdf-settings"
-                        className="flex min-w-0 flex-wrap items-center justify-end gap-2"
+                        className="flex min-w-0 flex-wrap items-center gap-2"
                     >
+                        {hasPassword(slug) && (
+                            <SecretBox
+                                label="PDF password"
+                                className="w-48 max-w-full"
+                                value={password}
+                                placeholder="PDF password (optional)"
+                                onChange={(value) => {
+                                    invalidate();
+                                    setPassword(value);
+                                }}
+                            />
+                        )}
+
                         {settings}
                     </div>
-                ) : undefined
+                )
             }
             actions={
                 <>
@@ -282,24 +295,6 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                                 placeholder="<h1>Document</h1>"
                             />
                         </label>
-                    )}
-                    {hasPassword(slug) && (
-                        <Bar>
-                            <SecretBox
-                                label="PDF password"
-                                value={password}
-                                placeholder="Optional"
-                                onChange={(value) => {
-                                    invalidate();
-                                    setPassword(value);
-                                }}
-                            />
-                        </Bar>
-                    )}
-                    {outputFields.length > 3 && (
-                        <div data-guide="pdf-settings">
-                            <Bar>{settings}</Bar>
-                        </div>
                     )}
                 </>
             }

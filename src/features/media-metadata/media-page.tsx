@@ -21,7 +21,7 @@ import {
 import { PaneClearButton, PaneImportButton } from '@/features/json/components/editor-panel';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
-import { Bar, BarSelect, Empty, Motion, Panel } from '@/features/security/components/security-ui';
+import { BarSelect, Empty, Motion, Panel } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { cleanFileName, fileBase } from '@/lib/download';
 
@@ -369,33 +369,6 @@ export default function MediaPage({ task }: { task: TaskId }) {
                             </li>
                         ))}
                     </ul>
-                    <Bar>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!!busy}
-                            onClick={() => void start(false)}
-                        >
-                            Inspect
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="primary"
-                            disabled={!!busy}
-                            onClick={() => void start(true)}
-                        >
-                            Clean
-                        </Button>
-                        <PaneClearButton
-                            label="Clear files"
-                            disabled={!!busy}
-                            onClick={() => {
-                                setFiles([]);
-                                setOutput([]);
-                                setActive(0);
-                            }}
-                        />
-                    </Bar>
                 </>
             ) : (
                 <FileDropZone
@@ -423,6 +396,32 @@ export default function MediaPage({ task }: { task: TaskId }) {
                 actions={
                     <>
                         {importActions}
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!!busy || !files.length}
+                            onClick={() => void start(false)}
+                        >
+                            Inspect
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={!!busy || !files.length}
+                            onClick={() => void start(true)}
+                        >
+                            Clean
+                        </Button>
+                        <PaneClearButton
+                            label="Clear files"
+                            disabled={!!busy || !files.length}
+                            onClick={() => {
+                                setFiles([]);
+                                setOutput([]);
+                                setActive(0);
+                            }}
+                        />
+
                         <DiagramDownload formats={formats} />
                     </>
                 }

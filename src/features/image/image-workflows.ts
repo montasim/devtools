@@ -420,7 +420,8 @@ export function imageFields(slug: ImageWorkflow, effect?: Effect): readonly Fiel
 
 const imageSettingGroups: Partial<Record<ImageWorkflow, Readonly<Record<string, string[]>>>> = {
     'photo-editor': {
-        Crop: ['ratio', 'anchorX', 'anchorY', 'angle', 'flipX', 'flipY'],
+        Crop: ['ratio', 'anchorX', 'anchorY'],
+        'Rotate & flip': ['angle', 'flipX', 'flipY'],
         Adjust: ['brightness', 'contrast', 'saturation', 'look'],
         Overlay: ['layerSize', 'layerOpacity', 'layerX', 'layerY'],
         Text: ['text', 'font', 'fontSize', 'color', 'outline', 'outlineWidth', 'opacity'],

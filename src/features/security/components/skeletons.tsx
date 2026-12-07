@@ -87,6 +87,8 @@ import { cn } from '@/lib/utils';
 import {
     Bar,
     PANEL_FOOTER,
+    PANEL_HEADER_ROW,
+    PANEL_SETTINGS,
     PaneControls,
     SHARE_PANES,
     SHORTENER_HISTORY,
@@ -336,19 +338,12 @@ function PanelShell({
 }) {
     return (
         <div className={SHELL} data-workspace-panel>
-            <div
-                className={cn(
-                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-[5px]',
-                    LINE,
-                )}
-            >
-                <TextLine w={titleW} />
-                {(settings || actions) && (
-                    <PaneControls>
-                        {settings}
-                        {actions}
-                    </PaneControls>
-                )}
+            <div className={cn('shrink-0 border-b', LINE)}>
+                <div className={PANEL_HEADER_ROW}>
+                    <TextLine w={titleW} />
+                    {actions && <PaneControls>{actions}</PaneControls>}
+                </div>
+                {settings && <div className={PANEL_SETTINGS}>{settings}</div>}
             </div>
             <div
                 className={cn(
@@ -1394,9 +1389,13 @@ function QrSkeleton() {
         <div className={SPLIT}>
             <Editor titleW={56} lines={[52]} settings={<Select label={74} w={100} />} />
             <PanelShell titleW={56} actions={<SplitBtn />} footer={<Bone w={108} h={8} />}>
-                <div className={cn('flex h-11 items-center border-b px-4', LINE)}>
-                    <Bone w={160} h={8} />
-                </div>
+                <Bar className="px-4">
+                    <Select label={91} w={132} />
+                    <Num label={48} w={96} />
+                    <Num label={37} w={64} />
+                    <Num label={28} w={32} />
+                    <Num label={69} w={32} />
+                </Bar>
                 <EmptyState />
             </PanelShell>
         </div>
@@ -1779,13 +1778,10 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
                         <div className="grid gap-1 px-3 py-2">
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <Select label={40} w={92} />
-                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                <span className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
                                     <Bone w={66} h={8} />
                                     <span
-                                        className={cn(
-                                            'h-8 min-w-40 flex-1 rounded-lg border',
-                                            LINE,
-                                        )}
+                                        className={cn('h-8 min-w-0 flex-1 rounded-lg border', LINE)}
                                     />
                                 </span>
                             </div>
@@ -2846,19 +2842,22 @@ function networkSkeleton(task: TaskId): ReactNode {
                             ))}
                         </span>
                     </Bar>
-                    <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                        <div
-                            className={cn(
-                                'grid content-start gap-2.5 border-b px-4 py-3 lg:border-r lg:border-b-0',
-                                LINE,
-                            )}
-                        >
-                            {Array.from({ length: 12 }, (_, i) => (
-                                <span key={i} className="flex items-center gap-2">
-                                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
-                                    <Bone w={60 + ((i * 23) % 50)} h={8} />
-                                </span>
-                            ))}
+                    <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1">
+                        <div className={cn('border-b lg:border-r lg:border-b-0', LINE)}>
+                            <div className="flex h-10 items-center justify-between px-4">
+                                <Bone w={66} h={10} />
+                                <Bone w={48} h={10} />
+                            </div>
+                            <div className="hidden content-start gap-2.5 px-4 pb-3 lg:grid">
+                                {Array.from({ length: 12 }, (_, i) => (
+                                    <span key={i} className="flex items-center gap-2">
+                                        <span
+                                            className={cn('size-3.5 rounded-[4px] border', LINE)}
+                                        />
+                                        <Bone w={60 + ((i * 23) % 50)} h={8} />
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                         <div>
                             <div
@@ -3027,8 +3026,43 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
                 <PanelShell
                     titleW={Math.min(196, label.length * 7)}
+                    settings={
+                        <>
+                            {fields.map((field) => (
+                                <div key={field.key} className="flex items-center gap-2">
+                                    <Bone w={Math.min(115, field.label.length * 6)} h={9} />
+                                    {field.kind === 'choice' ? (
+                                        <Select w={106} />
+                                    ) : (
+                                        <Btn
+                                            w={
+                                                field.kind === 'number'
+                                                    ? 84
+                                                    : field.kind === 'multiline'
+                                                      ? 256
+                                                      : 176
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            ))}
+                            {slug === 'countdown' && <Num label={110} w={208} />}
+                            {slug === 'pomodoro' &&
+                                [62, 90, 92, 136].map((width) => (
+                                    <Num key={width} label={width} w={64} />
+                                ))}
+                        </>
+                    }
                     actions={
-                        manual ? undefined : (
+                        slug === 'pomodoro' ? (
+                            <>
+                                <Btn w={61} />
+                                <Btn w={52} />
+                                <Btn w={58} />
+                            </>
+                        ) : manual ? (
+                            <Btn w={84} />
+                        ) : (
                             <>
                                 <IconBtn />
                                 <IconBtn />
@@ -3036,31 +3070,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         )
                     }
                 >
-                    <Bar actions={manual ? <Btn w={84} /> : undefined}>
-                        {fields.map((field) => (
-                            <div key={field.key} className="flex items-center gap-2">
-                                <Bone w={Math.min(115, field.label.length * 6)} h={9} />
-                                {field.kind === 'choice' ? (
-                                    <Select w={106} />
-                                ) : (
-                                    <Btn
-                                        w={
-                                            field.kind === 'number'
-                                                ? 84
-                                                : field.kind === 'multiline'
-                                                  ? 256
-                                                  : 176
-                                        }
-                                    />
-                                )}
-                            </div>
-                        ))}
-                        {slug === 'countdown' && <Field className="w-52" />}
-                        {slug === 'pomodoro' &&
-                            Array.from({ length: 4 }, (_, index) => (
-                                <Field key={index} className="w-32" />
-                            ))}
-                    </Bar>
                     {slug === 'scientific' && (
                         <div
                             className={cn(
@@ -3104,6 +3113,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
                     <PanelShell
                         titleW={slug === 'browser' ? 107 : 68}
+                        settings={isReference(slug) && <Field className="w-64 max-w-full" />}
                         actions={
                             <>
                                 <IconBtn />
@@ -3111,11 +3121,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                             </>
                         }
                     >
-                        {slug !== 'browser' && (
-                            <Bar>
-                                <Field className="w-64" />
-                            </Bar>
-                        )}
                         {slug === 'keyboard' ? (
                             <EmptyState lines={1} />
                         ) : (
@@ -3126,50 +3131,51 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             );
         const fields = fieldsFor(slug);
         const structured = isRequestSnippet(slug) || slug === 'conventional-commit';
-        const settings = fields.length ? (
-            <div className="w-full overflow-hidden">
-                <Bar>
-                    {fields
-                        .filter((field) => field.kind !== 'multiline')
-                        .map((field) =>
-                            field.kind === 'number' ? (
-                                <Num key={field.key} label={64} w={84} />
-                            ) : field.kind === 'choice' ? (
-                                <Select key={field.key} label={64} w={100} />
-                            ) : (
-                                <Field key={field.key} className="w-44" />
-                            ),
-                        )}
-                </Bar>
-                {fields.some((field) => field.kind === 'multiline') && (
-                    <div className="grid gap-3 px-4 py-3">
-                        {fields
-                            .filter((field) => field.kind === 'multiline')
-                            .map((field) => (
-                                <div key={field.key} className="grid gap-1">
-                                    <Bone w={85} h={16} />
-                                    <CodeBlock h={64} />
-                                </div>
-                            ))}
-                    </div>
-                )}
+        const settings = fields.some((field) => field.kind !== 'multiline') && (
+            <>
+                {fields
+                    .filter((field) => field.kind !== 'multiline')
+                    .map((field) =>
+                        field.kind === 'number' ? (
+                            <Num key={field.key} label={64} w={84} />
+                        ) : field.kind === 'choice' ? (
+                            <Select key={field.key} label={64} w={100} />
+                        ) : (
+                            <Field key={field.key} className="w-44" />
+                        ),
+                    )}
+            </>
+        );
+        const extra = fields.some((field) => field.kind === 'multiline') && (
+            <div className="grid gap-3 px-4 py-3">
+                {fields
+                    .filter((field) => field.kind === 'multiline')
+                    .map((field) => (
+                        <div key={field.key} className="grid gap-1">
+                            <Bone w={85} h={16} />
+                            <CodeBlock h={64} />
+                        </div>
+                    ))}
             </div>
-        ) : undefined;
+        );
         return (
             <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
                 {structured ? (
-                    <PanelShell titleW={slug === 'conventional-commit' ? 102 : 57}>
+                    <PanelShell
+                        titleW={slug === 'conventional-commit' ? 102 : 57}
+                        settings={settings}
+                    >
                         <div className={cn('grid gap-1 border-b px-4 py-3', LINE)}>
                             <Bone w={44} h={16} />
                             <Field className="w-full" />
                         </div>
-                        {settings}
+                        {extra}
                     </PanelShell>
                 ) : (
                     <Editor titleW={40} lines={[180, 144, 156, 98]} importFile />
                 )}
-                <PanelShell titleW={45}>
-                    {!structured && settings}
+                <PanelShell titleW={45} settings={!structured && settings}>
+                    {!structured && extra}
                     <EmptyState lines={1} />
                 </PanelShell>
             </div>
@@ -3189,7 +3195,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 ),
         );
         const controls = (
-            <Bar actions={<Btn w={recording ? 106 : 71} />}>
+            <>
                 {fields.map((field) => {
                     const width = Math.round(field.label.length * 5.5);
                     return field.kind === 'number' ? (
@@ -3204,22 +3210,20 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         </span>
                     );
                 })}
-            </Bar>
+            </>
         );
         return (
             <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
                 <PanelShell
                     titleW={recording ? 66 : 43}
+                    settings={fields.length > 0 && controls}
                     actions={
-                        file && (
-                            <>
-                                <IconBtn quiet />
-                                {!fields.length && <Btn w={71} />}
-                            </>
-                        )
+                        <>
+                            {file && <IconBtn quiet />}
+                            <Btn w={recording ? 109 : file ? 73 : 83} />
+                        </>
                     }
                 >
-                    {(!file || fields.length > 0) && controls}
                     {file ? <CenteredFileDropSkeleton /> : <EmptyState lines={1} />}
                 </PanelShell>
             </div>
@@ -3229,10 +3233,8 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         const slug = pdfWorkflowSlug(task);
         const initial = pdfVisibleFields(slug, defaultsForPdf(slug));
         const images = slug === 'images-to-pdf';
-        const processor = !EDIT_PDF.includes(slug) && !READ_PDF.includes(slug);
         const password =
             !images && !['html-to-pdf', 'word-to-pdf', 'powerpoint-to-pdf'].includes(slug);
-        const inline = processor && initial.length > 0 && initial.length <= 3;
         const settings = (
             <>
                 {initial.map((field) => {
@@ -3266,15 +3268,17 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     actions={
                         <>
                             <IconBtn />
-                            {(processor || EDIT_PDF.includes(slug)) && <Btn w={93} />}
+                            <Btn w={93} />
+                            {EDIT_PDF.includes(slug) && <Btn w={86} />}
                         </>
                     }
                     settings={
-                        inline ? (
-                            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                        (password || initial.length > 0) && (
+                            <>
+                                {password && <Field eye className="w-48" />}
                                 {settings}
-                            </div>
-                        ) : undefined
+                            </>
+                        )
                     }
                 >
                     {slug === 'html-to-pdf' && (
@@ -3283,20 +3287,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                             <div className={cn('mt-2 min-h-48 rounded-lg border', LINE)} />
                         </div>
                     )}
-                    {password && (
-                        <Bar
-                            actions={
-                                processor ? undefined : (
-                                    <Btn
-                                        w={READ_PDF.includes(slug) && slug === 'compare' ? 104 : 86}
-                                    />
-                                )
-                            }
-                        >
-                            <Field eye className="w-56" />
-                        </Bar>
-                    )}
-                    {processor && initial.length > 3 && <Bar>{settings}</Bar>}
                     <div className="flex min-h-64 flex-1 items-center">
                         <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
                     </div>
@@ -3354,50 +3344,48 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                                     <Bone w={8} h={6} />
                                 </span>
                             </span>
+                        ) : webcam ? (
+                            <Btn w={112} />
                         ) : (
-                            !webcam && (
-                                <>
-                                    <IconBtn />
-                                    {manual && <Btn w={slug === 'gif-maker' ? 79 : 111} />}
-                                </>
-                            )
+                            <>
+                                <IconBtn />
+                                {manual && <Btn w={slug === 'gif-maker' ? 79 : 111} />}
+                            </>
                         )
                     }
                     settings={
-                        groups ? (
-                            <TabsSkeleton
-                                widths={groups.map(({ label }) =>
-                                    Math.round(label.length * 6.2 + 16),
+                        (group ||
+                            fields.length > 0 ||
+                            slug === 'extract-images' ||
+                            slug === 'viewer') && (
+                            <div className="grid min-w-0 gap-2.5">
+                                {slug === 'extract-images' && <Field eye className="w-48" />}
+                                {groups && (
+                                    <div>
+                                        <TabsSkeleton
+                                            widths={groups.map(({ label }) =>
+                                                Math.round(label.length * 6.2 + 16),
+                                            )}
+                                        />
+                                    </div>
                                 )}
-                            />
-                        ) : !webcam && fields.length > 0 && fields.length <= 3 ? (
-                            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-                                {controls(fields)}
+                                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                                    {controls(group?.fields ?? fields)}
+                                    {slug === 'viewer' && (
+                                        <>
+                                            <Btn w={74} />
+                                            <Btn w={50} />
+                                            <Num label={54} />
+                                            <Btn w={40} />
+                                        </>
+                                    )}
+                                </div>
                             </div>
-                        ) : undefined
+                        )
                     }
                 >
-                    {slug === 'extract-images' && (
-                        <Bar>
-                            <Field eye className="w-56" />
-                        </Bar>
-                    )}
-                    {slug === 'viewer' && (
-                        <Bar>
-                            <Btn w={74} />
-                            <Btn w={50} />
-                            <Num label={54} />
-                            <Btn w={40} />
-                        </Bar>
-                    )}
-                    {group ? (
-                        <Bar>{controls(group.fields)}</Bar>
-                    ) : !webcam && fields.length > 3 ? (
-                        <Bar>{controls(fields)}</Bar>
-                    ) : null}
                     {webcam ? (
                         <>
-                            <Bar actions={<Btn w={112} />}>{controls(fields)}</Bar>
                             <EmptyState lines={1} />
                         </>
                     ) : (
@@ -3413,7 +3401,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         const configurable =
             imageBatchTask(task) || task === 'zip-create' || task === 'file-rename';
         const settings = configurable && (
-            <Bar actions={<Btn w={107} />}>
+            <>
                 {task === 'zip-create' && (
                     <>
                         <Field />
@@ -3446,13 +3434,21 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         <Select label={68} w={85} />
                     </>
                 )}
-            </Bar>
+            </>
         );
         if (imageBatchTask(task)) {
             return (
                 <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                    <PanelShell titleW={42} actions={<IconBtn quiet />}>
-                        {settings}
+                    <PanelShell
+                        titleW={42}
+                        settings={settings}
+                        actions={
+                            <>
+                                <IconBtn quiet />
+                                <Btn w={88} />
+                            </>
+                        }
+                    >
                         <CenteredFileDropSkeleton />
                     </PanelShell>
                 </div>
@@ -3489,8 +3485,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                               ? 101
                               : 42
                     }
+                    settings={settings}
+                    actions={configurable && <Btn w={107} />}
                 >
-                    {settings}
                     <EmptyState lines={1} />
                 </PanelShell>
             </div>
@@ -3527,36 +3524,80 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         <>
                             {outputDelimiter && <Select label={94} w={88} />}
                             {studio && <Select label={29} w={78} />}
+                            {(clean ||
+                                task === 'csv-duplicates' ||
+                                task === 'csv-split' ||
+                                task === 'csv-merge') && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    {clean ? (
+                                        <>
+                                            <Check w={52} />
+                                            <Check w={82} />
+                                            <Select label={42} w={102} />
+                                            <Num label={60} w={112} />
+                                            <Select label={65} w={70} />
+                                            <Check w={81} />
+                                        </>
+                                    ) : task === 'csv-duplicates' ? (
+                                        <Check w={111} />
+                                    ) : (
+                                        <>
+                                            <Select label={52} w={104} />
+                                            <Num label={60} w={112} />
+                                            <Num label={72} w={112} />
+                                            <Check w={106} />
+                                        </>
+                                    )}
+                                    {clean && <Check w={111} />}
+                                </div>
+                            )}
+                            {task === 'csv-sort-filter' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Select label={42} w={120} />
+                                    <Check w={66} />
+                                    <Select label={70} w={98} />
+                                    <Select label={34} w={88} />
+                                    <Num label={30} w={112} />
+                                    <Check w={69} />
+                                </div>
+                            )}
+                            {(task === 'csv-analyze' || task === 'csv-missing') && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={92} w={112} />
+                                </div>
+                            )}
+                            {chart && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Select label={58} w={65} />
+                                    <Select label={72} w={100} />
+                                    <Select label={58} w={100} />
+                                </div>
+                            )}
+                            {task === 'csv-to-sql' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={67} w={112} />
+                                    <Select label={42} w={106} />
+                                    <Check w={71} />
+                                    <Num label={102} w={81} />
+                                    <Check w={153} />
+                                    <Check w={101} />
+                                </div>
+                            )}
+                            {task === 'sample-mock-csv' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={30} w={80} />
+                                    <Num label={30} w={80} />
+                                    <Select label={52} w={80} />
+                                </div>
+                            )}
+                            {task === 'stats-percentile' && (
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Num label={62} w={80} />
+                                </div>
+                            )}
                         </>
                     }
                 >
-                    {(clean ||
-                        task === 'csv-duplicates' ||
-                        task === 'csv-split' ||
-                        task === 'csv-merge') && (
-                        <Bar className="flex-wrap">
-                            {clean ? (
-                                <>
-                                    <Check w={52} />
-                                    <Check w={82} />
-                                    <Select label={42} w={102} />
-                                    <Num label={60} w={112} />
-                                    <Select label={65} w={70} />
-                                    <Check w={81} />
-                                </>
-                            ) : task === 'csv-duplicates' ? (
-                                <Check w={111} />
-                            ) : (
-                                <>
-                                    <Select label={52} w={104} />
-                                    <Num label={60} w={112} />
-                                    <Num label={72} w={112} />
-                                    <Check w={106} />
-                                </>
-                            )}
-                            {clean && <Check w={111} />}
-                        </Bar>
-                    )}
                     {studio && (
                         <>
                             <div className={cn('flex h-9 items-center border-b px-4', LINE)}>
@@ -3567,50 +3608,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                             </div>
                         </>
                     )}
-                    {task === 'csv-sort-filter' && (
-                        <Bar className="flex-wrap">
-                            <Select label={42} w={120} />
-                            <Check w={66} />
-                            <Select label={70} w={98} />
-                            <Select label={34} w={88} />
-                            <Num label={30} w={112} />
-                            <Check w={69} />
-                        </Bar>
-                    )}
-                    {(task === 'csv-analyze' || task === 'csv-missing') && (
-                        <Bar>
-                            <Num label={92} w={112} />
-                        </Bar>
-                    )}
-                    {chart && (
-                        <Bar className="flex-wrap">
-                            <Select label={58} w={65} />
-                            <Select label={72} w={100} />
-                            <Select label={58} w={100} />
-                        </Bar>
-                    )}
-                    {task === 'csv-to-sql' && (
-                        <Bar className="flex-wrap">
-                            <Num label={67} w={112} />
-                            <Select label={42} w={106} />
-                            <Check w={71} />
-                            <Num label={102} w={81} />
-                            <Check w={153} />
-                            <Check w={101} />
-                        </Bar>
-                    )}
-                    {task === 'sample-mock-csv' && (
-                        <Bar className="flex-wrap">
-                            <Num label={30} w={80} />
-                            <Num label={30} w={80} />
-                            <Select label={52} w={80} />
-                        </Bar>
-                    )}
-                    {task === 'stats-percentile' && (
-                        <Bar>
-                            <Num label={62} w={80} />
-                        </Bar>
-                    )}
                     <EmptyState lines={1} />
                 </PanelShell>
             </div>
@@ -3620,16 +3617,27 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         if (isRandomTask(task) || task === 'keys-generate')
             return (
                 <div className="sec-skeleton h-full min-h-[360px]" aria-label={label}>
-                    <PanelShell titleW={54} actions={<SplitBtn />}>
-                        <Bar actions={<Btn w={86} />}>
-                            {task === 'keys-generate' ? (
-                                <Select label={62} w={155} />
-                            ) : (
-                                <Num label={48} w={86} />
-                            )}
-                            {task === 'random-key' && <Select label={65} w={106} />}
-                            {task === 'random-string' && <Field />}
-                        </Bar>
+                    <PanelShell
+                        titleW={task === 'keys-generate' ? 54 : 43}
+                        actions={
+                            <>
+                                <Btn w={84} />
+                                <SplitBtn />
+                            </>
+                        }
+                        settings={
+                            <>
+                                {' '}
+                                {task === 'keys-generate' ? (
+                                    <Select label={62} w={155} />
+                                ) : (
+                                    <Num label={48} w={86} />
+                                )}
+                                {task === 'random-key' && <Select label={65} w={106} />}
+                                {task === 'random-string' && <Field />}
+                            </>
+                        }
+                    >
                         <EmptyState lines={1} />
                     </PanelShell>
                 </div>
@@ -3802,6 +3810,41 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 <PanelShell
                     titleW={slug === 'character-counter' ? 90 : 74}
                     actions={link && <IconBtn quiet />}
+                    settings={
+                        slug !== 'utm' &&
+                        slug !== 'character-counter' && (
+                            <>
+                                {(slug === 'caption' || slug === 'line-breaks') && (
+                                    <>
+                                        <Check w={185} />
+                                        <Check w={72} />
+                                        <Check w={114} />
+                                        <Check w={146} />
+                                        <Select label={97} w={94} />
+                                    </>
+                                )}
+                                {slug === 'thread' && (
+                                    <>
+                                        <Select label={48} w={122} />
+                                        <Select label={65} w={68} />
+                                    </>
+                                )}
+                                {slug === 'hashtags' && (
+                                    <>
+                                        <Select label={31} w={105} />
+                                        <Num label={60} w={84} />
+                                        <Check w={72} />
+                                    </>
+                                )}
+                                {slug === 'url-cleaner' && (
+                                    <>
+                                        <Check w={156} />
+                                        <Check w={118} />
+                                    </>
+                                )}
+                            </>
+                        )
+                    }
                 >
                     {link && (
                         <div className={cn('shrink-0 border-b', LINE)}>
@@ -3830,35 +3873,8 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                                 >
                                     <Bone w={142} h={8} />
                                 </div>
-                            ) : (
-                                <Bar>
-                                    <Check w={156} />
-                                    <Check w={118} />
-                                </Bar>
-                            )}
+                            ) : null}
                         </div>
-                    )}
-                    {(slug === 'caption' || slug === 'line-breaks') && (
-                        <Bar>
-                            <Check w={185} />
-                            <Check w={72} />
-                            <Check w={114} />
-                            <Check w={146} />
-                            <Select label={97} w={94} />
-                        </Bar>
-                    )}
-                    {slug === 'thread' && (
-                        <Bar>
-                            <Select label={48} w={122} />
-                            <Select label={65} w={68} />
-                        </Bar>
-                    )}
-                    {slug === 'hashtags' && (
-                        <Bar>
-                            <Select label={31} w={105} />
-                            <Num label={60} w={84} />
-                            <Check w={72} />
-                        </Bar>
                     )}
                     <EmptyState lines={1} />
                 </PanelShell>
@@ -4127,6 +4143,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         actions={
                             <>
                                 <IconBtn quiet />
+                                <Btn w={68} />
+                                <Btn w={59} />
+                                <IconBtn quiet />
                                 <SplitBtn />
                             </>
                         }
@@ -4150,6 +4169,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         titleW={62}
                         actions={
                             <>
+                                <IconBtn quiet />
+                                <Btn w={68} />
+                                <Btn w={59} />
                                 <IconBtn quiet />
                                 <SplitBtn />
                             </>

@@ -411,7 +411,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Adjust the look',
-                body: 'Open Appearance and export size below the QR code toolbar to adjust Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
+                body: 'Use the settings above the preview to adjust Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
             },
             {
                 title: 'Download',

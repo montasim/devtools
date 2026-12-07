@@ -236,39 +236,34 @@ export default function QrCodePage({ operation }: { operation: Operation }) {
                     </>
                 }
             >
-                <details className="shrink-0 border-b border-slate-200 dark:border-white/10">
-                    <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-                        Appearance and export size
-                    </summary>
-                    <Bar className="px-4">
-                        <BarSelect
-                            label="Error correction"
-                            value={level}
-                            onChange={setLevel}
-                            options={LEVELS}
-                        />
-                        <NumberField
-                            label="PNG size"
-                            value={size}
-                            onChange={setSize}
-                            min={64}
-                            max={2048}
-                            step={32}
-                            suffix="px"
-                            width="w-24"
-                        />
-                        <NumberField
-                            label="Margin"
-                            value={margin}
-                            onChange={setMargin}
-                            min={0}
-                            max={10}
-                            width="w-16"
-                        />
-                        <ColorSwatch label="Code" value={dark} onChange={setDark} />
-                        <ColorSwatch label="Background" value={light} onChange={setLight} />
-                    </Bar>
-                </details>
+                <Bar className="px-4">
+                    <BarSelect
+                        label="Error correction"
+                        value={level}
+                        onChange={setLevel}
+                        options={LEVELS}
+                    />
+                    <NumberField
+                        label="PNG size"
+                        value={size}
+                        onChange={setSize}
+                        min={64}
+                        max={2048}
+                        step={32}
+                        suffix="px"
+                        width="w-24"
+                    />
+                    <NumberField
+                        label="Margin"
+                        value={margin}
+                        onChange={setMargin}
+                        min={0}
+                        max={10}
+                        width="w-16"
+                    />
+                    <ColorSwatch label="Code" value={dark} onChange={setDark} />
+                    <ColorSwatch label="Background" value={light} onChange={setLight} />
+                </Bar>
                 <Motion
                     motionKey={!payload.trim() ? 'empty' : error ? 'error' : 'code'}
                     className="flex min-h-0 flex-1 flex-col"

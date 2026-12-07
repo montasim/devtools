@@ -6,13 +6,7 @@ import type { DesignValues } from '@/features/design/specs';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { FILE_WORKSPACE } from '@/features/security/components/layout';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    Empty,
-    Motion,
-    Panel,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { canvasAt, encodeCanvas } from './browser-canvas';
@@ -136,37 +130,10 @@ export function WebcamPage({ task }: { task: ImageWorkflowTask }) {
                 title="Photo"
                 guide="image-result"
                 fill
-                actions={picture && <SplitDownload formats={[downloadFile(picture)]} />}
-            >
-                <div data-guide="image-settings">
-                    <Bar
-                        actions={
-                            stream ? (
-                                <>
-                                    <Button size="sm" variant="outline" onClick={stop}>
-                                        Stop camera
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        disabled={count !== undefined}
-                                        onClick={capture}
-                                    >
-                                        Take photo
-                                    </Button>
-                                </>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    data-guide="image-source"
-                                    disabled={connecting}
-                                    onClick={() => void connect()}
-                                >
-                                    Enable camera
-                                </Button>
-                            )
-                        }
+                settings={
+                    <div
+                        data-guide="image-settings"
+                        className="flex min-w-0 flex-wrap items-center gap-2"
                     >
                         {imageFields('webcam').map((field) => (
                             <Setting
@@ -184,8 +151,39 @@ export function WebcamPage({ task }: { task: ImageWorkflowTask }) {
                                 }
                             />
                         ))}
-                    </Bar>
-                </div>
+                    </div>
+                }
+                actions={
+                    <>
+                        {stream ? (
+                            <>
+                                <Button size="sm" variant="outline" onClick={stop}>
+                                    Stop camera
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    disabled={count !== undefined}
+                                    onClick={capture}
+                                >
+                                    Take photo
+                                </Button>
+                            </>
+                        ) : (
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                data-guide="image-source"
+                                disabled={connecting}
+                                onClick={() => void connect()}
+                            >
+                                Enable camera
+                            </Button>
+                        )}
+                        {picture && <SplitDownload formats={[downloadFile(picture)]} />}
+                    </>
+                }
+            >
                 {error && <ToolError message={error} />}
                 {stream ? (
                     <figure className="relative grid p-4">

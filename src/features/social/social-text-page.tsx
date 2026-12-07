@@ -9,7 +9,6 @@ import { TokenList } from '@/features/json/components/result/token-list';
 import { NoMatches } from '@/features/json/components/result/states';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import {
-    Bar,
     BarSelect,
     Empty,
     Motion,
@@ -243,6 +242,7 @@ export default function SocialTextPage({
                                 ? 'Hashtags'
                                 : 'Formatted caption'
                 }
+                settings={controls}
                 actions={
                     <>
                         {linkTool && (
@@ -303,10 +303,8 @@ export default function SocialTextPage({
                                 </div>
                             </details>
                         )}
-                        {controls && <Bar>{controls}</Bar>}
                     </div>
                 )}
-                {!linkTool && controls && <Bar>{controls}</Bar>}
                 <Motion motionKey={error ?? output} className="flex min-h-0 flex-1 flex-col">
                     {error ? (
                         <div className="p-4">

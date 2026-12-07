@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Bar, Empty, Motion, Panel } from '@/features/security/components/security-ui';
+import { Empty, Motion, Panel } from '@/features/security/components/security-ui';
 import { ToolError } from '@/features/security/components/security-results';
 import { NumberField } from '@/features/utilities/components/kit';
 import { describeDuration } from './date-time';
@@ -67,25 +67,11 @@ function Countdown({ task }: { task: EverydayTask }) {
         }
     }, [deadline, delta, ring]);
     return (
-        <Panel title="Countdown" fill guide="utility-result">
-            <Bar
-                actions={
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        disabled={!Number.isFinite(parsed)}
-                        onClick={() => {
-                            prepare();
-                            const time = Date.now();
-                            alerted.current = parsed <= time;
-                            setNow(time);
-                            setDeadline(parsed);
-                        }}
-                    >
-                        Set target
-                    </Button>
-                }
-            >
+        <Panel
+            title="Countdown"
+            fill
+            guide="utility-result"
+            settings={
                 <label
                     data-guide="utility-settings"
                     className="flex flex-wrap items-center gap-2 text-xs"
@@ -98,7 +84,24 @@ function Countdown({ task }: { task: EverydayTask }) {
                         onChange={(event) => setInput(event.target.value)}
                     />
                 </label>
-            </Bar>
+            }
+            actions={
+                <Button
+                    size="sm"
+                    variant="primary"
+                    disabled={!Number.isFinite(parsed)}
+                    onClick={() => {
+                        prepare();
+                        const time = Date.now();
+                        alerted.current = parsed <= time;
+                        setNow(time);
+                        setDeadline(parsed);
+                    }}
+                >
+                    Set target
+                </Button>
+            }
+        >
             {input && !Number.isFinite(parsed) && (
                 <ToolError message="Enter a valid date and time." />
             )}
@@ -151,49 +154,11 @@ function Pomodoro() {
     }, [deadline, ring, advance]);
     const locked = deadline !== undefined || remaining !== undefined;
     return (
-        <Panel title="Pomodoro timer" fill guide="utility-result">
-            <Bar
-                actions={
-                    <>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                                setDeadline(undefined);
-                                setRemaining(undefined);
-                                setRounds(0);
-                                setPhase(0);
-                            }}
-                        >
-                            Reset
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={advance}>
-                            Skip
-                        </Button>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => {
-                                const time = Date.now();
-                                if (deadline !== undefined) {
-                                    setRemaining(Math.max(0, deadline - time));
-                                    setDeadline(undefined);
-                                } else {
-                                    prepare();
-                                    setNow(time);
-                                    setDeadline(time + duration);
-                                }
-                            }}
-                        >
-                            {deadline !== undefined
-                                ? 'Pause'
-                                : remaining === undefined
-                                  ? 'Start'
-                                  : 'Resume'}
-                        </Button>
-                    </>
-                }
-            >
+        <Panel
+            title="Pomodoro timer"
+            fill
+            guide="utility-result"
+            settings={
                 <div data-guide="utility-settings" className="flex flex-wrap gap-3">
                     {[
                         'Focus (min)',
@@ -225,7 +190,48 @@ function Pomodoro() {
                         </fieldset>
                     ))}
                 </div>
-            </Bar>
+            }
+            actions={
+                <>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            setDeadline(undefined);
+                            setRemaining(undefined);
+                            setRounds(0);
+                            setPhase(0);
+                        }}
+                    >
+                        Reset
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={advance}>
+                        Skip
+                    </Button>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                            const time = Date.now();
+                            if (deadline !== undefined) {
+                                setRemaining(Math.max(0, deadline - time));
+                                setDeadline(undefined);
+                            } else {
+                                prepare();
+                                setNow(time);
+                                setDeadline(time + duration);
+                            }
+                        }}
+                    >
+                        {deadline !== undefined
+                            ? 'Pause'
+                            : remaining === undefined
+                              ? 'Start'
+                              : 'Resume'}
+                    </Button>
+                </>
+            }
+        >
             <ClockReadout
                 time={seconds}
                 label={phases[phase]}

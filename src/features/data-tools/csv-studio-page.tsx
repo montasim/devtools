@@ -395,6 +395,156 @@ export default function CsvStudioPage({
         }).map((format) => ({ ...format, isDefault: false, id: 'chart-' + format.id }));
         formats.push(...image);
     }
+    const ResultOptionsBar = studio ? Bar : 'div';
+    const resultOptions = (
+        <div
+            data-guide="data-csv-controls"
+            className={studio ? undefined : 'flex min-w-0 flex-wrap items-center gap-2'}
+        >
+            {(clean || task === 'csv-duplicates' || task === 'csv-split') && (
+                <StudioControls label="Clean" collapsed={studio}>
+                    <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                        {clean && (
+                            <>
+                                {toggle('Trim cells', 'trim')}{' '}
+                                {toggle('Drop empty rows', 'dropEmpty')}
+                                {column(
+                                    'Column',
+                                    'column',
+                                    columnOptions(sourceHeaders, 'First column'),
+                                )}
+                                {field('Rename to', 'rename', 'Keep name')}
+                                <BarSelect
+                                    label="Normalize"
+                                    value={options.normalize}
+                                    options={choices(NORMALIZATIONS)}
+                                    onChange={(value) => update('normalize', value)}
+                                />
+                                {toggle('Split column', 'cleanSplit')}
+                            </>
+                        )}
+                        {task !== 'csv-split' && toggle('Remove duplicates', 'deduplicate')}
+                        {(task === 'csv-split' || options.cleanSplit) && (
+                            <>
+                                {task === 'csv-split' &&
+                                    column(
+                                        'Column',
+                                        'column',
+                                        columnOptions(sourceHeaders, 'First column'),
+                                    )}
+                                {field('Split on', 'splitOn')}{' '}
+                                {field('Column prefix', 'splitPrefix')}
+                                {toggle('Keep source column', 'keepOriginal')}
+                            </>
+                        )}
+                    </ResultOptionsBar>
+                </StudioControls>
+            )}
+            {task === 'csv-merge' && (
+                <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                    <BarSelect
+                        label="Add column"
+                        options={[
+                            { value: 'default', label: 'Choose column' },
+                            ...sourceHeaders
+                                .filter((name) => !options.mergeColumns.includes(name))
+                                .map((value) => ({
+                                    value: 'column:' + value,
+                                    label: value,
+                                })),
+                        ]}
+                        value="default"
+                        onChange={(name) => {
+                            if (name !== 'default')
+                                update('mergeColumns', [...options.mergeColumns, name.slice(7)]);
+                        }}
+                    />
+                    {options.mergeColumns.map((name) => (
+                        <button
+                            type="button"
+                            key={name}
+                            onClick={() =>
+                                update(
+                                    'mergeColumns',
+                                    options.mergeColumns.filter((n) => n !== name),
+                                )
+                            }
+                            className="rounded-md border border-slate-200 px-2 py-1 text-xs dark:border-white/10"
+                            aria-label={'Remove ' + name}
+                        >
+                            {name} ×
+                        </button>
+                    ))}
+                    {field('Column name', 'mergeName')} {field('Separator', 'mergeWith')}{' '}
+                    {toggle('Keep source columns', 'keepOriginal')}
+                </ResultOptionsBar>
+            )}
+            {filters && (
+                <StudioControls label="Sort and filter" collapsed={studio}>
+                    <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                        {column('Sort by', 'sortBy', columnOptions(headers, 'Original order'))}
+                        {toggle('Descending', 'descending')}
+                        {column('Filter column', 'filterBy', columnOptions(headers, 'All columns'))}
+                        <BarSelect
+                            label="Filter"
+                            value={options.filter}
+                            options={choices(FILTER_TYPES)}
+                            onChange={(value) => update('filter', value)}
+                        />
+                        {!['empty', 'not-empty'].includes(options.filter) &&
+                            field('Find', 'filterText')}
+                        {toggle('Match case', 'caseSensitive')}
+                    </ResultOptionsBar>
+                </StudioControls>
+            )}
+            {profile && (
+                <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                    {field('Missing markers', 'missingMarkers', 'N/A, null')}
+                </ResultOptionsBar>
+            )}
+            {graph && (
+                <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                    <BarSelect
+                        label="Chart type"
+                        value={options.chartType}
+                        options={choices(CHART_TYPES)}
+                        onChange={(value) => update('chartType', value)}
+                    />
+                    {column(
+                        options.chartType === 'histogram' ? 'Column' : 'X / category',
+                        'chartX',
+                        columnOptions(headers, 'Automatic'),
+                    )}
+                    {options.chartType === 'histogram' ? (
+                        <NumberField
+                            label="Bins"
+                            value={options.bins}
+                            min={2}
+                            max={50}
+                            onChange={(value) => {
+                                if (Number.isInteger(value) && value >= 2 && value <= 50)
+                                    update('bins', value);
+                            }}
+                        />
+                    ) : (
+                        column('Y / value', 'chartY', [
+                            ...columnOptions(headers, 'Automatic'),
+                            { value: '__count__', label: 'Count rows' },
+                        ])
+                    )}
+                </ResultOptionsBar>
+            )}
+            {sql && (
+                <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
+                    <InsertControls
+                        options={options}
+                        set={(key, value) => store({ ...custom, [key]: value })}
+                        csv
+                    />
+                </ResultOptionsBar>
+            )}
+        </div>
+    );
     return (
         <div className={EVEN_SPLIT} data-enter-group>
             <TextPane
@@ -472,6 +622,7 @@ export default function CsvStudioPage({
                                 onChange={(value) => update('view', value)}
                             />
                         )}
+                        {!studio && resultOptions}
                     </>
                 }
                 guide="data-csv-result"
@@ -495,161 +646,7 @@ export default function CsvStudioPage({
                     </>
                 }
             >
-                <div data-guide="data-csv-controls">
-                    {(clean || task === 'csv-duplicates' || task === 'csv-split') && (
-                        <StudioControls label="Clean" collapsed={studio}>
-                            <Bar className="flex-wrap">
-                                {clean && (
-                                    <>
-                                        {toggle('Trim cells', 'trim')}{' '}
-                                        {toggle('Drop empty rows', 'dropEmpty')}
-                                        {column(
-                                            'Column',
-                                            'column',
-                                            columnOptions(sourceHeaders, 'First column'),
-                                        )}
-                                        {field('Rename to', 'rename', 'Keep name')}
-                                        <BarSelect
-                                            label="Normalize"
-                                            value={options.normalize}
-                                            options={choices(NORMALIZATIONS)}
-                                            onChange={(value) => update('normalize', value)}
-                                        />
-                                        {toggle('Split column', 'cleanSplit')}
-                                    </>
-                                )}
-                                {task !== 'csv-split' && toggle('Remove duplicates', 'deduplicate')}
-                                {(task === 'csv-split' || options.cleanSplit) && (
-                                    <>
-                                        {task === 'csv-split' &&
-                                            column(
-                                                'Column',
-                                                'column',
-                                                columnOptions(sourceHeaders, 'First column'),
-                                            )}
-                                        {field('Split on', 'splitOn')}{' '}
-                                        {field('Column prefix', 'splitPrefix')}
-                                        {toggle('Keep source column', 'keepOriginal')}
-                                    </>
-                                )}
-                            </Bar>
-                        </StudioControls>
-                    )}
-                    {task === 'csv-merge' && (
-                        <Bar className="flex-wrap">
-                            <BarSelect
-                                label="Add column"
-                                options={[
-                                    { value: 'default', label: 'Choose column' },
-                                    ...sourceHeaders
-                                        .filter((name) => !options.mergeColumns.includes(name))
-                                        .map((value) => ({
-                                            value: 'column:' + value,
-                                            label: value,
-                                        })),
-                                ]}
-                                value="default"
-                                onChange={(name) => {
-                                    if (name !== 'default')
-                                        update('mergeColumns', [
-                                            ...options.mergeColumns,
-                                            name.slice(7),
-                                        ]);
-                                }}
-                            />
-                            {options.mergeColumns.map((name) => (
-                                <button
-                                    type="button"
-                                    key={name}
-                                    onClick={() =>
-                                        update(
-                                            'mergeColumns',
-                                            options.mergeColumns.filter((n) => n !== name),
-                                        )
-                                    }
-                                    className="rounded-md border border-slate-200 px-2 py-1 text-xs dark:border-white/10"
-                                    aria-label={'Remove ' + name}
-                                >
-                                    {name} ×
-                                </button>
-                            ))}
-                            {field('Column name', 'mergeName')} {field('Separator', 'mergeWith')}{' '}
-                            {toggle('Keep source columns', 'keepOriginal')}
-                        </Bar>
-                    )}
-                    {filters && (
-                        <StudioControls label="Sort and filter" collapsed={studio}>
-                            <Bar className="flex-wrap">
-                                {column(
-                                    'Sort by',
-                                    'sortBy',
-                                    columnOptions(headers, 'Original order'),
-                                )}
-                                {toggle('Descending', 'descending')}
-                                {column(
-                                    'Filter column',
-                                    'filterBy',
-                                    columnOptions(headers, 'All columns'),
-                                )}
-                                <BarSelect
-                                    label="Filter"
-                                    value={options.filter}
-                                    options={choices(FILTER_TYPES)}
-                                    onChange={(value) => update('filter', value)}
-                                />
-                                {!['empty', 'not-empty'].includes(options.filter) &&
-                                    field('Find', 'filterText')}
-                                {toggle('Match case', 'caseSensitive')}
-                            </Bar>
-                        </StudioControls>
-                    )}
-                    {profile && (
-                        <Bar className="flex-wrap">
-                            {field('Missing markers', 'missingMarkers', 'N/A, null')}
-                        </Bar>
-                    )}
-                    {graph && (
-                        <Bar className="flex-wrap">
-                            <BarSelect
-                                label="Chart type"
-                                value={options.chartType}
-                                options={choices(CHART_TYPES)}
-                                onChange={(value) => update('chartType', value)}
-                            />
-                            {column(
-                                options.chartType === 'histogram' ? 'Column' : 'X / category',
-                                'chartX',
-                                columnOptions(headers, 'Automatic'),
-                            )}
-                            {options.chartType === 'histogram' ? (
-                                <NumberField
-                                    label="Bins"
-                                    value={options.bins}
-                                    min={2}
-                                    max={50}
-                                    onChange={(value) => {
-                                        if (Number.isInteger(value) && value >= 2 && value <= 50)
-                                            update('bins', value);
-                                    }}
-                                />
-                            ) : (
-                                column('Y / value', 'chartY', [
-                                    ...columnOptions(headers, 'Automatic'),
-                                    { value: '__count__', label: 'Count rows' },
-                                ])
-                            )}
-                        </Bar>
-                    )}
-                    {sql && (
-                        <Bar className="flex-wrap">
-                            <InsertControls
-                                options={options}
-                                set={(key, value) => store({ ...custom, [key]: value })}
-                                csv
-                            />
-                        </Bar>
-                    )}
-                </div>
+                {studio && resultOptions}
                 <Motion
                     motionKey={String(current?.revision ?? (input.trim() ? 'loading' : 'empty'))}
                     className="flex min-h-0 flex-1 flex-col"

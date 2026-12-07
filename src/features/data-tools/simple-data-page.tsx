@@ -4,7 +4,6 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { TableView } from '@/features/json/components/result/table-view';
 import { CSV_DELIMITERS, DELIMITER_NAMES } from '@/features/json/engine/csv';
 import {
-    Bar,
     BarSelect,
     Empty,
     Motion,
@@ -147,18 +146,12 @@ export default function SimpleDataPage({
                 fill
                 title={mock ? 'Generated CSV' : 'Statistics'}
                 guide="data-simple-result"
-                actions={
-                    <>
-                        {output && (
-                            <CopyChip text={output} what={mock ? 'CSV data' : 'statistics'} />
-                        )}
-                        <SplitDownload formats={formats} disabled={!formats.length} />
-                    </>
-                }
-            >
-                {mock && (
-                    <div data-guide="data-simple-controls">
-                        <Bar className="flex-wrap">
+                settings={
+                    mock ? (
+                        <div
+                            data-guide="data-simple-controls"
+                            className="flex min-w-0 flex-wrap items-center gap-2"
+                        >
                             <NumberField
                                 label="Rows"
                                 min={1}
@@ -179,11 +172,8 @@ export default function SimpleDataPage({
                                 value={options.delimiter}
                                 onChange={(delimiter) => setOptions({ ...options, delimiter })}
                             />
-                        </Bar>
-                    </div>
-                )}
-                {task === 'stats-percentile' && (
-                    <Bar>
+                        </div>
+                    ) : task === 'stats-percentile' ? (
                         <NumberField
                             label="Percentile"
                             min={0}
@@ -192,8 +182,17 @@ export default function SimpleDataPage({
                             value={percentile}
                             onChange={setPercentile}
                         />
-                    </Bar>
-                )}
+                    ) : null
+                }
+                actions={
+                    <>
+                        {output && (
+                            <CopyChip text={output} what={mock ? 'CSV data' : 'statistics'} />
+                        )}
+                        <SplitDownload formats={formats} disabled={!formats.length} />
+                    </>
+                }
+            >
                 <Motion motionKey={result.error ?? output} className="flex min-h-0 flex-1 flex-col">
                     {result.error ? (
                         <div className="p-4">

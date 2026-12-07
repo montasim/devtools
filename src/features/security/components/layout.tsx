@@ -38,7 +38,13 @@ export const SHORTENER_HISTORY =
 export const PANEL_FOOTER =
     'flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400';
 
-/** A pane title stays to the left. Its controls wrap together at the right. */
+export const PANEL_HEADER_ROW =
+    'flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-[5px]';
+
+export const PANEL_SETTINGS =
+    'flex min-w-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/70 px-4 py-2 dark:border-white/10 dark:bg-white/3';
+
+/** Keep pane actions together at the end of the title row. */
 export function PaneControls({ children }: { children: ReactNode }) {
     return (
         <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">

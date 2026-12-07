@@ -7,13 +7,7 @@ import { useImageUrl } from '@/features/image/image-viewer';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    Empty,
-    Motion,
-    Panel,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows } from '@/features/utilities/components/kit';
@@ -217,37 +211,7 @@ function Calculator({
             title={title}
             fill
             guide="utility-result"
-            actions={
-                output && (
-                    <>
-                        <CopyChip text={csv ? text + '\n\n' + csv : text} what="all results" />
-                        <SplitDownload
-                            formats={[
-                                downloadFile(
-                                    new File([text], slug + '.txt', { type: 'text/plain' }),
-                                ),
-                                ...(csv
-                                    ? [
-                                          downloadFile(
-                                              new File([csv], slug + '.csv', { type: 'text/csv' }),
-                                          ),
-                                      ]
-                                    : []),
-                            ]}
-                        />
-                    </>
-                )
-            }
-        >
-            <Bar
-                actions={
-                    pending && (
-                        <Button size="sm" variant="primary" onClick={run}>
-                            {random ? 'Generate' : 'Calculate'}
-                        </Button>
-                    )
-                }
-            >
+            settings={
                 <div
                     data-guide="utility-settings"
                     className="flex min-w-0 flex-wrap items-center gap-3"
@@ -269,7 +233,38 @@ function Calculator({
                         />
                     ))}
                 </div>
-            </Bar>
+            }
+            actions={
+                <>
+                    {pending && (
+                        <Button size="sm" variant="primary" onClick={run}>
+                            {random ? 'Generate' : 'Calculate'}
+                        </Button>
+                    )}
+                    {output && (
+                        <>
+                            <CopyChip text={csv ? text + '\n\n' + csv : text} what="all results" />
+                            <SplitDownload
+                                formats={[
+                                    downloadFile(
+                                        new File([text], slug + '.txt', { type: 'text/plain' }),
+                                    ),
+                                    ...(csv
+                                        ? [
+                                              downloadFile(
+                                                  new File([csv], slug + '.csv', {
+                                                      type: 'text/csv',
+                                                  }),
+                                              ),
+                                          ]
+                                        : []),
+                                ]}
+                            />
+                        </>
+                    )}
+                </>
+            }
+        >
             {scientific && (
                 <div className="flex flex-wrap items-start gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/10">
                     {[
@@ -462,22 +457,7 @@ function Barcode({
             title={title}
             fill
             guide="utility-result"
-            actions={
-                svg &&
-                barcode && (
-                    <>
-                        <CopyChip text={barcode.value} what="barcode value" />
-                        <SplitDownload
-                            formats={[
-                                downloadFile(svg),
-                                ...(png && png.source === url ? [downloadFile(png.file)] : []),
-                            ]}
-                        />
-                    </>
-                )
-            }
-        >
-            <Bar>
+            settings={
                 <div
                     data-guide="utility-settings"
                     className="flex min-w-0 flex-wrap items-center gap-3"
@@ -497,7 +477,22 @@ function Barcode({
                         />
                     ))}
                 </div>
-            </Bar>
+            }
+            actions={
+                svg &&
+                barcode && (
+                    <>
+                        <CopyChip text={barcode.value} what="barcode value" />
+                        <SplitDownload
+                            formats={[
+                                downloadFile(svg),
+                                ...(png && png.source === url ? [downloadFile(png.file)] : []),
+                            ]}
+                        />
+                    </>
+                )
+            }
+        >
             {values.value === '' ? (
                 <Empty task={task} title="The barcode will appear here">
                     Enter the text or digits to encode.

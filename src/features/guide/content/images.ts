@@ -156,7 +156,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 : slug === 'webcam'
                   ? 'Set the countdown and use Take photo. Stop camera turns the stream off.'
                   : slug === 'photo-editor'
-                    ? 'Use Crop, Adjust, Overlay, and Text in Result. Select Mark area to draw a crop or enter it in Area controls. Select it again to return to the result.'
+                    ? 'Use Crop for aspect ratio and framing, and Rotate & flip for orientation. Adjust changes the photo’s appearance. Overlay and Text add layers. Select Mark area to draw a crop or enter it in Area controls. Select it again to return to the result.'
                     : slug === 'screenshot-studio'
                       ? 'Use Frame, Window, Text, and Markers in Result. Select Mark area and draw rectangles to add markers. Select it again to review the result.'
                       : draw

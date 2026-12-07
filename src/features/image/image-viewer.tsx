@@ -2,13 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { downloadFile } from '@/features/security/components/local-file-page';
-import {
-    Bar,
-    Empty,
-    Motion,
-    Panel,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import { NumberField } from '@/features/utilities/components/kit';
 
 export function useImageUrl(file?: File) {
@@ -52,6 +46,41 @@ export function ImageViewer({
             title="Image viewer"
             fill
             guide="image-result"
+            settings={
+                <>
+                    {' '}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={selected === 0}
+                        onClick={() => walk(-1)}
+                    >
+                        Previous
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={selected >= files.length - 1}
+                        onClick={() => walk(1)}
+                    >
+                        Next
+                    </Button>
+                    <NumberField
+                        label="Zoom (%)"
+                        value={zoom}
+                        min={25}
+                        max={400}
+                        onChange={(value) =>
+                            setZoom(
+                                Number.isFinite(value) ? Math.max(25, Math.min(400, value)) : 100,
+                            )
+                        }
+                    />
+                    <Button variant="outline" size="sm" onClick={() => setZoom(100)}>
+                        Fit
+                    </Button>
+                </>
+            }
             actions={
                 <>
                     {importAction}
@@ -60,36 +89,6 @@ export function ImageViewer({
             }
         >
             {sourceBar}
-            <Bar>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={selected === 0}
-                    onClick={() => walk(-1)}
-                >
-                    Previous
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={selected >= files.length - 1}
-                    onClick={() => walk(1)}
-                >
-                    Next
-                </Button>
-                <NumberField
-                    label="Zoom (%)"
-                    value={zoom}
-                    min={25}
-                    max={400}
-                    onChange={(value) =>
-                        setZoom(Number.isFinite(value) ? Math.max(25, Math.min(400, value)) : 100)
-                    }
-                />
-                <Button variant="outline" size="sm" onClick={() => setZoom(100)}>
-                    Fit
-                </Button>
-            </Bar>
             {!file ? (
                 upload
             ) : (
