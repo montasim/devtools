@@ -1,7 +1,7 @@
 import { TableIcon } from '@hugeicons/core-free-icons';
 
 import type { Json } from '../../engine';
-import { Centered } from './states';
+import { Centered, NoMatches } from './states';
 
 /** Big tables show this many rows; Copy and Download still include every row. */
 const MAX_ROWS = 500;
@@ -15,13 +15,16 @@ export function TableView({
     rows,
     numbered = false,
     note = 'Preview of the CSV file. Copy or download to get the raw text.',
+    empty,
 }: {
     cols: string[];
     rows: Record<string, Json | undefined>[];
     numbered?: boolean;
     note?: string;
+    empty?: string;
 }) {
     const shown = rows.length > MAX_ROWS ? rows.slice(0, MAX_ROWS) : rows;
+    if (empty && !shown.length) return <NoMatches>{empty}</NoMatches>;
     // An object with no fields ({} or [{}]) has nothing to make columns from: say so, not an empty grid
     if (!cols.length)
         return (
@@ -97,7 +100,7 @@ export function TableView({
                     </tbody>
                 </table>
             </div>
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{note}</p>
+            {note && <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{note}</p>}
         </div>
     );
 }

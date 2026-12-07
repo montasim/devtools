@@ -1,11 +1,13 @@
 import { ArrowDown01Icon, ArrowUp01Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
 import { jsonPathError } from '@/features/json/engine/jsonpath';
+import { InsertControls } from '@/features/data-tools/controls';
 import { FieldError } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
 import {
@@ -42,6 +44,7 @@ import {
 } from '../engine/encode';
 import { AI_CLEAN_STEPS } from '../engine/ai-text';
 import { CLEAN_STEPS, TEXT_CASES, type TextCase } from '../engine/text';
+import { TEXT_SORT_ORDERS, type TextSettings, type TextSortOrder } from '../engine/text-operations';
 import type { TaskOptions } from '../tasks/options';
 import type { TaskId } from '../tasks/registry';
 
@@ -175,6 +178,17 @@ export function TaskOptionsBar({
     onWrapChange,
 }: TaskOptionsBarProps) {
     switch (task) {
+        case 'json-sort-keys':
+        case 'json-flatten':
+        case 'json-unflatten':
+            return <IndentControl options={options} setOption={setOption} />;
+        case 'json-to-sql':
+            return (
+                <InsertControls
+                    options={options.insert}
+                    set={(key, value) => setOption('insert', { ...options.insert, [key]: value })}
+                />
+            );
         case 'format':
             return (
                 <>
@@ -287,6 +301,27 @@ export function TaskOptionsBar({
         case 'csv-to-json':
             return <IndentControl options={options} setOption={setOption} />;
         case 'csv-format':
+            return (
+                <>
+                    <DelimiterControl options={options} setOption={setOption} />
+                    <OutputDelimiterControl options={options} setOption={setOption} />
+                    <Check
+                        label="Trim cells"
+                        title="Remove whitespace at both ends of each cell"
+                        checked={options.csvTrim}
+                        onChange={(value) => setOption('csvTrim', value)}
+                    />
+                    <OptionSeg
+                        ariaLabel="Line endings"
+                        items={[
+                            { value: 'lf', label: 'LF' },
+                            { value: 'crlf', label: 'CRLF' },
+                        ]}
+                        value={options.csvLineEndings}
+                        onChange={(value) => setOption('csvLineEndings', value)}
+                    />
+                </>
+            );
         case 'csv-from-json':
             return <OutputDelimiterControl options={options} setOption={setOption} />;
         // SQL: the dialect is read by every SQL task; Format also sets keyword case (2-space indent, as before)
@@ -424,6 +459,12 @@ export function TaskOptionsBar({
             );
         case 'text-case':
             return <CaseControl options={options} setOption={setOption} />;
+        case 'text-sort-lines':
+        case 'text-shuffle-lines':
+        case 'text-repeated-phrases':
+        case 'text-analyze':
+        case 'text-reading-time':
+            return <TextOperationControls task={task} options={options} setOption={setOption} />;
         case 'text-ai-clean':
             return <CleanControl options={options} setOption={setOption} ai />;
         case 'text-clean':
@@ -552,6 +593,11 @@ export const hasTaskOptions = (task: TaskId) =>
         'js-format',
         'js-compare',
         'text-case',
+        'text-sort-lines',
+        'text-shuffle-lines',
+        'text-repeated-phrases',
+        'text-analyze',
+        'text-reading-time',
         'text-clean',
         'text-ai-clean',
         'text-diff',
@@ -569,7 +615,84 @@ export const hasTaskOptions = (task: TaskId) =>
         'art-styles',
     ].includes(task);
 
-/** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML output has no Tab: it indents with spaces only. */
+function TextOperationControls({ task, options, setOption }: TaskOptionsBarProps) {
+    const settings = options.textSettings;
+    const change = (patch: Partial<TextSettings>) =>
+        setOption('textSettings', { ...settings, ...patch });
+    if (task === 'text-shuffle-lines')
+        return (
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                    const [seed] = crypto.getRandomValues(new Uint32Array(1));
+                    change({ seed });
+                }}
+            >
+                Shuffle again
+            </Button>
+        );
+    if (task === 'text-sort-lines')
+        return (
+            <div className="flex items-center gap-2">
+                <Select
+                    value={settings.order}
+                    onValueChange={(order) => change({ order: order as TextSortOrder })}
+                >
+                    <SelectTrigger className="h-8 pr-7 pl-2 text-xs" aria-label="Sort method">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {TEXT_SORT_ORDERS.map((order) => (
+                            <SelectItem key={order} value={order} className="capitalize">
+                                {order}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Check
+                    checked={settings.descending}
+                    onChange={(descending) => change({ descending })}
+                    label="Descending"
+                    title="Reverse the sort order"
+                />
+            </div>
+        );
+    const selectNumber = (
+        key: 'phraseLength' | 'readingSpeed' | 'speakingSpeed',
+        label: string,
+        choices: number[],
+    ) => (
+        <Select
+            value={String(settings[key])}
+            onValueChange={(value) => change({ [key]: Number(value) })}
+        >
+            <SelectTrigger className="h-8 pr-7 pl-2 text-xs" aria-label={label} title={label}>
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {choices.map((value) => (
+                    <SelectItem key={value} value={String(value)}>
+                        {key === 'readingSpeed' && 'Read '}
+                        {key === 'speakingSpeed' && 'Speak '}
+                        {value} {key === 'phraseLength' ? 'words' : 'wpm'}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+    if (task === 'text-repeated-phrases')
+        return selectNumber('phraseLength', 'Phrase length', [2, 3, 4, 5, 6]);
+    return (
+        <div className="flex items-center gap-2">
+            <span className="sr-only">Reading and speaking speeds</span>
+            {selectNumber('readingSpeed', 'Reading speed', [100, 150, 200, 250, 300, 400])}
+            {selectNumber('speakingSpeed', 'Speaking speed', [90, 110, 130, 150, 180, 200])}
+        </div>
+    );
+}
+
+/** Indent 2 · 4 · Tab (Format, and XML → JSON). YAML indents with spaces only. */
 function IndentControl({
     options,
     setOption,

@@ -1,4 +1,5 @@
 import { SCROLLBAR_CSS } from '@/lib/scrollbar-css';
+import { defaultTreeAdapter as tree, parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 
 import { type Change, escapeHtml, highlight, type Language } from '../engine';
 
@@ -20,26 +21,23 @@ export interface Run {
 
 /** Each line of the coloured result as runs of text + colour (for images and Word). */
 export function colouredLines(text: string, language: Language): Run[][] {
-    const tmp = document.createElement('div');
     return highlight(text, language)
         .split('\n')
         .map((line) => {
-            tmp.innerHTML = line;
             const runs: Run[] = [];
-            const walk = (node: Node, color: string) =>
-                node.childNodes.forEach((n) => {
-                    if (n.nodeType === Node.TEXT_NODE) {
-                        if (n.textContent)
-                            runs.push({ text: n.textContent.replace(/\t/g, '  '), color });
-                    } else
-                        walk(
-                            n,
-                            TOKEN_COLOURS[
-                                [...(n as Element).classList].find((c) => TOKEN_COLOURS[c]) ?? ''
-                            ] ?? color,
-                        );
-                });
-            walk(tmp, INK);
+            const walk = (node: DefaultTreeAdapterTypes.ChildNode, color: string) => {
+                if (tree.isTextNode(node)) {
+                    if (node.value) runs.push({ text: node.value.replace(/\t/g, '  '), color });
+                } else if (tree.isElementNode(node)) {
+                    const classes =
+                        node.attrs.find(({ name }) => name === 'class')?.value.split(/\s+/) ?? [];
+                    const token = classes.find((item) => Object.hasOwn(TOKEN_COLOURS, item));
+                    node.childNodes.forEach((child) =>
+                        walk(child, token ? TOKEN_COLOURS[token] : color),
+                    );
+                }
+            };
+            parseFragment(line).childNodes.forEach((node) => walk(node, INK));
             return runs;
         });
 }

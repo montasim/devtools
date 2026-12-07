@@ -1,3 +1,4 @@
+import { ImageToolPanel, type ImageInput } from './image-tool-panel';
 import {
     AlertCircleIcon,
     CheckmarkCircle02Icon,
@@ -13,7 +14,7 @@ import { DownloadButton } from '@/features/json/components/download-button';
 import { SuccessBanner } from '@/features/json/components/result/stat-card';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { ToolError } from '@/features/security/components/security-results';
-import { Empty, Motion, Panel } from '@/features/security/components/security-ui';
+import { Motion } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows } from '@/features/utilities/components/kit';
 import { saveFile } from '@/lib/download';
@@ -39,7 +40,7 @@ async function inspect(pic: Picture): Promise<Inspected> {
 }
 
 /** EXIF: what the picture says about itself, and a copy without it (the same image bytes). */
-export function ExifResult({ pic }: { pic: Picture | null }) {
+export function ExifResult({ pic, input }: { pic: Picture | null; input: ImageInput }) {
     const [got, setGot] = useState<Inspected | null>(null);
     const key = pic?.url ?? '';
     useEffect(() => {
@@ -92,7 +93,8 @@ export function ExifResult({ pic }: { pic: Picture | null }) {
         });
     const removed = ok?.clean?.removed ?? [];
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             flush
             title="Metadata"
@@ -111,10 +113,7 @@ export function ExifResult({ pic }: { pic: Picture | null }) {
                 className="flex min-h-0 flex-1 flex-col overflow-auto"
             >
                 {!pic ? (
-                    <Empty task="image-exif" title="The picture’s metadata will appear here">
-                        Drop, paste or choose a photo on the left: its camera, date, place and every
-                        other tag, and a copy without them. It is never uploaded.
-                    </Empty>
+                    input.empty
                 ) : !now ? (
                     <WorkSkeleton kind="report" label="Reading the metadata…" />
                 ) : 'error' in now ? (
@@ -185,6 +184,6 @@ export function ExifResult({ pic }: { pic: Picture | null }) {
                     </div>
                 )}
             </Motion>
-        </Panel>
+        </ImageToolPanel>
     );
 }

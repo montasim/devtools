@@ -1312,7 +1312,7 @@ const reverse: StyleDef = {
     transform: (text: string) => [...text].reverse().join(''),
 };
 
-const MORSE_MAP: Record<string, string> = {
+export const MORSE_MAP: Record<string, string> = {
     a: '.-',
     b: '-...',
     c: '-.-.',

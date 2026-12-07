@@ -1,3 +1,4 @@
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
@@ -199,10 +200,13 @@ function FromExcel({ operation, task }: Props) {
                             </div>
                         </div>
                     ) : (
-                        <Empty task={task} title="Drop a spreadsheet here">
-                            Or select Import. .xlsx, .xls and .ods work, up to 30 MB. The file is
-                            read in your browser and never uploaded.
-                        </Empty>
+                        <FileDropZone
+                            className="m-4"
+                            accept=".xlsx,.xls,.xlsm,.ods"
+                            onChooseFiles={([file]) => void open(file)}
+                            prompt="Drop a spreadsheet here"
+                            hint="XLSX, XLS and ODS up to 30 MB."
+                        />
                     )}
                 </div>
             </Panel>

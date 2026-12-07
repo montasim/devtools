@@ -71,10 +71,17 @@ export const CSV_ENDPOINTS: Endpoint[] = [
         input: 'text',
         inputAbout: about,
         output: 'csv',
-        options: z.object({ delimiter, outputDelimiter }),
+        options: z.object({
+            delimiter,
+            outputDelimiter,
+            trim: z.boolean().default(true),
+            lineEndings: z.enum(['lf', 'crlf']).default('lf'),
+        }),
         apply: (o, into) => {
             read(o, into);
             into.csvOutput = o.outputDelimiter as CsvDelimiter;
+            into.csvTrim = o.trim === true;
+            into.csvLineEndings = o.lineEndings as TaskOptions['csvLineEndings'];
         },
         shape: ({ result }) => ({ output: result.copy ?? '' }),
         example: {
@@ -87,7 +94,7 @@ export const CSV_ENDPOINTS: Endpoint[] = [
         task: 'csv-validate',
         summary: 'Validate',
         description:
-            'Check the CSV: rows with the wrong number of cells, empty cells and the columns. Unreadable CSV is still a 200: valid is false and error says where.',
+            'Check malformed quotes, duplicate headers, missing cells and uneven rows. Unreadable CSV is still a 200 with valid false and the error location.',
         input: 'text',
         inputAbout: about,
         answersInvalid: true,

@@ -12,6 +12,7 @@ import {
 } from '@/features/json/engine';
 import { AI_CLEAN_STEPS, type AiCleanStep } from '@/features/json/engine/ai-text';
 import { TASK_IDS } from '@/features/json/tasks/registry';
+import { textSettingsSchema } from '@/features/api/text-operations-endpoints';
 
 import { SHARE_FORMATS } from './format';
 
@@ -63,6 +64,7 @@ export const shareOptionsSchema = z
         textCase: z.enum(TEXT_CASES.map((c) => c.value) as [TextCase, ...TextCase[]]),
         jsonPath: z.string().max(2000),
         textClean: z.array(z.enum(CLEAN_STEPS.map((c) => c.value) as [CleanStep, ...CleanStep[]])),
+        textSettings: textSettingsSchema,
         aiClean: z.array(
             z.enum(AI_CLEAN_STEPS.map((c) => c.value) as [AiCleanStep, ...AiCleanStep[]]),
         ),

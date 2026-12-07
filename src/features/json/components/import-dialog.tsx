@@ -1,7 +1,6 @@
 import {
     AlertCircleIcon,
     Cancel01Icon,
-    CloudDownloadIcon,
     File01Icon,
     FileUploadIcon,
     LaptopIcon,
@@ -9,7 +8,7 @@ import {
     Loading03Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,6 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import type { TaskId } from '@/features/json/tasks/registry';
+import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { detectFileFormat } from '@/features/library/file-format';
 import { cn } from '@/lib/utils';
 
@@ -62,15 +62,19 @@ type ImportDialogProps = ImportDialogCommon &
               multiple?: never;
               fileLabel?: never;
               destinationTask?: never;
+              stayInTool?: never;
           }
         | {
               onImport?: never;
               onFiles: (files: File[]) => void | Promise<void>;
-              maxBytes: number;
+              /** Null keeps local selection uncapped and limits URL downloads to 5 MB. */
+              maxBytes: number | null;
               multiple?: boolean;
               fileLabel?: string;
               /** The file is being selected for a tool other than the current workspace. */
               destinationTask?: TaskId;
+              /** This tool intentionally accepts the selected files without automatic routing. */
+              stayInTool?: boolean;
           }
     );
 
@@ -109,6 +113,7 @@ export function ImportDialog({
     multiple = false,
     fileLabel,
     destinationTask,
+    stayInTool = false,
     accept,
     binary = false,
 }: ImportDialogProps) {
@@ -117,16 +122,15 @@ export function ImportDialog({
     const openFile = useOpenFileInTool();
     const [source, setSource] = useState<Source>('file');
     const [selection, setSelection] = useState<{ files: File[]; text?: string } | null>(null);
-    const maxSize =
-        maxBytes % 1_000_000 === 0
-            ? `${maxBytes / 1_000_000} MB`
-            : formatBytes(maxBytes).replace('.00 ', ' ');
+    const urlMaxBytes = maxBytes ?? MAX_BYTES;
+    const maxSize = formatImportLimit(urlMaxBytes);
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
     const [suggestion, setSuggestion] = useState<Awaited<ReturnType<typeof findDestination>>>();
     const [busy, setBusy] = useState(false);
-    const [over, setOver] = useState(false);
+    const [wasOpen, setWasOpen] = useState(open);
     const fileInput = useRef<HTMLInputElement>(null);
+    const fileId = useId();
     const urlInput = useRef<HTMLInputElement>(null);
     const goBtn = useRef<HTMLButtonElement>(null);
     const request = useRef<AbortController>(null);
@@ -138,6 +142,18 @@ export function ImportDialog({
     const extensions = filters.filter((type) => type.startsWith('.'));
     const fileTypes = extensions.join(', ');
     const restrictTypes = !binary && filters.length > 0;
+    const acceptedTypes = restrictTypes ? filters.join(',') : undefined;
+    const accepts = (file: File) =>
+        !restrictTypes ||
+        filters.some((filter) => {
+            if (filter.startsWith('.')) return file.name.toLowerCase().endsWith(filter);
+            return filter.endsWith('/*')
+                ? file.type.startsWith(filter.slice(0, -1))
+                : file.type === filter;
+        });
+    const typeError = fileLabel
+        ? `Choose a supported file. This tool accepts ${fileLabel}.`
+        : `Allowed file types are ${fileTypes || filters.join(', ')}.`;
     const checkDestination = async (file: File) => {
         if (!destinationTask) return false;
         const format = await detectFileFormat(file);
@@ -147,16 +163,18 @@ export function ImportDialog({
         return true;
     };
 
-    useEffect(() => {
-        if (!open) return;
-        setSource('file');
-        setSelection(null);
-        setUrl('');
-        setError('');
-        setSuggestion(undefined);
-        setBusy(false);
-        return () => request.current?.abort();
-    }, [open]);
+    if (open !== wasOpen) {
+        setWasOpen(open);
+        if (open) {
+            setSource('file');
+            setSelection(null);
+            setUrl('');
+            setError('');
+            setSuggestion(undefined);
+            setBusy(false);
+        }
+    }
+    useEffect(() => () => request.current?.abort(), [open]);
 
     const pickSource = (s: Source) => {
         setSource(s);
@@ -171,33 +189,19 @@ export function ImportDialog({
         setError('');
         setSelection(null);
         setSuggestion(undefined);
-        const rejected =
-            restrictTypes &&
-            files.find(
-                (file) =>
-                    !filters.some((filter) => {
-                        if (filter.startsWith('.')) return file.name.toLowerCase().endsWith(filter);
-                        return filter.endsWith('/*')
-                            ? file.type.startsWith(filter.slice(0, -1))
-                            : file.type === filter;
-                    }),
-            );
+        const rejected = files.find((file) => !accepts(file));
         if (rejected) {
-            setError(
-                fileLabel
-                    ? `Choose a supported file. This tool accepts ${fileLabel}.`
-                    : `Allowed file extensions are ${fileTypes}.`,
-            );
-            setSuggestion(await findDestination(rejected));
+            setError(typeError);
+            if (!stayInTool) setSuggestion(await findDestination(rejected));
             return;
         }
         for (const picked of files) {
-            if (await checkDestination(picked)) return;
-            if (!destinationTask && (await redirectFile(picked))) {
+            if (destinationTask && (await checkDestination(picked))) return;
+            if (!stayInTool && !destinationTask && (await redirectFile(picked))) {
                 onOpenChange(false);
                 return;
             }
-            if (picked.size > maxBytes)
+            if (maxBytes !== null && picked.size > maxBytes)
                 return setError(`“${picked.name}” is over the ${maxSize} limit.`);
         }
         try {
@@ -262,17 +266,19 @@ export function ImportDialog({
                 const { done, value } = await reader.read();
                 if (done) break;
                 bytes += value.byteLength;
-                if (bytes > maxBytes) {
+                if (bytes > urlMaxBytes) {
                     void reader.cancel().catch(() => undefined);
                     throw new Error(`That response is over the ${maxSize} limit.`);
                 }
                 chunks.push(value);
             }
             const downloaded = new File(chunks, name, {
-                type: res.headers.get('content-type') ?? '',
+                type: res.headers.get('content-type')?.split(';')[0] ?? '',
             });
-            if (await checkDestination(downloaded)) return;
-            if (!destinationTask && (await redirectFile(downloaded))) {
+            if (controller.signal.aborted) return;
+            if (stayInTool && !accepts(downloaded)) return setError(typeError);
+            if (destinationTask && (await checkDestination(downloaded))) return;
+            if (!stayInTool && !destinationTask && (await redirectFile(downloaded))) {
                 onOpenChange(false);
                 return;
             }
@@ -339,62 +345,33 @@ export function ImportDialog({
 
                 {source === 'file' ? (
                     <div key="file" className="ws-rise mt-4">
-                        <label
-                            htmlFor="imp-file"
-                            data-over={over}
-                            onDragEnter={(e) => {
-                                e.preventDefault();
-                                setOver(true);
-                            }}
-                            onDragOver={(e) => {
-                                e.preventDefault();
-                                setOver(true);
-                            }}
-                            onDragLeave={(e) => {
-                                e.preventDefault();
-                                setOver(false);
-                            }}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                setOver(false);
-                                void choose(
-                                    Array.from(e.dataTransfer.files).slice(
-                                        0,
-                                        multiple ? undefined : 1,
-                                    ),
-                                );
-                            }}
-                            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-6 py-8 text-center text-sm transition-colors hover:border-brand-400 hover:bg-brand-50/40 data-[over=true]:border-brand-500 data-[over=true]:bg-brand-50 dark:border-white/15 dark:hover:bg-brand-500/5 dark:data-[over=true]:bg-brand-500/10"
-                        >
-                            <HugeiconsIcon
-                                icon={CloudDownloadIcon}
-                                size={30}
-                                className="text-slate-400"
-                            />
-                            <span>
-                                <span className="font-medium text-slate-900 dark:text-white">
-                                    Drop a file here
-                                </span>{' '}
-                                or{' '}
-                                <span className="font-medium text-brand-600 underline underline-offset-2 dark:text-brand-400">
-                                    browse
-                                </span>
-                            </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                                {fileLabel ||
-                                    (binary || onFiles
-                                        ? fileTypes || 'Any file'
-                                        : fileTypes || 'UTF-8 text files')}{' '}
-                                · up to {maxSize}
-                            </span>
-                        </label>
+                        <FileDropZone
+                            htmlFor={fileId}
+                            accept={acceptedTypes}
+                            prompt={multiple ? 'Drop files here' : 'Drop a file here'}
+                            onDropFiles={(files) =>
+                                void choose(Array.from(files).slice(0, multiple ? undefined : 1))
+                            }
+                            hint={
+                                <>
+                                    {fileLabel ||
+                                        (binary || onFiles
+                                            ? fileTypes ||
+                                              (acceptedTypes === 'image/*'
+                                                  ? 'Image files'
+                                                  : 'Any file')
+                                            : fileTypes || 'UTF-8 text files')}
+                                    {maxBytes !== null && ` · up to ${maxSize}`}
+                                </>
+                            }
+                        />
                         <input
                             ref={fileInput}
-                            id="imp-file"
+                            id={fileId}
                             type="file"
                             className="sr-only"
                             multiple={multiple}
-                            accept={restrictTypes ? filters.join(',') : undefined}
+                            accept={acceptedTypes}
                             onChange={(event) => {
                                 const picked = Array.from(event.currentTarget.files ?? []);
                                 event.currentTarget.value = '';
@@ -473,6 +450,7 @@ export function ImportDialog({
                             className="mt-1.5 text-xs text-slate-500 dark:text-slate-400"
                         >
                             Must allow cross-site requests (CORS).{' '}
+                            {maxBytes === null && `Up to ${maxSize} from a URL.`}
                             {!onFiles && (
                                 <button
                                     type="button"

@@ -1,14 +1,73 @@
 import type { TaskId, ToolId } from '@/features/json/tasks/registry';
+import {
+    textOperationIds,
+    textOperations,
+    type TextOperationId,
+} from '@/features/json/engine/text-operations';
 
 import type { Guide } from '../guides';
 
+const speedSettings = [
+    { name: 'Reading speed', about: 'The words-per-minute rate used to estimate reading time.' },
+    { name: 'Speaking speed', about: 'The words-per-minute rate used to estimate speaking time.' },
+];
+const textSettings: Partial<Record<TextOperationId, Guide['settings']>> = {
+    'text-sort-lines': [
+        {
+            name: 'Sort method',
+            about: 'Choose alphabetical, natural (2 before 10), or by line length.',
+        },
+        { name: 'Descending', about: 'Reverse the selected sort order.' },
+    ],
+    'text-shuffle-lines': [{ name: 'Shuffle again', about: 'Randomize the lines in a new order.' }],
+    'text-repeated-phrases': [
+        { name: 'Phrase length', about: 'The number of words in each phrase, from two to six.' },
+    ],
+    'text-analyze': speedSettings,
+    'text-reading-time': speedSettings,
+};
+
 export const tools: Partial<Record<ToolId, Guide>> = {
+    latex: {
+        intro: 'Compile LaTeX to PDF on your device.',
+        steps: [
+            {
+                title: 'Open a document',
+                body: 'Type or paste LaTeX, or import a .tex file. As you type a command, Tab accepts the first suggestion.',
+            },
+            {
+                target: 'latex-files',
+                title: 'Add supporting files',
+                body: 'Use Project files to attach referenced images, bibliographies, and source files. Open Projects to save locally or import and export a ZIP.',
+            },
+            {
+                target: 'latex-engine',
+                title: 'Choose a compiler',
+                body: 'Use pdfLaTeX for a traditional LaTeX document or XeLaTeX for Unicode and modern fonts.',
+            },
+            {
+                target: 'latex-compile',
+                title: 'Compile PDF',
+                body: 'Run the compiler, then preview or download the PDF. Open Log to read compiler messages.',
+            },
+        ],
+        settings: [
+            { name: 'Compiler', about: 'Choose pdfLaTeX or XeLaTeX.' },
+            {
+                name: 'Project files',
+                about: 'Attach up to 20 MB of supporting files with unique names.',
+            },
+        ],
+        tips: [
+            'The first compile downloads TeX Live assets. Document source and supporting files are processed in the browser.',
+        ],
+    },
     'video-metadata': {
         intro: 'Inspect and clean video metadata without re-encoding.',
         steps: [
             {
                 title: 'Open video',
-                body: 'Select Import to choose a supported video from your computer or enter a URL that allows browser access.',
+                body: 'Drop a supported video into the workspace or use Import in the Metadata toolbar to choose a file or enter a URL that allows browser access.',
             },
             {
                 title: 'Inspect and clean',
@@ -134,7 +193,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Timer',
-                body: 'Select Timer and choose a preset, or select Custom and enter Minutes and Seconds. Select Start to count down. The timer displays Time’s up! at zero.',
+                body: 'Select Timer and choose a preset, or select Custom and enter Minutes and Seconds. Select Start. The timer displays Time’s up! and plays an alert at zero.',
             },
             {
                 title: 'Pause or reset',
@@ -146,11 +205,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: ['Use 25 min for a Pomodoro focus session and 5 min for a short break.'],
     },
     text: {
-        intro: 'Change the case of text, clean it up line by line, or compare two texts.',
+        intro: 'Transform, count, extract, clean and compare text.',
         steps: [
             {
                 title: 'Pick the job',
-                body: 'Change case converts each line, Clean up tidies lines, AI text cleaner normalizes copied text, and Diff compares two texts.',
+                body: 'Choose a common task in the toolbar or open More for counters, extractors, line operations and individual case formats.',
             },
             {
                 title: 'Paste your text',
@@ -386,11 +445,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         tips: ['rem scales with the user’s font size setting; px does not. Prefer rem for text.'],
     },
     color: {
-        intro: 'Pick a color and get it in every format, or build a palette of shades and harmonies from it.',
+        intro: 'Convert colors between HEX, RGB, HSL, HSV and OKLCH, or build a palette.',
         steps: [
             {
                 title: 'Pick a color',
-                body: 'Click the big swatch, type any CSS color, use the sliders, or press Pick from screen.',
+                body: 'Click the swatch, enter a HEX, RGB, HSL, HSV or OKLCH value, use the sliders, or press Pick from screen.',
             },
             {
                 title: 'Read the formats',
@@ -561,7 +620,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Replace',
-                body: 'Type a replacement to see the replaced text. Use $1 or $<name> for groups, and $& for the whole match.',
+                body: 'Enable Plain text to search without regex syntax. Type a replacement, or select Delete matches to remove them. In regex mode, use $1 or $<name> for groups and $& for the whole match.',
             },
             {
                 title: 'Escape',
@@ -586,15 +645,15 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
     },
     sample: {
-        intro: 'Make fake people and companies as a table, JSON, CSV or SQL, or copy ready-made samples of many formats.',
+        intro: 'Generate synthetic people, companies, orders and products, or browse ready-made samples.',
         steps: [
             {
-                title: 'Pick the fields',
-                body: 'Tick the fields on the left: person, work, address and account. All ticks every field; Defaults goes back.',
+                title: 'Choose a dataset',
+                body: 'Choose People, Companies, Orders or Products. For People, tick the fields to include. For your own schema, open Mock CSV Generator.',
             },
             {
                 title: 'How many, and how',
-                body: 'Set Rows (1 to 1,000) and pick the View: Table, JSON, CSV or SQL.',
+                body: 'Set Rows (1 to 1,000) and pick the View: Table, JSON, CSV, SQL or TypeScript.',
             },
             {
                 title: 'New people',
@@ -606,10 +665,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
         ],
         settings: [
+            { name: 'Dataset', about: 'Choose People, Companies, Orders or Products.' },
             { name: 'Rows (Generate)', about: 'How many records, 1 to 1,000.' },
             {
                 name: 'View (Generate)',
-                about: 'Table, JSON, CSV, or SQL (a CREATE TABLE and an INSERT). Copy and Download use the view you pick; Table copies as CSV.',
+                about: 'Table, JSON, CSV, SQL or TypeScript. Copy and Download use the selected format. Table copies as CSV.',
             },
             { name: 'Type (Library)', about: 'Every sample, or only one format.' },
         ],
@@ -653,7 +713,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Arrange the output',
                 target: 'pdf-arrange',
-                body: 'Select which pages to include. Use the arrows to move a page, rotate it or remove it.',
+                body: 'Select which pages to include. Drag a page to reorder it or use the arrow buttons. Rotate or remove pages with the row controls.',
             },
             {
                 title: 'Save the result',
@@ -678,11 +738,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Open an image',
-                body: 'Drop an image on the Image panel, select Import, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
+                body: 'Drop an image into the workspace, select Import, or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF work, up to 30 MB. It is never uploaded, and it stays while you switch between the tasks.',
             },
             {
                 title: 'Resize, Compress or Convert',
-                body: 'Set the size, quality or format on the right. The new image is drawn as you change them, with its size and how much smaller it is.',
+                body: 'Set the size, quality or format in the preview toolbar. The new image is drawn as you change them, with its size and how much smaller it is.',
             },
             {
                 title: 'Favicon',
@@ -696,7 +756,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         settings: [
             {
                 name: 'W and H',
-                about: 'Resize: the new width and height in pixels, up to 8192. With Keep ratio, give one side, or both to fit inside them.',
+                about: 'Resize by Pixels to set width and height, or Percent to scale both sides with Scale (%). Pixel sizing with Keep ratio fits the image within the chosen dimensions.',
             },
             {
                 name: 'Keep ratio (the link between W and H)',
@@ -722,6 +782,98 @@ export const tools: Partial<Record<ToolId, Guide>> = {
 };
 
 export const tasks: Partial<Record<TaskId, Guide>> = {
+    ...Object.fromEntries(
+        textOperationIds.map((id) => [
+            id,
+            {
+                intro: textOperations[id].description + '.',
+                steps: [
+                    {
+                        title: 'Enter text',
+                        body: 'Paste or type text in the input panel, or import a local text file.',
+                    },
+                    {
+                        title: 'Read the result',
+                        body: 'The output updates as you type. Use Copy or Download in the result header.',
+                    },
+                ],
+                settings: textSettings[id] ?? [],
+                tips:
+                    id === 'text-sentence-count'
+                        ? ['The Flesch reading-ease score estimates readability for English text.']
+                        : [],
+            } satisfies Guide,
+        ]),
+    ),
+    'pdf-to-text': {
+        intro: 'Extract selectable text from a PDF.',
+        steps: [
+            {
+                title: 'Open a local PDF',
+                body: 'Drop a PDF into the workspace or choose one with Import in the Extracted text toolbar.',
+            },
+            {
+                title: 'Use the extracted text',
+                body: 'Copy the result or download it as a text file. Blank lines separate pages.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Scanned documents need a text layer added with OCR before this tool can extract their text.',
+        ],
+    },
+    'image-to-ascii': {
+        intro: 'Make ASCII, Unicode or colored text art from an image.',
+        steps: [
+            {
+                title: 'Open a local image',
+                body: 'Drop an image into the workspace or choose one with Import in the Text art toolbar.',
+            },
+            {
+                title: 'Adjust the result',
+                body: 'Compare the source preview with the text art. Pick a style and width, then copy or download the result.',
+            },
+        ],
+        settings: [
+            { name: 'Art style', about: 'Choose plain ASCII, Unicode blocks, or colored HTML.' },
+            { name: 'Columns', about: 'Set the number of characters across the image.' },
+            {
+                name: 'Invert',
+                about: 'Reverse the mapping from light and dark pixels to characters.',
+            },
+        ],
+        tips: ['Use a monospaced font when displaying the downloaded text.'],
+    },
+    'text-to-pdf': {
+        intro: 'Print plain text as a paginated document.',
+        steps: [
+            {
+                title: 'Enter text',
+                body: 'Paste or import plain text. The preview below the editor keeps your line breaks and spacing.',
+            },
+            {
+                title: 'Save a PDF',
+                body: 'Click Download for a direct PDF with supported Latin characters. Use Print / Save as PDF for other scripts or to change print settings.',
+            },
+        ],
+        settings: [],
+        tips: [],
+    },
+    'md-to-pdf': {
+        intro: 'Print a styled Markdown document as a PDF.',
+        steps: [
+            {
+                title: 'Enter Markdown',
+                body: 'Paste or import a Markdown document and check the rendered preview below the editor.',
+            },
+            {
+                title: 'Save a PDF',
+                body: 'Click Download and choose Save as PDF in the browser’s print dialog.',
+            },
+        ],
+        settings: [],
+        tips: [],
+    },
     'image-metadata-clean': {
         intro: 'Inspect image metadata and export clean copies locally.',
         steps: [
@@ -895,7 +1047,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Open a photo',
-                body: 'Drop it on the Image panel, select Import, or paste it. It is read in your browser and never uploaded.',
+                body: 'Drop it into the workspace, select Import, or paste it. It is read in your browser and never uploaded.',
             },
             {
                 title: 'Read the metadata',
@@ -922,7 +1074,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Open an image',
-                body: 'Drop it on the Image panel, select Import, or paste a screenshot. It is never uploaded.',
+                body: 'Drop it into the workspace, select Import, or paste a screenshot. It is never uploaded.',
             },
             {
                 title: 'Read the swatches',
@@ -1052,7 +1204,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'regex-replace',
                 title: 'Replace (optional)',
-                body: 'Type a replacement to see the replaced text: $1 or $<name> for groups, $& for the whole match.',
+                body: 'Type a replacement or select Delete matches. In regex mode, $1 or $<name> inserts a group and $& inserts the entire match.',
             },
             {
                 target: 'regex-text',

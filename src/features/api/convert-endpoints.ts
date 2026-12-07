@@ -25,7 +25,12 @@ import {
     type UnitSystem,
 } from '@legacy/unit/utils/unit-operations';
 import type { TaskResult } from '@/features/json/tasks/run-task';
-import { contrast, formats, parseColor } from '@/features/utilities/components/color-model';
+import {
+    contrast,
+    formatHsv,
+    formats,
+    parseColor,
+} from '@/features/utilities/components/color-model';
 import {
     dataRows,
     dataUnitIn,
@@ -1021,6 +1026,8 @@ export const NUMBER_BASE_ENDPOINTS: Endpoint[] = [
 
 const MODES = [
     'shades',
+    'tints',
+    'darker',
     'analogous',
     'complementary',
     'triadic',
@@ -1035,7 +1042,7 @@ const colorIn = (input: string) => {
         );
     return c;
 };
-const COLOR_ABOUT = 'A CSS color: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or oklch()';
+const COLOR_ABOUT = 'A color in HEX, RGB, HSL, HSV or OKLCH';
 
 export const COLOR_ENDPOINTS: Endpoint[] = [
     {
@@ -1043,7 +1050,7 @@ export const COLOR_ENDPOINTS: Endpoint[] = [
         task: 'color-picker',
         summary: 'Convert',
         description:
-            'A color in HEX, RGB, HSL and OKLCH, as a CSS variable, and its contrast on white and on black with the WCAG level it reaches.',
+            'A color in HEX, RGB, HSL, HSV and OKLCH, as a CSS variable, and its contrast on white and on black.',
         input: 'text',
         inputAbout: COLOR_ABOUT,
         options: z.object({}).strict(),
@@ -1052,12 +1059,13 @@ export const COLOR_ENDPOINTS: Endpoint[] = [
             const f = formats(c);
             const data = {
                 ...f,
+                hsv: formatHsv(c),
                 css: `--color: ${f.hex};`,
                 alpha: c.alpha,
                 contrast: { onWhite: contrast(c, 'white'), onBlack: contrast(c, 'black') },
             };
             return carrying(
-                `HEX: ${f.hex}\nRGB: ${f.rgb}\nHSL: ${f.hsl}\nOKLCH: ${f.oklch}\nCSS variable: ${data.css}\nOn white: ${data.contrast.onWhite}\nOn black: ${data.contrast.onBlack}`,
+                `HEX: ${f.hex}\nRGB: ${f.rgb}\nHSL: ${f.hsl}\nHSV: ${data.hsv}\nOKLCH: ${f.oklch}\nCSS variable: ${data.css}\nOn white: ${data.contrast.onWhite}\nOn black: ${data.contrast.onBlack}`,
                 'color.txt',
                 data,
             );
@@ -1069,6 +1077,7 @@ export const COLOR_ENDPOINTS: Endpoint[] = [
                 hex: '#6366f1',
                 rgb: 'rgb(99, 102, 241)',
                 hsl: 'hsl(239, 84%, 67%)',
+                hsv: 'hsv(239, 58.92%, 94.51%)',
                 oklch: 'oklch(0.585 0.204 277.1)',
                 css: '--color: #6366f1;',
                 alpha: 1,
@@ -1081,7 +1090,7 @@ export const COLOR_ENDPOINTS: Endpoint[] = [
         task: 'color-palette',
         summary: 'Palette',
         description:
-            'A palette from a base color: shades, or an analogous, complementary, triadic, split-complementary or tetradic harmony.',
+            'A palette from a base color: full lightness scale, tints, darker shades or a color harmony.',
         input: 'text',
         inputAbout: COLOR_ABOUT,
         options: z.object({

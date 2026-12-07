@@ -29,6 +29,7 @@ export interface CsvTable {
     headerCells: number;
     /** The editor line each data row starts on. */
     rowLines: number[];
+    duplicateHeaders?: string[];
 }
 
 export type CsvParseResult =
@@ -60,7 +61,7 @@ export function detectDelimiter(text: string): CsvDelimiter {
 }
 
 /** Split into rows of raw cells. Throws a ParseError-shaped object on an unclosed quote. */
-function tokenize(text: string, d: string): { cells: string[][]; lines: number[] } {
+function tokenize(text: string, d: string, strict = false): { cells: string[][]; lines: number[] } {
     const cells: string[][] = [];
     const lines: number[] = [];
     let row: string[] = [];
@@ -69,21 +70,24 @@ function tokenize(text: string, d: string): { cells: string[][]; lines: number[]
     let rowLine = 1;
     let i = 0;
     let quoteLine = 0;
+    let hasQuotedCell = false;
     let quoteCol = 0;
     let lineStart = 0;
     const endRow = () => {
         row.push(cell);
         // Skip blank lines (a row that is one empty cell)
-        if (!(row.length === 1 && row[0].trim() === '')) {
+        if (hasQuotedCell || !(row.length === 1 && row[0].trim() === '')) {
             cells.push(row);
             lines.push(rowLine);
         }
         row = [];
         cell = '';
+        hasQuotedCell = false;
     };
     while (i < text.length) {
         const ch = text[i];
         if (ch === '"' && cell.trim() === '') {
+            hasQuotedCell = true;
             // A quoted cell: read to the closing quote ("" is a literal quote)
             quoteLine = line;
             quoteCol = i - lineStart + 1;
@@ -115,8 +119,16 @@ function tokenize(text: string, d: string): { cells: string[][]; lines: number[]
                     hint: 'Add the closing " — and write a quote inside a quoted value as "".',
                 } satisfies ParseError;
             // Anything between the closing quote and the next delimiter is kept as written
-            while (i < text.length && text[i] !== d && text[i] !== '\n' && text[i] !== '\r')
+            while (i < text.length && text[i] !== d && text[i] !== '\n' && text[i] !== '\r') {
+                if (strict && text[i].trim())
+                    throw {
+                        line,
+                        col: i - lineStart + 1,
+                        message: 'Unexpected text after a closing quote',
+                        hint: 'Separate the quoted value from the next cell with a delimiter.',
+                    } satisfies ParseError;
                 cell += text[i++];
+            }
             continue;
         }
         if (ch === d) {
@@ -131,47 +143,94 @@ function tokenize(text: string, d: string): { cells: string[][]; lines: number[]
             lineStart = i;
             rowLine = line;
         } else {
+            if (strict && ch === '"')
+                throw {
+                    line,
+                    col: i - lineStart + 1,
+                    message: 'Unexpected quote in an unquoted cell',
+                    hint: 'Enclose the whole cell in quotes and write an inner quote as two quotes.',
+                } satisfies ParseError;
             cell += ch;
             i++;
         }
     }
-    if (cell !== '' || row.length) endRow();
+    if (cell !== '' || row.length || hasQuotedCell) endRow();
     return { cells, lines };
 }
 
 /** Blank or repeated column names become "Column 3", "name (2)"… so every column has its own key. */
 function uniqueHeaders(raw: string[]): string[] {
-    const seen = new Map<string, number>();
+    const used = new Set<string>();
+    const reserved = new Set(raw.filter(Boolean));
     return raw.map((h, i) => {
         const base = h || `Column ${i + 1}`;
-        const n = (seen.get(base) ?? 0) + 1;
-        seen.set(base, n);
-        return n === 1 ? base : `${base} (${n})`;
+        let name = base;
+        for (let suffix = 2; used.has(name) || (reserved.has(name) && name !== h); suffix++)
+            name = `${base} (${suffix})`;
+        used.add(name);
+        return name;
     });
 }
 
 /** Read CSV whose first row names the columns. Never throws. */
-export function parseCsv(text: string, delimiter: CsvDelimiterOption = 'auto'): CsvParseResult {
+export function parseCsv(
+    text: string,
+    delimiter: CsvDelimiterOption = 'auto',
+    {
+        trimCells = true,
+        records = true,
+        strict = false,
+        maxColumns,
+        maxCells,
+    }: {
+        trimCells?: boolean;
+        records?: boolean;
+        strict?: boolean;
+        maxColumns?: number;
+        maxCells?: number;
+    } = {},
+): CsvParseResult {
+    text = text.replace(/^\uFEFF/, '');
     if (!text.trim()) return { ok: false, empty: true };
     const d = delimiter === 'auto' ? detectDelimiter(text) : delimiter;
     let tok: ReturnType<typeof tokenize>;
     try {
-        tok = tokenize(text, d);
+        tok = tokenize(text, d, strict);
     } catch (e) {
         return { ok: false, empty: false, error: e as ParseError };
     }
-    const [head = [], ...body] = tok.cells.map((r) => r.map((c) => c.trim()));
+    const [head = [], ...rawBody] = tok.cells;
     // Rows longer than the header get their own columns, so no value is lost
-    const width = Math.max(head.length, ...body.map((r) => r.length));
-    const headers = uniqueHeaders([...head, ...Array<string>(width - head.length).fill('')]);
+    const width = rawBody.reduce((max, row) => Math.max(max, row.length), head.length);
+    if ((maxColumns && width > maxColumns) || (maxCells && width * rawBody.length > maxCells))
+        return {
+            ok: false,
+            empty: false,
+            error: {
+                line: 1,
+                col: 1,
+                message: 'This table exceeds the supported number of columns or cells',
+                hint: 'Split the file before opening it.',
+            },
+        };
+    const body = trimCells ? rawBody.map((row) => row.map((cell) => cell.trim())) : rawBody;
+    const headerNames = head.map((cell) => cell.trim());
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const name of headerNames) {
+        if (name && seen.has(name)) repeated.add(name);
+        seen.add(name);
+    }
+    const headers = uniqueHeaders([...headerNames, ...Array<string>(width - head.length).fill('')]);
     const table: CsvTable = {
         headers,
         rows: body,
         delimiter: d,
         headerCells: head.length,
         rowLines: tok.lines.slice(1),
+        ...(repeated.size > 0 && { duplicateHeaders: [...repeated] }),
     };
-    return { ok: true, table, value: csvRecords(table) };
+    return { ok: true, table, value: records ? csvRecords(table) : null };
 }
 
 /** Each row as an object keyed by column name (all values are text, as in the file). */
@@ -182,10 +241,15 @@ const cellOut = (v: string, d: string) =>
     v.includes(d) || /["\n\r]/.test(v) || v !== v.trim() ? `"${v.replace(/"/g, '""')}"` : v;
 
 /** Rows → CSV text with the chosen delimiter (quotes only where needed). */
-export function writeCsv(headers: string[], rows: string[][], d: CsvDelimiter = ','): string {
+export function writeCsv(
+    headers: string[],
+    rows: string[][],
+    d: CsvDelimiter = ',',
+    newline = '\n',
+): string {
     return [headers, ...rows.map((r) => headers.map((_, i) => r[i] ?? ''))]
-        .map((r) => r.map((c) => cellOut(c, d)).join(d))
-        .join('\n');
+        .map((r) => (r.length === 1 && r[0] === '' ? '""' : r.map((c) => cellOut(c, d)).join(d)))
+        .join(newline);
 }
 
 /** The table rewritten tidily: trimmed cells, every row as wide as the header, minimal quotes. */
@@ -199,6 +263,7 @@ export interface CsvStats {
     /** Rows whose cell count differs from the header (line and count), first ones only. */
     uneven: { line: number; cells: number }[];
     unevenCount: number;
+    duplicateHeaders?: string[];
 }
 
 export function csvStats(t: CsvTable): CsvStats {
@@ -219,6 +284,7 @@ export function csvStats(t: CsvTable): CsvStats {
         delimiter: t.delimiter,
         uneven,
         unevenCount,
+        ...(t.duplicateHeaders && { duplicateHeaders: t.duplicateHeaders }),
     };
 }
 

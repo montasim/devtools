@@ -1,3 +1,5 @@
+import { ImageToolPanel, type ImageInput } from './image-tool-panel';
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
@@ -18,7 +20,8 @@ import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Empty, Motion, Panel, SPLIT } from '@/features/security/components/security-ui';
+import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { BarSelect, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { Chips, NumberField } from '@/features/utilities/components/kit';
@@ -45,6 +48,7 @@ import {
 import { ExifResult } from './exif-result';
 import ImageEditor from './image-edit';
 import { PaletteResult, QrRead } from './image-results';
+import { QrCamera } from './qr-camera';
 
 // The picture stays while you move between the tasks (it is never saved anywhere)
 let kept: Picture | null = null;
@@ -110,7 +114,9 @@ function Preview({ url, caption }: { url: string; caption: string }) {
 }
 
 /** Resize, Compress, Convert: the picture's new version, as the settings change. */
-function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
+function Remake({ task, pic, input }: { task: TaskId; pic: Picture | null; input: ImageInput }) {
+    const [unit, setUnit] = usePreference<'Pixels' | 'Percent'>('image.resize-unit', 'Pixels');
+    const [percent, setPercent] = usePreference('image.resize-percent', 50);
     const [width, setWidth] = usePreference('image.width', 1200);
     const [height, setHeight] = usePreference('image.height', NaN);
     const [keep, setKeep] = usePreference('image.keep', true);
@@ -124,7 +130,12 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
     const q = compress && lossy ? quality / 100 : 0.92;
     const [w, h] = pic
         ? resize
-            ? fitSize(pic.width, pic.height, width, height, keep)
+            ? unit === 'Percent'
+                ? [
+                      Math.max(1, Math.round((pic.width * (percent || 1)) / 100)),
+                      Math.max(1, Math.round((pic.height * (percent || 1)) / 100)),
+                  ]
+                : fitSize(pic.width, pic.height, width, height, keep)
             : [pic.width, pic.height]
         : [0, 0];
     const key = pic ? `${pic.url}|${w}|${h}|${type}|${q}` : '';
@@ -169,7 +180,8 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
         : [];
     const saved = pic && made ? Math.trunc((1 - made.blob.size / pic.bytes) * 100) : 0;
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             flush
             title={resize ? 'Resized' : compress ? 'Compressed' : 'Converted'}
@@ -177,6 +189,28 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
                 <>
                     <Settings>
                         {resize && (
+                            <BarSelect
+                                label="Resize by"
+                                value={unit}
+                                onChange={setUnit}
+                                options={[
+                                    { value: 'Pixels', label: 'Pixels' },
+                                    { value: 'Percent', label: 'Percent' },
+                                ]}
+                            />
+                        )}
+                        {resize && unit === 'Percent' && (
+                            <NumberField
+                                label="Scale (%)"
+                                value={percent}
+                                onChange={(value) =>
+                                    setPercent(Math.max(1, Math.min(400, value || 1)))
+                                }
+                                min={1}
+                                max={400}
+                            />
+                        )}
+                        {resize && unit === 'Pixels' && (
                             <>
                                 <NumberField
                                     label="W"
@@ -235,18 +269,7 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
                 className="flex min-h-0 flex-1 flex-col overflow-auto"
             >
                 {!pic ? (
-                    <Empty
-                        task={task}
-                        title={`The ${resize ? 'resized' : compress ? 'compressed' : 'converted'} image will appear here`}
-                    >
-                        Drop or choose an image on the left. It is{' '}
-                        {resize
-                            ? 'redrawn at the new size'
-                            : compress
-                              ? 'saved smaller'
-                              : 'saved in the new format'}{' '}
-                        in your browser: it is never uploaded.
-                    </Empty>
+                    input.empty
                 ) : error ? (
                     <div className="p-4">
                         <ToolError message={error} />
@@ -260,12 +283,12 @@ function Remake({ task, pic }: { task: TaskId; pic: Picture | null }) {
                     <WorkSkeleton kind="report" label="Drawing the image…" />
                 )}
             </Motion>
-        </Panel>
+        </ImageToolPanel>
     );
 }
 
 /** Favicons: every size, the .ico, and the HTML and manifest to use them. */
-function Favicons({ pic }: { pic: Picture | null }) {
+function Favicons({ pic, input }: { pic: Picture | null; input: ImageInput }) {
     const [set, setSet] = useState<(FaviconSet & { urls: string[] }) | null>(null);
     const [error, setError] = useState('');
     const [view, setView] = useState<'icons' | 'html'>('icons');
@@ -329,7 +352,8 @@ function Favicons({ pic }: { pic: Picture | null }) {
           ]
         : [];
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             flush
             title="Favicons"
@@ -355,10 +379,7 @@ function Favicons({ pic }: { pic: Picture | null }) {
                 className="flex min-h-0 flex-1 flex-col overflow-auto"
             >
                 {!pic ? (
-                    <Empty task="image-favicon" title="Your favicons will appear here">
-                        Drop or choose a square image (512 px or more works best) on the left. Every
-                        size, a favicon.ico and the HTML to use them are made in your browser.
-                    </Empty>
+                    input.empty
                 ) : error ? (
                     <div className="p-4">
                         <ToolError message={error} />
@@ -417,20 +438,24 @@ function Favicons({ pic }: { pic: Picture | null }) {
                     </div>
                 )}
             </Motion>
-        </Panel>
+        </ImageToolPanel>
     );
 }
 
-/** The image on the left (dropped or chosen, never uploaded); the task's result on the right. */
+/** Local image import and the active image task share one workspace. */
 export default function ImagePage({ task }: { task: TaskId; operation: Operation }) {
     const redirectFile = useFileRouting();
     const [pic, setPic] = useState<Picture | null>(kept);
     const [error, setError] = useState('');
     const [over, setOver] = useState(false);
     const [importOpen, setImportOpen] = useState(false);
+    const [camera, setCamera] = useState(false);
+    const [cameraResult, setCameraResult] = useState<string>();
     const open = async (file: File | undefined) => {
         if (file && (await redirectFile(file))) return;
         if (!file) return;
+        setCamera(false);
+        setCameraResult(undefined);
         try {
             const p = await readPicture(file);
             if (kept) URL.revokeObjectURL(kept.url);
@@ -460,66 +485,125 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
         setOver(false);
         void open(e.dataTransfer.files[0]);
     };
-    return (
-        <div data-enter-group className={SPLIT}>
-            <Panel
-                fill
-                flush
-                title="Image"
-                actions={<PaneImportButton onClick={() => setImportOpen(true)} />}
-            >
-                <ImportDialog
-                    open={importOpen}
-                    onOpenChange={setImportOpen}
-                    title="Import image"
-                    into="the image panel"
-                    maxBytes={MAX_BYTES}
-                    fileLabel="Image files"
-                    accept="image/*,.heic,.heif"
-                    onFiles={([file]) => void open(file)}
-                />
-                <div
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        setOver(true);
-                    }}
-                    onDragLeave={() => setOver(false)}
-                    onDrop={onDrop}
-                    className={cn(
-                        'flex min-h-0 flex-1 flex-col transition-colors',
-                        over && 'bg-brand-50/60 dark:bg-brand-500/10',
-                    )}
-                >
-                    {error && (
-                        <div className="p-4 pb-0">
-                            <ToolError message={error} />
-                        </div>
-                    )}
-                    {pic ? (
-                        <Preview
-                            url={pic.url}
-                            caption={`${pic.width} × ${pic.height} px · ${pic.type.replace('image/', '').toUpperCase()} · ${sizeLabel(pic.bytes)}`}
+    const input: ImageInput = {
+        actions: (
+            <>
+                {task === 'qr-read' && (
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                            setError('');
+                            setCameraResult(undefined);
+                            setCamera(!camera);
+                        }}
+                    >
+                        {camera ? 'Stop camera' : 'Scan with camera'}
+                    </Button>
+                )}
+                <PaneImportButton onClick={() => setImportOpen(true)} />
+            </>
+        ),
+        details: (
+            <>
+                {error && (
+                    <div className="p-4 pb-0">
+                        <ToolError message={error} />
+                    </div>
+                )}
+                {pic && !camera && !cameraResult && (
+                    <figure className="flex min-w-0 items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/10">
+                        <img
+                            src={pic.url}
+                            alt=""
+                            className="size-12 shrink-0 rounded-md border border-slate-200 bg-slate-50 object-contain dark:border-white/10 dark:bg-zinc-800"
                         />
-                    ) : (
-                        <Empty task={task} title="Drop an image here">
-                            Select Import or paste a screenshot. PNG, JPEG, WebP, GIF, SVG and AVIF
-                            work, up to 30 MB. The image stays in your browser.
-                        </Empty>
-                    )}
-                </div>
-            </Panel>
-            {task === 'image-favicon' ? (
-                <Favicons pic={pic} />
-            ) : task === 'qr-read' ? (
-                <QrRead pic={pic} />
-            ) : task === 'image-palette' ? (
-                <PaletteResult pic={pic} />
-            ) : task === 'image-exif' ? (
-                <ExifResult pic={pic} />
-            ) : task === 'image-edit' ? (
-                <ImageEditor key={pic?.url} pic={pic} />
+                        <figcaption className="min-w-0">
+                            <p className="truncate text-sm font-medium" title={pic.name}>
+                                {pic.name}
+                            </p>
+                            <p className="text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                                {pic.width} × {pic.height} px ·{' '}
+                                {pic.type.replace('image/', '').toUpperCase()} ·{' '}
+                                {sizeLabel(pic.bytes)}
+                            </p>
+                        </figcaption>
+                    </figure>
+                )}
+            </>
+        ),
+        empty:
+            camera && task === 'qr-read' ? (
+                <QrCamera
+                    onRead={(text) => {
+                        setCameraResult(text);
+                        setCamera(false);
+                    }}
+                    onError={(message) => {
+                        setError(message);
+                        setCamera(false);
+                    }}
+                />
             ) : (
-                <Remake task={task} pic={pic} />
+                <div className="flex min-h-64 flex-1 items-center">
+                    <FileDropZone
+                        className={WORKSPACE_DROP_ZONE}
+                        accept="image/*,.heic,.heif"
+                        onChooseFiles={([file]) => void open(file)}
+                        prompt="Drop an image here"
+                        hint="Up to 30 MB. You can also paste a screenshot."
+                    />
+                </div>
+            ),
+    };
+    return (
+        <div
+            data-enter
+            onDragOver={(event) => {
+                if (!event.dataTransfer.types.includes('Files')) return;
+                event.preventDefault();
+                setOver(true);
+            }}
+            onDragLeave={(event) => {
+                if (
+                    !(event.relatedTarget instanceof Node) ||
+                    !event.currentTarget.contains(event.relatedTarget)
+                )
+                    setOver(false);
+            }}
+            onDrop={onDrop}
+            className={cn(
+                FILE_WORKSPACE,
+                over &&
+                    '[&>[data-workspace-panel]]:bg-brand-50/60 dark:[&>[data-workspace-panel]]:bg-brand-500/10',
+            )}
+        >
+            <ImportDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                title="Import image"
+                into="this workspace"
+                maxBytes={MAX_BYTES}
+                fileLabel="Image files"
+                accept="image/*,.heic,.heif"
+                onFiles={([file]) => void open(file)}
+            />
+            {task === 'image-favicon' ? (
+                <Favicons pic={pic} input={input} />
+            ) : task === 'qr-read' ? (
+                <QrRead
+                    pic={camera || cameraResult ? null : pic}
+                    cameraResult={cameraResult}
+                    input={input}
+                />
+            ) : task === 'image-palette' ? (
+                <PaletteResult pic={pic} input={input} />
+            ) : task === 'image-exif' ? (
+                <ExifResult pic={pic} input={input} />
+            ) : task === 'image-edit' ? (
+                <ImageEditor key={pic?.url} pic={pic} input={input} />
+            ) : (
+                <Remake task={task} pic={pic} input={input} />
             )}
         </div>
     );

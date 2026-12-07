@@ -1,0 +1,154 @@
+import { FILE_SPECS, FILE_TASK_IDS, type LocalFilesTask } from '@/features/files/specs';
+import type { TaskId, ToolId } from '@/features/json/tasks/registry';
+import type { Guide } from '../guides';
+
+const details: Record<
+    LocalFilesTask,
+    { action: string; use: string; settings?: [string, string][] }
+> = {
+    'file-type': {
+        action: 'Choose Detect file type to inspect the opening bytes.',
+        use: 'Compare the signature and detected MIME type with the browser-reported type.',
+    },
+    'file-hex': {
+        action: 'Use Offset (hex) or Previous and Next to navigate. Search for hex bytes or UTF-8 text.',
+        use: 'Inspect signed, unsigned and floating-point values at the current offset. Copy or download the visible page.',
+        settings: [
+            ['Search as', 'Choose Hex for exact bytes or UTF-8 text for a string.'],
+            ['Search bytes', 'Use Find next to continue from the current match.'],
+            ['Offset (hex)', 'Enter the address in hexadecimal, with or without 0x.'],
+            ['Byte order', 'Choose little-endian or big-endian for multi-byte values.'],
+        ],
+    },
+    'file-compare': {
+        action: 'Choose the first and second files, then select Compare files.',
+        use: 'Read the first differing byte offset, if any, or download the comparison report.',
+    },
+    'zip-create': {
+        action: 'Name the archive in Result, then choose Create ZIP.',
+        use: 'Download the ZIP. Paths from selected folders are preserved.',
+        settings: [
+            ['Archive name', 'Set the download name with or without .zip.'],
+            ['Compress files', 'Use Deflate when it saves space, or store all entries unchanged.'],
+        ],
+    },
+    'zip-extract': {
+        action: 'Select Open ZIP in Source file, then filter the archive by name if needed.',
+        use: 'Extract one file or select several and choose Extract selected. Use Download to save the result.',
+        settings: [
+            [
+                'Filter results',
+                'Show matching archive paths. Select visible entries affects only the filtered list.',
+            ],
+        ],
+    },
+    'zip-browse': {
+        action: 'Select Open ZIP to read its directory.',
+        use: 'Filter paths, compare compressed and original sizes, or download the directory as TSV.',
+        settings: [['Filter results', 'Search archive paths without reading the entry contents.']],
+    },
+    'file-sizes': {
+        action: 'Select Analyze files to calculate folder totals and individual file sizes.',
+        use: 'Review the largest folders and files. Copy the results or download the report.',
+        settings: [['Filter results', 'Match folder names, file paths or size labels.']],
+    },
+    'file-folder': {
+        action: 'Choose a folder or drop one onto Source files, then select Analyze files.',
+        use: 'Review counts and sizes grouped by file extension.',
+        settings: [['Filter results', 'Show only matching extensions or size labels.']],
+    },
+    'file-duplicates': {
+        action: 'Select Analyze files to hash files with matching sizes.',
+        use: 'Review the matching paths grouped by SHA-256 and check how much space extra copies occupy.',
+        settings: [['Filter results', 'Match paths, size labels or SHA-256 digests.']],
+    },
+    'file-rename': {
+        action: 'Set the pattern and inspect the Rename preview. Choose Package renamed files when it looks right.',
+        use: 'Download a ZIP of renamed copies. The original files stay intact.',
+        settings: [
+            [
+                'Filename pattern',
+                '{name} uses the filename stem, {ext} the extension, {dotext} the extension with dot and {n} the sequence number.',
+            ],
+            ['Find in name', 'Text to replace in the original filename stem.'],
+            ['Replace with', 'Text to replace it with, or leave empty to remove it.'],
+            ['Letter case', 'Keep the case or convert the new name to uppercase or lowercase.'],
+            ['Start number', 'Set the first sequence number.'],
+            ['Number width', 'Pad sequence numbers with leading zeroes.'],
+            ['Filter results', 'Match original or new names in the preview.'],
+        ],
+    },
+    'image-batch': {
+        action: 'Choose a format, dimensions and quality, then select Process images.',
+        use: 'Review the new dimensions and sizes, then download the ZIP.',
+        settings: [
+            ['Output format', 'Export PNG, JPEG, WebP or AVIF.'],
+            ['Width (px)', 'Set the width or leave blank for automatic sizing.'],
+            ['Height (px)', 'Set the height or leave blank for automatic sizing.'],
+            ['Keep aspect ratio', 'Fit the image into the requested bounds.'],
+            ['Quality (%)', 'Set compression quality for lossy formats.'],
+            ['Filter results', 'Match processed filenames, dimensions or sizes.'],
+        ],
+    },
+    'image-contact-sheet': {
+        action: 'Set the grid and choose Build sheet.',
+        use: 'Review the preview and download PNG or JPEG.',
+        settings: [
+            ['Columns', 'Set how many images fit in each row.'],
+            ['Tile size (px)', 'Set the pixel dimensions of each square tile.'],
+            ['Filename captions', 'Print the filenames under their images.'],
+            ['Background', 'Choose a white or dark ground.'],
+        ],
+    },
+};
+
+function guide(task: LocalFilesTask): Guide {
+    const { action, use, settings } = details[task];
+    const tour = [
+        'zip-create',
+        'zip-extract',
+        'file-rename',
+        'image-batch',
+        'image-contact-sheet',
+    ].includes(task);
+    return {
+        intro: FILE_SPECS[task][3] + '.',
+        steps: [
+            {
+                title: 'Choose local files',
+                body:
+                    task === 'image-batch' || task === 'image-contact-sheet'
+                        ? 'Drop images into the workspace or use Import in the Result toolbar.'
+                        : 'Choose or drop the files you want to work with.',
+                target: tour ? 'files-source' : undefined,
+            },
+            {
+                title: 'Set up the result',
+                body: action,
+                target: tour
+                    ? task === 'zip-extract'
+                        ? 'files-source'
+                        : 'files-settings'
+                    : undefined,
+            },
+            { title: 'Review and download', body: use, target: tour ? 'files-result' : undefined },
+        ],
+        settings: settings?.map(([name, about]) => ({ name, about })) ?? [],
+        tips: [
+            'Source files and results stay on your device.',
+            ...(task === 'zip-extract' || task === 'zip-browse'
+                ? [
+                      'Standard ZIP files can be browsed. Extraction supports stored and Deflate entries. Encrypted, unsafe and oversized entries stay unavailable.',
+                  ]
+                : []),
+        ],
+    };
+}
+
+export const tools: Partial<Record<ToolId, Guide>> = {
+    zip: guide('zip-extract'),
+    'file-organizer': guide('file-sizes'),
+};
+export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
+    FILE_TASK_IDS.map((task) => [task, guide(task)]),
+);

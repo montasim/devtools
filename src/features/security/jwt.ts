@@ -17,6 +17,7 @@ export const JWT_ALGS = [
     'ES256',
     'ES384',
     'ES512',
+    'EdDSA',
 ] as const;
 export type JwtAlg = (typeof JWT_ALGS)[number];
 export const isJwtAlg = (v: unknown): v is JwtAlg => JWT_ALGS.includes(v as JwtAlg);
@@ -159,6 +160,7 @@ const HASH = { '256': 'SHA-256', '384': 'SHA-384', '512': 'SHA-512' } as const;
 const CURVE = { '256': 'P-256', '384': 'P-384', '512': 'P-521' } as const;
 
 function algParams(alg: JwtAlg) {
+    if (alg === 'EdDSA') return { importAs: { name: 'Ed25519' }, use: { name: 'Ed25519' } };
     const bits = alg.slice(2) as keyof typeof HASH;
     const hash = HASH[bits];
     switch (alg.slice(0, 2)) {
@@ -209,7 +211,7 @@ async function verifyKey(alg: JwtAlg, key: string, kid?: unknown): Promise<Crypt
             throw new Error('The key looks like JSON but isn’t valid JSON.');
         }
         const keys = Array.isArray(json.keys) ? (json.keys as Json[]) : [json];
-        const kty = alg.startsWith('ES') ? 'EC' : 'RSA';
+        const kty = alg === 'EdDSA' ? 'OKP' : alg.startsWith('ES') ? 'EC' : 'RSA';
         const jwk =
             keys.find((k) => kid !== undefined && k.kid === kid) ?? keys.find((k) => k.kty === kty);
         if (!jwk) throw new Error(`No ${kty} key${kid ? ` with kid “${kid}”` : ''} in the JWKS.`);

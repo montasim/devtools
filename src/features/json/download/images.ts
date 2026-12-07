@@ -1,12 +1,12 @@
 import { type Change, type ChangeKind, escapeHtml, type Language } from '../engine';
-import { colouredLines, INK, type Run } from './documents';
+import { colouredLines, INK, TOKEN_COLOURS, type Run } from './documents';
 
 const MAX_LINES = 300;
 const MUTED = '#64748b';
 
 /** A card of the coloured code (window dots, file name, line numbers) as SVG. */
-export function codeSvg(text: string, language: Language, filename: string): string {
-    return cardSvg(colouredLines(text, language), filename);
+export function codeSvg(text: string, language: Language, filename: string, dark = false): string {
+    return cardSvg(colouredLines(text, language), filename, dark);
 }
 
 /** Same colours as the Compare list: green added, rose removed, amber changed, sky reordered. */
@@ -47,7 +47,16 @@ export function diffSvg(changes: Change[], filename: string): string {
 }
 
 /** Window-style card (dots, file name, line numbers) around coloured lines. */
-function cardSvg(source: Run[][], filename: string): string {
+function cardSvg(source: Run[][], filename: string, dark = false): string {
+    const darkInk: Record<string, string> = {
+        [INK]: '#e2e8f0',
+        [TOKEN_COLOURS['tok-key']]: '#93c5fd',
+        [TOKEN_COLOURS['tok-str']]: '#86efac',
+        [TOKEN_COLOURS['tok-num']]: '#fcd34d',
+        [TOKEN_COLOURS['tok-bool']]: '#c4b5fd',
+        [TOKEN_COLOURS['tok-null']]: '#fda4af',
+        [TOKEN_COLOURS['tok-punc']]: '#94a3b8',
+    };
     let lines = source;
     const cut = lines.length > MAX_LINES ? lines.length - MAX_LINES : 0;
     if (cut)
@@ -63,13 +72,16 @@ function cardSvg(source: Run[][], filename: string): string {
         .map((runs, i) => {
             const y = pad + 36 + (i + 1) * lh - 6;
             const code = runs
-                .map((r) => `<tspan fill="${r.color}">${escapeHtml(r.text)}</tspan>`)
+                .map(
+                    (r) =>
+                        `<tspan fill="${dark ? (darkInk[r.color] ?? r.color) : r.color}">${escapeHtml(r.text)}</tspan>`,
+                )
                 .join('');
             return `<text x="${pad + gutter}" y="${y}" xml:space="preserve">${code}</text><text x="${pad + gutter - 14}" y="${y}" text-anchor="end" fill="#94a3b8">${i < MAX_LINES ? i + 1 : ''}</text>`;
         })
         .join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="JetBrains Mono, ui-monospace, Menlo, Consolas, monospace" font-size="13">
-<rect width="100%" height="100%" rx="14" fill="#ffffff" stroke="#e2e8f0"/><circle cx="${pad + 6}" cy="${pad + 6}" r="6" fill="#fda4af"/><circle cx="${pad + 26}" cy="${pad + 6}" r="6" fill="#fcd34d"/><circle cx="${pad + 46}" cy="${pad + 6}" r="6" fill="#86efac"/>
+<rect width="100%" height="100%" rx="14" fill="${dark ? '#0f172a' : '#ffffff'}" stroke="${dark ? '#334155' : '#e2e8f0'}"/><circle cx="${pad + 6}" cy="${pad + 6}" r="6" fill="#fda4af"/><circle cx="${pad + 26}" cy="${pad + 6}" r="6" fill="#fcd34d"/><circle cx="${pad + 46}" cy="${pad + 6}" r="6" fill="#86efac"/>
 <text x="${width - pad}" y="${pad + 10}" text-anchor="end" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="12">${escapeHtml(filename)}</text>${body}</svg>`;
 }
 

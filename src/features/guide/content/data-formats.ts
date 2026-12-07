@@ -473,10 +473,17 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         validate:
             'Check answers a file it can’t read with 200 and valid: false, plus where the mistake is. Other tasks answer it with 422.',
     }),
+    'stats-api': apiGuide({
+        page: 'Statistics',
+        tool: 'statistics',
+        tasks: 'Summary, standard deviation and percentile',
+        validate:
+            'Send a string of numbers separated by commas, semicolons, spaces or line breaks.',
+    }),
     'csv-api': apiGuide({
         page: 'CSV',
         tool: 'csv',
-        tasks: 'Table view, Format, Validate, To JSON, From JSON, From Excel, To Excel and Compare',
+        tasks: 'Table view, Studio, analysis, charts, cleaning, sorting, validation, conversions and comparison',
         validate:
             'The delimiter is found by itself; set options.delimiter when a file is read wrongly. Validate answers unreadable CSV with 200 and valid: false. From Excel takes the file as base64 (up to 3 MB); To Excel answers with base64, or the file itself with ?raw=1.',
     }),
@@ -548,7 +555,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'sample-api': apiGuide({
         page: 'Sample data',
         tool: 'sample',
-        tasks: 'Generate and Library',
+        tasks: 'Generate, Mock CSV and Library',
         validate:
             'There is no input: the body only has options. The same seed always gives the same records.',
     }),
@@ -607,6 +614,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tasks: 'Generate, Decode and Styles',
         validate:
             'Decode gives the plain text back, with the style it found and how sure it is (confidence, 0 to 1).',
+    }),
+    'random-values-api': apiGuide({
+        page: 'Random values',
+        tool: 'random-values',
+        tasks: 'Random string, random hex, secret key and PIN generation',
+        validate:
+            'Choose a length from 1 to 1,024. A custom character set needs at least two distinct characters.',
     }),
     'hash-api': apiGuide({
         page: 'Hash',
@@ -902,7 +916,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
     'units-api': apiGuide({
         page: 'Units',
         tool: 'units',
-        tasks: 'Data size, Time unit and Timezone',
+        tasks: 'Data size, time units, time zones, and metric or customary measurements',
         validate:
             'Each unit comes back with its id, symbol and name, the amount as a number, and as the page writes it. Months count as 30 days and years as 365.',
     }),
@@ -920,12 +934,81 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         validate:
             'A 0x, 0b or 0o prefix picks the base, except 0b when readAs is hex. A number with digits its base can’t have is answered with 422.',
     }),
+    'social-api': apiGuide({
+        page: 'Social tools',
+        tool: 'social',
+        tasks: 'Character counter, caption and line break formatting, hashtags, threads, URL cleaning and UTM links',
+        validate:
+            'Send text or an HTTP(S) URL as input. UTM links also need a source, medium and campaign.',
+    }),
+    'design-api': apiGuide({
+        page: 'Design tools',
+        tool: 'design',
+        tasks: 'CSS generators, design calculators, palette simulation, SVG inspection and generated SVG assets',
+        validate:
+            'Options use the same ranges and defaults as the workspace. SVG inspection and code screenshots also accept source text.',
+    }),
+    'media-api': apiGuide({
+        page: 'Media tools',
+        tool: 'media',
+        tasks: 'Tone, noise, sweep, binaural beats, DTMF and metronome',
+        validate: 'Send generator settings in options. Use ?raw=1 to download the generated WAV.',
+    }),
+    'math-tools-api': apiGuide({
+        page: 'Math calculators',
+        tool: 'math-tools',
+        tasks: 'Scientific expressions, percentages, ratios, averages, primes, integers and fractions',
+        validate:
+            'Set the calculator fields in options. Scientific expressions use named math functions such as sin or root.',
+    }),
+    'money-tools-api': apiGuide({
+        page: 'Finance calculators',
+        tool: 'money-tools',
+        tasks: 'Loans, interest, savings, taxes, pay, and returns',
+        validate:
+            'Send amounts, rates and terms in options. For calculations with a schedule, select CSV or use ?raw=csv.',
+    }),
+    'daily-tools-api': apiGuide({
+        page: 'Everyday utilities',
+        tool: 'daily-tools',
+        tasks: 'Calendar calculations, random values, number words, energy and pace',
+        validate:
+            'Send calculator fields in options. Calendar dates use YYYY-MM-DD and Relative Time accepts an ISO datetime in UTC.',
+    }),
+    'barcode-api': apiGuide({
+        page: 'Barcodes',
+        tool: 'barcode',
+        tasks: 'Code 128, Code 39, EAN-8, EAN-13 and UPC-A',
+        validate:
+            'Set the format and value in options. Retail formats accept digits with an optional check digit. Use ?raw=1 for SVG.',
+    }),
+    'business-calculators-api': apiGuide({
+        page: 'Business calculators',
+        tool: 'business-calculators',
+        tasks: 'Margin, markup, break-even, revenue, commission, ROAS, conversion rate, CTR, CPM and CPC',
+        validate:
+            'Send the calculator fields in options. Revenue projections also support ?raw=csv.',
+    }),
+    'business-documents-api': apiGuide({
+        page: 'Business documents',
+        tool: 'business-documents',
+        tasks: 'Invoices, receipts, quotes, bills, expense reports, packing slips, timesheets, purchase orders, proforma invoices and credit notes',
+        validate:
+            'Send details and items in options.document. Use ?raw=1 for PDF when the PDF font supports the text, or ?raw=html for printable HTML in any language.',
+    }),
+    'text-bytes-api': apiGuide({
+        page: 'Text encodings',
+        tool: 'text-bytes',
+        tasks: 'Hex, Binary, ASCII codes, Octal, Unicode escapes, Code points, Base32, ROT13 and Morse',
+        validate:
+            'Send text or encoded data as input. Set Direction to Decode where the task supports both directions.',
+    }),
     'color-api': apiGuide({
         page: 'Color',
         tool: 'color',
         tasks: 'Convert and Palette',
         validate:
-            'Any CSS color works: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or oklch(). A color that can’t be read is answered with 422.',
+            'Enter a HEX, RGB, HSL, HSV or OKLCH color. A color that can’t be read is answered with 422.',
     }),
     'status-api': apiGuide({
         page: 'HTTP status codes',

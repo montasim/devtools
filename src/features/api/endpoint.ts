@@ -223,7 +223,9 @@ export function runEndpoint(e: Endpoint, body: unknown): ApiOutcome | Promise<Ap
         if (typeof text !== 'string') return { ok: false, error: text };
         const r = readInput(text, TASKS[e.task].input, {
             csvDelimiter: settings.csvDelimiter,
+            csvStrict: e.task === 'csv-validate',
             sqlDialect: settings.sqlDialect,
+            preserveWhitespace: TASKS[e.task].preserveWhitespace,
         });
         if (r.status === 'empty') return fail(400, 'empty_input', `${field} is empty`, { field });
         if (r.status === 'error') {

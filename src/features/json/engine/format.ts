@@ -1,16 +1,34 @@
-import { escapeHtml, type Indent, type Json, type JsonObject, isObject } from './types';
+import { escapeHtml, type Indent, type Json, isObject } from './types';
 
-function sortDeep(v: Json): Json {
-    if (Array.isArray(v)) return v.map(sortDeep);
-    if (isObject(v))
-        return Object.keys(v)
-            .sort((a, b) => a.localeCompare(b))
-            .reduce<JsonObject>((o, k) => ((o[k] = sortDeep(v[k])), o), {});
-    return v;
+const keyOrder = new Intl.Collator('en');
+
+function formatSorted(value: Json, indent: string, depth = 0): string {
+    const array = Array.isArray(value);
+    const open = array ? '[' : '{';
+    const close = array ? ']' : '}';
+    const padding = indent.repeat(depth + 1);
+    // Build the object text in sorted order, including keys such as "2" and "10".
+    const fields = array
+        ? value.map((child) => formatSorted(child, indent, depth + 1))
+        : isObject(value)
+          ? Object.keys(value)
+                .sort(keyOrder.compare)
+                .map(
+                    (key) =>
+                        JSON.stringify(key) + ': ' + formatSorted(value[key], indent, depth + 1),
+                )
+          : undefined;
+    if (!fields) return JSON.stringify(value);
+    if (!fields.length) return open + close;
+    return (
+        open + '\n' + padding + fields.join(',\n' + padding) + '\n' + indent.repeat(depth) + close
+    );
 }
 
 export const formatJson = (value: Json, indent: Indent = 2, sortKeys = false) =>
-    JSON.stringify(sortKeys ? sortDeep(value) : value, null, indent === 'tab' ? '\t' : indent);
+    sortKeys
+        ? formatSorted(value, indent === 'tab' ? '\t' : ' '.repeat(indent))
+        : JSON.stringify(value, null, indent === 'tab' ? '\t' : indent);
 
 export const minifyJson = (value: Json) => JSON.stringify(value);
 

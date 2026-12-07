@@ -9,9 +9,12 @@ import type {
 import type { EntityMode, UrlMode } from '../engine/encode';
 import { type AiCleanStep, DEFAULT_AI_STEPS } from '../engine/ai-text';
 import type { CleanStep, TextCase } from '../engine/text';
+import { TEXT_SETTINGS, type TextSettings } from '../engine/text-operations';
+import { INSERT_DEFAULTS, type InsertOptions } from '@/features/data-tools/sql-insert';
 
 /** Per-task settings shown in the result header. Persisted so the workspace reopens as you left it. */
 export interface TaskOptions {
+    insert: InsertOptions;
     indent: Indent;
     sortKeys: boolean;
     /** TypeScript: name of the top-level type. */
@@ -28,6 +31,8 @@ export interface TaskOptions {
     csvDelimiter: CsvDelimiterOption;
     /** CSV: the delimiter to write with (Format, From JSON). */
     csvOutput: CsvDelimiter;
+    csvTrim: boolean;
+    csvLineEndings: 'lf' | 'crlf';
     /** SQL: the dialect to read and format. */
     sqlDialect: SqlDialect;
     /** SQL Format: SELECT, select, or as written. */
@@ -48,6 +53,7 @@ export interface TaskOptions {
     textCase: TextCase;
     /** Text tools Clean up: the steps to apply (always run in their listed order). */
     textClean: CleanStep[];
+    textSettings: TextSettings;
     aiClean: AiCleanStep[];
     /** JSON Query: the JSONPath query. */
     jsonPath: string;
@@ -62,6 +68,7 @@ export interface CompareOptions {
 }
 
 export const DEFAULT_OPTIONS: TaskOptions = {
+    insert: INSERT_DEFAULTS,
     indent: 2,
     sortKeys: false,
     rootName: 'Root',
@@ -71,6 +78,8 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     compare: { view: 'list', ignoreOrder: true, ignoreCase: false },
     csvDelimiter: 'auto',
     csvOutput: ',',
+    csvTrim: true,
+    csvLineEndings: 'lf',
     sqlDialect: 'sql',
     keywordCase: 'upper',
     b64UrlSafe: false,
@@ -81,6 +90,7 @@ export const DEFAULT_OPTIONS: TaskOptions = {
     skinTone: 'default',
     textCase: 'title',
     textClean: ['trim-lines', 'spaces', 'empty'],
+    textSettings: TEXT_SETTINGS,
     aiClean: DEFAULT_AI_STEPS,
     jsonPath: '$.*',
 };

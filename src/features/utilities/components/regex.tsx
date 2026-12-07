@@ -1,5 +1,6 @@
 import { RegexIcon, SearchReplaceIcon } from '@hugeicons/core-free-icons';
 import { useDeferredValue, useEffect, useMemo } from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
 
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -9,7 +10,7 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
-import { escapeRows, matchRegex, replaceRegex } from '../regex';
+import { escapeRegex, escapeRows, matchRegex, replaceRegex } from '../regex';
 import { Chips, Section, TextBox, ValueRows } from './kit';
 
 const FLAGS = [
@@ -28,16 +29,19 @@ function RegexTest({ operation }: { operation: Operation }) {
     const [flags, setFlags] = usePreference('regex.flags', 'g');
     const [replace, setReplace] = usePreference('regex.replace', '');
     const [text, setText] = usePreference('regex.text', '');
-    const p = useDeferredValue(pattern);
+    const [literal, setLiteral] = usePreference('regex.literal', false);
+    const [deleteMatches, setDeleteMatches] = usePreference('regex.deleteMatches', false);
+    const query = useDeferredValue(pattern);
+    const p = literal ? escapeRegex(query) : query;
     const t = useDeferredValue(text);
     const { matches, error } = useMemo(
         () => (p ? matchRegex(p, flags, t) : { matches: [], error: '' }),
         [flags, p, t],
     );
     const replaced = useMemo(() => {
-        if (!p || error || !replace) return null;
-        return replaceRegex(p, flags, t, replace);
-    }, [error, flags, p, replace, t]);
+        if (!p || error || (!replace && !deleteMatches)) return null;
+        return replaceRegex(p, flags, t, deleteMatches ? '' : replace, literal);
+    }, [deleteMatches, error, flags, literal, p, replace, t]);
 
     const { publish } = operation;
     useEffect(() => {
@@ -118,11 +122,11 @@ function RegexTest({ operation }: { operation: Operation }) {
                                 className="flex min-w-0 flex-wrap items-center gap-2"
                             >
                                 <TextBox
-                                    label="Pattern"
+                                    label={literal ? 'Find text' : 'Pattern'}
                                     icon={RegexIcon}
                                     value={pattern}
                                     onChange={setPattern}
-                                    placeholder="e.g. \d{3}-\d{4}"
+                                    placeholder={literal ? 'Text to find' : 'e.g. \d{3}-\d{4}'}
                                     mono
                                     invalid={error ? 'Invalid' : undefined}
                                     className="min-w-36 flex-1 sm:max-w-none"
@@ -147,16 +151,35 @@ function RegexTest({ operation }: { operation: Operation }) {
                                     ))}
                                 </div>
                             </div>
-                            <div data-guide="regex-replace" className="flex min-w-36 flex-1">
+                            <label className="flex items-center gap-1.5 text-xs">
+                                <Checkbox
+                                    checked={literal}
+                                    onCheckedChange={(value) => setLiteral(value === true)}
+                                />
+                                Plain text
+                            </label>
+                            <div
+                                data-guide="regex-replace"
+                                className="flex min-w-36 flex-1 flex-wrap items-center gap-2"
+                            >
                                 <TextBox
                                     label="Replace with"
                                     icon={SearchReplaceIcon}
-                                    value={replace}
+                                    value={deleteMatches ? '' : replace}
                                     onChange={setReplace}
                                     placeholder="Replace with (optional): $1, $<name>, $&"
                                     mono
-                                    className="sm:max-w-none"
+                                    className="min-w-36 flex-1 sm:max-w-none"
                                 />
+                                <label className="flex items-center gap-1.5 text-xs">
+                                    <Checkbox
+                                        checked={deleteMatches}
+                                        onCheckedChange={(value) =>
+                                            setDeleteMatches(value === true)
+                                        }
+                                    />
+                                    Delete matches
+                                </label>
                             </div>
                         </div>
                     }

@@ -1,3 +1,4 @@
+import { ImageToolPanel, type ImageInput } from './image-tool-panel';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,7 @@ import { DownloadButton } from '@/features/json/components/download-button';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
 import { useDownload } from '@/features/json/download/use-download';
 import { ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Empty, Motion, Panel } from '@/features/security/components/security-ui';
+import { BarSelect, Motion } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { NumberField } from '@/features/utilities/components/kit';
 
@@ -20,7 +21,7 @@ import {
     type Picture,
 } from './image';
 
-export default function ImageEditor({ pic }: { pic: Picture | null }) {
+export default function ImageEditor({ pic, input }: { pic: Picture | null; input: ImageInput }) {
     const initial = {
         x: 0,
         y: 0,
@@ -96,7 +97,8 @@ export default function ImageEditor({ pic }: { pic: Picture | null }) {
     ] as const;
 
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             title="Edited image"
             guide="image-edit-result"
@@ -183,9 +185,7 @@ export default function ImageEditor({ pic }: { pic: Picture | null }) {
                 className="flex min-h-0 flex-1 flex-col"
             >
                 {!pic ? (
-                    <Empty task="image-edit" title="The edited image will appear here">
-                        Choose an image to crop, rotate or flip it locally.
-                    </Empty>
+                    input.empty
                 ) : !valid || current?.error ? (
                     <div className="p-4">
                         <ToolError
@@ -215,6 +215,6 @@ export default function ImageEditor({ pic }: { pic: Picture | null }) {
                 onCancel={download.cancel}
                 onConfirm={download.confirm}
             />
-        </Panel>
+        </ImageToolPanel>
     );
 }

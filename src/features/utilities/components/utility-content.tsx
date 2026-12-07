@@ -4,6 +4,22 @@ import type { TaskId } from '@/features/json/tasks/registry';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { PageSkeleton } from '@/features/security/components/skeletons';
 import { TASKS } from '@/features/json/tasks/registry';
+import { DESIGN_TASK_IDS, isDesignTask } from '@/features/design/specs';
+import { SOCIAL_TASK_IDS, isSocialImage, isSocialTask, socialSlug } from '@/features/social/specs';
+import { isPrivacyTask, isRandomTask } from '@/features/security/parity-specs';
+import { isLocalFilesTask } from '@/features/files/specs';
+import { isImageWorkflow } from '@/features/image/image-workflows';
+import { isPdfWorkflow } from '@/features/pdf/pdf-workflows';
+import { isMediaTask } from '@/features/media/media-workflows';
+import { DEVELOPER_TASKS, isDeveloperTask } from '@/features/developer/specs';
+import { EVERYDAY_SPECS, everydayId, isEverydayTask, isLiveClock } from '@/features/everyday/specs';
+import { DOCUMENT_TASKS, isDocumentTask } from '@/features/business/specs';
+import {
+    CSV_TASK_IDS,
+    isCsvDataTask,
+    isStatsTask,
+    STATS_TASK_IDS,
+} from '@/features/data-tools/specs';
 
 /*
  * The generator, converter and reference pages, each loaded when first opened. They share the
@@ -86,10 +102,35 @@ const DbPage = lazy(() => import('@/features/diagrams/db-page'));
 const MediaPage = lazy(() => import('@/features/media-metadata/media-page'));
 const TokenCounter = lazy(() => import('./token-counter'));
 const PdfPage = lazy(() => import('@/features/pdf/pdf-page'));
+const PdfWorkflowPage = lazy(() => import('@/features/pdf/pdf-workflow-page'));
+const MediaWorkflowPage = lazy(() => import('@/features/media/media-workflow-page'));
+const DeveloperPage = lazy(() => import('@/features/developer/developer-page'));
+const EverydayPage = lazy(() => import('@/features/everyday/everyday-page'));
+const BusinessDocumentPage = lazy(() => import('@/features/business/document-page'));
+const FileTextPage = lazy(() => import('@/features/text-files/file-text-page'));
+const DesignPage = lazy(() => import('@/features/design/design-page'));
+const SocialImagePage = lazy(() => import('@/features/social/social-image-page'));
+const SocialTextPage = lazy(() => import('@/features/social/social-text-page'));
+const CsvStudioPage = lazy(() => import('@/features/data-tools/csv-studio-page'));
+const SimpleDataPage = lazy(() => import('@/features/data-tools/simple-data-page'));
+const LocalFilePage = lazy(() => import('@/features/security/components/local-file-page'));
+const FilesPage = lazy(() => import('@/features/files/files-page'));
+const RedactFilePage = lazy(() => import('@/features/security/components/redact-file-page'));
+const RandomValuesPage = lazy(() => import('@/features/security/components/random-values-page'));
+const LatexPage = lazy(() => import('@/features/text-files/latex-page'));
 const HarViewer = lazy(() => import('@/features/network/components/har-viewer'));
 const ImagePage = lazy(() => import('@/features/image/image-page'));
+const ImageWorkflowPage = lazy(() => import('@/features/image/image-workflow-page'));
 /** Pages whose result follows what you type or pick (they publish it; no Run step). */
 export const UTILITY_LIVE = new Set<TaskId>([
+    ...DEVELOPER_TASKS,
+    ...DOCUMENT_TASKS,
+    ...EVERYDAY_SPECS.filter(([, slug]) => !isLiveClock(slug)).map(([, slug]) => everydayId(slug)),
+    ...CSV_TASK_IDS,
+    ...STATS_TASK_IDS,
+    'sample-mock-csv',
+    ...DESIGN_TASK_IDS,
+    ...SOCIAL_TASK_IDS,
     'html-head-generate',
     'time-stopwatch',
     'mermaid-render',
@@ -278,6 +319,33 @@ export function UtilityContent({ task, operation }: Props) {
     const inBrowser = useInBrowser();
     const props = { task, operation };
     if (!inBrowser) return <PageSkeleton task={task} label={TASKS[task].label} />;
+    if (isEverydayTask(task)) return <EverydayPage task={task} operation={operation} />;
+    if (isDocumentTask(task))
+        return <BusinessDocumentPage key={task} task={task} operation={operation} />;
+    if (isDeveloperTask(task))
+        return <DeveloperPage key={task} task={task} operation={operation} />;
+    if (isPdfWorkflow(task)) return <PdfWorkflowPage key={task} task={task} />;
+    if (isMediaTask(task))
+        return <MediaWorkflowPage key={task} task={task} operation={operation} />;
+    if (isImageWorkflow(task)) return <ImageWorkflowPage key={task} task={task} />;
+    if (isLocalFilesTask(task)) return <FilesPage key={task} task={task} />;
+    if (isDesignTask(task)) return <DesignPage task={task} operation={operation} />;
+    if (isCsvDataTask(task)) return <CsvStudioPage task={task} operation={operation} />;
+    if (task === 'sample-mock-csv' || isStatsTask(task))
+        return <SimpleDataPage task={task} operation={operation} />;
+    if (isPrivacyTask(task)) {
+        if (task === 'image-redact' || task === 'pdf-redact') return <RedactFilePage task={task} />;
+        if (task === 'keys-generate' || isRandomTask(task)) return <RandomValuesPage task={task} />;
+        return <LocalFilePage task={task} />;
+    }
+    if (isSocialTask(task)) {
+        const slug = socialSlug(task);
+        return isSocialImage(slug) ? (
+            <SocialImagePage slug={slug} />
+        ) : (
+            <SocialTextPage slug={slug} operation={operation} />
+        );
+    }
     switch (task) {
         case 'redact-text':
             return <Redactor operation={operation} />;
@@ -309,6 +377,11 @@ export function UtilityContent({ task, operation }: Props) {
             return <TokenCounter operation={operation} />;
         case 'pdf-pages':
             return <PdfPage />;
+        case 'pdf-to-text':
+        case 'image-to-ascii':
+            return <FileTextPage task={task} />;
+        case 'latex-compile':
+            return <LatexPage />;
         case 'har-view':
             return <HarViewer operation={operation} />;
         case 'http-status-ref':
@@ -369,6 +442,18 @@ export function UtilityContent({ task, operation }: Props) {
         case 'spam-browse':
             return <SpamWords {...props} />;
         case 'json-api':
+        case 'math-tools-api':
+        case 'money-tools-api':
+        case 'daily-tools-api':
+        case 'barcode-api':
+        case 'business-calculators-api':
+        case 'business-documents-api':
+        case 'design-api':
+        case 'media-api':
+        case 'text-bytes-api':
+        case 'social-api':
+        case 'stats-api':
+        case 'random-values-api':
         case 'temp-email-api':
         case 'spam-api':
         case 'timestamp-api':

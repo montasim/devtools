@@ -1,0 +1,693 @@
+import { ImportDialog } from '@/features/json/components/import-dialog';
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Setting } from '@/features/design/setting';
+import type { DesignValues } from '@/features/design/specs';
+import { useImageUrl } from '@/features/image/image-viewer';
+import { PaneImportButton } from '@/features/json/components/editor-panel';
+import { CopyChip } from '@/features/json/components/result/cards-view';
+import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
+import { useIncomingFile } from '@/features/library/file-handoff';
+import { downloadFile } from '@/features/security/components/local-file-page';
+import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import { ToolError } from '@/features/security/components/security-results';
+import {
+    Bar,
+    Empty,
+    Motion,
+    Panel,
+    SplitDownload,
+} from '@/features/security/components/security-ui';
+import type { Operation } from '@/features/security/components/security-workspace';
+import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { ValueRows } from '@/features/utilities/components/kit';
+import { synthesizeAudio } from './audio-generators';
+import { durationOf } from './audio-pcm';
+import { processAudio, wavFile } from './audio-processing';
+import { mediaStamp, type MediaDimensions, type MediaOutput } from './media-output';
+import {
+    VIDEO_AUDIO,
+    isMediaGenerator,
+    isRecorder,
+    isVideoWorkflow,
+    mediaDefaults,
+    mediaFields,
+    mediaSlug,
+    mediaValues,
+    type MediaGenerator,
+    type MediaRecorderTool,
+    type MediaTask,
+    type MediaWorkflow,
+} from './media-workflows';
+import { useMediaRecording } from './use-media-recording';
+import { processVideo } from './video-media';
+
+const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
+const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
+
+function Preview({ file, video, loop }: { file?: File; video?: boolean; loop?: boolean }) {
+    const url = useImageUrl(file);
+    if (!url) return null;
+    if (file?.type.startsWith('image/'))
+        return (
+            <img
+                alt="Media result"
+                src={url}
+                className="max-h-[50vh] w-full rounded-lg object-contain"
+            />
+        );
+    if (video || file?.type.startsWith('video/'))
+        return (
+            <video
+                aria-label="Video preview"
+                controls
+                playsInline
+                preload="metadata"
+                src={url}
+                className="max-h-[48vh] w-full rounded-lg bg-slate-950"
+            />
+        );
+    return (
+        <audio
+            aria-label="Audio preview"
+            controls
+            loop={loop}
+            preload="metadata"
+            src={url}
+            className="w-full"
+        />
+    );
+}
+
+function Result({
+    task,
+    result,
+    error,
+    working,
+    label,
+    loop,
+    copy,
+    dimensions,
+    controls,
+    actions,
+    title = 'Result',
+    empty,
+}: {
+    task: MediaTask;
+    result?: MediaOutput;
+    error?: string;
+    working?: boolean;
+    label: string;
+    loop?: boolean;
+    copy?: string;
+    dimensions?: MediaDimensions;
+    controls?: React.ReactNode;
+    actions?: React.ReactNode;
+    title?: string;
+    empty?: React.ReactNode;
+}) {
+    const slug = mediaSlug(task);
+    const visual =
+        isVideoWorkflow(slug) ||
+        [
+            'screen-recorder',
+            'webcam-recorder',
+            'waveform',
+            'spectrogram',
+            'audio-inspector',
+        ].includes(slug);
+    const formats =
+        result?.files.map((file, index) => ({
+            ...downloadFile(file),
+            id: file.name,
+            isDefault: index === 0,
+        })) ?? [];
+    const report = result?.rows?.map(({ label, value }) => label + ': ' + value).join('\n');
+    return (
+        <Panel
+            fill
+            title={title}
+            guide="media-result"
+            actions={
+                <>
+                    {actions}
+                    {result && (
+                        <>
+                            {(copy || report) && (
+                                <CopyChip
+                                    text={copy || report || ''}
+                                    what={copy ? 'preset' : 'report'}
+                                />
+                            )}
+                            {!!formats.length && <SplitDownload formats={formats} />}
+                        </>
+                    )}
+                </>
+            }
+        >
+            {controls}
+            {!working && !result && empty !== undefined ? (
+                <>
+                    {error && <ToolError message={error} />}
+                    {empty}
+                </>
+            ) : (
+                <Motion
+                    className="flex min-w-0 flex-1 flex-col"
+                    motionKey={
+                        result?.summary +
+                        '|' +
+                        Boolean(working) +
+                        '|' +
+                        error +
+                        '|' +
+                        (result?.preview?.lastModified ?? '')
+                    }
+                >
+                    {working ? (
+                        <WorkSkeleton
+                            kind="media"
+                            label={label}
+                            image={visual ? (dimensions ?? { width: 16, height: 9 }) : undefined}
+                        />
+                    ) : error ? (
+                        <ToolError message={error} />
+                    ) : result ? (
+                        <div className="grid gap-4 p-4">
+                            <p role="status" className="text-sm font-medium">
+                                {result.summary}
+                            </p>
+                            <Preview file={result.preview} loop={loop} />
+                            {!!result.rows?.length && <ValueRows rows={result.rows} />}
+                        </div>
+                    ) : (
+                        <Empty task={task} title="The result will appear here">
+                            {label}
+                        </Empty>
+                    )}
+                </Motion>
+            )}
+        </Panel>
+    );
+}
+
+function Settings({
+    slug,
+    values,
+    change,
+}: {
+    slug: MediaWorkflow;
+    values: DesignValues;
+    change: (key: string, value: string | number) => void;
+}) {
+    return (
+        <>
+            {mediaFields(slug)
+                .filter(
+                    ({ key }) =>
+                        !(
+                            slug === 'video-frames' &&
+                            (key === 'interval' || key === 'end') &&
+                            values.mode === 'Single frame'
+                        ),
+                )
+                .map((field) => (
+                    <Setting
+                        key={field.key}
+                        field={field}
+                        value={values[field.key] ?? field.initial}
+                        set={(value) => change(field.key, value)}
+                    />
+                ))}
+        </>
+    );
+}
+
+function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
+    const multi = slug === 'audio-join';
+    const videoSource = isVideoWorkflow(slug) || slug === 'extract-audio';
+    const either = VIDEO_AUDIO.includes(slug);
+    const accept = videoSource ? videoTypes : either ? audioTypes + ',' + videoTypes : audioTypes;
+    const limit = videoSource ? 250_000_000 : 100_000_000;
+    const [files, setFiles] = useState<File[]>([]);
+    const [values, setValues] = useState(() => mediaDefaults(slug));
+    const [result, setResult] = useState<MediaOutput>();
+    const [dimensions, setDimensions] = useState<MediaDimensions>();
+    const [error, setError] = useState('');
+    const [working, setWorking] = useState(false);
+    const [importOpen, setImportOpen] = useState(false);
+    const active = useRef<AbortController>(null);
+    useEffect(() => () => active.current?.abort(), []);
+    function invalidate() {
+        active.current?.abort();
+        setWorking(false);
+        setResult(undefined);
+        setDimensions(undefined);
+        setError('');
+    }
+    function pick(incoming: File[]) {
+        if (!incoming.length) return;
+        const next = multi ? [...files, ...incoming] : incoming.slice(0, 1);
+        invalidate();
+        if (next.length > 20 || next.reduce((sum, file) => sum + file.size, 0) > limit) {
+            setError(
+                'Choose ' +
+                    (multi ? 'up to 20 files totaling ' : 'a file of ') +
+                    limit / 1_000_000 +
+                    ' MB or less.',
+            );
+        } else if (next.some((file) => !file.size)) {
+            setError('A selected file is empty. Choose a file with media content.');
+        } else setFiles(next);
+    }
+    useIncomingFile(task, (file) => pick([file]));
+    function move(index: number, direction: number) {
+        invalidate();
+        const next = [...files];
+        [next[index], next[index + direction]] = [next[index + direction], next[index]];
+        setFiles(next);
+    }
+    async function run() {
+        const work = new AbortController();
+        active.current?.abort();
+        active.current = work;
+        setWorking(true);
+        setResult(undefined);
+        setDimensions(undefined);
+        setError('');
+        try {
+            const clean = mediaValues(slug, values);
+            if (slug === 'waveform' || slug === 'audio-inspector' || slug === 'spectrogram') {
+                const size =
+                    slug === 'spectrogram'
+                        ? { width: 800, height: 390 }
+                        : {
+                              width: Number(clean.width ?? 1200),
+                              height: Number(clean.height ?? 360),
+                          };
+                setDimensions(size);
+            }
+            const output = isVideoWorkflow(slug)
+                ? await processVideo(slug, files[0], clean, work.signal, (size) => {
+                      if (!work.signal.aborted) setDimensions(size);
+                  })
+                : await processAudio(slug, files, clean, work.signal);
+            if (!work.signal.aborted) setResult(output);
+        } catch (cause) {
+            if (!work.signal.aborted) setError((cause as Error).message);
+        } finally {
+            if (!work.signal.aborted) setWorking(false);
+        }
+    }
+    const label = videoSource ? 'video' : either ? 'media' : 'audio';
+    const hasSettings = mediaFields(slug).length > 0;
+    const verb =
+        slug === 'audio-inspector' || slug === 'video-metadata'
+            ? 'Inspect'
+            : slug === 'waveform' || slug === 'spectrogram' || slug === 'video-thumbnails'
+              ? 'Generate'
+              : slug === 'extract-audio' || slug === 'video-frames'
+                ? 'Extract'
+                : 'Process';
+    const action = working ? (
+        <Button size="sm" onClick={invalidate}>
+            Cancel
+        </Button>
+    ) : (
+        <Button
+            variant="primary"
+            size="sm"
+            disabled={files.length < (multi ? 2 : 1)}
+            onClick={() => void run()}
+        >
+            {verb}
+        </Button>
+    );
+    const upload = (
+        <div className={files.length ? 'flex' : 'flex min-h-64 flex-1 items-center'}>
+            <FileDropZone
+                className={WORKSPACE_DROP_ZONE}
+                compact={files.length > 0}
+                accept={accept}
+                multiple={multi}
+                onChooseFiles={pick}
+                prompt={
+                    multi
+                        ? files.length
+                            ? 'Drop more audio files'
+                            : 'Drop audio files here'
+                        : 'Drop ' + (label === 'audio' ? 'an ' : 'a ') + label + ' file here'
+                }
+                hint={
+                    multi
+                        ? `2–20 files · up to ${formatImportLimit(limit)} total`
+                        : `Up to ${formatImportLimit(limit)}`
+                }
+            />
+        </div>
+    );
+    return (
+        <div
+            className={FILE_WORKSPACE}
+            data-enter-group
+            onDragOver={(event) => {
+                if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+            }}
+            onDrop={(event) => {
+                if (!event.dataTransfer.files.length) return;
+                event.preventDefault();
+                pick(Array.from(event.dataTransfer.files));
+            }}
+        >
+            <ImportDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                stayInTool
+                title={multi ? 'Import audio files' : 'Import media'}
+                into="this workspace"
+                accept={accept}
+                multiple={multi}
+                maxBytes={limit}
+                onFiles={pick}
+            />
+            <Result
+                actions={
+                    <>
+                        <PaneImportButton
+                            guide="media-source"
+                            onClick={() => setImportOpen(true)}
+                        />
+                        {!hasSettings && action}
+                    </>
+                }
+                empty={files.length < (multi ? 2 : 1) ? upload : undefined}
+                controls={
+                    <>
+                        {hasSettings && (
+                            <div data-guide="media-settings">
+                                <Bar actions={action}>
+                                    <Settings
+                                        slug={slug}
+                                        values={values}
+                                        change={(key, value) => {
+                                            invalidate();
+                                            setValues({ ...values, [key]: value });
+                                        }}
+                                    />
+                                </Bar>
+                            </div>
+                        )}
+                        {!!files.length && (
+                            <ul
+                                aria-label="Source files"
+                                className="sec-cascade max-h-36 overflow-y-auto divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/10 dark:border-white/10"
+                            >
+                                {files.map((file, index) => (
+                                    <li
+                                        key={file.name + '-' + index}
+                                        className="flex min-w-0 items-center gap-2 px-4 py-2"
+                                    >
+                                        <span
+                                            title={file.name}
+                                            className="min-w-0 flex-1 truncate text-xs"
+                                        >
+                                            {file.name}
+                                        </span>
+                                        {multi && (
+                                            <>
+                                                <Button
+                                                    type="button"
+                                                    size="icon-sm"
+                                                    variant="ghost"
+                                                    aria-label={'Move ' + file.name + ' up'}
+                                                    disabled={!index}
+                                                    onClick={() => move(index, -1)}
+                                                >
+                                                    <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="icon-sm"
+                                                    variant="ghost"
+                                                    aria-label={'Move ' + file.name + ' down'}
+                                                    disabled={index === files.length - 1}
+                                                    onClick={() => move(index, 1)}
+                                                >
+                                                    <HugeiconsIcon
+                                                        icon={ArrowDown01Icon}
+                                                        size={15}
+                                                    />
+                                                </Button>
+                                            </>
+                                        )}
+                                        <Button
+                                            type="button"
+                                            size="icon-sm"
+                                            variant="ghost"
+                                            aria-label={'Remove ' + file.name}
+                                            onClick={() => {
+                                                invalidate();
+                                                setFiles(files.filter((_, i) => i !== index));
+                                            }}
+                                        >
+                                            <HugeiconsIcon icon={Cancel01Icon} size={15} />
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {!multi && !!files.length && (
+                            <details className="border-b border-slate-100 px-4 py-2 text-sm dark:border-white/10">
+                                <summary className="w-fit cursor-pointer font-medium">
+                                    Preview source
+                                </summary>
+                                <div className="pt-2">
+                                    <Preview file={files[0]} video={videoSource} />
+                                </div>
+                            </details>
+                        )}
+                    </>
+                }
+                task={task}
+                result={result}
+                error={error}
+                working={working}
+                label={
+                    working ? 'Processing local media' : 'Choose a file and select ' + verb + '.'
+                }
+                dimensions={dimensions}
+            />
+        </div>
+    );
+}
+
+function Generator({
+    task,
+    slug,
+    operation,
+}: {
+    task: MediaTask;
+    slug: MediaGenerator;
+    operation: Operation;
+}) {
+    const [values, setValues] = useState(() => {
+        const saved = operation.initialInput || operation.text;
+        try {
+            return mediaValues(slug, JSON.parse(saved) ?? {});
+        } catch {
+            return mediaDefaults(slug);
+        }
+    });
+    const [result, setResult] = useState<MediaOutput>();
+    const [error, setError] = useState('');
+    const preset = result ? JSON.stringify(values, null, 2) : undefined;
+    function generate() {
+        setError('');
+        try {
+            const settings = mediaValues(slug, values);
+            const audio = synthesizeAudio(slug, settings);
+            const sound = wavFile(audio, slug);
+            const text = JSON.stringify(settings, null, 2);
+            const json = new File([text], slug + '-preset.json', { type: 'application/json' });
+            const summary =
+                mediaStamp(durationOf(audio)) +
+                ' · ' +
+                audio.sampleRate +
+                ' Hz · ' +
+                audio.channels.length +
+                ' ch';
+            setValues(settings);
+            setResult({ summary, files: [sound, json], preview: sound });
+            operation.publish({
+                cards: [{ label: 'Preset', text }],
+                text,
+                shareText: text,
+                shareOptions: { shareFormat: 'json' },
+                title: operation.title + ' preset',
+                file: json.name,
+            });
+        } catch (cause) {
+            setResult(undefined);
+            operation.clear();
+            setError((cause as Error).message);
+        }
+    }
+    return (
+        <div className={FILE_WORKSPACE} data-enter-group>
+            <Result
+                controls={
+                    <div data-guide="media-settings">
+                        {' '}
+                        <Bar
+                            actions={
+                                <Button size="sm" variant="primary" onClick={generate}>
+                                    Generate
+                                </Button>
+                            }
+                        >
+                            <Settings
+                                slug={slug}
+                                values={values}
+                                change={(key, value) => {
+                                    setValues({ ...values, [key]: value });
+                                    setResult(undefined);
+                                    setError('');
+                                    operation.clear();
+                                }}
+                            />
+                        </Bar>
+                    </div>
+                }
+                task={task}
+                result={result}
+                error={error}
+                label="Select Generate to preview the sound."
+                copy={preset}
+                loop={slug === 'metronome'}
+            />
+        </div>
+    );
+}
+
+function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) {
+    const [values, setValues] = useState(() => mediaDefaults(slug));
+    const [result, setResult] = useState<MediaOutput>();
+    const capture = useMediaRecording(slug, values, setResult);
+    const preview = useRef<HTMLVideoElement>(null);
+    useEffect(() => {
+        if (preview.current) preview.current.srcObject = capture.preview ?? null;
+    }, [capture.preview]);
+    const live = capture.state === 'recording' || capture.state === 'paused';
+    const settingsDisabled = capture.state !== 'idle';
+    const source =
+        slug === 'screen-recorder'
+            ? 'screen'
+            : slug === 'webcam-recorder'
+              ? 'camera'
+              : 'microphone';
+    return (
+        <div className={FILE_WORKSPACE} data-enter-group>
+            <Result
+                title="Recording"
+                controls={
+                    <>
+                        <div data-guide="media-settings">
+                            <Bar
+                                actions={
+                                    live ? (
+                                        <>
+                                            <Button size="sm" onClick={capture.pause}>
+                                                {capture.state === 'paused' ? 'Resume' : 'Pause'}
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="primary"
+                                                onClick={capture.stop}
+                                            >
+                                                Stop
+                                            </Button>
+                                        </>
+                                    ) : (
+                                        <Button
+                                            size="sm"
+                                            variant="primary"
+                                            disabled={settingsDisabled}
+                                            data-guide="media-source"
+                                            onClick={() => void capture.start()}
+                                        >
+                                            Start recording
+                                        </Button>
+                                    )
+                                }
+                            >
+                                <fieldset
+                                    disabled={settingsDisabled}
+                                    className="flex min-w-0 flex-wrap items-center gap-2 disabled:opacity-60"
+                                >
+                                    <Settings
+                                        slug={slug}
+                                        values={values}
+                                        change={(key, value) =>
+                                            setValues({ ...values, [key]: value })
+                                        }
+                                    />
+                                </fieldset>
+                            </Bar>
+                        </div>
+                        {capture.preview && (
+                            <div className="p-4">
+                                <video
+                                    ref={preview}
+                                    aria-label="Live capture preview"
+                                    autoPlay
+                                    muted
+                                    playsInline
+                                    className="max-h-[48vh] w-full rounded-lg bg-slate-950"
+                                />
+                            </div>
+                        )}
+                        {live ? (
+                            <div className="px-4 py-3 text-sm font-medium tabular-nums">
+                                {capture.state === 'paused' ? 'Paused' : 'Recording'} ·{' '}
+                                {mediaStamp(capture.elapsed / 1000)}
+                            </div>
+                        ) : capture.state === 'requesting' ? (
+                            <WorkSkeleton
+                                kind="image"
+                                label="Waiting for recording permission"
+                                image={{ width: 352, height: 156 }}
+                            />
+                        ) : null}
+                    </>
+                }
+                empty={
+                    capture.state !== 'idle' ? null : (
+                        <Empty task={task} title={'Record your ' + source}>
+                            Start recording and allow access when your browser asks.
+                        </Empty>
+                    )
+                }
+                task={task}
+                result={capture.state === 'idle' ? result : undefined}
+                error={capture.error}
+                working={capture.state === 'encoding'}
+                label="Preparing recording"
+            />
+        </div>
+    );
+}
+
+export default function MediaWorkflowPage({
+    task,
+    operation,
+}: {
+    task: MediaTask;
+    operation: Operation;
+}) {
+    const slug = mediaSlug(task);
+    if (isRecorder(slug)) return <Recorder task={task} slug={slug} />;
+    if (isMediaGenerator(slug)) return <Generator task={task} slug={slug} operation={operation} />;
+    return <MediaFiles task={task} slug={slug} />;
+}

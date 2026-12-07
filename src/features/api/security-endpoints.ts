@@ -94,7 +94,7 @@ export const HASH_ENDPOINTS: Endpoint[] = [
         slug: 'generate',
         task: 'hash-generate',
         summary: 'Generate',
-        description: 'MD5, SHA-1, SHA-256 and SHA-512 of the text (as UTF-8), in hex.',
+        description: 'MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of the text (as UTF-8), in hex.',
         input: 'text',
         options: noOptions,
         run: async (_o, input) => {
@@ -108,6 +108,7 @@ export const HASH_ENDPOINTS: Endpoint[] = [
                 md5: '5d41402abc4b2a76b9719d911017c592',
                 sha1: 'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d',
                 sha256: '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+                sha384: '59e1748777448c69de6b800d7a33bbfb9ff1b463e44354c3553bcdb9c666fa90125a3c79f90397bdf5f6a13de828684f',
                 sha512: '9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043',
             },
         },
@@ -117,7 +118,7 @@ export const HASH_ENDPOINTS: Endpoint[] = [
         task: 'hash-hmac',
         summary: 'HMAC',
         description:
-            'HMAC-SHA1, HMAC-SHA256 and HMAC-SHA512 of the text with a secret key, in hex.',
+            'HMAC-SHA1, HMAC-SHA256, HMAC-SHA384 and HMAC-SHA512 of the text with a secret key, in hex.',
         input: 'text',
         inputAbout: 'The message to sign',
         options: z.object({
@@ -133,6 +134,7 @@ export const HASH_ENDPOINTS: Endpoint[] = [
             result: {
                 sha256: '88aab3ede8d3adf94d26ab90d3bafd4a2083070c3bcce9c014ee04a443847c0b',
                 sha1: '5112055c05f944f85755efc5cd8970e194e9f45b',
+                sha384: '7e1e620ca0068fd1fce00c1ad3f5c6dbb12874dd2fb9c26502d09d0d804f2c0ba1d921b9458416cba480417571001e18',
                 sha512: 'db1595ae88a62fd151ec1cba81b98c39df82daae7b4cb9820f446d5bf02f1dcfca6683d88cab3e273f5963ab8ec469a746b5b19086371239f67d1e5f99a79440',
             },
         },

@@ -302,14 +302,17 @@ async function deflate(data: Uint8Array): Promise<Uint8Array> {
 }
 
 /** A ZIP of the files (deflated when that is smaller, else stored). */
-export async function zip(files: { name: string; data: Uint8Array }[]): Promise<Blob> {
+export async function zip(
+    files: { name: string; data: Uint8Array }[],
+    compress = true,
+): Promise<Blob> {
     const enc = new TextEncoder();
     const parts: Uint8Array[] = [];
     const central: Uint8Array[] = [];
     let offset = 0;
     for (const f of files) {
         const name = enc.encode(f.name);
-        const packed = await deflate(f.data);
+        const packed = compress ? await deflate(f.data) : f.data;
         const stored = packed.length >= f.data.length;
         const body = stored ? f.data : packed;
         const crc = crc32(f.data);

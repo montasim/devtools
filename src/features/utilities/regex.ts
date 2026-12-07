@@ -53,9 +53,16 @@ export function matchRegex(
 }
 
 /** The text with the pattern replaced ($1, $<name>, $&), or null when it can't be. */
-export function replaceRegex(pattern: string, flags: string, text: string, by: string) {
+export function replaceRegex(
+    pattern: string,
+    flags: string,
+    text: string,
+    by: string,
+    literal = false,
+) {
     try {
-        return text.replace(new RegExp(pattern, flags), by);
+        const expression = new RegExp(pattern, flags);
+        return literal ? text.replace(expression, () => by) : text.replace(expression, by);
     } catch {
         return null;
     }

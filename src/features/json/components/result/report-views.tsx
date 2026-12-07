@@ -126,7 +126,11 @@ export function CsvValidateView({ stats, size }: { stats: CsvStats; size: string
         <div className="p-5">
             <SuccessBanner
                 icon={CheckmarkCircle02Icon}
-                title="This is valid CSV"
+                title={
+                    stats.unevenCount || stats.duplicateHeaders?.length
+                        ? 'CSV parsed with warnings'
+                        : 'This is valid CSV'
+                }
                 body={`${DELIMITER_NAMES[stats.delimiter]}-separated, with the column names in the first row. Every quote is closed.`}
             />
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -135,6 +139,11 @@ export function CsvValidateView({ stats, size }: { stats: CsvStats; size: string
                 <StatCard label="Empty cells" value={stats.emptyCells} icon={DivideSignIcon} />
                 <StatCard label="Size" value={size} icon={File02Icon} />
             </div>
+            {!!stats.duplicateHeaders?.length && (
+                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                    Duplicate header names · {stats.duplicateHeaders.join(', ')}
+                </div>
+            )}
             {stats.unevenCount > 0 ? (
                 <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                     <p className="flex items-center gap-2 font-semibold">

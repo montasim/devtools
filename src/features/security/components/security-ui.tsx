@@ -212,6 +212,7 @@ export function Panel({
 }) {
     return (
         <section
+            data-workspace-panel
             data-guide={guide}
             className={cn(
                 'flex min-w-0 flex-col overflow-hidden bg-white dark:bg-zinc-900',

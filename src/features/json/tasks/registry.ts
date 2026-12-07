@@ -131,6 +131,8 @@ import type { IconSvgElement } from '@hugeicons/react';
 
 /** The tools that share the workspace UI (same components; their own tasks, samples and saved text). */
 export const TOOL_IDS = [
+    'zip',
+    'file-organizer',
     'json',
     'xml',
     'yaml',
@@ -139,6 +141,14 @@ export const TOOL_IDS = [
     'markdown',
     'base64',
     'url-encode',
+    'text-bytes',
+    'developer-reference',
+    'math-tools',
+    'business-calculators',
+    'business-documents',
+    'money-tools',
+    'daily-tools',
+    'barcode',
     'html-entity',
     'unicode',
     'emoji',
@@ -217,15 +227,150 @@ export const TOOL_IDS = [
     'email-reader',
     'email-headers',
     'pdf',
+    'media',
+    'latex',
     'har',
     'image',
+    'design',
+    'social',
+    'random-values',
+    'file-inspector',
+    'statistics',
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 export const isToolId = (v: unknown): v is ToolId =>
     typeof v === 'string' && (TOOL_IDS as readonly string[]).includes(v);
 
 /** Every task of every tool: what it's called, what it takes, and how it's grouped. Single source of truth. */
+import { textOperationIds, textOperations, type TextOperationId } from '../engine/text-operations';
+
+import {
+    DESIGN_GROUPS,
+    DESIGN_SPECS,
+    DESIGN_TASK_IDS,
+    designSlug,
+    type DesignTaskId,
+} from '@/features/design/specs';
+import {
+    SOCIAL_SPECS,
+    SOCIAL_TASK_IDS,
+    isSocialImage,
+    socialSlug,
+    type SocialTaskId,
+} from '@/features/social/specs';
+import {
+    CSV_TASK_IDS,
+    CSV_TASKS,
+    STATS_TASK_IDS,
+    STATS_TASKS,
+    type CsvDataTask,
+    type StatsTask,
+} from '@/features/data-tools/specs';
+import {
+    isFileTask,
+    PRIVACY_TASK_IDS,
+    PRIVACY_TASKS,
+    RANDOM_TASKS,
+    type PrivacyTask,
+} from '@/features/security/parity-specs';
+import { FILE_SPECS, FILE_TASK_IDS, type LocalFilesTask } from '@/features/files/specs';
+import {
+    PDF_GROUPS,
+    PDF_WORKFLOW_TASKS,
+    labelForPdf,
+    pdfWorkflowSlug,
+    type PdfWorkflowTask,
+} from '@/features/pdf/pdf-workflows';
+import {
+    IMAGE_GROUPS,
+    IMAGE_WORKFLOW_TASKS,
+    imageSpec,
+    imageWorkflowSlug,
+    type ImageWorkflowTask,
+} from '@/features/image/image-workflows';
+
+import {
+    MEDIA_GROUPS,
+    MEDIA_TASKS,
+    isMediaGenerator,
+    isRecorder,
+    mediaDescription,
+    mediaLabel,
+    mediaSlug,
+    type MediaTask,
+} from '@/features/media/media-workflows';
+
+import {
+    DEVELOPER_SPECS,
+    DEVELOPER_TASKS,
+    developerTask,
+    isDeviceTool,
+    isRequestSnippet,
+    type DeveloperTask,
+} from '@/features/developer/specs';
+import {
+    EVERYDAY_SPECS,
+    EVERYDAY_TASKS,
+    everydayId,
+    isLiveClock,
+    type EverydayTask,
+} from '@/features/everyday/specs';
+import {
+    DOCUMENT_KINDS,
+    DOCUMENT_TASKS,
+    documentKind,
+    documentSpec,
+    documentTask,
+    type DocumentTask,
+} from '@/features/business/specs';
+
+const EVERYDAY_API_TOOLS = [
+    'math-tools',
+    'money-tools',
+    'daily-tools',
+    'barcode',
+    'business-calculators',
+    'business-documents',
+] as const;
+type EverydayApi = `${(typeof EVERYDAY_API_TOOLS)[number]}-api`;
+const everydayApi = (tool: (typeof EVERYDAY_API_TOOLS)[number]): EverydayApi => `${tool}-api`;
+const EVERYDAY_ICONS = {
+    'math-tools': CalculatorIcon,
+    'business-calculators': CalculatorIcon,
+    'business-documents': Note01Icon,
+    'money-tools': CalculatorIcon,
+    'daily-tools': Clock01Icon,
+    barcode: QrCodeIcon,
+    units: RulerIcon,
+    stopwatch: Clock01Icon,
+};
+
 export const TASK_IDS = [
+    ...DEVELOPER_TASKS,
+    ...EVERYDAY_TASKS,
+    ...DOCUMENT_TASKS,
+    ...EVERYDAY_API_TOOLS.map(everydayApi),
+    'text-bytes-api',
+    ...PDF_WORKFLOW_TASKS,
+    ...MEDIA_TASKS,
+    'media-api',
+    ...IMAGE_WORKFLOW_TASKS,
+    ...FILE_TASK_IDS,
+    ...DESIGN_TASK_IDS,
+    'design-api',
+    ...SOCIAL_TASK_IDS,
+    ...CSV_TASK_IDS,
+    ...STATS_TASK_IDS,
+    'stats-api',
+    'json-sort-keys',
+    'json-flatten',
+    'json-unflatten',
+    'json-to-sql',
+    'sample-mock-csv',
+    ...PRIVACY_TASK_IDS,
+    'random-values-api',
+    'social-api',
+    ...textOperationIds,
     'format',
     'minify',
     'validate',
@@ -278,6 +423,11 @@ export const TASK_IDS = [
     'md-to-html',
     'md-compare',
     'md-api',
+    'md-from-html',
+    'md-toc',
+    'md-links',
+    'md-format',
+    'md-to-pdf',
     'b64-encode',
     'b64-decode',
     'b64-from-file',
@@ -389,6 +539,7 @@ export const TASK_IDS = [
     'html-validate',
     'html-compare',
     'text-case',
+    'text-to-pdf',
     'text-clean',
     'text-ai-clean',
     'text-diff',
@@ -514,6 +665,9 @@ export const TASK_IDS = [
     'mail-headers-api',
     'token-api',
     'pdf-pages',
+    'pdf-to-text',
+    'image-to-ascii',
+    'latex-compile',
     'har-view',
     'image-resize',
     'image-compress',
@@ -561,8 +715,10 @@ export interface TaskDef {
     slug: string;
     label: string;
     description: string;
+    searchAliases?: string;
     icon: IconSvgElement;
     input: InputKind;
+    preserveWhitespace?: boolean;
     /** Compare takes two inputs (Original A, Changed B). */
     twoInputs?: boolean;
     /** The input is an optional search: with nothing typed the task shows everything. */
@@ -576,9 +732,380 @@ export interface TaskDef {
     workspace?: 'security';
 }
 
+const textTaskDefinitions = Object.fromEntries(
+    textOperationIds.map((id) => [
+        id,
+        {
+            id,
+            tool: 'text',
+            slug: id.slice(5),
+            label: textOperations[id].label,
+            description: textOperations[id].description,
+            icon: TextIcon,
+            input: 'text',
+            preserveWhitespace: true,
+        } satisfies TaskDef,
+    ]),
+) as Record<TextOperationId, TaskDef>;
+
+const designTasks = Object.fromEntries(
+    DESIGN_TASK_IDS.map((id) => {
+        const slug = designSlug(id);
+        const { label, description, local, hasApi } = DESIGN_SPECS[slug];
+        return [
+            id,
+            {
+                id,
+                tool: 'design',
+                slug,
+                label,
+                description,
+                searchAliases:
+                    slug === 'color-blindness'
+                        ? 'Color Blindness Check (Image), color vision simulation'
+                        : slug === 'letter-favicon'
+                          ? 'Letter / Emoji Favicon'
+                          : undefined,
+                icon: PaintBoardIcon,
+                input: local === 'font' || local === 'images' ? 'file' : 'text',
+                library: !local || hasApi === true,
+            } satisfies TaskDef,
+        ];
+    }),
+) as Record<DesignTaskId, TaskDef>;
+
 export const TASKS: Record<TaskId, TaskDef> = {
+    ...(Object.fromEntries(
+        DOCUMENT_TASKS.map((id) => {
+            const slug = documentKind(id);
+            const { label, description } = documentSpec(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool: 'business-documents',
+                    slug,
+                    label,
+                    description,
+                    input: 'text',
+                    icon: Note01Icon,
+                    workspace: 'security',
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<DocumentTask, TaskDef>),
+    ...(Object.fromEntries(
+        EVERYDAY_SPECS.map(([tool, slug, label, description]) => {
+            const id = everydayId(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool,
+                    slug,
+                    label,
+                    description,
+                    icon: EVERYDAY_ICONS[tool],
+                    input: 'text',
+                    workspace: 'security',
+                    library: !isLiveClock(slug),
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<EverydayTask, TaskDef>),
+    ...(Object.fromEntries(
+        EVERYDAY_API_TOOLS.map((tool) => {
+            const id = everydayApi(tool);
+            return [
+                id,
+                {
+                    id,
+                    tool,
+                    slug: 'api',
+                    label: 'API',
+                    description: 'Use these tools from code',
+                    icon: ApiIcon,
+                    input: 'json',
+                    workspace: 'security',
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<EverydayApi, TaskDef>),
+    ...(Object.fromEntries(
+        DEVELOPER_SPECS.map(([tool, slug, label, description]) => {
+            const id = developerTask(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool,
+                    slug,
+                    label,
+                    description,
+                    icon: {
+                        regex: RegexIcon,
+                        'developer-reference': BrowserIcon,
+                        'text-bytes': BinaryCodeIcon,
+                        'url-encode': Link01Icon,
+                        curl: CodeIcon,
+                        'http-headers': InformationSquareIcon,
+                        'project-files': GitBranchIcon,
+                        sql: DatabaseIcon,
+                        sample: DiceIcon,
+                        ip: Location01Icon,
+                    }[tool],
+                    input: 'text',
+                    workspace: 'security',
+                    library: !isDeviceTool(slug) && !isRequestSnippet(slug),
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<DeveloperTask, TaskDef>),
+    'text-bytes-api': {
+        id: 'text-bytes-api',
+        tool: 'text-bytes',
+        slug: 'api',
+        label: 'API',
+        description: 'Encode and decode text from code',
+        icon: ApiIcon,
+        input: 'json',
+    },
+    ...(Object.fromEntries(
+        MEDIA_TASKS.map((id) => {
+            const slug = mediaSlug(id);
+            return [
+                id,
+                {
+                    id,
+                    tool: 'media',
+                    slug,
+                    label: mediaLabel(slug),
+                    description: mediaDescription(slug),
+                    icon: PlayListIcon,
+                    input: isMediaGenerator(slug) || isRecorder(slug) ? 'text' : 'file',
+                    library: isMediaGenerator(slug),
+                },
+            ];
+        }),
+    ) as Record<MediaTask, TaskDef>),
+    'media-api': {
+        id: 'media-api',
+        tool: 'media',
+        slug: 'api',
+        label: 'API',
+        description: 'Generate WAV audio from code',
+        icon: ApiIcon,
+        input: 'json',
+    },
+    ...(Object.fromEntries(
+        PDF_WORKFLOW_TASKS.map((id) => {
+            const slug = pdfWorkflowSlug(id);
+            const label = labelForPdf(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool: 'pdf',
+                    slug,
+                    label,
+                    description: label + ' locally in your browser',
+                    icon: File01Icon,
+                    input: 'file',
+                    workspace: 'security',
+                    library: false,
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<PdfWorkflowTask, TaskDef>),
+    ...(Object.fromEntries(
+        CSV_TASK_IDS.map((id) => [
+            id,
+            {
+                id,
+                ...CSV_TASKS[id],
+                tool: 'csv',
+                input: 'csv',
+                icon: Table02Icon,
+                workspace: 'security',
+            } satisfies TaskDef,
+        ]),
+    ) as Record<CsvDataTask, TaskDef>),
+    ...(Object.fromEntries(
+        STATS_TASK_IDS.map((id) => [
+            id,
+            {
+                id,
+                ...STATS_TASKS[id],
+                searchAliases: id === 'stats-summary' ? 'Text Statistics Calculator' : undefined,
+                tool: 'statistics',
+                input: 'text',
+                icon: CalculatorIcon,
+            } satisfies TaskDef,
+        ]),
+    ) as Record<StatsTask, TaskDef>),
+    'stats-api': {
+        id: 'stats-api',
+        tool: 'statistics',
+        slug: 'api',
+        label: 'API',
+        icon: ApiIcon,
+        input: 'json',
+        description: 'Calculate statistics and percentiles from code',
+    },
+    'json-sort-keys': {
+        id: 'json-sort-keys',
+        tool: 'json',
+        slug: 'sort-keys',
+        label: 'Sort keys',
+        icon: TextIndentIcon,
+        input: 'json',
+        description: 'Alphabetize object keys at every level of a JSON document',
+    },
+    'json-flatten': {
+        id: 'json-flatten',
+        tool: 'json',
+        slug: 'flatten',
+        label: 'Flatten',
+        icon: Layers01Icon,
+        input: 'json',
+        description: 'Turn nested JSON objects into dot-path keys',
+    },
+    'json-unflatten': {
+        id: 'json-unflatten',
+        tool: 'json',
+        slug: 'unflatten',
+        label: 'Unflatten',
+        icon: HierarchySquare01Icon,
+        input: 'json',
+        description: 'Expand dot-path JSON keys into nested objects',
+    },
+    'json-to-sql': {
+        id: 'json-to-sql',
+        tool: 'json',
+        slug: 'to-sql',
+        label: 'JSON to SQL INSERT',
+        icon: DatabaseIcon,
+        input: 'json',
+        description: 'Turn a JSON array of objects into SQL INSERT statements',
+    },
+    'sample-mock-csv': {
+        id: 'sample-mock-csv',
+        tool: 'sample',
+        slug: 'mock-csv',
+        label: 'Mock CSV Generator',
+        icon: Table02Icon,
+        input: 'text',
+        description: 'Generate a seeded CSV dataset from your own column schema',
+    },
+    ...(Object.fromEntries(
+        IMAGE_WORKFLOW_TASKS.map((id) => {
+            const slug = imageWorkflowSlug(id);
+            const { label, description } = imageSpec(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool: slug === 'extract-images' ? 'pdf' : 'image',
+                    slug,
+                    label,
+                    description,
+                    icon: Image01Icon,
+                    searchAliases:
+                        slug === 'gif-maker'
+                            ? 'Images to GIF, Animated GIF from photos'
+                            : slug === 'signature'
+                              ? 'Image Signature Extractor'
+                              : undefined,
+                    input: 'file',
+                    workspace: 'security',
+                    library: false,
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<ImageWorkflowTask, TaskDef>),
+    ...(Object.fromEntries(
+        FILE_TASK_IDS.map((id) => {
+            const [tool, slug, label, description] = FILE_SPECS[id];
+            return [
+                id,
+                {
+                    id,
+                    tool,
+                    slug,
+                    label,
+                    description,
+                    input: 'file',
+                    icon:
+                        tool === 'zip' ? PackageIcon : tool === 'image' ? Image01Icon : File01Icon,
+                    workspace: 'security',
+                    library: false,
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<LocalFilesTask, TaskDef>),
+    ...(Object.fromEntries(
+        PRIVACY_TASK_IDS.map((id) => [
+            id,
+            {
+                id,
+                ...PRIVACY_TASKS[id],
+                searchAliases: id === 'image-redact' ? 'Blur & Redact' : undefined,
+                icon: isFileTask(id) ? File01Icon : Key01Icon,
+                input: isFileTask(id) ? 'file' : 'text',
+                library: false, // These tasks produce secrets or work on local files.
+            } satisfies TaskDef,
+        ]),
+    ) as Record<PrivacyTask, TaskDef>),
+    'random-values-api': {
+        id: 'random-values-api',
+        tool: 'random-values',
+        slug: 'api',
+        label: 'API',
+        description: 'Generate random values from code',
+        icon: ApiIcon,
+        input: 'json',
+    },
+    ...(Object.fromEntries(
+        SOCIAL_TASK_IDS.map((id) => {
+            const slug = socialSlug(id);
+            const image = isSocialImage(slug);
+            return [
+                id,
+                {
+                    id,
+                    tool: 'social',
+                    slug,
+                    ...SOCIAL_SPECS[slug],
+                    icon: image ? Image01Icon : TextIcon,
+                    input: image ? 'file' : 'text',
+                    library: !image,
+                } satisfies TaskDef,
+            ];
+        }),
+    ) as Record<SocialTaskId, TaskDef>),
+    'social-api': {
+        id: 'social-api',
+        tool: 'social',
+        slug: 'api',
+        label: 'API',
+        description: 'Format posts and campaign links from code',
+        icon: ApiIcon,
+        input: 'json',
+    },
+    ...designTasks,
+    'design-api': {
+        id: 'design-api',
+        tool: 'design',
+        slug: 'api',
+        label: 'API',
+        description: 'Generate design assets and CSS from code',
+        icon: ApiIcon,
+        input: 'json',
+    },
+    ...textTaskDefinitions,
     format: {
         id: 'format',
+        searchAliases: 'JSON studio, JSON formatter, JSON beautifier',
         tool: 'json',
         slug: 'format',
         label: 'Format',
@@ -606,6 +1133,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     compare: {
         id: 'compare',
+        searchAliases: 'JSON diff',
         tool: 'json',
         slug: 'compare',
         label: 'Compare',
@@ -625,6 +1153,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     tree: {
         id: 'tree',
+        searchAliases: 'JSON viewer',
         tool: 'json',
         slug: 'tree',
         label: 'Tree view',
@@ -643,6 +1172,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'json-query': {
         id: 'json-query',
+        searchAliases: 'JSONPath tester',
         tool: 'json',
         slug: 'query',
         label: 'Query',
@@ -888,6 +1418,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'csv-format': {
         id: 'csv-format',
+        searchAliases: 'CSV formatter, CSV delimiter converter',
         tool: 'csv',
         slug: 'format',
         label: 'Format',
@@ -1039,6 +1570,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         slug: 'preview',
         label: 'Preview',
         description: 'See it rendered as you type',
+        searchAliases: 'Markdown editor',
         icon: ViewIcon,
         input: 'markdown',
     },
@@ -1057,9 +1589,56 @@ export const TASKS: Record<TaskId, TaskDef> = {
         slug: 'compare',
         label: 'Compare',
         description: 'See which lines changed between two drafts',
+        searchAliases: 'Markdown diff',
         icon: GitCompareIcon,
         input: 'markdown',
         twoInputs: true,
+    },
+    'md-from-html': {
+        id: 'md-from-html',
+        tool: 'markdown',
+        slug: 'from-html',
+        label: 'HTML to Markdown',
+        description: 'Convert sanitized HTML into Markdown',
+        icon: Html5Icon,
+        input: 'html',
+    },
+    'md-toc': {
+        id: 'md-toc',
+        tool: 'markdown',
+        slug: 'toc',
+        label: 'Table of contents',
+        searchAliases: 'Markdown TOC generator',
+        description: 'Generate a Markdown TOC with GitHub-style heading anchors',
+        icon: Note01Icon,
+        input: 'markdown',
+    },
+    'md-links': {
+        id: 'md-links',
+        tool: 'markdown',
+        slug: 'links',
+        label: 'Link extractor',
+        description: 'List links, images and references in a Markdown document',
+        icon: Link01Icon,
+        input: 'markdown',
+    },
+    'md-format': {
+        id: 'md-format',
+        tool: 'markdown',
+        slug: 'format',
+        label: 'Formatter',
+        description: 'Normalize Markdown headings, lists and spacing',
+        icon: TextIndentIcon,
+        input: 'markdown',
+    },
+    'md-to-pdf': {
+        id: 'md-to-pdf',
+        tool: 'markdown',
+        slug: 'to-pdf',
+        label: 'Markdown to PDF',
+        description: 'Print a styled PDF from Markdown',
+        icon: Download04Icon,
+        input: 'markdown',
     },
     'md-api': {
         id: 'md-api',
@@ -1093,6 +1672,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'b64-from-file': {
         id: 'b64-from-file',
+        searchAliases: 'Image to Base64, image data URI',
         tool: 'base64',
         slug: 'from-file',
         label: 'From file',
@@ -1200,6 +1780,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         slug: 'inspect',
         label: 'Inspect text',
         description: 'See every character in your text and its codes',
+        searchAliases: 'Unicode character inspector',
         icon: CharacterPhoneticIcon,
         input: 'text',
     },
@@ -1243,6 +1824,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'fancy-generate': {
         id: 'fancy-generate',
         tool: 'fancy-text',
+        searchAliases:
+            'Fancy text generator, bold text generator, italic text generator, cursive text generator, strikethrough text, upside down text, small caps text, bubble text',
         slug: 'generate',
         label: 'Generate',
         description: 'Your text in every fancy Unicode style',
@@ -1253,6 +1836,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'fancy-decode': {
         id: 'fancy-decode',
         tool: 'fancy-text',
+        searchAliases: 'Fancy text to plain text',
         slug: 'decode',
         label: 'Decode',
         description: 'Turn fancy text back into plain text',
@@ -1573,6 +2157,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'qr-create': {
         id: 'qr-create',
+        searchAliases: 'QR Code Generator, Wi-Fi QR Code, Contact QR Code, vCard',
         tool: 'qr-code',
         slug: 'create',
         label: 'Create',
@@ -1582,10 +2167,11 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'qr-read': {
         id: 'qr-read',
+        searchAliases: 'Image QR Code Scanner, camera scanner',
         tool: 'qr-code',
         slug: 'read',
         label: 'Read',
-        description: 'Read the QR code in a screenshot or photo',
+        description: 'Scan a QR code from a screenshot, photo, or camera',
         icon: ScanIcon,
         input: 'text',
         workspace: 'security',
@@ -1661,6 +2247,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'timestamp-convert': {
         id: 'timestamp-convert',
+        searchAliases: 'Unix Timestamp, Timestamp Converter, ISO 8601 Formatter',
         tool: 'timestamp',
         slug: 'convert',
         label: 'Convert',
@@ -1679,6 +2266,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'timestamp-add': {
         id: 'timestamp-add',
+        searchAliases: 'Add / Subtract Days',
         tool: 'timestamp',
         slug: 'add',
         label: 'Add to a date',
@@ -1726,6 +2314,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'unit-data': {
         id: 'unit-data',
+        searchAliases: 'Bytes Converter',
         tool: 'units',
         slug: 'data-size',
         label: 'Data size',
@@ -1744,6 +2333,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'unit-timezone': {
         id: 'unit-timezone',
+        searchAliases: 'Time Zone Converter',
         tool: 'units',
         slug: 'timezone',
         label: 'Timezone',
@@ -1764,6 +2354,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'css-unit-convert': {
         id: 'css-unit-convert',
         tool: 'css-units',
+        searchAliases: 'px rem em converter, viewport unit calculator',
         slug: 'convert',
         label: 'Convert',
         description: 'px, rem, em, %, vw, vh, pt and more',
@@ -1804,7 +2395,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'color',
         slug: 'picker',
         label: 'Picker',
-        description: 'Pick a color; get HEX, RGB, HSL and OKLCH',
+        description: 'Pick a color and convert HEX, RGB, HSL, HSV and OKLCH',
         icon: ColorPickerIcon,
         input: 'text',
     },
@@ -1813,7 +2404,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'color',
         slug: 'palette',
         label: 'Palette',
-        description: 'Shades and harmonies from one color',
+        description: 'Tints, shades, full scales and harmonies from one color',
+        searchAliases: 'Palette generator',
         icon: PaintBoardIcon,
         input: 'text',
     },
@@ -2150,6 +2742,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'text',
         slug: 'case',
         label: 'Change case',
+        searchAliases: 'Case converter',
         description: 'UPPER, lower, Title, camelCase, snake_case, URL slugs (slugify) and more',
         icon: TextFontIcon,
         input: 'text',
@@ -2159,9 +2752,20 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'text',
         slug: 'clean',
         label: 'Clean up',
+        searchAliases: 'Text cleaner',
         description: 'Trim, drop empty or duplicate lines, sort, fix spacing',
         icon: CleaningBucketIcon,
         input: 'text',
+    },
+    'text-to-pdf': {
+        id: 'text-to-pdf',
+        tool: 'text',
+        slug: 'to-pdf',
+        label: 'Text to PDF',
+        description: 'Print plain text as a paginated PDF',
+        icon: Download04Icon,
+        input: 'text',
+        preserveWhitespace: true,
     },
     'text-ai-clean': {
         id: 'text-ai-clean',
@@ -2175,6 +2779,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'text-diff': {
         id: 'text-diff',
         tool: 'text',
+        searchAliases: 'Text diff',
         slug: 'diff',
         label: 'Diff',
         description: 'Two texts, line by line',
@@ -2187,7 +2792,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'regex',
         slug: 'test',
         label: 'Test',
-        description: 'Matches, groups and replace, as you type',
+        description: 'Find and replace text with a literal search or regular expression',
+        searchAliases: 'Find & replace',
         icon: RegexIcon,
         input: 'text',
     },
@@ -2212,6 +2818,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'web-live': {
         id: 'web-live',
         tool: 'web-playground',
+        searchAliases: 'CSS playground',
         slug: 'live-editor',
         label: 'Live editor',
         description: 'HTML, CSS and JavaScript side by side, previewed live',
@@ -2232,6 +2839,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'svg-optimizer',
         slug: 'preview',
         label: 'Preview',
+        searchAliases: 'SVG viewer',
         description: 'See an SVG on light, dark or checkered backgrounds',
         icon: Image01Icon,
         input: 'text',
@@ -2477,6 +3085,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'sample-generate': {
         id: 'sample-generate',
+        searchAliases: 'Mock data generator',
         tool: 'sample',
         slug: 'generate',
         label: 'Generate',
@@ -2735,6 +3344,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'jwt-decode': {
         id: 'jwt-decode',
+        searchAliases: 'Token inspector',
         tool: 'jwt',
         slug: 'decode',
         label: 'Decode',
@@ -2745,6 +3355,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'jwt-sign': {
         id: 'jwt-sign',
+        searchAliases: 'JWT generator, JWT signer',
         tool: 'jwt',
         slug: 'sign',
         label: 'Sign',
@@ -2800,6 +3411,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
         slug: 'encrypt',
         label: 'Encrypt',
         description: 'Encrypt text with a password or key',
+        searchAliases: 'Encrypt text',
         icon: SquareLock02Icon,
         input: 'text',
         workspace: 'security',
@@ -2807,6 +3419,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'aes-decrypt': {
         id: 'aes-decrypt',
         tool: 'encrypt',
+        searchAliases: 'Decrypt text',
         slug: 'decrypt',
         label: 'Decrypt',
         description: 'Read encrypted text back',
@@ -3102,7 +3715,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
         tool: 'redactor',
         slug: 'redact',
         label: 'Redact',
-        description: 'Mask credentials and email addresses in text',
+        description: 'Mask credentials, emails, supplied names, phone and card numbers',
+        searchAliases: 'Text redactor',
         icon: FileSecurityIcon,
         input: 'text',
     },
@@ -3206,6 +3820,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'time-stopwatch': {
         id: 'time-stopwatch',
+        searchAliases: 'Countdown Timer',
         tool: 'stopwatch',
         slug: 'stopwatch',
         label: 'Stopwatch',
@@ -3308,6 +3923,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'image-metadata-clean': {
         id: 'image-metadata-clean',
+        searchAliases: 'Remove metadata, image EXIF remover, strip GPS',
         tool: 'image',
         slug: 'metadata-cleaner',
         label: 'Image metadata cleaner',
@@ -3349,12 +3965,41 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'pdf-pages': {
         id: 'pdf-pages',
+        searchAliases: 'PDF to Images, Page Organizer, Reorder Pages, Rotate Pages',
         tool: 'pdf',
         slug: 'pages',
         label: 'Arrange PDF pages',
         description: 'Merge, split, reorder, rotate and export PDF pages',
         icon: File01Icon,
         input: 'file',
+    },
+    'pdf-to-text': {
+        id: 'pdf-to-text',
+        tool: 'pdf',
+        slug: 'to-text',
+        label: 'PDF to text',
+        description: 'Extract the text layer from every page of a local PDF',
+        icon: TextIcon,
+        input: 'file',
+    },
+    'image-to-ascii': {
+        id: 'image-to-ascii',
+        tool: 'image',
+        slug: 'to-ascii',
+        label: 'Image to ASCII art',
+        description: 'Convert an image to ASCII, Unicode blocks or colored HTML',
+        icon: Image01Icon,
+        input: 'file',
+    },
+    'latex-compile': {
+        id: 'latex-compile',
+        tool: 'latex',
+        slug: 'compile',
+        label: 'LaTeX editor',
+        description: 'Write LaTeX and compile it to PDF in your browser',
+        icon: FileScriptIcon,
+        input: 'text',
+        library: false,
     },
     'har-view': {
         id: 'har-view',
@@ -3377,6 +4022,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'image-resize': {
         id: 'image-resize',
+        searchAliases: 'Image Resizer',
         tool: 'image',
         slug: 'resize',
         label: 'Resize',
@@ -3387,6 +4033,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'image-compress': {
         id: 'image-compress',
+        searchAliases: 'Image Compressor',
         tool: 'image',
         slug: 'compress',
         label: 'Compress',
@@ -3397,6 +4044,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'image-convert': {
         id: 'image-convert',
+        searchAliases: 'Image Converter',
         tool: 'image',
         slug: 'convert',
         label: 'Convert',
@@ -3417,6 +4065,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'image-favicon': {
         id: 'image-favicon',
         tool: 'image',
+        searchAliases: 'Favicon generator',
         slug: 'favicon',
         label: 'Favicon',
         description: 'Every favicon size, a .ico and the HTML to use them',
@@ -3427,6 +4076,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     'image-palette': {
         id: 'image-palette',
         tool: 'image',
+        searchAliases: 'Image color extractor, palette from image',
         slug: 'palette',
         label: 'Palette',
         description: 'The main colours of a picture, as CSS, Tailwind or JSON',
@@ -3436,6 +4086,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     },
     'image-exif': {
         id: 'image-exif',
+        searchAliases: 'Image metadata, image EXIF viewer',
         tool: 'image',
         slug: 'exif',
         label: 'EXIF',
@@ -3473,7 +4124,322 @@ export interface ToolDef {
     library?: false;
 }
 
+function everydayGroups(tool: ToolId): TaskId[] {
+    return EVERYDAY_SPECS.filter(([owner]) => owner === tool).map(([, slug]) => everydayId(slug));
+}
+
+function everydayTool(
+    id: (typeof EVERYDAY_API_TOOLS)[number],
+    name: string,
+    groups: TaskGroup[],
+    quick: TaskId[],
+): ToolDef {
+    const all = [...groups, { name: 'Use from code', tasks: [everydayApi(id)] }];
+    return {
+        id,
+        name,
+        icon: EVERYDAY_ICONS[id],
+        groups: all,
+        menuColumns: all.map((group) => [group.name]),
+        quick,
+        filterHint: name,
+        defaultTask: quick[0],
+        workspace: 'security',
+    };
+}
+
+const financeTasks = everydayGroups('money-tools');
+const dailyTasks = everydayGroups('daily-tools');
 export const TOOLS: Record<ToolId, ToolDef> = {
+    'business-calculators': everydayTool(
+        'business-calculators',
+        'Business calculators',
+        [
+            {
+                name: 'Pricing & earnings',
+                tasks: [
+                    'utility-margin',
+                    'utility-markup',
+                    'utility-break-even',
+                    'utility-revenue',
+                    'utility-commission',
+                ],
+            },
+            {
+                name: 'Marketing',
+                tasks: [
+                    'utility-roas',
+                    'utility-conversion-rate',
+                    'utility-ctr',
+                    'utility-cpm',
+                    'utility-cpc',
+                ],
+            },
+        ],
+        ['utility-margin', 'utility-break-even', 'utility-roas'],
+    ),
+    'business-documents': everydayTool(
+        'business-documents',
+        'Business documents',
+        [
+            {
+                name: 'Billing',
+                tasks: [
+                    'business-invoice',
+                    'business-receipt',
+                    'business-bill',
+                    'business-timesheet',
+                    'business-credit',
+                ],
+            },
+            {
+                name: 'Orders & expenses',
+                tasks: DOCUMENT_KINDS.map(documentTask).filter((task) =>
+                    [
+                        'business-quote',
+                        'business-expense',
+                        'business-packing',
+                        'business-purchase',
+                        'business-proforma',
+                    ].includes(task),
+                ),
+            },
+        ],
+        ['business-invoice', 'business-receipt', 'business-quote'],
+    ),
+    'math-tools': everydayTool(
+        'math-tools',
+        'Math calculators',
+        [
+            { name: 'General', tasks: everydayGroups('math-tools').slice(0, 7) },
+            { name: 'Number theory & algebra', tasks: everydayGroups('math-tools').slice(7) },
+        ],
+        ['utility-scientific', 'utility-percentage', 'utility-fraction'],
+    ),
+    'money-tools': everydayTool(
+        'money-tools',
+        'Finance calculators',
+        [
+            { name: 'Loans & interest', tasks: financeTasks.slice(0, 5) },
+            { name: 'Prices & savings', tasks: financeTasks.slice(5, 16) },
+            { name: 'Income & returns', tasks: financeTasks.slice(16) },
+        ],
+        ['utility-loan', 'utility-compound', 'utility-salary'],
+    ),
+    'daily-tools': everydayTool(
+        'daily-tools',
+        'Everyday utilities',
+        [
+            {
+                name: 'Dates & time',
+                tasks: dailyTasks.filter((task) =>
+                    [
+                        'utility-time-calculator',
+                        'utility-week-number',
+                        'utility-relative-time',
+                        'utility-countdown',
+                        'utility-duration',
+                        'utility-working-days',
+                        'utility-age',
+                    ].includes(task),
+                ),
+            },
+            { name: 'Random', tasks: dailyTasks.slice(7, 12) },
+            {
+                name: 'Numbers & measurements',
+                tasks: [
+                    dailyTasks[1],
+                    ...dailyTasks.slice(12).filter((task) => task !== 'utility-age'),
+                ],
+            },
+        ],
+        ['utility-time-calculator', 'utility-random-number', 'utility-age'],
+    ),
+    barcode: everydayTool(
+        'barcode',
+        'Barcodes',
+        [{ name: 'Generate', tasks: everydayGroups('barcode') }],
+        ['utility-barcode', 'utility-ean-13', 'utility-upc-a'],
+    ),
+    'text-bytes': {
+        id: 'text-bytes',
+        name: 'Text encodings',
+        icon: BinaryCodeIcon,
+        workspace: 'security',
+        groups: [
+            {
+                name: 'Bytes',
+                tasks: [
+                    'developer-hex-encode',
+                    'developer-hex-decode',
+                    'developer-binary',
+                    'developer-ascii',
+                    'developer-octal',
+                    'developer-base32',
+                ],
+            },
+            {
+                name: 'Characters',
+                tasks: [
+                    'developer-unicode-escape',
+                    'developer-code-points',
+                    'developer-rot13',
+                    'developer-morse',
+                ],
+            },
+            { name: 'Use from code', tasks: ['text-bytes-api'] },
+        ],
+        menuColumns: [['Bytes'], ['Characters', 'Use from code']],
+        quick: [
+            'developer-hex-encode',
+            'developer-hex-decode',
+            'developer-binary',
+            'developer-base32',
+            'developer-morse',
+        ],
+        filterHint: 'Hex, Base32, byte encodings and Unicode',
+        defaultTask: 'developer-hex-encode',
+    },
+    'developer-reference': {
+        id: 'developer-reference',
+        name: 'Browser and keyboard',
+        icon: BrowserIcon,
+        workspace: 'security',
+        library: false,
+        groups: [{ name: 'Inspect', tasks: ['developer-browser', 'developer-keyboard'] }],
+        menuColumns: [['Inspect']],
+        quick: ['developer-browser', 'developer-keyboard'],
+        filterHint: 'Browser capabilities and keyboard events',
+        defaultTask: 'developer-browser',
+    },
+    zip: {
+        id: 'zip',
+        name: 'ZIP tools',
+        icon: PackageIcon,
+        groups: [{ name: 'Archive', tasks: ['zip-create', 'zip-extract', 'zip-browse'] }],
+        menuColumns: [['Archive']],
+        quick: ['zip-create', 'zip-extract', 'zip-browse'],
+        filterHint: 'bundle, compress, unzip, extract and browse ZIP archives',
+        defaultTask: 'zip-extract',
+        workspace: 'security',
+        library: false,
+    },
+    'file-organizer': {
+        id: 'file-organizer',
+        name: 'File organizer',
+        icon: FileAttachmentIcon,
+        groups: [
+            { name: 'Analyze', tasks: ['file-sizes', 'file-folder', 'file-duplicates'] },
+            { name: 'Organize', tasks: ['file-rename'] },
+        ],
+        menuColumns: [['Analyze', 'Organize']],
+        quick: ['file-sizes', 'file-folder', 'file-duplicates', 'file-rename'],
+        filterHint: 'folder sizes, extensions, duplicate files and batch rename',
+        defaultTask: 'file-sizes',
+        workspace: 'security',
+        library: false,
+    },
+    'random-values': {
+        id: 'random-values',
+        name: 'Random values',
+        icon: Key01Icon,
+        groups: [
+            { name: 'Generators', tasks: [...RANDOM_TASKS] },
+            { name: 'Use from code', tasks: ['random-values-api'] },
+        ],
+        menuColumns: [['Generators', 'Use from code']],
+        quick: [...RANDOM_TASKS],
+        filterHint: 'random string, hex, Base64 or PIN',
+        defaultTask: 'random-string',
+        workspace: 'security',
+    },
+    'file-inspector': {
+        id: 'file-inspector',
+        name: 'File inspector',
+        icon: File01Icon,
+        groups: [
+            { name: 'Inspect', tasks: ['inspect-file', 'file-type', 'file-hex', 'file-compare'] },
+        ],
+        menuColumns: [['Inspect']],
+        quick: ['inspect-file', 'file-type', 'file-hex', 'file-compare'],
+        filterHint: 'file type, signature, hex',
+        defaultTask: 'inspect-file',
+        workspace: 'security',
+        library: false,
+    },
+    social: {
+        id: 'social',
+        name: 'Social tools',
+        icon: Share08Icon,
+        groups: [
+            {
+                name: 'Create images',
+                tasks: [
+                    'social-image-maker',
+                    'social-image-resizer',
+                    'social-profile-picture',
+                    'social-meme',
+                    'social-caption-image',
+                ],
+            },
+            {
+                name: 'Platform presets',
+                tasks: [
+                    'social-instagram-post',
+                    'social-instagram-story',
+                    'social-x-post',
+                    'social-x-header',
+                    'social-linkedin-post',
+                    'social-linkedin-banner',
+                    'social-youtube-thumbnail',
+                    'social-youtube-banner',
+                    'social-open-graph',
+                ],
+            },
+            {
+                name: 'Compose posts',
+                tasks: [
+                    'social-character-counter',
+                    'social-caption',
+                    'social-line-breaks',
+                    'social-hashtags',
+                    'social-thread',
+                ],
+            },
+            { name: 'Campaign links', tasks: ['social-url-cleaner', 'social-utm'] },
+            { name: 'Use from code', tasks: ['social-api'] },
+        ],
+        menuColumns: [
+            ['Create images', 'Campaign links'],
+            ['Platform presets'],
+            ['Compose posts', 'Use from code'],
+        ],
+        quick: ['social-image-maker', 'social-caption', 'social-thread', 'social-utm'],
+        filterHint: 'e.g. “Instagram”, “caption” or “campaign”',
+        defaultTask: 'social-image-maker',
+        workspace: 'security',
+    },
+    design: {
+        id: 'design',
+        name: 'Design tools',
+        icon: PaintBoardIcon,
+        groups: [
+            ...DESIGN_GROUPS.map((name) => ({
+                name,
+                tasks: DESIGN_TASK_IDS.filter((id) => DESIGN_SPECS[designSlug(id)].group === name),
+            })),
+            { name: 'Use from code', tasks: ['design-api'] },
+        ],
+        menuColumns: [
+            ['Color and type', 'Dimensions'],
+            ['CSS effects', 'Use from code'],
+            ['Backgrounds', 'Images and SVG'],
+        ],
+        quick: ['design-gradient', 'design-contrast', 'design-type-scale', 'design-background'],
+        filterHint: 'e.g. “gradient”, “contrast” or “sprite”',
+        defaultTask: 'design-gradient',
+        workspace: 'security',
+    },
     'video-metadata': {
         id: 'video-metadata',
         name: 'Video metadata cleaner',
@@ -3546,9 +4512,9 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Stopwatch',
         menuColumns: [['Stopwatch']],
         icon: Clock01Icon,
-        groups: [{ name: 'Stopwatch', tasks: ['time-stopwatch'] }],
+        groups: [{ name: 'Stopwatch', tasks: ['time-stopwatch', 'utility-pomodoro'] }],
         workspace: 'security',
-        quick: ['time-stopwatch'],
+        quick: ['time-stopwatch', 'utility-pomodoro'],
         filterHint: 'Stopwatch',
         defaultTask: 'time-stopwatch',
     },
@@ -3557,12 +4523,24 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'JSON',
         icon: SourceCodeIcon,
         groups: [
-            { name: 'Clean up', tasks: ['format', 'minify'] },
+            {
+                name: 'Clean up',
+                tasks: ['format', 'minify', 'json-sort-keys', 'json-flatten', 'json-unflatten'],
+            },
             { name: 'Check', tasks: ['validate', 'schema'] },
             { name: 'Explore', tasks: ['tree', 'inspect', 'json-query'] },
             {
                 name: 'Convert JSON to…',
-                tasks: ['json-code', 'yaml', 'csv', 'xml', 'toon', 'escape'],
+                tasks: [
+                    'json-code',
+                    'typescript',
+                    'yaml',
+                    'csv',
+                    'json-to-sql',
+                    'xml',
+                    'toon',
+                    'escape',
+                ],
             },
             { name: 'Convert to JSON', tasks: ['from-toon', 'unescape'] },
             { name: 'Use from code', tasks: ['json-api'] },
@@ -3621,11 +4599,27 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'CSV',
         icon: Table02Icon,
         groups: [
-            { name: 'Explore', tasks: ['csv-table'] },
-            { name: 'Clean up', tasks: ['csv-format'] },
+            {
+                name: 'Explore',
+                tasks: ['csv-studio', 'csv-table', 'csv-analyze', 'csv-charts', 'csv-sort-filter'],
+            },
+            {
+                name: 'Clean up',
+                tasks: [
+                    'csv-format',
+                    'csv-clean',
+                    'csv-duplicates',
+                    'csv-missing',
+                    'csv-split',
+                    'csv-merge',
+                ],
+            },
             { name: 'Check', tasks: ['csv-validate'] },
-            { name: 'Convert CSV to…', tasks: ['csv-to-json', 'csv-to-excel'] },
-            { name: 'Convert to CSV', tasks: ['csv-from-json', 'csv-from-excel'] },
+            {
+                name: 'Convert CSV to…',
+                tasks: ['csv-to-json', 'csv-to-tsv', 'csv-to-sql', 'csv-to-excel'],
+            },
+            { name: 'Convert to CSV', tasks: ['csv-from-json', 'csv-from-tsv', 'csv-from-excel'] },
             { name: 'Use from code', tasks: ['csv-api'] },
         ],
         menuColumns: [
@@ -3633,10 +4627,31 @@ export const TOOLS: Record<ToolId, ToolDef> = {
             ['Check', 'Convert to CSV'],
             ['Convert CSV to…', 'Use from code'],
         ],
-        quick: ['csv-table', 'csv-format', 'csv-validate', 'csv-to-json', 'csv-from-json'],
+        quick: [
+            'csv-studio',
+            'csv-table',
+            'csv-format',
+            'csv-validate',
+            'csv-to-json',
+            'csv-from-json',
+        ],
         filterHint: 'e.g. “json” or “table”',
         defaultTask: 'csv-table',
         compareTask: 'csv-compare',
+    },
+    statistics: {
+        id: 'statistics',
+        name: 'Statistics',
+        icon: CalculatorIcon,
+        workspace: 'security',
+        groups: [
+            { name: 'Calculators', tasks: [...STATS_TASK_IDS] },
+            { name: 'Use from code', tasks: ['stats-api'] },
+        ],
+        menuColumns: [['Calculators', 'Use from code']],
+        quick: [...STATS_TASK_IDS],
+        filterHint: 'e.g. “deviation” or “percentile”',
+        defaultTask: 'stats-summary',
     },
     sql: {
         id: 'sql',
@@ -3645,7 +4660,7 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         groups: [
             { name: 'Clean up', tasks: ['sql-format', 'sql-minify'] },
             { name: 'Strings', tasks: ['sql-escape', 'sql-unescape'] },
-            { name: 'Schema', tasks: ['sql-diagram'] },
+            { name: 'Schema', tasks: ['sql-diagram', 'developer-insert', 'developer-in-clause'] },
             { name: 'Use from code', tasks: ['sql-api'] },
         ],
         menuColumns: [['Clean up'], ['Strings', 'Schema', 'Use from code']],
@@ -3659,11 +4674,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Markdown',
         icon: Note01Icon,
         groups: [
-            { name: 'View', tasks: ['md-preview'] },
-            { name: 'Convert Markdown to…', tasks: ['md-to-html'] },
+            { name: 'Edit and inspect', tasks: ['md-preview', 'md-format', 'md-toc', 'md-links'] },
+            { name: 'Convert', tasks: ['md-to-html', 'md-from-html', 'md-to-pdf'] },
             { name: 'Use from code', tasks: ['md-api'] },
         ],
-        menuColumns: [['View'], ['Convert Markdown to…', 'Use from code']],
+        menuColumns: [['Edit and inspect'], ['Convert', 'Use from code']],
         quick: ['md-preview', 'md-to-html'],
         filterHint: 'e.g. “html”',
         defaultTask: 'md-preview',
@@ -3688,7 +4703,17 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'URL',
         icon: Link01Icon,
         groups: [
-            { name: 'Convert', tasks: ['url-encode', 'url-decode'] },
+            {
+                name: 'Convert',
+                tasks: [
+                    'url-encode',
+                    'url-decode',
+                    'developer-parse',
+                    'developer-clean-utm',
+                    'developer-query-build',
+                    'developer-query-parse',
+                ],
+            },
             { name: 'Use from code', tasks: ['url-api'] },
         ],
         menuColumns: [['Convert', 'Use from code']],
@@ -3787,11 +4812,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Hash',
         icon: FingerPrintScanIcon,
         groups: [
-            { name: 'Security', tasks: ['hash-generate', 'hash-hmac'] },
+            { name: 'Security', tasks: ['hash-generate', 'hash-hmac', 'hash-file'] },
             { name: 'Use from code', tasks: ['hash-api'] },
         ],
         menuColumns: [['Security', 'Use from code']],
-        quick: ['hash-generate', 'hash-hmac'],
+        quick: ['hash-generate', 'hash-hmac', 'hash-file'],
         filterHint: 'Hash',
         defaultTask: 'hash-generate',
         workspace: 'security',
@@ -3845,11 +4870,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'SSH & RSA keys',
         icon: ShieldKeyIcon,
         groups: [
-            { name: 'Security', tasks: ['ssh-generate', 'rsa-generate'] },
+            { name: 'Security', tasks: ['ssh-generate', 'rsa-generate', 'keys-generate'] },
             { name: 'Use from code', tasks: ['rsa-api'] },
         ],
         menuColumns: [['Security', 'Use from code']],
-        quick: ['ssh-generate', 'rsa-generate'],
+        quick: ['ssh-generate', 'rsa-generate', 'keys-generate'],
         filterHint: 'SSH RSA Ed25519 keys',
         defaultTask: 'rsa-generate',
         workspace: 'security',
@@ -3974,10 +4999,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         icon: CalculatorIcon,
         groups: [
             { name: 'Convert & time', tasks: ['unit-data', 'unit-time', 'unit-timezone'] },
+            { name: 'Measurements', tasks: everydayGroups('units') },
             { name: 'Use from code', tasks: ['units-api'] },
         ],
-        menuColumns: [['Convert & time', 'Use from code']],
-        quick: ['unit-data', 'unit-time', 'unit-timezone'],
+        menuColumns: [['Convert & time', 'Use from code'], ['Measurements']],
+        quick: ['utility-measure', 'unit-data', 'unit-time', 'unit-timezone'],
         filterHint: 'Units',
         defaultTask: 'unit-data',
         workspace: 'security',
@@ -4130,10 +5156,41 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Text tools',
         icon: TextIcon,
         groups: [
-            { name: 'Change', tasks: ['text-case', 'text-clean', 'text-ai-clean'] },
+            { name: 'Change', tasks: ['text-case', 'text-clean', 'text-ai-clean', 'text-to-pdf'] },
+            { name: 'Count and analyze', tasks: textOperationIds.slice(0, 7) },
+            {
+                name: 'Edit lines',
+                tasks: textOperationIds.filter(
+                    (id) =>
+                        id.endsWith('-lines') ||
+                        [
+                            'text-add-line-numbers',
+                            'text-remove-line-numbers',
+                            'text-trim-whitespace',
+                            'text-extra-spaces',
+                            'text-strip-tags',
+                            'text-straight-quotes',
+                            'text-whitespace',
+                        ].includes(id),
+                ),
+            },
+            {
+                name: 'Extract and find',
+                tasks: textOperationIds.filter(
+                    (id) =>
+                        id.startsWith('text-extract-') ||
+                        id === 'text-duplicate-words' ||
+                        id === 'text-repeated-phrases',
+                ),
+            },
+            { name: 'Case formats', tasks: textOperationIds.slice(-12) },
             { name: 'Use from code', tasks: ['text-api'] },
         ],
-        menuColumns: [['Change', 'Use from code']],
+        menuColumns: [
+            ['Change', 'Count and analyze', 'Use from code'],
+            ['Edit lines', 'Extract and find'],
+            ['Case formats'],
+        ],
         quick: ['text-case', 'text-clean', 'text-ai-clean'],
         filterHint: 'e.g. “case” or “clean”',
         defaultTask: 'text-case',
@@ -4144,7 +5201,16 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Regex tester',
         icon: SearchReplaceIcon,
         groups: [
-            { name: 'Patterns', tasks: ['regex-test', 'regex-escape'] },
+            {
+                name: 'Patterns',
+                tasks: [
+                    'regex-test',
+                    'regex-escape',
+                    'developer-patterns',
+                    'developer-split',
+                    'developer-extract',
+                ],
+            },
             { name: 'Use from code', tasks: ['regex-api'] },
         ],
         menuColumns: [['Patterns', 'Use from code']],
@@ -4239,7 +5305,17 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'cURL converter',
         icon: ArrowDataTransferHorizontalIcon,
         groups: [
-            { name: 'cURL', tasks: ['curl-convert', 'curl-run'] },
+            {
+                name: 'cURL',
+                tasks: [
+                    'curl-convert',
+                    'curl-run',
+                    'developer-generate',
+                    'developer-fetch',
+                    'developer-axios',
+                    'developer-httpie',
+                ],
+            },
             { name: 'Use from code', tasks: ['curl-api'] },
         ],
         menuColumns: [['cURL', 'Use from code']],
@@ -4306,7 +5382,16 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'IP tools',
         icon: Location01Icon,
         groups: [
-            { name: 'Addresses', tasks: ['ip-analyze', 'ip-cidr'] },
+            {
+                name: 'Addresses',
+                tasks: [
+                    'ip-analyze',
+                    'ip-cidr',
+                    'developer-split-subnet',
+                    'developer-range-to-cidr',
+                    'developer-convert',
+                ],
+            },
             { name: 'Use from code', tasks: ['ip-api'] },
         ],
         menuColumns: [['Addresses', 'Use from code']],
@@ -4320,7 +5405,10 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'HTTP headers',
         icon: InformationSquareIcon,
         groups: [
-            { name: 'Headers', tasks: ['headers-parse', 'headers-security', 'csp-build'] },
+            {
+                name: 'Headers',
+                tasks: ['headers-parse', 'headers-security', 'csp-build', 'developer-reference'],
+            },
             { name: 'Use from code', tasks: ['headers-api'] },
         ],
         menuColumns: [['Headers', 'Use from code']],
@@ -4373,11 +5461,19 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: 'Sample data',
         icon: DiceIcon,
         groups: [
-            { name: 'Sample data', tasks: ['sample-generate', 'sample-library'] },
+            {
+                name: 'Sample data',
+                tasks: [
+                    'sample-generate',
+                    'sample-mock-csv',
+                    'developer-mock-json',
+                    'sample-library',
+                ],
+            },
             { name: 'Use from code', tasks: ['sample-api'] },
         ],
         menuColumns: [['Sample data', 'Use from code']],
-        quick: ['sample-generate', 'sample-library'],
+        quick: ['sample-generate', 'sample-mock-csv', 'sample-library'],
         filterHint: 'sample data',
         defaultTask: 'sample-generate',
         workspace: 'security',
@@ -4429,7 +5525,16 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         name: '.gitignore & license',
         icon: CodeFolderIcon,
         groups: [
-            { name: 'Project files', tasks: ['gitignore-generate', 'license-generate'] },
+            {
+                name: 'Project files',
+                tasks: [
+                    'gitignore-generate',
+                    'license-generate',
+                    'developer-git-reference',
+                    'developer-conventional-commit',
+                    'developer-github-url',
+                ],
+            },
             { name: 'Use from code', tasks: ['project-files-api'] },
         ],
         menuColumns: [['Project files', 'Use from code']],
@@ -4536,9 +5641,10 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         icon: SquareLock02Icon,
         groups: [
             { name: 'Text', tasks: ['aes-encrypt', 'aes-decrypt'] },
+            { name: 'Files', tasks: ['aes-file-encrypt', 'aes-file-decrypt'] },
             { name: 'Use from code', tasks: ['encrypt-api'] },
         ],
-        menuColumns: [['Text', 'Use from code']],
+        menuColumns: [['Text', 'Files', 'Use from code']],
         quick: ['aes-encrypt', 'aes-decrypt'],
         filterHint: 'AES encrypt decrypt password OpenSSL',
         defaultTask: 'aes-encrypt',
@@ -4712,17 +5818,78 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         defaultTask: 'token-count',
         workspace: 'security',
     },
+    media: {
+        id: 'media',
+        name: 'Media tools',
+        icon: PlayListIcon,
+        workspace: 'security',
+        menuColumns: [
+            ['Audio', 'Generate audio'],
+            ['Video', 'Record'],
+        ],
+        filterHint: 'Find audio, video and recording tools',
+        groups: [
+            ...MEDIA_GROUPS.map(({ name, slugs }) => ({
+                name,
+                tasks: slugs.map((slug) => ('media-workflow-' + slug) as MediaTask),
+            })),
+            { name: 'Use from code', tasks: ['media-api'] },
+        ],
+        quick: [
+            'media-workflow-audio-inspector',
+            'media-workflow-audio-trim',
+            'media-workflow-video-trim',
+            'media-workflow-tone',
+            'media-workflow-voice-recorder',
+        ],
+        defaultTask: 'media-workflow-audio-inspector',
+    },
     pdf: {
         id: 'pdf',
         name: 'PDF tools',
         icon: File01Icon,
-        groups: [{ name: 'Pages', tasks: ['pdf-pages'] }],
-        menuColumns: [['Pages']],
-        quick: ['pdf-pages'],
+        groups: [
+            { name: 'Pages', tasks: ['pdf-pages', 'pdf-to-text', 'image-workflow-extract-images'] },
+            ...PDF_GROUPS.map(({ name, slugs }) => ({
+                name,
+                tasks: slugs.map((slug) => ('pdf-workflow-' + slug) as PdfWorkflowTask),
+            })),
+            { name: 'Privacy', tasks: ['pdf-metadata', 'pdf-redact'] },
+            {
+                name: 'Passwords and permissions',
+                tasks: ['pdf-protect', 'pdf-unlock', 'pdf-change-password', 'pdf-restrict'],
+            },
+        ],
+        menuColumns: [
+            ['Pages', 'Edit and sign', 'Read and compare'],
+            ['Organize and print', 'Stamp and optimize'],
+            ['Inspect', 'Convert'],
+            ['Privacy', 'Passwords and permissions'],
+        ],
+        quick: [
+            'pdf-pages',
+            'pdf-workflow-editor',
+            'pdf-workflow-viewer',
+            'pdf-workflow-compress',
+            'pdf-workflow-merge',
+            'pdf-to-text',
+            'image-workflow-extract-images',
+        ],
         filterHint: 'PDF, pages, merge…',
         defaultTask: 'pdf-pages',
         workspace: 'security',
         library: false, // Source files and page previews stay in memory.
+    },
+    latex: {
+        id: 'latex',
+        name: 'LaTeX editor',
+        icon: FileScriptIcon,
+        groups: [{ name: 'Document', tasks: ['latex-compile'] }],
+        menuColumns: [['Document']],
+        quick: ['latex-compile'],
+        filterHint: 'LaTeX, TeX or PDF',
+        defaultTask: 'latex-compile',
+        workspace: 'security',
     },
     har: {
         id: 'har',
@@ -4764,16 +5931,34 @@ export const TOOLS: Record<ToolId, ToolDef> = {
                     'image-edit',
                     'image-exif',
                     'image-metadata-clean',
+                    'image-redact',
+                    'image-batch',
+                    'image-contact-sheet',
                 ],
             },
             { name: 'Icons and colours', tasks: ['image-favicon', 'image-palette'] },
+            { name: 'Text art', tasks: ['image-to-ascii'] },
+            ...IMAGE_GROUPS.map((name) => ({
+                name,
+                tasks: IMAGE_WORKFLOW_TASKS.filter(
+                    (task) =>
+                        task !== 'image-workflow-extract-images' &&
+                        imageSpec(imageWorkflowSlug(task)).group === name,
+                ),
+            })),
         ],
-        menuColumns: [['Image', 'Icons and colours']],
+        menuColumns: [
+            ['Image', 'Icons and colours', 'Text art', 'Animation and icons'],
+            ['Edit and inspect', 'Arrange and frame'],
+            ['Effects'],
+            ['Batch and convert'],
+        ],
         quick: [
             'image-resize',
             'image-compress',
             'image-convert',
-            'image-edit',
+            'image-workflow-photo-editor',
+            'image-workflow-screenshot-studio',
             'image-exif',
             'image-favicon',
             'image-palette',

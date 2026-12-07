@@ -39,10 +39,11 @@ import {
     minifyCss,
     minifyHtml,
     minifySql,
-    renderMarkdown,
     unescapeSqlString,
 } from '@/features/json/engine';
 import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
+import { isTextOperation } from '@/features/json/engine/text-operations';
+import { safeMarkdownHtml } from '@/features/json/engine/markdown-tools';
 import { type InputKind, isSecurityTask, TASKS, type TaskId } from '@/features/json/tasks/registry';
 import { readInput, type ResultView, runTask } from '@/features/json/tasks/run-task';
 
@@ -173,11 +174,11 @@ function computeText(task: TaskId, text: string, textB: string, opts: ShareOptio
         case 'text-clean':
             return code(cleanText(text, opts.textClean ?? []), 'text', 'cleaned.txt');
         case 'md-preview': {
-            const html = renderMarkdown(text);
+            const html = safeMarkdownHtml(text);
             return { kind: 'html', html, copy: html, file: 'document.html' };
         }
         case 'md-to-html':
-            return code(renderMarkdown(text), 'html', 'document.html');
+            return code(safeMarkdownHtml(text), 'html', 'document.html');
         default: {
             // sql-compare, md-compare, css-compare, html-compare, text-diff
             const { changes } = diffLines(text, textB, {
@@ -339,7 +340,7 @@ const RUNS_IN_PLACE = new Set([
 function computeInPlace(task: TaskId, text: string, opts: ShareOptions, textB = ''): SharedResult {
     const def = TASKS[task];
     const ready = (t: string) => {
-        const read = readInput(t, def.input);
+        const read = readInput(t, def.input, { preserveWhitespace: def.preserveWhitespace });
         if (read.status === 'error')
             throw new Error(`Line ${read.error.line}: ${read.error.message}`);
         return read.status === 'ok' ? read : { status: 'ok' as const, kind: def.input, text: '' };
@@ -370,6 +371,8 @@ function computeInPlace(task: TaskId, text: string, opts: ShareOptions, textB = 
             copy: r.copy ?? '',
             file: r.filename,
         };
+    if (r.view.kind === 'html-preview')
+        return { kind: 'html', html: r.view.html, copy: r.copy ?? '', file: 'document.txt' };
     return { kind: 'view', view: r.view, copy: r.copy ?? '', file: r.filename };
 }
 
@@ -378,7 +381,7 @@ function computeShare(text: string, opts: ShareOptions): SharedResult {
     const format = opts.shareFormat ?? 'text';
     const file = `shared.${FORMAT[format].ext}`;
     if (format === 'markdown')
-        return { kind: 'html', html: renderMarkdown(text), copy: text, file };
+        return { kind: 'html', html: safeMarkdownHtml(text), copy: text, file };
     let shown = text;
     if (format === 'json')
         try {
@@ -407,7 +410,14 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
             copy: text,
             file: 'security-result.txt',
         };
-    if (RUNS_IN_PLACE.has(TASKS[task].tool)) return computeInPlace(task, text, opts, textB);
+    if (
+        isTextOperation(task) ||
+        ['md-toc', 'md-links', 'md-format', 'md-from-html', 'md-to-pdf', 'text-to-pdf'].includes(
+            task,
+        ) ||
+        RUNS_IN_PLACE.has(TASKS[task].tool)
+    )
+        return computeInPlace(task, text, opts, textB);
     if (TASKS[task].tool === 'xml') return computeXml(task, text, textB, opts);
     if (TASKS[task].tool === 'yaml') return computeYaml(task, text, textB, opts);
     if (TASKS[task].tool === 'csv') return computeCsv(task, text, textB, opts);

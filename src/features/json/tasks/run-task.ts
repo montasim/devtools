@@ -71,11 +71,21 @@ import {
     type HtmlReport,
     convertCase,
     cleanText,
-    renderMarkdown,
     type SqlDialect,
     unescapeSqlString,
 } from '../engine';
 import { cleanAiText } from '../engine/ai-text';
+import { flattenJson, unflattenJson } from '@/features/data-tools/json-paths';
+import { jsonToInsert } from '@/features/data-tools/sql-insert';
+import { escapeHtml } from '../engine/types';
+import {
+    formatMarkdown,
+    htmlToMarkdown,
+    markdownLinks,
+    markdownToc,
+    safeMarkdownHtml,
+} from '../engine/markdown-tools';
+import { isTextOperation, textOperations } from '../engine/text-operations';
 import { diagramSvg, sqlDiagram } from '../engine/sql-diagram';
 import { queryJsonPath } from '../engine/jsonpath';
 import type { LineCounter } from 'yaml';
@@ -152,12 +162,14 @@ const TEXT_KINDS = new Set<InputKind>([
 /** How to read languages that need a setting: CSV's delimiter, SQL's dialect. */
 export interface ReadSettings {
     csvDelimiter?: CsvDelimiterOption;
+    csvStrict?: boolean;
     sqlDialect?: SqlDialect;
+    preserveWhitespace?: boolean;
 }
 
 /** Read the editor text the way the task expects it (JSON, XML, YAML, CSV, SQL, Markdown, TOON or text). */
 export function readInput(text: string, kind: InputKind, settings: ReadSettings = {}): ReadResult {
-    if (!text.trim()) return { status: 'empty', kind };
+    if (!(settings.preserveWhitespace ? text : text.trim())) return { status: 'empty', kind };
     if (TEXT_KINDS.has(kind)) return { status: 'ok', kind, text };
     if (kind === 'sql') {
         const r = parseSql(text, settings.sqlDialect);
@@ -177,7 +189,7 @@ export function readInput(text: string, kind: InputKind, settings: ReadSettings 
         return { status: 'error', kind, error: r.error };
     }
     if (kind === 'csv') {
-        const r = parseCsv(text, settings.csvDelimiter ?? 'auto');
+        const r = parseCsv(text, settings.csvDelimiter ?? 'auto', { strict: settings.csvStrict });
         if (r.ok) return { status: 'ok', kind, text, value: r.value, csv: r.table };
         if (r.empty) return { status: 'empty', kind };
         return { status: 'error', kind, error: r.error };
@@ -261,6 +273,7 @@ export type ResultView =
           /** CSV Table view: row numbers and a note about the source. */
           numbered?: boolean;
           note?: string;
+          empty?: string;
       }
     | { kind: 'schema-check'; value: Json }
     | {
@@ -299,6 +312,9 @@ export interface TaskResult {
     keptInput?: string;
     /** Download saves this file instead of the copy text (Base64 → file). */
     file?: { dataUrl: string; mime: string };
+    /** The document fragment used by the browser's Print to PDF dialog. */
+    printHtml?: string;
+    plainPdf?: boolean;
 }
 
 const code = (
@@ -323,9 +339,64 @@ export function runTask(
     options: TaskOptions,
     inputB?: Extract<ReadResult, { status: 'ok' }>,
 ): TaskResult {
+    if (isTextOperation(task)) {
+        const result = textOperations[task].run(input.text, options.textSettings);
+        if (result === '')
+            return {
+                view: {
+                    kind: 'cards',
+                    cards: [],
+                    layout: 'list',
+                    empty: 'No text remains after applying this task.',
+                },
+                copy: null,
+                filename: 'result.txt',
+                mime: 'text/plain',
+            };
+        if (typeof result === 'string') return code(result, 'text', 'result.txt', 'text/plain');
+        const { columns: cols, rows, empty } = result;
+        const single = cols.length === 1;
+        const copy = single
+            ? rows.map((row) => row[cols[0]]).join('\n')
+            : writeCsv(
+                  cols,
+                  rows.map((row) => cols.map((col) => String(row[col]))),
+                  '\t',
+              );
+        return {
+            view: { kind: 'table', cols, rows, empty, numbered: single, note: '' },
+            copy: rows.length ? copy : null,
+            filename: single ? 'matches.txt' : 'report.tsv',
+            mime: single ? 'text/plain' : 'text/tab-separated-values',
+            meta: `${rows.length} result${rows.length === 1 ? '' : 's'}`,
+        };
+    }
     const v = input.value as Json;
     const doc = input.xml as XmlDocument;
     switch (task) {
+        case 'json-sort-keys':
+            return code(
+                formatJson(v, options.indent, true),
+                'json',
+                'sorted.json',
+                'application/json',
+            );
+        case 'json-flatten':
+            return code(
+                formatJson(flattenJson(v), options.indent),
+                'json',
+                'flattened.json',
+                'application/json',
+            );
+        case 'json-unflatten':
+            return code(
+                formatJson(unflattenJson(v), options.indent),
+                'json',
+                'nested.json',
+                'application/json',
+            );
+        case 'json-to-sql':
+            return code(jsonToInsert(v, options.insert), 'sql', 'inserts.sql', 'application/sql');
         case 'format': {
             const s = formatJson(v, options.indent, options.sortKeys);
             return code(s, 'json', 'formatted.json', 'application/json', { meta: sizeLabel(s) });
@@ -920,9 +991,26 @@ export function runTask(
         }
 
         // ---------- Markdown ----------
+        case 'text-to-pdf':
+        case 'md-to-pdf': {
+            const html =
+                task === 'md-to-pdf'
+                    ? safeMarkdownHtml(input.text)
+                    : '<div style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+                      escapeHtml(input.text) +
+                      '</div>';
+            return {
+                view: { kind: 'html-preview', html },
+                copy: input.text,
+                filename: 'document.pdf',
+                mime: 'application/pdf',
+                printHtml: html,
+                plainPdf: task === 'text-to-pdf',
+            };
+        }
         case 'md-preview': {
             const st = markdownStats(input.text);
-            const html = renderMarkdown(input.text);
+            const html = safeMarkdownHtml(input.text);
             return {
                 view: { kind: 'html-preview', html },
                 copy: html,
@@ -932,8 +1020,52 @@ export function runTask(
             };
         }
         case 'md-to-html': {
-            const s = renderMarkdown(input.text);
+            const s = safeMarkdownHtml(input.text);
             return code(s, 'html', 'document.html', 'text/html', { meta: sizeLabel(s) });
+        }
+        case 'md-from-html':
+            return code(htmlToMarkdown(input.text), 'markdown', 'document.md', 'text/markdown');
+        case 'md-format':
+            return code(formatMarkdown(input.text), 'markdown', 'formatted.md', 'text/markdown');
+        case 'md-toc': {
+            const toc = markdownToc(input.text);
+            if (!toc)
+                return {
+                    view: {
+                        kind: 'table',
+                        cols: ['Heading'],
+                        rows: [],
+                        empty: 'Add headings using # or ## to build a table of contents.',
+                    },
+                    copy: null,
+                    filename: 'contents.md',
+                    mime: 'text/markdown',
+                    meta: '',
+                };
+            return code(toc, 'markdown', 'contents.md', 'text/markdown');
+        }
+        case 'md-links': {
+            const rows = markdownLinks(input.text);
+            const cols = ['Type', 'Label', 'URL'];
+            return {
+                view: {
+                    kind: 'table',
+                    cols,
+                    rows,
+                    note: '',
+                    empty: 'Add a link, an image or a reference to your Markdown.',
+                },
+                copy: rows.length
+                    ? writeCsv(
+                          cols,
+                          rows.map(({ Type, Label, URL }) => [Type, Label, URL]),
+                          '\t',
+                      )
+                    : null,
+                filename: 'links.tsv',
+                mime: 'text/tab-separated-values',
+                meta: '',
+            };
         }
         case 'md-compare': {
             const { changes, linesA, linesB } = diffLines(input.text, inputB?.text ?? '', {
@@ -980,7 +1112,16 @@ export function runTask(
         }
         case 'csv-format': {
             const d = options.csvOutput ?? ',';
-            const s = formatCsv(input.csv!, d);
+            const parsed = options.csvTrim
+                ? undefined
+                : parseCsv(input.text, options.csvDelimiter, { trimCells: false, records: false });
+            const table = parsed?.ok ? parsed.table : input.csv!;
+            const s = writeCsv(
+                table.headers,
+                table.rows,
+                d,
+                options.csvLineEndings === 'crlf' ? '\r\n' : '\n',
+            );
             return d === '\t'
                 ? code(s, 'csv', 'data.tsv', 'text/tab-separated-values', { meta: sizeLabel(s) })
                 : code(s, 'csv', 'formatted.csv', 'text/csv', { meta: sizeLabel(s) });

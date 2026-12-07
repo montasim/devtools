@@ -1,4 +1,4 @@
-export type HashAlgorithm = 'md5' | 'sha-1' | 'sha-256' | 'sha-512';
+export type HashAlgorithm = 'md5' | 'sha-1' | 'sha-256' | 'sha-384' | 'sha-512';
 
 export interface HashAlgorithmOption {
     value: HashAlgorithm;
@@ -10,6 +10,7 @@ export const HASH_ALGORITHMS: HashAlgorithmOption[] = [
     { value: 'md5', label: 'MD5', description: '128-bit hash (not cryptographically secure)' },
     { value: 'sha-1', label: 'SHA-1', description: '160-bit hash (deprecated for security)' },
     { value: 'sha-256', label: 'SHA-256', description: '256-bit hash (recommended)' },
+    { value: 'sha-384', label: 'SHA-384', description: '384-bit hash' },
     { value: 'sha-512', label: 'SHA-512', description: '512-bit hash (high security)' },
 ];
 
@@ -120,6 +121,7 @@ function computeMD5(text: string): string {
 const SHA_ALGO_MAP: Record<string, string> = {
     'sha-1': 'SHA-1',
     'sha-256': 'SHA-256',
+    'sha-384': 'SHA-384',
     'sha-512': 'SHA-512',
 };
 
@@ -157,6 +159,7 @@ export interface HmacAlgorithmOption {
 export const HMAC_ALGORITHMS: HmacAlgorithmOption[] = [
     { value: 'sha-256', label: 'HMAC-SHA256', description: '256-bit (recommended)' },
     { value: 'sha-1', label: 'HMAC-SHA1', description: '160-bit (legacy)' },
+    { value: 'sha-384', label: 'HMAC-SHA384', description: '384-bit' },
     { value: 'sha-512', label: 'HMAC-SHA512', description: '512-bit (high security)' },
 ];
 

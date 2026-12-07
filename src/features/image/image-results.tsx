@@ -1,3 +1,4 @@
+import { ImageToolPanel, type ImageInput } from './image-tool-panel';
 import {
     ColorPickerIcon,
     FileScriptIcon,
@@ -17,7 +18,7 @@ import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { taskLink } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Empty, Motion, Panel } from '@/features/security/components/security-ui';
+import { Bar, BarSelect, Motion } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { handOffSecret } from '@/features/security/handoff';
 import { Chips } from '@/features/utilities/components/kit';
@@ -68,11 +69,19 @@ function QrRowItem({ row }: { row: QrRow }) {
 type Read = { key: string; text: string | null } | { key: string; error: string };
 
 /** QR reader: the code's text, and what it is (link, Wi-Fi, contact, 2FA setup…). */
-export function QrRead({ pic }: { pic: Picture | null }) {
+export function QrRead({
+    pic,
+    cameraResult,
+    input,
+}: {
+    pic: Picture | null;
+    cameraResult?: string;
+    input: ImageInput;
+}) {
     const [read, setRead] = useState<Read | null>(null);
     const setPref = useUtilityPreferences((s) => s.set);
     const navigate = useNavigate();
-    const key = pic?.url ?? '';
+    const key = cameraResult ?? pic?.url ?? '';
     useEffect(() => {
         if (!pic) return;
         let gone = false;
@@ -84,25 +93,26 @@ export function QrRead({ pic }: { pic: Picture | null }) {
             gone = true;
         };
     }, [pic]);
-    const now = read?.key === key ? read : null;
+    const now =
+        cameraResult !== undefined ? { key, text: cameraResult } : read?.key === key ? read : null;
     const text = now && 'text' in now ? now.text : null;
     const content = text != null ? describeQr(text) : null;
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             flush
             title={content ? content.title : 'Decoded'}
             actions={text != null && <CopyChip text={text} what="The decoded text" />}
         >
             <Motion
-                motionKey={!pic ? 'empty' : !now ? 'busy' : text != null ? key : 'none'}
+                motionKey={
+                    !pic && !cameraResult ? 'empty' : !now ? 'busy' : text != null ? key : 'none'
+                }
                 className="flex min-h-0 flex-1 flex-col overflow-auto"
             >
-                {!pic ? (
-                    <Empty task="qr-read" title="The QR code’s text will appear here">
-                        Drop, paste or choose a picture of a QR code on the left: a screenshot or a
-                        photo. It is read in your browser and never uploaded.
-                    </Empty>
+                {!pic && !cameraResult ? (
+                    input.empty
                 ) : !now ? (
                     <WorkSkeleton kind="report" label="Looking for a QR code…" />
                 ) : 'error' in now ? (
@@ -154,7 +164,7 @@ export function QrRead({ pic }: { pic: Picture | null }) {
                     </div>
                 )}
             </Motion>
-        </Panel>
+        </ImageToolPanel>
     );
 }
 
@@ -206,7 +216,7 @@ function SwatchCard({ s, onOpen }: { s: Swatch; onOpen: () => void }) {
 }
 
 /** Palette: the picture's main colours (median cut on a scaled-down copy). */
-export function PaletteResult({ pic }: { pic: Picture | null }) {
+export function PaletteResult({ pic, input }: { pic: Picture | null; input: ImageInput }) {
     const [count, setCount] = usePreference('image.palette.count', 6);
     const [as, setAs] = usePreference<As>('image.palette.as', 'swatches');
     const setPref = useUtilityPreferences((s) => s.set);
@@ -239,24 +249,13 @@ export function PaletteResult({ pic }: { pic: Picture | null }) {
         void navigate(taskLink('color-picker'));
     };
     return (
-        <Panel
+        <ImageToolPanel
+            input={input}
             fill
             flush
             title="Palette"
             actions={
                 <>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
-                        <BarSelect
-                            label="Colours"
-                            value={String(count)}
-                            onChange={(v) => setCount(Number(v))}
-                            options={[4, 5, 6, 8, 10].map((n) => ({
-                                value: String(n),
-                                label: String(n),
-                            }))}
-                        />
-                        <Chips label="Show" value={as} onChange={setAs} items={AS} />
-                    </div>
                     {as !== 'swatches' && swatches.length > 0 && (
                         <CopyChip text={paletteCode(swatches, as)} what={FILES[as].label} />
                     )}
@@ -270,15 +269,24 @@ export function PaletteResult({ pic }: { pic: Picture | null }) {
                 </>
             }
         >
+            <Bar>
+                <BarSelect
+                    label="Colours"
+                    value={String(count)}
+                    onChange={(v) => setCount(Number(v))}
+                    options={[4, 5, 6, 8, 10].map((n) => ({
+                        value: String(n),
+                        label: String(n),
+                    }))}
+                />
+                <Chips label="Show" value={as} onChange={setAs} items={AS} />
+            </Bar>
             <Motion
                 motionKey={!now ? 'empty' : 'error' in now ? 'error' : `${key}|${as}`}
                 className="flex min-h-0 flex-1 flex-col overflow-auto"
             >
                 {!now ? (
-                    <Empty task="image-palette" title="The picture’s colours will appear here">
-                        Drop, paste or choose an image on the left. Its main colours are found in
-                        your browser: it is never uploaded.
-                    </Empty>
+                    input.empty
                 ) : 'error' in now ? (
                     <div className="p-4">
                         <ToolError message={now.error} />
@@ -306,6 +314,6 @@ export function PaletteResult({ pic }: { pic: Picture | null }) {
                     />
                 )}
             </Motion>
-        </Panel>
+        </ImageToolPanel>
     );
 }

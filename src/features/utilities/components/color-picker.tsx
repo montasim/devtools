@@ -16,7 +16,7 @@ import { Panel, SPLIT } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 
 import { usePreference } from '../preferences';
-import { contrast, formats, parseColor } from './color-model';
+import { contrast, formatHsv, formats, parseColor } from './color-model';
 import { rowsReport, Section, TextBox, ValueRows, type ValueRow } from './kit';
 
 /** One slider row: name, the track, and the number. */
@@ -65,6 +65,7 @@ export default function ColorPicker({ operation }: { operation: Operation }) {
     const [alpha, setAlpha] = usePreference('color.alpha', 1);
     const color: ColorState = useMemo(() => ({ ...colorFromHex(hex), alpha }), [alpha, hex]);
     const f = formats(color);
+    const hsv = formatHsv(color);
     const [typed, setTyped] = useState('');
     const typedColor = typed.trim() ? parseColor(typed) : null;
 
@@ -77,10 +78,11 @@ export default function ColorPicker({ operation }: { operation: Operation }) {
             { label: 'HEX', value: f.hex, current: true },
             { label: 'RGB', value: f.rgb },
             { label: 'HSL', value: f.hsl },
+            { label: 'HSV', value: hsv },
             { label: 'OKLCH', value: f.oklch, detail: 'perceptual, CSS Color 4' },
             { label: 'CSS variable', value: `--color: ${f.hex};` },
         ],
-        [f.hex, f.hsl, f.oklch, f.rgb],
+        [f.hex, f.hsl, f.oklch, f.rgb, hsv],
     );
     const contrastRows = useMemo<ValueRow[]>(
         () => [
@@ -138,7 +140,7 @@ export default function ColorPicker({ operation }: { operation: Operation }) {
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
                         <TextBox
-                            label="Any CSS color"
+                            label="Color value"
                             icon={PaintBoardIcon}
                             value={typed}
                             onChange={(v) => {
@@ -146,7 +148,7 @@ export default function ColorPicker({ operation }: { operation: Operation }) {
                                 const c = v.trim() ? parseColor(v) : null;
                                 if (c) apply(c);
                             }}
-                            placeholder="#6366f1, rgb(99 102 241), hsl(239 84% 67%), oklch(…)"
+                            placeholder="#6366f1, rgb(…), hsl(…), hsv(…), oklch(…)"
                             mono
                             className="sm:max-w-none"
                             invalid={typed.trim() && !typedColor ? 'Not a color' : undefined}
