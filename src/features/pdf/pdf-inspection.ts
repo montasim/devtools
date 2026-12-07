@@ -121,22 +121,27 @@ function streamData(doc: PDFDocument) {
 async function attachments(file: File, password: string) {
     const pdf = await openPdf(new Uint8Array(await file.arrayBuffer()), password);
     try {
-        const entries = Object.values((await pdf.getAttachments()) ?? {});
+        const entries = Array.from((await pdf.getAttachments()) ?? []);
         if (!entries.length) return { summary: 'No embedded attachments', empty: true };
         const names = uniquePaths(
-            entries.map(({ filename }, index) => {
+            entries.map(([, { filename }], index) => {
                 const leaf = String(filename).replace(/\\/g, '/').split('/').at(-1) ?? '';
                 return safeArchivePath(leaf) ? leaf : 'attachment-' + (index + 1);
             }),
         );
-        const outputs = entries.map(
-            (entry, index) =>
-                new File([Uint8Array.from(entry.content)], names[index], {
+        const outputs: File[] = [];
+        for (const [index, [id, entry]] of entries.entries()) {
+            const content = entry.content ?? (await pdf.getAttachmentContent(id));
+            if (!content)
+                throw new Error('Could not read the embedded attachment ' + names[index] + '.');
+            outputs.push(
+                new File([Uint8Array.from(content)], names[index], {
                     type: 'application/octet-stream',
                 }),
-        );
+            );
+        }
         return {
-            summary: outputs.length + ' attachments',
+            summary: outputs.length + (outputs.length === 1 ? ' attachment' : ' attachments'),
             rows: outputs.map((output) => ({ label: output.name, value: sizeLabel(output.size) })),
             files:
                 outputs.length > 1
@@ -300,7 +305,7 @@ export async function inspectPdf(
         );
     const pdf = await openPdf(new Uint8Array(await file.arrayBuffer()), password);
     try {
-        const attachments = Object.keys((await pdf.getAttachments()) ?? {}).length;
+        const attachments = (await pdf.getAttachments())?.size ?? 0;
         return report(
             'PDF structure',
             [
