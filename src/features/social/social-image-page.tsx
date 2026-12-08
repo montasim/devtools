@@ -483,17 +483,17 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
                         >
                             {picture ? 'Replace photo' : 'Add photo'}
                         </Button>
-                        <span className="flex items-center gap-2" data-guide="social-image-export">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={!ready || !!renderError}
-                                onClick={copy}
+                        {ready && !renderError && (
+                            <span
+                                className="flex items-center gap-2"
+                                data-guide="social-image-export"
                             >
-                                Copy image
-                            </Button>
-                            <SplitDownload formats={formats} disabled={!ready || !!renderError} />
-                        </span>
+                                <Button variant="outline" size="sm" onClick={copy}>
+                                    Copy image
+                                </Button>
+                                <SplitDownload formats={formats} />
+                            </span>
+                        )}
                     </>
                 }
             >

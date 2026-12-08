@@ -135,6 +135,8 @@ function splitColumn(
     if (!settings.splitOn) return { headers, rows };
     const parts = rows.map((r) => r[index].split(settings.splitOn));
     const count = parts.reduce((max, arr) => Math.max(max, arr.length), 1);
+    // The separator appears nowhere: nothing to split, so the column keeps its name.
+    if (count === 1) return { headers, rows };
     if (count > 128) throw new Error('The separator would create more than 128 columns.');
     const width = headers.length + count - (settings.keepOriginal ? 0 : 1);
     if (width > MAX_COLUMNS || width * rows.length > MAX_CELLS)

@@ -117,15 +117,21 @@ function Preview({ url, caption }: { url: string; caption: string }) {
 function Remake({ task, pic, input }: { task: TaskId; pic: Picture | null; input: ImageInput }) {
     const [unit, setUnit] = usePreference<'Pixels' | 'Percent'>('image.resize-unit', 'Pixels');
     const [percent, setPercent] = usePreference('image.resize-percent', 50);
-    const [width, setWidth] = usePreference('image.width', 1200);
-    const [height, setHeight] = usePreference('image.height', NaN);
+    // Blank width and height keep the picture's own size until the user types one.
+    const [width, setWidth] = usePreference('image.resize-width', NaN);
+    const [height, setHeight] = usePreference('image.resize-height', NaN);
     const [keep, setKeep] = usePreference('image.keep', true);
-    const [type, setType] = usePreference<OutputType>('image.type', 'image/webp');
+    const [savedType, setSavedType] = usePreference<OutputType>('image.type', 'image/webp');
+    // Resizing keeps the source format unless another one is picked.
+    const [resizeType, setResizeType] = useState<OutputType>();
     const [quality, setQuality] = usePreference('image.quality', 80);
     const [made, setMade] = useState<Made | null>(null);
     const [failed, setFailed] = useState<{ key: string; message: string } | null>(null);
     const resize = task === 'image-resize';
     const compress = task === 'image-compress';
+    const sourceType = OUTPUT_TYPES.find((t) => t.value === pic?.type)?.value ?? 'image/png';
+    const type = resize ? (resizeType ?? sourceType) : savedType;
+    const setType = resize ? setResizeType : setSavedType;
     const lossy = OUTPUT_TYPES.find((t) => t.value === type)!.lossy;
     const q = compress && lossy ? quality / 100 : 0.92;
     const [w, h] = pic
@@ -221,6 +227,7 @@ function Remake({ task, pic, input }: { task: TaskId; pic: Picture | null; input
                                         max={8192}
                                         suffix="px"
                                         width="w-24"
+                                        placeholder={String(w)}
                                     />
                                     {/* Keep ratio: the link between W and H, as in image editors */}
                                     <Button
@@ -242,6 +249,7 @@ function Remake({ task, pic, input }: { task: TaskId; pic: Picture | null; input
                                         max={8192}
                                         suffix="px"
                                         width="w-24"
+                                        placeholder={String(h)}
                                     />
                                 </>
                             )}

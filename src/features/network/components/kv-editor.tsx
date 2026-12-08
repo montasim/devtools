@@ -57,8 +57,10 @@ export function PairEditor({
                     <button
                         type="button"
                         aria-label="Remove row"
+                        // A lone empty row has nothing to remove.
+                        disabled={pairs.length === 1 && !p.key && !p.value}
                         onClick={() => onChange(pairs.filter((_, j) => j !== i))}
-                        className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10"
+                        className="grid size-7 disabled:invisible place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10"
                     >
                         <HugeiconsIcon icon={Cancel01Icon} size={14} />
                     </button>

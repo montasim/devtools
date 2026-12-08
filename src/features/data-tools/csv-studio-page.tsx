@@ -682,7 +682,10 @@ export default function CsvStudioPage({
                                     </span>
                                     <span>{result.headers.length} columns</span>
                                     {result.duplicates && (
-                                        <span>{result.duplicateCount} duplicate rows</span>
+                                        <span>
+                                            {result.duplicateCount} duplicate{' '}
+                                            {result.duplicateCount === 1 ? 'row' : 'rows'}
+                                        </span>
                                     )}
                                     {!profile && !graph && result.rowCount > result.rows.length && (
                                         <span>

@@ -463,14 +463,14 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                 <DialogOverlay />
                 <DialogPrimitive.Content
                     data-slot="nav-drawer"
-                    data-side="left"
+                    data-side="right"
                     aria-describedby={undefined}
                     onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')
                             setOpen(false);
                         if (event.key === '/') setOpen(false);
                     }}
-                    className="fixed inset-y-3 left-3 z-50 flex w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900"
+                    className="fixed inset-y-3 right-3 z-50 flex w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900"
                 >
                     <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-3 dark:border-white/10">
                         <DialogPrimitive.Title className="sr-only">

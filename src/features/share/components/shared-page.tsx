@@ -350,7 +350,6 @@ function SharedContent({ view }: { view: OpenView }) {
         <>
             <PageHero
                 title={title}
-                titleClassName="text-xl sm:text-2xl"
                 art={<LinkToolArt shorten={false} />}
                 className="mx-(--page-gutter) mt-(--page-gutter) mb-0 shrink-0"
                 details={

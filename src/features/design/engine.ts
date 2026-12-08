@@ -346,7 +346,8 @@ export function runDesign(slug: DesignSlug, input: DesignValues): DesignResult {
                 : css(
                       { textShadow: layers, color: color('foreground'), fontSize: px(n('size')) },
                       '.text',
-                      { text: s('sample') },
+                      // A white stage, so the chosen text colour reads in dark mode too
+                      { text: s('sample'), stage: { background: '#ffffff' } },
                   );
         }
         case 'border-radius': {

@@ -181,10 +181,25 @@ export default function ConverterTools({
                     }
                     run={(input) => {
                         const result = luhnResult(input, luhnMode);
+                        const digits = input.trim().replace(/[ -]/g, '');
                         return {
-                            cards: [
-                                { label: 'Luhn result', text: JSON.stringify(result, null, 2) },
-                            ],
+                            cards:
+                                result.checkDigit !== undefined
+                                    ? [
+                                          { label: 'Check digit', text: result.checkDigit },
+                                          {
+                                              label: 'Full number',
+                                              text: digits + result.checkDigit,
+                                          },
+                                      ]
+                                    : [
+                                          {
+                                              label: 'Luhn check',
+                                              text: result.valid
+                                                  ? 'Valid: the last digit is the right check digit.'
+                                                  : 'Not valid: the last digit is not the right check digit.',
+                                          },
+                                      ],
                             file: 'luhn.txt',
                         };
                     }}

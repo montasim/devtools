@@ -294,6 +294,8 @@ export default function BusinessDocumentPage({
                                             size="icon-sm"
                                             variant="outline"
                                             aria-label={'Remove item ' + (index + 1)}
+                                            // The only line can't go; keep its slot so the row doesn't shift.
+                                            className={lines.length === 1 ? 'invisible' : undefined}
                                             disabled={lines.length === 1}
                                             onClick={() =>
                                                 setLines((previous) =>

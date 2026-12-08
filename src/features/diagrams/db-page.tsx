@@ -232,26 +232,31 @@ export default function DbPage({ operation }: { operation: Operation }) {
                         >
                             Add table
                         </Button>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!model || !editable}
-                            onClick={() => {
-                                if (model) update(withLayout(source, autoLayout(model)));
-                            }}
-                        >
-                            Auto-layout
-                        </Button>
-                        <BarSelect
-                            label="Export SQL"
-                            hideLabel
-                            value={dialect}
-                            options={EXPORT_DIALECTS.map(({ id, label }) => ({
-                                value: id,
-                                label: 'SQL · ' + label,
-                            }))}
-                            onChange={setDialect}
-                        />
+                        {/* Layout and SQL dialect only mean something once there are tables. */}
+                        {!!model?.tables.length && (
+                            <>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={!editable}
+                                    onClick={() => {
+                                        update(withLayout(source, autoLayout(model)));
+                                    }}
+                                >
+                                    Auto-layout
+                                </Button>
+                                <BarSelect
+                                    label="Export SQL"
+                                    hideLabel
+                                    value={dialect}
+                                    options={EXPORT_DIALECTS.map(({ id, label }) => ({
+                                        value: id,
+                                        label: 'SQL · ' + label,
+                                    }))}
+                                    onChange={setDialect}
+                                />
+                            </>
+                        )}
                     </>
                 }
             >

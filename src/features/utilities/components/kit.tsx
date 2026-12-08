@@ -227,8 +227,12 @@ export function NumberField({
     step,
     width = 'w-20',
     suffix,
+    placeholder,
+    ariaLabel,
 }: {
     label: string;
+    /** The name screen readers hear when the visible label is short or empty. */
+    ariaLabel?: string;
     value: number;
     onChange: (value: number) => void;
     min?: number;
@@ -236,6 +240,8 @@ export function NumberField({
     step?: number;
     width?: string;
     suffix?: string;
+    /** Shown while empty, e.g. the value used when the field is left blank. */
+    placeholder?: string;
 }) {
     const id = useId();
     return (
@@ -248,10 +254,12 @@ export function NumberField({
                     id={id}
                     type="number"
                     inputMode="decimal"
+                    aria-label={ariaLabel}
                     value={Number.isFinite(value) ? value : ''}
                     min={min}
                     max={max}
                     step={step}
+                    placeholder={placeholder}
                     onChange={(e) => onChange(e.target.valueAsNumber)}
                     className={cn(
                         'h-8 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100',

@@ -45,7 +45,12 @@ export function insertSql(
         maxColumns: 300,
         maxCells: 30000,
     });
-    if (!parsed.ok) throw new Error('Enter valid CSV with a header row.');
+    if (!parsed.ok)
+        throw new Error(
+            /^\s*[[{]/.test(input)
+                ? 'This looks like JSON. Set Input format to JSON.'
+                : 'Enter valid CSV with a header row.',
+        );
     return csvToInsert(parsed.table.headers, parsed.table.rows, options);
 }
 

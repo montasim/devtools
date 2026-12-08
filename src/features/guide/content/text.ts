@@ -347,7 +347,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Pick the converter',
-                body: 'Data size, Time or Timezone, in the task bar.',
+                body: 'Data size, Time or Timezone, from the tool navigation.',
             },
             {
                 title: 'Type the value',

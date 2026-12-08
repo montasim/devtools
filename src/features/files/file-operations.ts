@@ -243,7 +243,10 @@ export function summarizeFiles(sources: SourceFile[], by: 'type' | 'folder') {
     }
     return Array.from(groups, ([name, group]) => ({
         name,
-        detail: group.count.toLocaleString() + ' files · ' + sizeLabel(group.bytes),
+        detail:
+            group.count.toLocaleString() +
+            (group.count === 1 ? ' file · ' : ' files · ') +
+            sizeLabel(group.bytes),
         bytes: group.bytes,
         count: group.count,
     })).sort(

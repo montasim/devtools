@@ -27,7 +27,7 @@ export function FileInput({
     render,
 }: {
     task: LocalFilesTask;
-    sources: SourceFile[];
+    sources: (SourceFile & { slot?: number })[];
     onAdd: (sources: SourceFile[], slot?: number) => void;
     onRemove: (index: number) => void;
     onError: (message: string) => void;
@@ -53,7 +53,14 @@ export function FileInput({
         onAdd(files.map(sourceFile), slot);
     };
     useIncomingFile(task, (file) => onAdd([sourceFile(file)]));
-    const headerFile = sources.length === 1 ? sources[0] : undefined;
+    // Compare keeps both slots visible, so neither file takes over the header.
+    const headerFile = !compare && sources.length === 1 ? sources[0] : undefined;
+    const slotPrompt = (slot: number) => {
+        const filled = sources.find((source) => source.slot === slot);
+        return filled
+            ? 'Replace ' + filled.path + ': drop a file'
+            : ['Drop the first file', 'Drop the second file'][slot];
+    };
 
     const importButton = (
         <>
@@ -147,7 +154,7 @@ export function FileInput({
                                 }
                                 prompt={
                                     compare
-                                        ? ['Drop the first file', 'Drop the second file'][slot]
+                                        ? slotPrompt(slot)
                                         : sources.length && singleFileTask(task)
                                           ? 'Drop a replacement file'
                                           : singleFileTask(task)

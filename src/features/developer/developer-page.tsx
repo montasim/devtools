@@ -462,9 +462,11 @@ function KeyboardInspector() {
             <div data-guide="developer-input">
                 <Bar
                     actions={
-                        <Button size="sm" disabled={!rows.length} onClick={() => setRows([])}>
-                            Clear
-                        </Button>
+                        rows.length > 0 && (
+                            <Button size="sm" onClick={() => setRows([])}>
+                                Clear
+                            </Button>
+                        )
                     }
                 >
                     <Input

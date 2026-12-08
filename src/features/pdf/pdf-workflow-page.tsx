@@ -10,7 +10,13 @@ import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
-import { Bar, Motion, SecretBox, SplitDownload } from '@/features/security/components/security-ui';
+import {
+    Bar,
+    Empty,
+    Motion,
+    SecretBox,
+    SplitDownload,
+} from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { PDF_MAX_BYTES } from './limits';
@@ -83,8 +89,10 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
         }
         invalidate();
         setFiles(next);
+        // Reports read the file without changing it: show them as soon as it is chosen.
+        if (INSPECT_PDF.includes(slug)) void run(next);
     }
-    async function run() {
+    async function run(list = files) {
         const work = new AbortController();
         active.current?.abort();
         active.current = work;
@@ -94,10 +102,10 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
         try {
             const input = sanitizeSettings(slug, values);
             const output = office.includes(slug)
-                ? await convertOffice(slug, files[0], source, work.signal)
+                ? await convertOffice(slug, list[0], source, work.signal)
                 : INSPECT_PDF.includes(slug) || slug === 'to-html'
-                  ? await inspectPdf(slug, files[0], password, work.signal)
-                  : await processPdfPages(slug, files, input, password, work.signal);
+                  ? await inspectPdf(slug, list[0], password, work.signal)
+                  : await processPdfPages(slug, list, input, password, work.signal);
             if (work.signal.aborted) return;
             if (slug === 'metadata-info' && input.metadataAction === 'Read' && output.rows) {
                 const fields = Object.fromEntries(
@@ -241,7 +249,10 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
             }
             actions={
                 <>
-                    {!needsUpload && !working && runButton}
+                    {!needsUpload &&
+                        !working &&
+                        !(result && INSPECT_PDF.includes(slug)) &&
+                        runButton}
                     {report && <CopyChip text={report} what="PDF report" />}
                     {formats.length > 0 && <SplitDownload formats={formats} />}
                 </>
@@ -269,7 +280,20 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
             {error && <ToolError message={error} />}
             {working ? (
                 <WorkSkeleton kind="files" label="Processing PDF" />
-            ) : !result && needsUpload ? null : (
+            ) : !result && needsUpload ? (
+                files.length > 0 && (
+                    <Empty
+                        task={task}
+                        title={'Add ' + (minFiles(slug) - files.length) + ' more PDF'}
+                    >
+                        {slug === 'merge'
+                            ? 'Merging needs at least two PDFs.'
+                            : slug === 'interleave'
+                              ? 'Add the second scan to interleave its pages.'
+                              : 'Comparing needs two PDFs.'}
+                    </Empty>
+                )
+            ) : (
                 <Motion motionKey={String(generation)} className="flex min-h-0 flex-1 flex-col">
                     {!result ? (
                         <>

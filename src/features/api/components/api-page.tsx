@@ -818,21 +818,23 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                                         'Not valid JSON'
                                     )}
                                 </span>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => setBody(example)}
-                                    disabled={body === example || busy}
-                                    title="Put the example body back"
-                                    className="max-sm:w-8 max-sm:px-0"
-                                >
-                                    <HugeiconsIcon
-                                        icon={RefreshIcon}
-                                        size={14}
-                                        className="nudge nudge-spin"
-                                    />
-                                    <span className="max-sm:sr-only">Reset</span>
-                                </Button>
+                                {body !== example && (
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => setBody(example)}
+                                        disabled={busy}
+                                        title="Put the example body back"
+                                        className="max-sm:w-8 max-sm:px-0"
+                                    >
+                                        <HugeiconsIcon
+                                            icon={RefreshIcon}
+                                            size={14}
+                                            className="nudge nudge-spin"
+                                        />
+                                        <span className="max-sm:sr-only">Reset</span>
+                                    </Button>
+                                )}
                             </>
                         )}
                         <FullScreenButton

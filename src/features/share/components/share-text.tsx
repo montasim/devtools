@@ -28,10 +28,12 @@ const fileName = (title: string) =>
 function counts(text: string) {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     const minutes = Math.max(1, Math.round(words / 230));
+    const lines = text ? text.split('\n').length : 0;
+    const count = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
     return [
-        `${words.toLocaleString()} word${words === 1 ? '' : 's'}`,
-        `${text.length.toLocaleString()} characters`,
-        `${text ? text.split('\n').length : 0} lines`,
+        count(words, 'word'),
+        count(text.length, 'character'),
+        count(lines, 'line'),
         ...(words ? [`${minutes} min read`] : []),
     ].join(' · ');
 }
@@ -147,14 +149,17 @@ export default function ShareText({ operation }: { operation: Operation }) {
                 guide="share-links"
                 fill
                 flush
-                title="Your shared texts"
-                settings={
-                    <span
-                        aria-live="polite"
-                        className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
-                    >
-                        {query ? `${visible.length} of ${links.length}` : links.length}
-                    </span>
+                title={
+                    <>
+                        Your shared texts
+                        {/* The count sits beside the title, as in Your short links */}
+                        <span
+                            aria-live="polite"
+                            className="ml-2 text-xs font-normal text-slate-500 tabular-nums dark:text-slate-400"
+                        >
+                            {query ? `${visible.length} of ${links.length}` : links.length}
+                        </span>
+                    </>
                 }
             >
                 {links.length > 0 && (

@@ -249,6 +249,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         setDimensions(undefined);
         setError('');
     }
+    const inspector = slug === 'audio-inspector' || slug === 'video-metadata';
     function pick(incoming: File[]) {
         if (!incoming.length) return;
         const next = multi ? [...files, ...incoming] : incoming.slice(0, 1);
@@ -262,7 +263,11 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
             );
         } else if (next.some((file) => !file.size)) {
             setError('A selected file is empty. Choose a file with media content.');
-        } else setFiles(next);
+        } else {
+            setFiles(next);
+            // Inspecting reads the file without changing it: show the report right away.
+            if (inspector) void run(next);
+        }
     }
     useIncomingFile(task, (file) => pick([file]));
     function move(index: number, direction: number) {
@@ -271,7 +276,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         [next[index], next[index + direction]] = [next[index + direction], next[index]];
         setFiles(next);
     }
-    async function run() {
+    async function run(list = files) {
         const work = new AbortController();
         active.current?.abort();
         active.current = work;
@@ -292,10 +297,10 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 setDimensions(size);
             }
             const output = isVideoWorkflow(slug)
-                ? await processVideo(slug, files[0], clean, work.signal, (size) => {
+                ? await processVideo(slug, list[0], clean, work.signal, (size) => {
                       if (!work.signal.aborted) setDimensions(size);
                   })
-                : await processAudio(slug, files, clean, work.signal);
+                : await processAudio(slug, list, clean, work.signal);
             if (!work.signal.aborted) setResult(output);
         } catch (cause) {
             if (!work.signal.aborted) setError((cause as Error).message);
@@ -311,14 +316,13 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         invalidate();
         setFiles((current) => current.filter((_, i) => i !== index));
     }
-    const verb =
-        slug === 'audio-inspector' || slug === 'video-metadata'
-            ? 'Inspect'
-            : slug === 'waveform' || slug === 'spectrogram' || slug === 'video-thumbnails'
-              ? 'Generate'
-              : slug === 'extract-audio' || slug === 'video-frames'
-                ? 'Extract'
-                : 'Process';
+    const verb = inspector
+        ? 'Inspect'
+        : slug === 'waveform' || slug === 'spectrogram' || slug === 'video-thumbnails'
+          ? 'Generate'
+          : slug === 'extract-audio' || slug === 'video-frames'
+            ? 'Extract'
+            : 'Process';
     const action = working ? (
         <Button size="sm" onClick={invalidate}>
             Cancel
@@ -394,7 +398,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                         {headerFile && (
                             <RemoveSourceFile name={headerFile.name} onRemove={() => remove(0)} />
                         )}
-                        {(working || ready) && action}
+                        {(working || (ready && !(inspector && result))) && action}
                     </>
                 }
                 empty={ready ? null : upload}

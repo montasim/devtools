@@ -32,7 +32,6 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
                 )}
             >
                 <span className="flex items-center gap-1">
-                    {toolsNavigation && <ToolsDrawer onSearch={onSearch} />}
                     <Logo />
                 </span>
 
@@ -54,6 +53,7 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
                             {mod} K
                         </kbd>
                     </button>
+                    {toolsNavigation && <ToolsDrawer onSearch={onSearch} />}
                     {!toolsNavigation && (
                         <div className="flex shrink-0 items-center gap-1">
                             <ShortcutsButton className="hidden sm:inline-flex" />

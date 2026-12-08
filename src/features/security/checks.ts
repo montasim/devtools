@@ -11,7 +11,16 @@ import type { PasswordAlgorithm } from '@legacy/password-hash/utils/password-has
 
 /** Everything the strength checker shows, worked out from the password. */
 export function analysePassword(password: string) {
-    const strength = evaluateStrength(password);
+    const common =
+        /^(?:123+$|abc+$|qwerty|password|(?:letmein|welcome|monkey|dragon|master)$)/i.test(
+            password,
+        );
+    const rated = evaluateStrength(password);
+    // A common pattern is among the first guesses, however long or varied the rest is.
+    const strength =
+        common && rated.score > 1
+            ? { ...rated, score: 1, label: 'Weak', color: 'bg-destructive/80' }
+            : rated;
     const unique = new Set(password).size;
     const variety = password ? Math.round((unique / password.length) * 100) : 0;
     const checks = [
@@ -23,12 +32,7 @@ export function analysePassword(password: string) {
         ['Special characters', /[^a-zA-Z0-9]/.test(password)],
         [`Character variety (${variety}% unique)`, variety >= 60],
         ['No long repeated sequences', !/(.)\1{2,}/u.test(password)],
-        [
-            'Avoids common patterns',
-            !/^(?:123+$|abc+$|qwerty|password|(?:letmein|welcome|monkey|dragon|master)$)/i.test(
-                password,
-            ),
-        ],
+        ['Avoids common patterns', !common],
     ] as const;
     const passed = checks.filter(([, ok]) => ok).length;
     return {

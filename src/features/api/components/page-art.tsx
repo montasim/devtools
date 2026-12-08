@@ -33,7 +33,7 @@ export function PageHero({
     return (
         <header
             className={cn(
-                '@container/hero relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white px-5 py-6 sm:px-8 dark:border-white/10 dark:from-brand-500/10 dark:via-zinc-900 dark:to-zinc-900',
+                '@container/hero relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white px-5 py-4 sm:px-6 sm:py-5 dark:border-white/10 dark:from-brand-500/10 dark:via-zinc-900 dark:to-zinc-900',
                 className,
             )}
         >
@@ -42,7 +42,7 @@ export function PageHero({
                     {eyebrow && <div className="mb-2">{eyebrow}</div>}
                     <h1
                         className={cn(
-                            'text-2xl font-bold tracking-tight wrap-anywhere text-slate-900 sm:text-3xl dark:text-white',
+                            'text-xl font-bold tracking-tight wrap-anywhere text-slate-900 sm:text-2xl dark:text-white',
                             titleClassName,
                         )}
                     >
@@ -51,7 +51,7 @@ export function PageHero({
                     {lede && (
                         <p
                             className={cn(
-                                'mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300',
+                                'mt-1 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300',
                                 ledeClassName,
                             )}
                         >
@@ -60,10 +60,12 @@ export function PageHero({
                     )}
                     {details && <div className="mt-3">{details}</div>}
                 </div>
-                <div className="hidden w-1/3 max-w-80 shrink-0 @lg/hero:block">{art}</div>
+                {/* Small enough that the picture never sets the header's height */}
+                <div className="hidden w-1/4 max-w-44 shrink-0 @lg/hero:block">{art}</div>
             </div>
+            {/* Phones skip the steps: the numbered cards below them say the same */}
             {steps?.length ? (
-                <ol className="sec-cascade mt-5 flex flex-col items-start gap-2 @lg/hero:flex-row @lg/hero:flex-wrap">
+                <ol className="sec-cascade mt-4 hidden flex-wrap gap-2 sm:flex">
                     {steps.map((s, i) => (
                         <li
                             key={s.label}

@@ -115,16 +115,16 @@ export function computeBusiness(slug: keyof typeof businessFields, values: Utili
                     (value('clicks') / nonzero(value('impressions'), 'Impressions')) * 100,
                 ),
             });
+        // Ad costs read like money; cents-level rates keep 4 decimals so they don't round to 0.00.
         case 'cpm':
             return result({
-                CPM: (
-                    (value('spend') / nonzero(value('impressions'), 'Impressions')) *
-                    1000
-                ).toFixed(4),
+                CPM: adCost((value('spend') / nonzero(value('impressions'), 'Impressions')) * 1000),
             });
         case 'cpc':
             return result({
-                CPC: (value('spend') / nonzero(value('clicks'), 'Clicks')).toFixed(4),
+                CPC: adCost(value('spend') / nonzero(value('clicks'), 'Clicks')),
             });
     }
 }
+
+const adCost = (cost: number) => cost.toFixed(Math.abs(cost) >= 1 ? 2 : 4);

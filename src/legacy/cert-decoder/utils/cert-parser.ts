@@ -353,6 +353,19 @@ export function isLikelyPem(input: string): boolean {
 }
 
 export async function decodeCertificate(pem: string): Promise<DecodedCert> {
+    try {
+        return await decodeParsed(pem);
+    } catch (error) {
+        // A malformed structure surfaces as a TypeError or RangeError deep in the parser.
+        if (error instanceof TypeError || error instanceof RangeError)
+            throw new Error(
+                'This is not a readable X.509 certificate. Paste the whole PEM block, from BEGIN CERTIFICATE to END CERTIFICATE.',
+            );
+        throw error;
+    }
+}
+
+async function decodeParsed(pem: string): Promise<DecodedCert> {
     const trimmed = pem.trim();
     const der = pemToDer(trimmed);
     const root = parseDer(der);
