@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ResultActions } from '@/features/security/components/security-results';
-import { Empty, Motion, Panel, SPLIT } from '@/features/security/components/security-ui';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
+import { Empty, Motion, Panel } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { usePreference } from '@/features/utilities/preferences';
 
@@ -146,7 +147,7 @@ export default function CspBuilder({ operation }: { operation: Operation }) {
     }, [built, findings, publish]);
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <Panel fill flush title="Directives">
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                     <label className="grid gap-1 border-b border-slate-200 px-4 py-3 dark:border-white/10">

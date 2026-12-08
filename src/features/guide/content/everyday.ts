@@ -126,9 +126,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                             : slug === 'pomodoro'
                               ? 'Select Start or Resume. Pause, Reset, or Skip changes the current interval. The timer sounds at the end and prepares the next phase.'
                               : random
-                                ? 'Select Generate to draw new values. Select it again to redraw.'
+                                ? 'Select Generate to draw values with your current settings. Select it again after changing the settings or to redraw.'
                                 : slug === 'scientific'
-                                  ? 'Select Calculate or press Enter. Store puts the result in memory, Recall inserts mem, and selecting a history item reloads it.'
+                                  ? 'Select Calculate or press Enter after editing the expression. Store puts the result in memory, Recall inserts mem, and selecting a history item reloads it.'
                                   : barcode
                                     ? 'Check the preview and use Download to save the barcode as SVG or PNG.'
                                     : 'The result updates as you edit. Copy a value or download the summary. A CSV download is available when the result has a table.',

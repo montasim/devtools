@@ -10,7 +10,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { title: 'Paste the JSON', body: 'Paste or drop JSON in the editor on the left.' },
             {
                 title: 'Type a filter',
-                body: 'Type a jq filter above it, like .items[] | select(.price < 10) | .name. The output updates as you type.',
+                body: 'Type a jq filter in the Output toolbar, such as .items[] | .name. The output updates as you type. Use . to show the entire JSON input.',
             },
             {
                 title: 'Pick the output',

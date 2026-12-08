@@ -125,8 +125,8 @@ function csvGuide(task: CsvDataTask): Guide {
                 title: 'Set the options',
                 body:
                     task === 'csv-studio'
-                        ? 'Choose a view. Open Clean or Sort and filter to transform the table before exporting.'
-                        : 'Set Read delimiter in the input header if detection needs help. Use the controls in Result to adjust the output.',
+                        ? 'After entering a table, choose a view. Open Clean or Sort and filter to transform the table before exporting.'
+                        : 'Set Read delimiter in the input header if detection needs help. Once you enter a table, use the controls in Result to adjust the output.',
             },
             {
                 ...(custom[task]?.length ? { target: 'data-csv-result' } : {}),

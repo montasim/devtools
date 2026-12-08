@@ -287,7 +287,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'ws-send',
                 title: 'Send a message',
-                body: 'Type here and press Send, or Ctrl+Enter. You can send once connected.',
+                body: 'Once connected, the message box appears at the bottom. Type a message and press Send, or Ctrl+Enter.',
             },
             {
                 target: 'ws-log',
@@ -429,7 +429,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'turn-username',
                 title: 'Username',
-                body: 'The username the TURN server expects.',
+                body: 'After you enter a valid TURN address, enter the username the server expects.',
             },
             {
                 target: 'turn-credential',
@@ -439,7 +439,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'turn-check',
                 title: 'Check it',
-                body: 'Press Check, or Enter in the server field. It runs WebRTC in your browser.',
+                body: 'Once Username and Credential are filled in, select Check. It runs WebRTC in your browser.',
             },
             {
                 target: 'turn-result',

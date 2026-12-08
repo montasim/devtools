@@ -230,7 +230,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Sign a token',
-                body: 'Sign: write the payload, pick the algorithm and enter the secret or PEM private key beside Payload. The token is signed as you type and shows on the right.',
+                body: 'Sign: enter a JSON payload to reveal the signing settings. Pick the algorithm and enter the Secret or Private key above the editor. The signed token updates automatically.',
             },
         ],
         settings: [
@@ -266,7 +266,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Write the text',
-                body: 'Encrypt: write or paste the text on the left and enter a password in the editor header beside Clear. The encrypted text shows on the right as you type.',
+                body: 'Write or paste the text in Encrypt, then fill in the Password or Key field above the editor. The encrypted result updates automatically.',
             },
             {
                 title: 'Pick the cipher',
@@ -274,7 +274,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read it back',
-                body: 'Decrypt: paste the encrypted text and enter the same password (or key). The text says itself which cipher made it and whether it takes a password or a key.',
+                body: 'Paste the encrypted text in Decrypt. The result tells you whether to fill in the Password or Key field. Use the same password or key used for encryption.',
             },
         ],
         settings: [
@@ -411,7 +411,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Adjust the look',
-                body: 'Use the settings above the preview to adjust Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
+                body: 'After entering content, use the settings above the preview to adjust Error correction, PNG size, Margin, and the Code and Background colours. The preview updates as you go.',
             },
             {
                 title: 'Download',

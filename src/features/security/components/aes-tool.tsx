@@ -78,6 +78,7 @@ function AesEncrypt({ operation }: { operation: Operation }) {
     const [format, setFormat] = usePreference<AesFormat>('aes.format', 'gcm');
     const [chosenUse, setUse] = usePreference<Use>('aes.use', 'password');
     const use: Use = format === 'openssl' ? 'password' : chosenUse;
+    const credential = use === 'key' ? 'key' : 'password';
     const ready = !!text && !!secret;
     const inputs = JSON.stringify([text, secret, format, use]);
     const { shown, current } = useLive(inputs, ready, () =>
@@ -145,9 +146,13 @@ function AesEncrypt({ operation }: { operation: Operation }) {
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     {!ready ? (
-                        <Empty task="aes-encrypt" title="The encrypted text will appear here">
-                            Write or paste the text and enter a password beside it: it is encrypted
-                            as you type, in your browser. Only the same password reads it back.
+                        <Empty
+                            task="aes-encrypt"
+                            title={text ? `Enter a ${credential}` : 'Add text to encrypt'}
+                        >
+                            {text
+                                ? `Fill in the ${credential} field above your text to encrypt it automatically.`
+                                : `Write or paste text in the editor and enter a ${credential}. The encrypted text updates automatically in your browser.`}
                         </Empty>
                     ) : !shown ? (
                         <WorkSkeleton kind="report" label="Encrypting…" />
@@ -224,6 +229,7 @@ function AesDecrypt({ operation }: { operation: Operation }) {
     const how = ok
         ? `${AES_FORMAT_NAMES[ok.format]} · ${ok.usedKey ? 'takes a key' : 'takes a password'}`
         : '';
+    const credential = ok?.usedKey ? 'key' : 'password';
     const error = found && 'error' in found ? found.error : shown?.error;
     return (
         <div data-enter-group className={SPLIT}>
@@ -265,10 +271,13 @@ function AesDecrypt({ operation }: { operation: Operation }) {
                             <ToolError message={error} />
                         </div>
                     ) : !ready ? (
-                        <Empty task="aes-decrypt" title="The decrypted text will appear here">
-                            Paste text encrypted here or with openssl enc, and enter its{' '}
-                            {ok?.usedKey ? 'key' : 'password'} beside it. Nothing is sent anywhere,
-                            and the result is never saved.
+                        <Empty
+                            task="aes-decrypt"
+                            title={ok ? `Enter the ${credential}` : 'Add text to decrypt'}
+                        >
+                            {ok
+                                ? `Fill in the ${credential} field above the encrypted text to decrypt it automatically.`
+                                : 'Paste text encrypted here or with openssl enc. The workspace identifies which credential it needs.'}
                         </Empty>
                     ) : !shown?.value ? (
                         <WorkSkeleton kind="report" label="Decrypting…" />

@@ -598,32 +598,34 @@ export default function CsvStudioPage({
                             : 'Table result'
                 }
                 settings={
-                    <>
-                        {!sql &&
-                            ![
-                                'csv-from-tsv',
-                                'csv-to-tsv',
-                                'csv-analyze',
-                                'csv-missing',
-                                'csv-charts',
-                            ].includes(task) && (
+                    !!input.trim() && (
+                        <>
+                            {!sql &&
+                                ![
+                                    'csv-from-tsv',
+                                    'csv-to-tsv',
+                                    'csv-analyze',
+                                    'csv-missing',
+                                    'csv-charts',
+                                ].includes(task) && (
+                                    <BarSelect
+                                        label="Export delimiter"
+                                        value={options.outputDelimiter}
+                                        options={delimiterOptions}
+                                        onChange={(v) => update('outputDelimiter', v)}
+                                    />
+                                )}
+                            {studio && (
                                 <BarSelect
-                                    label="Export delimiter"
-                                    value={options.outputDelimiter}
-                                    options={delimiterOptions}
-                                    onChange={(v) => update('outputDelimiter', v)}
+                                    label="View"
+                                    value={options.view}
+                                    options={modeOptions}
+                                    onChange={(value) => update('view', value)}
                                 />
                             )}
-                        {studio && (
-                            <BarSelect
-                                label="View"
-                                value={options.view}
-                                options={modeOptions}
-                                onChange={(value) => update('view', value)}
-                            />
-                        )}
-                        {!studio && resultOptions}
-                    </>
+                            {!studio && resultOptions}
+                        </>
+                    )
                 }
                 guide="data-csv-result"
                 actions={
@@ -646,7 +648,7 @@ export default function CsvStudioPage({
                     </>
                 }
             >
-                {studio && resultOptions}
+                {studio && !!input.trim() && resultOptions}
                 <Motion
                     motionKey={String(current?.revision ?? (input.trim() ? 'loading' : 'empty'))}
                     className="flex min-h-0 flex-1 flex-col"

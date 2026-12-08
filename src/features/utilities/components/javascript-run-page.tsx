@@ -9,8 +9,11 @@ import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { startRun } from '../code-runner';
 
+const MAX_SOURCE_LENGTH = 100_000;
+
 export default function JavaScriptRunPage({ operation }: { operation: Operation }) {
     const [source, setSource] = useState(operation.initialInput ?? '');
+    const [lastRun, setLastRun] = useState<string>();
     const [logs, setLogs] = useState<string[]>([]);
     const [result, setResult] = useState<string>();
     const [error, setError] = useState('');
@@ -20,6 +23,7 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
 
     const run = () => {
         stop.current?.();
+        setLastRun(source);
         setLogs([]);
         setResult(undefined);
         setError('');
@@ -37,7 +41,11 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
             },
         });
     };
-    const output = [...logs, ...(result !== undefined ? [result] : [])].join('\n');
+    const hasSource = !!source.trim();
+    const oversize = source.length > MAX_SOURCE_LENGTH;
+    const current = source === lastRun;
+    const output = current ? [...logs, ...(result !== undefined ? [result] : [])].join('\n') : '';
+    const currentError = current ? error : '';
 
     return (
         <div className={SPLIT} data-enter-group>
@@ -63,7 +71,8 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
                         <Button
                             size="sm"
                             variant="primary"
-                            disabled={!source.trim() || source.length > 100_000}
+                            className="btn-accent"
+                            disabled={!hasSource || oversize}
                             onClick={run}
                         >
                             Run
@@ -77,23 +86,38 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
                 actions={output && <CopyChip what="console output" text={output} />}
             >
                 <Motion
-                    motionKey={error || (output ? 'output' : running ? 'running' : 'empty')}
+                    motionKey={
+                        currentError ||
+                        (output ? 'output' : running ? 'running' : source ? 'ready' : 'empty')
+                    }
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    {error && (
+                    {currentError && (
                         <div className="p-4">
-                            <ToolError message={error} />
+                            <ToolError message={currentError} />
                         </div>
                     )}
                     {output ? (
                         <pre className="p-4 whitespace-pre-wrap break-all text-sm">{output}</pre>
-                    ) : running ? (
+                    ) : running && current ? (
                         <WorkSkeleton kind="report" label="Running JavaScript" />
                     ) : (
-                        !error && (
-                            <Empty task="web-run-js" title="Console output will appear here">
-                                Enter JavaScript and choose Run. The runner blocks network access
-                                and stops after five seconds.
+                        !currentError && (
+                            <Empty
+                                task="web-run-js"
+                                title={
+                                    oversize
+                                        ? 'Shorten your script'
+                                        : hasSource
+                                          ? 'Ready to run'
+                                          : 'Add JavaScript'
+                                }
+                            >
+                                {oversize
+                                    ? 'Scripts can contain up to 100,000 characters.'
+                                    : hasSource
+                                      ? 'Select Run above the editor to see console output for this script.'
+                                      : 'Enter a script in the editor, then select Run.'}
                             </Empty>
                         )
                     )}

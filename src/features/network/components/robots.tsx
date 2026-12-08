@@ -19,9 +19,9 @@ import {
     Empty,
     Motion,
     Panel,
-    SPLIT,
     TextPane,
 } from '@/features/security/components/security-ui';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { TextBox } from '@/features/utilities/components/kit';
@@ -106,7 +106,7 @@ function RobotsCheck({ operation }: { operation: Operation }) {
     }, [publish, text, crawler, path]);
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <TextPane
                 title="robots.txt"
                 text={text}
@@ -316,6 +316,11 @@ function SitemapCheck({ operation }: { operation: Operation }) {
                       cards: [],
                       text: [
                           `${result.url}: ${result.urls.length} URLs in ${result.files.length} file${result.files.length === 1 ? '' : 's'}, ${result.issues.length} issue${result.issues.length === 1 ? '' : 's'}`,
+                          ...result.files.flatMap((file) =>
+                              file.kind === 'error'
+                                  ? [`! Could not read ${file.url}: ${file.error}`]
+                                  : [],
+                          ),
                           ...result.issues.map((i) => `! ${i.at}: ${i.message}`),
                           '',
                           ...result.urls.map((u) => `${u.loc}${u.lastmod ? `\t${u.lastmod}` : ''}`),
@@ -419,9 +424,12 @@ function SitemapCheck({ operation }: { operation: Operation }) {
                                     {result.files.length === 1 ? '' : 's'}
                                 </p>
                                 <Muted>
-                                    {result.issues.length
-                                        ? `${result.issues.length} issue${result.issues.length === 1 ? '' : 's'}`
-                                        : 'No issues found'}
+                                    {failed.length > 0 &&
+                                        `${failed.length} file${failed.length === 1 ? '' : 's'} could not be read`}
+                                    {failed.length > 0 && result.issues.length > 0 && ' · '}
+                                    {result.issues.length > 0 &&
+                                        `${result.issues.length} issue${result.issues.length === 1 ? '' : 's'}`}
+                                    {!result.issues.length && !failed.length && 'No issues found'}
                                     {result.skipped
                                         ? ` · ${result.skipped} more sitemaps not read`
                                         : ''}
@@ -459,24 +467,28 @@ function SitemapCheck({ operation }: { operation: Operation }) {
                             )}
                         </aside>
                         <div className="flex min-w-0 flex-col lg:min-h-0">
-                            <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-2 dark:border-white/10">
-                                <TextBox
-                                    label="Filter"
-                                    icon={Search01Icon}
-                                    value={filter}
-                                    onChange={setFilter}
-                                    placeholder="Filter the URLs"
-                                    className="sm:max-w-sm"
-                                />
-                                <span className="ml-auto text-xs text-slate-500 tabular-nums">
-                                    {matching > shown.length
-                                        ? `First ${shown.length} of ${matching.toLocaleString('en')}`
-                                        : matching.toLocaleString('en')}
-                                </span>
-                            </div>
+                            {result.urls.length > 0 && (
+                                <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-2 dark:border-white/10">
+                                    <TextBox
+                                        label="Filter"
+                                        icon={Search01Icon}
+                                        value={filter}
+                                        onChange={setFilter}
+                                        placeholder="Filter the URLs"
+                                        className="sm:max-w-sm"
+                                    />
+                                    <span className="ml-auto text-xs text-slate-500 tabular-nums">
+                                        {matching > shown.length
+                                            ? `First ${shown.length} of ${matching.toLocaleString('en')}`
+                                            : matching.toLocaleString('en')}
+                                    </span>
+                                </div>
+                            )}
                             {!result.urls.length ? (
-                                <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                                    The sitemap lists no URLs.
+                                <p className="grid flex-1 place-items-center p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                                    {failed.length
+                                        ? 'Check the file errors and try a reachable sitemap address.'
+                                        : 'The sitemap lists no URLs.'}
                                 </p>
                             ) : !shown.length ? (
                                 <NoMatches title={`No URLs contain “${filter.trim()}”`}>

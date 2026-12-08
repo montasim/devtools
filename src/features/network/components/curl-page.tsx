@@ -16,6 +16,7 @@ import {
     SPLIT,
     TextPane,
 } from '@/features/security/components/security-ui';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { usePreference } from '@/features/utilities/preferences';
@@ -105,7 +106,7 @@ function Convert({ operation }: { operation: Operation }) {
     }, [code, lang, publish]);
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <TextPane
                 title="cURL command"
                 text={text}

@@ -37,6 +37,7 @@ export default function DateCalc({ operation, task }: { operation: Operation; ta
     const [direction, setDirection] = usePreference<'add' | 'subtract'>('dates.direction', 'add');
     const [amount, setAmount] = usePreference('dates.amount', 30);
     const [unit, setUnit] = usePreference<Unit>('dates.unit', 'days');
+    const datesReady = !!start && (adding || !!end);
 
     const holidays = useMemo(() => holidaysOf(holidayText), [holidayText]);
     const holidaysUsed = !adding || unit === 'business days';
@@ -107,7 +108,7 @@ export default function DateCalc({ operation, task }: { operation: Operation; ta
                 }
             >
                 {dateBox('Start date', start, setStart)}
-                {adding ? (
+                {adding && datesReady && (
                     <>
                         <BarSelect
                             label="Do"
@@ -130,19 +131,18 @@ export default function DateCalc({ operation, task }: { operation: Operation; ta
                             options={UNIT_OPTIONS}
                         />
                     </>
-                ) : (
-                    <>
-                        {dateBox('End date', end, setEnd)}
-                        <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                            <Checkbox
-                                checked={includeEnd}
-                                onCheckedChange={(c) => setIncludeEnd(c === true)}
-                            />
-                            Include the end date
-                        </label>
-                    </>
                 )}
-                {holidaysUsed && (
+                {!adding && dateBox('End date', end, setEnd)}
+                {!adding && datesReady && (
+                    <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <Checkbox
+                            checked={includeEnd}
+                            onCheckedChange={(c) => setIncludeEnd(c === true)}
+                        />
+                        Include the end date
+                    </label>
+                )}
+                {datesReady && holidaysUsed && (
                     <TextBox
                         label="Holidays"
                         icon={Coffee02Icon}
@@ -165,12 +165,18 @@ export default function DateCalc({ operation, task }: { operation: Operation; ta
                         title={
                             adding
                                 ? 'The new date will appear here'
-                                : 'The difference will appear here'
+                                : start || end
+                                  ? start
+                                      ? 'Pick an end date'
+                                      : 'Pick a start date'
+                                  : 'The difference will appear here'
                         }
                     >
                         {adding
                             ? 'Pick a start date, then how much to add or subtract.'
-                            : 'Pick a start date and an end date in the bar above.'}
+                            : start || end
+                              ? 'The difference updates as soon as both dates are set.'
+                              : 'Pick a start date and an end date in the bar above.'}
                     </Empty>
                 ) : 'error' in outcome ? (
                     <div className="p-4">
