@@ -26,7 +26,7 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
     - **One card with a settings bar** (`Card` + `Bar`): generators, lists, lookups — settings in
       the bar, results filling the card.
 - Think from the user's side: only what this page's job needs, nothing borrowed from another page
-  because it was there. No page titles or descriptions inside the page (the task bar names it).
+  because it was there. No page titles or descriptions inside the page (the navigation and the browser tab name it).
 - Full width under the task bar, like every other tool. Cards fill the height.
 - **Sizes and spacing** (measure them in the browser):
     - action buttons are 32px (`Button variant="primary" size="sm"`, `CopyChip`, `DownloadButton`);

@@ -595,6 +595,8 @@ function LoadTest({ operation }: { operation: Operation }) {
                                 <Button
                                     variant="ghost"
                                     size="sm"
+                                    // The only target stays; keep its slot so the row does not shift.
+                                    className={targets.length === 1 ? 'invisible' : undefined}
                                     disabled={targets.length === 1}
                                     onClick={() => setTargets(targets.filter((_, j) => j !== i))}
                                     aria-label="Remove target"

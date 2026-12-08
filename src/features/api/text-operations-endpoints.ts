@@ -34,7 +34,7 @@ const metrics = (values: Record<string, string | number>) =>
     ['Metric\tValue', ...Object.entries(values).map(([key, value]) => key + '\t' + value)].join(
         '\n',
     );
-const times = { 'Reading time': '0 min 2 sec', 'Speaking time': '0 min 2 sec' };
+const times = { 'Reading time': '2 sec', 'Speaking time': '2 sec' };
 const examples: Record<TextOperationId, string> = {
     'text-analyze': metrics({
         Words: 4,

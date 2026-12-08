@@ -49,7 +49,10 @@ export function textMetrics(text: string) {
 
 export function readingDuration(words: number, wordsPerMinute: number) {
     const seconds = Math.ceil((words * 60) / wordsPerMinute);
-    return `${Math.floor(seconds / 60)} min ${seconds % 60} sec`;
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    if (!minutes) return `${rest} sec`;
+    return rest ? `${minutes} min ${rest} sec` : `${minutes} min`;
 }
 
 export function repeatedWords(text: string) {

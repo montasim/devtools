@@ -28,7 +28,15 @@ function parseColumns(schema: string) {
     return lines.map((line, i) => {
         const [name, type, ...rest] = line.split(':').map((part) => part.trim());
         if (!name || !MOCK_COLUMN_TYPES.includes(type as (typeof MOCK_COLUMN_TYPES)[number]))
-            throw new Error('Line ' + (i + 1) + ' needs a column name and a supported type.');
+            throw new Error(
+                !name || !type
+                    ? 'Line ' + (i + 1) + ' needs name:type, for example age:integer.'
+                    : 'Line ' +
+                          (i + 1) +
+                          ': "' +
+                          type +
+                          '" is not a supported type. See Supported column types.',
+            );
         if (names.has(name)) throw new Error('Repeated column name: ' + name);
         names.add(name);
         const argument = rest.join(':');

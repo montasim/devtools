@@ -193,21 +193,26 @@ function Pomodoro() {
             }
             actions={
                 <>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                            setDeadline(undefined);
-                            setRemaining(undefined);
-                            setRounds(0);
-                            setPhase(0);
-                        }}
-                    >
-                        Reset
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={advance}>
-                        Skip
-                    </Button>
+                    {/* Reset and Skip appear once a session has begun. */}
+                    {(locked || rounds > 0 || phase !== 0) && (
+                        <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setDeadline(undefined);
+                                    setRemaining(undefined);
+                                    setRounds(0);
+                                    setPhase(0);
+                                }}
+                            >
+                                Reset
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={advance}>
+                                Skip
+                            </Button>
+                        </>
+                    )}
                     <Button
                         variant="primary"
                         size="sm"

@@ -34,7 +34,7 @@ import { textFormats } from './text-formats';
 
 export const muted = 'text-sm text-slate-500 dark:text-slate-400';
 
-export { Bar, SPLIT } from './layout';
+export { Bar, PICKER_SPLIT, SPLIT } from './layout';
 
 /** One card that fills the window (generators, lists), like Emoji or Fancy text. Starts with a Bar. */
 export function Card({ label, children }: { label: string; children: ReactNode }) {
@@ -404,7 +404,7 @@ export function TextPane({
         <>
             {onImportFile && <PaneImportButton onClick={onImportFile} />}
             {onImport && <PaneImportButton onClick={onImport} />}
-            <PaneClearButton onClick={() => setText('')} disabled={!text} />
+            {text && <PaneClearButton onClick={() => setText('')} />}
 
             {action && (
                 <span className={cn('mr-2 flex items-center', wrapHeader && 'ml-auto')}>

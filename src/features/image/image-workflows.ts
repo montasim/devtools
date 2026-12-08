@@ -153,8 +153,12 @@ const turn = [
     yes('flipX', 'Mirror horizontally'),
     yes('flipY', 'Mirror vertically'),
 ];
+// Rotate tools start with a quarter turn, like Flip starts mirrored: the default already does the job.
+const quarterTurn = [n('angle', 'Rotation (°)', 90, -180, 180), ...turn.slice(1)];
 const color = h('color', 'Color', '#ffffff');
 const strength = n('strength', 'Strength (%)', 65);
+// Named conversions do the whole job by default; the slider still softens them.
+const full = n('strength', 'Strength (%)', 100);
 const size = n('block', 'Block size (px)', 12, 2, 96);
 const radius = n('radius', 'Corner radius (px)', 28, 0, 512);
 const padding = n('padding', 'Padding (px)', 40, 0, 300);
@@ -185,8 +189,8 @@ const composition = [n('gap', 'Gap (px)', 0, 0, 100), bg];
 const target = c('format', 'Output format', 'WebP', ['PNG', 'JPEG', 'WebP', 'AVIF']);
 const quality = n('quality', 'Quality (%)', 82, 1, 100);
 const dimensions = [
-    n('width', 'Width (px)', 1200, 0, 8192),
-    n('height', 'Height (px)', 0, 0, 8192),
+    n('width', 'Width (px, 0 = auto)', 1200, 0, 8192),
+    n('height', 'Height (px, 0 = auto)', 0, 0, 8192),
     yes('lock', 'Keep aspect ratio', 'On'),
 ];
 const keying = [
@@ -194,9 +198,9 @@ const keying = [
     n('softness', 'Edge softness', 35, 0, 128),
 ];
 const effectFields = {
-    grayscale: [strength],
-    sepia: [strength],
-    invert: [strength],
+    grayscale: [full],
+    sepia: [full],
+    invert: [full],
     duotone: [h('dark', 'Shadow color', '#26134e'), h('light', 'Highlight color', '#fbbf24')],
     posterize: [n('levels', 'Color levels', 4, 2, 32)],
     threshold: [n('cutoff', 'Cutoff', 128, 0, 255)],
@@ -257,7 +261,7 @@ const extraFields: Partial<Record<ImageWorkflow, readonly Field[]>> = {
         h('markerColor', 'Marker color', '#ff3b63'),
     ],
     crop: [crop, ...offset],
-    rotate: turn,
+    rotate: quarterTurn,
     flip: [yes('flipX', 'Mirror horizontally', 'On'), yes('flipY', 'Mirror vertically')],
     optimize: [],
     'batch-resize': [...dimensions, target, quality],
@@ -277,7 +281,7 @@ const extraFields: Partial<Record<ImageWorkflow, readonly Field[]>> = {
     filters: [looks],
     effects: [c('effect', 'Effect', 'duotone', effects)],
     'batch-transform': [crop, ...offset, ...turn, ...frame],
-    'batch-rotate': turn,
+    'batch-rotate': quarterTurn,
     'batch-crop': [crop, ...offset],
     frame,
     rounded: [radius],

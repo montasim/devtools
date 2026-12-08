@@ -111,12 +111,12 @@ export function QuickInput({ ws, onImport, onFile, actions }: QuickInputProps) {
                             onClick={onImport}
                             title="Import from your computer or a URL (Ctrl+O)"
                         />
-                        <PaneDivider className="hidden sm:block" />
-                        <PaneClearButton
-                            onClick={() => ws.clear('a')}
-                            disabled={!ws.text}
-                            title="Clear"
-                        />
+                        {ws.text && (
+                            <>
+                                <PaneDivider className="hidden sm:block" />
+                                <PaneClearButton onClick={() => ws.clear('a')} title="Clear" />
+                            </>
+                        )}
                     </div>
                 )}
                 <Actions>{actions}</Actions>
@@ -237,13 +237,16 @@ function FileDrop({
                             info ? 'Replace using a file from your computer or a URL' : undefined
                         }
                     />
-                    <PaneDivider className="hidden sm:block" />
-                    <PaneClearButton
-                        onClick={() => ws.clear('a')}
-                        disabled={!ws.text}
-                        label="Clear file"
-                        title="Remove the file"
-                    />
+                    {ws.text && (
+                        <>
+                            <PaneDivider className="hidden sm:block" />
+                            <PaneClearButton
+                                onClick={() => ws.clear('a')}
+                                label="Clear file"
+                                title="Remove the file"
+                            />
+                        </>
+                    )}
                 </div>
                 <Actions>{actions}</Actions>
             </div>

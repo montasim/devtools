@@ -147,11 +147,6 @@ const API_GUIDES: Partial<Record<TaskId, Guide>> = {
  */
 export const APP_TOUR: GuideStep[] = [
     {
-        target: 'app-tasks',
-        title: 'Each tool does a few jobs',
-        body: 'Switch between them here; More lists the rest. Your input stays when you switch.',
-    },
-    {
         target: 'app-main',
         title: 'Input in, result out',
         body: 'Paste, type or drop a file, and the result appears as you go. Copy and Download sit in the result’s header.',
@@ -168,8 +163,8 @@ export const APP_TOUR: GuideStep[] = [
     },
     {
         target: 'app-library',
-        title: 'My library',
-        body: 'Find saved, shared and recent work in Library. In the sidebar, star a tool to pin it above the categories in Favorites. On a phone, open the navigation menu.',
+        title: 'Tools, tasks and your library',
+        body: 'Each tool’s tasks are listed under its category; your input stays when you switch. Find saved, shared and recent work in Library. In the sidebar, star a tool to pin it above the categories in Favorites. On a phone, open the navigation menu.',
     },
     {
         target: 'app-search',

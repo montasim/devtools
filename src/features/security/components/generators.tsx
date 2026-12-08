@@ -25,11 +25,24 @@ const TONE: Record<string, string> = {
 };
 const STRONG = 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300';
 
-function generate(phraseMode: boolean, password: PasswordConfig, phrase: PhraseConfig): Report {
+/** What Save, Share, Recent and Email keep: the settings, never the generated values. */
+interface SavedSettings {
+    password?: PasswordConfig;
+    phrase?: PhraseConfig;
+}
+
+function generate(
+    phraseOnly: boolean,
+    phraseMode: boolean,
+    password: PasswordConfig,
+    phrase: PhraseConfig,
+): Report {
     const set = generateSet(phraseMode, password, phrase, GENERATED);
+    const settings: SavedSettings = phraseOnly ? { phrase } : { password, phrase };
     return {
         phraseMode,
         text: set.map((item) => item.text).join('\n'),
+        shareText: JSON.stringify(settings, null, 2),
         cards: set.map(({ text, strength, entropy }, index) => ({
             label: `${phraseMode ? 'Passphrase' : 'Password'} ${index + 1}`,
             text,
@@ -102,17 +115,30 @@ export default function Generators({
     const phraseMode = phraseOnly || password.mode === 'passphrase';
     const valid = phraseMode || Object.values(password.charsets).some(Boolean);
     const { run, result, error } = operation;
-    const regenerate = () => run(() => generate(phraseMode, password, phrase));
+    const regenerate = () => run(() => generate(phraseOnly, phraseMode, password, phrase));
+
+    // Reopened from My library: apply the saved settings (a fresh set follows)
+    const saved = result?.snapshot ? result.text : undefined;
+    useEffect(() => {
+        if (!saved) return;
+        try {
+            const settings = JSON.parse(saved) as SavedSettings;
+            if (settings.password && !phraseOnly) setPreference('password', settings.password);
+            if (settings.phrase) setPreference(phraseKey, settings.phrase);
+        } catch {
+            // Saved before settings were kept: the current settings stay
+        }
+    }, [saved, phraseOnly, phraseKey, setPreference]);
 
     // New values on arrival and after every settings change (the slider settles first)
     useEffect(() => {
         if (!valid) return;
         const timer = window.setTimeout(
-            () => run(() => generate(phraseMode, password, phrase)),
+            () => run(() => generate(phraseOnly, phraseMode, password, phrase)),
             80,
         );
         return () => window.clearTimeout(timer);
-    }, [password, phrase, phraseMode, run, valid]);
+    }, [password, phrase, phraseMode, phraseOnly, run, valid]);
 
     const noun = phraseMode ? 'passphrase' : 'password';
     return (

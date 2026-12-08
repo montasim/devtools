@@ -72,7 +72,6 @@ function LegalHeading({ doc, readMinutes }: { doc: LegalDocument; readMinutes: n
         <PageHero
             title={doc.title}
             lede={doc.description}
-            titleClassName="text-xl sm:text-2xl"
             ledeClassName="text-[13px] leading-5"
             art={<LibraryArt />}
             className="mb-0"

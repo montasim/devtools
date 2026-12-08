@@ -315,15 +315,15 @@ export function socialCounts(text: string) {
                 label: 'SMS (one segment)',
                 limit: sms.limit,
                 used: sms.used,
-                note:
-                    sms.encoding +
-                    ' · ' +
-                    (sms.used <= sms.limit
-                        ? sms.used
-                            ? 1
-                            : 0
-                        : Math.ceil(sms.used / sms.multipart)) +
-                    ' segment(s)',
+                note: (() => {
+                    const segments =
+                        sms.used <= sms.limit
+                            ? sms.used
+                                ? 1
+                                : 0
+                            : Math.ceil(sms.used / sms.multipart);
+                    return `${sms.encoding} · ${segments} ${segments === 1 ? 'segment' : 'segments'}`;
+                })(),
             },
         ],
     };

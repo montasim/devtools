@@ -534,10 +534,10 @@ export async function decodeCertificates(input: string): Promise<CertificatePars
             try {
                 certs.push({ cert: new x509.X509Certificate(buffer), inputIndex });
                 continue;
-            } catch (error) {
+            } catch {
                 if (block.kind === 'certificate') {
                     throw new Error(
-                        `Block ${inputIndex} is not a valid X.509 certificate${error instanceof Error ? `: ${error.message}` : '.'}`,
+                        `Block ${inputIndex} is not a valid X.509 certificate. Check that the whole block was copied.`,
                     );
                 }
             }
@@ -546,10 +546,10 @@ export async function decodeCertificates(input: string): Promise<CertificatePars
             requests.push(
                 await readCsr(x509, new x509.Pkcs10CertificateRequest(buffer), inputIndex),
             );
-        } catch (error) {
+        } catch {
             if (block.kind === 'csr') {
                 throw new Error(
-                    `Block ${inputIndex} is not a valid certificate request${error instanceof Error ? `: ${error.message}` : '.'}`,
+                    `Block ${inputIndex} is not a valid certificate request. Check that the whole block was copied.`,
                 );
             }
             throw new Error(NOT_PEM);

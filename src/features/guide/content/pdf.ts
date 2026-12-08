@@ -174,7 +174,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         slug === 'html-to-pdf'
                             ? 'Paste HTML or choose a local HTML file.'
                             : acceptsManyPdfs(slug)
-                              ? 'Browse for files or drop them into the workspace. Expand the source file list to check or change their processing order. Use Import for a file URL.'
+                              ? 'Browse for files or drop them into the workspace. Check or change their processing order in the source file list. Use Import for a file URL.'
                               : 'Browse for a local file, drop it into the workspace, or use Import for a file URL.',
                     target: tour ? 'pdf-source' : undefined,
                 },
@@ -183,7 +183,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     body:
                         setup[slug] ??
                         (INSPECT_PDF.includes(slug)
-                            ? 'Select Inspect PDF to read document details.'
+                            ? 'Choose a PDF. Its details are read right away.'
                             : 'After importing, set any output options and select Process PDF in the workspace header.'),
                     target: tour ? 'pdf-result' : undefined,
                 },

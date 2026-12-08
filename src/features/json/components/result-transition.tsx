@@ -94,6 +94,8 @@ export class ResultTransition extends Component<ResultTransitionProps> {
                 id="output"
                 className={this.props.className}
                 tabIndex={0}
+                // A named region, so screen readers announce "Result" when it takes focus
+                role="region"
                 aria-label="Result"
             >
                 {this.props.children}

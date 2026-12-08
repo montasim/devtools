@@ -7,7 +7,7 @@ const details: Record<
     { action: string; use: string; settings?: [string, string][] }
 > = {
     'file-type': {
-        action: 'Choose Detect file type to inspect the opening bytes.',
+        action: 'Choose a file. Its opening bytes are inspected right away.',
         use: 'Compare the signature and detected MIME type with the browser-reported type.',
     },
     'file-hex': {
@@ -21,7 +21,7 @@ const details: Record<
         ],
     },
     'file-compare': {
-        action: 'Choose the first and second files, then select Compare files.',
+        action: 'Choose the first and second files. They are compared as soon as both are there.',
         use: 'Read the first differing byte offset, if any, or download the comparison report.',
     },
     'zip-create': {
@@ -33,7 +33,7 @@ const details: Record<
         ],
     },
     'zip-extract': {
-        action: 'Import your ZIP, select Open ZIP beside the filename, then filter the entries by name if needed.',
+        action: 'Choose your ZIP. Its entries are listed right away; filter them by name if needed.',
         use: 'Extract one file or select several and choose Extract selected. Use Download to save the result.',
         settings: [
             [
@@ -43,22 +43,22 @@ const details: Record<
         ],
     },
     'zip-browse': {
-        action: 'Select Open ZIP to read its directory.',
+        action: 'Choose a ZIP. Its directory is read right away.',
         use: 'Filter paths, compare compressed and original sizes, or download the directory as TSV.',
         settings: [['Filter results', 'Search archive paths without reading the entry contents.']],
     },
     'file-sizes': {
-        action: 'Select Analyze files to calculate folder totals and individual file sizes.',
+        action: 'Choose files or a folder. Folder totals and file sizes are calculated right away.',
         use: 'Review the largest folders and files. Copy the results or download the report.',
         settings: [['Filter results', 'Match folder names, file paths or size labels.']],
     },
     'file-folder': {
-        action: 'Choose a folder or drop one onto Source files, then select Analyze files.',
+        action: 'Choose a folder or drop one onto Source files. It is summarized right away.',
         use: 'Review counts and sizes grouped by file extension.',
         settings: [['Filter results', 'Show only matching extensions or size labels.']],
     },
     'file-duplicates': {
-        action: 'Select Analyze files to hash files with matching sizes.',
+        action: 'Choose files or a folder. Files with matching sizes are hashed right away.',
         use: 'Review the matching paths grouped by SHA-256 and check how much space extra copies occupy.',
         settings: [['Filter results', 'Match paths, size labels or SHA-256 digests.']],
     },

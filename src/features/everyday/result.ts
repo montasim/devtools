@@ -26,7 +26,10 @@ export const result = (
 });
 export const n = (values: UtilityValues, key: string) => Number(values[key]);
 export const s = (values: UtilityValues, key: string) => String(values[key]);
-export const percent = (value: number) => displayNumber(value) + '%';
+// Two decimals read as a percentage; tiny shares keep three significant digits instead of 0%.
+export const percent = (value: number) =>
+    displayNumber(Math.abs(value) >= 1 ? Number(value.toFixed(2)) : Number(value.toPrecision(3))) +
+    '%';
 export const amount = (value: number) => {
     if (!Number.isFinite(value)) throw new Error('The projected amount is too large.');
     return value.toFixed(2);

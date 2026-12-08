@@ -65,7 +65,6 @@ import {
     VIDEO_METADATA_IMPORT_HINT,
 } from '@/features/media-metadata/import-hints';
 import {
-    isSingleTask,
     keepsInLibrary,
     TASKS,
     type TaskId,
@@ -89,6 +88,7 @@ import {
     EVEN_SPLIT,
     WORKSPACE_DROP_ZONE,
     FILE_WORKSPACE,
+    PICKER_SPLIT,
     SPLIT,
 } from './layout';
 
@@ -1512,7 +1512,7 @@ function QrSkeleton() {
 
 function CronSkeleton() {
     return (
-        <div className={SPLIT}>
+        <div className={PICKER_SPLIT}>
             <PanelShell titleW={64}>
                 <div
                     className={cn(
@@ -1573,7 +1573,8 @@ function ColorPickerSkeleton() {
             <PanelShell titleW={40}>
                 <div className="grid content-start gap-5 p-4">
                     <span className="sk h-40 rounded-xl" />
-                    <div className="flex items-center gap-2">
+                    {/* on phones the field takes the row and Pick from screen drops under it */}
+                    <div className="flex flex-wrap items-center gap-2">
                         <BarField className="sm:basis-full" />
                         <Btn w={140} />
                     </div>
@@ -1581,7 +1582,7 @@ function ColorPickerSkeleton() {
                         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
                             <span
                                 key={i}
-                                className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3"
+                                className="grid h-4 grid-cols-[5.5rem_1fr_3rem] items-center gap-3"
                             >
                                 <Bone w={56} h={8} />
                                 <Bone h={8} className="w-full" />
@@ -1809,7 +1810,10 @@ function HtmlHeadSkeleton() {
                         </div>
                     ))}
                     <Select label={37} w={166} />
-                    <Check w={108} />
+                    {/* the checkbox label's 20px line */}
+                    <span className="flex h-5 items-center">
+                        <Check w={108} />
+                    </span>
                     <TextLine w={101} />
                 </div>
             </PanelShell>
@@ -2930,12 +2934,8 @@ function networkSkeleton(task: TaskId): ReactNode {
                         }
                     />
                     <PanelShell
-                        titleW={130}
-                        settings={
-                            <span className="grid h-4 place-items-center">
-                                <Bone w={8} h={8} />
-                            </span>
-                        }
+                        // Title and its count
+                        titleW={134}
                         flush
                     >
                         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -3015,7 +3015,10 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     </div>
                     <div className={cn('border-y', LINE)}>
                         <Bar actions={<Btn w={83} />}>
-                            <Bone w={62} h={12} />
+                            {/* the heading's 20px line, so the items below don't move on phones */}
+                            <span className="flex h-5 items-center">
+                                <Bone w={62} h={12} />
+                            </span>
                         </Bar>
                         <div className="grid gap-2 p-4">
                             <div className="flex items-end gap-2">
@@ -3985,26 +3988,20 @@ function labelWidth(text: string, bold: boolean) {
 }
 
 /**
- * The task bar in outline, by the same rules as TaskToolbar: one chip per task (the current one
- * tinted; no lone chip beside API; text only on phones), "More" while tasks are left for its menu,
- * Save · Share at the right, and on phones the dots button (or Save · Share on Share and Shortener).
+ * The task bar in outline, by the same rules as TaskToolbar: Guide and API (the current one tinted),
+ * Save · Share at the right, then the Workspace · Compare switch (icons only below md).
  */
 export function ToolbarSkeleton({ task, library }: { task: TaskId; library: boolean }) {
     const tool = toolOf(task);
-    const single = isSingleTask(tool.id);
-    if (single && !library && !tool.compareTask && !guideFor(task)) return null;
+    if (!library && !tool.compareTask && !guideFor(task)) return null;
     const api = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
-    const chips = tool.quick.includes(task) || task === api ? tool.quick : [...tool.quick, task];
-    const more = toolOrder(tool.id).some((id) => id !== api && !chips.includes(id));
-    const lone =
-        !single && !tool.compareTask && toolOrder(tool.id).filter((id) => id !== api).length === 1;
-    const noChips = single || lone;
-    const phoneButtons = tool.id === 'share' || tool.id === 'url-shortener';
-    const quiet = (w: number, active = false) => (
+    // Every control is 32px; on phones a 32px square (icon only). Guide and API are borderless.
+    const button = (w: number, active = false, quiet = false) => (
         <span
+            style={{ '--w': `${w}px` } as CSSProperties}
             className={cn(
-                '-ml-1 flex h-8 w-[34px] shrink-0 items-center gap-1.5 rounded-md px-2.5',
-                w === 74 ? 'sm:w-[74px]' : 'sm:w-[60px]',
+                'flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg sm:w-(--w) sm:justify-start sm:px-2.5',
+                !quiet && ['border', LINE],
                 active && 'bg-brand-50 dark:bg-brand-500/10',
             )}
         >
@@ -4020,78 +4017,36 @@ export function ToolbarSkeleton({ task, library }: { task: TaskId; library: bool
                 LINE,
             )}
         >
-            <div className="flex h-12 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+            <div className="flex h-12 items-center gap-2 px-3 sm:px-4">
                 {guideFor(task) && (
                     <>
-                        {quiet(74)}
-                        {api && quiet(60, task === api)}
-                        {!noChips && (
-                            <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
-                        )}
+                        {button(74, false, true)}
+                        {api && button(60, task === api, true)}
                     </>
                 )}
-                {!noChips && (
-                    <div className="flex min-w-0 items-center gap-1">
-                        <div className="flex min-w-0 items-center gap-1 overflow-hidden">
-                            {chips.map((id) => {
-                                const active = id === task;
-                                return (
-                                    <span
-                                        key={id}
-                                        className={cn(
-                                            'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5',
-                                            active &&
-                                                'bg-brand-50 ring-1 ring-brand-200 ring-inset dark:bg-brand-500/10 dark:ring-brand-500/30',
-                                        )}
-                                    >
-                                        <Bone w={14} h={14} className="rounded max-sm:hidden" />
-                                        <Bone w={labelWidth(TASKS[id].label, active)} h={8} />
-                                    </span>
-                                );
-                            })}
-                        </div>
-                        {more && (
-                            <span className="flex h-8 w-[70px] shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-300 px-2.5 dark:border-white/15">
-                                <Bone h={8} className="flex-1" />
-                                <Bone w={10} h={6} />
-                            </span>
-                        )}
-                    </div>
-                )}
                 {library ? (
-                    <span
-                        className={cn(
-                            'ml-auto shrink-0 items-center gap-2',
-                            phoneButtons ? 'flex' : 'hidden sm:flex',
-                        )}
-                    >
-                        <Btn w={70} />
-                        {task !== 'text-share' && <Btn w={75} />}
+                    <span className="ml-auto flex shrink-0 items-center gap-2">
+                        {button(70)}
+                        {task !== 'text-share' && button(75)}
                     </span>
                 ) : (
-                    <span className="ml-auto hidden sm:block" />
-                )}
-                {/* Phones: the Actions menu's dots button */}
-                {(library || tool.compareTask) && !phoneButtons && (
-                    <span
-                        className={cn(
-                            'ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg border sm:hidden',
-                            LINE,
-                        )}
-                    >
-                        <Bone w={3} h={12} />
-                    </span>
+                    <span className="ml-auto" />
                 )}
                 {tool.compareTask && (
                     <>
                         {library && (
-                            <span className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block dark:bg-white/10" />
+                            <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
                         )}
-                        <span className="hidden h-8 w-[201px] shrink-0 items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 sm:flex dark:bg-white/5">
-                            <span className="h-7 w-[105px] rounded-md bg-white shadow-xs dark:bg-white/10" />
-                            <span className="flex h-7 flex-1 items-center gap-1.5 px-2.5">
+                        <span
+                            className={cn(
+                                'flex h-8 w-[74px] shrink-0 items-center gap-0.5 rounded-lg border bg-slate-100 p-0.5 md:w-[203px] dark:bg-white/5',
+                                LINE,
+                            )}
+                        >
+                            <span className="h-[26px] w-[34px] rounded-md md:w-[105px] bg-white shadow-xs dark:bg-white/10" />
+                            <span className="flex h-[26px] flex-1 items-center gap-1.5 px-2.5">
                                 <Bone w={14} h={14} className="rounded" />
-                                <Bone h={8} className="flex-1" />
+                                <Bone h={8} className="hidden flex-1 md:block" />
                             </span>
                         </span>
                     </>

@@ -138,24 +138,23 @@ export default function StopwatchPage({ operation }: { operation: Operation }) {
                     >
                         {active ? 'Pause' : paused ? 'Resume' : 'Start'}
                     </Button>
-                    {!isTimer && (
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!running}
-                            onClick={() => apply('lap')}
-                        >
+                    {/* Lap and Reset appear once they can do something. */}
+                    {!isTimer && running && (
+                        <Button size="sm" variant="outline" onClick={() => apply('lap')}>
                             Lap
                         </Button>
                     )}
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={isTimer ? !timerStarted : !running && !state.elapsed}
-                        onClick={isTimer ? () => setTimer(emptyStopwatch()) : () => apply('reset')}
-                    >
-                        Reset
-                    </Button>
+                    {(isTimer ? timerStarted : running || !!state.elapsed) && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={
+                                isTimer ? () => setTimer(emptyStopwatch()) : () => apply('reset')
+                            }
+                        >
+                            Reset
+                        </Button>
+                    )}
                 </Bar>
                 {isTimer && (
                     <fieldset className="flex flex-col items-center gap-3 px-3 pt-5">

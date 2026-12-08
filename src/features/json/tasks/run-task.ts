@@ -782,7 +782,7 @@ export function runTask(
                 filename: 'schema.mmd',
                 keptInput: diagram.input,
                 mime: 'text/plain',
-                meta: `${diagram.entities.length} tables · ${diagram.relations.length} foreign keys`,
+                meta: `${diagram.entities.length} tables · ${diagram.relations.length} foreign ${diagram.relations.length === 1 ? 'key' : 'keys'}`,
             };
         }
         case 'sql-format': {

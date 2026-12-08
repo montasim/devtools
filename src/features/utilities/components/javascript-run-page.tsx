@@ -55,11 +55,10 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
                 setText={setSource}
                 placeholder="Enter JavaScript. Top-level await is supported."
                 action={
-                    <>
+                    running ? (
                         <Button
                             size="sm"
                             variant="outline"
-                            disabled={!running}
                             onClick={() => {
                                 stop.current?.();
                                 setRunning(false);
@@ -68,6 +67,7 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
                         >
                             Stop
                         </Button>
+                    ) : (
                         <Button
                             size="sm"
                             variant="primary"
@@ -77,7 +77,7 @@ export default function JavaScriptRunPage({ operation }: { operation: Operation 
                         >
                             Run
                         </Button>
-                    </>
+                    )
                 }
             />
             <Panel

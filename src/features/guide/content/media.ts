@@ -80,7 +80,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Choose a task',
-                body: 'Open an audio, video, recording or generation task from the task bar.',
+                body: 'Open an audio, video, recording or generation task from the tool navigation.',
             },
             { title: 'Review the result', body: 'Preview the result before downloading it.' },
         ],
@@ -110,7 +110,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           title: 'Open the source',
                           body:
                               slug === 'audio-join'
-                                  ? 'Drop or import at least two audio files. Expand the source file list and use its arrows to set playback order.'
+                                  ? 'Drop or import at least two audio files. Use the arrows in the source file list to set playback order.'
                                   : video
                                     ? 'Drop a local video into the workspace or choose it with Import.'
                                     : VIDEO_AUDIO.includes(slug)

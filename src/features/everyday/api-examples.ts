@@ -1,5 +1,5 @@
 export const utilityExamples: Record<string, string> = {
-    margin: 'Profit: 40.00\nProfit margin: 40%\nMarkup: 66.6666666667%',
+    margin: 'Profit: 40.00\nProfit margin: 40%\nMarkup: 66.67%',
     markup: 'Selling price: 75.00\nProfit: 15.00',
     'break-even':
         'Break-even units: 25\nRevenue at whole units: 2500.00\nExact break-even revenue: 2500.00\nContribution per unit: 40.00',
@@ -9,8 +9,8 @@ export const utilityExamples: Record<string, string> = {
     roas: 'ROAS: 4.00×\nRevenue as a share of ad spend: 400%',
     'conversion-rate': 'Conversion rate: 2.5%',
     ctr: 'CTR: 5%',
-    cpm: 'CPM: 100.0000',
-    cpc: 'CPC: 2.0000',
+    cpm: 'CPM: 100.00',
+    cpc: 'CPC: 2.00',
     measure: 'Feet: 3.28083989501',
     length: 'Feet: 3.28083989501',
     weight: 'Pounds: 2.20462262185',
@@ -45,14 +45,14 @@ export const utilityExamples: Record<string, string> = {
     'simple-interest': 'Interest: 250.00\nFinal balance: 1250.00',
     sip: 'Future value: 6800.61\nTotal contributed: 6000.00\nInvestment growth: 800.61',
     inflation:
-        'Equivalent future price: 127.63\nFuture amount in today’s money: 78.35\nCumulative change: 27.62815625%',
+        'Equivalent future price: 127.63\nFuture amount in today’s money: 78.35\nCumulative change: 27.63%',
     'savings-goal':
         'Months to target: 74\nMonthly deposit for selected term: 128.17\nSelected term (months): 60',
     'rule-of-72': 'Rule of 72 (years): 12\nExact doubling time (years): 11.8956610459',
     'unit-price': 'Pack A per g: 0.007\nPack B per g: 0.006\nBetter value: Pack B',
     'sales-tax': 'Before tax: 100.00\nTax: 10.00\nIncluding tax: 110.00',
     salary: 'Hourly: 25.00\nWeekly: 1000.00\nMonthly: 4333.33\nAnnual: 52000.00',
-    roi: 'Net return: 250.00\nROI: 25%\nAnnualized ROI: 11.803398875%',
+    roi: 'Net return: 250.00\nROI: 25%\nAnnualized ROI: 11.8%',
     freelance: 'Annual revenue needed: 80000.00\nHourly rate: 69.57\nDay rate: 417.39',
     'time-calculator': 'Duration: 02:15:00\nTotal seconds: 8100\nISO 8601: PT2H15M',
     resolution:

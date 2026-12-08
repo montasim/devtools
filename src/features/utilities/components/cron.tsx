@@ -17,7 +17,7 @@ import {
     type FieldMode,
 } from '@legacy/cron/utils/cron-operations';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Panel, SPLIT } from '@/features/security/components/security-ui';
+import { BarSelect, Panel, PICKER_SPLIT } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
 
@@ -223,7 +223,7 @@ export default function Cron({ operation }: { operation: Operation }) {
         setExpr(configToExpression({ ...config, [key]: c }));
     };
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={PICKER_SPLIT}>
             <Panel fill title="Schedule">
                 <Section title="Presets">
                     <div data-guide="cron-presets" className="px-4 py-3">

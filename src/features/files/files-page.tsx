@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +13,7 @@ import { Bar, EVEN_SPLIT, FILE_WORKSPACE } from '@/features/security/components/
 import { ToolError } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { saveFile } from '@/lib/download';
 
 import { processImages, contactSheet } from './file-images';
 import { FileInput } from './file-input';
@@ -92,7 +94,21 @@ async function runFiles(
         case 'zip-extract':
         case 'zip-browse': {
             const archive = await readZip(first);
-            return { rows: [], archive };
+            const files = archive.entries.filter((entry) => !entry.directory);
+            const total = (key: 'size' | 'packed') =>
+                sizeLabel(files.reduce((sum, entry) => sum + entry[key], 0));
+            return {
+                rows: [],
+                archive,
+                summary: files.length
+                    ? files.length +
+                      (files.length === 1 ? ' file · ' : ' files · ') +
+                      total('size') +
+                      ' · ' +
+                      total('packed') +
+                      ' compressed'
+                    : undefined,
+            };
         }
         case 'zip-create':
         case 'file-rename': {
@@ -110,6 +126,12 @@ async function runFiles(
                 task !== 'zip-create' || options.compress,
             );
             return {
+                summary:
+                    file.name +
+                    ' · ' +
+                    sources.length +
+                    (sources.length === 1 ? ' file · ' : ' files · ') +
+                    sizeLabel(file.size),
                 rows: sources.map(({ path, file }, i) => ({
                     name: paths[i],
                     detail: path + ' · ' + sizeLabel(file.size),
@@ -121,7 +143,7 @@ async function runFiles(
         case 'file-sizes': {
             const summary =
                 sources.length +
-                ' files · ' +
+                (sources.length === 1 ? ' file · ' : ' files · ') +
                 sizeLabel(sources.reduce((bytes, entry) => bytes + entry.file.size, 0));
             const groups = summarizeFiles(sources, task === 'file-folder' ? 'type' : 'folder');
             return {
@@ -130,7 +152,13 @@ async function runFiles(
                     task === 'file-folder'
                         ? groups
                         : [
-                              ...groups.map((group) => ({ ...group, name: group.name + '/' })),
+                              ...groups.map((group) => ({
+                                  ...group,
+                                  name:
+                                      group.name === 'Top-level files'
+                                          ? group.name
+                                          : group.name + '/',
+                              })),
                               ...sources
                                   .map(({ file, path }) => ({
                                       name: path,
@@ -148,11 +176,12 @@ async function runFiles(
                 0,
             );
             return {
-                summary:
-                    groups.length +
-                    ' duplicate groups · ' +
-                    sizeLabel(reclaimable) +
-                    ' in extra copies',
+                summary: !groups.length
+                    ? undefined
+                    : groups.length +
+                      (groups.length === 1 ? ' duplicate group · ' : ' duplicate groups · ') +
+                      sizeLabel(reclaimable) +
+                      ' in extra copies',
                 rows: groups.flatMap(({ digest, members }, index) => [
                     {
                         name: 'Group ' + (index + 1),
@@ -225,6 +254,9 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
     const zipWork = archiveReader(task);
     const configurable = task === 'zip-create' || task === 'file-rename' || imageBatchTask(task);
     const hex = task === 'file-hex';
+    // Reading and summarizing is instant: show the result as soon as files are chosen.
+    const auto = !hex && !configurable;
+    const enough = (list: SourceFile[]) => list.length >= (task === 'file-compare' ? 2 : 1);
     useEffect(() => () => workRef.current?.abort(), []);
 
     function invalidate() {
@@ -270,6 +302,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
         }
         invalidate();
         setSources(next);
+        if (auto && enough(next)) run(next);
     }
 
     let paths: string[] = [];
@@ -296,12 +329,12 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
         }
     }
 
-    function run() {
+    function run(list: SourceFile[] = sources) {
         setExtracted(undefined);
         setSelected(new Set());
         setQuery('');
         void perform(async (signal) => {
-            const next = await runFiles(task, sources, options, paths, signal);
+            const next = await runFiles(task, list, options, paths, signal);
             if (signal.aborted) return;
             setResult(next);
             setVersion((value) => value + 1);
@@ -342,7 +375,8 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                     .join('\n')
               : '';
     const formats = outputFiles.map(downloadFile);
-    if (report && !formats.length)
+    // The extractor's download is the extracted file; its listing lives in Archive Browser.
+    if (report && !formats.length && task !== 'zip-extract')
         formats.push(
             downloadFile(localText(zipWork ? 'zip-entries.tsv' : 'file-report.txt', report)),
         );
@@ -364,7 +398,13 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                         ? 'Detect file type'
                         : 'Analyze files';
     const action = (
-        <Button variant="primary" size="sm" className="btn-accent" disabled={!canRun} onClick={run}>
+        <Button
+            variant="primary"
+            size="sm"
+            className="btn-accent"
+            disabled={!canRun}
+            onClick={() => run()}
+        >
             {actionLabel}
         </Button>
     );
@@ -378,7 +418,11 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                 archive.start,
                 signal,
             );
-            if (!signal.aborted) setExtracted(file);
+            if (signal.aborted) return;
+            setExtracted(file);
+            // Extract means save: no second trip to the header's Download.
+            saveFile(file, file.name);
+            toast.success('Downloaded ' + file.name);
         });
     }
 
@@ -479,7 +523,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                                 role="status"
                                 className="border-b border-slate-100 px-4 py-2 text-sm text-brand-700 dark:border-white/10 dark:text-brand-300"
                             >
-                                Ready to download · {extracted.name}
+                                Downloaded {extracted.name} · use Download to save it again
                             </div>
                         )}
                         {result?.summary && (
@@ -598,7 +642,9 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                                     ? 'Choose a source file to view its bytes.'
                                     : task === 'file-compare' && sources.length === 1
                                       ? 'Choose the second file to compare.'
-                                      : 'Choose your files to get started.'}
+                                      : singleFileTask(task)
+                                        ? 'Choose a file to get started.'
+                                        : 'Choose your files to get started.'}
                             </Empty>
                         )}
                     </Motion>
@@ -610,12 +656,13 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
             <FileInput
                 task={task}
                 sources={sources}
-                actions={!hex && !configurable && (canRun || result) ? action : undefined}
                 onAdd={add}
                 onError={setError}
                 onRemove={(index) => {
+                    const next = sources.filter((_, current) => current !== index);
                     invalidate();
-                    setSources(sources.filter((_, current) => current !== index));
+                    setSources(next);
+                    if (auto && enough(next)) run(next);
                 }}
                 render={image ? renderResult : undefined}
             />

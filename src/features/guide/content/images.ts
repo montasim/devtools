@@ -190,7 +190,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                             : slug === 'extract-images'
                               ? 'Choose or drop a local PDF.'
                               : moving.has(slug)
-                                ? 'Choose or drop your images. Expand the source file list and use the arrow buttons to arrange them.'
+                                ? 'Choose or drop your images. Use the arrow buttons in the source file list to arrange them.'
                                 : 'Choose or drop the image files you want to work with.',
                     target: tour ? 'image-source' : undefined,
                 },

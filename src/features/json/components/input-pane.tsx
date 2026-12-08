@@ -137,12 +137,12 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
                         onClick={onImport}
                         title="Import from your computer or a URL (Ctrl+O)"
                     />
-                    <PaneDivider className="hidden sm:block" />
-                    <PaneClearButton
-                        onClick={() => ws.clear('a')}
-                        disabled={!ws.text}
-                        title="Clear input"
-                    />
+                    {ws.text && (
+                        <>
+                            <PaneDivider className="hidden sm:block" />
+                            <PaneClearButton onClick={() => ws.clear('a')} title="Clear input" />
+                        </>
+                    )}
                 </div>
             }
             value={ws.text}

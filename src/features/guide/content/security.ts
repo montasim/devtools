@@ -114,7 +114,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
         ],
         tips: [
-            'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password, and generated passwords are not added to Recent.',
+            'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password. From the generators they keep the settings, and reopening one makes a fresh set; generated passwords are never saved, shared or added to Recent.',
             'bcrypt only uses the first 72 bytes, so longer passwords are refused: choose Argon2 for those.',
         ],
     },
@@ -366,7 +366,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Pick the kind',
-                body: 'UUID, ULID or Nano ID, from the task bar. A new batch appears straight away.',
+                body: 'UUID, ULID or Nano ID, from the tool navigation. A new batch appears straight away.',
             },
             {
                 title: 'Set it up',

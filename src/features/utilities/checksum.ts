@@ -93,7 +93,8 @@ export function crc(bytes: Uint8Array, preset: CrcPreset): string {
         .toUpperCase();
 }
 export function luhnCheckDigit(input: string): string {
-    if (!/^\d+$/.test(input)) throw new Error('Enter digits only, without spaces or punctuation.');
+    if (!/^\d+$/.test(input))
+        throw new Error('Enter digits only. Spaces and dashes between groups are fine.');
     let sum = 0;
     for (let i = input.length - 1, double = true; i >= 0; i--, double = !double) {
         let digit = Number(input[i]);
@@ -120,9 +121,11 @@ export function checksum(
 }
 
 export function luhnResult(input: string, mode: 'generate' | 'validate') {
+    // Card and account numbers are usually written in groups: 4111 1111 1111 1111.
+    const digits = input.trim().replace(/[ -]/g, '');
     return mode === 'generate'
-        ? { checkDigit: luhnCheckDigit(input) }
-        : { valid: luhnValid(input) };
+        ? { checkDigit: luhnCheckDigit(digits) }
+        : { valid: luhnValid(digits) };
 }
 
 export function luhnValid(input: string): boolean {

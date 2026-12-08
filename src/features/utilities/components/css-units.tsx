@@ -118,6 +118,7 @@ export default function CssUnits({ operation }: { operation: Operation }) {
                 />
                 <NumberField
                     label="Viewport"
+                    ariaLabel="Viewport width"
                     value={vw}
                     onChange={setVw}
                     min={1}
@@ -127,6 +128,7 @@ export default function CssUnits({ operation }: { operation: Operation }) {
                 <span className="text-xs text-slate-400">×</span>
                 <NumberField
                     label=""
+                    ariaLabel="Viewport height"
                     value={vh}
                     onChange={setVh}
                     min={1}

@@ -8,7 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { RefObject } from 'react';
 
 import type { WorkspaceModel } from '../hooks/use-workspace';
-import type { TaskId } from '../tasks/registry';
+import { INPUT_COPY, type TaskId } from '../tasks/registry';
 import { sizeLabel } from '../tasks/run-task';
 import { type CodeEditorHandle, editorColour } from './code-editor';
 import {
@@ -48,6 +48,11 @@ export function CompareInputs({
     onToggleFull,
 }: CompareInputsProps) {
     const readB = ws.readB;
+    // JSON keeps its hint; other formats show their own example instead of a JSON one.
+    const hint = (side: string) =>
+        ws.def.input === 'json'
+            ? `{ "paste": "the ${side} version here" }`
+            : INPUT_COPY[ws.def.input].placeholder;
     const statusB: InputStatus =
         !readB || readB.status === 'empty'
             ? { tone: 'idle', label: 'Waiting for the changed version' }
@@ -92,18 +97,21 @@ export function CompareInputs({
                             label="Import original version (A)"
                             title="Import from your computer or a URL (Ctrl+O)"
                         />
-                        <PaneDivider className="hidden @min-[60rem]/workspace:block" />
-                        <PaneClearButton
-                            onClick={() => ws.clear('a')}
-                            disabled={!ws.text}
-                            title="Clear input"
-                        />
+                        {ws.text && (
+                            <>
+                                <PaneDivider className="hidden @min-[60rem]/workspace:block" />
+                                <PaneClearButton
+                                    onClick={() => ws.clear('a')}
+                                    title="Clear input"
+                                />
+                            </>
+                        )}
                     </div>
                 }
                 value={ws.text}
                 aiSource={ws.tool.id === 'json' ? 'original JSON' : undefined}
                 onChange={ws.setText}
-                placeholder='{ "paste": "the older version here" }'
+                placeholder={hint('older')}
                 colour={editorColour(ws.def.input)}
                 status={inputStatus(ws)}
                 meta={sizeLabel(ws.text)}
@@ -119,15 +127,17 @@ export function CompareInputs({
                 aria-label="Compare actions"
                 className="flex shrink-0 items-center justify-center gap-2 border-y border-slate-200 bg-slate-50 px-3 py-2 md:flex-col md:border-x md:border-y-0 md:px-2 dark:border-white/10 dark:bg-white/[0.02]"
             >
-                <button
-                    type="button"
-                    className={roundBtn}
-                    onClick={ws.swap}
-                    title="Swap original (A) and changed (B) — Alt+S"
-                    aria-label="Swap A and B"
-                >
-                    <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={16} />
-                </button>
+                {(ws.text || ws.compareB) && (
+                    <button
+                        type="button"
+                        className={roundBtn}
+                        onClick={ws.swap}
+                        title="Swap original (A) and changed (B) — Alt+S"
+                        aria-label="Swap A and B"
+                    >
+                        <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={16} />
+                    </button>
+                )}
                 <button
                     type="button"
                     className={roundBtn}
@@ -168,18 +178,18 @@ export function CompareInputs({
                             label="Import changed version (B)"
                             title="Import the changed version (B) from your computer or a URL"
                         />
-                        <PaneDivider className="hidden @min-[60rem]/workspace:block" />
-                        <PaneClearButton
-                            onClick={() => ws.clear('b')}
-                            disabled={!ws.compareB}
-                            label="Clear B"
-                        />
+                        {ws.compareB && (
+                            <>
+                                <PaneDivider className="hidden @min-[60rem]/workspace:block" />
+                                <PaneClearButton onClick={() => ws.clear('b')} label="Clear B" />
+                            </>
+                        )}
                     </>
                 }
                 value={ws.compareB}
                 aiSource={ws.tool.id === 'json' ? 'changed JSON' : undefined}
                 onChange={ws.setCompareB}
-                placeholder='{ "paste": "the newer version here" }'
+                placeholder={hint('newer')}
                 colour={editorColour(ws.def.input)}
                 status={statusB}
                 compactStatus

@@ -28,6 +28,8 @@ const delay = (i: number) => `${Math.min(i, 4) * 30}ms`;
 export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProps) {
     const main = formats[0];
     if (!main) return null;
+    // One format: a "more formats" menu would only repeat the button.
+    const single = formats.length === 1;
     const formatTrigger = (
         <Button
             variant="primary"
@@ -45,15 +47,15 @@ export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProp
             <Button
                 variant="primary"
                 size="icon-sm"
-                className="split-l"
+                className={single ? undefined : 'split-l'}
                 disabled={disabled}
                 onClick={() => onPick(main)}
-                title="Download result"
+                title={single ? 'Download .' + fileExt(main.file) : 'Download result'}
                 aria-label="Download"
             >
                 <HugeiconsIcon icon={Download01Icon} size={14} className="nudge nudge-down" />
             </Button>
-            {disabled ? (
+            {single ? null : disabled ? (
                 formatTrigger
             ) : (
                 <DropdownMenu>

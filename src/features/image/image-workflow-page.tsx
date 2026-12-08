@@ -321,6 +321,11 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const canMark = usesRegion(slug) && Boolean(files[0]);
     const sourcePreview = useImageUrl(!automatic && !pdf && !result ? files[0] : undefined);
     const run = () => setManual({ files, values, regions, password });
+    const actionLabel = pdf
+        ? 'Extract images'
+        : slug === 'gif-maker'
+          ? 'Build GIF'
+          : 'Process images';
     const action = !automatic && slug !== 'viewer' && (
         <Button
             variant="primary"
@@ -329,7 +334,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
             disabled={!ready || busy}
             onClick={run}
         >
-            {pdf ? 'Extract images' : slug === 'gif-maker' ? 'Build GIF' : 'Process images'}
+            {actionLabel}
         </Button>
     );
 
@@ -648,6 +653,10 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                 <Output result={result} />
                             ) : files.length < minimumFiles(slug) ? (
                                 upload
+                            ) : action && files.length > 1 ? (
+                                <Empty task={task} title="Ready when you are">
+                                    Adjust the settings, then select {actionLabel}.
+                                </Empty>
                             ) : action ? (
                                 sourcePreview && (
                                     <img

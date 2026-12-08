@@ -10,9 +10,17 @@ import { cn } from '@/lib/utils';
 
 /**
  * Input card | result card, filling the window like the JSON workspace; one above the other on
- * narrow screens.
+ * narrow screens, where the input card keeps its full height (a form never hides its button in a
+ * squeezed scroll box) and the result card takes the rest.
  */
 export const SPLIT =
+    'flex h-full min-h-[360px] flex-col gap-3 *:min-h-[320px] *:flex-1 *:first:flex-none @min-[70rem]/workspace:grid @min-[70rem]/workspace:grid-cols-2';
+
+/**
+ * For builders where every tap changes the result (cron): on narrow screens both cards share the
+ * window, the builder scrolling inside its card, so the result stays in view.
+ */
+export const PICKER_SPLIT =
     'grid h-full min-h-[360px] gap-3 @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]';
 
 export const EVEN_SPLIT =
@@ -24,7 +32,8 @@ export const FILE_WORKSPACE =
 
 export const WORKSPACE_DROP_ZONE = 'my-4 mx-auto w-[calc(100%-2rem)] max-w-2xl';
 
-export const DOCUMENT_SPLIT = SPLIT + ' @min-[58rem]/workspace:grid-cols-2';
+export const DOCUMENT_SPLIT =
+    SPLIT + ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2';
 
 export const SHARE_PANES =
     'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';

@@ -25,7 +25,7 @@ export function RemoveSourceFile({ name, onRemove }: { name: string; onRemove: (
 export function SourceFileList({ count, children }: { count: number; children: ReactNode }) {
     if (count < 2) return children;
     return (
-        <details className="shrink-0 border-b border-slate-100 dark:border-white/10">
+        <details open className="shrink-0 border-b border-slate-100 dark:border-white/10">
             <summary className="cursor-pointer px-4 py-2 text-sm text-slate-700 dark:text-slate-300">
                 {count} source files
             </summary>

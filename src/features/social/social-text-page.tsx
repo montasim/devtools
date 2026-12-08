@@ -245,12 +245,8 @@ export default function SocialTextPage({
                 settings={controls}
                 actions={
                     <>
-                        {linkTool && (
-                            <PaneClearButton
-                                label="Clear URL"
-                                onClick={() => setValue('')}
-                                disabled={!value}
-                            />
+                        {linkTool && value && (
+                            <PaneClearButton label="Clear URL" onClick={() => setValue('')} />
                         )}
                         {operation.result && (
                             <ResultActions
