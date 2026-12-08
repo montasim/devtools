@@ -48,14 +48,7 @@ import {
 import { isPrivacyTask, isRandomTask } from '@/features/security/parity-specs';
 import { isCsvDataTask, isStatsTask } from '@/features/data-tools/specs';
 import { folderTask, imageBatchTask, isLocalFilesTask } from '@/features/files/specs';
-import {
-    EDIT_PDF,
-    defaultsForPdf,
-    pdfVisibleFields,
-    READ_PDF,
-    isPdfWorkflow,
-    pdfWorkflowSlug,
-} from '@/features/pdf/pdf-workflows';
+import { EDIT_PDF, READ_PDF, isPdfWorkflow, pdfWorkflowSlug } from '@/features/pdf/pdf-workflows';
 import {
     isMediaGenerator,
     isMediaTask,
@@ -64,14 +57,13 @@ import {
     mediaFields,
     mediaSlug,
 } from '@/features/media/media-workflows';
+import { imageFields, imageWorkflowSlug, isImageWorkflow } from '@/features/image/image-workflows';
+import { JQ_FLAGS } from '@/features/jq/jq';
+import { BOX, FIELD } from '@/features/json/components/quick-input';
 import {
-    AUTOMATIC_IMAGE_TASKS,
-    imageDefaults,
-    imageEffect,
-    imageSettingsLayout,
-    imageWorkflowSlug,
-    isImageWorkflow,
-} from '@/features/image/image-workflows';
+    IMAGE_METADATA_IMPORT_HINT,
+    VIDEO_METADATA_IMPORT_HINT,
+} from '@/features/media-metadata/import-hints';
 import {
     isSingleTask,
     keepsInLibrary,
@@ -93,7 +85,7 @@ import {
     SHARE_PANES,
     SHORTENER_HISTORY,
     SHORTENER_PANES,
-    DOCUMENT_EDITOR_HEIGHT,
+    DOCUMENT_SPLIT,
     EVEN_SPLIT,
     WORKSPACE_DROP_ZONE,
     FILE_WORKSPACE,
@@ -194,13 +186,13 @@ function FileDropSkeleton({
     hint = true,
 }: {
     className?: string;
-    hint?: boolean;
+    hint?: boolean | string;
 }) {
     return (
         <div
             aria-hidden="true"
             className={cn(
-                'flex shrink-0 flex-col items-center gap-2 rounded-xl border-2 border-dashed py-5',
+                'flex min-w-0 shrink-0 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5',
                 LINE,
                 className,
             )}
@@ -212,8 +204,14 @@ function FileDropSkeleton({
                 <Bone w={148} h={10} />
             </div>
             {hint && (
-                <div className="grid h-4 max-w-full place-items-center">
-                    <Bone w={104} h={8} />
+                <div
+                    className={cn(
+                        'relative grid min-h-4 max-w-full place-items-center text-center text-xs',
+                        typeof hint !== 'string' && 'w-[104px]',
+                    )}
+                >
+                    {typeof hint === 'string' && <span className="invisible">{hint}</span>}
+                    <Bone w={104} h={8} className="absolute max-w-full" />
                 </div>
             )}
         </div>
@@ -236,12 +234,57 @@ function Select({ label, w }: { label?: number; w: number }) {
     );
 }
 
+function ToolSettingSkeleton({
+    field,
+    inputWidth = 176,
+}: {
+    field: { kind: string; label: string; initial: string | number };
+    inputWidth?: number;
+}) {
+    const fixed = field.kind === 'number' || field.kind === 'choice';
+    return (
+        <div className={cn('flex min-w-0 items-center gap-2 text-xs', !fixed && 'flex-wrap')}>
+            <span className="relative grid place-items-center whitespace-nowrap">
+                <span className="invisible">{field.label}</span>
+                <Bone h={8} className="absolute w-full" />
+            </span>
+            {field.kind === 'color' && <Btn w={36} />}
+            {field.kind === 'choice' ? (
+                <span
+                    className={cn(
+                        'relative grid h-8 place-items-center rounded-lg border pr-9 pl-3',
+                        LINE,
+                    )}
+                >
+                    <span className="invisible">{field.initial}</span>
+                    <Bone h={8} className="absolute left-3 w-1/4" />
+                    <Bone w={8} h={6} className="absolute right-3" />
+                </span>
+            ) : field.kind === 'multiline' ? (
+                <div className={cn('h-12 w-64 max-w-full rounded-lg border', LINE)} />
+            ) : (
+                <Btn
+                    w={field.kind === 'number' ? 84 : field.kind === 'color' ? 112 : inputWidth}
+                    icon={false}
+                />
+            )}
+        </div>
+    );
+}
+
 /** A checkbox and its label. */
-function Check({ w }: { w: number }) {
+function Check({ w, label }: { w?: number; label?: string }) {
     return (
         <span aria-hidden className="flex shrink-0 items-center gap-1.5">
             <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
-            <Bone w={w} h={8} />
+            {label ? (
+                <span className="relative grid place-items-center text-xs whitespace-nowrap">
+                    <span className="invisible">{label}</span>
+                    <Bone h={8} className="absolute w-full" />
+                </span>
+            ) : (
+                <Bone w={w} h={8} />
+            )}
         </span>
     );
 }
@@ -312,10 +355,45 @@ function CardShell({ children }: { children: ReactNode }) {
     return <div className={cn(SHELL, 'h-full min-h-[360px]')}>{children}</div>;
 }
 
-function CenteredFileDropSkeleton({ compact = false }: { compact?: boolean } = {}) {
+function CenteredFileDropSkeleton({
+    compact = false,
+    hint,
+}: { compact?: boolean; hint?: string } = {}) {
     return (
         <div className={compact ? 'flex' : 'flex min-h-64 flex-1 items-center'}>
-            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} hint={hint} />
+        </div>
+    );
+}
+
+/** Before import, the workspace only shows the actions that can supply its source. */
+function FileIntakeSkeleton({
+    titleW,
+    label,
+    hint,
+    camera,
+    children,
+}: {
+    titleW: number;
+    label?: string;
+    hint?: string;
+    camera?: boolean;
+    children?: ReactNode;
+}) {
+    return (
+        <div className={cn(FILE_WORKSPACE, label && 'sec-skeleton')} aria-label={label}>
+            <PanelShell
+                titleW={titleW}
+                actions={
+                    <>
+                        {camera && <Btn w={142} />}
+                        <IconBtn quiet />
+                    </>
+                }
+            >
+                {children}
+                <CenteredFileDropSkeleton hint={hint} />
+            </PanelShell>
         </div>
     );
 }
@@ -329,7 +407,7 @@ function PanelShell({
     flush,
     children,
 }: {
-    titleW: number;
+    titleW: number | string;
     actions?: ReactNode;
     settings?: ReactNode;
     footer?: ReactNode;
@@ -337,7 +415,7 @@ function PanelShell({
     children: ReactNode;
 }) {
     return (
-        <div className={SHELL} data-workspace-panel>
+        <div className={cn(SHELL, 'flex-1')} data-workspace-panel>
             <div className={cn('shrink-0 border-b', LINE)}>
                 <div className={PANEL_HEADER_ROW}>
                     <TextLine w={titleW} />
@@ -375,7 +453,7 @@ function EmptyState({
 }) {
     const count = Math.max(lines, phoneLines);
     const state = (
-        <div className="grid min-h-0 flex-1 place-items-center p-8">
+        <div className="grid min-h-0 flex-1 place-items-center p-4 sm:p-8">
             <div className="flex w-full max-w-sm flex-col items-center">
                 <span className="flex h-[104px] w-[180px] items-center justify-center">
                     <span className="sk h-20 w-[78px] rounded-xl" />
@@ -428,7 +506,6 @@ function Editor({
     header,
     meta,
     footer,
-    clearOnly,
     fill,
     className,
 }: {
@@ -444,8 +521,6 @@ function Editor({
     meta?: number;
     /** Controls under the editor (a key field…), as TextPane's footer. */
     footer?: ReactNode;
-    /** TextPane's own header: only Clear (no Import), then the action. */
-    clearOnly?: boolean;
     /** Share the height with the panes beside it (stacked TextPanes). */
     fill?: boolean;
     className?: string;
@@ -454,9 +529,8 @@ function Editor({
     const buttons = (
         <span className="ml-auto flex shrink-0 items-center gap-2">
             {importFile && <IconBtn quiet />}
-            {!clearOnly && <Btn w={58} quiet icon={false} phoneW={51} />}
             <IconBtn quiet />
-            {action && (clearOnly ? <span className="mr-2 flex">{action}</span> : action)}
+            {action && <span className="mr-2 flex">{action}</span>}
         </span>
     );
     return (
@@ -505,11 +579,17 @@ function Editor({
 }
 
 /** One line of 14px text (20px tall), as a bone of the text's width. */
-const TextLine = ({ w }: { w: number }) => (
-    <span className="flex h-5 items-center">
-        <Bone w={w} h={10} />
-    </span>
-);
+const TextLine = ({ w }: { w: number | string }) =>
+    typeof w === 'string' ? (
+        <span className="relative grid min-w-0 place-items-center text-sm font-semibold">
+            <span className="invisible">{w}</span>
+            <Bone h={10} className="absolute w-full" />
+        </span>
+    ) : (
+        <span className="flex h-5 items-center">
+            <Bone w={w} h={10} />
+        </span>
+    );
 
 /** A form field of the panels: its label, then a 40px box (with Show for passwords). */
 function FormField({
@@ -572,11 +652,13 @@ function HashSkeleton({ hmac }: { hmac: boolean }) {
             <Editor
                 titleW={62}
                 lines={[46]}
+                importFile
                 settings={
                     hmac && (
-                        <div className="min-w-36 flex-1">
-                            <Field eye className="sm:basis-full" />
-                        </div>
+                        <Field
+                            eye
+                            className="min-w-36 basis-auto max-[400px]:min-w-64 sm:max-w-none"
+                        />
                     )
                 }
             />
@@ -664,15 +746,16 @@ function TabBarSkeleton({ widths, right }: { widths: number[]; right?: ReactNode
 }
 
 /** A tool's API tab: Request (task, key, example, tabs) | Response. */
-function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
+function JsonApiSkeleton() {
     return (
         <div className={cn(SPLIT, '@max-[70rem]/workspace:h-auto')}>
             <PanelShell
                 titleW={60}
+                flush
                 actions={
                     <>
-                        <Select label={27} w={selectW} />
-                        <Btn w={74} />
+                        <Select w={192} />
+                        <IconBtn />
                     </>
                 }
             >
@@ -692,18 +775,18 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                             <Btn w={69} />
                         </div>
                         {/* One line of note and links; on phones the note wraps to two */}
-                        <span className="flex flex-wrap gap-x-3 gap-y-0.5 *:flex *:h-4 *:items-center">
-                            <span className="w-full max-w-[300px]">
-                                <Bone h={8} className="w-full" />
-                            </span>
-                            <span className="sm:hidden">
-                                <Bone w={120} h={8} />
-                            </span>
-                            <span>
-                                <Bone w={90} h={8} />
+                        <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                            <span className="relative grid place-items-center">
+                                <span className="invisible">
+                                    The key is used for this request only, never saved or shared.
+                                </span>
+                                <Bone h={8} className="absolute w-full" />
                             </span>
                             <span>
-                                <Bone w={88} h={8} />
+                                <Bone w={99} h={8} className="my-1" />
+                            </span>
+                            <span>
+                                <Bone w={97} h={8} className="my-1" />
                             </span>
                         </span>
                     </div>
@@ -722,7 +805,7 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                             <span className={cn('size-8 rounded-lg border', LINE)} />
                         </span>
                     </div>
-                    <div className="flex h-[130px] sm:h-[120px]">
+                    <div className="flex h-36">
                         <div className={cn('w-11 shrink-0 border-r', LINE)} />
                         <div className="grid flex-1 content-start gap-4 px-3 pt-4">
                             {[62, 50, 46, 84].map((w) => (
@@ -749,7 +832,7 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                         </>
                     }
                 />
-                <div className="grid min-h-72 flex-1 content-start gap-4 px-4 pt-4 xl:min-h-0">
+                <div className="panel-scroll grid min-h-72 flex-1 content-start gap-4 overflow-auto px-4 pt-4 xl:min-h-0">
                     {[8, 22, 30, 26, 14, 8].map((w, i) => (
                         <Bone key={i} h={8} w={`${w}%`} />
                     ))}
@@ -757,6 +840,7 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
             </PanelShell>
             <PanelShell
                 titleW={64}
+                flush
                 settings={<TabsSkeleton widths={[73, 55, 40, 62]} />}
                 actions={
                     <>
@@ -765,7 +849,9 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
                     </>
                 }
             >
-                <EmptyState lines={1} />
+                <div className="panel-scroll flex min-h-72 flex-1 flex-col overflow-auto xl:min-h-0">
+                    <EmptyState lines={1} />
+                </div>
             </PanelShell>
         </div>
     );
@@ -774,34 +860,26 @@ function JsonApiSkeleton({ selectW = 90 }: { selectW?: number }) {
 function GeneratorSkeleton({ phrase, phraseOnly }: { phrase: boolean; phraseOnly: boolean }) {
     return (
         <CardShell>
-            <Bar
-                className="gap-x-4 gap-y-2"
-                actions={
-                    <>
-                        <IconBtn />
-                        <SplitBtn />
-                        <Divider />
-                        <Btn w={93} />
-                    </>
-                }
-            >
+            <Bar className="gap-x-4 gap-y-2" actions={<Btn w={93} />}>
                 {phrase ? (
                     <>
-                        <Range labelW={36} />
+                        <Range labelW={36} valueW={28} track="w-28 sm:w-36" />
                         <Select label={58} w={106} />
                         {phraseOnly && <Select label={28} w={102} />}
-                        <Check w={98} />
+                        <Check label="Include a number" />
                     </>
                 ) : (
                     <>
-                        <Select label={28} w={154} />
-                        <Range labelW={42} />
+                        <ToolSettingSkeleton
+                            field={{ kind: 'choice', label: 'Type', initial: 'Random characters' }}
+                        />
+                        <Range labelW={42} valueW={28} track="w-28 sm:w-36" />
                         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            {[62, 62, 52, 49].map((w, i) => (
-                                <Check key={i} w={w} />
+                            {['Uppercase', 'Lowercase', 'Numbers', 'Symbols'].map((name) => (
+                                <Check key={name} label={name} />
                             ))}
                         </span>
-                        <Check w={83} />
+                        <Check label="No look-alikes" />
                     </>
                 )}
             </Bar>
@@ -878,7 +956,7 @@ const CSP_ROWS: [name: number, about: number, chips: number[]][] = [
 ];
 function CspSkeleton() {
     return (
-        <div className={SPLIT}>
+        <div className={EVEN_SPLIT}>
             <PanelShell titleW={62}>
                 <div className={cn('grid gap-1 border-b px-4 py-3', LINE)}>
                     <span className="flex h-4 items-center">
@@ -991,7 +1069,7 @@ function LicenseSkeleton() {
                 settings={
                     <>
                         <Field className="min-w-28 basis-auto sm:max-w-36" />
-                        <Field className="min-w-36 basis-auto" />
+                        <Field className="min-w-36 basis-auto max-sm:min-w-52" />
                     </>
                 }
             >
@@ -1067,7 +1145,7 @@ function ListSkeleton({ words }: { words: boolean }) {
                     </>
                 }
             >
-                <Field className="sm:max-w-md" />
+                <Field className="h-[38px] sm:max-w-md" />
                 <Select label={40} w={103} />
                 {words && <Select label={64} w={98} />}
             </Bar>
@@ -1100,6 +1178,26 @@ function ListSkeleton({ words }: { words: boolean }) {
 
 /** A text box for a bar (tinted, icon, placeholder), at the width the page gives it. */
 const BarField = ({ className }: { className?: string }) => <Field className={className} />;
+
+function TextBoxSkeleton({ className, mono }: { className?: string; mono?: boolean }) {
+    return (
+        <div
+            className={cn('flex min-w-0 flex-1 basis-full flex-col gap-1 sm:basis-auto', className)}
+            aria-hidden
+        >
+            <span
+                className={cn(
+                    BOX,
+                    'relative w-full flex-none basis-auto items-center sm:basis-auto',
+                )}
+            >
+                <Bone w={16} h={16} className="rounded" />
+                <input disabled className={cn(FIELD, 'invisible h-[30px]', mono && 'font-mono')} />
+                <Bone h={8} className="absolute left-9 w-2/5" />
+            </span>
+        </div>
+    );
+}
 
 /** Rows of a converter or generator: name and note on the left, the value, its Copy. */
 function ValueRowsSkeleton({ rows = 6, wide = false }: { rows?: number; wide?: boolean }) {
@@ -1325,6 +1423,7 @@ function ConverterSkeleton({
     body,
     empty = false,
     emptyLines,
+    scrollEmpty,
 }: {
     fieldWidth: string;
     controls?: ReactNode;
@@ -1335,6 +1434,7 @@ function ConverterSkeleton({
     empty?: boolean;
     /** Lines of the empty state's text: [desktop, phone]. */
     emptyLines?: [number, number];
+    scrollEmpty?: boolean;
 }) {
     return (
         <CardShell>
@@ -1346,7 +1446,11 @@ function ConverterSkeleton({
                 {controls}
             </Bar>
             {empty ? (
-                <EmptyState card lines={emptyLines?.[0]} phoneLines={emptyLines?.[1]} />
+                <EmptyState
+                    card={scrollEmpty}
+                    lines={emptyLines?.[0]}
+                    phoneLines={emptyLines?.[1]}
+                />
             ) : (
                 (body ?? <ValueRowsSkeleton rows={rows} />)
             )}
@@ -1354,7 +1458,7 @@ function ConverterSkeleton({
     );
 }
 
-function IdsSkeleton({ nano }: { nano: boolean }) {
+function IdsSkeleton({ task }: { task: 'id-uuid' | 'id-ulid' | 'id-nanoid' }) {
     return (
         <CardShell>
             <Bar
@@ -1368,16 +1472,27 @@ function IdsSkeleton({ nano }: { nano: boolean }) {
                     </>
                 }
             >
-                {nano ? (
+                {task === 'id-nanoid' && (
                     <>
-                        <Select label={44} w={96} />
-                        <Select label={56} w={170} />
+                        <ToolSettingSkeleton
+                            field={{ kind: 'choice', label: 'Length', initial: '21 chars' }}
+                        />
+                        <ToolSettingSkeleton
+                            field={{
+                                kind: 'choice',
+                                label: 'Alphabet',
+                                initial: 'Alphanumeric (default)',
+                            }}
+                        />
                     </>
-                ) : (
-                    <Select label={46} w={140} />
                 )}
-                <Select label={64} w={58} />
-                <BarField className="sm:max-w-sm" />
+                {task === 'id-uuid' && (
+                    <ToolSettingSkeleton
+                        field={{ kind: 'choice', label: 'Version', initial: 'v4 (random)' }}
+                    />
+                )}
+                <ToolSettingSkeleton field={{ kind: 'choice', label: 'How many', initial: '5' }} />
+                <TextBoxSkeleton mono className="sm:max-w-sm" />
             </Bar>
             <ValueRowsSkeleton rows={5} wide />
         </CardShell>
@@ -1388,14 +1503,7 @@ function QrSkeleton() {
     return (
         <div className={SPLIT}>
             <Editor titleW={56} lines={[52]} settings={<Select label={74} w={100} />} />
-            <PanelShell titleW={56} actions={<SplitBtn />} footer={<Bone w={108} h={8} />}>
-                <Bar className="px-4">
-                    <Select label={91} w={132} />
-                    <Num label={48} w={96} />
-                    <Num label={37} w={64} />
-                    <Num label={28} w={32} />
-                    <Num label={69} w={32} />
-                </Bar>
+            <PanelShell titleW={56} footer={<Bone w={108} h={8} />}>
                 <EmptyState />
             </PanelShell>
         </div>
@@ -1615,7 +1723,7 @@ function ShortenerSkeleton() {
                             </span>
                         </div>
                     </Bar>
-                    <EmptyState card />
+                    <EmptyState />
                 </div>
                 <div className={SHORTENER_HISTORY}>
                     <div
@@ -1705,15 +1813,7 @@ function HtmlHeadSkeleton() {
                     <TextLine w={101} />
                 </div>
             </PanelShell>
-            <PanelShell
-                titleW={33}
-                actions={
-                    <>
-                        <IconBtn quiet />
-                        <SplitBtn />
-                    </>
-                }
-            >
+            <PanelShell titleW={33} actions={<IconBtn quiet />}>
                 <EmptyState lines={2} />
             </PanelShell>
         </div>
@@ -1765,29 +1865,8 @@ function JwtSkeleton({ sign }: { sign: boolean }) {
         <div className={SPLIT}>
             <Editor
                 titleW={sign ? 52 : 26}
-                lines={sign ? [8, 40, 46, 8] : [52]}
-                clearOnly
-                settings={
-                    <>
-                        {sign && <Select w={82} />}
-                        <Field eye className="w-44 flex-none basis-auto sm:w-56" />
-                    </>
-                }
-                footer={
-                    sign && (
-                        <div className="grid gap-1 px-3 py-2">
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <Select label={40} w={92} />
-                                <span className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
-                                    <Bone w={66} h={8} />
-                                    <span
-                                        className={cn('h-8 min-w-0 flex-1 rounded-lg border', LINE)}
-                                    />
-                                </span>
-                            </div>
-                        </div>
-                    )
-                }
+                lines={[52]}
+                settings={!sign && <Field eye className="w-44 flex-none basis-auto sm:w-56" />}
             />
             <PanelShell titleW={sign ? 40 : 58}>
                 <EmptyState lines={3} />
@@ -1802,7 +1881,6 @@ function AesSkeleton({ decrypt }: { decrypt: boolean }) {
             <Editor
                 titleW={decrypt ? 99 : 29}
                 lines={[decrypt ? 70 : 40]}
-                clearOnly
                 settings={<Field eye className="w-48 flex-none basis-auto sm:w-60" />}
                 footer={
                     !decrypt && (
@@ -1835,14 +1913,15 @@ function TotpSkeleton({ setup }: { setup: boolean }) {
                 className="gap-x-3"
                 actions={
                     <>
+                        <IconBtn />
                         <SplitBtn />
                         <Divider />
                         <Btn w={109} />
                     </>
                 }
             >
-                <BarField className="sm:max-w-44" />
-                <BarField className="sm:max-w-60" />
+                <TextBoxSkeleton className="sm:max-w-44" />
+                <TextBoxSkeleton className="sm:max-w-60" />
                 {TOTP_SELECTS}
             </Bar>
             <div className="grid min-h-0 flex-1 content-start gap-6 overflow-hidden p-6 md:grid-cols-[auto_1fr]">
@@ -1874,15 +1953,15 @@ function TotpSkeleton({ setup }: { setup: boolean }) {
 
 function JqSkeleton() {
     return (
-        <div className={SPLIT}>
+        <div className={EVEN_SPLIT}>
             <Editor titleW={34} lines={[50]} />
             <PanelShell
                 titleW={48}
                 settings={
                     <>
-                        <Field className="min-w-36 basis-auto" />
-                        {[66, 51, 30, 53].map((w) => (
-                            <Check key={w} w={w} />
+                        <TextBoxSkeleton mono className="min-w-36 basis-auto sm:max-w-none" />
+                        {JQ_FLAGS.map(({ value, label }) => (
+                            <Check key={value} label={label} />
                         ))}
                     </>
                 }
@@ -1895,13 +1974,13 @@ function JqSkeleton() {
 
 function RobotsSkeleton() {
     return (
-        <div className={SPLIT}>
+        <div className={EVEN_SPLIT}>
             <Editor
                 titleW={70}
                 lines={[50, 36]}
                 settings={
-                    <div className="flex items-start gap-2">
-                        <Field />
+                    <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+                        <TextBoxSkeleton mono className="min-w-36 basis-auto sm:max-w-none" />
                         <Btn w={78} />
                     </div>
                 }
@@ -1910,8 +1989,10 @@ function RobotsSkeleton() {
                 titleW={30}
                 settings={
                     <>
-                        <Field className="min-w-36 basis-auto" />
-                        <Select label={44} w={109} />
+                        <TextBoxSkeleton mono className="min-w-36 basis-auto sm:max-w-none" />
+                        <ToolSettingSkeleton
+                            field={{ kind: 'choice', label: 'Crawler', initial: 'Googlebot' }}
+                        />
                     </>
                 }
             >
@@ -1928,8 +2009,8 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
         return (
             <div className={SPLIT}>
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 @max-[70rem]/workspace:min-h-[560px]">
-                    <Editor titleW={42} lines={query} clearOnly fill />
-                    <Editor titleW={123} lines={[22, 30, 6, 0, 18, 22, 6]} clearOnly fill />
+                    <Editor titleW={42} lines={query} fill />
+                    <Editor titleW={123} lines={[22, 30, 6, 0, 18, 22, 6]} fill />
                 </div>
                 <PanelShell titleW={67}>
                     <EmptyState lines={3} />
@@ -1942,7 +2023,6 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
                 <Editor
                     titleW={42}
                     lines={query}
-                    clearOnly
                     className="@max-[70rem]/workspace:min-h-[640px]"
                     action={<Btn w={73} phoneW={62} />}
                     settings={
@@ -1992,7 +2072,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
         );
     return (
         <div className={SPLIT}>
-            <Editor titleW={42} lines={query} clearOnly />
+            <Editor titleW={42} lines={query} />
             <PanelShell titleW={task === 'graphql-minify' ? 58 : 66}>
                 <EmptyState />
             </PanelShell>
@@ -2002,74 +2082,7 @@ function GraphqlSkeleton({ task }: { task: TaskId }) {
 
 /** Image tools share an import and result card. */
 function ImageSkeleton({ task }: { task: TaskId }) {
-    const settings =
-        task === 'image-resize' ? (
-            <>
-                <Num label={10} w={96} />
-                <Btn w={32} />
-                <Num label={9} w={96} />
-                <Select label={40} w={83} />
-            </>
-        ) : task === 'image-palette' ? (
-            <>
-                <Select label={44} w={57} />
-                <span className="flex gap-1.5">
-                    {[78, 46, 69, 55].map((w) => (
-                        <Btn key={w} w={w} h={28} icon={false} />
-                    ))}
-                </span>
-            </>
-        ) : task === 'image-compress' ? (
-            <>
-                <Select label={40} w={83} />
-                <Range labelW={38} valueW={28} track="w-28 sm:w-36" />
-            </>
-        ) : (
-            <Select label={14} w={83} />
-        );
-    return (
-        <div className={FILE_WORKSPACE}>
-            <PanelShell
-                titleW={64}
-                actions={
-                    <>
-                        {task === 'qr-read' && <Btn w={142} />}
-                        <IconBtn quiet />
-                        {task !== 'image-favicon' && task !== 'qr-read' && <SplitBtn />}
-                    </>
-                }
-                settings={
-                    task === 'image-edit' ? (
-                        <>
-                            <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                {[26, 20, 62, 64].map((label) => (
-                                    <Num key={label} label={label} w={80} />
-                                ))}
-                            </div>
-                            <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <Btn w={82} />
-                                <Check w={82} />
-                                <Check w={72} />
-                                <Btn w={56} />
-                                <Select label={36} w={82} />
-                            </div>
-                        </>
-                    ) : task === 'image-resize' ||
-                      task === 'image-compress' ||
-                      task === 'image-convert' ? (
-                        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:mr-2">
-                            {settings}
-                        </span>
-                    ) : undefined
-                }
-            >
-                {task === 'image-palette' && <Bar>{settings}</Bar>}
-                <div className="flex min-h-64 flex-1 items-center">
-                    <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
-                </div>
-            </PanelShell>
-        </div>
-    );
+    return <FileIntakeSkeleton titleW={64} camera={task === 'qr-read'} />;
 }
 
 function utilitySkeleton(task: TaskId): ReactNode {
@@ -2098,9 +2111,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return <GroupedSkeleton />;
         case 'id-uuid':
         case 'id-ulid':
-            return <IdsSkeleton nano={false} />;
         case 'id-nanoid':
-            return <IdsSkeleton nano />;
+            return <IdsSkeleton task={task} />;
         case 'qr-create':
             return <QrSkeleton />;
         case 'git-branch-name':
@@ -2114,6 +2126,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                         </>
                     }
                     empty
+                    scrollEmpty
                 />
             );
         case 'cron-build':
@@ -2163,6 +2176,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                         </>
                     }
                     empty
+                    scrollEmpty
                 />
             );
         case 'timestamp-diff':
@@ -2172,28 +2186,16 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     controls={
                         <>
                             <BarField className="sm:max-w-48" />
-                            <Check w={118} />
-                            <BarField className="sm:max-w-sm" />
                         </>
                     }
                     empty
+                    scrollEmpty
                     emptyLines={[1, 2]}
                 />
             );
         case 'timestamp-add':
             return (
-                <ConverterSkeleton
-                    fieldWidth="sm:max-w-48"
-                    controls={
-                        <>
-                            <Select w={73} />
-                            <Num label={44} />
-                            <Select label={14} w={78} />
-                        </>
-                    }
-                    empty
-                    emptyLines={[1, 2]}
-                />
+                <ConverterSkeleton fieldWidth="sm:max-w-48" empty scrollEmpty emptyLines={[1, 2]} />
             );
         case 'semver-check':
             return (
@@ -2201,6 +2203,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     fieldWidth="sm:max-w-xs"
                     controls={<BarField className="sm:max-w-sm" />}
                     empty
+                    scrollEmpty
                     emptyLines={[1, 2]}
                 />
             );
@@ -2211,13 +2214,14 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     controls={<Select label={55} w={87} />}
                     actions={<Btn w={113} />}
                     empty
+                    scrollEmpty
                     emptyLines={[2, 3]}
                 />
             );
         case 'semver-sort':
             return (
                 <div className={SPLIT}>
-                    <Editor titleW={56} lines={[]} clearOnly />
+                    <Editor titleW={56} lines={[]} />
                     <PanelShell
                         titleW={44}
                         actions={<Select w={118} />}
@@ -2232,7 +2236,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                 </div>
             );
         case 'semver-api':
-            return <JsonApiSkeleton selectW={141} />;
+            return <JsonApiSkeleton />;
         case 'gitignore-generate':
             return <GitignoreSkeleton />;
         case 'license-generate':
@@ -2241,7 +2245,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'compose-to-docker':
             return (
                 <div className={SPLIT}>
-                    <Editor titleW={task === 'docker-to-compose' ? 76 : 98} lines={[]} clearOnly />
+                    <Editor titleW={task === 'docker-to-compose' ? 76 : 98} lines={[]} />
                     <PanelShell titleW={task === 'docker-to-compose' ? 98 : 76}>
                         <EmptyState card lines={3} phoneLines={5} />
                     </PanelShell>
@@ -2257,7 +2261,6 @@ function utilitySkeleton(task: TaskId): ReactNode {
                             { 'msgpack-decode': 92, 'cbor-decode': 38, 'protobuf-decode': 56 }[task]
                         }
                         lines={[]}
-                        clearOnly
                         action={<Select w={77} />}
                     />
                     <PanelShell titleW={36}>
@@ -2269,18 +2272,18 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'cbor-encode':
             return (
                 <div className={SPLIT}>
-                    <Editor titleW={36} lines={[]} clearOnly />
+                    <Editor titleW={36} lines={[]} />
                     <PanelShell titleW={task === 'msgpack-encode' ? 92 : 38}>
                         <EmptyState card lines={3} phoneLines={task === 'msgpack-encode' ? 4 : 3} />
                     </PanelShell>
                 </div>
             );
         case 'project-files-api':
-            return <JsonApiSkeleton selectW={148} />;
+            return <JsonApiSkeleton />;
         case 'docker-api':
-            return <JsonApiSkeleton selectW={183} />;
+            return <JsonApiSkeleton />;
         case 'binary-api':
-            return <JsonApiSkeleton selectW={180} />;
+            return <JsonApiSkeleton />;
         case 'tz-world-clock':
             return <WorldClockSkeleton />;
         case 'unit-data':
@@ -2316,6 +2319,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     }
                     actions={<Btn w={58} icon={false} />}
                     empty
+                    scrollEmpty
                 />
             );
         case 'css-unit-convert':
@@ -2324,10 +2328,13 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     fieldWidth="sm:max-w-40"
                     controls={
                         <>
-                            <Select label={24} w={130} />
-                            <Select label={56} w={96} />
-                            <Select label={52} w={96} />
-                            <Select w={96} />
+                            <ToolSettingSkeleton
+                                field={{ kind: 'choice', label: 'Unit', initial: 'px · Pixels' }}
+                            />
+                            <Num label={labelWidth('Root font', false)} w={96} />
+                            <Num label={labelWidth('Viewport', false)} w={96} />
+                            <Bone w={8} h={8} />
+                            <Btn w={96} icon={false} />
                         </>
                     }
                     body={<CssUnitsBody />}
@@ -2346,6 +2353,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
                         </>
                     }
                     empty
+                    scrollEmpty
                 />
             );
         case 'color-picker':
@@ -2359,20 +2367,20 @@ function utilitySkeleton(task: TaskId): ReactNode {
                         titleW={64}
                         lines={[]}
                         settings={
-                            <div className="grid gap-2">
-                                <span className="flex items-center gap-2">
-                                    <BarField className="flex-1 sm:max-w-none" />
-                                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                                        <span
-                                            key={i}
-                                            className={cn(
-                                                'size-8 shrink-0 rounded-lg border',
-                                                LINE,
-                                            )}
-                                        />
-                                    ))}
-                                </span>
-                                <BarField className="sm:max-w-none" />
+                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <TextBoxSkeleton mono className="min-w-36 sm:max-w-none" />
+                                    <div className="flex items-center gap-1">
+                                        {Array.from({ length: 6 }, (_, index) => (
+                                            <IconBtn key={index} />
+                                        ))}
+                                    </div>
+                                </div>
+                                <Check label="Plain text" />
+                                <div className="flex min-w-36 flex-1 flex-wrap items-center gap-2">
+                                    <TextBoxSkeleton mono className="min-w-36 sm:max-w-none" />
+                                    <Check label="Delete matches" />
+                                </div>
                             </div>
                         }
                     />
@@ -2434,7 +2442,6 @@ function utilitySkeleton(task: TaskId): ReactNode {
                     <Editor
                         titleW={task === 'svg-optimize' ? 55 : task === 'spam-check' ? 64 : 120}
                         lines={[]}
-                        clearOnly={task === 'svg-optimize'}
                         settings={
                             task === 'svg-optimize' && (
                                 <>
@@ -2472,7 +2479,9 @@ function utilitySkeleton(task: TaskId): ReactNode {
             return (
                 <div className={SPLIT}>
                     <PanelShell titleW={68} actions={<IconBtn quiet />}>
-                        <FileDropSkeleton />
+                        <div className="flex flex-col">
+                            <FileDropSkeleton />
+                        </div>
                     </PanelShell>
                     <PanelShell titleW={40} actions={<Select w={74} />}>
                         <EmptyState card lines={3} phoneLines={4} />
@@ -2482,7 +2491,7 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'csv-to-excel':
             return (
                 <div className={SPLIT}>
-                    <Editor titleW={30} lines={[]} clearOnly />
+                    <Editor titleW={30} lines={[]} />
                     <PanelShell titleW={40}>
                         <EmptyState card lines={3} phoneLines={3} />
                     </PanelShell>
@@ -2490,9 +2499,9 @@ function utilitySkeleton(task: TaskId): ReactNode {
             );
         // The Task dropdown is as wide as the first task's name
         case 'csv-api':
-            return <JsonApiSkeleton selectW={110} />;
+            return <JsonApiSkeleton />;
         case 'md-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'sample-api':
         case 'fancy-api':
         case 'art-api':
@@ -2500,90 +2509,90 @@ function utilitySkeleton(task: TaskId): ReactNode {
         case 'password-api':
         case 'phrase-api':
         case 'rsa-api':
-            return <JsonApiSkeleton selectW={102} />;
+            return <JsonApiSkeleton />;
         case 'cert-api':
-            return <JsonApiSkeleton selectW={94} />;
+            return <JsonApiSkeleton />;
         case 'ids-api':
-            return <JsonApiSkeleton selectW={80} />;
+            return <JsonApiSkeleton />;
         case 'qr-api':
         case 'share-api':
-            return <JsonApiSkeleton selectW={88} />;
+            return <JsonApiSkeleton />;
         case 'branch-api':
-            return <JsonApiSkeleton selectW={83} />;
+            return <JsonApiSkeleton />;
         case 'cron-api':
-            return <JsonApiSkeleton selectW={91} />;
+            return <JsonApiSkeleton />;
         case 'short-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'b64-api':
         case 'url-api':
         case 'entity-api':
         case 'leet-api':
-            return <JsonApiSkeleton selectW={93} />;
+            return <JsonApiSkeleton />;
         case 'uni-api':
         case 'emoji-api':
-            return <JsonApiSkeleton selectW={92} />;
+            return <JsonApiSkeleton />;
         case 'timestamp-api':
         case 'css-unit-api':
         case 'base-api':
         case 'color-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'tz-api':
-            return <JsonApiSkeleton selectW={117} />;
+            return <JsonApiSkeleton />;
         case 'units-api':
-            return <JsonApiSkeleton selectW={102} />;
+            return <JsonApiSkeleton />;
         case 'status-api':
         case 'mime-api':
         case 'ctype-api':
         case 'ascii-api':
-            return <JsonApiSkeleton selectW={90} />;
+            return <JsonApiSkeleton />;
         case 'text-api':
-            return <JsonApiSkeleton selectW={124} />;
+            return <JsonApiSkeleton />;
         case 'regex-api':
-            return <JsonApiSkeleton selectW={74} />;
+            return <JsonApiSkeleton />;
         case 'request-api':
         case 'curl-api':
         case 'ip-api':
         case 'ua-api':
         case 'rss-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'webhook-api':
-            return <JsonApiSkeleton selectW={110} />;
+            return <JsonApiSkeleton />;
         case 'dns-api':
-            return <JsonApiSkeleton selectW={92} />;
+            return <JsonApiSkeleton />;
         case 'headers-api':
-            return <JsonApiSkeleton selectW={82} />;
+            return <JsonApiSkeleton />;
         case 'cors-api':
         case 'temp-email-api':
         case 'free-email-api':
         case 'spam-api':
-            return <JsonApiSkeleton selectW={86} />;
+            return <JsonApiSkeleton />;
         case 'chmod-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'lorem-api':
-            return <JsonApiSkeleton selectW={102} />;
+            return <JsonApiSkeleton />;
         case 'html-head-api':
-            return <JsonApiSkeleton selectW={155} />;
+            return <JsonApiSkeleton />;
         case 'jwt-api':
         case 'encrypt-api':
-            return <JsonApiSkeleton selectW={94} />;
+            return <JsonApiSkeleton />;
         case 'totp-api':
-            return <JsonApiSkeleton selectW={80} />;
+            return <JsonApiSkeleton />;
         case 'jq-api':
-            return <JsonApiSkeleton selectW={72} />;
+            return <JsonApiSkeleton />;
         case 'toml-api':
-            return <JsonApiSkeleton selectW={90} />;
+            return <JsonApiSkeleton />;
         case 'env-api':
-            return <JsonApiSkeleton selectW={86} />;
+            return <JsonApiSkeleton />;
         case 'ssl-api':
-            return <JsonApiSkeleton selectW={86} />;
+            return <JsonApiSkeleton />;
         case 'whois-api':
-            return <JsonApiSkeleton selectW={92} />;
+            return <JsonApiSkeleton />;
         case 'og-api':
-            return <JsonApiSkeleton selectW={95} />;
+            return <JsonApiSkeleton />;
         case 'robots-api':
-            return <JsonApiSkeleton selectW={132} />;
+            return <JsonApiSkeleton />;
         case 'graphql-api':
-            return <JsonApiSkeleton selectW={90} />;
+            return <JsonApiSkeleton />;
         default:
             return networkSkeleton(task);
     }
@@ -2591,8 +2600,8 @@ function utilitySkeleton(task: TaskId): ReactNode {
 
 /** Web & network pages: a bar over a card, or an editor beside a panel, at their own sizes. */
 function networkSkeleton(task: TaskId): ReactNode {
-    const split = (titleW: number, panelW: number, top?: ReactNode) => (
-        <div className={SPLIT}>
+    const split = (titleW: number, panelW: number, top?: ReactNode, layout = SPLIT) => (
+        <div className={layout}>
             {top ?? <Editor titleW={titleW} lines={[]} />}
             <PanelShell titleW={panelW}>
                 <EmptyState />
@@ -2608,13 +2617,17 @@ function networkSkeleton(task: TaskId): ReactNode {
                     titleW={56}
                     actions={<IconBtn />}
                     settings={
-                        <div className="flex min-w-0 flex-wrap gap-2">
-                            <span className="flex min-w-0 flex-wrap items-center gap-2">
-                                <Select label={40} w={90} />
-                                <BarField className="sm:max-w-none" />
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                                <ToolSettingSkeleton
+                                    field={{ kind: 'choice', label: 'Method', initial: 'GET' }}
+                                />
+                                <BarField className="min-w-36 basis-auto sm:max-w-none" />
                             </span>
                             <span className="flex min-w-0 flex-wrap items-center gap-2">
-                                <Select label={52} w={92} />
+                                <ToolSettingSkeleton
+                                    field={{ kind: 'choice', label: 'Send via', initial: 'Server' }}
+                                />
                             </span>
                         </div>
                     }
@@ -2650,11 +2663,12 @@ function networkSkeleton(task: TaskId): ReactNode {
                         <Select label={52} w={80} />
                     </div>
                 </PanelShell>,
+                EVEN_SPLIT,
             );
         case 'curl-convert':
             return (
-                <div className={SPLIT}>
-                    <Editor titleW={90} lines={[]} clearOnly />
+                <div className={EVEN_SPLIT}>
+                    <Editor titleW={90} lines={[]} />
                     <PanelShell titleW={36} settings={<Select label={55} w={78} />}>
                         <EmptyState />
                     </PanelShell>
@@ -2664,7 +2678,7 @@ function networkSkeleton(task: TaskId): ReactNode {
             return split(
                 90,
                 64,
-                <Editor titleW={90} lines={[]} clearOnly action={<Btn w={73} phoneW={62} />} />,
+                <Editor titleW={90} lines={[]} action={<Btn w={73} phoneW={62} />} />,
             );
         case 'headers-parse':
             return split(80, 56);
@@ -2673,18 +2687,35 @@ function networkSkeleton(task: TaskId): ReactNode {
         case 'webhook-inbox':
             return (
                 <div className="flex h-full min-h-[480px] flex-col gap-3">
-                    <div className={cn(SHELL, 'flex-row! items-center gap-2 p-3')}>
-                        <Bone w={80} h={8} />
-                        <span className={cn('h-7 flex-1 rounded-md border', LINE)} />
-                        <Btn w={64} />
-                        <Btn w={106} />
-                        <Btn w={110} quiet />
+                    <div
+                        className={cn(
+                            'flex flex-wrap items-center gap-2 rounded-xl border bg-white p-3 dark:bg-zinc-900',
+                            LINE,
+                        )}
+                    >
+                        <span className="flex h-4 items-center">
+                            <Bone w={76} h={8} />
+                        </span>
+                        <span
+                            className={cn(
+                                'h-7 min-w-0 flex-1 basis-full rounded-md border sm:basis-auto',
+                                LINE,
+                            )}
+                        />
+                        <IconBtn />
+                        <Btn w={102} />
+                        <Btn w={111} quiet />
                     </div>
-                    <div className="grid min-h-0 flex-1 gap-3 *:last:min-h-[360px] max-lg:flex-none lg:grid-cols-[20rem_minmax(0,1fr)]">
-                        <PanelShell titleW={84} actions={<Bone w={60} h={8} />}>
-                            <span className="flex justify-center py-6">
-                                <Bone w={100} h={8} />
-                            </span>
+                    <div className="grid min-h-0 flex-1 gap-3 max-lg:flex-none *:last:min-h-[360px] *:first:max-h-64 lg:grid-cols-[20rem_minmax(0,1fr)] lg:*:first:max-h-none">
+                        <PanelShell titleW={84} actions={<Bone w={60} h={8} />} flush>
+                            <div className="grid min-h-full justify-items-center content-center px-4 py-6">
+                                <span className="grid h-[104px] place-items-center">
+                                    <Bone w={78} h={80} className="rounded-xl" />
+                                </span>
+                                <span className="mt-2 grid h-4 place-items-center">
+                                    <Bone w={100} h={8} />
+                                </span>
+                            </div>
                         </PanelShell>
                         <PanelShell titleW={60}>
                             <EmptyState />
@@ -2695,32 +2726,33 @@ function networkSkeleton(task: TaskId): ReactNode {
         case 'ws-test':
             return (
                 <CardShell>
-                    <Bar className="gap-x-3" actions={<Btn w={76} icon={false} />}>
+                    <Bar className="gap-x-3" actions={<></>}>
                         <BarField className="sm:max-w-md" />
-                        <Bone w={90} h={8} />
+                        <span className="flex h-4 items-center">
+                            <Bone w={90} h={8} />
+                        </span>
                     </Bar>
-                    <EmptyState card />
-                    <div className={cn('flex items-end gap-2 border-t p-3', LINE)}>
-                        <span className={cn('h-12 flex-1 rounded-lg border', LINE)} />
-                        <Btn w={64} />
-                    </div>
+                    <EmptyState />
                 </CardShell>
             );
         case 'cors-check':
             return (
-                <ConverterSkeleton
-                    fieldWidth="sm:max-w-md"
-                    controls={
-                        <>
-                            <BarField className="sm:max-w-56" />
-                            <Select label={40} w={80} />
-                            <BarField className="sm:max-w-56" />
-                            <Check w={90} />
-                        </>
-                    }
-                    actions={<Btn w={70} />}
-                    empty
-                />
+                <CardShell>
+                    <Bar className="gap-x-3" actions={<Btn w={81} />}>
+                        <div className="flex min-w-0 flex-1 basis-full sm:max-w-md sm:basis-auto">
+                            <TextBoxSkeleton mono />
+                        </div>
+                        <div className="flex min-w-0 flex-1 basis-full sm:max-w-56 sm:basis-auto">
+                            <TextBoxSkeleton mono />
+                        </div>
+                        <ToolSettingSkeleton
+                            field={{ kind: 'choice', label: 'Method', initial: 'GET' }}
+                        />
+                        <TextBoxSkeleton mono className="sm:max-w-56" />
+                        <Check label="With credentials" />
+                    </Bar>
+                    <EmptyState />
+                </CardShell>
             );
         case 'dns-lookup':
             return (
@@ -2798,19 +2830,7 @@ function networkSkeleton(task: TaskId): ReactNode {
                 />
             );
         case 'turn-check':
-            return (
-                <ConverterSkeleton
-                    fieldWidth="sm:max-w-sm"
-                    controls={
-                        <>
-                            <BarField className="sm:max-w-44" />
-                            <Field className="sm:max-w-56" eye />
-                        </>
-                    }
-                    actions={<Btn w={70} />}
-                    empty
-                />
-            );
+            return <ConverterSkeleton fieldWidth="sm:max-w-sm" actions={<></>} empty />;
         case 'rss-url':
             return <ConverterSkeleton fieldWidth="sm:max-w-lg" actions={<Btn w={70} />} empty />;
         case 'sample-generate':
@@ -2900,14 +2920,24 @@ function networkSkeleton(task: TaskId): ReactNode {
                                     <Bone w={56} h={9} />
                                 </span>
                                 <IconBtn quiet />
-                                <span className="mr-2 ml-auto flex items-center gap-2">
-                                    <Select label={38} w={75} />
-                                    <Btn w={73} phoneW={66} />
+                                <span className="mr-2 ml-auto flex items-center gap-2 max-[400px]:basis-full max-[400px]:justify-end">
+                                    <ToolSettingSkeleton
+                                        field={{ kind: 'choice', label: 'Format', initial: 'Auto' }}
+                                    />
+                                    <Btn w={73} />
                                 </span>
                             </div>
                         }
                     />
-                    <PanelShell titleW={130} settings={<Bone w={8} h={8} />} flush>
+                    <PanelShell
+                        titleW={130}
+                        settings={
+                            <span className="grid h-4 place-items-center">
+                                <Bone w={8} h={8} />
+                            </span>
+                        }
+                        flush
+                    >
                         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                             <EmptyState lines={3} />
                         </div>
@@ -3017,7 +3047,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         );
     }
     if (isEverydayTask(task)) {
-        const [, slug] = everydaySpec(task);
+        const [, slug, title] = everydaySpec(task);
         const fields = utilityFields(slug).filter(
             (field) => slug !== 'scientific' || !['answer', 'memory'].includes(field.key),
         );
@@ -3025,33 +3055,32 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         return (
             <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
                 <PanelShell
-                    titleW={Math.min(196, label.length * 7)}
+                    titleW={slug === 'amount-words' ? title : Math.min(196, label.length * 7)}
                     settings={
-                        <>
+                        <div className="flex min-w-0 flex-wrap items-center gap-3">
                             {fields.map((field) => (
-                                <div key={field.key} className="flex items-center gap-2">
-                                    <Bone w={Math.min(115, field.label.length * 6)} h={9} />
-                                    {field.kind === 'choice' ? (
-                                        <Select w={106} />
-                                    ) : (
-                                        <Btn
-                                            w={
-                                                field.kind === 'number'
-                                                    ? 84
-                                                    : field.kind === 'multiline'
-                                                      ? 256
-                                                      : 176
-                                            }
-                                        />
-                                    )}
-                                </div>
+                                <ToolSettingSkeleton key={field.key} field={field} />
                             ))}
-                            {slug === 'countdown' && <Num label={110} w={208} />}
+                            {slug === 'countdown' && (
+                                <ToolSettingSkeleton
+                                    inputWidth={208}
+                                    field={{
+                                        kind: 'datetime-local',
+                                        label: 'Target (local time)',
+                                        initial: '',
+                                    }}
+                                />
+                            )}
                             {slug === 'pomodoro' &&
-                                [62, 90, 92, 136].map((width) => (
-                                    <Num key={width} label={width} w={64} />
+                                [
+                                    'Focus (min)',
+                                    'Short break (min)',
+                                    'Long break (min)',
+                                    'Rounds before long break',
+                                ].map((name) => (
+                                    <Num key={name} label={labelWidth(name, false)} w={64} />
                                 ))}
-                        </>
+                        </div>
                     }
                     actions={
                         slug === 'pomodoro' ? (
@@ -3063,10 +3092,12 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         ) : manual ? (
                             <Btn w={84} />
                         ) : (
-                            <>
-                                <IconBtn />
-                                <IconBtn />
-                            </>
+                            !isBarcode(slug) && (
+                                <>
+                                    <IconBtn />
+                                    <SplitBtn />
+                                </>
+                            )
                         )
                     }
                 >
@@ -3115,14 +3146,21 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         titleW={slug === 'browser' ? 107 : 68}
                         settings={isReference(slug) && <Field className="w-64 max-w-full" />}
                         actions={
-                            <>
-                                <IconBtn />
-                                <IconBtn />
-                            </>
+                            slug !== 'keyboard' && (
+                                <>
+                                    <IconBtn />
+                                    <IconBtn />
+                                </>
+                            )
                         }
                     >
                         {slug === 'keyboard' ? (
-                            <EmptyState lines={1} />
+                            <>
+                                <Bar actions={<Btn w={59} icon={false} />}>
+                                    <Field className="w-64 max-w-full flex-none" />
+                                </Bar>
+                                <EmptyState lines={1} />
+                            </>
                         ) : (
                             <NRows n={8} cols={[100, 180]} />
                         )}
@@ -3135,15 +3173,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             <>
                 {fields
                     .filter((field) => field.kind !== 'multiline')
-                    .map((field) =>
-                        field.kind === 'number' ? (
-                            <Num key={field.key} label={64} w={84} />
-                        ) : field.kind === 'choice' ? (
-                            <Select key={field.key} label={64} w={100} />
-                        ) : (
-                            <Field key={field.key} className="w-44" />
-                        ),
-                    )}
+                    .map((field) => (
+                        <ToolSettingSkeleton key={field.key} field={field} />
+                    ))}
             </>
         );
         const extra = fields.some((field) => field.kind === 'multiline') && (
@@ -3184,24 +3216,23 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
     if (isMediaTask(task)) {
         const slug = mediaSlug(task);
         const recording = isRecorder(slug);
-        const file = !recording && !isMediaGenerator(slug);
+        if (!recording && !isMediaGenerator(slug)) {
+            return <FileIntakeSkeleton titleW={86} label={label} />;
+        }
         const defaults = mediaDefaults(slug);
-        const fields = mediaFields(slug).filter(
-            ({ key }) =>
-                !(
-                    slug === 'video-frames' &&
-                    defaults.mode === 'Single frame' &&
-                    (key === 'end' || key === 'interval')
-                ),
-        );
+        const fields = mediaFields(slug);
         const controls = (
             <>
                 {fields.map((field) => {
-                    const width = Math.round(field.label.length * 5.5);
+                    const width = Math.ceil(labelWidth(field.label, false));
                     return field.kind === 'number' ? (
                         <Num key={field.key} label={width} w={84} />
                     ) : field.kind === 'choice' ? (
-                        <Select key={field.key} label={width} w={100} />
+                        <Select
+                            key={field.key}
+                            label={width}
+                            w={Math.ceil(labelWidth(String(defaults[field.key]), false)) + 50}
+                        />
                     ) : (
                         <span key={field.key} className="flex items-center gap-2">
                             <Bone w={width} h={8} />
@@ -3217,242 +3248,52 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 <PanelShell
                     titleW={recording ? 66 : 43}
                     settings={fields.length > 0 && controls}
-                    actions={
-                        <>
-                            {file && <IconBtn quiet />}
-                            <Btn w={recording ? 109 : file ? 73 : 83} />
-                        </>
-                    }
+                    actions={<Btn w={recording ? 109 : 83} />}
                 >
-                    {file ? <CenteredFileDropSkeleton /> : <EmptyState lines={1} />}
+                    <EmptyState lines={1} />
                 </PanelShell>
             </div>
         );
     }
     if (isPdfWorkflow(task)) {
         const slug = pdfWorkflowSlug(task);
-        const initial = pdfVisibleFields(slug, defaultsForPdf(slug));
-        const images = slug === 'images-to-pdf';
-        const password =
-            !images && !['html-to-pdf', 'word-to-pdf', 'powerpoint-to-pdf'].includes(slug);
-        const settings = (
-            <>
-                {initial.map((field) => {
-                    const width = images
-                        ? field.key === 'paper'
-                            ? 59
-                            : 63
-                        : Math.round(field.label.length * 5.5);
-                    return field.kind === 'number' ? (
-                        <Num key={field.key} label={width} w={84} />
-                    ) : field.kind === 'choice' ? (
-                        <Select
-                            key={field.key}
-                            label={width}
-                            w={images ? (field.key === 'paper' ? 111 : 92) : 100}
-                        />
-                    ) : (
-                        <span key={field.key} className="flex items-center gap-2">
-                            <Bone w={width} h={8} />
-                            {field.kind === 'color' && <Btn w={36} />}
-                            <Btn w={field.kind === 'color' ? 112 : 176} />
-                        </span>
-                    );
-                })}
-            </>
-        );
         return (
-            <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                <PanelShell
-                    titleW={EDIT_PDF.includes(slug) ? 78 : READ_PDF.includes(slug) ? 96 : 43}
-                    actions={
-                        <>
-                            <IconBtn />
-                            <Btn w={93} />
-                            {EDIT_PDF.includes(slug) && <Btn w={86} />}
-                        </>
-                    }
-                    settings={
-                        (password || initial.length > 0) && (
-                            <>
-                                {password && <Field eye className="w-48" />}
-                                {settings}
-                            </>
-                        )
-                    }
-                >
-                    {slug === 'html-to-pdf' && (
-                        <div className="p-4">
+            <FileIntakeSkeleton
+                titleW={EDIT_PDF.includes(slug) ? 78 : READ_PDF.includes(slug) ? 96 : 43}
+                label={label}
+            >
+                {slug === 'html-to-pdf' && (
+                    <div className="grid gap-2 p-4">
+                        <span className="flex h-5 items-center">
                             <Bone w={75} h={10} />
-                            <div className={cn('mt-2 min-h-48 rounded-lg border', LINE)} />
-                        </div>
-                    )}
-                    <div className="flex min-h-64 flex-1 items-center">
-                        <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
+                        </span>
+                        <div className={cn('min-h-48 rounded-lg border', LINE)} />
                     </div>
-                </PanelShell>
-            </div>
+                )}
+            </FileIntakeSkeleton>
         );
     }
     if (isImageWorkflow(task)) {
         const slug = imageWorkflowSlug(task);
-        const webcam = slug === 'webcam';
-        const { fields, groups } = imageSettingsLayout(slug, imageDefaults(slug));
-        const manual =
-            !AUTOMATIC_IMAGE_TASKS.includes(slug) && !imageEffect(slug) && slug !== 'viewer';
-        const group = groups?.[0];
-        const controls = (items: typeof fields) =>
-            items.map((field) => {
-                const labelWidth = Math.round(field.label.length * 5.7);
-                if (field.key === 'position') return <Range key={field.key} labelW={labelWidth} />;
-                if (field.kind === 'number')
-                    return <Num key={field.key} label={labelWidth} w={84} />;
-                if (field.kind === 'choice')
-                    return (
-                        <Select
-                            key={field.key}
-                            label={labelWidth}
-                            w={Math.round(String(field.initial).length * 6.2 + 50)}
-                        />
-                    );
-                return (
-                    <span key={field.key} className="flex items-center gap-2">
-                        <Bone w={labelWidth} h={8} />
-                        {field.kind === 'color' && <Btn w={36} />}
-                        <Btn w={field.kind === 'color' ? 112 : 176} />
-                    </span>
-                );
-            });
+        if (slug !== 'webcam')
+            return <FileIntakeSkeleton titleW={slug === 'viewer' ? 91 : 86} label={label} />;
         return (
             <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
                 <PanelShell
-                    titleW={slug === 'viewer' ? 91 : webcam ? 37 : 43}
-                    actions={
-                        slug === 'dimensions' ? (
-                            <span
-                                className={cn(
-                                    'inline-flex h-[34px] items-center rounded-lg border',
-                                    LINE,
-                                )}
-                            >
-                                <IconBtn quiet />
-                                <IconBtn quiet />
-                                <span className="grid w-8 place-items-center">
-                                    <Bone w={14} h={14} />
-                                </span>
-                                <span className="grid w-6 place-items-center">
-                                    <Bone w={8} h={6} />
-                                </span>
-                            </span>
-                        ) : webcam ? (
-                            <Btn w={112} />
-                        ) : (
-                            <>
-                                <IconBtn />
-                                {manual && <Btn w={slug === 'gif-maker' ? 79 : 111} />}
-                            </>
-                        )
-                    }
-                    settings={
-                        (group ||
-                            fields.length > 0 ||
-                            slug === 'extract-images' ||
-                            slug === 'viewer') && (
-                            <div className="grid min-w-0 gap-2.5">
-                                {slug === 'extract-images' && <Field eye className="w-48" />}
-                                {groups && (
-                                    <div>
-                                        <TabsSkeleton
-                                            widths={groups.map(({ label }) =>
-                                                Math.round(label.length * 6.2 + 16),
-                                            )}
-                                        />
-                                    </div>
-                                )}
-                                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                                    {controls(group?.fields ?? fields)}
-                                    {slug === 'viewer' && (
-                                        <>
-                                            <Btn w={74} />
-                                            <Btn w={50} />
-                                            <Num label={54} />
-                                            <Btn w={40} />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        )
-                    }
+                    titleW={37}
+                    settings={imageFields('webcam').map((field) => (
+                        <ToolSettingSkeleton key={field.key} field={field} />
+                    ))}
+                    actions={<Btn w={112} />}
                 >
-                    {webcam ? (
-                        <>
-                            <EmptyState lines={1} />
-                        </>
-                    ) : (
-                        <div className="flex min-h-64 flex-1 items-center">
-                            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
-                        </div>
-                    )}
+                    <EmptyState lines={1} />
                 </PanelShell>
             </div>
         );
     }
     if (isLocalFilesTask(task)) {
-        const configurable =
-            imageBatchTask(task) || task === 'zip-create' || task === 'file-rename';
-        const settings = configurable && (
-            <>
-                {task === 'zip-create' && (
-                    <>
-                        <Field />
-                        <Check w={74} />
-                    </>
-                )}
-                {task === 'file-rename' && (
-                    <>
-                        <Field />
-                        <Field />
-                        <Field />
-                        <Select label={57} w={86} />
-                        <Num label={70} w={96} />
-                        <Num label={82} w={96} />
-                    </>
-                )}
-                {task === 'image-batch' && (
-                    <>
-                        <Select label={73} w={87} />
-                        <Num label={48} w={96} />
-                        <Num label={53} w={96} />
-                        <Check w={100} />
-                    </>
-                )}
-                {task === 'image-contact-sheet' && (
-                    <>
-                        <Num label={49} w={96} />
-                        <Num label={69} w={96} />
-                        <Check w={107} />
-                        <Select label={68} w={85} />
-                    </>
-                )}
-            </>
-        );
         if (imageBatchTask(task)) {
-            return (
-                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                    <PanelShell
-                        titleW={42}
-                        settings={settings}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                <Btn w={88} />
-                            </>
-                        }
-                    >
-                        <CenteredFileDropSkeleton />
-                    </PanelShell>
-                </div>
-            );
+            return <FileIntakeSkeleton titleW={42} label={label} />;
         }
         const drop = (
             <FileDropSkeleton
@@ -3468,7 +3309,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         <>
                             {folderTask(task) && <Btn w={101} />}
                             <IconBtn />
-                            {!configurable && task !== 'file-hex' && <Btn w={107} />}
                         </>
                     }
                 >
@@ -3485,8 +3325,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                               ? 101
                               : 42
                     }
-                    settings={settings}
-                    actions={configurable && <Btn w={107} />}
                 >
                     <EmptyState lines={1} />
                 </PanelShell>
@@ -3495,19 +3333,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
     }
     if (isCsvDataTask(task) || isStatsTask(task) || task === 'sample-mock-csv') {
         const csv = isCsvDataTask(task);
-        const studio = task === 'csv-studio';
-        const clean = task === 'csv-clean';
-        const chart = task === 'csv-charts';
-        const outputDelimiter =
-            csv &&
-            ![
-                'csv-from-tsv',
-                'csv-to-tsv',
-                'csv-to-sql',
-                'csv-analyze',
-                'csv-missing',
-                'csv-charts',
-            ].includes(task);
         return (
             <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
                 <Editor
@@ -3517,97 +3342,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     settings={csv && task !== 'csv-from-tsv' && <Select label={82} w={103} />}
                     fill
                 />
-                <PanelShell
-                    titleW={70}
-                    actions={<SplitBtn />}
-                    settings={
-                        <>
-                            {outputDelimiter && <Select label={94} w={88} />}
-                            {studio && <Select label={29} w={78} />}
-                            {(clean ||
-                                task === 'csv-duplicates' ||
-                                task === 'csv-split' ||
-                                task === 'csv-merge') && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    {clean ? (
-                                        <>
-                                            <Check w={52} />
-                                            <Check w={82} />
-                                            <Select label={42} w={102} />
-                                            <Num label={60} w={112} />
-                                            <Select label={65} w={70} />
-                                            <Check w={81} />
-                                        </>
-                                    ) : task === 'csv-duplicates' ? (
-                                        <Check w={111} />
-                                    ) : (
-                                        <>
-                                            <Select label={52} w={104} />
-                                            <Num label={60} w={112} />
-                                            <Num label={72} w={112} />
-                                            <Check w={106} />
-                                        </>
-                                    )}
-                                    {clean && <Check w={111} />}
-                                </div>
-                            )}
-                            {task === 'csv-sort-filter' && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Select label={42} w={120} />
-                                    <Check w={66} />
-                                    <Select label={70} w={98} />
-                                    <Select label={34} w={88} />
-                                    <Num label={30} w={112} />
-                                    <Check w={69} />
-                                </div>
-                            )}
-                            {(task === 'csv-analyze' || task === 'csv-missing') && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Num label={92} w={112} />
-                                </div>
-                            )}
-                            {chart && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Select label={58} w={65} />
-                                    <Select label={72} w={100} />
-                                    <Select label={58} w={100} />
-                                </div>
-                            )}
-                            {task === 'csv-to-sql' && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Num label={67} w={112} />
-                                    <Select label={42} w={106} />
-                                    <Check w={71} />
-                                    <Num label={102} w={81} />
-                                    <Check w={153} />
-                                    <Check w={101} />
-                                </div>
-                            )}
-                            {task === 'sample-mock-csv' && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Num label={30} w={80} />
-                                    <Num label={30} w={80} />
-                                    <Select label={52} w={80} />
-                                </div>
-                            )}
-                            {task === 'stats-percentile' && (
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <Num label={62} w={80} />
-                                </div>
-                            )}
-                        </>
-                    }
-                >
-                    {studio && (
-                        <>
-                            <div className={cn('flex h-9 items-center border-b px-4', LINE)}>
-                                <TextLine w={48} />
-                            </div>
-                            <div className={cn('flex h-9 items-center border-b px-4', LINE)}>
-                                <TextLine w={87} />
-                            </div>
-                        </>
-                    )}
+                <PanelShell titleW={70}>
                     <EmptyState lines={1} />
                 </PanelShell>
             </div>
@@ -3616,24 +3351,27 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
     if (isPrivacyTask(task)) {
         if (isRandomTask(task) || task === 'keys-generate')
             return (
-                <div className="sec-skeleton h-full min-h-[360px]" aria-label={label}>
+                <div className="sec-skeleton flex h-full min-h-[360px] flex-col" aria-label={label}>
                     <PanelShell
                         titleW={task === 'keys-generate' ? 54 : 43}
-                        actions={
-                            <>
-                                <Btn w={84} />
-                                <SplitBtn />
-                            </>
-                        }
+                        actions={<Btn w={84} />}
                         settings={
                             <>
                                 {' '}
                                 {task === 'keys-generate' ? (
                                     <Select label={62} w={155} />
                                 ) : (
-                                    <Num label={48} w={86} />
+                                    <Num label={task === 'random-string' ? 40 : 31} w={80} />
                                 )}
-                                {task === 'random-key' && <Select label={65} w={106} />}
+                                {task === 'random-key' && (
+                                    <ToolSettingSkeleton
+                                        field={{
+                                            kind: 'choice',
+                                            label: 'Encoding',
+                                            initial: 'Base64URL',
+                                        }}
+                                    />
+                                )}
                                 {task === 'random-string' && <Field />}
                             </>
                         }
@@ -3643,67 +3381,17 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 </div>
             );
         const redact = task === 'image-redact' || task === 'pdf-redact';
-        const locked = task.startsWith('aes-') || task.startsWith('pdf-');
-        const permission = ['pdf-protect', 'pdf-restrict', 'pdf-change-password'].includes(task);
-        const options = locked && (
-            <div className="grid gap-3 p-4">
-                <Field />
-                {permission && (
-                    <>
-                        {task !== 'pdf-restrict' && <Field />}
-                        <Field />
-                        <div className="flex gap-3">
-                            <Check w={35} />
-                            <Check w={30} />
-                            <Check w={32} />
-                        </div>
-                    </>
-                )}
-            </div>
-        );
         if (redact || task.startsWith('pdf-')) {
-            return (
-                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                    <PanelShell
-                        titleW={redact ? 49 : 40}
-                        settings={task === 'image-redact' && <Select label={60} w={100} />}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                {!redact && <Btn w={60} />}
-                                <SplitBtn />
-                            </>
-                        }
-                    >
-                        {options}
-                        <CenteredFileDropSkeleton />
-                    </PanelShell>
-                </div>
-            );
+            return <FileIntakeSkeleton titleW={redact ? 49 : 40} label={label} />;
         }
         return (
             <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
                 <PanelShell titleW={70} actions={<IconBtn />}>
-                    <FileDropSkeleton hint={task !== 'inspect-file'} />
-                    {options}
-                    {task !== 'hash-file' && <Bar actions={<Btn w={82} />}>{null}</Bar>}
+                    <div className="flex flex-col">
+                        <FileDropSkeleton hint={task !== 'inspect-file'} />
+                    </div>
                 </PanelShell>
-                <PanelShell
-                    titleW={48}
-                    settings={task === 'hash-file' && <Select label={58} w={95} />}
-                    actions={
-                        <>
-                            {task === 'hash-file' && <Btn w={79} />}
-                            <SplitBtn />
-                        </>
-                    }
-                >
-                    {task === 'hash-file' && (
-                        <div className={cn('grid gap-1.5 border-b px-4 py-3', LINE)}>
-                            <TextLine w={128} />
-                            <Field />
-                        </div>
-                    )}
+                <PanelShell titleW={48}>
                     <EmptyState lines={1} />
                 </PanelShell>
             </div>
@@ -3725,7 +3413,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         settings={
                             <>
                                 {presets && <Select label={62} w={125} />}
-                                {guides && <Check w={98} />}
+                                {guides && <Check label="Show safe areas" />}
                             </>
                         }
                         actions={
@@ -3744,9 +3432,20 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                                     className={SOCIAL_FRAME}
                                     style={socialFrameSize(dimensions.width, dimensions.height)}
                                 />
-                                <div className={cn(SOCIAL_PREVIEW_META, 'min-h-4 items-center')}>
-                                    <Bone w={91} h={8} />
-                                    {guides && <Bone w="min(21rem, 100%)" h={8} />}
+                                <div className={SOCIAL_PREVIEW_META}>
+                                    <span className="grid h-4 place-items-center">
+                                        <Bone w={91} h={8} />
+                                    </span>
+                                    {guides && (
+                                        <span className="relative grid place-items-center">
+                                            <span className="invisible">
+                                                {'avatar' in dimensions
+                                                    ? 'Keep important content clear of the dashed avatar outline.'
+                                                    : 'Keep important content inside the dashed safe area.'}
+                                            </span>
+                                            <Bone h={8} className="absolute w-full" />
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -3816,17 +3515,35 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                             <>
                                 {(slug === 'caption' || slug === 'line-breaks') && (
                                     <>
-                                        <Check w={185} />
-                                        <Check w={72} />
-                                        <Check w={114} />
-                                        <Check w={146} />
-                                        <Select label={97} w={94} />
+                                        <Check label="Keep blank lines (Instagram-safe)" />
+                                        <Check label="Trim lines" />
+                                        <Check label="Collapse extra spaces" />
+                                        <Check label="Move hashtags to the end" />
+                                        <ToolSettingSkeleton
+                                            field={{
+                                                kind: 'choice',
+                                                label: 'Hashtag separator',
+                                                initial: 'Dots',
+                                            }}
+                                        />
                                     </>
                                 )}
                                 {slug === 'thread' && (
                                     <>
-                                        <Select label={48} w={122} />
-                                        <Select label={65} w={68} />
+                                        <ToolSettingSkeleton
+                                            field={{
+                                                kind: 'choice',
+                                                label: 'Platform',
+                                                initial: 'X / Twitter',
+                                            }}
+                                        />
+                                        <ToolSettingSkeleton
+                                            field={{
+                                                kind: 'choice',
+                                                label: 'Numbering',
+                                                initial: '1/5',
+                                            }}
+                                        />
                                     </>
                                 )}
                                 {slug === 'hashtags' && (
@@ -3838,8 +3555,8 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                                 )}
                                 {slug === 'url-cleaner' && (
                                     <>
-                                        <Check w={156} />
-                                        <Check w={118} />
+                                        <Check label="Remove all parameters" />
+                                        <Check label="Remove fragment" />
                                     </>
                                 )}
                             </>
@@ -3882,32 +3599,38 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         );
     }
     if (isDesignTask(task)) {
-        const spec = DESIGN_SPECS[designSlug(task)];
+        const slug = designSlug(task);
+        const spec = DESIGN_SPECS[slug];
         const editor = spec.fields.some(({ kind }) => kind === 'multiline');
         const settings = spec.fields.filter(({ kind }) => kind !== 'multiline');
+        const fileRequired =
+            spec.local === 'font' ||
+            spec.local === 'images' ||
+            slug === 'svg-to-png' ||
+            slug === 'svg-inspector';
         const result = (
-            <div className={SHELL}>
+            <div className={cn(SHELL, 'h-full min-h-[360px]')}>
                 <Bar
                     actions={
                         <>
-                            <IconBtn />
-                            <SplitBtn />
+                            {!fileRequired && (
+                                <>
+                                    {slug === 'code-image' ? <Btn w={104} /> : <IconBtn />}
+                                    <SplitBtn />
+                                </>
+                            )}
+                            {slug === 'sprite-sheet' && <IconBtn />}
                         </>
                     }
                 >
-                    {spec.local && spec.local !== 'svg' && <Btn w={80} />}
-                    {['contrast', 'gradient', 'background', 'mesh-gradient'].includes(
-                        designSlug(task),
-                    ) && <Btn w={116} />}
-                    {settings
-                        .slice(0, settings.length > 5 ? 4 : 5)
-                        .map((field) =>
-                            field.kind === 'choice' ? (
-                                <Select key={field.key} label={60} w={82} />
-                            ) : (
-                                <Num key={field.key} label={60} w={84} />
-                            ),
-                        )}
+                    {spec.local && spec.local !== 'svg' && (
+                        <Btn w={spec.local === 'images' ? 111 : 80} />
+                    )}
+                    {slug === 'contrast' && <Btn w={93} />}
+                    {['gradient', 'background', 'mesh-gradient'].includes(slug) && <Btn w={126} />}
+                    {settings.slice(0, settings.length > 5 ? 4 : 5).map((field) => (
+                        <ToolSettingSkeleton key={field.key} field={field} />
+                    ))}
                     {settings.length > 5 && <Btn w={115} />}
                 </Bar>
                 {spec.local === 'font' || spec.local === 'images' ? (
@@ -3924,11 +3647,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         return (
             <div className="sec-skeleton h-full" aria-label={label}>
                 {editor ? (
-                    <div
-                        className={
-                            designSlug(task) === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT
-                        }
-                    >
+                    <div className={slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT}>
                         <Editor
                             titleW={92}
                             lines={[170, 115, 138]}
@@ -3950,7 +3669,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Editor
                         titleW={76}
                         lines={[82]}
-                        clearOnly
                         settings={
                             <>
                                 <Select label={59} w={108} />
@@ -3967,7 +3685,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'mail-analyze':
             page = (
                 <div className={SPLIT}>
-                    <Editor titleW={83} lines={[81]} clearOnly />
+                    <Editor titleW={83} lines={[81]} />
                     <PanelShell titleW={98}>
                         <EmptyState lines={2} />
                     </PanelShell>
@@ -3978,7 +3696,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             page = (
                 <div className={SPLIT}>
                     <PanelShell titleW={59} actions={<IconBtn quiet />}>
-                        <FileDropSkeleton />
+                        <div className="flex flex-col">
+                            <FileDropSkeleton />
+                        </div>
                     </PanelShell>
                     <PanelShell
                         titleW={57}
@@ -4003,7 +3723,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Editor
                         titleW={task === 'check-crc' ? 75 : task === 'check-luhn' ? 37 : 32}
                         lines={[task === 'check-crc' ? 50 : 35]}
-                        clearOnly
                         importFile={task === 'check-crc' || task === 'svg-css'}
                         action={<Btn w={74} icon={false} />}
                         settings={
@@ -4029,7 +3748,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             break;
         case 'time-stopwatch':
             page = (
-                <div className={cn(SHELL, 'flex-1')}>
+                <div className={cn(SHELL, 'h-full')}>
                     <Bar>
                         <Btn w={127} icon={false} />
                         <Btn w={49} icon={false} />
@@ -4051,7 +3770,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Editor
                         titleW={task === 'cert-details' ? 125 : task === 'asn-inspect' ? 80 : 29}
                         lines={[82]}
-                        clearOnly
                         importFile={task !== 'xml-inspect'}
                         action={<Btn w={66} icon={false} />}
                         settings={
@@ -4077,7 +3795,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Editor
                         titleW={78}
                         lines={[70]}
-                        clearOnly
                         action={
                             <>
                                 <Btn w={51} />
@@ -4094,15 +3811,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         case 'db-diagram-edit':
             page = (
                 <div className={SPLIT}>
-                    <Editor
-                        titleW={40}
-                        lines={[46]}
-                        clearOnly
-                        settings={<Select label={40} w={84} />}
-                    />
+                    <Editor titleW={40} lines={[46]} settings={<Select label={40} w={84} />} />
                     <PanelShell
                         titleW={53}
-                        actions={<SplitBtn />}
                         settings={
                             <>
                                 <Btn w={77} />
@@ -4118,15 +3829,19 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             break;
         case 'mermaid-render':
             page = (
-                <div className={SPLIT}>
-                    <Editor titleW={65} lines={[72, 51]} clearOnly />
+                <div className={EVEN_SPLIT}>
+                    <Editor titleW={65} lines={[72, 51]} />
                     <PanelShell
                         titleW={105}
-                        actions={<SplitBtn />}
                         settings={
                             <>
-                                <Select w={105} />
-                                <Btn w={82} />
+                                <ToolSettingSkeleton
+                                    field={{ kind: 'choice', label: 'Mode', initial: 'Preview' }}
+                                />
+                                <ToolSettingSkeleton
+                                    field={{ kind: 'choice', label: 'Theme', initial: 'Light' }}
+                                />
+                                <Num label={45} w={80} />
                             </>
                         }
                     >
@@ -4136,57 +3851,16 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             );
             break;
         case 'image-metadata-clean':
-            page = (
-                <div className={FILE_WORKSPACE}>
-                    <PanelShell
-                        titleW={62}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                <Btn w={68} />
-                                <Btn w={59} />
-                                <IconBtn quiet />
-                                <SplitBtn />
-                            </>
-                        }
-                        settings={
-                            <>
-                                <Select label={36} w={136} />
-                                <Check w={105} />
-                                <Check w={98} />
-                            </>
-                        }
-                    >
-                        <CenteredFileDropSkeleton />
-                    </PanelShell>
-                </div>
-            );
-            break;
         case 'video-clean':
             page = (
-                <div className={FILE_WORKSPACE}>
-                    <PanelShell
-                        titleW={62}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                <Btn w={68} />
-                                <Btn w={59} />
-                                <IconBtn quiet />
-                                <SplitBtn />
-                            </>
-                        }
-                        settings={
-                            <>
-                                <Check w={72} />
-                                <Check w={156} />
-                                <Check w={68} />
-                            </>
-                        }
-                    >
-                        <CenteredFileDropSkeleton />
-                    </PanelShell>
-                </div>
+                <FileIntakeSkeleton
+                    titleW={62}
+                    hint={
+                        task === 'video-clean'
+                            ? VIDEO_METADATA_IMPORT_HINT
+                            : IMAGE_METADATA_IMPORT_HINT
+                    }
+                />
             );
             break;
         case 'token-count':
@@ -4195,7 +3869,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Editor
                         titleW={23}
                         lines={[62]}
-                        clearOnly
                         action={<Btn w={112} />}
                         settings={
                             <>
@@ -4204,7 +3877,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                             </>
                         }
                     />
-                    <PanelShell titleW={80} actions={<SplitBtn />}>
+                    <PanelShell titleW={80}>
                         <EmptyState lines={2} />
                     </PanelShell>
                 </div>
@@ -4212,18 +3885,22 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             break;
         case 'latex-compile':
             page = (
-                <div className={FILE_WORKSPACE}>
-                    <div data-workspace-panel className={DOCUMENT_EDITOR_HEIGHT}>
+                <div className={DOCUMENT_SPLIT}>
+                    <div className="flex min-w-0 flex-col">
                         <Editor
                             titleW={78}
                             lines={[78]}
-                            settings={<Select w={100} />}
                             importFile
-                            action={<Btn w={92} />}
-                            className="h-full rounded-none border-0 shadow-none"
+                            className="flex-1"
+                            footer={
+                                <div className="grid justify-items-start gap-2 p-2">
+                                    <TextLine w={55} />
+                                    <Btn w={88} />
+                                </div>
+                            }
                         />
                     </div>
-                    <PanelShell titleW={78} actions={<SplitBtn />}>
+                    <PanelShell titleW={78}>
                         <EmptyState lines={2} />
                     </PanelShell>
                 </div>
@@ -4231,50 +3908,10 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             break;
         case 'pdf-to-text':
         case 'image-to-ascii':
-            page = (
-                <div className={FILE_WORKSPACE}>
-                    <PanelShell
-                        titleW={task === 'pdf-to-text' ? 90 : 48}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                <SplitBtn />
-                            </>
-                        }
-                        settings={
-                            task === 'image-to-ascii' && (
-                                <>
-                                    <Select w={99} />
-                                    <Select w={94} />
-                                    <Check w={52} />
-                                </>
-                            )
-                        }
-                    >
-                        <CenteredFileDropSkeleton />
-                    </PanelShell>
-                </div>
-            );
+            page = <FileIntakeSkeleton titleW={task === 'pdf-to-text' ? 90 : 48} />;
             break;
         case 'pdf-pages':
-            page = (
-                <div className={FILE_WORKSPACE}>
-                    <PanelShell
-                        titleW={50}
-                        actions={
-                            <>
-                                <IconBtn quiet />
-                                <SplitBtn />
-                            </>
-                        }
-                        settings={<Select label={96} w={99} />}
-                    >
-                        <div className="flex min-h-64 flex-1 items-center">
-                            <FileDropSkeleton className={WORKSPACE_DROP_ZONE} />
-                        </div>
-                    </PanelShell>
-                </div>
-            );
+            page = <FileIntakeSkeleton titleW={50} />;
             break;
         case 'har-view':
             page = (
@@ -4282,7 +3919,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     <Bar actions={<IconBtn quiet />}>
                         <Field className="min-w-0 flex-1 sm:max-w-xs" />
                     </Bar>
-                    <FileDropSkeleton />
+                    <div className="panel-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+                        <FileDropSkeleton />
+                    </div>
                 </CardShell>
             );
             break;
@@ -4353,7 +3992,7 @@ function labelWidth(text: string, bold: boolean) {
 export function ToolbarSkeleton({ task, library }: { task: TaskId; library: boolean }) {
     const tool = toolOf(task);
     const single = isSingleTask(tool.id);
-    if (single && !library) return null;
+    if (single && !library && !tool.compareTask && !guideFor(task)) return null;
     const api = toolOrder(tool.id).find((id) => TASKS[id].slug === 'api');
     const chips = tool.quick.includes(task) || task === api ? tool.quick : [...tool.quick, task];
     const more = toolOrder(tool.id).some((id) => id !== api && !chips.includes(id));

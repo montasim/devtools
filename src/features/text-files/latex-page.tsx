@@ -16,10 +16,9 @@ import {
     Panel,
     TextPane,
 } from '@/features/security/components/security-ui';
-import { DOCUMENT_EDITOR_HEIGHT, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { DOCUMENT_SPLIT } from '@/features/security/components/layout';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { cleanFileName } from '@/lib/download';
-import { cn } from '@/lib/utils';
 import {
     checkProjectFiles,
     exportLatexProject,
@@ -215,6 +214,7 @@ export default function LatexPage() {
         const job = new AbortController();
         active.current = job;
         const timeout = window.setTimeout(() => {
+            if (active.current !== job) return;
             job.abort();
             compiler.current?.terminate();
             compiler.current = undefined;
@@ -289,12 +289,12 @@ export default function LatexPage() {
     }, [pdf]);
 
     const busy = compiled?.status === 'busy';
+    const hasSource = !!text.trim();
     const log = compiled && compiled.status !== 'busy' ? compiled.log : undefined;
     return (
-        <div data-enter-group className={FILE_WORKSPACE}>
+        <div data-enter-group className={DOCUMENT_SPLIT}>
             <div
-                data-workspace-panel
-                className={cn('flex min-w-0 flex-col', DOCUMENT_EDITOR_HEIGHT)}
+                className="flex min-w-0 flex-col"
                 onInput={(event) => {
                     if (!(event.target instanceof HTMLTextAreaElement)) return;
                     sourceEditor.current = event.target;
@@ -370,38 +370,52 @@ export default function LatexPage() {
                     }}
                 />
                 <TextPane
-                    className="rounded-none border-0 shadow-none"
                     title="LaTeX source"
                     text={text}
                     setText={(value) => {
                         setText(value);
-                        if (!value) setPrefix(null);
+                        if (!value.trim()) {
+                            setPrefix(null);
+                            if (active.current) {
+                                active.current.abort();
+                                active.current = undefined;
+                                compiler.current?.terminate();
+                                compiler.current = undefined;
+                            }
+                            setCompiled(undefined);
+                            setLogOpen(false);
+                        }
                     }}
                     placeholder="Write or paste a LaTeX document"
                     onImportFile={() => setImportSource('main')}
                     onFileDrop={(file) => void readMain(file)}
                     wrap
                     settings={
-                        <BarSelect
-                            label="Compiler"
-                            value={engine}
-                            onChange={setEngine}
-                            options={ENGINES}
-                            disabled={busy}
-                            hideLabel
-                            guide="latex-engine"
-                        />
+                        hasSource && (
+                            <BarSelect
+                                label="Compiler"
+                                value={engine}
+                                onChange={setEngine}
+                                options={ENGINES}
+                                disabled={busy}
+                                hideLabel
+                                guide="latex-engine"
+                            />
+                        )
                     }
                     action={
-                        <Button
-                            data-guide="latex-compile"
-                            variant="primary"
-                            size="sm"
-                            disabled={busy || !text.trim()}
-                            onClick={() => void compile()}
-                        >
-                            Compile PDF
-                        </Button>
+                        hasSource && (
+                            <Button
+                                data-guide="latex-compile"
+                                variant="primary"
+                                size="sm"
+                                disabled={busy}
+                                className="btn-accent"
+                                onClick={() => void compile()}
+                            >
+                                Compile PDF
+                            </Button>
+                        )
                     }
                     footer={
                         <div className="flex flex-wrap items-center gap-2 p-2">
@@ -448,33 +462,35 @@ export default function LatexPage() {
                                     >
                                         Import ZIP
                                     </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={!text.trim() || projectBusy}
-                                        onClick={() =>
-                                            download.start({
-                                                id: 'zip',
-                                                group: 'Data',
-                                                label: 'ZIP',
-                                                hint: 'LaTeX project',
-                                                icon: Pdf01Icon,
-                                                file:
-                                                    (cleanFileName(name) || 'latex-project') +
-                                                    '.zip',
-                                                build: async () => ({
-                                                    data: await exportLatexProject(
-                                                        text,
-                                                        mainFile,
-                                                        files,
-                                                    ),
-                                                    mime: 'application/zip',
-                                                }),
-                                            })
-                                        }
-                                    >
-                                        Export ZIP
-                                    </Button>
+                                    {hasSource && (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={projectBusy}
+                                            onClick={() =>
+                                                download.start({
+                                                    id: 'zip',
+                                                    group: 'Data',
+                                                    label: 'ZIP',
+                                                    hint: 'LaTeX project',
+                                                    icon: Pdf01Icon,
+                                                    file:
+                                                        (cleanFileName(name) || 'latex-project') +
+                                                        '.zip',
+                                                    build: async () => ({
+                                                        data: await exportLatexProject(
+                                                            text,
+                                                            mainFile,
+                                                            files,
+                                                        ),
+                                                        mime: 'application/zip',
+                                                    }),
+                                                })
+                                            }
+                                        >
+                                            Export ZIP
+                                        </Button>
+                                    )}
                                 </div>
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                     <Input

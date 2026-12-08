@@ -27,13 +27,13 @@ const delay = (i: number) => `${Math.min(i, 4) * 30}ms`;
 /** Download (the task's own format) + ▾ for every other format that fits this result. Two halves, one outline. */
 export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProps) {
     const main = formats[0];
-    const unavailable = disabled || !main;
+    if (!main) return null;
     const formatTrigger = (
         <Button
             variant="primary"
             size="sm"
             className="split-r px-1.5"
-            disabled={unavailable}
+            disabled={disabled}
             title="More download formats"
             aria-label="More download formats"
         >
@@ -46,14 +46,14 @@ export function DownloadButton({ formats, disabled, onPick }: DownloadButtonProp
                 variant="primary"
                 size="icon-sm"
                 className="split-l"
-                disabled={unavailable}
-                onClick={() => main && onPick(main)}
+                disabled={disabled}
+                onClick={() => onPick(main)}
                 title="Download result"
                 aria-label="Download"
             >
                 <HugeiconsIcon icon={Download01Icon} size={14} className="nudge nudge-down" />
             </Button>
-            {unavailable ? (
+            {disabled ? (
                 formatTrigger
             ) : (
                 <DropdownMenu>

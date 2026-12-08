@@ -43,12 +43,12 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 target: 'latex-engine',
                 title: 'Choose a compiler',
-                body: 'Use pdfLaTeX for a traditional LaTeX document or XeLaTeX for Unicode and modern fonts.',
+                body: 'Once you have source, the Compiler menu appears. Use pdfLaTeX for a traditional LaTeX document or XeLaTeX for Unicode and modern fonts.',
             },
             {
                 target: 'latex-compile',
                 title: 'Compile PDF',
-                body: 'Run the compiler, then preview or download the PDF. Open Log to read compiler messages.',
+                body: 'Select Compile PDF, then review the PDF preview beside the editor on wide screens or below it on narrow screens. Download appears after compilation. Open Log to read compiler messages.',
             },
         ],
         settings: [
@@ -616,7 +616,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Test',
-                body: 'Type the pattern, pick flags, and paste the text to search. Matches are highlighted, then listed with their groups and positions.',
+                body: 'Paste the text to search and fill in Pattern above the editor. Matches update automatically and are listed with their groups and positions.',
             },
             {
                 title: 'Replace',
@@ -718,7 +718,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Save the result',
                 target: 'pdf-export',
-                body: 'Download the selected pages as a single PDF, individual PDFs in a ZIP, or PNG or JPG images.',
+                body: 'Select at least one page to see Download and Image resolution. Export a single PDF, individual PDFs in a ZIP, or PNG or JPG images.',
             },
         ],
         settings: [
@@ -849,7 +849,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Enter text',
-                body: 'Paste or import plain text. The preview below the editor keeps your line breaks and spacing.',
+                body: 'Paste or import plain text. The preview keeps your line breaks and spacing and appears beside the editor on wide screens or below it on narrow screens.',
             },
             {
                 title: 'Save a PDF',
@@ -864,7 +864,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Enter Markdown',
-                body: 'Paste or import a Markdown document and check the rendered preview below the editor.',
+                body: 'Paste or import a Markdown document. The preview appears beside the editor on wide screens or below it on narrow screens.',
             },
             {
                 title: 'Save a PDF',
@@ -944,11 +944,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             },
             {
                 title: 'Read the console',
-                body: 'Console messages, a returned value or an error appear on the right. Stop ends the current run.',
+                body: 'Console messages, a returned value or an error appear in Console. Select Run again after editing the script. Stop ends the current run.',
             },
         ],
         settings: [],
-        tips: ['Network calls are blocked. Each run has five seconds.'],
+        tips: [
+            'Network calls are blocked. Each run has five seconds and accepts up to 100,000 characters.',
+        ],
     },
     'html-jsx': {
         intro: 'Convert pasted HTML into JSX.',
@@ -1102,7 +1104,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Pick two dates',
-                body: 'Set Start date and End date in the bar. An end before the start still works; the result says so.',
+                body: 'Set Start date and End date in the bar. The result and optional calendar settings appear when both dates are set.',
             },
             {
                 title: 'Read the difference',
@@ -1129,7 +1131,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         steps: [
             {
                 title: 'Pick a start date',
-                body: 'Set Start date in the bar.',
+                body: 'Set Start date in the bar to reveal the duration controls.',
             },
             {
                 title: 'Say how much',

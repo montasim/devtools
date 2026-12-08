@@ -640,9 +640,10 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                 title="Request"
                 actions={
                     <>
-                        <span data-guide="japi-task">
+                        <span data-guide="japi-task" className="[&_[role=combobox]]:w-48">
                             <BarSelect
                                 label="Task"
+                                hideLabel
                                 value={slug}
                                 onChange={pick}
                                 options={endpoints.map((e) => ({
@@ -746,8 +747,11 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                             onChange={setLanguage}
                             options={API_EXAMPLE_LANGUAGES}
                         />
-                        <div className="ml-auto flex min-w-0 items-center gap-2">
-                            <span className={cn(muted, 'hidden sm:inline')}>
+                        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+                            <span
+                                className={cn(muted, 'hidden truncate sm:inline')}
+                                title={'Add ?raw=' + rawKinds.join('|') + ' for the output alone'}
+                            >
                                 Add{' '}
                                 <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-white/10">
                                     ?raw={rawKinds.join('|')}
@@ -765,7 +769,7 @@ export default function ApiPage({ task, operation }: { task: TaskId; operation: 
                     <div
                         className={cn(
                             'overflow-auto',
-                            isFull('example') ? 'min-h-0 flex-1' : 'max-h-36',
+                            isFull('example') ? 'min-h-0 flex-1' : 'h-36',
                         )}
                     >
                         <Motion motionKey={`${slug}:${language}`}>

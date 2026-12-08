@@ -85,8 +85,6 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
     // Only the actions that mean something for this result (see resultActions)
     const act = resultActions(task);
     // Nothing to put after the bar's divider: no divider either
-    const hasActions =
-        act.copy || act.download || act.fullScreen || (hasTaskOptions(task) && !optionsInBar(def));
     const { copy, copied } = useCopy();
     const download = useDownload();
     // Full screen: the result fills the window; Esc (or the same button) brings it back
@@ -112,6 +110,14 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
         [result, def, ws.read],
     );
     const canCopy = !!result?.copy;
+    const hasInput = !!(def.preserveWhitespace ? ws.text : ws.text.trim());
+    const showOptions = hasInput && hasTaskOptions(task) && !optionsInBar(def);
+    const showFullScreen = act.fullScreen && (hasInput || full);
+    const hasActions =
+        showOptions ||
+        showFullScreen ||
+        (act.copy && canCopy) ||
+        (act.download && formats.length > 0);
     const copyResult = () => result?.copy && copy(result.copy, `${def.label} result copied`);
 
     // Ctrl+Shift+C copies the result from anywhere
@@ -140,12 +146,11 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
 
     const headerActions = (
         <>
-            {act.fullScreen && <FullScreenButton full={full} onToggle={toggleFull} />}
-            {act.copy && (
+            {showFullScreen && <FullScreenButton full={full} onToggle={toggleFull} />}
+            {act.copy && canCopy && (
                 <Button
                     variant="primary"
                     size="icon-sm"
-                    disabled={!canCopy}
                     onClick={copyResult}
                     title="Copy result (Ctrl+Shift+C)"
                     aria-label="Copy result"
@@ -159,14 +164,14 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                 </Button>
             )}
             {act.download && (
-                <DownloadButton formats={formats} disabled={!canCopy} onPick={download.start} />
+                <DownloadButton formats={formats} disabled={false} onPick={download.start} />
             )}
         </>
     );
 
     const stackedActions = (
         <>
-            {hasTaskOptions(task) && !optionsInBar(def) && (
+            {showOptions && (
                 <div className="flex items-center text-xs">
                     <TaskOptionsBar task={task} options={options} setOption={setOption} />
                 </div>
@@ -229,7 +234,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                                 <span>{isSingleTask(ws.tool.id) ? ws.tool.name : def.label}</span>
                             </h2>
                             <p className="sr-only">{def.description}</p>
-                            {hasTaskOptions(task) && !optionsInBar(def) && (
+                            {showOptions && (
                                 <div
                                     data-guide={task === 'schema' ? 'schema-mode' : undefined}
                                     className="no-scrollbar flex min-w-0 items-center gap-x-4 overflow-x-auto text-xs whitespace-nowrap"
@@ -263,7 +268,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                         )}
                         <div className="col-start-3 flex items-center justify-end gap-3">
                             <div className="flex shrink-0 items-center gap-2">{headerActions}</div>
-                            {ws.isCompare && (
+                            {diffChanges && (
                                 <>
                                     <span
                                         className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
@@ -323,7 +328,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                             )}
                         </span>
                         {/* Only where it does something: code results (not cards, lists, previews or reports) */}
-                        {!def.stacked && (!result || result.view.kind === 'code') && (
+                        {result?.view.kind === 'code' && (
                             <label
                                 className="flex cursor-pointer items-center gap-1.5"
                                 title="Wrap long lines in the result"

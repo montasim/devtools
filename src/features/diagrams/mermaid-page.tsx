@@ -11,9 +11,9 @@ import {
     Empty,
     Motion,
     Panel,
-    SPLIT,
     TextPane,
 } from '@/features/security/components/security-ui';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { DiagramCanvas } from './diagram-canvas';
@@ -137,7 +137,7 @@ export default function MermaidPage({ operation }: { operation: Operation }) {
           ]
         : [];
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <TextPane
                 title="Mermaid"
                 text={source}
