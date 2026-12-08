@@ -3,6 +3,11 @@ import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-fr
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+    RemoveSourceFile,
+    SourceFileList,
+    SourceFileName,
+} from '@/features/security/components/file-source';
 import { Setting } from '@/features/design/setting';
 import type { DesignValues } from '@/features/design/specs';
 import { useImageUrl } from '@/features/image/image-viewer';
@@ -101,7 +106,7 @@ function Result({
     controls?: React.ReactNode;
     settings?: React.ReactNode;
     actions?: React.ReactNode;
-    title?: string;
+    title?: React.ReactNode;
     empty?: React.ReactNode;
 }) {
     const slug = mediaSlug(task);
@@ -300,6 +305,12 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     }
     const label = videoSource ? 'video' : either ? 'media' : 'audio';
     const hasSettings = mediaFields(slug).length > 0;
+    const ready = files.length >= (multi ? 2 : 1);
+    const headerFile = !result && !working && files.length === 1 ? files[0] : undefined;
+    function remove(index: number) {
+        invalidate();
+        setFiles((current) => current.filter((_, i) => i !== index));
+    }
     const verb =
         slug === 'audio-inspector' || slug === 'video-metadata'
             ? 'Inspect'
@@ -313,12 +324,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
             Cancel
         </Button>
     ) : (
-        <Button
-            variant="primary"
-            size="sm"
-            disabled={files.length < (multi ? 2 : 1)}
-            onClick={() => void run()}
-        >
+        <Button variant="primary" size="sm" className="btn-accent" onClick={() => void run()}>
             {verb}
         </Button>
     );
@@ -370,17 +376,30 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 onFiles={pick}
             />
             <Result
+                title={
+                    headerFile ? (
+                        <SourceFileName file={headerFile} />
+                    ) : result || working ? (
+                        'Result'
+                    ) : (
+                        'Source media'
+                    )
+                }
                 actions={
                     <>
                         <PaneImportButton
                             guide="media-source"
                             onClick={() => setImportOpen(true)}
                         />
-                        {action}
+                        {headerFile && (
+                            <RemoveSourceFile name={headerFile.name} onRemove={() => remove(0)} />
+                        )}
+                        {(working || ready) && action}
                     </>
                 }
-                empty={files.length < (multi ? 2 : 1) ? upload : undefined}
+                empty={ready ? null : upload}
                 settings={
+                    ready &&
                     hasSettings && (
                         <div
                             data-guide="media-settings"
@@ -399,67 +418,72 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 }
                 controls={
                     <>
-                        {!!files.length && (
-                            <ul
-                                aria-label="Source files"
-                                className="sec-cascade max-h-36 overflow-y-auto divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/10 dark:border-white/10"
-                            >
-                                {files.map((file, index) => (
-                                    <li
-                                        key={file.name + '-' + index}
-                                        className="flex min-w-0 items-center gap-2 px-4 py-2"
-                                    >
-                                        <span
-                                            title={file.name}
-                                            className="min-w-0 flex-1 truncate text-xs"
+                        {!headerFile && !!files.length && (
+                            <SourceFileList count={files.length}>
+                                <ul
+                                    aria-label="Source files"
+                                    className="sec-cascade max-h-36 overflow-y-auto divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/10 dark:border-white/10"
+                                >
+                                    {files.map((file, index) => (
+                                        <li
+                                            key={file.name + '-' + index}
+                                            className="flex min-w-0 items-center gap-2 px-4 py-2"
                                         >
-                                            {file.name}
-                                        </span>
-                                        {multi && (
-                                            <>
-                                                <Button
-                                                    type="button"
-                                                    size="icon-sm"
-                                                    variant="ghost"
-                                                    aria-label={'Move ' + file.name + ' up'}
-                                                    disabled={!index}
-                                                    onClick={() => move(index, -1)}
-                                                >
-                                                    <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    size="icon-sm"
-                                                    variant="ghost"
-                                                    aria-label={'Move ' + file.name + ' down'}
-                                                    disabled={index === files.length - 1}
-                                                    onClick={() => move(index, 1)}
-                                                >
-                                                    <HugeiconsIcon
-                                                        icon={ArrowDown01Icon}
-                                                        size={15}
-                                                    />
-                                                </Button>
-                                            </>
-                                        )}
-                                        <Button
-                                            type="button"
-                                            size="icon-sm"
-                                            variant="ghost"
-                                            aria-label={'Remove ' + file.name}
-                                            onClick={() => {
-                                                invalidate();
-                                                setFiles(files.filter((_, i) => i !== index));
-                                            }}
-                                        >
-                                            <HugeiconsIcon icon={Cancel01Icon} size={15} />
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
+                                            <span
+                                                title={file.name}
+                                                className="min-w-0 flex-1 truncate text-xs"
+                                            >
+                                                {file.name}
+                                            </span>
+                                            {multi && (
+                                                <>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon-sm"
+                                                        variant="ghost"
+                                                        aria-label={'Move ' + file.name + ' up'}
+                                                        disabled={!index}
+                                                        onClick={() => move(index, -1)}
+                                                    >
+                                                        <HugeiconsIcon
+                                                            icon={ArrowUp01Icon}
+                                                            size={15}
+                                                        />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon-sm"
+                                                        variant="ghost"
+                                                        aria-label={'Move ' + file.name + ' down'}
+                                                        disabled={index === files.length - 1}
+                                                        onClick={() => move(index, 1)}
+                                                    >
+                                                        <HugeiconsIcon
+                                                            icon={ArrowDown01Icon}
+                                                            size={15}
+                                                        />
+                                                    </Button>
+                                                </>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                size="icon-sm"
+                                                variant="ghost"
+                                                aria-label={'Remove ' + file.name}
+                                                onClick={() => remove(index)}
+                                            >
+                                                <HugeiconsIcon icon={Cancel01Icon} size={15} />
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </SourceFileList>
                         )}
                         {!multi && !!files.length && (
-                            <details className="border-b border-slate-100 px-4 py-2 text-sm dark:border-white/10">
+                            <details
+                                open={!result && !working}
+                                className="border-b border-slate-100 px-4 py-2 text-sm dark:border-white/10"
+                            >
                                 <summary className="w-fit cursor-pointer font-medium">
                                     Preview source
                                 </summary>

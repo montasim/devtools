@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Segmented } from '@/components/ui/segmented';
 import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
 import { withoutValues } from '@/features/json/engine/env';
-import { DOCUMENT_EDITOR_HEIGHT, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { DOCUMENT_SPLIT } from '@/features/security/components/layout';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useLibraryStore } from '@/stores/library-store';
@@ -92,7 +92,15 @@ export function Workspace({ task }: { task: TaskId }) {
         ws.read.status === 'ok' &&
         (task !== 'sql-diagram' || (keptInput !== undefined && ws.read.text === ws.text));
     const canSave = canShare;
-    const hasResult = ws.outcome.status === 'ok' && !!ws.outcome.result.copy;
+    const resultStatus = ws.outcome.status;
+    const resultHint =
+        resultStatus === 'ok'
+            ? 'Ready'
+            : resultStatus === 'need-b'
+              ? 'Add changed version'
+              : resultStatus !== 'empty'
+                ? 'Check input'
+                : '';
 
     // Keyboard: Ctrl+S save (again inside the dialog: confirm), Ctrl+O import, Alt+↓/↑ step through tasks, Alt+S swap A and B
     useEffect(() => {
@@ -193,6 +201,13 @@ export function Workspace({ task }: { task: TaskId }) {
                 ) : (
                     <div className={cn('min-w-0', !ws.isCompare && 'flex h-full flex-col')}>
                         {/* Small screens: switch between input and result */}
+                        {!pdfDocument && pane === 'input' && (
+                            <p role="status" className="sr-only @min-[70rem]/workspace:hidden">
+                                {resultStatus === 'ok'
+                                    ? 'Result ready. Select the Result tab to view it.'
+                                    : resultHint}
+                            </p>
+                        )}
                         <Segmented
                             variant="tabs"
                             className={cn(
@@ -212,11 +227,18 @@ export function Workspace({ task }: { task: TaskId }) {
                                     label: (
                                         <>
                                             Result
-                                            {hasResult && (
+                                            {resultHint && (
                                                 <span
-                                                    id="result-dot"
-                                                    className="size-2 rounded-full bg-brand-500"
-                                                />
+                                                    aria-hidden="true"
+                                                    className={cn(
+                                                        'ws-pop rounded px-1 py-0.5 text-[10px] leading-none',
+                                                        resultStatus === 'ok'
+                                                            ? 'bg-brand-50 text-brand-800 dark:bg-brand-900/35 dark:text-brand-200'
+                                                            : 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200',
+                                                    )}
+                                                >
+                                                    {resultHint}
+                                                </span>
                                             )}
                                         </>
                                     ),
@@ -232,7 +254,7 @@ export function Workspace({ task }: { task: TaskId }) {
                             id="panes"
                             data-enter-group
                             className={cn(
-                                pdfDocument ? FILE_WORKSPACE : 'grid gap-3',
+                                pdfDocument ? DOCUMENT_SPLIT : 'grid gap-3',
                                 !pdfDocument &&
                                     !ws.isCompare &&
                                     'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
@@ -248,20 +270,17 @@ export function Workspace({ task }: { task: TaskId }) {
                                           : undefined
                                 }
                                 aria-labelledby="input-heading"
-                                data-workspace-panel={pdfDocument ? '' : undefined}
                                 className={cn(
                                     'flex flex-col overflow-hidden border-slate-200 bg-white @min-[70rem]/workspace:flex dark:border-white/10 dark:bg-zinc-900',
                                     // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
                                     inputsFull
                                         ? 'fixed inset-0 z-40 md:flex-row'
-                                        : pdfDocument
-                                          ? DOCUMENT_EDITOR_HEIGHT
-                                          : cn(
-                                                'rounded-xl border shadow-soft',
-                                                ws.isCompare
-                                                    ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
-                                                    : 'min-h-0',
-                                            ),
+                                        : cn(
+                                              'rounded-xl border shadow-soft',
+                                              ws.isCompare
+                                                  ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
+                                                  : 'min-h-0',
+                                          ),
                                     !pdfDocument && pane === 'output' && !inputsFull && 'hidden',
                                 )}
                             >
@@ -285,11 +304,8 @@ export function Workspace({ task }: { task: TaskId }) {
                                 )}
                             </section>
                             <div
-                                data-workspace-panel={pdfDocument ? '' : undefined}
                                 className={cn(
-                                    'flex min-h-0 @min-[70rem]/workspace:flex',
-                                    pdfDocument &&
-                                        'flex-1 [&>section]:rounded-none [&>section]:border-0 [&>section]:shadow-none',
+                                    'flex min-h-0 min-w-0 @min-[70rem]/workspace:flex',
                                     ws.isCompare && COMPARE_OUTPUT_HEIGHT,
                                     !pdfDocument && pane === 'input' && 'hidden',
                                 )}

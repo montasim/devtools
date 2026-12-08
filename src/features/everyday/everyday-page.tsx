@@ -159,6 +159,7 @@ function Calculator({
     const fields = utilityFields(slug, values).filter(
         (field) => !extraFields[slug]?.includes(field.key),
     );
+    const expression = scientific ? String(values.expression ?? fields[0].initial) : '';
     const [clear, setClear] = useState(false);
     const pending = random || scientific;
     const inputs = pending ? submitted : values;
@@ -176,6 +177,7 @@ function Calculator({
     useReport(operation, output, slug);
     function update(key: string, value: string | number) {
         setClear(false);
+        if (random || (scientific && key !== 'memory')) setSubmitted(undefined);
         if (key === 'category')
             setValues((current) => ({ value: current.value ?? 1, category: value }));
         else if (key === 'units' && (slug === 'bmi' || slug === 'tdee'))
@@ -193,12 +195,12 @@ function Calculator({
         else setValues((current) => ({ ...current, [key]: value }));
     }
     function run() {
+        if (scientific && !expression.trim()) return;
         setClear(false);
         setSubmitted({ ...values });
         if (scientific) {
             try {
                 const value = runUtility(slug, values).rows[0].value;
-                const expression = String(values.expression ?? fields[0].initial);
                 setHistory((previous) => [{ expression, value }, ...previous].slice(0, 8));
                 setValues((previous) => ({ ...previous, answer: Number(value) }));
             } catch {
@@ -237,7 +239,13 @@ function Calculator({
             actions={
                 <>
                     {pending && (
-                        <Button size="sm" variant="primary" onClick={run}>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            className="btn-accent"
+                            disabled={scientific && !expression.trim()}
+                            onClick={run}
+                        >
                             {random ? 'Generate' : 'Calculate'}
                         </Button>
                     )}
@@ -530,7 +538,7 @@ export default function EverydayPage({
 }) {
     const [, slug, title] = everydaySpec(task);
     return (
-        <div className="flex min-h-0 flex-1 flex-col" data-enter>
+        <div className="flex h-full min-h-0 flex-col" data-enter>
             {isLiveClock(slug) ? (
                 <ClockPage key={slug} task={task} />
             ) : isBarcode(slug) ? (

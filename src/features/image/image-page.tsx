@@ -186,82 +186,86 @@ function Remake({ task, pic, input }: { task: TaskId; pic: Picture | null; input
             flush
             title={resize ? 'Resized' : compress ? 'Compressed' : 'Converted'}
             actions={
-                <>
-                    <Settings>
-                        {resize && (
+                pic && (
+                    <>
+                        <Settings>
+                            {resize && (
+                                <BarSelect
+                                    label="Resize by"
+                                    value={unit}
+                                    onChange={setUnit}
+                                    options={[
+                                        { value: 'Pixels', label: 'Pixels' },
+                                        { value: 'Percent', label: 'Percent' },
+                                    ]}
+                                />
+                            )}
+                            {resize && unit === 'Percent' && (
+                                <NumberField
+                                    label="Scale (%)"
+                                    value={percent}
+                                    onChange={(value) =>
+                                        setPercent(Math.max(1, Math.min(400, value || 1)))
+                                    }
+                                    min={1}
+                                    max={400}
+                                />
+                            )}
+                            {resize && unit === 'Pixels' && (
+                                <>
+                                    <NumberField
+                                        label="W"
+                                        value={width}
+                                        onChange={setWidth}
+                                        min={1}
+                                        max={8192}
+                                        suffix="px"
+                                        width="w-24"
+                                    />
+                                    {/* Keep ratio: the link between W and H, as in image editors */}
+                                    <Button
+                                        variant="outline"
+                                        size="icon-sm"
+                                        aria-pressed={keep}
+                                        aria-label="Keep ratio"
+                                        title={keep ? 'Keep ratio: on' : 'Keep ratio: off'}
+                                        onClick={() => setKeep(!keep)}
+                                        className={cn(keep && 'text-primary')}
+                                    >
+                                        <HugeiconsIcon icon={keep ? Link01Icon : Unlink01Icon} />
+                                    </Button>
+                                    <NumberField
+                                        label="H"
+                                        value={height}
+                                        onChange={setHeight}
+                                        min={1}
+                                        max={8192}
+                                        suffix="px"
+                                        width="w-24"
+                                    />
+                                </>
+                            )}
                             <BarSelect
-                                label="Resize by"
-                                value={unit}
-                                onChange={setUnit}
-                                options={[
-                                    { value: 'Pixels', label: 'Pixels' },
-                                    { value: 'Percent', label: 'Percent' },
-                                ]}
+                                label={task === 'image-convert' ? 'To' : 'Format'}
+                                value={type}
+                                onChange={setType}
+                                options={OUTPUT_TYPES.map((t) => ({
+                                    value: t.value,
+                                    label: t.label,
+                                }))}
                             />
-                        )}
-                        {resize && unit === 'Percent' && (
-                            <NumberField
-                                label="Scale (%)"
-                                value={percent}
-                                onChange={(value) =>
-                                    setPercent(Math.max(1, Math.min(400, value || 1)))
-                                }
-                                min={1}
-                                max={400}
-                            />
-                        )}
-                        {resize && unit === 'Pixels' && (
-                            <>
-                                <NumberField
-                                    label="W"
-                                    value={width}
-                                    onChange={setWidth}
-                                    min={1}
-                                    max={8192}
-                                    suffix="px"
-                                    width="w-24"
-                                />
-                                {/* Keep ratio: the link between W and H, as in image editors */}
-                                <Button
-                                    variant="outline"
-                                    size="icon-sm"
-                                    aria-pressed={keep}
-                                    aria-label="Keep ratio"
-                                    title={keep ? 'Keep ratio: on' : 'Keep ratio: off'}
-                                    onClick={() => setKeep(!keep)}
-                                    className={cn(keep && 'text-primary')}
-                                >
-                                    <HugeiconsIcon icon={keep ? Link01Icon : Unlink01Icon} />
-                                </Button>
-                                <NumberField
-                                    label="H"
-                                    value={height}
-                                    onChange={setHeight}
-                                    min={1}
-                                    max={8192}
-                                    suffix="px"
-                                    width="w-24"
-                                />
-                            </>
-                        )}
-                        <BarSelect
-                            label={task === 'image-convert' ? 'To' : 'Format'}
-                            value={type}
-                            onChange={setType}
-                            options={OUTPUT_TYPES.map((t) => ({ value: t.value, label: t.label }))}
-                        />
-                        {compress &&
-                            (lossy ? (
-                                <Quality value={quality} onChange={setQuality} />
-                            ) : (
-                                <span className="text-xs text-slate-500">
-                                    PNG is lossless: no quality to set
-                                </span>
-                            ))}
-                    </Settings>
-                    {/* Always there, so the header doesn't shift: off until an image is drawn */}
-                    <DownloadButton formats={formats} disabled={!made || busy} onPick={pick} />
-                </>
+                            {compress &&
+                                (lossy ? (
+                                    <Quality value={quality} onChange={setQuality} />
+                                ) : (
+                                    <span className="text-xs text-slate-500">
+                                        PNG is lossless: no quality to set
+                                    </span>
+                                ))}
+                        </Settings>
+                        <DownloadButton formats={formats} disabled={!made || busy} onPick={pick} />
+                    </>
+                )
             }
         >
             <Motion

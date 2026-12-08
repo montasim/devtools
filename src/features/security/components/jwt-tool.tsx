@@ -26,6 +26,7 @@ import {
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
+import { WorkSkeleton } from './skeletons';
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 
@@ -289,7 +290,6 @@ function JwtDecode({ operation }: { operation: Operation }) {
 }
 
 const ALG_OPTIONS = JWT_ALGS.map((a) => ({ value: a, label: a }));
-const START_PAYLOAD = '{\n  "sub": "1234567890",\n  "name": "Ada Lovelace"\n}';
 const EXPIRES = [
     { value: '0', label: 'Never' },
     { value: '900', label: '15 min' },
@@ -319,7 +319,7 @@ function signedReport(token: string, alg: JwtAlg): Report {
  * signed again as you type (Web Crypto is quick), so there is no Sign step.
  */
 function JwtSign({ operation }: { operation: Operation }) {
-    const [payload, setPayload] = useState(START_PAYLOAD);
+    const [payload, setPayload] = useState('');
     const [header, setHeader] = useState('');
     const [alg, setAlg] = usePreference<JwtAlg>('jwt.alg', 'HS256');
     const [expires, setExpires] = usePreference<Expires>('jwt.expires', '0');
@@ -337,7 +337,9 @@ function JwtSign({ operation }: { operation: Operation }) {
             return (e as Error).message;
         }
     }, [header, payload]);
-    const ready = !problem && !!key.trim();
+    const hasPayload = !!payload.trim();
+    const signingField = isHmac(alg) ? 'Secret' : 'Private key';
+    const ready = hasPayload && !problem && !!key.trim();
     const inputs = JSON.stringify([payload, header, alg, expires, key]);
 
     useEffect(() => {
@@ -363,15 +365,13 @@ function JwtSign({ operation }: { operation: Operation }) {
         };
     }, [ready, inputs, payload, header, alg, expires, key]);
 
-    // The last token stays in view while the next one is signed; only an up-to-date one is published
-    const shown = ready ? made : null;
-    const current = shown?.inputs === inputs ? shown : null;
+    const current = ready && made?.inputs === inputs ? made : null;
     const { publish } = operation;
     useEffect(() => {
         publish(current?.token ? signedReport(current.token, alg) : undefined);
     }, [current?.token, alg, publish]);
 
-    const d = shown?.token ? decodeJwt(shown.token) : null;
+    const d = current?.token ? decodeJwt(current.token) : null;
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -381,51 +381,55 @@ function JwtSign({ operation }: { operation: Operation }) {
                 placeholder='{ "sub": "1234567890" }'
                 colour="json"
                 settings={
-                    <>
-                        <span className="shrink-0">
-                            <BarSelect
-                                label="Algorithm"
-                                hideLabel
-                                value={alg}
-                                onChange={setAlg}
-                                options={ALG_OPTIONS}
+                    hasPayload && (
+                        <>
+                            <span className="shrink-0">
+                                <BarSelect
+                                    label="Algorithm"
+                                    hideLabel
+                                    value={alg}
+                                    onChange={setAlg}
+                                    options={ALG_OPTIONS}
+                                />
+                            </span>
+                            <SecretBox
+                                label={signingField}
+                                placeholder={
+                                    isHmac(alg)
+                                        ? 'The secret to sign with'
+                                        : 'PEM private key or private JWK'
+                                }
+                                value={key}
+                                onChange={setKey}
+                                className="w-44 flex-none basis-auto sm:w-56"
                             />
-                        </span>
-                        <SecretBox
-                            label={isHmac(alg) ? 'Secret' : 'Private key'}
-                            placeholder={
-                                isHmac(alg)
-                                    ? 'The secret to sign with'
-                                    : 'PEM private key or private JWK'
-                            }
-                            value={key}
-                            onChange={setKey}
-                            className="w-44 flex-none basis-auto sm:w-56"
-                        />
-                    </>
+                        </>
+                    )
                 }
                 footer={
-                    <div className="grid gap-1 px-3 py-2">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <BarSelect
-                                label="Expires"
-                                value={expires}
-                                onChange={setExpires}
-                                options={EXPIRES}
-                            />
-                            <label className="flex min-w-0 flex-[1_1_15rem] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span className="shrink-0">Extra header</span>
-                                <input
-                                    value={header}
-                                    onChange={(e) => setHeader(e.target.value)}
-                                    placeholder='{ "kid": "key-1" } (optional)'
-                                    spellCheck={false}
-                                    className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                    hasPayload && (
+                        <div className="grid gap-1 px-3 py-2">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <BarSelect
+                                    label="Expires"
+                                    value={expires}
+                                    onChange={setExpires}
+                                    options={EXPIRES}
                                 />
-                            </label>
+                                <label className="flex min-w-0 flex-[1_1_15rem] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                    <span className="shrink-0">Extra header</span>
+                                    <input
+                                        value={header}
+                                        onChange={(e) => setHeader(e.target.value)}
+                                        placeholder='{ "kid": "key-1" } (optional)'
+                                        spellCheck={false}
+                                        className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100"
+                                    />
+                                </label>
+                            </div>
+                            <FieldError message={problem} />
                         </div>
-                        <FieldError message={problem} />
-                    </div>
+                    )
                 }
             />
             <Panel
@@ -442,23 +446,37 @@ function JwtSign({ operation }: { operation: Operation }) {
                 }
             >
                 <Motion
-                    motionKey={shown?.error ? 'error' : d ? 'token' : 'empty'}
+                    motionKey={current?.error ? 'error' : d ? 'token' : ready ? 'signing' : 'empty'}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    {shown?.error ? (
+                    {current?.error ? (
                         <div className="p-4">
-                            <ToolError message={shown.error} />
+                            <ToolError message={current.error} />
                         </div>
-                    ) : d && shown?.token ? (
+                    ) : d && current?.token ? (
                         <div aria-live="polite" className="sec-cascade">
-                            <CodeBlock title="Token" text={shown.token} language="jwt" />
+                            <CodeBlock title="Token" text={current.token} language="jwt" />
                             <CodeBlock title="Header" text={pretty(d.header)} language="json" />
                             <CodeBlock title="Payload" text={pretty(d.payload)} language="json" />
                         </div>
+                    ) : ready ? (
+                        <WorkSkeleton kind="report" label="Signing the token" />
                     ) : (
-                        <Empty task="jwt-sign" title="The signed token will appear here">
-                            Write the payload and enter the secret (or a private key for RS, PS and
-                            ES) beside it: the token is signed as you type, in your browser.
+                        <Empty
+                            task="jwt-sign"
+                            title={
+                                !hasPayload
+                                    ? 'Add a JSON payload'
+                                    : problem
+                                      ? 'Check the JSON'
+                                      : `Enter the ${signingField.toLowerCase()}`
+                            }
+                        >
+                            {!hasPayload
+                                ? 'Type or paste a JSON object in Payload.'
+                                : problem
+                                  ? 'Fix the issue shown below the payload editor to continue.'
+                                  : `Fill in ${signingField} above the payload to sign the token automatically.`}
                         </Empty>
                     )}
                 </Motion>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { TaskId } from '@/features/json/tasks/registry';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import {
     BarSelect,
@@ -526,7 +527,7 @@ function LoadTest({ operation }: { operation: Operation }) {
     }, [algorithm, c, hits.length, publish, running, stats]);
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <Panel
                 fill
                 flush

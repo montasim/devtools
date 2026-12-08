@@ -24,7 +24,7 @@ export const FILE_WORKSPACE =
 
 export const WORKSPACE_DROP_ZONE = 'my-4 mx-auto w-[calc(100%-2rem)] max-w-2xl';
 
-export const DOCUMENT_EDITOR_HEIGHT = 'h-[min(45vh,24rem)] min-h-60';
+export const DOCUMENT_SPLIT = SPLIT + ' @min-[58rem]/workspace:grid-cols-2';
 
 export const SHARE_PANES =
     'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
@@ -42,7 +42,7 @@ export const PANEL_HEADER_ROW =
     'flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-[5px]';
 
 export const PANEL_SETTINGS =
-    'flex min-w-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/70 px-4 py-2 dark:border-white/10 dark:bg-white/3';
+    'flex min-w-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/70 px-4 py-2 empty:hidden dark:border-white/10 dark:bg-white/3';
 
 /** Keep pane actions together at the end of the title row. */
 export function PaneControls({ children }: { children: ReactNode }) {

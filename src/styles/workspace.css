@@ -141,10 +141,6 @@
     #drop-overlay {
         animation: pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #result-dot {
-        animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     /* Menus open with a short drop; their groups rise in */
     #task-menu,
     #to-compare-menu[data-state='open'],

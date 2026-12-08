@@ -6,6 +6,11 @@ import { sizeLabel } from '@/features/image/image';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
+import {
+    RemoveSourceFile,
+    SourceFileList,
+    SourceFileName,
+} from '@/features/security/components/file-source';
 import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
 import { Panel } from '@/features/security/components/security-ui';
 
@@ -23,6 +28,7 @@ export function PdfWorkspace({
     children,
     actions,
     fullScreen,
+    compactSource = false,
     ...panel
 }: Omit<ComponentProps<typeof Panel>, 'guide' | 'fill'> & {
     task: PdfWorkflowTask;
@@ -31,11 +37,13 @@ export function PdfWorkspace({
     remove: (index: number) => void;
     move?: (index: number, step: number) => void;
     needsUpload?: boolean;
+    compactSource?: boolean;
     options?: ReactNode;
 }) {
     const slug = pdfWorkflowSlug(task);
     const multiple = acceptsManyPdfs(slug);
     const [importOpen, setImportOpen] = useState(false);
+    const headerFile = !fullScreen && compactSource && files.length === 1 ? files[0] : undefined;
     useIncomingFile(task, (file) => pick([file]));
     return (
         <div
@@ -64,6 +72,7 @@ export function PdfWorkspace({
             />
             <Panel
                 {...panel}
+                title={headerFile ? <SourceFileName file={headerFile} /> : panel.title}
                 fill
                 fullScreen={fullScreen}
                 guide="pdf-result"
@@ -75,59 +84,64 @@ export function PdfWorkspace({
                                 onClick={() => setImportOpen(true)}
                             />
                         )}
+                        {headerFile && (
+                            <RemoveSourceFile name={headerFile.name} onRemove={() => remove(0)} />
+                        )}
                         {actions}
                     </>
                 }
             >
-                {!fullScreen && !!files.length && (
-                    <ul
-                        aria-label="Source files"
-                        className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
-                    >
-                        {files.map((file, index) => (
-                            <li
-                                key={index}
-                                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
-                            >
-                                <span className="min-w-0 flex-1 wrap-anywhere font-medium">
-                                    {file.name}
-                                    <span className="ml-2 text-xs font-normal text-slate-500">
-                                        {sizeLabel(file.size)}
-                                    </span>
-                                </span>
-                                {move && files.length > 1 && (
-                                    <>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            aria-label={'Move ' + file.name + ' earlier'}
-                                            disabled={!index}
-                                            onClick={() => move(index, -1)}
-                                        >
-                                            ↑
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            aria-label={'Move ' + file.name + ' later'}
-                                            disabled={index === files.length - 1}
-                                            onClick={() => move(index, 1)}
-                                        >
-                                            ↓
-                                        </Button>
-                                    </>
-                                )}
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={'Remove ' + file.name}
-                                    onClick={() => remove(index)}
+                {!fullScreen && !headerFile && !!files.length && (
+                    <SourceFileList count={files.length}>
+                        <ul
+                            aria-label="Source files"
+                            className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
+                        >
+                            {files.map((file, index) => (
+                                <li
+                                    key={index}
+                                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
                                 >
-                                    Remove
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
+                                    <span className="min-w-0 flex-1 wrap-anywhere font-medium">
+                                        {file.name}
+                                        <span className="ml-2 text-xs font-normal text-slate-500">
+                                            {sizeLabel(file.size)}
+                                        </span>
+                                    </span>
+                                    {move && files.length > 1 && (
+                                        <>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                aria-label={'Move ' + file.name + ' earlier'}
+                                                disabled={!index}
+                                                onClick={() => move(index, -1)}
+                                            >
+                                                ↑
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                aria-label={'Move ' + file.name + ' later'}
+                                                disabled={index === files.length - 1}
+                                                onClick={() => move(index, 1)}
+                                            >
+                                                ↓
+                                            </Button>
+                                        </>
+                                    )}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-label={'Remove ' + file.name}
+                                        onClick={() => remove(index)}
+                                    >
+                                        Remove
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    </SourceFileList>
                 )}
                 {!fullScreen && options}
                 {!fullScreen && needsUpload && (

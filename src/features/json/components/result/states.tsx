@@ -39,7 +39,7 @@ export function Centered({
     children: ReactNode;
 }) {
     return (
-        <div className="grid h-full place-items-center p-8">
+        <div className="grid h-full flex-1 place-items-center p-4 sm:p-8">
             <div className="max-w-sm text-center">
                 {art ? (
                     <EmptyArt icon={icon} />

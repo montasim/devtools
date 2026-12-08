@@ -47,39 +47,42 @@ export function ImageViewer({
             fill
             guide="image-result"
             settings={
-                <>
-                    {' '}
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={selected === 0}
-                        onClick={() => walk(-1)}
-                    >
-                        Previous
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={selected >= files.length - 1}
-                        onClick={() => walk(1)}
-                    >
-                        Next
-                    </Button>
-                    <NumberField
-                        label="Zoom (%)"
-                        value={zoom}
-                        min={25}
-                        max={400}
-                        onChange={(value) =>
-                            setZoom(
-                                Number.isFinite(value) ? Math.max(25, Math.min(400, value)) : 100,
-                            )
-                        }
-                    />
-                    <Button variant="outline" size="sm" onClick={() => setZoom(100)}>
-                        Fit
-                    </Button>
-                </>
+                file && (
+                    <>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={selected === 0}
+                            onClick={() => walk(-1)}
+                        >
+                            Previous
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={selected >= files.length - 1}
+                            onClick={() => walk(1)}
+                        >
+                            Next
+                        </Button>
+                        <NumberField
+                            label="Zoom (%)"
+                            value={zoom}
+                            min={25}
+                            max={400}
+                            onChange={(value) =>
+                                setZoom(
+                                    Number.isFinite(value)
+                                        ? Math.max(25, Math.min(400, value))
+                                        : 100,
+                                )
+                            }
+                        />
+                        <Button variant="outline" size="sm" onClick={() => setZoom(100)}>
+                            Fit
+                        </Button>
+                    </>
+                )
             }
             actions={
                 <>

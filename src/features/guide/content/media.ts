@@ -110,7 +110,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           title: 'Open the source',
                           body:
                               slug === 'audio-join'
-                                  ? 'Drop or import at least two audio files. Use the arrows to set their playback order.'
+                                  ? 'Drop or import at least two audio files. Expand the source file list and use its arrows to set playback order.'
                                   : video
                                     ? 'Drop a local video into the workspace or choose it with Import.'
                                     : VIDEO_AUDIO.includes(slug)
@@ -126,8 +126,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     ? 'Choose the format and which audio sources to request before starting.'
                     : generator
                       ? 'Adjust the sound settings in the Result toolbar, then select Generate.'
-                      : 'Adjust the settings and run the tool from the Result toolbar. Use Preview source to play the original when available.',
-                target: needsTour ? 'media-settings' : undefined,
+                      : 'Import your media, review its preview and settings, then select the highlighted action in the workspace header.',
+                target: needsTour
+                    ? recorder || generator
+                        ? 'media-settings'
+                        : 'media-result'
+                    : undefined,
             });
         steps.push({
             title: 'Preview and download',

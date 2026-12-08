@@ -196,7 +196,7 @@ export function Panel({
     fullScreen,
     guide,
 }: {
-    title: string;
+    title: ReactNode;
     actions?: ReactNode;
     /** Controls in the toolbar below the title and actions. */
     settings?: ReactNode;

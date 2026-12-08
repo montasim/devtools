@@ -364,7 +364,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                         ? 'Detect file type'
                         : 'Analyze files';
     const action = (
-        <Button variant="primary" size="sm" disabled={!canRun} onClick={run}>
+        <Button variant="primary" size="sm" className="btn-accent" disabled={!canRun} onClick={run}>
             {actionLabel}
         </Button>
     );
@@ -394,21 +394,23 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
     }
 
     const image = imageBatchTask(task);
-    const renderResult = (importButton?: ReactNode, source?: ReactNode) =>
+    const renderResult = (importButton?: ReactNode, source?: ReactNode, sourceTitle?: ReactNode) =>
         hex && sources[0] ? (
             <HexViewer key={version} file={sources[0].file} />
         ) : (
             <Panel
                 title={
-                    zipWork
+                    sourceTitle ||
+                    (zipWork
                         ? 'Archive contents'
                         : task === 'file-rename'
                           ? 'Rename preview'
-                          : 'Result'
+                          : 'Result')
                 }
                 fill
                 guide="files-result"
                 settings={
+                    sources.length > 0 &&
                     configurable && (
                         <FileSettings
                             task={task}
@@ -423,7 +425,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                 actions={
                     <>
                         {importButton}
-                        {configurable && action}
+                        {configurable && sources.length > 0 && action}
                         {report && (
                             <CopyChip
                                 text={report}
@@ -583,7 +585,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                                     ? 'Clear or change the filter.'
                                     : 'Choose other files to check.'}
                             </NoMatches>
-                        ) : (
+                        ) : !result && canRun ? null : (
                             <Empty
                                 task={task}
                                 title={
@@ -594,7 +596,9 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                             >
                                 {hex
                                     ? 'Choose a source file to view its bytes.'
-                                    : 'Choose your files to get started.'}
+                                    : task === 'file-compare' && sources.length === 1
+                                      ? 'Choose the second file to compare.'
+                                      : 'Choose your files to get started.'}
                             </Empty>
                         )}
                     </Motion>
@@ -606,7 +610,7 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
             <FileInput
                 task={task}
                 sources={sources}
-                actions={!hex && !configurable ? action : undefined}
+                actions={!hex && !configurable && (canRun || result) ? action : undefined}
                 onAdd={add}
                 onError={setError}
                 onRemove={(index) => {

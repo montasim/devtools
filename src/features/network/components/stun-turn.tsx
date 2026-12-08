@@ -13,7 +13,7 @@ import {
     type StunResult,
 } from '@legacy/stun/utils/stun-checker';
 import { checkTurnServer, type TurnResult } from '@legacy/turn/utils/turn-checker';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -117,11 +117,13 @@ function Stun({ operation }: { operation: Operation }) {
         setResults(await Promise.all(urls.map((u) => checkStunServer(u.trim()))));
         setBusy(false);
     };
-    const sorted =
-        results &&
-        [...results].sort(
-            (a, b) => Number(b.success) - Number(a.success) || a.responseTime - b.responseTime,
-        );
+    const sorted = useMemo(
+        () =>
+            results?.toSorted(
+                (a, b) => Number(b.success) - Number(a.success) || a.responseTime - b.responseTime,
+            ),
+        [results],
+    );
     const current = sorted?.find((r) => r.stunUrl === picked) ?? sorted?.[0];
 
     const { publish } = operation;
@@ -365,11 +367,13 @@ function Turn({ operation }: { operation: Operation }) {
     const [credential, setCredential] = useState('');
     const [result, setResult] = useState<TurnResult | null>(null);
     const [busy, setBusy] = useState(false);
+    const hasServer = !iceError(url, 'turn');
+    const ready = hasServer && !!username.trim() && !!credential;
 
-    const run = async (u = url, name = username, secret = credential) => {
-        if (iceError(u, 'turn')) return;
+    const run = async () => {
+        if (!ready || busy) return;
         setBusy(true);
-        setResult(await checkTurnServer(u.trim(), name, secret));
+        setResult(await checkTurnServer(url.trim(), username, credential));
         setBusy(false);
     };
 
@@ -402,18 +406,19 @@ function Turn({ operation }: { operation: Operation }) {
                         {result && (
                             <ResultActions operation={operation} filename="turn-check.txt" />
                         )}
-                        <Button
-                            data-guide="turn-check"
-                            variant="primary"
-                            size="sm"
-                            className="px-3"
-                            disabled={busy || !!iceError(url, 'turn')}
-                            title={iceError(url, 'turn') || undefined}
-                            onClick={() => void run()}
-                        >
-                            <HugeiconsIcon icon={PlayIcon} size={14} />
-                            {busy ? 'Checking…' : 'Check'}
-                        </Button>
+                        {ready && (
+                            <Button
+                                data-guide="turn-check"
+                                variant="primary"
+                                size="sm"
+                                className="btn-accent px-3"
+                                disabled={busy}
+                                onClick={() => void run()}
+                            >
+                                <HugeiconsIcon icon={PlayIcon} size={14} />
+                                {busy ? 'Checking…' : 'Check'}
+                            </Button>
+                        )}
                     </>
                 }
             >
@@ -432,29 +437,33 @@ function Turn({ operation }: { operation: Operation }) {
                         mono
                     />
                 </div>
-                <div
-                    data-guide="turn-username"
-                    className="flex min-w-0 flex-1 basis-full sm:max-w-44 sm:basis-auto"
-                >
-                    <TextBox
-                        label="Username"
-                        icon={UserIcon}
-                        value={username}
-                        onChange={setUsername}
-                        placeholder="Username"
-                    />
-                </div>
-                <div
-                    data-guide="turn-credential"
-                    className="flex min-w-0 flex-1 basis-full sm:max-w-56 sm:basis-auto"
-                >
-                    <SecretBox
-                        label="Credential"
-                        value={credential}
-                        onChange={setCredential}
-                        placeholder="Credential (kept in this tab)"
-                    />
-                </div>
+                {hasServer && (
+                    <>
+                        <div
+                            data-guide="turn-username"
+                            className="flex min-w-0 flex-1 basis-full sm:max-w-44 sm:basis-auto"
+                        >
+                            <TextBox
+                                label="Username"
+                                icon={UserIcon}
+                                value={username}
+                                onChange={setUsername}
+                                placeholder="Username"
+                            />
+                        </div>
+                        <div
+                            data-guide="turn-credential"
+                            className="flex min-w-0 flex-1 basis-full sm:max-w-56 sm:basis-auto"
+                        >
+                            <SecretBox
+                                label="Credential"
+                                value={credential}
+                                onChange={setCredential}
+                                placeholder="Credential (kept in this tab)"
+                            />
+                        </div>
+                    </>
+                )}
             </Bar>
             <div data-guide="turn-result" className="flex min-h-0 flex-1 flex-col">
                 <Motion
@@ -464,9 +473,19 @@ function Turn({ operation }: { operation: Operation }) {
                     {busy ? (
                         <WorkSkeleton kind="turn" label="Asking the server for a relay…" />
                     ) : !result ? (
-                        <Empty task="turn-check" title="Whether the server relays will appear here">
-                            Type a turn: or turns: address with its username and credential. The
-                            credential stays in this tab: it isn’t saved or shared.
+                        <Empty
+                            task="turn-check"
+                            title={
+                                hasServer && !ready
+                                    ? 'Enter the TURN credentials'
+                                    : 'Whether the server relays will appear here'
+                            }
+                        >
+                            {!hasServer
+                                ? 'Enter a turn: or turns: address to reveal the credential fields.'
+                                : ready
+                                  ? 'Select Check to see whether the server allocates a relay.'
+                                  : 'Fill in Username and Credential. Your credential stays in this tab.'}
                         </Empty>
                     ) : result.error && !result.candidates.length ? (
                         <div className="p-4">

@@ -24,6 +24,7 @@ import {
 import { Bar, BarSelect, Empty, Motion, Panel, SecretBox, SplitDownload } from './security-ui';
 import { ResultValue, ToolError } from './security-results';
 import { WorkSkeleton } from './skeletons';
+import { RemoveSourceFile, SourceFileName } from './file-source';
 import { EVEN_SPLIT, FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from './layout';
 
 export type FileTask =
@@ -50,12 +51,14 @@ export function LocalFileInput({
     onSelect,
     children,
     render,
+    compactSource = !render,
 }: {
     task: PrivacyTask;
     accept?: string;
     file?: File;
     onSelect: (file?: File) => void;
     children?: ReactNode;
+    compactSource?: boolean;
     render?: (importButton: ReactNode, source: ReactNode) => ReactNode;
 }) {
     const [importOpen, setImportOpen] = useState(false);
@@ -69,10 +72,15 @@ export function LocalFileInput({
                 : LOCAL_FILE_LIMIT;
     useIncomingFile(task, onSelect);
     const importButton = (
-        <PaneImportButton
-            guide={render ? 'privacy-file' : undefined}
-            onClick={() => setImportOpen(true)}
-        />
+        <>
+            <PaneImportButton
+                guide={render ? 'privacy-file' : undefined}
+                onClick={() => setImportOpen(true)}
+            />
+            {compactSource && file && (
+                <RemoveSourceFile name={file.name} onRemove={() => onSelect()} />
+            )}
+        </>
     );
     const source = (
         <>
@@ -101,17 +109,19 @@ export function LocalFileInput({
                 }}
             >
                 {file ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-white/10">
-                        <div className="min-w-0">
-                            <div className="break-all text-sm font-medium">{file.name}</div>
-                            <div className="text-xs text-slate-500">
-                                {file.size.toLocaleString()} bytes
+                    !compactSource && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-white/10">
+                            <div className="min-w-0">
+                                <div className="break-all text-sm font-medium">{file.name}</div>
+                                <div className="text-xs text-slate-500">
+                                    {file.size.toLocaleString()} bytes
+                                </div>
                             </div>
+                            <Button variant="ghost" size="sm" onClick={() => onSelect()}>
+                                Remove file
+                            </Button>
                         </div>
-                        <Button variant="ghost" size="sm" onClick={() => onSelect()}>
-                            Remove file
-                        </Button>
-                    </div>
+                    )
                 ) : (
                     <FileDropZone
                         className={
@@ -146,7 +156,12 @@ export function LocalFileInput({
             </>,
         );
     return (
-        <Panel title="Source file" fill guide="privacy-file" actions={importButton}>
+        <Panel
+            title={compactSource && file ? <SourceFileName file={file} /> : 'Source file'}
+            fill
+            guide="privacy-file"
+            actions={importButton}
+        >
             {source}
         </Panel>
     );
@@ -338,6 +353,8 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
     const action = (
         <Button
             size="sm"
+            variant="primary"
+            className="btn-accent"
             onClick={() => void run()}
             disabled={!file || state.phase === 'busy' || (encrypt && !password)}
         >
@@ -346,10 +363,10 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
     );
     const renderResult = (importButton?: ReactNode, source?: ReactNode) => (
         <Panel
-            title="Result"
+            title={pdf && file ? <SourceFileName file={file} /> : 'Result'}
             guide="privacy-result"
             settings={
-                task === 'hash-file' ? (
+                file && task === 'hash-file' ? (
                     <BarSelect
                         label="Algorithm"
                         value={algorithm}
@@ -365,15 +382,14 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
             actions={
                 <>
                     {importButton}
-                    {pdf && action}
-                    {task === 'hash-file' && action}
+                    {(pdf || task === 'hash-file' || task === 'inspect-file') && file && action}
                     {report && <CopyChip text={report} what="report" />}
-                    <SplitDownload formats={resultFormats} disabled={!result} />
+                    {result && <SplitDownload formats={resultFormats} />}
                 </>
             }
         >
             {source}
-            {task === 'hash-file' && (
+            {file && task === 'hash-file' && (
                 <div
                     data-guide="privacy-options"
                     className="border-b border-slate-200 px-4 py-3 dark:border-white/10"
@@ -410,9 +426,18 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
                                 <ResultValue key={row.label} card={row} code />
                             ))}
                         </div>
-                    ) : (
-                        <Empty task={task} title="The result will appear here">
-                            Choose a local file and apply the operation.
+                    ) : pdf ? null : (
+                        <Empty
+                            task={task}
+                            title={file ? 'File ready' : 'The result will appear here'}
+                        >
+                            {!file
+                                ? 'Import a file to get started.'
+                                : task === 'inspect-file'
+                                  ? 'Select Inspect to see the file type, size, and first bytes.'
+                                  : task === 'hash-file'
+                                    ? 'Select Calculate to hash the selected file.'
+                                    : 'Enter a password and select Apply to process the file.'}
                         </Empty>
                     )}
                 </Motion>
@@ -426,9 +451,10 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
                 accept={pdf ? '.pdf,application/pdf' : undefined}
                 file={file}
                 onSelect={select}
+                compactSource
                 render={pdf ? renderResult : undefined}
             >
-                {(encrypt || pdf) && (
+                {file && (encrypt || pdf) && (
                     <div data-guide="privacy-options" className="grid gap-3 p-4">
                         {encrypt && (
                             <SecretBox
@@ -490,7 +516,7 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
                         )}
                     </div>
                 )}
-                {!pdf && task !== 'hash-file' && <Bar actions={action}>{null}</Bar>}
+                {file && encrypt && <Bar actions={action}>{null}</Bar>}
             </LocalFileInput>
             {!pdf && renderResult()}
         </div>

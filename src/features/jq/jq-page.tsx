@@ -11,9 +11,9 @@ import {
     Motion,
     Panel,
     reportKey,
-    SPLIT,
     TextPane,
 } from '@/features/security/components/security-ui';
+import { EVEN_SPLIT } from '@/features/security/components/layout';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { TextBox } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
@@ -67,7 +67,7 @@ export default function JqPage({ operation }: { operation: Operation }) {
     const json = !flags.includes('raw');
 
     return (
-        <div data-enter-group className={SPLIT}>
+        <div data-enter-group className={EVEN_SPLIT}>
             <TextPane
                 title="JSON"
                 text={input}
@@ -152,10 +152,15 @@ export default function JqPage({ operation }: { operation: Operation }) {
                                 input, or check the names (they are case-sensitive).
                             </p>
                         )
+                    ) : input.trim() && !filter.trim() ? (
+                        <Empty task="jq-run" title="Enter a jq filter">
+                            Use the jq filter above the output. Enter . to show the entire JSON
+                            input.
+                        </Empty>
                     ) : (
                         <Empty task="jq-run" title="jq’s output will appear here">
-                            Paste or drop JSON on the left and type a filter above it, like .items[]
-                            | .name. It runs in your browser as you type.
+                            Paste or drop JSON in the input editor. The jq filter above the output
+                            runs automatically as you type.
                         </Empty>
                     )}
                 </Motion>

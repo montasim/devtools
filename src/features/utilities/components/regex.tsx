@@ -210,9 +210,19 @@ function RegexTest({ operation }: { operation: Operation }) {
                             <ToolError message={`This pattern doesn’t compile: ${error}`} />
                         </div>
                     ) : !p || !t ? (
-                        <Empty task="regex-test" title="Matches will be highlighted here">
-                            Type a pattern above the text on the left, pick flags, and paste the
-                            text to search. Add a replacement to see the result.
+                        <Empty
+                            task="regex-test"
+                            title={
+                                t
+                                    ? literal
+                                        ? 'Enter the text to find'
+                                        : 'Enter a pattern'
+                                    : 'Add text to search'
+                            }
+                        >
+                            {t
+                                ? `Fill in ${literal ? 'Find text' : 'Pattern'} above the editor. Matches update automatically.`
+                                : 'Type or paste the text you want to search. Add a pattern above the editor to see matches.'}
                         </Empty>
                     ) : (
                         <>

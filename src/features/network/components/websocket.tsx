@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, Card, Empty, Motion } from '@/features/security/components/security-ui';
+import { WorkSkeleton } from '@/features/security/components/skeletons';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { usePreference } from '@/features/utilities/preferences';
 import { TextBox } from '@/features/utilities/components/kit';
@@ -45,6 +46,7 @@ export default function WebSocketTester({ operation }: { operation: Operation })
     const socket = useRef<WebSocket | null>(null);
     const seq = useRef(0);
     const end = useRef<HTMLDivElement>(null);
+    const addressError = urlError(url, ['ws', 'wss']);
 
     const add = (dir: Message['dir'], data: string) =>
         setLog((l) => [...l.slice(-499), { id: ++seq.current, dir, data, at: Date.now() }]);
@@ -146,17 +148,17 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                             </>
                         )}
                         {status === 'closed' ? (
-                            <Button
-                                data-guide="ws-connect"
-                                variant="primary"
-                                size="sm"
-                                className="px-3"
-                                disabled={!!urlError(url, ['ws', 'wss'])}
-                                title={urlError(url, ['ws', 'wss']) || undefined}
-                                onClick={() => connect()}
-                            >
-                                Connect
-                            </Button>
+                            !addressError && (
+                                <Button
+                                    data-guide="ws-connect"
+                                    variant="primary"
+                                    size="sm"
+                                    className="btn-accent px-3"
+                                    onClick={() => connect()}
+                                >
+                                    Connect
+                                </Button>
+                            )
                         ) : (
                             <Button
                                 data-guide="ws-connect"
@@ -178,12 +180,10 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     <TextBox
                         label="WebSocket URL"
                         icon={Link01Icon}
-                        invalid={url.trim() ? urlError(url, ['ws', 'wss']) || undefined : undefined}
+                        invalid={url.trim() ? addressError || undefined : undefined}
                         value={url}
                         onChange={setUrl}
-                        onEnter={() =>
-                            status === 'closed' && !urlError(url, ['ws', 'wss']) && connect()
-                        }
+                        onEnter={() => status === 'closed' && !addressError && connect()}
                         placeholder="wss://echo.example.com/socket"
                         mono
                     />
@@ -219,10 +219,15 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     motionKey={log.length ? 'log' : 'empty'}
                     className="min-h-0 flex-1 overflow-y-auto"
                 >
-                    {!log.length ? (
+                    {status === 'connecting' && !log.length ? (
+                        <WorkSkeleton kind="report" label="Connecting to the WebSocket" />
+                    ) : !log.length ? (
                         <Empty task="ws-test" title="Messages will appear here">
-                            Type a ws:// or wss:// address and connect. It connects from your
-                            browser, so it can reach local servers too.
+                            {status === 'open'
+                                ? 'Enter a message below and select Send.'
+                                : addressError
+                                  ? 'Enter a ws:// or wss:// address to connect from your browser.'
+                                  : 'Select Connect to open a connection to this address.'}
                         </Empty>
                     ) : (
                         <ol className="flex flex-col gap-2 p-4" aria-label="Messages">
@@ -269,42 +274,42 @@ export default function WebSocketTester({ operation }: { operation: Operation })
                     )}
                 </Motion>
             </div>
-            <form
-                data-guide="ws-send"
-                className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    send();
-                }}
-            >
-                <textarea
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                            e.preventDefault();
-                            send();
-                        }
+            {status === 'open' && (
+                <form
+                    data-guide="ws-send"
+                    className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        send();
                     }}
-                    rows={2}
-                    spellCheck={false}
-                    aria-label="Message"
-                    placeholder={
-                        status === 'open' ? 'A message (Ctrl+Enter sends)' : 'Connect first to send'
-                    }
-                    className="min-h-8 flex-1 resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs outline-none focus:border-brand-400 focus:bg-white dark:border-white/10 dark:bg-white/5"
-                />
-                <Button
-                    type="submit"
-                    variant="primary"
-                    size="sm"
-                    className="px-3"
-                    disabled={status !== 'open' || !draft}
                 >
-                    <HugeiconsIcon icon={SentIcon} size={14} />
-                    Send
-                </Button>
-            </form>
+                    <textarea
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                                e.preventDefault();
+                                send();
+                            }
+                        }}
+                        rows={2}
+                        spellCheck={false}
+                        aria-label="Message"
+                        placeholder="A message (Ctrl+Enter sends)"
+                        className="min-h-8 flex-1 resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs outline-none focus:border-brand-400 focus:bg-white dark:border-white/10 dark:bg-white/5"
+                    />
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        className="px-3"
+                        disabled={!draft}
+                    >
+                        <HugeiconsIcon icon={SentIcon} size={14} />
+                        Send
+                    </Button>
+                </form>
+            )}
         </Card>
     );
 }

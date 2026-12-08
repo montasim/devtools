@@ -147,7 +147,7 @@ export default function SimpleDataPage({
                 title={mock ? 'Generated CSV' : 'Statistics'}
                 guide="data-simple-result"
                 settings={
-                    mock ? (
+                    !input.trim() ? null : mock ? (
                         <div
                             data-guide="data-simple-controls"
                             className="flex min-w-0 flex-wrap items-center gap-2"

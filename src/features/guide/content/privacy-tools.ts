@@ -104,7 +104,7 @@ function guide(task: PrivacyTask): Guide {
             ...(hasSettings
                 ? [
                       {
-                          target: 'privacy-options',
+                          target: generator || redact ? 'privacy-options' : 'privacy-result',
                           title: generator
                               ? 'Choose settings'
                               : redact
