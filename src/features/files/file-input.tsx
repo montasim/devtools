@@ -6,6 +6,11 @@ import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
+import {
+    RemoveSourceFile,
+    SourceFileList,
+    SourceFileName,
+} from '@/features/security/components/file-source';
 import { WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
 import { Panel } from '@/features/security/components/security-ui';
 
@@ -27,7 +32,7 @@ export function FileInput({
     onRemove: (index: number) => void;
     onError: (message: string) => void;
     actions?: ReactNode;
-    render?: (importButton: ReactNode, source: ReactNode) => ReactNode;
+    render?: (sourceActions: ReactNode, source: ReactNode, sourceTitle?: ReactNode) => ReactNode;
 }) {
     const [importOpen, setImportOpen] = useState(false);
     const folder = useRef<HTMLInputElement>(null);
@@ -48,12 +53,16 @@ export function FileInput({
         onAdd(files.map(sourceFile), slot);
     };
     useIncomingFile(task, (file) => onAdd([sourceFile(file)]));
+    const headerFile = sources.length === 1 ? sources[0] : undefined;
 
     const importButton = (
-        <PaneImportButton
-            guide={render ? 'files-source' : undefined}
-            onClick={() => setImportOpen(true)}
-        />
+        <>
+            <PaneImportButton
+                guide={render ? 'files-source' : undefined}
+                onClick={() => setImportOpen(true)}
+            />
+            {headerFile && <RemoveSourceFile name={headerFile.path} onRemove={() => onRemove(0)} />}
+        </>
     );
     const source = (
         <>
@@ -156,43 +165,50 @@ export function FileInput({
                         ))}
                     </div>
                 )}
-                {sources.length > 0 && (
-                    <ul
-                        className={
-                            'sec-cascade divide-y divide-slate-100 border-slate-100 dark:divide-white/5 dark:border-white/10 ' +
-                            (render ? 'max-h-36 overflow-y-auto border-b' : 'border-t')
-                        }
-                    >
-                        {sources.map(({ file, path }, index) => (
-                            <li
-                                key={index}
-                                className="flex min-w-0 items-center justify-between gap-2 px-4 py-2 text-sm"
-                            >
-                                <span className="min-w-0">
-                                    <span className="block wrap-anywhere font-medium">{path}</span>
-                                    <span className="text-xs text-slate-500">
-                                        {sizeLabel(file.size)}
-                                    </span>
-                                </span>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={'Remove ' + path}
-                                    onClick={() => onRemove(index)}
+                {!headerFile && sources.length > 0 && (
+                    <SourceFileList count={sources.length}>
+                        <ul
+                            className={
+                                'sec-cascade divide-y divide-slate-100 border-slate-100 dark:divide-white/5 dark:border-white/10 ' +
+                                (render ? 'max-h-36 overflow-y-auto border-b' : 'border-t')
+                            }
+                        >
+                            {sources.map(({ file, path }, index) => (
+                                <li
+                                    key={index}
+                                    className="flex min-w-0 items-center justify-between gap-2 px-4 py-2 text-sm"
                                 >
-                                    Remove
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
+                                    <span className="min-w-0">
+                                        <span className="block wrap-anywhere font-medium">
+                                            {path}
+                                        </span>
+                                        <span className="text-xs text-slate-500">
+                                            {sizeLabel(file.size)}
+                                        </span>
+                                    </span>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-label={'Remove ' + path}
+                                        onClick={() => onRemove(index)}
+                                    >
+                                        Remove
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    </SourceFileList>
                 )}
             </div>
         </>
     );
-    if (render) return render(importButton, source);
+    const sourceTitle = headerFile && (
+        <SourceFileName file={headerFile.file} name={headerFile.path} />
+    );
+    if (render) return render(importButton, source, sourceTitle);
     return (
         <Panel
-            title={singleFileTask(task) ? 'Source file' : 'Source files'}
+            title={sourceTitle || (singleFileTask(task) ? 'Source file' : 'Source files')}
             fill
             guide="files-source"
             actions={

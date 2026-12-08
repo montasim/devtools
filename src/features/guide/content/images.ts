@@ -167,7 +167,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                             ? 'Enter the optional password in Source PDF and select Extract images in Result.'
                             : slug === 'gif-maker'
                               ? 'Set the frame delay and choose Build GIF in Result.'
-                              : 'Set any options and select Process images in Result.';
+                              : 'Set any options and select Process images in the workspace header.';
         const notes = ['Source files and results stay on your device.'];
         if (slug === 'extract-images')
             notes.push(
@@ -190,7 +190,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                             : slug === 'extract-images'
                               ? 'Choose or drop a local PDF.'
                               : moving.has(slug)
-                                ? 'Choose or drop your images. Use the arrow buttons to arrange them.'
+                                ? 'Choose or drop your images. Expand the source file list and use the arrow buttons to arrange them.'
                                 : 'Choose or drop the image files you want to work with.',
                     target: tour ? 'image-source' : undefined,
                 },
@@ -200,7 +200,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     target: tour
                         ? slug === 'app-icons' || slug === 'extract-images'
                             ? 'image-result'
-                            : 'image-settings'
+                            : slug === 'webcam'
+                              ? 'image-settings'
+                              : 'image-result'
                         : undefined,
                 },
                 {

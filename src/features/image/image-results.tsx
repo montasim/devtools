@@ -269,18 +269,20 @@ export function PaletteResult({ pic, input }: { pic: Picture | null; input: Imag
                 </>
             }
         >
-            <Bar>
-                <BarSelect
-                    label="Colours"
-                    value={String(count)}
-                    onChange={(v) => setCount(Number(v))}
-                    options={[4, 5, 6, 8, 10].map((n) => ({
-                        value: String(n),
-                        label: String(n),
-                    }))}
-                />
-                <Chips label="Show" value={as} onChange={setAs} items={AS} />
-            </Bar>
+            {pic && (
+                <Bar>
+                    <BarSelect
+                        label="Colours"
+                        value={String(count)}
+                        onChange={(v) => setCount(Number(v))}
+                        options={[4, 5, 6, 8, 10].map((n) => ({
+                            value: String(n),
+                            label: String(n),
+                        }))}
+                    />
+                    <Chips label="Show" value={as} onChange={setAs} items={AS} />
+                </Bar>
+            )}
             <Motion
                 motionKey={!now ? 'empty' : 'error' in now ? 'error' : `${key}|${as}`}
                 className="flex min-h-0 flex-1 flex-col overflow-auto"

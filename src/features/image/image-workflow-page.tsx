@@ -2,6 +2,11 @@ import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import {
+    RemoveSourceFile,
+    SourceFileList,
+    SourceFileName,
+} from '@/features/security/components/file-source';
 import { Segmented } from '@/components/ui/segmented';
 import { Setting } from '@/features/design/setting';
 import type { DesignValues } from '@/features/design/specs';
@@ -314,9 +319,16 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const result = visible?.result;
     const formats = formatsFor(valid?.result);
     const canMark = usesRegion(slug) && Boolean(files[0]);
+    const sourcePreview = useImageUrl(!automatic && !pdf && !result ? files[0] : undefined);
     const run = () => setManual({ files, values, regions, password });
     const action = !automatic && slug !== 'viewer' && (
-        <Button variant="primary" size="sm" disabled={!ready || busy} onClick={run}>
+        <Button
+            variant="primary"
+            size="sm"
+            className="btn-accent"
+            disabled={!ready || busy}
+            onClick={run}
+        >
             {pdf ? 'Extract images' : slug === 'gif-maker' ? 'Build GIF' : 'Process images'}
         </Button>
     );
@@ -378,65 +390,70 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
             />
         </div>
     );
+    const headerFile =
+        !automatic && !busy && !result && slug !== 'viewer' && files.length === 1
+            ? files[0]
+            : undefined;
+    function remove(index: number) {
+        setFiles((old) => old.filter((_, current) => current !== index));
+        setRegions([]);
+        setManual(undefined);
+        setError('');
+    }
     const sourceBar = (
         <>
-            {files.length > 0 && (
-                <ul
-                    aria-label={sourceLabel(slug)}
-                    className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
-                >
-                    {files.map((file, index) => (
-                        <li
-                            key={index}
-                            className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
-                        >
-                            <span className="min-w-0 flex-1 wrap-anywhere">
-                                <span className="font-medium">{file.name}</span>
-                                <span className="ml-2 text-xs text-slate-500">
-                                    {sizeLabel(file.size)}
-                                    {slug === 'photo-editor' && index === 1 ? ' · Overlay' : ''}
-                                </span>
-                            </span>
-                            {multiple && files.length > 1 && (
-                                <>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        aria-label={'Move ' + file.name + ' earlier'}
-                                        disabled={index === 0}
-                                        onClick={() => reorder(index, -1)}
-                                    >
-                                        ↑
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        aria-label={'Move ' + file.name + ' later'}
-                                        disabled={index + 1 === files.length}
-                                        onClick={() => reorder(index, 1)}
-                                    >
-                                        ↓
-                                    </Button>
-                                </>
-                            )}
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={'Remove ' + file.name}
-                                onClick={() => {
-                                    setFiles((old) =>
-                                        old.filter((_, current) => current !== index),
-                                    );
-                                    setRegions([]);
-                                    setManual(undefined);
-                                    setError('');
-                                }}
+            {!headerFile && files.length > 0 && (
+                <SourceFileList count={files.length}>
+                    <ul
+                        aria-label={sourceLabel(slug)}
+                        className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
+                    >
+                        {files.map((file, index) => (
+                            <li
+                                key={index}
+                                className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
                             >
-                                Remove
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
+                                <span className="min-w-0 flex-1 wrap-anywhere">
+                                    <span className="font-medium">{file.name}</span>
+                                    <span className="ml-2 text-xs text-slate-500">
+                                        {sizeLabel(file.size)}
+                                        {slug === 'photo-editor' && index === 1 ? ' · Overlay' : ''}
+                                    </span>
+                                </span>
+                                {multiple && files.length > 1 && (
+                                    <>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            aria-label={'Move ' + file.name + ' earlier'}
+                                            disabled={index === 0}
+                                            onClick={() => reorder(index, -1)}
+                                        >
+                                            ↑
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            aria-label={'Move ' + file.name + ' later'}
+                                            disabled={index + 1 === files.length}
+                                            onClick={() => reorder(index, 1)}
+                                        >
+                                            ↓
+                                        </Button>
+                                    </>
+                                )}
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={'Remove ' + file.name}
+                                    onClick={() => remove(index)}
+                                >
+                                    Remove
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </SourceFileList>
             )}
             {error && <ToolError message={error} />}
         </>
@@ -474,10 +491,19 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                 />
             ) : (
                 <Panel
-                    title="Result"
+                    title={
+                        headerFile ? (
+                            <SourceFileName file={headerFile} />
+                        ) : files.length ? (
+                            'Result'
+                        ) : (
+                            sourceLabel(slug)
+                        )
+                    }
                     fill
                     guide="image-result"
                     settings={
+                        ready &&
                         (pdf || group || fields.length > 0) && (
                             <div data-guide="image-settings" className="grid min-w-0 gap-2.5">
                                 {pdf && (
@@ -518,7 +544,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                         )
                     }
                     actions={
-                        slug === 'dimensions' ? (
+                        slug === 'dimensions' && ready ? (
                             <div
                                 role="group"
                                 aria-label="Image dimensions actions"
@@ -536,6 +562,12 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                         ) : (
                             <>
                                 {importAction}
+                                {headerFile && (
+                                    <RemoveSourceFile
+                                        name={headerFile.name}
+                                        onRemove={() => remove(0)}
+                                    />
+                                )}
                                 {canMark && (
                                     <Button
                                         variant="outline"
@@ -547,7 +579,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                         Mark area
                                     </Button>
                                 )}
-                                {action}
+                                {ready && !busy && action}
                                 {!!formats.length && <SplitDownload formats={formats} />}
                             </>
                         )
@@ -616,13 +648,17 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                 <Output result={result} />
                             ) : files.length < minimumFiles(slug) ? (
                                 upload
+                            ) : action ? (
+                                sourcePreview && (
+                                    <img
+                                        src={sourcePreview}
+                                        alt="Source preview"
+                                        className="mx-auto my-4 max-h-[42vh] max-w-full rounded object-contain"
+                                    />
+                                )
                             ) : (
                                 <Empty task={task} title="Result will appear here">
-                                    {pdf
-                                        ? 'Select Extract images to list the images in this PDF.'
-                                        : slug === 'gif-maker'
-                                          ? 'Select Build GIF to create the animation.'
-                                          : 'Select Process images to generate the result.'}
+                                    Adjust the settings to update the preview.
                                 </Empty>
                             )}
                         </Motion>

@@ -13,7 +13,6 @@ import { ToolError } from '@/features/security/components/security-results';
 import {
     Bar,
     BarSelect,
-    Empty,
     Motion,
     SecretBox,
     SplitDownload,
@@ -21,6 +20,7 @@ import {
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { regionBetween, type Region } from '@/features/security/file-redaction';
 import { NumberField } from '@/features/utilities/components/kit';
+import { useFullScreen } from '@/hooks/use-full-screen';
 
 import { PDF_MAX_BYTES, PDF_MAX_PAGES } from './limits';
 import {
@@ -451,6 +451,7 @@ export function PdfEditorPage({ task }: { task: PdfWorkflowTask }) {
     }
     const pageMarks = page ? (marks[page.id] ?? []) : [];
     const needsText = ['Text', 'Signature', 'Comment', 'Watermark'].includes(kind);
+    const { full, toggle: toggleFull } = useFullScreen();
     return (
         <PdfWorkspace
             task={task}
@@ -462,38 +463,52 @@ export function PdfEditorPage({ task }: { task: PdfWorkflowTask }) {
             }}
 
             title="Page editor"
+            compactSource={!page && !busy}
+            fullScreen={full}
 
             settings={
-                <div data-guide="pdf-settings" className="max-w-full">
-                    {' '}
-                    <SecretBox
-                        label="PDF password"
-                        className="w-48 max-w-full"
-                        value={password}
-                        placeholder="PDF password (optional)"
-                        onChange={setPassword}
-                    />
-                </div>
+                files.length > 0 &&
+                !full && (
+                    <div data-guide="pdf-settings" className="max-w-full">
+                        <SecretBox
+                            label="PDF password"
+                            className="w-48 max-w-full"
+                            value={password}
+                            placeholder="PDF password (optional)"
+                            onChange={setPassword}
+                        />
+                    </div>
+                )
             }
             actions={
                 <>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        disabled={!files.length || Boolean(busy)}
-                        onClick={() => load(files)}
-                    >
-                        Open PDF
-                    </Button>
+                    {!page && files.length > 0 && !busy && (
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            className="btn-accent"
+                            onClick={() => load(files)}
+                        >
+                            Open PDF
+                        </Button>
+                    )}
+                    {page && (
+                        <Button variant="outline" size="sm" onClick={toggleFull}>
+                            {full ? 'Exit full screen' : 'Full screen'}
+                        </Button>
+                    )}
                     {output && <SplitDownload formats={[downloadFile(output)]} />}
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        disabled={!pages.length || Boolean(busy)}
-                        onClick={() => exportFile()}
-                    >
-                        Prepare PDF
-                    </Button>
+                    {pages.length > 0 && (
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            className="btn-accent"
+                            disabled={!pages.length || Boolean(busy)}
+                            onClick={() => exportFile()}
+                        >
+                            Prepare PDF
+                        </Button>
+                    )}
                 </>
             }
             options={
@@ -689,11 +704,7 @@ export function PdfEditorPage({ task }: { task: PdfWorkflowTask }) {
                 </>
             }
         >
-            {!page && !files.length ? null : !page ? (
-                <Empty task={task} title="Pages will appear here">
-                    Open a PDF to edit it locally.
-                </Empty>
-            ) : (
+            {page && (
                 <>
                     <Bar>
                         <BarSelect

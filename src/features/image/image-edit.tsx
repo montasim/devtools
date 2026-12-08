@@ -110,74 +110,78 @@ export default function ImageEditor({ pic, input }: { pic: Picture | null; input
                 />
             }
             settings={
-                <>
-                    <div
-                        data-guide="image-crop"
-                        className="flex min-w-0 flex-wrap items-center gap-2"
-                    >
-                        {fields.map(({ key, label, min, max }) => (
-                            <NumberField
-                                key={key}
-                                label={label}
-                                value={edit[key]}
-                                min={min}
-                                max={max}
-                                width="w-20"
-                                suffix="px"
-                                onChange={(value) =>
-                                    setEdit((current) => ({ ...current, [key]: value }))
-                                }
-                            />
-                        ))}
-                    </div>
-                    <div
-                        data-guide="image-transform"
-                        className="flex min-w-0 flex-wrap items-center gap-2"
-                    >
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!pic}
-                            onClick={() => setEdit((old) => ({ ...old, turn: (old.turn + 1) % 4 }))}
+                pic && (
+                    <>
+                        <div
+                            data-guide="image-crop"
+                            className="flex min-w-0 flex-wrap items-center gap-2"
                         >
-                            Rotate 90°
-                        </Button>
-                        <label className="flex items-center gap-2 text-xs">
-                            <Checkbox
-                                checked={edit.flipX}
-                                disabled={!pic}
-                                onCheckedChange={(checked) =>
-                                    setEdit((old) => ({ ...old, flipX: checked === true }))
-                                }
-                            />
-                            Flip horizontal
-                        </label>
-                        <label className="flex items-center gap-2 text-xs">
-                            <Checkbox
-                                checked={edit.flipY}
-                                disabled={!pic}
-                                onCheckedChange={(checked) =>
-                                    setEdit((old) => ({ ...old, flipY: checked === true }))
-                                }
-                            />
-                            Flip vertical
-                        </label>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!pic}
-                            onClick={() => setEdit(initial)}
+                            {fields.map(({ key, label, min, max }) => (
+                                <NumberField
+                                    key={key}
+                                    label={label}
+                                    value={edit[key]}
+                                    min={min}
+                                    max={max}
+                                    width="w-20"
+                                    suffix="px"
+                                    onChange={(value) =>
+                                        setEdit((current) => ({ ...current, [key]: value }))
+                                    }
+                                />
+                            ))}
+                        </div>
+                        <div
+                            data-guide="image-transform"
+                            className="flex min-w-0 flex-wrap items-center gap-2"
                         >
-                            Reset
-                        </Button>
-                        <BarSelect
-                            label="Format"
-                            options={OUTPUT_TYPES}
-                            value={type}
-                            onChange={setType}
-                        />
-                    </div>
-                </>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!pic}
+                                onClick={() =>
+                                    setEdit((old) => ({ ...old, turn: (old.turn + 1) % 4 }))
+                                }
+                            >
+                                Rotate 90°
+                            </Button>
+                            <label className="flex items-center gap-2 text-xs">
+                                <Checkbox
+                                    checked={edit.flipX}
+                                    disabled={!pic}
+                                    onCheckedChange={(checked) =>
+                                        setEdit((old) => ({ ...old, flipX: checked === true }))
+                                    }
+                                />
+                                Flip horizontal
+                            </label>
+                            <label className="flex items-center gap-2 text-xs">
+                                <Checkbox
+                                    checked={edit.flipY}
+                                    disabled={!pic}
+                                    onCheckedChange={(checked) =>
+                                        setEdit((old) => ({ ...old, flipY: checked === true }))
+                                    }
+                                />
+                                Flip vertical
+                            </label>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!pic}
+                                onClick={() => setEdit(initial)}
+                            >
+                                Reset
+                            </Button>
+                            <BarSelect
+                                label="Format"
+                                options={OUTPUT_TYPES}
+                                value={type}
+                                onChange={setType}
+                            />
+                        </div>
+                    </>
+                )
             }
         >
             <Motion

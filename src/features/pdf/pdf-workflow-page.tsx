@@ -5,19 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Setting } from '@/features/design/setting';
 import type { DesignValues } from '@/features/design/specs';
-import { useImageUrl } from '@/features/image/image-viewer';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    Empty,
-    Motion,
-    SecretBox,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { Bar, Motion, SecretBox, SplitDownload } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { PDF_MAX_BYTES } from './limits';
@@ -26,7 +19,7 @@ import { inspectPdf } from './pdf-inspection';
 import { convertOffice } from './pdf-office';
 import { processPdfPages } from './pdf-page-operations';
 import { PdfReaderPage } from './pdf-reader-page';
-import { openPdf, renderPdfPage } from './pdf-render';
+import { PdfPreview } from './pdf-preview';
 import { PdfWorkspace } from './pdf-source-panel';
 import type { PdfOutput } from './pdf-workflow-io';
 import {
@@ -56,46 +49,6 @@ function sanitizeSettings(slug: PdfWorkflow, values: DesignValues) {
             return [field.key, Math.max(field.min, Math.min(field.max, Math.round(current)))];
         }),
     );
-}
-
-function Preview({ file }: { file: File }) {
-    const [rendered, setRendered] = useState<{ source: File; image?: File }>();
-    const pdf = file.type === 'application/pdf';
-    useEffect(() => {
-        if (!pdf) return;
-        let active = true;
-        void (async () => {
-            const doc = await openPdf(new Uint8Array(await file.arrayBuffer()));
-            try {
-                if (!active) return;
-                const blob = await renderPdfPage(doc, 0, 'png', 96, 1000);
-                if (active)
-                    setRendered({
-                        source: file,
-                        image: new File([blob], 'preview.png', { type: 'image/png' }),
-                    });
-            } finally {
-                await doc.loadingTask.destroy();
-            }
-        })().catch(() => {
-            if (active) setRendered({ source: file });
-        });
-        return () => {
-            active = false;
-        };
-    }, [file, pdf]);
-    const url = useImageUrl(pdf ? (rendered?.source === file ? rendered.image : undefined) : file);
-    if (pdf && rendered?.source !== file)
-        return <WorkSkeleton kind="image" label="Preparing PDF preview" />;
-    return url ? (
-        <figure className="grid justify-items-center p-4">
-            <img
-                src={url}
-                alt="Result preview"
-                className="max-h-[62vh] max-w-full rounded object-contain shadow-soft"
-            />
-        </figure>
-    ) : null;
 }
 
 function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow }) {
@@ -192,30 +145,42 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
     const first = result?.files?.[0];
     const preview =
         result?.preview ??
-        (first && (first.type.startsWith('image/') || first.type === 'application/pdf')
+        (first &&
+        (first.type.startsWith('image/') ||
+            first.type === 'application/pdf' ||
+            /\.pdf$/i.test(first.name))
             ? first
             : undefined);
     const outputFields = pdfVisibleFields(slug, values);
     const needsUpload = files.length < minFiles(slug) && !(slug === 'html-to-pdf' && source.trim());
+    const compactSource = !result && !working;
+    const actionLabel =
+        slug === 'compress'
+            ? 'Compress PDF'
+            : INSPECT_PDF.includes(slug)
+              ? 'Inspect PDF'
+              : slug === 'metadata-info' && values.metadataAction === 'Read'
+                ? 'Read metadata'
+                : office.includes(slug)
+                  ? 'Prepare PDF'
+                  : 'Process PDF';
     const runButton = (
         <Button
             variant="primary"
             size="sm"
-            disabled={
-                working ||
-                (files.length < minFiles(slug) && !(slug === 'html-to-pdf' && source.trim()))
-            }
+            className="btn-accent"
+            disabled={working}
             onClick={() => void run()}
         >
-            {INSPECT_PDF.includes(slug)
-                ? 'Inspect PDF'
-                : slug === 'metadata-info' && values.metadataAction === 'Read'
-                  ? 'Read metadata'
-                  : office.includes(slug)
-                    ? 'Prepare PDF'
-                    : 'Process PDF'}
+            {actionLabel}
         </Button>
     );
+    const sourceFile = files[0];
+    const previewSource =
+        sourceFile &&
+        (sourceFile.type.startsWith('image/') ||
+            sourceFile.type === 'application/pdf' ||
+            /\.pdf$/i.test(sourceFile.name));
     const settings = outputFields.map((field) => (
         <Setting
             key={field.key}
@@ -248,8 +213,10 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                     : undefined
             }
             needsUpload={needsUpload}
-            title="Result"
+            compactSource={compactSource}
+            title={result || working ? 'Result' : needsUpload ? 'Source' : 'Review source'}
             settings={
+                !needsUpload &&
                 (hasPassword(slug) || outputFields.length > 0) && (
                     <div
                         data-guide="pdf-settings"
@@ -274,7 +241,7 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
             }
             actions={
                 <>
-                    {runButton}
+                    {!needsUpload && !working && runButton}
                     {report && <CopyChip text={report} what="PDF report" />}
                     {formats.length > 0 && <SplitDownload formats={formats} />}
                 </>
@@ -305,11 +272,15 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
             ) : !result && needsUpload ? null : (
                 <Motion motionKey={String(generation)} className="flex min-h-0 flex-1 flex-col">
                     {!result ? (
-                        <Empty task={task} title="Result will appear here">
-                            Choose{' '}
-                            {office.includes(slug) ? 'the source document' : 'the local files'} and
-                            run the tool.
-                        </Empty>
+                        <>
+                            {previewSource && (
+                                <PdfPreview
+                                    file={sourceFile}
+                                    password={password || undefined}
+                                    title="Source preview"
+                                />
+                            )}
+                        </>
                     ) : result.empty ? (
                         <NoMatches title={result.summary}>
                             Try a document with the content this tool reads.
@@ -327,7 +298,15 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                                     className="min-h-80 w-full border-t border-slate-200 bg-white dark:border-white/10"
                                 />
                             )}
-                            {preview && <Preview file={preview} />}
+                            {preview && (
+                                <PdfPreview
+                                    file={preview}
+                                    password={
+                                        preview === sourceFile ? password || undefined : undefined
+                                    }
+                                    title="Result preview"
+                                />
+                            )}
                             {result.rows && result.rows.length > 5 && (
                                 <Bar>
                                     <Input

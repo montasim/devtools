@@ -11,7 +11,6 @@ import { ToolError } from '@/features/security/components/security-results';
 import {
     Bar,
     BarSelect,
-    Empty,
     Motion,
     SecretBox,
     SplitDownload,
@@ -215,6 +214,22 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
             ]
           : [];
     const isOpening = request && loaded?.request !== request;
+    const ready = files.length === (compare ? 2 : 1);
+    const openButton = (
+        <Button
+            variant="primary"
+            className="btn-accent"
+            size="sm"
+            disabled={Boolean(isOpening)}
+            onClick={() => {
+                reset();
+                setIndex(0);
+                setRequest({ files, password, id: crypto.randomUUID() });
+            }}
+        >
+            Open {compare ? 'PDFs' : 'PDF'}
+        </Button>
+    );
     return (
         <PdfWorkspace
             task={task}
@@ -225,11 +240,12 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
                 setFiles(files.filter((_, index) => index !== i));
             }}
             needsUpload={files.length < (compare ? 2 : 1)}
+            compactSource={!docs && !isOpening}
             title={compare ? 'Comparison' : 'Page preview'}
             fullScreen={full}
             settings={
                 <>
-                    {!full && (
+                    {ready && !full && (
                         <div data-guide="pdf-settings" className="max-w-full">
                             <SecretBox
                                 label="PDF password"
@@ -337,24 +353,17 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
             }
             actions={
                 <>
-                    {!full && (
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            disabled={files.length !== (compare ? 2 : 1) || Boolean(isOpening)}
-                            onClick={() => {
-                                reset();
-                                setIndex(0);
-                                setRequest({ files, password, id: crypto.randomUUID() });
-                            }}
-                        >
-                            Open {compare ? 'PDFs' : 'PDF'}
-                        </Button>
-                    )}
+                    {ready && !docs && !isOpening && openButton}
                     {!!formats.length && <SplitDownload formats={formats} />}
-                    {docs && !screen && !compare && (
+                    {docs && (
                         <Button variant="outline" size="sm" onClick={togglePresentation}>
-                            {full ? 'Exit presentation' : 'Present'}
+                            {slug === 'presentation'
+                                ? full
+                                    ? 'Exit presentation'
+                                    : 'Present'
+                                : full
+                                  ? 'Exit full screen'
+                                  : 'Full screen'}
                         </Button>
                     )}
                 </>
@@ -451,12 +460,12 @@ export function PdfReaderPage({ task }: { task: PdfWorkflowTask }) {
         >
             {isOpening ? (
                 <WorkSkeleton kind="report" label="Opening PDF" />
-            ) : loaded?.request === request && loaded?.error ? (
-                <ToolError message={loaded.error} />
-            ) : !docs && files.length < (compare ? 2 : 1) ? null : !docs ? (
-                <Empty task={task} title="Preview will appear here">
-                    Choose {compare ? 'two PDFs to compare' : 'a PDF to read'}.
-                </Empty>
+            ) : !docs ? (
+                <>
+                    {loaded?.request === request && loaded?.error && (
+                        <ToolError message={loaded.error} />
+                    )}
+                </>
             ) : (
                 <>
                     {shown?.error ? (

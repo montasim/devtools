@@ -146,6 +146,7 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
                 fill
                 title={pdf ? 'Extracted text' : 'Text art'}
                 settings={
+                    source &&
                     !pdf && (
                         <>
                             <BarSelect

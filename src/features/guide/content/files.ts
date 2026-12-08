@@ -33,7 +33,7 @@ const details: Record<
         ],
     },
     'zip-extract': {
-        action: 'Select Open ZIP in Source file, then filter the archive by name if needed.',
+        action: 'Import your ZIP, select Open ZIP beside the filename, then filter the entries by name if needed.',
         use: 'Extract one file or select several and choose Extract selected. Use Download to save the result.',
         settings: [
             [

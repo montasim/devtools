@@ -214,22 +214,24 @@ export default function PdfPage() {
                             guide="pdf-open"
                             onClick={() => setImportOpen(true)}
                         />
-                        <DownloadButton
-                            formats={formats}
-                            disabled={loading || !selected.length}
-                            onPick={download.start}
-                        />
+                        {selected.length > 0 && (
+                            <DownloadButton
+                                formats={formats}
+                                disabled={loading}
+                                onPick={download.start}
+                            />
+                        )}
                     </>
                 }
                 settings={
-                    <>
+                    selected.length > 0 && (
                         <BarSelect
                             label="Image resolution"
                             value={dpi}
                             onChange={setDpi}
                             options={DPI}
                         />
-                    </>
+                    )
                 }
             >
                 <ImportDialog

@@ -227,6 +227,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
             title="Preview"
             guide="privacy-result"
             settings={
+                picture &&
                 !pdf && (
                     <BarSelect
                         label="Redaction"
@@ -341,7 +342,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                 render={renderPreview}
                 accept={pdf ? '.pdf,application/pdf' : 'image/*'}
             >
-                {pdf ? (
+                {pdf && file ? (
                     <>
                         <div className="grid gap-3 p-4" data-guide="privacy-options">
                             {!document && (

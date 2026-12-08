@@ -1,4 +1,4 @@
-import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
+import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
 import { useIncomingFile } from '@/features/library/file-handoff';
@@ -27,6 +27,7 @@ import { cleanFileName, fileBase } from '@/lib/download';
 
 import { blobSource } from './byte-source';
 import { cleanImage, FORMAT_MIME, inspectImage, type MetadataFinding } from './image-metadata';
+import { IMAGE_METADATA_IMPORT_HINT, VIDEO_METADATA_IMPORT_HINT } from './import-hints';
 import {
     cleanVideoName,
     DEFAULT_VIDEO_OPTIONS,
@@ -378,11 +379,7 @@ export default function MediaPage({ task }: { task: TaskId }) {
                     onChooseFiles={(files) => void select(files)}
                     disabled={!!busy}
                     prompt={video ? 'Drop a video here' : 'Drop images here'}
-                    hint={
-                        video
-                            ? `MP4, MOV, M4V, 3GP, MKV or WebM · up to ${formatImportLimit(MAX_VIDEO_BYTES)}`
-                            : `JPEG, PNG or WebP for original-format export · up to ${formatImportLimit(MAX_BYTES)} per image`
-                    }
+                    hint={video ? VIDEO_METADATA_IMPORT_HINT : IMAGE_METADATA_IMPORT_HINT}
                 />
             )}
         </div>
@@ -392,35 +389,39 @@ export default function MediaPage({ task }: { task: TaskId }) {
             <Panel
                 fill
                 title="Metadata"
-                settings={settings}
+                settings={files.length > 0 && settings}
                 actions={
                     <>
                         {importActions}
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!!busy || !files.length}
-                            onClick={() => void start(false)}
-                        >
-                            Inspect
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="primary"
-                            disabled={!!busy || !files.length}
-                            onClick={() => void start(true)}
-                        >
-                            Clean
-                        </Button>
-                        <PaneClearButton
-                            label="Clear files"
-                            disabled={!!busy || !files.length}
-                            onClick={() => {
-                                setFiles([]);
-                                setOutput([]);
-                                setActive(0);
-                            }}
-                        />
+                        {files.length > 0 && (
+                            <>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={!!busy}
+                                    onClick={() => void start(false)}
+                                >
+                                    Inspect
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    disabled={!!busy}
+                                    onClick={() => void start(true)}
+                                >
+                                    Clean
+                                </Button>
+                                <PaneClearButton
+                                    label="Clear files"
+                                    disabled={!!busy}
+                                    onClick={() => {
+                                        setFiles([]);
+                                        setOutput([]);
+                                        setActive(0);
+                                    }}
+                                />
+                            </>
+                        )}
 
                         <DiagramDownload formats={formats} />
                     </>
@@ -478,8 +479,9 @@ export default function MediaPage({ task }: { task: TaskId }) {
                                 )}
                             </div>
                         ) : (
-                            <Empty task={task} title="Metadata will appear here">
-                                Choose a file and select Inspect or Clean.
+                            <Empty task={task} title="Files ready">
+                                Select Inspect to see the metadata or Clean to make a copy with the
+                                chosen metadata removed.
                             </Empty>
                         )}
                     </Motion>

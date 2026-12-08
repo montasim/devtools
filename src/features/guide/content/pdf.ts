@@ -72,7 +72,7 @@ const setup: Partial<Record<PdfWorkflow, string>> = {
     'word-to-pdf': 'Open a DOCX and select Prepare PDF to preview its text, tables and images.',
     'powerpoint-to-pdf': 'Open a PPTX and select Prepare PDF to preview supported slide content.',
     compress:
-        'Use Lossless to compact PDF structures or Smaller images to rasterize pages at the chosen DPI and quality.',
+        'After importing, review the source preview. Choose Lossless to preserve selectable text or Smaller images to set the image resolution and quality. Select Compress PDF beside the filename.',
     'metadata-info':
         'Read metadata first. Switch Action to Write to edit the prefilled fields and save.',
     booklet:
@@ -174,7 +174,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         slug === 'html-to-pdf'
                             ? 'Paste HTML or choose a local HTML file.'
                             : acceptsManyPdfs(slug)
-                              ? 'Browse for files or drop them into the workspace. Their listed order is used for processing. Use Import for a file URL.'
+                              ? 'Browse for files or drop them into the workspace. Expand the source file list to check or change their processing order. Use Import for a file URL.'
                               : 'Browse for a local file, drop it into the workspace, or use Import for a file URL.',
                     target: tour ? 'pdf-source' : undefined,
                 },
@@ -184,12 +184,8 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         setup[slug] ??
                         (INSPECT_PDF.includes(slug)
                             ? 'Select Inspect PDF to read document details.'
-                            : 'Set any output options in the workspace, then choose Process PDF in the toolbar.'),
-                    target: tour
-                        ? office.includes(slug)
-                            ? 'pdf-source'
-                            : 'pdf-settings'
-                        : undefined,
+                            : 'After importing, set any output options and select Process PDF in the workspace header.'),
+                    target: tour ? 'pdf-result' : undefined,
                 },
                 {
                     title: 'Review the result',
@@ -201,7 +197,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                             ? slug === 'screenshot'
                                 ? 'Choose Capture area or Capture page, then download the PNG.'
                                 : 'Use the preview and page navigation to review the document.'
-                            : 'Review the result and use Download to save the output.',
+                            : 'Review the result and use Download to save the output. Use Full screen to inspect the preview when available.',
                     target: tour ? 'pdf-result' : undefined,
                 },
             ],
