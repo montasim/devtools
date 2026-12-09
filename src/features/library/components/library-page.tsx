@@ -40,6 +40,7 @@ import { loadIntoWorkspace } from '../open-in-workspace';
 import { useLibrary } from '../use-library';
 import { type ConfirmRequest, ConfirmDialog } from './confirm-delete-dialog';
 import { EmptyArt } from '@/features/api/components/page-art';
+import { useMeaningMatches } from '@/features/ai/use-meaning-matches';
 import { LibraryApiView } from './library-api-view';
 import { LibraryHero } from './library-hero';
 import { LibraryStatsView } from './library-stats-view';
@@ -180,10 +181,26 @@ export function LibraryPage() {
     // If the chosen tool has no items left (all deleted), the filter is back to "All tools"
     const tool = toolChoice !== 'all' && !toolCounts.has(toolChoice) ? 'all' : toolChoice;
 
+    // With the search model on this device, items close in meaning match too ("billing" → an invoice)
+    const meaningItems = useMemo(
+        () => [
+            ...lib.saved.map((x) => ({
+                id: x.id,
+                text: `${toolLabel(x.task)}: ${x.title} ${x.content.slice(0, 400)}`,
+            })),
+            ...lib.recent.map((x) => ({
+                id: x.id,
+                text: `${toolLabel(x.task)}: ${x.content.slice(0, 400)}`,
+            })),
+            ...lib.links.map((x) => ({ id: x.code, text: `${toolLabel(x.task)}: ${x.title}` })),
+        ],
+        [lib.saved, lib.recent, lib.links],
+    );
+    const byMeaning = useMeaningMatches(query, meaningItems);
     const q = query.trim().toLowerCase();
-    const matches = (task: TaskId, ...text: (string | null | undefined)[]) =>
+    const matches = (task: TaskId, id: string, ...text: (string | null | undefined)[]) =>
         (tool === 'all' || task === tool) &&
-        (!q || [...text, toolLabel(task)].join(' ').toLowerCase().includes(q));
+        (!q || byMeaning.has(id) || [...text, toolLabel(task)].join(' ').toLowerCase().includes(q));
     const order = <T extends { createdAt: number }>(items: T[], name: (x: T) => string) =>
         [...items].sort((a, b) =>
             sort === 'old'
@@ -297,7 +314,7 @@ export function LibraryPage() {
         if (tab === 'saved')
             return byDay(
                 order(
-                    lib.saved.filter((s) => matches(s.task, s.title, s.content)),
+                    lib.saved.filter((s) => matches(s.task, s.id, s.title, s.content)),
                     (s) => s.title,
                 ),
                 (s) => (
@@ -315,7 +332,7 @@ export function LibraryPage() {
         if (tab === 'recent')
             return byDay(
                 order(
-                    lib.recent.filter((r) => matches(r.task, r.content)),
+                    lib.recent.filter((r) => matches(r.task, r.id, r.content)),
                     (r) => r.content,
                 ),
                 (r) => (
@@ -332,7 +349,7 @@ export function LibraryPage() {
                 ),
             );
         const links = order(
-            lib.links.filter((l) => matches(l.task, l.title, l.code)),
+            lib.links.filter((l) => matches(l.task, l.code, l.title, l.code)),
             (l) => l.title || l.code,
         );
         const row = (l: OwnedLink) => (
@@ -669,7 +686,7 @@ export function LibraryPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter withinPage className="mt-6" />
+            <SiteFooter withinPage className="pt-6" />
             <ConfirmDialog
                 request={confirm}
                 onCancel={() => setConfirm(null)}

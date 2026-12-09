@@ -44,11 +44,14 @@ export const CARD =
 export function Section({
     title,
     icon,
+    aside,
     className,
     children,
 }: {
     title: string;
     icon?: IconSvgElement;
+    /** Shown at the header's right end. */
+    aside?: ReactNode;
     className?: string;
     children: ReactNode;
 }) {
@@ -57,6 +60,7 @@ export function Section({
             <header className="flex min-h-11 items-center gap-2.5 border-b border-slate-200 px-4 py-2 dark:border-white/10">
                 {icon && <IconTile icon={icon} />}
                 <h2 className="text-sm font-semibold">{title}</h2>
+                {aside && <div className="ml-auto">{aside}</div>}
             </header>
             <div className="grid flex-1 content-start gap-4 p-4">{children}</div>
         </section>
@@ -617,7 +621,7 @@ export function ApiKeysPage() {
                 </div>
                 <WaysToUse />
             </div>
-            <SiteFooter withinPage className="mt-6" />
+            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

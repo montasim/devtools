@@ -12,6 +12,8 @@ import {
 import type { Guide } from '../guides';
 
 const help: Record<string, string> = {
+    language:
+        'Choose the spoken language, or Auto-detect to let the model recognize it from the first seconds.',
     start: 'Set the first position in seconds.',
     end: 'Enter the final position in seconds. Zero uses the remaining media, or up to five seconds for a GIF.',
     mode: 'Choose how to process the input. The available modes are listed in the menu.',
@@ -157,6 +159,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           ? ['Video inputs need an audio track for this tool.']
                           : []),
                       ...(recorder ? ['The browser requires permission for recording.'] : []),
+                      ...(slug === 'transcribe'
+                          ? [
+                                'Transcribe downloads the speech model once and keeps it on this device; Settings → AI models removes it.',
+                                'Recordings up to 15 minutes. Download the transcript as .txt or the timed subtitles as .srt.',
+                            ]
+                          : []),
                   ],
         };
         return [task, guide];

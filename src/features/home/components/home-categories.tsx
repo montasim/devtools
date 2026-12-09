@@ -1,3 +1,4 @@
+import { AiBadge } from '@/features/ai/ai-badge';
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
@@ -95,8 +96,9 @@ export function HomeCategories() {
                             <ul id={listId} className="flex flex-wrap gap-1.5 px-1.5 pt-2 pb-1">
                                 {items.map((tool) => (
                                     <li key={tool.name} className="min-w-0 max-w-full">
-                                        <ToolLink tool={tool} className={shortcut}>
+                                        <ToolLink tool={tool} className={cn(shortcut, 'gap-1.5')}>
                                             {tool.name}
+                                            {tool.ai && collection !== 'ai' && <AiBadge />}
                                         </ToolLink>
                                     </li>
                                 ))}

@@ -115,6 +115,12 @@ await check(
         assert.ok(counts.ok);
         assert.match(counts.result.output, /Characters\t3\nWithout whitespace\t2/);
 
+        const german = await call('text', 'analyze', {
+            input: 'Der schnelle braune Fuchs springt über den faulen Hund.',
+        });
+        assert.ok(german.ok);
+        assert.match(german.result.output, /Language\tGerman/);
+
         const spaces = await call('text', 'whitespace', { input: ' \t\n' });
         assert.ok(spaces.ok);
         assert.deepEqual(spaces.result, { output: '·→⏎\n' });

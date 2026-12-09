@@ -9,6 +9,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { MAX_BYTES, readPicture, type Picture } from '@/features/image/image';
+import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
+import { cutOutPicture } from '@/features/image/ai-image-jobs';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { ToolError } from '@/features/security/components/security-results';
@@ -124,7 +126,19 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
     const [stored, store] = usePreference<Partial<SocialImageOptions>>('social.image.' + slug, {});
     const values = useMemo(() => ({ ...defaults, ...stored }), [defaults, stored]);
     const options = useDeferredValue(values);
-    const [picture, setPicture] = useState<Picture>();
+    const [original, setOriginal] = useState<Picture>();
+    /** The photo with its background removed, while the cut-out is on. */
+    const [cut, setCut] = useState<Picture>();
+    const [cutting, setCutting] = useState(false);
+    const [cutError, setCutError] = useState('');
+    const picture = cut ?? original;
+    // a new photo starts without its cut-out
+    const setPicture = (next?: Picture) => {
+        setOriginal(next);
+        setCut(undefined);
+        setCutError('');
+    };
+    const cutter = useModelAction('cutout', 'Remove background');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [renderError, setRenderError] = useState('');
@@ -152,7 +166,23 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         },
         [],
     );
-    useEffect(() => () => closePicture(picture), [picture]);
+    useEffect(() => () => closePicture(original), [original]);
+    useEffect(() => () => closePicture(cut), [cut]);
+    const cutOut = async () => {
+        if (!original) return;
+        const sequence = revision.current;
+        setCutting(true);
+        setCutError('');
+        try {
+            const next = await cutOutPicture(original);
+            if (sequence === revision.current) setCut(next);
+            else closePicture(next);
+        } catch (failure) {
+            if (sequence === revision.current) setCutError((failure as Error).message);
+        } finally {
+            if (sequence === revision.current) setCutting(false);
+        }
+    };
 
     const layout = useMemo(
         () => socialImageLayout(slug, options, picture),
@@ -164,14 +194,14 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         const frame = requestAnimationFrame(() => {
             if (!canvas.current) return;
             try {
-                previewSocialImage(canvas.current, slug, layout, options, picture);
+                previewSocialImage(canvas.current, slug, layout, options, picture, original);
                 setRenderError('');
             } catch (failure) {
                 setRenderError((failure as Error).message);
             }
         });
         return () => cancelAnimationFrame(frame);
-    }, [layout, options, picture, ready, slug]);
+    }, [layout, options, picture, original, ready, slug]);
     const update = <K extends keyof SocialImageOptions>(key: K, next: SocialImageOptions[K]) =>
         store({ ...stored, [key]: next });
     const numeric = <K extends 'angle' | 'zoom' | 'x' | 'y' | 'overlay' | 'scale'>(
@@ -213,7 +243,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         hint: 'At the full output dimensions',
         file: slug + '.' + ext,
         build: async () => ({
-            data: await exportSocialImage(slug, layout, options, picture, mime),
+            data: await exportSocialImage(slug, layout, options, picture, mime, original),
             mime,
         }),
     }));
@@ -225,7 +255,14 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         void navigator.clipboard
             .write([
                 new ClipboardItem({
-                    'image/png': exportSocialImage(slug, layout, options, picture, 'image/png'),
+                    'image/png': exportSocialImage(
+                        slug,
+                        layout,
+                        options,
+                        picture,
+                        'image/png',
+                        original,
+                    ),
                 }),
             ])
             .then(
@@ -370,6 +407,21 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
                     {picture.width} × {picture.height}
                 </span>
             </span>
+            {slug !== 'image-resizer' &&
+                (cut ? (
+                    <Button variant="outline" size="sm" onClick={() => setCut(undefined)}>
+                        Restore background
+                    </Button>
+                ) : (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={cutting || cutter.unsupported}
+                        onClick={() => void cutOut()}
+                    >
+                        {cutting && !cutter.downloading ? 'Removing background…' : cutter.label}
+                    </Button>
+                ))}
             <Button
                 variant="ghost"
                 size="sm"
@@ -382,6 +434,13 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
             >
                 Remove photo
             </Button>
+        </div>
+    );
+    const cutNotice = (cutting || cutError) && (
+        <div className="grid gap-2 border-b border-slate-200 p-3 dark:border-white/10">
+            <ModelProgress id="cutout" name="background removal" />
+            {cutting && <ModelNote id="cutout" />}
+            {cutError && <ToolError message={cutError} />}
         </div>
     );
     const errorNotice = error && (
@@ -500,6 +559,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
                 {errorNotice}
                 {preview || drop}
                 {photo}
+                {cutNotice}
                 {allowText && textInputs}
                 <div
                     className={cn(

@@ -11,6 +11,8 @@ import { findPdfRegions, flattenRedactedPdf } from '@/features/pdf/pdf-redaction
 import { NumberField } from '@/features/utilities/components/kit';
 import { coverRegions, type Region } from '../file-redaction';
 import { downloadFile, LocalFileInput } from './local-file-page';
+import { findFaces } from '@/features/ai/face-model';
+import { FindFaces } from './find-faces';
 import { RegionPicker } from './region-picker';
 import { ToolError } from './security-results';
 import { Bar, BarSelect, Empty, Motion, Panel, SecretBox, SplitDownload } from './security-ui';
@@ -61,6 +63,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
     const [page, setPage] = useState(1);
     const [manual, setManual] = useState<Layers>({});
     const [matches, setMatches] = useState<Layers>();
+    const [faces, setFaces] = useState<Layers>();
     const [query, setQuery] = useState('');
     const [mode, setMode] = useState<(typeof modes)[number]['value']>('cover');
     const revision = useRef(0);
@@ -75,6 +78,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
         setError('');
         setManual({});
         setMatches(undefined);
+        setFaces(undefined);
         setPage(1);
         setPicture(undefined);
         setDocument(undefined);
@@ -94,6 +98,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
         setPage(1);
         setManual({});
         setMatches(undefined);
+        setFaces(undefined);
         searchRevision.current++;
         setSearching(false);
         const request = ++revision.current;
@@ -189,10 +194,11 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
 
     const regions = useMemo(() => {
         const combined = { ...manual };
-        for (const [index, areas] of Object.entries(matches ?? {}))
-            combined[Number(index)] = [...(combined[Number(index)] ?? []), ...areas];
+        for (const layer of [matches, faces])
+            for (const [index, areas] of Object.entries(layer ?? {}))
+                combined[Number(index)] = [...(combined[Number(index)] ?? []), ...areas];
         return combined;
-    }, [manual, matches]);
+    }, [manual, matches, faces]);
     const count = Object.values(regions).reduce((total, areas) => total + areas.length, 0);
     const matchCount = Object.values(matches ?? {}).reduce(
         (total, areas) => total + areas.length,
@@ -412,6 +418,38 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                         </div>
                     </>
                 ) : null}
+                {(picture || document) && (
+                    <div className="p-4 pb-0" data-guide={pdf ? undefined : 'privacy-options'}>
+                        <FindFaces
+                            find={async (onPage) => {
+                                if (picture) return { 1: await findFaces(picture.bitmap) };
+                                const doc = document!;
+                                const found: Layers = {};
+                                for (let index = 1; index <= doc.numPages; index++) {
+                                    onPage(index, doc.numPages);
+                                    // 150 dpi finds faces down to ~1 cm on the page
+                                    const bitmap = await createImageBitmap(
+                                        await renderPdfPage(doc, index - 1, 'png', 150, 2000),
+                                    );
+                                    try {
+                                        found[index] = await findFaces(bitmap);
+                                    } finally {
+                                        bitmap.close();
+                                    }
+                                }
+                                return found;
+                            }}
+                            found={faces}
+                            onFound={(next) => {
+                                setFaces(next);
+                                // PDFs are always covered in black; images switch to Blur for faces
+                                if (!pdf && Object.values(next).some((f) => f.length))
+                                    setMode('blur');
+                            }}
+                            onClear={() => setFaces(undefined)}
+                        />
+                    </div>
+                )}
                 {preview && (
                     <p className="px-4 py-3 text-sm text-slate-500">
                         Drag a rectangle over an area you want to{' '}

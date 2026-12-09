@@ -1,3 +1,5 @@
+import { AiBadge } from '@/features/ai/ai-badge';
+import { isAiTask } from '@/features/ai/ai-tasks';
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
@@ -39,7 +41,10 @@ function ToolCard({
                 />
                 <div className="flex min-w-0 flex-1 items-start gap-2 py-1 pr-1">
                     <div className="min-w-0 flex-1">
-                        <h3 className="text-sm font-semibold">{tool.name}</h3>
+                        <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                            {tool.name}
+                            {category !== 'ai' && isAiTask(tool.task) && <AiBadge />}
+                        </h3>
                         <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                             {tool.description}
                         </p>
@@ -132,8 +137,8 @@ export function CollectionPage({ id }: { id: CollectionId }) {
                         ))}
                     </ul>
                 </section>
-                <SiteFooter />
             </div>
+            <SiteFooter withinPage className="pt-5" />
         </main>
     );
 }

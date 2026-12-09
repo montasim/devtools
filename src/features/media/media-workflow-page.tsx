@@ -21,6 +21,7 @@ import { ToolError } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
 import { ValueRows } from '@/features/utilities/components/kit';
 import { synthesizeAudio } from './audio-generators';
 import { durationOf } from './audio-pcm';
@@ -137,10 +138,10 @@ function Result({
                     {actions}
                     {result && (
                         <>
-                            {(copy || report) && (
+                            {(copy || result.text || report) && (
                                 <CopyChip
-                                    text={copy || report || ''}
-                                    what={copy ? 'preset' : 'report'}
+                                    text={copy || result.text || report || ''}
+                                    what={copy ? 'preset' : result.text ? 'transcript' : 'report'}
                                 />
                             )}
                             {!!formats.length && <SplitDownload formats={formats} />}
@@ -182,6 +183,11 @@ function Result({
                                 {result.summary}
                             </p>
                             <Preview file={result.preview} loop={loop} />
+                            {result.text && (
+                                <p className="max-h-[50vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-sm whitespace-pre-wrap dark:border-white/10 dark:bg-white/5">
+                                    {result.text}
+                                </p>
+                            )}
                             {!!result.rows?.length && <ValueRows rows={result.rows} />}
                         </div>
                     ) : (
@@ -316,19 +322,28 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         invalidate();
         setFiles((current) => current.filter((_, i) => i !== index));
     }
+    const speech = useModelAction('speech', 'Transcribe');
     const verb = inspector
         ? 'Inspect'
-        : slug === 'waveform' || slug === 'spectrogram' || slug === 'video-thumbnails'
-          ? 'Generate'
-          : slug === 'extract-audio' || slug === 'video-frames'
-            ? 'Extract'
-            : 'Process';
+        : slug === 'transcribe'
+          ? speech.label
+          : slug === 'waveform' || slug === 'spectrogram' || slug === 'video-thumbnails'
+            ? 'Generate'
+            : slug === 'extract-audio' || slug === 'video-frames'
+              ? 'Extract'
+              : 'Process';
     const action = working ? (
         <Button size="sm" onClick={invalidate}>
             Cancel
         </Button>
     ) : (
-        <Button variant="primary" size="sm" className="btn-accent" onClick={() => void run()}>
+        <Button
+            variant="primary"
+            size="sm"
+            className="btn-accent"
+            disabled={slug === 'transcribe' && speech.unsupported}
+            onClick={() => void run()}
+        >
             {verb}
         </Button>
     );
@@ -422,6 +437,12 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 }
                 controls={
                     <>
+                        {slug === 'transcribe' && !!files.length && (
+                            <div className="grid gap-2 px-4 pt-3 empty:hidden">
+                                <ModelProgress id="speech" name="speech" />
+                                {!working && !result && <ModelNote id="speech" />}
+                            </div>
+                        )}
                         {!headerFile && !!files.length && (
                             <SourceFileList count={files.length}>
                                 <ul

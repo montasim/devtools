@@ -48,8 +48,22 @@ const labels = {
     resize: 'Resize PDF Pages',
     margins: 'Add Margins to PDF',
     interleave: 'Merge Front & Back Scans',
+    rasterize: 'Rasterize PDF',
+    grayscale: 'PDF to Black & White',
+    'excel-to-pdf': 'Excel to PDF',
+    'to-markdown': 'PDF to Markdown',
+    'word-to-markdown': 'Word to Markdown',
 } as const;
 export type PdfWorkflow = keyof typeof labels;
+/** Other names people search for (⌘K). */
+export const PDF_SEARCH_ALIASES: Partial<Record<PdfWorkflow, string>> = {
+    compress: 'Reduce PDF size, Shrink PDF',
+    rasterize: 'Flatten PDF to images, Image-only PDF',
+    grayscale: 'Grayscale PDF, Monochrome PDF',
+    'to-markdown': 'PDF to MD',
+    'word-to-markdown': 'DOCX to Markdown',
+    'excel-to-pdf': 'XLSX to PDF, Spreadsheet to PDF',
+};
 export type PdfWorkflowTask = `pdf-workflow-${PdfWorkflow}`;
 export const PDF_WORKFLOW_TASKS = (Object.keys(labels) as PdfWorkflow[]).map(
     (slug) => `pdf-workflow-${slug}` as const,
@@ -92,8 +106,11 @@ export const CONVERT_PDF: readonly PdfWorkflow[] = [
     'images-to-pdf',
     'word-to-pdf',
     'powerpoint-to-pdf',
+    'excel-to-pdf',
     'html-to-pdf',
+    'word-to-markdown',
     'to-html',
+    'to-markdown',
     'to-webp',
     'to-jpg',
     'to-png',
@@ -107,6 +124,8 @@ export const STAMP_PDF: readonly PdfWorkflow[] = [
     'bates',
     'flatten-form',
     'compress',
+    'rasterize',
+    'grayscale',
 ];
 export const PDF_GROUPS = [
     { name: 'Edit and sign', slugs: EDIT_PDF },
@@ -167,10 +186,22 @@ export const PDF_FIELDS: Partial<Record<PdfWorkflow, readonly Field[]>> = {
     'odd-even': [c('parity', 'Keep', 'Odd', ['Odd', 'Even'])],
     interleave: [c('backs', 'Back scan order', 'As scanned', ['As scanned', 'Reverse'])],
     compress: [
-        c('mode', 'Compression', 'Lossless', ['Lossless', 'Smaller images']),
+        c('mode', 'Compression', 'Lossless', ['Lossless', 'Smaller images', 'Target size']),
         n('dpi', 'Image resolution (DPI)', 120, 60, 240),
         n('quality', 'JPEG quality (%)', 70, 30, 100),
+        c('target', 'Target size', '2 MB', ['0.5 MB', '1 MB', '2 MB', '5 MB', '10 MB']),
     ],
+    rasterize: [
+        c('format', 'Image format', 'JPEG', ['JPEG', 'PNG']),
+        n('dpi', 'Image resolution (DPI)', 150, 36, 600),
+        n('quality', 'JPEG quality (%)', 85, 10, 100),
+    ],
+    grayscale: [
+        c('tone', 'Colors', 'Grayscale', ['Grayscale', 'Black & white']),
+        n('dpi', 'Image resolution (DPI)', 150, 72, 600),
+        n('threshold', 'Threshold (%)', 50, 1, 99),
+    ],
+    'excel-to-pdf': [c('orientation', 'Orientation', 'Landscape', ['Portrait', 'Landscape'])],
     'metadata-info': [
         c('metadataAction', 'Action', 'Read', ['Read', 'Write']),
         t('title', 'Title'),
@@ -180,9 +211,11 @@ export const PDF_FIELDS: Partial<Record<PdfWorkflow, readonly Field[]>> = {
         t('creator', 'Creator'),
     ],
     watermark: [
+        c('kind', 'Watermark', 'Text', ['Text', 'Image']),
         t('text', 'Watermark text', 'DRAFT'),
         range,
         n('size', 'Text size (pt)', 54, 8, 180),
+        n('scale', 'Image width (%)', 50, 5, 100),
         n('angle', 'Angle (°)', 36, -180, 180),
         n('opacity', 'Opacity (%)', 24, 1, 100),
         ink,
@@ -264,7 +297,19 @@ export const pdfVisibleFields = (slug: PdfWorkflow, values: DesignValues) =>
             );
         if (slug === 'metadata-info')
             return field.key === 'metadataAction' || values.metadataAction === 'Write';
-        if (slug === 'compress') return field.key === 'mode' || values.mode === 'Smaller images';
+        if (slug === 'compress')
+            return (
+                field.key === 'mode' ||
+                (field.key === 'target'
+                    ? values.mode === 'Target size'
+                    : values.mode === 'Smaller images')
+            );
+        if (slug === 'rasterize') return field.key !== 'quality' || values.format === 'JPEG';
+        if (slug === 'grayscale') return field.key !== 'threshold' || values.tone !== 'Grayscale';
+        if (slug === 'watermark')
+            return values.kind === 'Image'
+                ? !['text', 'size', 'color'].includes(field.key)
+                : field.key !== 'scale';
         if (slug === 'crop')
             return field.key === 'method' || field.key === 'range' || values.method === 'Manual';
         return true;
@@ -279,8 +324,12 @@ export const pdfAccept = (slug: PdfWorkflow) =>
         ? 'image/*'
         : slug === 'word-to-pdf'
           ? '.docx'
-          : slug === 'powerpoint-to-pdf'
-            ? '.pptx'
-            : slug === 'html-to-pdf'
-              ? '.html,.htm,text/html'
-              : '.pdf,application/pdf';
+          : slug === 'word-to-markdown'
+            ? '.docx'
+            : slug === 'excel-to-pdf'
+              ? '.xlsx,.xls,.ods,.csv'
+              : slug === 'powerpoint-to-pdf'
+                ? '.pptx'
+                : slug === 'html-to-pdf'
+                  ? '.html,.htm,text/html'
+                  : '.pdf,application/pdf';

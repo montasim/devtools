@@ -14,6 +14,7 @@ import {
     type WavDepth,
 } from './audio-pcm';
 import { mediaStamp, reportFiles, type MediaOutput } from './media-output';
+import { SPEECH_RATE, transcribe } from './transcribe';
 import { mediaNumber, mediaString, type MediaWorkflow } from './media-workflows';
 
 export async function decodeAudio(file: Blob, rate?: number): Promise<PcmAudio> {
@@ -302,10 +303,16 @@ export async function processAudio(
             ? await joinAudio(files, values, signal)
             : await decodeAudio(
                   source,
-                  slug === 'audio-to-wav' ? mediaNumber(values, 'sampleRate') : undefined,
+                  slug === 'audio-to-wav'
+                      ? mediaNumber(values, 'sampleRate')
+                      : slug === 'transcribe'
+                        ? SPEECH_RATE
+                        : undefined,
               );
     signal.throwIfAborted();
     switch (slug) {
+        case 'transcribe':
+            return transcribe(audio, values, source, signal);
         case 'audio-inspector': {
             const tags = (await inspectAudio(source))?.tags;
             const rows = [

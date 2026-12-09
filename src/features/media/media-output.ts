@@ -3,6 +3,8 @@ export interface MediaOutput {
     files: File[];
     preview?: File;
     rows?: { label: string; value: string }[];
+    /** Text to show and copy (a transcript). */
+    text?: string;
 }
 
 export interface MediaDimensions {

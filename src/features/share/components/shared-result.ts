@@ -412,9 +412,15 @@ function compute(task: TaskId, text: string, textB: string, opts: ShareOptions):
         };
     if (
         isTextOperation(task) ||
-        ['md-toc', 'md-links', 'md-format', 'md-from-html', 'md-to-pdf', 'text-to-pdf'].includes(
-            task,
-        ) ||
+        [
+            'md-toc',
+            'md-links',
+            'md-format',
+            'md-from-html',
+            'md-to-pdf',
+            'md-to-word',
+            'text-to-pdf',
+        ].includes(task) ||
         RUNS_IN_PLACE.has(TASKS[task].tool)
     )
         return computeInPlace(task, text, opts, textB);

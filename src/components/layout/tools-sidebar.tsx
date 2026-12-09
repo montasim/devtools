@@ -1,7 +1,9 @@
+import { AiBadge } from '@/features/ai/ai-badge';
 import {
     AiComputerIcon,
     ArrowRight01Icon,
     BookOpen01Icon,
+    GameController03Icon,
     Cancel01Icon,
     Menu01Icon,
     PanelLeftCloseIcon,
@@ -44,6 +46,7 @@ import { openShortcuts } from '@/stores/ui-store';
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
 import { SupportLink } from './support-link';
+import { SettingsButton } from './settings-button';
 import { ThemeToggle } from './theme';
 import { useModKey } from './use-mod-key';
 
@@ -65,6 +68,7 @@ const PRIMARY_LINKS = [
         icon: TOOLS['url-shortener'].icon,
     },
     { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
+    { link: { to: '/games' }, label: 'Games', icon: GameController03Icon },
 ] as const;
 const COLLECTION_BY_TOOL = new Map<string, CollectionId>([
     ['image', 'images'],
@@ -162,7 +166,10 @@ function ToolsNavigation({
                 </button>
                 <ul className="space-y-0.5">
                     {PRIMARY_LINKS.map(({ link, label, icon }) => {
-                        const on = 'params' in link ? link.params.tool === tool : link.to === path;
+                        const on =
+                            'params' in link
+                                ? link.params.tool === tool
+                                : path === link.to || path.startsWith(`${link.to}/`);
                         return (
                             <li key={label}>
                                 <Link
@@ -309,6 +316,7 @@ function ToolsNavigation({
                                                     )}
                                                 >
                                                     <span className="truncate">{item.name}</span>
+                                                    {item.ai && category !== 'ai' && <AiBadge />}
                                                 </ToolLink>
                                                 {itemId && !category && (
                                                     <Button
@@ -430,6 +438,7 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                 <SupportLink iconOnly={collapsed} />
                 <ShortcutsButton className={collapsed ? undefined : 'ml-auto'} />
                 <ThemeToggle />
+                <SettingsButton />
             </div>
         </aside>
     );
@@ -500,6 +509,7 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                             }}
                         />
                         <ThemeToggle />
+                        <SettingsButton onClick={() => setOpen(false)} />
                     </div>
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>

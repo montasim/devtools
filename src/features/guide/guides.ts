@@ -169,7 +169,7 @@ export const APP_TOUR: GuideStep[] = [
     {
         target: 'app-search',
         title: 'Find any tool',
-        body: 'Search finds every tool and task by name. Press Ctrl K (⌘K on a Mac), or paste recognizable data outside an editor to get a tool suggestion.',
+        body: 'Search finds every tool and task by name, or by what you want to do (“make my photo smaller”) once you allow a small on-device model. Press Ctrl K (⌘K on a Mac), or paste recognizable data outside an editor to get a tool suggestion.',
     },
 ];
 

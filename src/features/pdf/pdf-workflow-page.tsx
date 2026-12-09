@@ -1,4 +1,5 @@
-import { File01Icon } from '@hugeicons/core-free-icons';
+import { File01Icon, Image01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { PDF_MAX_BYTES } from './limits';
 import { PdfEditorPage } from './pdf-editor-page';
 import { inspectPdf } from './pdf-inspection';
+import { pdfToMarkdown } from './pdf-markdown';
 import { convertOffice } from './pdf-office';
 import { processPdfPages } from './pdf-page-operations';
 import { PdfReaderPage } from './pdf-reader-page';
@@ -41,7 +43,14 @@ import {
     type PdfWorkflowTask,
 } from './pdf-workflows';
 
-const office = ['word-to-pdf', 'powerpoint-to-pdf', 'html-to-pdf'];
+const office = [
+    'word-to-pdf',
+    'powerpoint-to-pdf',
+    'html-to-pdf',
+    'excel-to-pdf',
+    'word-to-markdown',
+];
+const toMarkdown = ['to-markdown', 'word-to-markdown'];
 const multiRequired = ['compare', 'interleave', 'merge'];
 const minFiles = (slug: PdfWorkflow) => (multiRequired.includes(slug) ? 2 : 1);
 const hasPassword = (slug: PdfWorkflow) => !office.includes(slug) && slug !== 'images-to-pdf';
@@ -67,6 +76,8 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
     const [working, setWorking] = useState(false);
     const [result, setResult] = useState<PdfOutput>();
     const [generation, setGeneration] = useState(0);
+    const [stamp, setStamp] = useState<File>();
+    const stampInput = useRef<HTMLInputElement>(null);
     const active = useRef<AbortController>(null);
     useEffect(() => () => active.current?.abort(), []);
     function invalidate() {
@@ -102,10 +113,12 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
         try {
             const input = sanitizeSettings(slug, values);
             const output = office.includes(slug)
-                ? await convertOffice(slug, list[0], source, work.signal)
-                : INSPECT_PDF.includes(slug) || slug === 'to-html'
-                  ? await inspectPdf(slug, list[0], password, work.signal)
-                  : await processPdfPages(slug, list, input, password, work.signal);
+                ? await convertOffice(slug, list[0], source, work.signal, input)
+                : slug === 'to-markdown'
+                  ? await pdfToMarkdown(list[0], password, work.signal)
+                  : INSPECT_PDF.includes(slug) || slug === 'to-html'
+                    ? await inspectPdf(slug, list[0], password, work.signal)
+                    : await processPdfPages(slug, list, input, password, work.signal, stamp);
             if (work.signal.aborted) return;
             if (slug === 'metadata-info' && input.metadataAction === 'Read' && output.rows) {
                 const fields = Object.fromEntries(
@@ -165,13 +178,15 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
     const actionLabel =
         slug === 'compress'
             ? 'Compress PDF'
-            : INSPECT_PDF.includes(slug)
-              ? 'Inspect PDF'
-              : slug === 'metadata-info' && values.metadataAction === 'Read'
-                ? 'Read metadata'
-                : office.includes(slug)
-                  ? 'Prepare PDF'
-                  : 'Process PDF';
+            : toMarkdown.includes(slug)
+              ? 'Convert to Markdown'
+              : INSPECT_PDF.includes(slug)
+                ? 'Inspect PDF'
+                : slug === 'metadata-info' && values.metadataAction === 'Read'
+                  ? 'Read metadata'
+                  : office.includes(slug)
+                    ? 'Prepare PDF'
+                    : 'Process PDF';
     const runButton = (
         <Button
             variant="primary"
@@ -244,6 +259,34 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                         )}
 
                         {settings}
+                        {slug === 'watermark' && values.kind === 'Image' && (
+                            <>
+                                <input
+                                    ref={stampInput}
+                                    type="file"
+                                    accept="image/*"
+                                    hidden
+                                    onChange={(event) => {
+                                        const picked = event.target.files?.[0];
+                                        event.target.value = '';
+                                        if (!picked) return;
+                                        invalidate();
+                                        setStamp(picked);
+                                    }}
+                                />
+                                <Button
+                                    size="sm"
+                                    title={stamp?.name}
+                                    className="max-w-48"
+                                    onClick={() => stampInput.current?.click()}
+                                >
+                                    <HugeiconsIcon icon={Image01Icon} size={14} />
+                                    <span className="truncate">
+                                        {stamp ? stamp.name : 'Choose image'}
+                                    </span>
+                                </Button>
+                            </>
+                        )}
                     </div>
                 )
             }
@@ -254,6 +297,7 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                         !(result && INSPECT_PDF.includes(slug)) &&
                         runButton}
                     {report && <CopyChip text={report} what="PDF report" />}
+                    {result?.text && <CopyChip text={result.text} what="Markdown" />}
                     {formats.length > 0 && <SplitDownload formats={formats} />}
                 </>
             }
@@ -314,6 +358,11 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                             <p className="px-4 py-3 text-sm font-medium" role="status">
                                 {result.summary}
                             </p>
+                            {result.text && (
+                                <pre className="min-h-0 flex-1 overflow-auto border-t border-slate-200 p-4 font-mono text-xs whitespace-pre-wrap dark:border-white/10">
+                                    {result.text}
+                                </pre>
+                            )}
                             {result.print && (
                                 <iframe
                                     title="Print preview"

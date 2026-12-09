@@ -1,5 +1,6 @@
 import type { IconSvgElement } from '@hugeicons/react';
 
+import { isAiTask } from '@/features/ai/ai-tasks';
 import { taskLink } from '@/features/json/tasks/registry';
 
 import {
@@ -26,7 +27,10 @@ export const CATALOG_NAVIGATION_GROUPS: NavigationGroup[] = CATALOG.map((group) 
     icon: group.items[0].icon,
 }));
 
-export const NAVIGATION_GROUPS = COLLECTION_IDS.map((collection) => ({
+// AI tools first: the rest keep the catalogue's order
+const NAVIGATION_ORDER = ['ai', ...COLLECTION_IDS.filter((id) => id !== 'ai')] as const;
+
+export const NAVIGATION_GROUPS = NAVIGATION_ORDER.map((collection) => ({
     id: 'browse-' + collection,
     collection,
     group: COLLECTIONS[collection].label,
@@ -37,6 +41,7 @@ export const NAVIGATION_GROUPS = COLLECTION_IDS.map((collection) => ({
         icon,
         route: taskLink(task),
         tabs: [],
+        ai: isAiTask(task),
     })),
 })) satisfies NavigationGroup[];
 

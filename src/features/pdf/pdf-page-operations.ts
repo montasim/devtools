@@ -1,7 +1,18 @@
-import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
+import {
+    degrees,
+    PDFArray,
+    PDFDocument,
+    PDFName,
+    PDFNumber,
+    PDFRawStream,
+    rgb,
+    StandardFonts,
+    type PDFFont,
+    type PDFPage,
+} from 'pdf-lib';
 
 import type { DesignValues } from '@/features/design/specs';
-import { canvasAt } from '@/features/image/browser-canvas';
+import { canvasAt, encodeCanvas } from '@/features/image/browser-canvas';
 import { readPicture } from '@/features/image/image';
 
 import { PDF_MAX_PAGES } from './limits';
@@ -342,7 +353,36 @@ async function changeDocument(
     file: File,
     doc: PDFDocument,
     values: DesignValues,
+    stamp?: File,
 ) {
+    if (slug === 'watermark' && values.kind === 'Image') {
+        if (!stamp) throw new Error('Choose the watermark image.');
+        const { image } = await embedPicture(doc, stamp);
+        const pages = doc.getPages();
+        const indices = pageIndices(pdfString(values, 'range'), pages.length);
+        const angle = pdfNumber(values, 'angle', 36);
+        const theta = (angle * Math.PI) / 180;
+        for (const index of indices) {
+            const page = pages[index];
+            const { width, height } = visibleSize(page);
+            const w = (width * pdfNumber(values, 'scale', 50)) / 100;
+            const h = (w * image.height) / image.width;
+            // Rotate about the image centre: move the corner by the rotated half-size.
+            const x = width / 2 - (w / 2) * Math.cos(theta) + (h / 2) * Math.sin(theta);
+            const y = height / 2 - (w / 2) * Math.sin(theta) - (h / 2) * Math.cos(theta);
+            page.drawImage(image, {
+                ...visualPoint(page, x, y),
+                width: w,
+                height: h,
+                opacity: pdfNumber(values, 'opacity', 24) / 100,
+                rotate: degrees(turns(page) + angle),
+            });
+        }
+        return {
+            summary: 'Updated ' + indices.length + ' pages',
+            files: [pdfFile(await doc.save(), fileStem(file) + '-watermark')],
+        };
+    }
     if (slug === 'flatten-form') {
         const count = doc.getForm().getFields().length;
         if (!count) return { summary: 'No interactive form fields', empty: true };
@@ -431,40 +471,45 @@ async function changeDocument(
     };
 }
 
+/** Any browser-readable image as a PDF-embedded PNG, at most 4096 px on its long side. */
+async function embedPicture(doc: PDFDocument, file: File) {
+    const picture = await readPicture(file);
+    try {
+        const scale = Math.min(1, 4096 / Math.max(picture.width, picture.height));
+        const { canvas, context } = canvasAt(
+            Math.max(1, Math.round(picture.width * scale)),
+            Math.max(1, Math.round(picture.height * scale)),
+        );
+        context.drawImage(picture.bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, 'image/png'),
+        );
+        canvas.width = 0;
+        if (!blob) throw new Error('Could not encode ' + file.name + '.');
+        return { image: await doc.embedPng(await blob.arrayBuffer()), picture };
+    } finally {
+        picture.bitmap.close();
+        URL.revokeObjectURL(picture.url);
+    }
+}
+
 async function imagesToPdf(files: File[], values: DesignValues, signal: AbortSignal) {
     const doc = await PDFDocument.create();
     for (const file of files) {
         signal.throwIfAborted();
-        const picture = await readPicture(file);
-        try {
-            const scale = Math.min(1, 4096 / Math.max(picture.width, picture.height));
-            const { canvas, context } = canvasAt(
-                Math.max(1, Math.round(picture.width * scale)),
-                Math.max(1, Math.round(picture.height * scale)),
-            );
-            context.drawImage(picture.bitmap, 0, 0, canvas.width, canvas.height);
-            const blob = await new Promise<Blob | null>((resolve) =>
-                canvas.toBlob(resolve, 'image/png'),
-            );
-            canvas.width = 0;
-            if (!blob) throw new Error('Could not encode ' + file.name + '.');
-            const image = await doc.embedPng(await blob.arrayBuffer());
-            const margin = pdfNumber(values, 'margin');
-            const [w, h] =
-                values.paper === 'Image size'
-                    ? [picture.width * 0.75 + 2 * margin, picture.height * 0.75 + 2 * margin]
-                    : paperSize(values);
-            if (w <= margin * 2 || h <= margin * 2)
-                throw new Error('The margins leave no room for this image.');
-            const page = doc.addPage([w, h]);
-            const ratio = Math.min((w - 2 * margin) / image.width, (h - 2 * margin) / image.height);
-            const width = image.width * ratio,
-                height = image.height * ratio;
-            page.drawImage(image, { x: (w - width) / 2, y: (h - height) / 2, width, height });
-        } finally {
-            picture.bitmap.close();
-            URL.revokeObjectURL(picture.url);
-        }
+        const { image, picture } = await embedPicture(doc, file);
+        const margin = pdfNumber(values, 'margin');
+        const [w, h] =
+            values.paper === 'Image size'
+                ? [picture.width * 0.75 + 2 * margin, picture.height * 0.75 + 2 * margin]
+                : paperSize(values);
+        if (w <= margin * 2 || h <= margin * 2)
+            throw new Error('The margins leave no room for this image.');
+        const page = doc.addPage([w, h]);
+        const ratio = Math.min((w - 2 * margin) / image.width, (h - 2 * margin) / image.height);
+        const width = image.width * ratio,
+            height = image.height * ratio;
+        page.drawImage(image, { x: (w - width) / 2, y: (h - height) / 2, width, height });
     }
     return { summary: files.length + ' pages', files: [pdfFile(await doc.save(), 'images')] };
 }
@@ -478,14 +523,35 @@ export async function rasterPages(
 ): Promise<PdfOutput> {
     const doc = await openPdf(new Uint8Array(await file.arrayBuffer()), password);
     try {
-        const compress = slug === 'compress';
-        const format = compress || slug === 'to-jpg' ? 'jpeg' : slug === 'to-webp' ? 'webp' : 'png';
+        // Rasterize and black & white rebuild a PDF from page images; the to-* tasks export the images.
+        const toPdf = slug === 'rasterize' || slug === 'grayscale';
+        const bw = slug === 'grayscale' && options.tone === 'Black & white';
+        const format =
+            slug === 'to-jpg' ||
+            (slug === 'rasterize' && options.format !== 'PNG') ||
+            (slug === 'grayscale' && !bw)
+                ? 'jpeg'
+                : slug === 'to-webp'
+                  ? 'webp'
+                  : 'png';
         const ext = format === 'jpeg' ? 'jpg' : format;
-        const indices = pageIndices(pdfString(options, 'range'), doc.numPages);
-        if (indices.length > (compress ? 100 : 60))
+        const indices = toPdf
+            ? Array.from({ length: doc.numPages }, (_, i) => i)
+            : pageIndices(pdfString(options, 'range'), doc.numPages);
+        if (indices.length > (toPdf ? PDF_MAX_PAGES : 60))
             throw new Error('Select fewer pages for this raster export.');
+        const cut = (pdfNumber(options, 'threshold', 50) / 100) * 255;
+        const pixels =
+            slug === 'grayscale'
+                ? ({ data }: ImageData) => {
+                      for (let i = 0; i < data.length; i += 4) {
+                          const y = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+                          data[i] = data[i + 1] = data[i + 2] = bw ? (y < cut ? 0 : 255) : y;
+                      }
+                  }
+                : undefined;
         const converted = [];
-        const compressed = compress ? await PDFDocument.create() : undefined;
+        const rebuilt = toPdf ? await PDFDocument.create() : undefined;
         let size = 0;
         for (const index of indices) {
             signal.throwIfAborted();
@@ -496,27 +562,35 @@ export async function rasterPages(
                 pdfNumber(options, 'dpi', 144),
                 5000,
                 pdfNumber(options, 'quality', 90) / 100,
+                pixels,
             );
             size += blob.size;
             if (size > 150 * 1024 * 1024)
                 throw new Error('The raster result exceeds 150 MB. Reduce the DPI.');
-            if (compressed) {
+            if (rebuilt) {
                 const original = (await doc.getPage(index + 1)).getViewport({ scale: 1 });
-                const page = compressed.addPage([original.width, original.height]);
-                page.drawImage(await compressed.embedJpg(await blob.arrayBuffer()), {
-                    x: 0,
-                    y: 0,
-                    width: original.width,
-                    height: original.height,
-                });
+                const page = rebuilt.addPage([original.width, original.height]);
+                const bytes = await blob.arrayBuffer();
+                page.drawImage(
+                    format === 'jpeg'
+                        ? await rebuilt.embedJpg(bytes)
+                        : await rebuilt.embedPng(bytes),
+                    { x: 0, y: 0, width: original.width, height: original.height },
+                );
             } else
                 converted.push(
                     new File([blob], 'page-' + (index + 1) + '.' + ext, { type: blob.type }),
                 );
         }
-        if (compressed) {
-            const output = pdfFile(await compressed.save(), fileStem(file) + '-compressed');
-            return { summary: sizeChange(file.size, output.size), files: [output] };
+        if (rebuilt) {
+            const output = pdfFile(
+                await rebuilt.save(),
+                fileStem(file) + (slug === 'rasterize' ? '-rasterized' : bw ? '-bw' : '-grayscale'),
+            );
+            return {
+                summary: indices.length + ' pages · ' + sizeChange(file.size, output.size),
+                files: [output],
+            };
         }
         return {
             summary: converted.length + ' ' + ext.toUpperCase() + ' images',
@@ -531,34 +605,150 @@ export async function rasterPages(
     }
 }
 
+const lossless = async (bytes: Uint8Array, password: string) =>
+    (
+        await (
+            await qpdfModule()
+        ).optimize(bytes, {
+            password,
+            objectStreams: 'generate',
+            compressStreams: true,
+            recompressFlate: true,
+            removeUnreferenced: true,
+        })
+    ).bytes;
+
+/**
+ * Re-encode embedded JPEG images smaller; text and vector content stay as they are.
+ * shortcut: only 8-bit RGB or gray DCT images are re-encoded (Flate, CMYK and masked-decode images are kept);
+ * add a pixel decoder if scanned PDFs with Flate images need shrinking too.
+ */
+async function shrinkImages(
+    file: File,
+    password: string,
+    dpi: number,
+    quality: number,
+    signal: AbortSignal,
+) {
+    const doc = await openEditable(file, password);
+    // Page size is unknown per image, so cap the long side at the DPI over an A4 page (11.7 in).
+    const maxSide = Math.round(dpi * 11.7);
+    let changed = 0;
+    for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
+        signal.throwIfAborted();
+        if (!(object instanceof PDFRawStream)) continue;
+        const dict = object.dict;
+        const filter = dict.get(PDFName.of('Filter'));
+        const filterName =
+            filter instanceof PDFArray && filter.size() === 1 ? filter.get(0) : filter;
+        const space = dict.get(PDFName.of('ColorSpace'));
+        if (
+            dict.get(PDFName.of('Subtype')) !== PDFName.of('Image') ||
+            filterName !== PDFName.of('DCTDecode') ||
+            (space !== PDFName.of('DeviceRGB') && space !== PDFName.of('DeviceGray')) ||
+            dict.has(PDFName.of('Decode'))
+        )
+            continue;
+        const before = object.getContents();
+        let bitmap: ImageBitmap;
+        try {
+            bitmap = await createImageBitmap(
+                new Blob([Uint8Array.from(before)], { type: 'image/jpeg' }),
+            );
+        } catch {
+            continue;
+        }
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const { canvas, context } = canvasAt(width, height);
+        try {
+            context.drawImage(bitmap, 0, 0, width, height);
+            const after = new Uint8Array(
+                await (await encodeCanvas(canvas, 'image/jpeg', quality)).arrayBuffer(),
+            );
+            if (after.length >= before.length * 0.95) continue;
+            const next = dict.clone(doc.context);
+            next.set(PDFName.of('Width'), PDFNumber.of(width));
+            next.set(PDFName.of('Height'), PDFNumber.of(height));
+            next.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+            next.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+            next.delete(PDFName.of('DecodeParms'));
+            next.set(PDFName.of('Length'), PDFNumber.of(after.length));
+            doc.context.assign(ref, PDFRawStream.of(next, after));
+            changed++;
+        } finally {
+            bitmap.close();
+            canvas.width = 0;
+        }
+    }
+    return { bytes: await lossless(await doc.save(), ''), changed };
+}
+
+const LADDER = [
+    [150, 0.75],
+    [120, 0.65],
+    [96, 0.55],
+    [72, 0.45],
+    [60, 0.35],
+] as const;
+
+async function compressPdf(
+    file: File,
+    values: DesignValues,
+    password: string,
+    signal: AbortSignal,
+): Promise<PdfOutput> {
+    const name = fileStem(file) + '-compressed';
+    const result = (bytes: Uint8Array, note = ''): PdfOutput => {
+        const output = pdfFile(bytes, name);
+        return output.size < file.size
+            ? { summary: sizeChange(file.size, output.size) + note, files: [output] }
+            : { summary: 'The original is already smaller', files: [file] };
+    };
+    const base = await lossless(new Uint8Array(await file.arrayBuffer()), password);
+    if (values.mode === 'Lossless') return result(base);
+    if (values.mode === 'Smaller images') {
+        const { bytes, changed } = await shrinkImages(
+            file,
+            password,
+            pdfNumber(values, 'dpi', 120),
+            pdfNumber(values, 'quality', 70) / 100,
+            signal,
+        );
+        const best = bytes.length < base.length ? bytes : base;
+        return result(best, ' · ' + changed + ' images re-encoded');
+    }
+    const target = parseFloat(pdfString(values, 'target', '2')) * 1024 * 1024;
+    if (file.size <= target)
+        return { summary: 'Already under ' + pdfString(values, 'target'), files: [file] };
+    if (base.length <= target) return result(base, ' · fits without changing images');
+    let smallest = base;
+    for (const [dpi, quality] of LADDER) {
+        signal.throwIfAborted();
+        const { bytes } = await shrinkImages(file, password, dpi, quality, signal);
+        if (bytes.length < smallest.length) smallest = bytes;
+        if (bytes.length <= target) return result(bytes, ' · ' + dpi + ' DPI images');
+    }
+    return result(
+        smallest,
+        ' · could not reach ' + pdfString(values, 'target') + '; this is the smallest copy',
+    );
+}
+
 export async function processPdfPages(
     slug: PdfWorkflow,
     files: File[],
     values: DesignValues,
     password: string,
     signal: AbortSignal,
+    stamp?: File,
 ): Promise<PdfOutput> {
     const first = files[0];
     if (slug === 'images-to-pdf') return imagesToPdf(files, values, signal);
-    if (
-        (slug.startsWith('to-') && slug !== 'to-html') ||
-        (slug === 'compress' && values.mode === 'Smaller images')
-    )
+    if (['to-jpg', 'to-png', 'to-webp', 'rasterize', 'grayscale'].includes(slug))
         return rasterPages(slug, first, values, password, signal);
-    if (slug === 'compress') {
-        const engine = await qpdfModule();
-        const result = await engine.optimize(new Uint8Array(await first.arrayBuffer()), {
-            password,
-            objectStreams: 'generate',
-            compressStreams: true,
-            recompressFlate: true,
-            removeUnreferenced: true,
-        });
-        const output = pdfFile(result.bytes, fileStem(first) + '-compressed');
-        return output.size < first.size
-            ? { summary: sizeChange(first.size, output.size), files: [output] }
-            : { summary: 'The original is already smaller', files: [first] };
-    }
+    if (slug === 'compress') return compressPdf(first, values, password, signal);
     const docs = [];
     for (const file of files) {
         signal.throwIfAborted();
@@ -587,5 +777,5 @@ export async function processPdfPages(
             files: [pdfFile(await output.save(), fileStem(first) + '-' + slug)],
         };
     }
-    return changeDocument(slug, first, docs[0], values);
+    return changeDocument(slug, first, docs[0], values, stamp);
 }

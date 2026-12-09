@@ -458,7 +458,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the results',
-                body: 'Each entry is sorted into Disposable, Real inbox or Not an address, with a count and a bar for each group.',
+                body: 'Each entry is sorted into Disposable, Real inbox or Not an address, with a count and a bar for each group. A single entry gets a plain answer instead.',
             },
             {
                 title: 'Filter and keep',
@@ -484,7 +484,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the results',
-                body: 'Each entry is sorted into Free provider, Company or other, or Not an address, with a count and a bar for each group.',
+                body: 'Each entry is sorted into Free provider, Company or other, or Not an address, with a count and a bar for each group. A single entry gets a plain answer instead.',
             },
             {
                 title: 'Filter and keep',

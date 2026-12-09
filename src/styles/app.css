@@ -1394,3 +1394,15 @@ textarea.has-hl::selection {
         animation: ak-reveal 1.2s ease-out 0.2s 2;
     }
 }
+
+/* A page's footer sits at the bottom of the screen when the page is shorter than it */
+.page-scroll:has(> [data-site-footer]) {
+    display: flex;
+    flex-direction: column;
+}
+.page-scroll:has(> [data-site-footer]) > * {
+    flex-shrink: 0;
+}
+.page-scroll > [data-site-footer] {
+    margin-top: auto;
+}

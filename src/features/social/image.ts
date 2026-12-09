@@ -191,6 +191,8 @@ function draw(
     options: SocialImageOptions,
     picture: Picture | undefined,
     guides: boolean,
+    /** The original photo behind a cut-out one (for the blurred background). */
+    backdrop = picture,
 ) {
     const { width, height, photoHeight, photoTop, preset } = layout;
     const smallest = Math.min(width, photoHeight);
@@ -219,7 +221,17 @@ function draw(
         if (options.backgroundMode === 'blurred' && !natural) {
             ctx.save();
             ctx.filter = 'blur(' + Math.max(8, Math.round(smallest * 0.035)) + 'px)';
-            paintPhoto(ctx, picture, width, photoHeight, 'cover', 116, 50, 50, photoTop);
+            paintPhoto(
+                ctx,
+                backdrop ?? picture,
+                width,
+                photoHeight,
+                'cover',
+                116,
+                50,
+                50,
+                photoTop,
+            );
             ctx.restore();
         }
         paintPhoto(
@@ -361,6 +373,7 @@ export function previewSocialImage(
     layout: ImageLayout,
     options: SocialImageOptions,
     picture?: Picture,
+    backdrop?: Picture,
 ) {
     const scale = Math.min(1, 1050 / Math.max(layout.width, layout.height));
     canvas.width = Math.max(1, Math.round(layout.width * scale));
@@ -368,7 +381,7 @@ export function previewSocialImage(
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('This browser cannot draw images.');
     ctx.scale(canvas.width / layout.width, canvas.height / layout.height);
-    draw(ctx, slug, layout, options, picture, options.guides);
+    draw(ctx, slug, layout, options, picture, options.guides, backdrop);
 }
 
 export async function exportSocialImage(
@@ -377,6 +390,7 @@ export async function exportSocialImage(
     options: SocialImageOptions,
     picture: Picture | undefined,
     mime: string,
+    backdrop?: Picture,
 ) {
     const { canvas, context } = canvasAt(layout.width, layout.height);
     try {
@@ -384,7 +398,7 @@ export async function exportSocialImage(
             context.fillStyle = '#ffffff';
             context.fillRect(0, 0, layout.width, layout.height);
         }
-        draw(context, slug, layout, options, picture, false);
+        draw(context, slug, layout, options, picture, false, backdrop);
         return await encodeCanvas(canvas, mime);
     } finally {
         canvas.width = 0;

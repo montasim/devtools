@@ -52,8 +52,22 @@ const explain: Record<string, string> = {
     left: 'Set the distance from the left edge in points.',
     fit: 'Fit proportionally inside the new page or stretch to fill it.',
     margin: 'Add equal margins around each image.',
+    target: 'Choose the largest file size you want. Images are re-encoded at lower resolution and quality until the PDF fits.',
+    format: 'JPEG makes smaller files for photos and scans. PNG keeps sharp edges for text and line art.',
+    tone: 'Grayscale keeps shades of gray. Black & white keeps only pure black and white, which suits text scans.',
+    threshold:
+        'Pixels darker than this become black. Raise it to keep faint text, lower it to drop light backgrounds.',
+    kind: 'Stamp text, or choose an image such as a logo.',
+    scale: 'Set the image width as a share of the page width.',
 };
-const office = ['word-to-pdf', 'powerpoint-to-pdf', 'html-to-pdf'];
+const office = [
+    'word-to-pdf',
+    'powerpoint-to-pdf',
+    'html-to-pdf',
+    'excel-to-pdf',
+    'word-to-markdown',
+];
+const markdown = ['to-markdown', 'word-to-markdown'];
 const setup: Partial<Record<PdfWorkflow, string>> = {
     editor: 'Open the PDF, arrange pages or fill a form, then place marks in the page preview.',
     studio: 'Open PDFs, arrange the pages and add annotations, a signature or a watermark before exporting.',
@@ -72,7 +86,17 @@ const setup: Partial<Record<PdfWorkflow, string>> = {
     'word-to-pdf': 'Open a DOCX and select Prepare PDF to preview its text, tables and images.',
     'powerpoint-to-pdf': 'Open a PPTX and select Prepare PDF to preview supported slide content.',
     compress:
-        'After importing, review the source preview. Choose Lossless to preserve selectable text or Smaller images to set the image resolution and quality. Select Compress PDF beside the filename.',
+        'After importing, review the source preview. Choose Lossless to rewrite the file without touching content, Smaller images to set the image resolution and quality, or Target size to pick a file size. Select Compress PDF.',
+    rasterize:
+        'Choose Image format, Image resolution (DPI) and, for JPEG, JPEG quality (%). Select Process PDF to turn every page into an image.',
+    grayscale:
+        'Choose Colors. For Black & white, set Threshold (%). Select Process PDF to convert every page.',
+    watermark:
+        'Choose Watermark: Text, then enter the text, or Image, then select Choose image. Set the pages, angle and opacity, then select Process PDF.',
+    'excel-to-pdf':
+        'Open an XLSX, XLS, ODS or CSV file, choose Orientation, and select Prepare PDF. Each sheet starts on a new page.',
+    'word-to-markdown': 'Open a DOCX and select Convert to Markdown.',
+    'to-markdown': 'Open a PDF and select Convert to Markdown.',
     'metadata-info':
         'Read metadata first. Switch Action to Write to edit the prefilled fields and save.',
     booklet:
@@ -121,7 +145,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 field.key === 'mode'
                     ? slug === 'split'
                         ? 'Split into ranges, single pages, or fixed-size groups.'
-                        : 'Use lossless compaction or a raster image export.'
+                        : 'Use lossless compaction, smaller embedded images, or a target file size.'
                     : (explain[field.key] ?? 'Set this option before processing the document.'),
         }));
         if (!office.includes(slug) && slug !== 'images-to-pdf')
@@ -158,6 +182,11 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 { name: 'Zoom', about: 'Fit the page to the panel or choose a magnification.' },
                 { name: 'Find text', about: 'Find matching pages in the selectable text layer.' },
             );
+        if (slug === 'watermark')
+            settings.push({
+                name: 'Choose image',
+                about: 'Shown when Watermark is Image. Pick a PNG, JPEG, WebP or other image from this device.',
+            });
         if (slug === 'screenshot')
             settings.push({ name: 'Capture DPI', about: 'Set the output image resolution.' });
         if (slug === 'html-to-pdf')
@@ -189,15 +218,17 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 },
                 {
                     title: 'Review the result',
-                    body: office.includes(slug)
-                        ? 'Choose Print to PDF and select Save as PDF in the browser print dialog.'
-                        : editor
-                          ? 'Select Prepare PDF, then download the prepared copy.'
-                          : isReader
-                            ? slug === 'screenshot'
-                                ? 'Choose Capture area or Capture page, then download the PNG.'
-                                : 'Use the preview and page navigation to review the document.'
-                            : 'Review the result and use Download to save the output. Use Full screen to inspect the preview when available.',
+                    body: markdown.includes(slug)
+                        ? 'Read the Markdown in the result panel. Use Copy, or Download to save a .md file.'
+                        : office.includes(slug)
+                          ? 'Choose Print to PDF and select Save as PDF in the browser print dialog.'
+                          : editor
+                            ? 'Select Prepare PDF, then download the prepared copy.'
+                            : isReader
+                              ? slug === 'screenshot'
+                                  ? 'Choose Capture area or Capture page, then download the PNG.'
+                                  : 'Use the preview and page navigation to review the document.'
+                              : 'Review the result and use Download to save the output. Use Full screen to inspect the preview when available.',
                     target: tour ? 'pdf-result' : undefined,
                 },
             ],
@@ -216,10 +247,22 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     : []),
                 ...(slug === 'compress'
                     ? [
-                          'Smaller images rasterizes the document. Pick Lossless to preserve selectable text.',
+                          'Text and vector graphics are never rasterized. Smaller images and Target size re-encode embedded JPEG photos; other images are kept as they are.',
                       ]
                     : []),
-                ...(office.includes(slug)
+                ...(slug === 'rasterize' || slug === 'grayscale'
+                    ? [
+                          'The result has no selectable text, links or form fields. Keep the original if you need them.',
+                      ]
+                    : []),
+                ...(markdown.includes(slug)
+                    ? [
+                          slug === 'to-markdown'
+                              ? 'Headings come from larger text and lists from bullet characters. Scanned pages without a text layer give no Markdown.'
+                              : 'Images are left out of the Markdown.',
+                      ]
+                    : []),
+                ...(office.includes(slug) && !markdown.includes(slug)
                     ? [
                           'Office conversion supports basic document content and browser fonts. Complex Office layouts may look different.',
                       ]

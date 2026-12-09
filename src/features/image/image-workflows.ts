@@ -34,6 +34,9 @@ const labels = {
     grain: 'Film Grain',
     blur: 'Blur Image',
     sharpen: 'Sharpen Image',
+    'portrait-blur': 'Portrait Background Blur',
+    upscale: 'Upscale Image 2×',
+    ocr: 'Image to Text (OCR)',
     gamma: 'Gamma Correction',
     hue: 'Hue Shift',
     solarize: 'Solarize',
@@ -65,6 +68,7 @@ const labels = {
     'gif-maker': 'GIF Maker',
     ico: 'Image to ICO',
     'app-icons': 'App Icon Generator',
+    cutout: 'Remove Background',
     'remove-background': 'Remove Solid Background',
     'remove-white': 'Remove White Background',
     signature: 'Signature Extractor',
@@ -299,6 +303,10 @@ const extraFields: Partial<Record<ImageWorkflow, readonly Field[]>> = {
         yes('loop', 'Loop animation', 'On'),
         bg,
     ],
+    'portrait-blur': [
+        n('blur', 'Background blur (px)', 14, 2, 40),
+        n('focus', 'Subject depth (%)', 50, 5, 95),
+    ],
     'remove-background': [
         h('key', 'Background color', '#ffffff'),
         ...keying,
@@ -334,6 +342,9 @@ const edit = [
     'pixelate-region',
     'add-text',
     'watermark',
+    'ocr',
+    'upscale',
+    'cutout',
     'remove-background',
     'remove-white',
     'signature',
@@ -508,6 +519,13 @@ export function imageDefaults(slug: ImageWorkflow, effect?: Effect): DesignValue
     );
 }
 
+const AI_DESCRIPTIONS = {
+    cutout: 'Cut a person out of a photo with an on-device model and export a transparent PNG',
+    upscale: 'Enlarge a small image 2× with an on-device model that adds detail',
+    'portrait-blur': 'Blur a photo’s background like a portrait lens, using on-device depth',
+    ocr: 'Read the English text in an image on this device and copy or download it',
+};
+
 export function imageSpec(slug: ImageWorkflow) {
     const group: ImageGroup = edit.includes(slug)
         ? 'Edit and inspect'
@@ -515,7 +533,10 @@ export function imageSpec(slug: ImageWorkflow) {
           ? 'Arrange and frame'
           : animated.includes(slug)
             ? 'Animation and icons'
-            : imageEffect(slug) || slug === 'effects' || slug === 'filters'
+            : imageEffect(slug) ||
+                slug === 'effects' ||
+                slug === 'filters' ||
+                slug === 'portrait-blur'
               ? 'Effects'
               : 'Batch and convert';
     const label = labels[slug];
@@ -524,10 +545,20 @@ export function imageSpec(slug: ImageWorkflow) {
             ? 'Export embedded raster images from a local PDF'
             : slug === 'webcam'
               ? 'Capture a photo with a local camera and countdown'
-              : group === 'Effects'
-                ? 'Preview and export the image effect'
-                : isBatch(slug)
-                  ? 'Process multiple images locally and export the results'
-                  : 'Open a local image and use ' + label.toLowerCase();
+              : slug in AI_DESCRIPTIONS
+                ? AI_DESCRIPTIONS[slug as keyof typeof AI_DESCRIPTIONS]
+                : group === 'Effects'
+                  ? 'Preview and export the image effect'
+                  : isBatch(slug)
+                    ? 'Process multiple images locally and export the results'
+                    : 'Open a local image and use ' + label.toLowerCase();
     return { label, description, group };
 }
+
+/** The AI tasks' action buttons. */
+export const AI_ACTIONS: Partial<Record<ImageWorkflow, string>> = {
+    cutout: 'Remove background',
+    upscale: 'Upscale 2×',
+    'portrait-blur': 'Blur background',
+    ocr: 'Read text',
+};

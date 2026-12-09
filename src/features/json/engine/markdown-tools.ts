@@ -88,6 +88,40 @@ turndown.addRule('strikethrough', {
     filter: ['del', 's'],
     replacement: (content) => '~~' + content + '~~',
 });
+// Tables become GFM tables; the first row is the header. Cells keep inline Markdown on one line.
+turndown.addRule('table', {
+    filter: 'table',
+    replacement: (_, node) => {
+        const rows: string[][] = [];
+        const walk = (element: Element) => {
+            for (const child of Array.from(element.children)) {
+                if (child.nodeName === 'TR')
+                    rows.push(
+                        Array.from(child.children)
+                            .filter((cell) => cell.nodeName === 'TD' || cell.nodeName === 'TH')
+                            .map((cell) =>
+                                turndown
+                                    .turndown(cell.innerHTML)
+                                    .replace(/\s*\n+\s*/g, ' ')
+                                    .replace(/\|/g, '\\|')
+                                    .trim(),
+                            ),
+                    );
+                else if (child.nodeName !== 'TABLE') walk(child);
+            }
+        };
+        walk(node as Element);
+        const width = Math.max(0, ...rows.map((row) => row.length));
+        if (!width) return '';
+        const line = (row: string[]) =>
+            '| ' + Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ') + ' |';
+        return (
+            '\n\n' +
+            [line(rows[0]), line(Array(width).fill('---')), ...rows.slice(1).map(line)].join('\n') +
+            '\n\n'
+        );
+    },
+});
 export const htmlToMarkdown = (html: string) => turndown.turndown(sanitizeDocumentHtml(html));
 
 const lexer = new Marked({ gfm: true });

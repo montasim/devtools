@@ -801,7 +801,11 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
                 tips:
                     id === 'text-sentence-count'
                         ? ['The Flesch reading-ease score estimates readability for English text.']
-                        : [],
+                        : id === 'text-duplicate-lines'
+                          ? [
+                                'Only exact repeats are removed. Find lines that mean the same, under the result, opens your text in Find similar lines to catch reworded ones.',
+                            ]
+                          : [],
             } satisfies Guide,
         ]),
     ),
@@ -817,10 +821,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
                 body: 'Copy the result or download it as a text file. Blank lines separate pages.',
             },
         ],
-        settings: [],
-        tips: [
-            'Scanned documents need a text layer added with OCR before this tool can extract their text.',
+        settings: [
+            {
+                name: 'Read scanned pages',
+                about: 'Shown when pages are images of text. Reads them with the on-device text reader (a 7 MB download the first time) and adds their text in page order.',
+            },
         ],
+        tips: ['The text reader reads English. Manage or remove it in Settings → AI models.'],
     },
     'image-to-ascii': {
         intro: 'Make ASCII, Unicode or colored text art from an image.',
@@ -873,6 +880,23 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         ],
         settings: [],
         tips: [],
+    },
+    'md-to-word': {
+        intro: 'Turn a Markdown document into a formatted Word document.',
+        steps: [
+            {
+                title: 'Enter Markdown',
+                body: 'Paste or import a Markdown document. The preview appears beside the editor on wide screens or below it on narrow screens.',
+            },
+            {
+                title: 'Save a Word document',
+                body: 'Click Download to save a .docx. Open the Download menu for Print / Save as PDF instead.',
+            },
+        ],
+        settings: [],
+        tips: [
+            'Headings, bold, italics, strikethrough, inline code, code blocks, lists, task lists, quotes, tables and web links carry over. Images appear as their alt text.',
+        ],
     },
     'image-metadata-clean': {
         intro: 'Inspect image metadata and export clean copies locally.',
@@ -1010,6 +1034,87 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         ],
         tips: [
             'Markdown and citation cleanup preserve inline and fenced code. The cleaner preserves emoji and script joiners.',
+        ],
+    },
+    'text-meaning-group': {
+        intro: 'Sort lines into groups that say similar things, even in different words.',
+        steps: [
+            {
+                title: 'Paste lines',
+                body: 'Paste one item per line: feedback, keywords, log messages. Empty and repeated lines are skipped.',
+            },
+            {
+                title: 'Group lines',
+                body: 'Choose a Closeness and select Group lines. Each group is named after its most typical line.',
+                target: 'meaning-run',
+            },
+            {
+                title: 'Use the groups',
+                body: 'Copy one group, or copy or download all of them with groups separated by a blank line.',
+                target: 'meaning-result',
+            },
+        ],
+        settings: [
+            {
+                name: 'Closeness',
+                about: 'Loose makes fewer, broader groups; Close keeps only lines that say nearly the same thing together.',
+            },
+        ],
+        tips: [
+            'The first run downloads the search model once (the same one ⌘K uses for search by meaning); your text stays on this device.',
+            'Up to 1,000 lines a run.',
+        ],
+    },
+    'text-meaning-similar': {
+        intro: 'Find lines that say nearly the same thing, such as duplicate questions or tickets.',
+        steps: [
+            { title: 'Paste lines', body: 'Paste one item per line.' },
+            {
+                title: 'Find similar',
+                body: 'Choose a Closeness and select Find similar. Pairs are listed with how alike they are, closest first.',
+                target: 'meaning-run',
+            },
+            {
+                title: 'Review the pairs',
+                body: 'Copy a pair, or copy or download the whole list.',
+                target: 'meaning-result',
+            },
+        ],
+        settings: [
+            {
+                name: 'Closeness',
+                about: 'How alike two lines must be to be listed: Loose shows more pairs, Close only near-duplicates.',
+            },
+        ],
+        tips: [
+            'The first run downloads the search model once (the same one ⌘K uses for search by meaning); your text stays on this device.',
+            'Up to 1,000 lines a run; the first 200 pairs are shown and all of them are copied and downloaded.',
+        ],
+    },
+    'text-meaning-phrases': {
+        intro: 'Pick the phrases that best say what a text is about.',
+        steps: [
+            { title: 'Paste a text', body: 'Paste an article, notes or a description.' },
+            {
+                title: 'Find key phrases',
+                body: 'Choose how many Phrases and select Find key phrases.',
+                target: 'meaning-run',
+            },
+            {
+                title: 'Use the phrases',
+                body: 'Each phrase shows how closely it matches the whole text. Copy or download the list.',
+                target: 'meaning-result',
+            },
+        ],
+        settings: [
+            {
+                name: 'Phrases',
+                about: 'The most phrases to list. Phrases that repeat a word already picked, or barely match the text, are left out.',
+            },
+        ],
+        tips: [
+            'The first run downloads the search model once (the same one ⌘K uses for search by meaning); your text stays on this device.',
+            'Works best on English prose of a paragraph or more.',
         ],
     },
     'image-edit': {

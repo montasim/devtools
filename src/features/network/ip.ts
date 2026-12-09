@@ -175,6 +175,8 @@ const RANGES: Record<IpFamily, Range[]> = {
         },
     ],
 };
+/** How many special-purpose ranges an address is checked against (shown on the page). */
+export const RANGE_COUNT = RANGES[4].length + RANGES[6].length;
 
 const mask = (family: IpFamily, prefix: number) => {
     const n = BigInt(bits(family));

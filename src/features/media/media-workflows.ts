@@ -2,6 +2,7 @@ import { numberField, type DesignValues, type Field } from '@/features/design/sp
 
 const labels = {
     'audio-inspector': 'Audio Inspector',
+    transcribe: 'Speech to Text',
     waveform: 'Waveform Viewer',
     'audio-trim': 'Audio Trimmer',
     'video-metadata': 'Video Metadata',
@@ -85,6 +86,7 @@ export const isVideoWorkflow = (slug: MediaWorkflow) =>
     VIDEO_VISUAL.includes(slug) || VIDEO_TRANSCODE.includes(slug);
 export const AUDIO_TASKS: readonly MediaWorkflow[] = [
     'audio-inspector',
+    'transcribe',
     'waveform',
     'spectrogram',
     'audio-trim',
@@ -102,6 +104,7 @@ export const AUDIO_TASKS: readonly MediaWorkflow[] = [
     'audio-join',
 ];
 export const VIDEO_AUDIO: readonly MediaWorkflow[] = [
+    'transcribe',
     'audio-speed',
     'tempo',
     'pitch',
@@ -116,6 +119,28 @@ export const MEDIA_GROUPS = [
     { name: 'Video', slugs: [...VIDEO_VISUAL, ...VIDEO_TRANSCODE] },
     { name: 'Record', slugs: RECORDERS },
     { name: 'Generate audio', slugs: MEDIA_GENERATORS },
+] as const;
+
+/** Whisper's languages offered in Speech to Text. */
+export const SPEECH_LANGUAGES = [
+    'Auto-detect',
+    'English',
+    'Spanish',
+    'French',
+    'German',
+    'Italian',
+    'Portuguese',
+    'Dutch',
+    'Russian',
+    'Arabic',
+    'Hindi',
+    'Bengali',
+    'Urdu',
+    'Chinese',
+    'Japanese',
+    'Korean',
+    'Turkish',
+    'Indonesian',
 ] as const;
 
 const n = numberField;
@@ -164,6 +189,7 @@ const visualStyle = [
 ];
 const fields: Record<MediaWorkflow, readonly Field[]> = {
     'audio-inspector': [],
+    transcribe: [c('language', 'Language', 'Auto-detect', SPEECH_LANGUAGES)],
     waveform: [
         ...visualStyle,
         n('width', 'Image width (px)', 1200, 320, 2400),
@@ -348,6 +374,8 @@ const descriptions: Record<MediaWorkflow, string> = {
     'video-thumbnails': 'Arrange evenly spaced video frames in a thumbnail grid.',
     'video-to-gif': 'Turn a short video clip into an animated GIF.',
     spectrogram: 'Plot frequencies over time and identify the strongest frequency.',
+    transcribe:
+        'Turn speech in audio or video into text and SRT subtitles with an on-device model.',
     'extract-audio': 'Extract a video soundtrack as WAV with optional trimming and fades.',
     'audio-volume': 'Raise or lower the level of an audio file.',
     'audio-fade': 'Apply a fade at the start or end of an audio file.',

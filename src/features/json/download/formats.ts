@@ -31,7 +31,7 @@ import {
 import type { TaskResult } from '../tasks/run-task';
 import { codePage, compareReportPage } from './documents';
 import { codeSvg, diffSvg, svgToPng } from './images';
-import { spreadsheet, wordDocument } from './office';
+import { markdownWordDocument, spreadsheet, wordDocument } from './office';
 
 export type FormatGroup = 'Data' | 'Documents' | 'Images';
 
@@ -106,6 +106,25 @@ export function formatsFor(
             isDefault: !direct,
             print: () => markdownPage(fragment, { title: base }),
         };
+        if (result.wordMarkdown !== undefined) {
+            const markdown = result.wordMarkdown;
+            return [
+                {
+                    id: 'docx',
+                    group: 'Documents',
+                    label: 'Word document',
+                    hint: 'Headings, lists, tables and links as a .docx',
+                    icon: Doc01Icon,
+                    file: filename,
+                    isDefault: true,
+                    build: async () => ({
+                        data: await markdownWordDocument(markdown),
+                        mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    }),
+                },
+                { ...print, file: base + '.pdf', isDefault: false },
+            ];
+        }
         if (!direct) return [print];
         return [
             {

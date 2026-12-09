@@ -95,6 +95,9 @@ const signatures = [
     ['1a45dfa3', 'EBML media container', 'application/ebml'],
 ] as const;
 
+/** How many file types are recognised from their first bytes (shown on the page); +3 RIFF types below. */
+export const FILE_TYPE_COUNT = new Set(signatures.map(([, name]) => name)).size + 3;
+
 export async function inspectLocalFile(file: File) {
     const bytes = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
     const start = hexBytes(bytes.subarray(0, 16));
