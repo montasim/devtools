@@ -1,3 +1,4 @@
+import { AI_TASK_IDS, AI_USES } from '@/features/ai/ai-tasks';
 import type { TaskId } from '@/features/json/tasks/registry';
 
 type CollectionEntry = readonly [task: TaskId, name: string, ...aliases: string[]];
@@ -78,6 +79,10 @@ export const COLLECTION_ENTRIES = {
         ['design-letter-favicon', 'Letter / Emoji Favicon'],
         ['image-workflow-ico', 'Image to ICO'],
         ['image-workflow-app-icons', 'App Icon Generator'],
+        ['image-workflow-cutout', 'Remove Background', 'Background remover'],
+        ['image-workflow-upscale', 'Upscale Image 2×', 'Image upscaler', 'Super resolution'],
+        ['image-workflow-portrait-blur', 'Portrait Background Blur', 'Bokeh'],
+        ['image-workflow-ocr', 'Image to Text (OCR)', 'Text from image'],
         ['image-workflow-remove-background', 'Remove Solid Background'],
         ['image-workflow-remove-white', 'Remove White Background'],
         ['image-workflow-signature', 'Signature Extractor'],
@@ -109,6 +114,8 @@ export const COLLECTION_ENTRIES = {
         ['pdf-workflow-studio', 'PDF Studio'],
         ['pdf-workflow-viewer', 'PDF Viewer'],
         ['pdf-workflow-compress', 'Compress PDF'],
+        ['pdf-workflow-rasterize', 'Rasterize PDF', 'Flatten PDF to Images'],
+        ['pdf-workflow-grayscale', 'PDF to Black & White', 'Grayscale PDF'],
         ['pdf-workflow-merge', 'Merge PDF'],
         ['pdf-workflow-split', 'Split PDF'],
         ['pdf-workflow-extract-pages', 'Extract Pages'],
@@ -142,11 +149,15 @@ export const COLLECTION_ENTRIES = {
         ['pdf-workflow-color-spaces', 'PDF Color Space Inspector'],
         ['text-to-pdf', 'Text to PDF'],
         ['md-to-pdf', 'Markdown to PDF'],
+        ['md-to-word', 'Markdown to Word'],
         ['pdf-workflow-word-to-pdf', 'Word to PDF'],
+        ['pdf-workflow-excel-to-pdf', 'Excel to PDF'],
+        ['pdf-workflow-word-to-markdown', 'Word to Markdown'],
         ['pdf-workflow-powerpoint-to-pdf', 'PowerPoint to PDF'],
         ['pdf-workflow-html-to-pdf', 'HTML to PDF'],
         ['pdf-workflow-word-count', 'PDF Word Counter'],
         ['pdf-workflow-to-html', 'PDF to HTML'],
+        ['pdf-workflow-to-markdown', 'PDF to Markdown'],
         ['pdf-workflow-presentation', 'PDF Presentation Mode'],
         ['pdf-workflow-to-webp', 'PDF to WebP'],
         ['pdf-workflow-to-jpg', 'PDF to JPG'],
@@ -368,6 +379,9 @@ export const COLLECTION_ENTRIES = {
         ['latex-compile', 'LaTeX Editor'],
         ['text-clean', 'Text Cleaner'],
         ['text-analyze', 'Text Analyzer'],
+        ['text-meaning-group', 'Group Lines by Meaning', 'Cluster text'],
+        ['text-meaning-similar', 'Find Similar Lines', 'Near-duplicate lines'],
+        ['text-meaning-phrases', 'Key Phrase Extractor', 'Keyword extraction'],
         ['text-word-count', 'Word Counter'],
         ['text-character-count', 'Character Counter'],
         ['text-reading-time', 'Reading Time'],
@@ -431,6 +445,7 @@ export const COLLECTION_ENTRIES = {
         ['pdf-to-text', 'PDF to Text'],
         ['text-to-pdf', 'Text to PDF'],
         ['md-to-pdf', 'Markdown to PDF'],
+        ['md-to-word', 'Markdown to Word'],
         ['uni-inspect', 'Unicode Character Inspector'],
         ['redact-text', 'Text Redactor'],
         ['aes-encrypt', 'Encrypt Text'],
@@ -703,6 +718,7 @@ export const COLLECTION_ENTRIES = {
     ],
     media: [
         ['media-workflow-audio-inspector', 'Audio Inspector'],
+        ['media-workflow-transcribe', 'Speech to Text', 'Transcribe audio', 'Subtitles'],
         ['media-workflow-waveform', 'Waveform Viewer'],
         ['media-workflow-audio-trim', 'Audio Trimmer'],
         ['media-workflow-video-metadata', 'Video Metadata'],
@@ -744,4 +760,5 @@ export const COLLECTION_ENTRIES = {
         ['media-workflow-video-convert', 'Video Converter (WebM / MP4)'],
         ['video-clean', 'Video metadata cleaner'],
     ],
+    ai: AI_TASK_IDS.map((task) => [task, AI_USES[task].name] as const),
 } satisfies Record<string, readonly CollectionEntry[]>;

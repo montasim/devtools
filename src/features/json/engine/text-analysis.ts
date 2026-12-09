@@ -1,3 +1,5 @@
+import { franc } from 'franc-min';
+
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 const sentenceSegmenter = new Intl.Segmenter(undefined, { granularity: 'sentence' });
 const characterSegmenter = new Intl.Segmenter();
@@ -45,6 +47,24 @@ export function textMetrics(text: string) {
         blankLines: text ? blankLines : 0,
         longestLine,
     };
+}
+
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+const LANGUAGE_MIN = 40;
+
+/**
+ * The text's language, from its letter patterns (franc-min: 82 languages, no download). Under a
+ * sentence or two it guesses wrong ("Hello world" reads as Somali), so short text says so.
+ */
+export function detectLanguage(text: string) {
+    if (text.trim().length < LANGUAGE_MIN) return 'Not enough text';
+    const code = franc(text, { minLength: LANGUAGE_MIN });
+    if (code === 'und') return 'Unknown';
+    try {
+        return languageNames.of(code) ?? code;
+    } catch {
+        return code;
+    }
 }
 
 export function readingDuration(words: number, wordsPerMinute: number) {

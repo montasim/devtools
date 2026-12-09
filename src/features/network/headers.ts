@@ -116,6 +116,8 @@ const KNOWN: Record<string, [HeaderGroup, string]> = {
     'alt-svc': ['General', 'Other protocols this server speaks (HTTP/3)'],
     link: ['General', 'Related resources (preload, canonical…)'],
 };
+/** How many headers have an explanation (shown on the page). */
+export const KNOWN_COUNT = Object.keys(KNOWN).length;
 
 /** Read pasted headers. The first line may be a request line, a status line, or a header. */
 export function parseHeaders(text: string): ParsedHeaders {

@@ -14,8 +14,15 @@ export function SupportLink({ iconOnly = false }: { iconOnly?: boolean }) {
                 rel="noopener noreferrer"
                 title="Support DevTools (opens in a new tab)"
             >
-                <HugeiconsIcon icon={Coffee02Icon} size={18} />
-                <span className={iconOnly ? 'sr-only' : undefined}>Support</span>
+                {/* the collapsed sidebar has room for the icon only */}
+                {iconOnly ? (
+                    <>
+                        <HugeiconsIcon icon={Coffee02Icon} size={18} />
+                        <span className="sr-only">Support</span>
+                    </>
+                ) : (
+                    'Support'
+                )}
             </a>
         </Button>
     );

@@ -1,4 +1,5 @@
 import {
+    AI_ACTIONS,
     AUTOMATIC_IMAGE_TASKS,
     effects,
     IMAGE_WORKFLOW_TASKS,
@@ -67,6 +68,7 @@ const explanations: Record<string, string> = {
     ink: 'Choose the visible ink color.',
     seed: 'Use the same seed to reproduce the grain pattern.',
     blur: 'Set the blur radius in pixels.',
+    focus: 'Set how much of the scene counts as the subject: higher keeps more of the background sharp.',
     gamma: 'Choose a gamma above 1 to brighten midtones or below 1 to darken them.',
     hue: 'Rotate the hue in degrees while retaining brightness and contrast.',
     device: 'Choose the light or dark device shell.',
@@ -163,15 +165,29 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         ? 'Adjust the settings in Result or select Mark area to draw a rectangle. Select Mark area again to return to the result.'
                         : auto
                           ? 'Adjust the settings in Result to update the preview.'
-                          : slug === 'extract-images'
-                            ? 'Enter the optional password in Source PDF and select Extract images in Result.'
-                            : slug === 'gif-maker'
-                              ? 'Set the frame delay and choose Build GIF in Result.'
-                              : 'Set any options and select Process images in the workspace header.';
+                          : AI_ACTIONS[slug]
+                            ? `Select ${AI_ACTIONS[slug]}. The first time, the button shows the model's download size.`
+                            : slug === 'extract-images'
+                              ? 'Enter the optional password in Source PDF and select Extract images in Result.'
+                              : slug === 'gif-maker'
+                                ? 'Set the frame delay and choose Build GIF in Result.'
+                                : 'Set any options and select Process images in the workspace header.';
         const notes = ['Source files and results stay on your device.'];
         if (slug === 'extract-images')
             notes.push(
                 'Embedded raster images export as PNG. To export vector content or entire pages, use the page image export in PDF tools.',
+            );
+        if (AI_ACTIONS[slug])
+            notes.push(
+                'The AI model downloads once and is kept on this device; Settings → AI models shows it and removes it.',
+                ...(slug === 'upscale'
+                    ? ['Upscaling takes images up to 0.25 megapixels, such as 500 × 500.']
+                    : []),
+                ...(slug === 'ocr'
+                    ? [
+                          'Text recognition reads English. Copy the text or download it as a .txt file.',
+                      ]
+                    : []),
             );
         if (slug === 'pixelate-region')
             notes.push('For sensitive material, use a solid cover in Blur & Redact.');

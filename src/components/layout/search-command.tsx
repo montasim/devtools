@@ -1,16 +1,22 @@
+import { AiBadge } from '@/features/ai/ai-badge';
+import { isAiTask } from '@/features/ai/ai-tasks';
+import { collectionLink } from '@/features/catalog/collections';
 import {
     ApiIcon,
     ArrowRight02Icon,
     Clock01Icon,
     FolderLibraryIcon,
+    GameController03Icon,
     KeyboardIcon,
     Link01Icon,
     Moon02Icon,
     Search01Icon,
+    Settings02Icon,
+    SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useNow } from '@/hooks/use-now';
 import { toast } from 'sonner';
@@ -24,6 +30,16 @@ import {
     CommandList,
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import {
+    checkSearchModel,
+    downloadSearchModel,
+    type Hit,
+    searchDownloadMb,
+    searchByMeaning,
+    useSearchModel,
+} from '@/features/ai/semantic-search';
+import { checkRuntime, useModels } from '@/features/ai/models';
+import { useModelUsage } from '@/features/ai/model-usage';
 import { WorkflowArt, workflowPalettes } from '@/features/catalog/collection-art';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
 import {
@@ -41,6 +57,7 @@ import { useSecuritySnapshot } from '@/features/security/snapshot';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useLibrary } from '@/features/library/use-library';
 
+import { GAMES } from '@/features/games/games';
 import { useThemeStore } from '@/stores/theme-store';
 
 interface SearchCommandProps {
@@ -53,10 +70,16 @@ interface SearchCommandProps {
 type Group =
     'Pasted input' | 'Tools' | 'Tabs' | 'Saved' | 'Shared links' | 'Recent' | 'Pages & actions';
 
+/** How close in meaning a tool must be for "By meaning" (cosine, all-MiniLM): over a floor, and near the best. */
+const MEANING_MIN = 0.35;
+const MEANING_SPREAD = 0.12;
+
 interface Entry {
     id: string;
     group: Group;
     title: string;
+    /** Shows the AI badge after the title, which also counts as a word of it. */
+    ai?: boolean;
     sub?: string;
     /** Shown before the title, e.g. "JSON ›" for a tab. */
     crumb?: string;
@@ -98,7 +121,7 @@ const short = (s: string) => s.replace(/\s+/g, ' ').slice(0, 70);
 
 /** Every typed word must match somewhere; title matches rank above description and content matches. */
 function score(e: Entry, words: string[]) {
-    const title = e.title.toLowerCase();
+    const title = `${e.title}${e.ai ? ' ai' : ''}`.toLowerCase();
     const crumb = (e.crumb ?? '').toLowerCase();
     const rest = `${e.sub ?? ''} ${e.kw ?? ''}`.toLowerCase();
     const content = (e.content ?? '').toLowerCase();
@@ -239,7 +262,10 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                               title: TASKS[id].label,
                               crumb: t.name,
                               sub: TASKS[id].description,
-                              kw: TASKS[id].searchAliases,
+                              kw: isAiTask(id)
+                                  ? `${TASKS[id].searchAliases ?? ''} artificial intelligence on-device model`
+                                  : TASKS[id].searchAliases,
+                              ai: isAiTask(id),
                               icon: TASKS[id].icon,
                               task: id,
                               run: openTask(id),
@@ -331,6 +357,43 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 run: go(() => navigate({ to: '/api-keys' })),
             },
             {
+                id: 'page-settings',
+                group: 'Pages & actions',
+                title: 'Settings',
+                sub: 'On-device AI models and storage',
+                icon: Settings02Icon,
+                kw: 'preferences ai model download storage',
+                run: go(() => navigate({ to: '/settings' })),
+            },
+            {
+                id: 'page-ai-tools',
+                group: 'Pages & actions',
+                title: 'AI tools',
+                sub: 'Every tool with an on-device AI model',
+                icon: SparklesIcon,
+                kw: 'artificial intelligence on-device model machine learning',
+                run: go(() => navigate(collectionLink('ai'))),
+            },
+            {
+                id: 'page-games',
+                group: 'Pages & actions',
+                title: 'Games',
+                sub: 'Small games for a break',
+                icon: GameController03Icon,
+                kw: 'game play fun break',
+                run: go(() => navigate({ to: '/games' })),
+            },
+            ...GAMES.map((game): Entry => ({
+                id: `game-${game.id}`,
+                group: 'Pages & actions',
+                title: game.name,
+                crumb: 'Games',
+                sub: game.blurb,
+                icon: GameController03Icon,
+                kw: 'game play',
+                run: go(() => navigate({ to: '/games/$game', params: { game: game.id } })),
+            })),
+            {
                 id: 'action-theme',
                 group: 'Pages & actions',
                 title: 'Switch theme',
@@ -354,6 +417,28 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
             palette: workflowPalettes[index % workflowPalettes.length],
         }));
     }, [open, saved, recent, links, navigate, onOpenChange, toggle, onShowShortcuts, now, pasted]);
+
+    const model = useSearchModel();
+    useEffect(() => {
+        if (open) {
+            void checkSearchModel({ warm: true });
+            void checkRuntime();
+        }
+    }, [open]);
+
+    const [hits, setHits] = useState<Hit[]>([]);
+    useEffect(() => {
+        const text = q.trim();
+        if (model.status !== 'ready' || !text) return;
+        let live = true;
+        const t = setTimeout(() => {
+            void searchByMeaning(text).then((h) => live && setHits(h));
+        }, 150);
+        return () => {
+            live = false;
+            clearTimeout(t);
+        };
+    }, [q, model.status]);
 
     const words = useMemo(
         () =>
@@ -401,14 +486,14 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 { name: 'Saved', count: null, extra: null, items: pick('Saved').slice(0, 3) },
             ].filter((s) => s.items.length);
         }
-        const hits = index.map((e) => ({ e, s: score(e, words) })).filter((h) => h.s > 0);
+        const matches = index.map((e) => ({ e, s: score(e, words) })).filter((h) => h.s > 0);
         // The group holding the best match comes first (e.g. "minify" → Tabs before Tools)
         const best = (g: Group) =>
-            Math.max(0, ...hits.filter((h) => h.e.group === g).map((h) => h.s));
-        return [...GROUP_ORDER]
+            Math.max(0, ...matches.filter((h) => h.e.group === g).map((h) => h.s));
+        const byWords = [...GROUP_ORDER]
             .sort((a, b) => best(b) - best(a) || GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b))
             .map((g) => {
-                const inGroup = hits.filter((h) => h.e.group === g).sort((a, b) => b.s - a.s);
+                const inGroup = matches.filter((h) => h.e.group === g).sort((a, b) => b.s - a.s);
                 const more = inGroup.length - GROUP_LIMIT[g];
                 const tab = LIB_TAB[g];
                 const extra: ReactNode =
@@ -436,7 +521,49 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 };
             })
             .filter((s) => s.items.length);
-    }, [index, words, navigate, onOpenChange]);
+        // Tools close in meaning that the words didn't already find
+        const shown = new Set(byWords.flatMap((s) => s.items.map((e) => e.id)));
+        const byId = new Map(index.map((e) => [e.id, e]));
+        const meaning = hits
+            .filter(
+                (h) =>
+                    h.score >= Math.max(MEANING_MIN, (hits[0]?.score ?? 0) - MEANING_SPREAD) &&
+                    !shown.has(h.id),
+            )
+            .slice(0, 5)
+            .flatMap((h) => byId.get(h.id) ?? []);
+        return meaning.length
+            ? [...byWords, { name: 'By meaning', count: null, extra: null, items: meaning }]
+            : byWords;
+    }, [index, words, hits, navigate, onOpenChange]);
+
+    // A described task ("make my photo smaller"), not a name: offer search by meaning
+    // Usage for Settings, once per opening while the model is ready: a search made, a search only
+    // meaning answered, and tools opened from it
+    const record = useModelUsage((s) => s.record);
+    const counted = useRef({ typed: false, search: false });
+    useEffect(() => {
+        if (open) counted.current = { typed: false, search: false };
+    }, [open]);
+    const typed = open && model.status === 'ready' && words.length > 0;
+    const onlyMeaning = typed && sections[0]?.name === 'By meaning';
+    useEffect(() => {
+        if (typed && !counted.current.typed) {
+            counted.current.typed = true;
+            record('typed');
+        }
+        if (onlyMeaning && !counted.current.search) {
+            counted.current.search = true;
+            record('search');
+        }
+    }, [typed, onlyMeaning, record]);
+
+    const offerMeaning =
+        words.length >= 2 &&
+        (model.status === 'absent' ||
+            model.status === 'error' ||
+            model.status === 'downloading' ||
+            model.status === 'preparing');
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -452,7 +579,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                     <CommandInput
                         value={q}
                         onValueChange={setQ}
-                        placeholder="Search tools, tabs, saved items, shared links…"
+                        placeholder="Search tools and saved items, or describe what you want to do…"
                         aria-label="Search everything"
                         autoFocus
                     />
@@ -474,16 +601,28 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                                 key={s.name}
                                 heading={
                                     <span className="flex items-center justify-between gap-3">
-                                        <span>
+                                        <span className="flex items-center gap-1.5">
                                             {s.name}
                                             {s.count != null && ` · ${s.count}`}
+                                            {s.name === 'By meaning' && <AiBadge />}
                                         </span>
                                         {s.extra}
                                     </span>
                                 }
                             >
                                 {s.items.map((e) => (
-                                    <CommandItem key={e.id} value={e.id} onSelect={e.run}>
+                                    <CommandItem
+                                        key={e.id}
+                                        value={e.id}
+                                        onSelect={
+                                            s.name === 'By meaning'
+                                                ? () => {
+                                                      record('open');
+                                                      e.run();
+                                                  }
+                                                : e.run
+                                        }
+                                    >
                                         <WorkflowArt
                                             icon={e.icon}
                                             palette={e.palette}
@@ -498,6 +637,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                                                     </span>
                                                 )}
                                                 <Marked text={e.title} words={words} />
+                                                {e.ai && <AiBadge className="ml-1.5 align-[1px]" />}
                                             </span>
                                             <span className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:line-clamp-1 dark:text-slate-300">
                                                 <Marked text={e.sub ?? ''} words={words} />
@@ -512,6 +652,21 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                                 ))}
                             </CommandGroup>
                         ))}
+                        {offerMeaning && (
+                            <CommandGroup
+                                heading={
+                                    <span className="flex items-center gap-1.5">
+                                        Search by meaning <AiBadge />
+                                    </span>
+                                }
+                            >
+                                <MeaningOffer
+                                    status={model.status}
+                                    progress={model.progress}
+                                    onDownload={downloadSearchModel}
+                                />
+                            </CommandGroup>
+                        )}
                     </CommandList>
                     <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-700 dark:border-white/10 dark:bg-zinc-950/40 dark:text-slate-300">
                         <span>
@@ -523,13 +678,78 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                         <span>
                             <Kbd>Esc</Kbd> close
                         </span>
-                        <span className="ml-auto hidden sm:inline">
-                            Searches tools, tabs and your library
+                        <span className="ml-auto hidden items-center gap-1.5 sm:flex">
+                            {model.status === 'ready' ? (
+                                <>
+                                    <AiBadge />
+                                    Understands what you mean · runs on this device
+                                </>
+                            ) : (
+                                'Searches tools, tabs and your library'
+                            )}
                         </span>
                     </div>
                 </Command>
             </DialogContent>
         </Dialog>
+    );
+}
+
+/** Asks before downloading the search model, then shows its progress in the same row. */
+function MeaningOffer({
+    status,
+    progress,
+    onDownload,
+}: {
+    status: string;
+    progress: number;
+    onDownload: () => void;
+}) {
+    const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
+    const busy = status === 'downloading' || status === 'preparing';
+    const pct = Math.round(progress * 100);
+    return (
+        <CommandItem value="meaning-offer" disabled={busy} onSelect={onDownload}>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                <HugeiconsIcon icon={SparklesIcon} size={18} />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block text-sm leading-snug font-medium text-slate-800 dark:text-slate-100">
+                    {status === 'downloading'
+                        ? `Downloading the search model… ${pct}%`
+                        : status === 'preparing'
+                          ? 'Reading the tool list…'
+                          : status === 'error'
+                            ? 'The download stopped. Try again'
+                            : 'Find tools by what you want to do'}
+                </span>
+                {busy ? (
+                    <span
+                        role="progressbar"
+                        aria-label="Search model"
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
+                    >
+                        <span
+                            className="block h-full rounded-full bg-brand-500 transition-[width] duration-300"
+                            style={{ width: `${pct}%` }}
+                        />
+                    </span>
+                ) : (
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        Downloads a {downloadMb} MB model once. It runs on this device; what you
+                        type never leaves it.
+                    </span>
+                )}
+            </span>
+            {!busy && (
+                <span className="shrink-0 text-xs font-medium text-brand-700 dark:text-brand-300">
+                    Download
+                </span>
+            )}
+        </CommandItem>
     );
 }
 

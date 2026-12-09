@@ -37,7 +37,10 @@ interface ListCopy {
     keep: Status;
     keepLabel: string;
     title: string;
+    /** What the list holds, after its size: "4,730 free email providers". */
     what: string;
+    /** The answer when only one entry was checked. */
+    verdict: Record<Status, (r: EmailCheck) => string>;
     sample: string;
     icon: IconSvgElement;
 }
@@ -53,6 +56,11 @@ const COPY: Record<EmailList, ListCopy> = {
         keepLabel: 'real addresses',
         title: 'Disposable or not, for each address',
         what: 'known disposable email domains',
+        verdict: {
+            listed: (r) => `${r.domain} is a disposable email domain`,
+            clear: (r) => `${r.domain} is not a known disposable domain`,
+            invalid: () => 'This is not an email address or domain',
+        },
         icon: MailBlock01Icon,
         sample: [
             'ada@mailinator.com',
@@ -72,7 +80,12 @@ const COPY: Record<EmailList, ListCopy> = {
         keep: 'clear',
         keepLabel: 'company addresses',
         title: 'Free provider or not, for each address',
-        what: 'free email providers (Gmail, Outlook, Yahoo…)',
+        what: 'free email providers',
+        verdict: {
+            listed: (r) => `${r.domain} is a free email provider`,
+            clear: (r) => `${r.domain} is not a free email provider`,
+            invalid: () => 'This is not an email address or domain',
+        },
         icon: Mail01Icon,
         sample: [
             'ada@gmail.com',
@@ -190,7 +203,11 @@ export default function EmailChecker({
     }, [copy, publish, results]);
 
     const listed = count('listed');
-    const shown = groups.filter((g) => g.items.length && (filter === 'all' || g.status === filter));
+    // One entry: a plain answer; the bar and the legend only mean something for a list
+    const single = results.length === 1 ? results[0] : undefined;
+    const shown = groups.filter(
+        (g) => g.items.length && (single || filter === 'all' || g.status === filter),
+    );
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
@@ -199,12 +216,6 @@ export default function EmailChecker({
                 setText={setText}
                 placeholder={'One per line, e.g.\nada@mailinator.com\ngmail.com'}
                 onFileDrop={(file) => void file.text().then(setText)}
-                footer={
-                    <p className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-                        Checked in your browser against {LIST_SIZE[list].toLocaleString('en-US')}{' '}
-                        {copy.what}. Subdomains count as their parent.
-                    </p>
-                }
             />
             <Panel
                 fill
@@ -231,8 +242,9 @@ export default function EmailChecker({
                         </div>
                     ) : !results.length ? (
                         <Empty task={task} title={copy.title}>
-                            Paste a list of addresses or domains on the left, one per line, or drop
-                            a .txt or .csv file.
+                            Paste addresses or domains on the left, one per line, or drop a .txt or
+                            .csv file, to check them against{' '}
+                            {LIST_SIZE[list].toLocaleString('en-US')} {copy.what}.
                         </Empty>
                     ) : (
                         <>
@@ -240,11 +252,19 @@ export default function EmailChecker({
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <p className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                                         <HugeiconsIcon
-                                            icon={listed ? copy.icon : CheckmarkCircle02Icon}
+                                            icon={
+                                                single?.status === 'invalid'
+                                                    ? AlertCircleIcon
+                                                    : listed
+                                                      ? copy.icon
+                                                      : CheckmarkCircle02Icon
+                                            }
                                             size={18}
                                             className={listed ? 'text-slate-500' : 'text-brand-600'}
                                         />
-                                        {copy.headline(listed, results.length)}
+                                        {single
+                                            ? copy.verdict[single.status](single)
+                                            : copy.headline(listed, results.length)}
                                     </p>
                                     <CopyGroup
                                         items={groups.find((g) => g.status === copy.keep)!.items}
@@ -252,55 +272,61 @@ export default function EmailChecker({
                                     />
                                 </div>
                                 {/* Each group's share of the list */}
-                                <div
-                                    className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
-                                    aria-hidden
-                                >
-                                    {groups.map(
-                                        (g) =>
-                                            g.items.length > 0 && (
-                                                <span
-                                                    key={g.status}
-                                                    className={cn(
-                                                        'h-full transition-[flex-grow] duration-500',
-                                                        TONE[list][g.status],
-                                                    )}
-                                                    style={{ flexGrow: g.items.length }}
-                                                />
-                                            ),
-                                    )}
-                                </div>
-                                {/* The legend is the filter */}
-                                <div
-                                    role="group"
-                                    aria-label="Show"
-                                    className="flex flex-wrap gap-1.5"
-                                >
-                                    {(['all', ...ORDER] as Filter[]).map((f) => {
-                                        const n = f === 'all' ? results.length : count(f);
-                                        return (
-                                            <button
-                                                key={f}
-                                                type="button"
-                                                aria-pressed={filter === f}
-                                                disabled={!n}
-                                                onClick={() => setFilter(f)}
-                                                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:aria-pressed:border-brand-500/40 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
-                                            >
-                                                {f !== 'all' && (
+                                {!single && (
+                                    <div
+                                        className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
+                                        aria-hidden
+                                    >
+                                        {groups.map(
+                                            (g) =>
+                                                g.items.length > 0 && (
                                                     <span
+                                                        key={g.status}
                                                         className={cn(
-                                                            'size-2 rounded-full',
-                                                            TONE[list][f],
+                                                            'h-full transition-[flex-grow] duration-500',
+                                                            TONE[list][g.status],
                                                         )}
+                                                        style={{ flexGrow: g.items.length }}
                                                     />
-                                                )}
-                                                {f === 'all' ? 'All' : copy.names[f]}
-                                                <span className="tabular-nums opacity-70">{n}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
+                                                ),
+                                        )}
+                                    </div>
+                                )}
+                                {/* The legend is the filter */}
+                                {!single && (
+                                    <div
+                                        role="group"
+                                        aria-label="Show"
+                                        className="flex flex-wrap gap-1.5"
+                                    >
+                                        {(['all', ...ORDER] as Filter[]).map((f) => {
+                                            const n = f === 'all' ? results.length : count(f);
+                                            return (
+                                                <button
+                                                    key={f}
+                                                    type="button"
+                                                    aria-pressed={filter === f}
+                                                    disabled={!n}
+                                                    onClick={() => setFilter(f)}
+                                                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:aria-pressed:border-brand-500/40 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
+                                                >
+                                                    {f !== 'all' && (
+                                                        <span
+                                                            className={cn(
+                                                                'size-2 rounded-full',
+                                                                TONE[list][f],
+                                                            )}
+                                                        />
+                                                    )}
+                                                    {f === 'all' ? 'All' : copy.names[f]}
+                                                    <span className="tabular-nums opacity-70">
+                                                        {n}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
                             {shown.map((g) => (
                                 <section key={g.status} aria-label={copy.names[g.status]}>

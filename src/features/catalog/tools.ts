@@ -90,6 +90,8 @@ export interface CatalogTool {
     route: ToolRoute | null;
     /** The tool's tabs, for ⌘K search. Built tools' come from the task registry instead. */
     tabs: readonly string[];
+    /** An on-device AI model does part of the work (shows the AI badge). */
+    ai?: boolean;
 }
 
 export interface CatalogGroup {

@@ -16,11 +16,14 @@ import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CodeIndexRouteImport } from './routes/$code/index'
 import { Route as CodeTaskRouteImport } from './routes/$code/$task'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as BrowseCollectionRouteImport } from './routes/browse/$collection'
+import { Route as GamesIndexRouteImport } from './routes/games/index'
+import { Route as GamesGameRouteImport } from './routes/games/$game'
 import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
 import { Route as PasswordHashSplatRouteImport } from './routes/password-hash/$'
 import { Route as SCodeRouteImport } from './routes/s/$code'
@@ -73,6 +76,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -96,6 +104,16 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
 const BrowseCollectionRoute = BrowseCollectionRouteImport.update({
   id: '/browse/$collection',
   path: '/browse/$collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesIndexRoute = GamesIndexRouteImport.update({
+  id: '/games/',
+  path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesGameRoute = GamesGameRouteImport.update({
+  id: '/games/$game',
+  path: '/games/$game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PasswordHashIndexRoute = PasswordHashIndexRouteImport.update({
@@ -187,13 +205,16 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
+  '/games/': typeof GamesIndexRoute
   '/password-hash/': typeof PasswordHashIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
@@ -217,13 +238,16 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code': typeof CodeIndexRoute
+  '/games': typeof GamesIndexRoute
   '/password-hash': typeof PasswordHashIndexRoute
   '/tools': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
@@ -248,13 +272,16 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
   '/$code/': typeof CodeIndexRoute
+  '/games/': typeof GamesIndexRoute
   '/password-hash/': typeof PasswordHashIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/api/password/check-leaked': typeof ApiPasswordCheckLeakedRoute
@@ -280,13 +307,16 @@ export interface FileRouteTypes {
     | '/library'
     | '/mcp'
     | '/privacy'
+    | '/settings'
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
+    | '/games/'
     | '/password-hash/'
     | '/tools/'
     | '/api/password/check-leaked'
@@ -310,13 +340,16 @@ export interface FileRouteTypes {
     | '/library'
     | '/mcp'
     | '/privacy'
+    | '/settings'
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code'
+    | '/games'
     | '/password-hash'
     | '/tools'
     | '/api/password/check-leaked'
@@ -340,13 +373,16 @@ export interface FileRouteTypes {
     | '/library'
     | '/mcp'
     | '/privacy'
+    | '/settings'
     | '/terms'
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
     | '/$code/'
+    | '/games/'
     | '/password-hash/'
     | '/tools/'
     | '/api/password/check-leaked'
@@ -371,13 +407,16 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
+  SettingsRoute: typeof SettingsRoute
   TermsRoute: typeof TermsRoute
   CodeTaskRoute: typeof CodeTaskRoute
   ApiMcpRoute: typeof ApiMcpRoute
   BrowseCollectionRoute: typeof BrowseCollectionRoute
+  GamesGameRoute: typeof GamesGameRoute
   PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
   CodeIndexRoute: typeof CodeIndexRoute
+  GamesIndexRoute: typeof GamesIndexRoute
   PasswordHashIndexRoute: typeof PasswordHashIndexRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
   ApiPasswordCheckLeakedRoute: typeof ApiPasswordCheckLeakedRoute
@@ -445,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -478,6 +524,20 @@ declare module '@tanstack/react-router' {
       path: '/browse/$collection'
       fullPath: '/browse/$collection'
       preLoaderRoute: typeof BrowseCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/': {
+      id: '/games/'
+      path: '/games'
+      fullPath: '/games/'
+      preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/$game': {
+      id: '/games/$game'
+      path: '/games/$game'
+      fullPath: '/games/$game'
+      preLoaderRoute: typeof GamesGameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/password-hash/': {
@@ -603,13 +663,16 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
+  SettingsRoute: SettingsRoute,
   TermsRoute: TermsRoute,
   CodeTaskRoute: CodeTaskRoute,
   ApiMcpRoute: ApiMcpRoute,
   BrowseCollectionRoute: BrowseCollectionRoute,
+  GamesGameRoute: GamesGameRoute,
   PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
   CodeIndexRoute: CodeIndexRoute,
+  GamesIndexRoute: GamesIndexRoute,
   PasswordHashIndexRoute: PasswordHashIndexRoute,
   ToolsIndexRoute: ToolsIndexRoute,
   ApiPasswordCheckLeakedRoute: ApiPasswordCheckLeakedRoute,

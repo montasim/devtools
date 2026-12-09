@@ -13,6 +13,8 @@ export interface PdfOutput {
     rows?: PdfReportRow[];
     preview?: File;
     print?: string;
+    /** Text results (Markdown) shown in the result panel and offered by Copy. */
+    text?: string;
     empty?: boolean;
 }
 export const pdfFile = (bytes: Uint8Array, name: string) =>

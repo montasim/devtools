@@ -1,9 +1,12 @@
+import type { DesignValues } from '@/features/design/specs';
 import { extractEntry, readZip } from '@/features/files/zip-reader';
-import { sanitizeDocumentHtml } from '@/features/json/engine/markdown-tools';
+import { htmlToMarkdown, sanitizeDocumentHtml } from '@/features/json/engine/markdown-tools';
 import { escapeHtml } from '@/features/json/engine/types';
 
-import type { PdfOutput } from './pdf-workflow-io';
+import { textFile, type PdfOutput } from './pdf-workflow-io';
 import type { PdfWorkflow } from './pdf-workflows';
+
+const stem = (file: File) => file.name.replace(/\.[^.]+$/, '') || 'document';
 
 const child = (node: Element, name: string) =>
     Array.from(node.children).find((element) => element.localName === name);
@@ -97,7 +100,7 @@ async function packageReader(file: File, signal: AbortSignal) {
     return { readXml, relationships, image };
 }
 
-async function wordHtml(file: File, signal: AbortSignal) {
+async function wordBody(file: File, signal: AbortSignal, images = true) {
     const pkg = await packageReader(file, signal);
     const path = 'word/document.xml';
     const doc = await pkg.readXml(path);
@@ -118,7 +121,7 @@ async function wordHtml(file: File, signal: AbortSignal) {
                         prop(piece, 'type') === 'page'
                             ? '<span style="break-after:page;display:block"></span>'
                             : '<br>';
-                else if (piece.localName === 'drawing') {
+                else if (images && piece.localName === 'drawing') {
                     for (const item of all(piece, 'blip')) {
                         const image = await pkg.image(rel.get(prop(item, 'embed')) ?? '');
                         if (image) text += '<img alt="" src="' + image + '">';
@@ -184,7 +187,53 @@ async function wordHtml(file: File, signal: AbortSignal) {
             blocks.push('<table>' + rows.join('') + '</table>');
         }
     }
-    return printPage(blocks.join('\n'));
+    return blocks.join('\n');
+}
+
+const MAX_SHEET_ROWS = 5000;
+const MAX_SHEET_COLUMNS = 100;
+
+async function sheetsHtml(file: File, signal: AbortSignal) {
+    const X = await import('xlsx');
+    const book = X.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    const sections = [];
+    let rows = 0;
+    for (const name of book.SheetNames) {
+        signal.throwIfAborted();
+        const table = X.utils.sheet_to_json<unknown[]>(book.Sheets[name], {
+            header: 1,
+            raw: false,
+            blankrows: false,
+            defval: '',
+        });
+        if (!table.length) continue;
+        rows += table.length;
+        if (rows > MAX_SHEET_ROWS)
+            throw new Error('Choose a workbook with ' + MAX_SHEET_ROWS + ' rows or fewer.');
+        const width = Math.max(...table.map((row) => row.length));
+        if (width > MAX_SHEET_COLUMNS)
+            throw new Error('Choose sheets with ' + MAX_SHEET_COLUMNS + ' columns or fewer.');
+        const cells = (row: unknown[], tag: 'th' | 'td') =>
+            '<tr>' +
+            Array.from(
+                { length: width },
+                (_, i) => '<' + tag + '>' + escapeHtml(String(row[i] ?? '')) + '</' + tag + '>',
+            ).join('') +
+            '</tr>';
+        sections.push(
+            '<section><h2>' +
+                escapeHtml(name) +
+                '</h2><table><thead>' +
+                cells(table[0], 'th') +
+                '</thead><tbody>' +
+                table
+                    .slice(1)
+                    .map((row) => cells(row, 'td'))
+                    .join('') +
+                '</tbody></table></section>',
+        );
+    }
+    return sections;
 }
 
 async function slidesHtml(file: File, signal: AbortSignal) {
@@ -309,6 +358,7 @@ export async function convertOffice(
     file: File | undefined,
     source: string,
     signal: AbortSignal,
+    options: DesignValues = {},
 ): Promise<PdfOutput> {
     if (slug === 'html-to-pdf') {
         const html = sanitizeDocumentHtml(file ? await file.text() : source);
@@ -317,7 +367,38 @@ export async function convertOffice(
     }
     if (!file) throw new Error('Choose an Office document.');
     if (slug === 'word-to-pdf')
-        return { summary: 'DOCX document is ready to print', print: await wordHtml(file, signal) };
+        return {
+            summary: 'DOCX document is ready to print',
+            print: printPage(await wordBody(file, signal)),
+        };
+    if (slug === 'word-to-markdown') {
+        const markdown = htmlToMarkdown(await wordBody(file, signal, false))
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        if (!markdown) return { summary: 'The document contains no text', empty: true };
+        return {
+            summary: markdown.split(/\s+/).length + ' words · images are left out',
+            text: markdown,
+            files: [textFile(markdown + '\n', stem(file) + '.md', 'text/markdown')],
+        };
+    }
+    if (slug === 'excel-to-pdf') {
+        const sections = await sheetsHtml(file, signal);
+        if (!sections.length) return { summary: 'The workbook contains no cells', empty: true };
+        return {
+            summary:
+                sections.length +
+                (sections.length === 1 ? ' sheet' : ' sheets') +
+                ' ready to print',
+            print: printPage(
+                sections.join('\n'),
+                '@page{size:A4 ' +
+                    (options.orientation === 'Portrait' ? 'portrait' : 'landscape') +
+                    '}section{break-after:page}section:last-child{break-after:auto}' +
+                    'table{font-size:8.5pt}th{background:#f1f5f9;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}',
+            ),
+        };
+    }
     const { html, count } = await slidesHtml(file, signal);
     return { summary: count + ' slides, one per PDF page', print: html };
 }

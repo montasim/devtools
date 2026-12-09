@@ -12,12 +12,15 @@ import {
     PaintBoardIcon,
     PlayListIcon,
     Rotate01Icon,
+    SparklesIcon,
     Share08Icon,
     Shield01Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
 import { TASKS, TOOLS, type TaskId, type ToolId } from '@/features/json/tasks/registry';
+
+import { AI_USES, isAiTask } from '@/features/ai/ai-tasks';
 
 import { COLLECTION_ENTRIES } from './collection-entries';
 
@@ -94,14 +97,25 @@ export const COLLECTIONS = {
         icon: PlayListIcon,
         description: 'Inspect, edit, and convert audio and video.',
     },
+    // Last, so a task still belongs to its own category; the sidebar and Home show it first
+    ai: {
+        label: 'AI tools',
+        title: 'AI tools',
+        icon: SparklesIcon,
+        description:
+            'Tools with an AI model that runs on this device. Your files and text never leave it.',
+    },
 } as const;
 
 export type CollectionId = keyof typeof COLLECTIONS;
 export const COLLECTION_IDS = Object.keys(COLLECTIONS) as CollectionId[];
 
-const primaryEntry = new Map<TaskId, { category: CollectionId; name: string }>();
-const primaryCategory = new Map<ToolId, CollectionId>();
+/** A task's own category: every collection except the cross-cutting AI one. */
+export type HomeCollection = Exclude<CollectionId, 'ai'>;
+const primaryEntry = new Map<TaskId, { category: HomeCollection; name: string }>();
+const primaryCategory = new Map<ToolId, HomeCollection>();
 for (const category of COLLECTION_IDS) {
+    if (category === 'ai') continue;
     for (const [task, name] of COLLECTION_ENTRIES[category]) {
         const tool = TASKS[task].tool;
         // In the PDF workspace, this is the page organizer; in Images it is an export shortcut.
@@ -149,7 +163,10 @@ export function collectionTools(id: CollectionId) {
         task,
         name,
         aliases,
-        description: imageDescriptions[task] ?? TASKS[task].description,
+        description:
+            (id === 'ai' && isAiTask(task) ? AI_USES[task].use : undefined) ??
+            imageDescriptions[task] ??
+            TASKS[task].description,
         icon: imageIcons[task] ?? TASKS[task].icon,
     }));
 }
@@ -171,6 +188,7 @@ const featured = {
         'media-workflow-waveform',
         'media-workflow-audio-trim',
     ],
+    ai: ['image-workflow-cutout', 'media-workflow-transcribe', 'pdf-to-text'],
 } satisfies Record<CollectionId, readonly (keyof typeof TASKS)[]>;
 
 export function featuredTools(id: CollectionId, limit = 3) {

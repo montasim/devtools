@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { sizeLabel } from '@/features/image/image';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
-import { inspectLocalFile } from '@/features/security/local-file';
+import { FILE_TYPE_COUNT, inspectLocalFile } from '@/features/security/local-file';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { Bar, EVEN_SPLIT, FILE_WORKSPACE } from '@/features/security/components/layout';
 import { ToolError } from '@/features/security/components/security-results';
@@ -642,9 +642,11 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                                     ? 'Choose a source file to view its bytes.'
                                     : task === 'file-compare' && sources.length === 1
                                       ? 'Choose the second file to compare.'
-                                      : singleFileTask(task)
-                                        ? 'Choose a file to get started.'
-                                        : 'Choose your files to get started.'}
+                                      : task === 'file-type'
+                                        ? `Choose a file to identify it from its first bytes, against ${FILE_TYPE_COUNT} known file types.`
+                                        : singleFileTask(task)
+                                          ? 'Choose a file to get started.'
+                                          : 'Choose your files to get started.'}
                             </Empty>
                         )}
                     </Motion>

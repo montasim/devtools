@@ -79,7 +79,7 @@ export function LibrarySkeleton() {
                     </ul>
                 </section>
             </div>
-            <SiteFooter withinPage className="mt-6" />
+            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

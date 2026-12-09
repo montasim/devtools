@@ -1,6 +1,9 @@
 import { Copy01Icon, Tick02Icon, ZapIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+
+import { usePastedInput } from '@/features/library/paste-input';
 
 import { Button } from '@/components/ui/button';
 import { FullScreenButton } from '@/components/ui/full-screen-button';
@@ -319,6 +322,19 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                             <HugeiconsIcon icon={ZapIcon} size={14} className="text-brand-500" />
                             Updates as you type
                         </span>
+                        {task === 'text-duplicate-lines' && ws.text.trim() && (
+                            // exact repeats only here; reworded ones need the meaning model
+                            <Link
+                                to="/tools/$tool/$task"
+                                params={{ tool: 'text', task: 'similar-lines' }}
+                                onClick={() =>
+                                    usePastedInput.getState().open('text-meaning-similar', ws.text)
+                                }
+                                className="text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                                Find lines that mean the same
+                            </Link>
+                        )}
                         <span className="ml-auto">
                             {result?.meta}
                             {result?.metaStrong && (

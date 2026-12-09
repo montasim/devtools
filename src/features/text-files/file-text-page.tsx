@@ -22,7 +22,17 @@ import { ToolError } from '@/features/security/components/security-results';
 import { BarSelect, Motion, Panel } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
-import { extractPdfText, imageArt, readArtImage, type ArtImage, type ArtMode } from './file-text';
+import { Button } from '@/components/ui/button';
+import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
+
+import {
+    extractPdfTextPages,
+    imageArt,
+    readArtImage,
+    readScannedPages,
+    type ArtImage,
+    type ArtMode,
+} from './file-text';
 
 const MODES = [
     { value: 'ascii', label: 'Plain ASCII' },
@@ -36,7 +46,17 @@ const COLUMNS = [32, 48, 64, 80, 120, 160].map((width) => ({
 type Source =
     | { name: string; status: 'busy' }
     | { name: string; status: 'error'; message: string }
-    | { name: string; status: 'done'; value: string | ArtImage; image?: File };
+    | {
+          name: string;
+          status: 'done';
+          value: string | ArtImage;
+          image?: File;
+          /** A PDF's text by page ('' for a page without a text layer) and the file, for OCR. */
+          pages?: string[];
+          file?: File;
+      };
+
+const joined = (pages: string[]) => pages.filter(Boolean).join('\n\n');
 
 export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to-ascii' }) {
     const pdf = task === 'pdf-to-text';
@@ -48,6 +68,8 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
     const [columns, setColumns] = useState('80');
     const [invert, setInvert] = useState(false);
     const download = useDownload();
+    const reader = useModelAction('ocr', 'Read scanned pages');
+    const [scan, setScan] = useState<{ done: number; total: number } | { error: string }>();
     useEffect(
         () => () => {
             revision.current++;
@@ -58,15 +80,23 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
     const open = async (file: File) => {
         const id = ++revision.current;
         setSource({ status: 'busy', name: file.name });
+        setScan(undefined);
         try {
-            const value = await (pdf ? extractPdfText(file) : readArtImage(file));
+            if (pdf) {
+                const pages = await extractPdfTextPages(file);
+                if (revision.current === id)
+                    setSource({
+                        status: 'done',
+                        name: file.name,
+                        value: joined(pages),
+                        pages,
+                        file,
+                    });
+                return;
+            }
+            const value = await readArtImage(file);
             if (revision.current === id)
-                setSource({
-                    status: 'done',
-                    name: file.name,
-                    value,
-                    image: pdf ? undefined : file,
-                });
+                setSource({ status: 'done', name: file.name, value, image: file });
         } catch (cause) {
             if (revision.current === id)
                 setSource({
@@ -77,6 +107,54 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
         }
     };
     useIncomingFile(task, (file) => void open(file));
+    const pages = source?.status === 'done' ? source.pages : undefined;
+    const scanned = pages?.filter((p) => !p).length ?? 0;
+    const reading = scan && 'done' in scan;
+    const readScans = async () => {
+        if (source?.status !== 'done' || !source.pages || !source.file) return;
+        const id = revision.current;
+        const stop = new AbortController();
+        const stale = () => revision.current !== id;
+        setScan({ done: 0, total: scanned });
+        try {
+            const pages = await readScannedPages(
+                source.file,
+                source.pages,
+                (done, total) => !stale() && setScan({ done, total }),
+                stop.signal,
+            );
+            if (stale()) return;
+            setScan(undefined);
+            setSource({ ...source, value: joined(pages), pages });
+        } catch (cause) {
+            if (!stale())
+                setScan({
+                    error: cause instanceof Error ? cause.message : 'Could not read the pages.',
+                });
+        }
+    };
+    const scanAction = pdf && scanned > 0 && (
+        <div className="grid gap-2 px-4 pt-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-slate-600 dark:text-slate-300">
+                    {scanned === pages?.length
+                        ? 'This PDF is scanned: its pages are images of text.'
+                        : `${scanned} of ${pages?.length} pages ${scanned === 1 ? 'is a scan' : 'are scans'} without text.`}
+                </span>
+                <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={!!reading || reader.unsupported}
+                    onClick={() => void readScans()}
+                >
+                    {reader.label}
+                </Button>
+            </div>
+            <ModelProgress id="ocr" name="text reader" />
+            {!reading && <ModelNote id="ocr" />}
+            {scan && 'error' in scan && <ToolError message={scan.error} />}
+        </div>
+    );
     const result = useMemo(() => {
         if (source?.status !== 'done') return null;
         return typeof source.value === 'string'
@@ -231,7 +309,13 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
                         }
                         className="flex min-h-0 flex-1 flex-col"
                     >
-                        {source?.status === 'busy' ? (
+                        {source?.status === 'done' && scanAction}
+                        {reading && !reader.downloading ? (
+                            <WorkSkeleton
+                                kind="report"
+                                label={`Reading page ${scan.done + 1} of ${scan.total}`}
+                            />
+                        ) : reading ? null : source?.status === 'busy' ? (
                             <WorkSkeleton kind="report" label={'Reading the ' + noun} />
                         ) : source?.status === 'error' ? (
                             <div className="p-4">
@@ -249,9 +333,11 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
                                 {result.text}
                             </pre>
                         ) : result ? (
-                            <NoMatches title="No text layer">
-                                Choose a PDF with selectable text. Scanned pages need OCR first.
-                            </NoMatches>
+                            !scanned && (
+                                <NoMatches title="No text found">
+                                    The text reader found no English text on these pages.
+                                </NoMatches>
+                            )
                         ) : null}
                     </Motion>
                 )}

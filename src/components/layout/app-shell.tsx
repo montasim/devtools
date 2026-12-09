@@ -1,3 +1,4 @@
+import { isCappedPage } from './page-width';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 
@@ -30,10 +31,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 path === '' ||
                 path === '/library' ||
                 path === '/mcp' ||
+                path === '/settings' ||
+                section === 'games' ||
                 (section === 'browse' && isCollectionId(tool ?? '')) ||
                 (section === 'tools' && isToolId(tool ?? ''))
             );
         },
+    });
+    const capped = useRouterState({
+        select: ({ location }) => isCappedPage(location.pathname.replace(/\/$/, '')),
     });
     const [pasted, setPasted] = useState<{ task: TaskId; content: string }>();
     const searchOpen = useUiStore((s) => s.searchOpen);
@@ -129,7 +135,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                         toolsNavigation && 'lg:[--site-header-height:0px]',
                     )}
                 >
-                    <SiteHeader onSearch={openSearch} toolsNavigation={toolsNavigation} />
+                    <SiteHeader
+                        onSearch={openSearch}
+                        toolsNavigation={toolsNavigation}
+                        capped={capped}
+                    />
                     {children}
                 </div>
             </div>

@@ -1,4 +1,4 @@
-import { GithubIcon, Message01Icon } from '@hugeicons/core-free-icons';
+import { Coffee02Icon, GithubIcon, Message01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 
@@ -13,6 +13,12 @@ const PAGE_LINKS = [
 ] as const;
 
 const PROJECT_LINKS = [
+    {
+        label: 'Support',
+        title: 'Support DevTools (opens in a new tab)',
+        href: SUPPORT_URL,
+        icon: Coffee02Icon,
+    },
     {
         label: 'GitHub',
         title: 'Source on GitHub',
@@ -66,17 +72,6 @@ export function SiteFooter({
                                 </Link>
                             </li>
                         ))}
-                        <li>
-                            <a
-                                href={SUPPORT_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="Support DevTools (opens in a new tab)"
-                                className="hover:text-slate-900 dark:hover:text-white"
-                            >
-                                Support
-                            </a>
-                        </li>
                     </ul>
                     <div className="flex items-center gap-2">
                         {PROJECT_LINKS.map(({ label, title, href, icon }) => (
@@ -84,7 +79,7 @@ export function SiteFooter({
                                 key={label}
                                 href={href}
                                 target="_blank"
-                                rel="noopener"
+                                rel="noopener noreferrer"
                                 className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"
                                 title={title}
                             >

@@ -1,3 +1,4 @@
+import { CAPPED_WIDTH } from './page-width';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
@@ -5,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
+import { SettingsButton } from './settings-button';
 import { ThemeToggle } from './theme';
 import { ToolsDrawer } from './tools-sidebar';
 import { useModKey } from './use-mod-key';
@@ -12,10 +14,12 @@ import { useModKey } from './use-mod-key';
 interface SiteHeaderProps {
     onSearch: () => void;
     toolsNavigation?: boolean;
+    /** The page's content is capped; the header keeps the same width. */
+    capped?: boolean;
 }
 
 /** The global header holds the logo and search, with the tools drawer on small workspace screens. */
-export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProps) {
+export function SiteHeader({ onSearch, toolsNavigation = false, capped = false }: SiteHeaderProps) {
     const mod = useModKey();
 
     return (
@@ -29,6 +33,7 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
                 className={cn(
                     'relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-zinc-900',
                     !toolsNavigation && 'md:h-14 md:py-0',
+                    capped && CAPPED_WIDTH,
                 )}
             >
                 <span className="flex items-center gap-1">
@@ -58,6 +63,7 @@ export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProp
                         <div className="flex shrink-0 items-center gap-1">
                             <ShortcutsButton className="hidden sm:inline-flex" />
                             <ThemeToggle />
+                            <SettingsButton />
                         </div>
                     )}
                 </div>

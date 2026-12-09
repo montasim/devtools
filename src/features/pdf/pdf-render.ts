@@ -52,6 +52,7 @@ export async function renderPdfPage(
     dpi: number,
     maxSide = 5000,
     quality = 0.92,
+    pixels?: (image: ImageData) => void,
 ): Promise<Blob> {
     const page = await doc.getPage(index + 1);
     const full = page.getViewport({ scale: 1 });
@@ -63,6 +64,12 @@ export async function renderPdfPage(
     });
     try {
         await page.render({ canvas, viewport, background: '#ffffff' }).promise;
+        if (pixels) {
+            const context = canvas.getContext('2d')!;
+            const image = context.getImageData(0, 0, canvas.width, canvas.height);
+            pixels(image);
+            context.putImageData(image, 0, 0);
+        }
         const blob = await new Promise<Blob | null>((resolve) =>
             canvas.toBlob(resolve, 'image/' + format, quality),
         );

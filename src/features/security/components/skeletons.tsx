@@ -3866,6 +3866,25 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 />
             );
             break;
+        case 'text-meaning-group':
+        case 'text-meaning-similar':
+        case 'text-meaning-phrases':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={23}
+                        lines={[62]}
+                        action={<Btn w={task === 'text-meaning-phrases' ? 118 : 92} />}
+                        settings={
+                            <Select label={task === 'text-meaning-phrases' ? 44 : 56} w={96} />
+                        }
+                    />
+                    <PanelShell titleW={80}>
+                        <EmptyState lines={3} />
+                    </PanelShell>
+                </div>
+            );
+            break;
         case 'token-count':
             page = (
                 <div className={SPLIT}>

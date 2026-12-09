@@ -120,12 +120,16 @@ A new page that only works on local files can be exempt in the same way: say so 
 
 **Exception: Email reader** opens EML and Outlook MSG files locally. It has no REST API or Library entry for messages and attachments.
 
+**Exception: on-device AI tasks.** Background removal, upscaling, portrait blur, image OCR, speech to text and the text-by-meaning tasks run models in the browser and keep files and text on the device. They have no REST API; the image and media ones have no Library or Share payload, and the text ones save their result like other text tools.
+
 **Exception: the HAR viewer** works with HAR files opened on the user's device. Raw captures can
 contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.
 
 **Exception: stopwatch and standalone JavaScript execution**. Elapsed time belongs to the browser session, and arbitrary JavaScript runs only inside the isolated browser runner. Media metadata and checksum file inputs are local; checksum text and hex have a REST API.
 
 **Exception: live countdowns, Pomodoro sessions, and barcode PNG export.** The timers run in the browser and keep their in-progress state out of Library and Share. Barcode creation has an API with SVG output. The browser rasterizes PNG downloads locally.
+
+**Exception: Markdown to PDF and Markdown to Word.** They produce print output or a .docx file in the browser. The Markdown API's `to-html` endpoint returns the same rendered document.
 
 **Business documents** render from the same validated data in the browser and API. For scripts outside the embedded PDF font’s coverage, use browser printing with system fonts. The API returns printable HTML for those documents.
 

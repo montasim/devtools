@@ -1,3 +1,5 @@
+import { CAPPED_WIDTH } from '@/components/layout/page-width';
+import { cn } from '@/lib/utils';
 import { Calendar03Icon, Clock01Icon, ListViewIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
@@ -113,7 +115,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
     return (
         <main id="main" ref={mainRef} className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <ReadingProgress mainRef={mainRef} contentRef={contentRef} />
-            <div className="mx-auto max-w-6xl">
+            <div className={CAPPED_WIDTH}>
                 <LegalHeading doc={doc} readMinutes={readMinutes} />
                 <div className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-[240px_minmax(0,1fr)]">
                     <LegalToc sections={doc.sections} activeId={activeId} onJump={onJump} />
@@ -132,7 +134,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
                 </div>
             </div>
 
-            <SiteFooter withinPage className="mt-6" />
+            <SiteFooter withinPage className={cn(CAPPED_WIDTH, 'pt-6')} />
         </main>
     );
 }

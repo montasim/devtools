@@ -33,11 +33,16 @@ import { NumberField } from '@/features/utilities/components/kit';
 import type { Region } from '@/features/security/file-redaction';
 import { cn } from '@/lib/utils';
 
+import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
+import { MODELS } from '@/features/ai/models';
+
+import { IMAGE_MODELS } from './ai-image-jobs';
 import { MAX_BYTES, OUTPUT_TYPES, sizeLabel } from './image';
 import { convertOutput, runImageJob, type ImageJob } from './image-jobs';
 import { ImageViewer, useImageUrl } from './image-viewer';
 import {
     AUTOMATIC_IMAGE_TASKS,
+    AI_ACTIONS,
     imageConversion,
     imageDefaults,
     imageEffect,
@@ -128,6 +133,11 @@ function Output({ result }: { result: ImageJob }) {
                     />
                 </figure>
             )}
+            {result.report && !result.dimensions && (
+                <pre className="mx-4 mb-4 max-h-[50vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50/70 p-3 font-sans text-sm whitespace-pre-wrap dark:border-white/10 dark:bg-white/5">
+                    {result.report}
+                </pre>
+            )}
             {result.details?.length ? (
                 <ul className="sec-cascade divide-y divide-slate-100 px-4 py-2 text-sm dark:divide-white/10">
                     {result.details.map((detail, index) => (
@@ -192,6 +202,8 @@ function safeControls(slug: ImageWorkflow, values: DesignValues) {
         }),
     );
 }
+
+/** The action of each model task, named for what it does. */
 
 function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWorkflow }) {
     const automatic = AUTOMATIC_IMAGE_TASKS.includes(slug) || Boolean(imageEffect(slug));
@@ -321,17 +333,21 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const canMark = usesRegion(slug) && Boolean(files[0]);
     const sourcePreview = useImageUrl(!automatic && !pdf && !result ? files[0] : undefined);
     const run = () => setManual({ files, values, regions, password });
-    const actionLabel = pdf
-        ? 'Extract images'
-        : slug === 'gif-maker'
-          ? 'Build GIF'
-          : 'Process images';
+    const model = IMAGE_MODELS[slug];
+    const modelAction = useModelAction(model ?? 'ocr', AI_ACTIONS[slug] ?? '');
+    const actionLabel = model
+        ? modelAction.label
+        : pdf
+          ? 'Extract images'
+          : slug === 'gif-maker'
+            ? 'Build GIF'
+            : 'Process images';
     const action = !automatic && slug !== 'viewer' && (
         <Button
             variant="primary"
             size="sm"
             className="btn-accent"
-            disabled={!ready || busy}
+            disabled={!ready || busy || (model && modelAction.unsupported)}
             onClick={run}
         >
             {actionLabel}
@@ -585,6 +601,9 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                     </Button>
                                 )}
                                 {ready && !busy && action}
+                                {slug === 'ocr' && result?.report && (
+                                    <CopyChip text={result.report} what="text" />
+                                )}
                                 {!!formats.length && <SplitDownload formats={formats} />}
                             </>
                         )
@@ -639,7 +658,20 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                             <InputPreview file={files[0]} regions={regions} add={mark} />
                         </>
                     ) : busy && !visible ? (
-                        <WorkSkeleton kind={pdf ? 'files' : 'image'} label="Processing images" />
+                        <>
+                            {model && (
+                                <div className="px-4 pt-4">
+                                    <ModelProgress
+                                        id={model}
+                                        name={MODELS[model].name.toLowerCase()}
+                                    />
+                                </div>
+                            )}
+                            <WorkSkeleton
+                                kind={pdf || slug === 'ocr' ? 'files' : 'image'}
+                                label={model ? AI_ACTIONS[slug] + '…' : 'Processing images'}
+                            />
+                        </>
                     ) : (
                         <Motion
                             motionKey={String(visible?.revision ?? 'empty')}
@@ -658,13 +690,20 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                     Adjust the settings, then select {actionLabel}.
                                 </Empty>
                             ) : action ? (
-                                sourcePreview && (
-                                    <img
-                                        src={sourcePreview}
-                                        alt="Source preview"
-                                        className="mx-auto my-4 max-h-[42vh] max-w-full rounded object-contain"
-                                    />
-                                )
+                                <>
+                                    {model && (
+                                        <div className="px-4 pt-4">
+                                            <ModelNote id={model} />
+                                        </div>
+                                    )}
+                                    {sourcePreview && (
+                                        <img
+                                            src={sourcePreview}
+                                            alt="Source preview"
+                                            className="mx-auto my-4 max-h-[42vh] max-w-full rounded object-contain"
+                                        />
+                                    )}
+                                </>
                             ) : (
                                 <Empty task={task} title="Result will appear here">
                                     Adjust the settings to update the preview.

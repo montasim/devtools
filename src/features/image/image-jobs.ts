@@ -2,6 +2,7 @@ import type { DesignValues } from '@/features/design/specs';
 import { MAX_FILE_BYTES, uniquePaths } from '@/features/files/file-operations';
 import type { Region } from '@/features/security/file-redaction';
 
+import { aiImageJob, IMAGE_MODELS } from './ai-image-jobs';
 import { canvasAt, encodeCanvas } from './browser-canvas';
 import {
     extOf,
@@ -377,6 +378,7 @@ export async function runImageJob(
                         ? 'iOS and Android icon package'
                         : 'Multi-size ICO · 16–256 px',
             };
+        if (IMAGE_MODELS[slug]) return aiImageJob(slug, first, image, values, signal);
         return drawPhoto(slug, first, image, values, regions, overlay);
     });
 }

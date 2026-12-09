@@ -315,6 +315,8 @@ export interface TaskResult {
     /** The document fragment used by the browser's Print to PDF dialog. */
     printHtml?: string;
     plainPdf?: boolean;
+    /** Markdown the Word download formats into a .docx (Markdown to Word). */
+    wordMarkdown?: string;
 }
 
 const code = (
@@ -1006,6 +1008,17 @@ export function runTask(
                 mime: 'application/pdf',
                 printHtml: html,
                 plainPdf: task === 'text-to-pdf',
+            };
+        }
+        case 'md-to-word': {
+            const html = safeMarkdownHtml(input.text);
+            return {
+                view: { kind: 'html-preview', html },
+                copy: input.text,
+                filename: 'document.docx',
+                mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                printHtml: html,
+                wordMarkdown: input.text,
             };
         }
         case 'md-preview': {

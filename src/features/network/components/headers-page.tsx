@@ -9,7 +9,7 @@ import { Chips } from '@/features/utilities/components/kit';
 import { GroupBand } from '@/features/utilities/components/reference-page';
 import { cn } from '@/lib/utils';
 
-import { auditResponse, type HeaderGroup, parseHeaders } from '../headers';
+import { auditResponse, type HeaderGroup, KNOWN_COUNT, parseHeaders } from '../headers';
 import { statusTone } from './response-view';
 import { Scorecard } from './scorecard';
 
@@ -98,8 +98,9 @@ export default function HeadersPage({ operation }: { operation: Operation }) {
                             task="headers-parse"
                             title="Each header, explained, will appear here"
                         >
-                            Paste raw headers from your browser’s network panel, curl -i or a log. A
-                            response also gets a security check.
+                            Paste raw headers from your browser’s network panel, curl -i or a log.
+                            Each is explained from {KNOWN_COUNT} known headers, and a response also
+                            gets a security check.
                         </Empty>
                     ) : !parsed?.headers.length ? (
                         <p className="p-4 text-sm text-slate-500 dark:text-slate-400">

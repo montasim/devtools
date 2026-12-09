@@ -21,6 +21,7 @@ import {
     parseIp,
     parseSubnet,
     reverseName,
+    RANGE_COUNT,
 } from '../ip';
 import { myAddress } from '../network.functions';
 
@@ -123,8 +124,9 @@ function Analyze({ operation }: { operation: Operation }) {
             >
                 {!input.trim() ? (
                     <Empty task="ip-analyze" title="What an address is will appear here">
-                        Type an IPv4 or IPv6 address above, or use My IP. You’ll see its kind
-                        (public, private, carrier-grade NAT…) and every way to write it.
+                        Type an IPv4 or IPv6 address above, or use My IP. It is checked against{' '}
+                        {RANGE_COUNT} special-purpose ranges to find its kind (public, private,
+                        carrier-grade NAT…), and you’ll see every way to write it.
                     </Empty>
                 ) : !ip || !kind ? (
                     <div className="p-4">

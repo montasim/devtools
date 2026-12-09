@@ -279,6 +279,7 @@ import {
     PDF_WORKFLOW_TASKS,
     labelForPdf,
     pdfWorkflowSlug,
+    PDF_SEARCH_ALIASES,
     type PdfWorkflowTask,
 } from '@/features/pdf/pdf-workflows';
 import {
@@ -428,6 +429,7 @@ export const TASK_IDS = [
     'md-links',
     'md-format',
     'md-to-pdf',
+    'md-to-word',
     'b64-encode',
     'b64-decode',
     'b64-from-file',
@@ -542,6 +544,9 @@ export const TASK_IDS = [
     'text-to-pdf',
     'text-clean',
     'text-ai-clean',
+    'text-meaning-group',
+    'text-meaning-similar',
+    'text-meaning-phrases',
     'text-diff',
     'regex-test',
     'regex-escape',
@@ -881,6 +886,10 @@ export const TASKS: Record<TaskId, TaskDef> = {
                     slug,
                     label: mediaLabel(slug),
                     description: mediaDescription(slug),
+                    searchAliases:
+                        slug === 'transcribe'
+                            ? 'Transcribe audio, turn a recording or voice into words, dictation, video subtitles, SRT captions'
+                            : undefined,
                     icon: PlayListIcon,
                     input: isMediaGenerator(slug) || isRecorder(slug) ? 'text' : 'file',
                     library: isMediaGenerator(slug),
@@ -905,6 +914,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
                 id,
                 {
                     id,
+                    searchAliases: PDF_SEARCH_ALIASES[slug],
                     tool: 'pdf',
                     slug,
                     label,
@@ -1015,7 +1025,15 @@ export const TASKS: Record<TaskId, TaskDef> = {
                             ? 'Images to GIF, Animated GIF from photos'
                             : slug === 'signature'
                               ? 'Image Signature Extractor'
-                              : undefined,
+                              : slug === 'cutout'
+                                ? 'Background remover, cut out person, transparent PNG'
+                                : slug === 'upscale'
+                                  ? 'Image upscaler, super resolution, enlarge photo'
+                                  : slug === 'ocr'
+                                    ? 'Text from image, extract text'
+                                    : slug === 'portrait-blur'
+                                      ? 'Bokeh, depth of field'
+                                      : undefined,
                     input: 'file',
                     workspace: 'security',
                     library: false,
@@ -1049,7 +1067,10 @@ export const TASKS: Record<TaskId, TaskDef> = {
             {
                 id,
                 ...PRIVACY_TASKS[id],
-                searchAliases: id === 'image-redact' ? 'Blur & Redact' : undefined,
+                searchAliases:
+                    id === 'image-redact'
+                        ? 'Blur & Redact, hide or blur faces, anonymize a photo'
+                        : undefined,
                 icon: isFileTask(id) ? File01Icon : Key01Icon,
                 input: isFileTask(id) ? 'file' : 'text',
                 library: false, // These tasks produce secrets or work on local files.
@@ -1637,6 +1658,15 @@ export const TASKS: Record<TaskId, TaskDef> = {
         slug: 'to-pdf',
         label: 'Markdown to PDF',
         description: 'Print a styled PDF from Markdown',
+        icon: Download04Icon,
+        input: 'markdown',
+    },
+    'md-to-word': {
+        id: 'md-to-word',
+        tool: 'markdown',
+        slug: 'to-word',
+        label: 'Markdown to Word',
+        description: 'Download a formatted Word document from Markdown',
         icon: Download04Icon,
         input: 'markdown',
     },
@@ -2775,6 +2805,39 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Clean invisible characters, typography and citations from pasted text',
         icon: SparklesIcon,
         input: 'text',
+    },
+    'text-meaning-group': {
+        id: 'text-meaning-group',
+        tool: 'text',
+        slug: 'group-by-meaning',
+        label: 'Group lines by meaning',
+        description: 'Sort feedback, keywords or log lines into groups that say similar things',
+        searchAliases: 'Cluster text, semantic grouping',
+        icon: SparklesIcon,
+        input: 'text',
+        workspace: 'security',
+    },
+    'text-meaning-similar': {
+        id: 'text-meaning-similar',
+        tool: 'text',
+        slug: 'similar-lines',
+        label: 'Find similar lines',
+        description: 'Find lines that say nearly the same thing in different words',
+        searchAliases: 'Near-duplicate lines, semantic duplicates',
+        icon: SparklesIcon,
+        input: 'text',
+        workspace: 'security',
+    },
+    'text-meaning-phrases': {
+        id: 'text-meaning-phrases',
+        tool: 'text',
+        slug: 'key-phrases',
+        label: 'Key phrases',
+        description: 'Pick the phrases that best say what a text is about',
+        searchAliases: 'Keyword extraction, keywords',
+        icon: SparklesIcon,
+        input: 'text',
+        workspace: 'security',
     },
     'text-diff': {
         id: 'text-diff',
@@ -4675,7 +4738,7 @@ export const TOOLS: Record<ToolId, ToolDef> = {
         icon: Note01Icon,
         groups: [
             { name: 'Edit and inspect', tasks: ['md-preview', 'md-format', 'md-toc', 'md-links'] },
-            { name: 'Convert', tasks: ['md-to-html', 'md-from-html', 'md-to-pdf'] },
+            { name: 'Convert', tasks: ['md-to-html', 'md-from-html', 'md-to-pdf', 'md-to-word'] },
             { name: 'Use from code', tasks: ['md-api'] },
         ],
         menuColumns: [['Edit and inspect'], ['Convert', 'Use from code']],
@@ -5159,6 +5222,10 @@ export const TOOLS: Record<ToolId, ToolDef> = {
             { name: 'Change', tasks: ['text-case', 'text-clean', 'text-ai-clean', 'text-to-pdf'] },
             { name: 'Count and analyze', tasks: textOperationIds.slice(0, 7) },
             {
+                name: 'By meaning',
+                tasks: ['text-meaning-group', 'text-meaning-similar', 'text-meaning-phrases'],
+            },
+            {
                 name: 'Edit lines',
                 tasks: textOperationIds.filter(
                     (id) =>
@@ -5187,7 +5254,7 @@ export const TOOLS: Record<ToolId, ToolDef> = {
             { name: 'Use from code', tasks: ['text-api'] },
         ],
         menuColumns: [
-            ['Change', 'Count and analyze', 'Use from code'],
+            ['Change', 'Count and analyze', 'By meaning', 'Use from code'],
             ['Edit lines', 'Extract and find'],
             ['Case formats'],
         ],

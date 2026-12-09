@@ -152,6 +152,14 @@ function imageGuide(slug: SocialImageSlug): Guide {
                       ),
                   ]
                 : []),
+            ...(slug !== 'image-resizer'
+                ? [
+                      setting(
+                          'Remove background / Restore background',
+                          'Cut the subject out of the photo so the Background shows behind it. The first time, it downloads a 7 MB model that runs on this device. Restore background brings the original photo back.',
+                      ),
+                  ]
+                : []),
             ...(slug === 'profile-picture'
                 ? [
                       setting(

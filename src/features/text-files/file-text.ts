@@ -1,12 +1,7 @@
 import { pixelsOf, readPicture } from '@/features/image/image';
 import { escapeHtml } from '@/features/json/engine/types';
 import { PDF_MAX_BYTES, PDF_MAX_PAGES } from '@/features/pdf/limits';
-import { openPdf } from '@/features/pdf/pdf-render';
-
-export async function extractPdfText(file: File) {
-    const pages = await extractPdfTextPages(file);
-    return pages.some(Boolean) ? pages.join('\n\n') : '';
-}
+import { openPdf, renderPdfPage } from '@/features/pdf/pdf-render';
 
 export async function extractPdfTextPages(file: File, password?: string, signal?: AbortSignal) {
     if (file.size > PDF_MAX_BYTES) throw new Error('Choose a PDF smaller than 100 MB.');
@@ -91,4 +86,33 @@ export function imageArt(image: ArtImage, columns: number, mode: ArtMode, invert
                   '</pre>'
                 : '',
     };
+}
+
+/**
+ * Reads the pages that have no text layer (scans) with the on-device text reader. `pages` is from
+ * extractPdfTextPages; returns them with the scanned ones filled in.
+ */
+export async function readScannedPages(
+    file: File,
+    pages: string[],
+    onPage: (done: number, total: number) => void,
+    signal: AbortSignal,
+) {
+    const { readText } = await import('@/features/ai/ocr');
+    const empty = pages.flatMap((text, index) => (text ? [] : [index]));
+    const doc = await openPdf(new Uint8Array(await file.arrayBuffer()));
+    try {
+        const out = [...pages];
+        for (const [done, index] of empty.entries()) {
+            onPage(done, empty.length);
+            // 200 dpi: small print stays readable without a huge canvas
+            const image = await renderPdfPage(doc, index, 'png', 200, 3000);
+            signal.throwIfAborted();
+            out[index] = (await readText(image)).text;
+            signal.throwIfAborted();
+        }
+        return out;
+    } finally {
+        await doc.loadingTask.destroy();
+    }
 }

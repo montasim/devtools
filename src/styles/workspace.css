@@ -24,6 +24,15 @@
     padding-inline-end: max(0px, calc(var(--page-gutter) - var(--page-scrollbar-width)));
 }
 
+/* A page with its footer inside: on a short page the footer sits at the bottom, not mid-screen. */
+.page-scroll:has(> [data-site-footer]) {
+    display: flex;
+    flex-direction: column;
+}
+.page-scroll > [data-site-footer] {
+    margin-top: auto;
+}
+
 /* Keep space for nested workspace scrollbars. */
 @media (pointer: fine) {
     .ws-scroll {

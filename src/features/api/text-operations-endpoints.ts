@@ -43,6 +43,7 @@ const examples: Record<TextOperationId, string> = {
         Sentences: 2,
         Paragraphs: 1,
         Lines: 1,
+        Language: 'Not enough text',
         ...times,
     }),
     'text-word-count': metrics({ Words: 4, 'Unique words': 3 }),

@@ -43,6 +43,10 @@ export const categoryArt: Record<string, { color: string; fragments: [string, st
         color: 'bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
         fragments: ['#', '••••'],
     },
+    'browse-ai': {
+        color: 'bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
+        fragments: ['AI', '✦'],
+    },
     'browse-media': {
         color: 'bg-purple-50 text-purple-800 dark:bg-purple-950 dark:text-purple-200',
         fragments: ['WAV', 'MP4'],

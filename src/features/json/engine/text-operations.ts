@@ -1,5 +1,6 @@
 import { cleanText, convertCase, type CleanStep, type TextCase } from './text';
 import {
+    detectLanguage,
     readingDuration,
     readingEase,
     repeatedPhrases,
@@ -100,14 +101,15 @@ const reading = (count: number, settings: TextSettings) => ({
 export const textOperations = {
     'text-analyze': metrics(
         'Text analyzer',
-        'Count words, characters, sentences and paragraphs',
-        (m, _, s) => ({
+        'Count words, characters, sentences and paragraphs, and detect the language',
+        (m, text, s) => ({
             Words: m.words,
             'Unique words': m.uniqueWords,
             Characters: m.characters,
             Sentences: m.sentences,
             Paragraphs: m.paragraphs,
             Lines: m.lines,
+            Language: detectLanguage(text),
             ...reading(m.words, s),
         }),
     ),

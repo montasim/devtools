@@ -224,7 +224,7 @@ export function HomePage() {
 
                 <HomeCategories />
             </div>
-            <SiteFooter withinPage className="mt-6" />
+            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

@@ -80,7 +80,7 @@ export function Workspace({ task }: { task: TaskId }) {
     }, [ws.isCompare, exitInputsFull]);
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
-    const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf';
+    const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf' || task === 'md-to-word';
     const inputEmpty = !(ws.def.preserveWhitespace ? ws.text : ws.text.trim());
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
