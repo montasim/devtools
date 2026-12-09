@@ -33,8 +33,8 @@ import { NumberField } from '@/features/utilities/components/kit';
 import type { Region } from '@/features/security/file-redaction';
 import { cn } from '@/lib/utils';
 
-import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
-import { MODELS } from '@/features/ai/models';
+import { ModelNote, useModelAction } from '@/features/ai/model-download';
+import { MODELS, useModels } from '@/features/ai/models';
 
 import { IMAGE_MODELS } from './ai-image-jobs';
 import { MAX_BYTES, OUTPUT_TYPES, sizeLabel } from './image';
@@ -67,6 +67,14 @@ const sourceLabel = (slug: ImageWorkflow) =>
         : isMultiImage(slug)
           ? 'Source images'
           : 'Source image';
+
+/** What the AI tasks say while they run. */
+const AI_WORKING: Partial<Record<ImageWorkflow, string>> = {
+    cutout: 'Removing the background',
+    upscale: 'Upscaling 2×. Larger images take up to a few minutes',
+    'portrait-blur': 'Finding the subject and blurring the background',
+    ocr: 'Reading the text',
+};
 
 function InputPreview({
     file,
@@ -334,6 +342,9 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const sourcePreview = useImageUrl(!automatic && !pdf && !result ? files[0] : undefined);
     const run = () => setManual({ files, values, regions, password });
     const model = IMAGE_MODELS[slug];
+    const modelState = useModels((m) => (model ? m.models[model] : undefined));
+    const fetchingModel =
+        modelState?.status === 'downloading' || modelState?.status === 'preparing';
     const modelAction = useModelAction(model ?? 'ocr', AI_ACTIONS[slug] ?? '');
     const actionLabel = model
         ? modelAction.label
@@ -658,27 +669,35 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                             <InputPreview file={files[0]} regions={regions} add={mark} />
                         </>
                     ) : busy && !visible ? (
-                        <>
-                            {model && (
-                                <div className="px-4 pt-4">
-                                    <ModelProgress
-                                        id={model}
-                                        name={MODELS[model].name.toLowerCase()}
-                                    />
-                                </div>
-                            )}
-                            <WorkSkeleton
-                                kind={pdf || slug === 'ocr' ? 'files' : 'image'}
-                                label={model ? AI_ACTIONS[slug] + '…' : 'Processing images'}
-                            />
-                        </>
+                        <WorkSkeleton
+                            kind={pdf || slug === 'ocr' ? 'files' : 'image'}
+                            label={
+                                model && fetchingModel
+                                    ? (modelState?.status === 'preparing'
+                                          ? 'Starting the '
+                                          : 'Downloading the ') + MODELS[model].name.toLowerCase()
+                                    : model
+                                      ? (AI_WORKING[slug] ?? 'Working on the image')
+                                      : files.length > 1
+                                        ? `Processing ${files.length} images`
+                                        : 'Processing the image'
+                            }
+                            done={
+                                modelState?.status === 'downloading'
+                                    ? modelState.progress
+                                    : undefined
+                            }
+                        />
                     ) : (
                         <Motion
                             motionKey={String(visible?.revision ?? 'empty')}
                             className="flex min-h-0 min-w-0 flex-1 flex-col"
                         >
                             {visible?.error ? (
-                                <ToolError message={visible.error} />
+                                <ToolError
+                                    message={visible.error}
+                                    onRetry={automatic ? undefined : run}
+                                />
                             ) : result?.empty ? (
                                 <NoMatches title={result.summary}>{result.empty}</NoMatches>
                             ) : result ? (

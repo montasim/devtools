@@ -19,6 +19,8 @@
         "check:api": "node scripts/check-api.mjs",
         "check:mcp": "node scripts/check-mcp.mjs",
         "check:meaning": "node scripts/check-meaning.mjs",
+        "check:speech": "node scripts/check-speech.mjs",
+        "check:errors": "node scripts/check-errors.mjs",
         "prepare": "husky"
     },
     "packageManager": "pnpm@10.34.9",

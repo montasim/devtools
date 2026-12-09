@@ -42,18 +42,21 @@ export type MeaningTask = 'text-meaning-group' | 'text-meaning-similar' | 'text-
 const COPY = {
     'text-meaning-group': {
         action: 'Group lines',
+        working: 'Grouping the lines by meaning',
         title: 'Groups',
         placeholder: 'Paste one item per line: feedback, keywords, log messages…',
         empty: 'Paste one item per line, then select Group lines. Lines that say similar things land in the same group, even in different words.',
     },
     'text-meaning-similar': {
         action: 'Find similar',
+        working: 'Finding lines that say the same thing',
         title: 'Similar lines',
         placeholder: 'Paste one item per line',
         empty: 'Paste one item per line, then select Find similar. Pairs that say nearly the same thing are listed, closest first.',
     },
     'text-meaning-phrases': {
         action: 'Find key phrases',
+        working: 'Picking the phrases that matter most',
         title: 'Key phrases',
         placeholder: 'Paste an article, notes or a description',
         empty: 'Paste a text, then select Find key phrases. The phrases that best say what it is about are listed.',
@@ -154,7 +157,6 @@ export default function MeaningText({
             };
         });
 
-    const pct = Math.round(progress * 100);
     const preparing = busy && (downloading || status === 'preparing');
     return (
         <div data-enter-group className={SPLIT}>
@@ -216,32 +218,20 @@ export default function MeaningText({
                 >
                     {issue ? (
                         <div className="p-4">
-                            <ToolError message={issue} />
+                            <ToolError message={issue} onRetry={go} />
                         </div>
                     ) : busy ? (
-                        <>
-                            {preparing && (
-                                <div className="grid gap-1 px-4 pt-4 text-xs text-slate-600 dark:text-slate-300">
-                                    {downloading
-                                        ? `Downloading the search model… ${pct}%`
-                                        : 'Getting the search model ready…'}
-                                    <span
-                                        role="progressbar"
-                                        aria-label="Search model"
-                                        aria-valuenow={pct}
-                                        aria-valuemin={0}
-                                        aria-valuemax={100}
-                                        className="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
-                                    >
-                                        <span
-                                            className="block h-full rounded-full bg-brand-500 transition-[width] duration-300"
-                                            style={{ width: `${pct}%` }}
-                                        />
-                                    </span>
-                                </div>
-                            )}
-                            <WorkSkeleton kind="report" label={copy.action + '…'} />
-                        </>
+                        <WorkSkeleton
+                            kind="report"
+                            label={
+                                preparing
+                                    ? downloading
+                                        ? 'Downloading the search model'
+                                        : 'Getting the search model ready'
+                                    : copy.working
+                            }
+                            done={preparing && downloading ? progress : undefined}
+                        />
                     ) : result && !result.cards.length ? (
                         <NoMatches
                             title={

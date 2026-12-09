@@ -1,3 +1,7 @@
+import { Alert02Icon, RefreshIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+
+import { Button } from '@/components/ui/button';
 import { DownloadButton } from '@/features/json/components/download-button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
@@ -5,6 +9,7 @@ import { useDownload } from '@/features/json/download/use-download';
 import { cn } from '@/lib/utils';
 
 import type { Operation, Report, ReportCard } from './security-workspace';
+import { explainError } from './error-help';
 import { DownloadAction } from './security-ui';
 import { textFormats } from './text-formats';
 
@@ -65,15 +70,35 @@ export function ResultActions({
     );
 }
 
-export function ToolError({ message }: { message: string }) {
+/** What went wrong in plain words, what to try next, and Try again when the page can rerun. */
+export function ToolError({ message, onRetry }: { message: string; onRetry?: () => void }) {
     if (!message) return null;
+    const help = explainError(message);
     return (
-        <p
+        <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-200"
+            className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-200"
         >
-            {message}
-        </p>
+            <HugeiconsIcon icon={Alert02Icon} size={18} className="mt-px shrink-0" aria-hidden />
+            <div className="grid min-w-0 flex-1 gap-1">
+                <p className="font-medium">{help.message}</p>
+                {help.hint && <p className="text-rose-700 dark:text-rose-200/80">{help.hint}</p>}
+                {help.technical && (
+                    <details className="text-xs text-rose-700/90 dark:text-rose-200/70">
+                        <summary className="cursor-pointer select-none">Details</summary>
+                        <p className="mt-1 font-mono break-words">{help.technical}</p>
+                    </details>
+                )}
+                {onRetry && (
+                    <div className="mt-1">
+                        <Button variant="outline" size="sm" onClick={onRetry}>
+                            <HugeiconsIcon icon={RefreshIcon} aria-hidden />
+                            Try again
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }
 

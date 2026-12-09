@@ -418,7 +418,7 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
                         />
                     ) : state.phase === 'error' ? (
                         <div className="p-4">
-                            <ToolError message={state.error} />
+                            <ToolError message={state.error} onRetry={() => void run()} />
                         </div>
                     ) : result ? (
                         <div className="sec-cascade divide-y divide-slate-200 dark:divide-white/10">

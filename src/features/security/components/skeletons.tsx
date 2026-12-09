@@ -91,6 +91,7 @@ import {
     PICKER_SPLIT,
     SPLIT,
 } from './layout';
+import { WorkProgress } from './work-progress';
 
 /*
  * Loading outlines for the security pages. Each page gets its own, built from the same parts as the
@@ -4457,15 +4458,33 @@ function networkWork(kind: WorkKind): ReactNode {
     }
 }
 
-/** The result being worked out, in outline, with what is happening for screen readers. */
+const NETWORK_WORK = new Set<WorkKind>([
+    'response',
+    'http',
+    'cors',
+    'dns',
+    'stun',
+    'turn',
+    'feed',
+    'inbox',
+    'lookup',
+    'preview',
+]);
+
+/** The result being worked out, in outline, under what is happening and how long it has run. */
 export function WorkSkeleton({
     kind,
     label,
     image,
+    done,
+    note,
 }: {
     kind: WorkKind;
     label: string;
     image?: { width: number; height: number };
+    /** 0–1 when the share of work done is known. */
+    done?: number;
+    note?: string;
 }) {
     let shape: ReactNode;
     switch (kind) {
@@ -4580,6 +4599,12 @@ export function WorkSkeleton({
     return (
         <div role="status" className="flex min-h-0 flex-1 flex-col">
             <span className="sr-only">{label}</span>
+            <WorkProgress
+                label={label}
+                done={done}
+                note={note}
+                place={NETWORK_WORK.has(kind) ? 'network' : 'device'}
+            />
             <div aria-hidden className="flex min-h-0 flex-1 flex-col">
                 {shape}
             </div>

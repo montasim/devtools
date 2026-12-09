@@ -480,7 +480,12 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                     </>
                 }
             >
-                {(error || pathError) && <ToolError message={error || pathError} />}
+                {(error || pathError) && (
+                    <ToolError
+                        message={error || pathError}
+                        onRetry={error && !pathError ? () => run() : undefined}
+                    />
+                )}
                 {(archive || rows.length > 3) && (
                     <Bar
                         actions={
