@@ -1,3 +1,7 @@
+/** What slow media work is doing now; done is 0–1 when the share is known. */
+export type MediaStep = { label: string; done?: number };
+export type OnMediaStep = (step: MediaStep) => void;
+
 export interface MediaOutput {
     summary: string;
     files: File[];

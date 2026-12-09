@@ -321,7 +321,7 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
                 </>
             }
         >
-            {error && <ToolError message={error} />}
+            {error && <ToolError message={error} onRetry={() => void run()} />}
             {working ? (
                 <WorkSkeleton kind="files" label="Processing PDF" />
             ) : !result && needsUpload ? (

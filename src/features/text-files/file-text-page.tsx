@@ -314,6 +314,7 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
                             <WorkSkeleton
                                 kind="report"
                                 label={`Reading page ${scan.done + 1} of ${scan.total}`}
+                                done={scan.done / scan.total}
                             />
                         ) : reading ? null : source?.status === 'busy' ? (
                             <WorkSkeleton kind="report" label={'Reading the ' + noun} />

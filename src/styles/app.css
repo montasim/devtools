@@ -1406,3 +1406,32 @@ textarea.has-hl::selection {
 .page-scroll > [data-site-footer] {
     margin-top: auto;
 }
+
+/* An unknown share of the work: a bar sweeps across. Reduced motion shows it standing still. */
+.work-indeterminate {
+    left: 33%;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .work-indeterminate {
+        animation: work-sweep 1.4s ease-in-out infinite;
+    }
+}
+@keyframes work-sweep {
+    from {
+        left: -33%;
+    }
+    to {
+        left: 100%;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .work-progress {
+        animation: work-in 0.3s ease-out;
+    }
+}
+@keyframes work-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+}

@@ -13,7 +13,7 @@ import {
     type PcmAudio,
     type WavDepth,
 } from './audio-pcm';
-import { mediaStamp, reportFiles, type MediaOutput } from './media-output';
+import { mediaStamp, reportFiles, type MediaOutput, type OnMediaStep } from './media-output';
 import { SPEECH_RATE, transcribe } from './transcribe';
 import { mediaNumber, mediaString, type MediaWorkflow } from './media-workflows';
 
@@ -296,8 +296,10 @@ export async function processAudio(
     files: File[],
     values: DesignValues,
     signal: AbortSignal,
+    onStep: OnMediaStep = () => {},
 ): Promise<MediaOutput> {
     const source = files[0];
+    onStep({ label: files.length > 1 ? `Reading ${files.length} files` : 'Reading the audio' });
     const audio =
         slug === 'audio-join'
             ? await joinAudio(files, values, signal)
@@ -312,7 +314,7 @@ export async function processAudio(
     signal.throwIfAborted();
     switch (slug) {
         case 'transcribe':
-            return transcribe(audio, values, source, signal);
+            return transcribe(audio, values, source, signal, onStep);
         case 'audio-inspector': {
             const tags = (await inspectAudio(source))?.tags;
             const rows = [

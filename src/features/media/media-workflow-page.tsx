@@ -22,11 +22,12 @@ import { Empty, Motion, Panel, SplitDownload } from '@/features/security/compone
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
+import { useModel } from '@/features/ai/models';
 import { ValueRows } from '@/features/utilities/components/kit';
 import { synthesizeAudio } from './audio-generators';
 import { durationOf } from './audio-pcm';
 import { processAudio, wavFile } from './audio-processing';
-import { mediaStamp, type MediaDimensions, type MediaOutput } from './media-output';
+import { mediaStamp, type MediaDimensions, type MediaOutput, type MediaStep } from './media-output';
 import {
     VIDEO_AUDIO,
     isMediaGenerator,
@@ -95,11 +96,16 @@ function Result({
     actions,
     title = 'Result',
     empty,
+    step,
+    onRetry,
 }: {
     task: MediaTask;
     result?: MediaOutput;
     error?: string;
     working?: boolean;
+    /** What the work is doing now, shown above the skeleton. */
+    step?: MediaStep;
+    onRetry?: () => void;
     label: string;
     loop?: boolean;
     copy?: string;
@@ -153,7 +159,7 @@ function Result({
             {controls}
             {!working && !result && empty !== undefined ? (
                 <>
-                    {error && <ToolError message={error} />}
+                    {error && <ToolError message={error} onRetry={onRetry} />}
                     {empty}
                 </>
             ) : (
@@ -172,11 +178,12 @@ function Result({
                     {working ? (
                         <WorkSkeleton
                             kind="media"
-                            label={label}
+                            label={step?.label ?? label}
+                            done={step?.done}
                             image={visual ? (dimensions ?? { width: 16, height: 9 }) : undefined}
                         />
                     ) : error ? (
-                        <ToolError message={error} />
+                        <ToolError message={error} onRetry={onRetry} />
                     ) : result ? (
                         <div className="grid gap-4 p-4">
                             <p role="status" className="text-sm font-medium">
@@ -245,6 +252,8 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     const [dimensions, setDimensions] = useState<MediaDimensions>();
     const [error, setError] = useState('');
     const [working, setWorking] = useState(false);
+    const [step, setStep] = useState<MediaStep>();
+    const speechModel = useModel('speech');
     const [importOpen, setImportOpen] = useState(false);
     const active = useRef<AbortController>(null);
     useEffect(() => () => active.current?.abort(), []);
@@ -287,9 +296,13 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         active.current?.abort();
         active.current = work;
         setWorking(true);
+        setStep({ label: isVideoWorkflow(slug) ? 'Working on the video' : 'Reading the file' });
         setResult(undefined);
         setDimensions(undefined);
         setError('');
+        const onStep = (next: MediaStep) => {
+            if (!work.signal.aborted) setStep(next);
+        };
         try {
             const clean = mediaValues(slug, values);
             if (slug === 'waveform' || slug === 'audio-inspector' || slug === 'spectrogram') {
@@ -306,7 +319,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 ? await processVideo(slug, list[0], clean, work.signal, (size) => {
                       if (!work.signal.aborted) setDimensions(size);
                   })
-                : await processAudio(slug, list, clean, work.signal);
+                : await processAudio(slug, list, clean, work.signal, onStep);
             if (!work.signal.aborted) setResult(output);
         } catch (cause) {
             if (!work.signal.aborted) setError((cause as Error).message);
@@ -522,7 +535,24 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                 task={task}
                 result={result}
                 error={error}
+                onRetry={files.length ? () => void run() : undefined}
                 working={working}
+                step={
+                    // The model's own download is the step while it comes in
+                    slug === 'transcribe' &&
+                    (speechModel.status === 'downloading' || speechModel.status === 'preparing')
+                        ? {
+                              label:
+                                  speechModel.status === 'preparing'
+                                      ? 'Starting the speech model'
+                                      : `Downloading the speech model · ${Math.round(speechModel.progress * 100)}%`,
+                              done:
+                                  speechModel.status === 'preparing'
+                                      ? undefined
+                                      : speechModel.progress,
+                          }
+                        : step
+                }
                 label={
                     working ? 'Processing local media' : 'Choose a file and select ' + verb + '.'
                 }
