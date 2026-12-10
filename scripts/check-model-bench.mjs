@@ -1,6 +1,7 @@
 // Checks the model bench's reply parsing and scoring: node scripts/check-model-bench.mjs
 import assert from 'node:assert/strict';
 const { parseCalls, score } = await import('../src/dev/model-bench/score.ts');
+const { fillSettings, splitSteps } = await import('../src/dev/model-bench/rules.ts');
 
 const rotate = {
     name: 'image_rotate',
@@ -98,4 +99,85 @@ assert.equal(
 const none = { answers: [[]] };
 assert.equal(score(none, 'Sorry, I can’t translate files.', 'lfm', actions).settings, true);
 assert.equal(score(none, lfm('image_rotate()'), 'lfm', actions).action, false);
-console.log('model bench scoring: ok');
+
+// The model-free setup: settings read from the request with the action's own schema
+const num = (description, minimum, maximum) => ({ type: 'number', description, minimum, maximum });
+const choice = (description, ...values) => ({ type: 'string', description, enum: values });
+const text = (description) => ({ type: 'string', description });
+const action = (properties) => ({ parameters: { properties } });
+const flip = action({
+    flipX: choice('Mirror horizontally', 'Off', 'On'),
+    flipY: choice('Mirror vertically', 'Off', 'On'),
+});
+assert.deepEqual(fillSettings('flip this picture vertically', flip), { flipY: 'On', flipX: 'Off' });
+const rotateAll = action({ angle: num('Rotation (°)', -180, 180) });
+assert.deepEqual(fillSettings('turn it 90 degrees counterclockwise', rotateAll), { angle: -90 });
+const watermark = action({
+    text: text('Watermark text'),
+    opacity: num('Opacity (%)', 0, 100),
+    repeat: choice('Repeat across image', 'Off', 'On'),
+});
+assert.deepEqual(
+    fillSettings('add a repeating watermark saying CONFIDENTIAL at 30% opacity', watermark),
+    {
+        text: 'CONFIDENTIAL',
+        opacity: 30,
+        repeat: 'On',
+    },
+);
+// A number inside quoted text stays text
+const caption = action({ text: text('Text'), fontSize: num('Font size (px)', 8, 256) });
+assert.deepEqual(fillSettings('add the caption "Sale 50% off" in a 64px font', caption), {
+    text: 'Sale 50% off',
+    fontSize: 64,
+});
+const pageRange = action({ range: text('Pages (e.g. 1-3, 7)') });
+assert.deepEqual(fillSettings('extract pages 2, 4 and 9', pageRange), { range: '2,4,9' });
+assert.deepEqual(fillSettings('keep pages 1 to 5', pageRange), { range: '1-5' });
+// A mode that is another setting's name follows from it; typos in choices
+const compress = action({
+    mode: choice('Compression', 'Lossless', 'Target size'),
+    target: choice('Target size', '1 MB', '2 MB'),
+});
+assert.deepEqual(fillSettings('compress it under 1 MB', compress), {
+    target: '1 MB',
+    mode: 'Target size',
+});
+const position = action({ position: choice('Position', 'Top left', 'Bottom right') });
+assert.deepEqual(fillSettings('numbers at the bottom rgiht', position), {
+    position: 'Bottom right',
+});
+const gif = action({
+    width: num('GIF width (px)', 32, 1024),
+    loop: choice('Loop animation', 'Off', 'On'),
+});
+assert.deepEqual(fillSettings("make a gif 300px wide that doesn't loop", gif), {
+    width: 300,
+    loop: 'Off',
+});
+const frame = action({ padding: num('Padding (px)', 0, 300), shadow: num('Shadow (px)', 0, 72) });
+assert.deepEqual(fillSettings('add a frame with no shadow', frame), { shadow: 0 });
+// Nothing stated: nothing set
+assert.deepEqual(fillSettings('rotate this', rotateAll), {});
+assert.deepEqual(
+    fillSettings(
+        'make my screenshot look nice with a frame and title bar',
+        action({ title: text('Window title') }),
+    ),
+    {},
+);
+
+// Steps: split before a verb or at "then", not between two settings
+assert.deepEqual(splitSteps('add a sepia tone, add film grain, then a vignette'), [
+    'add a sepia tone',
+    'add film grain',
+    'a vignette',
+]);
+assert.deepEqual(splitSteps('rotate these 90 degrees and convert them to webp'), [
+    'rotate these 90 degrees',
+    'convert them to webp',
+]);
+assert.deepEqual(splitSteps('set contrast to 80% and saturation to 120%'), [
+    'set contrast to 80% and saturation to 120%',
+]);
+console.log('model bench scoring and settings rules: ok');

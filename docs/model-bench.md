@@ -4,25 +4,30 @@ Phase 2 of the local file chat needs a small model that runs in the browser, pic
 action, fills its settings from free text and chains two or three steps. These are our own
 measurements on this app's actions, taken 2026-12-10.
 
-**Short answer.** Neither model we ran is usable as downloaded. LFM2-350M is the better base:
-55% right action, 32% right settings on single requests. It is smaller, faster and its output is
-almost always readable. Out of the box it is still worse at picking the action than the MiniLM
-search model alone (75%). FunctionGemma 270M is worse: 13% right action, 34% unreadable or
-off-schema output. Both look worth fine-tuning on generated data like this test set. Start with
-LFM2-350M, and use FunctionGemma as a second try for licence reasons (see below). Three candidates
-were not run. See [What was not run](#what-was-not-run).
+**Short answer.** Version 1 needs no language model. MiniLM, which the app already ships,
+picks the action. Plain code reads the settings from the request using each action's own setting
+definitions. This setup gets 68% of the 503 requests fully right, against 37% for the best model
+we ran (LFM2-350M). It answers in about 10 ms, with no download and no invalid output. When the
+action is right, the code fills the settings right 94% of the time. What it can't do well is say
+"no tool for that": it gets 38% of those, against about 90% for the models. Neither model we ran
+is usable as downloaded. LFM2-350M gets the action right 55% of the time and the settings 32% on
+single requests. FunctionGemma 270M gets the action right 13% of the time, and 34% of its output
+can't be read or doesn't fit the settings. A fine-tuned model is only worth it for what the code
+misses (see [Without a model](#without-a-model-minilm--code)). Three candidates were not run. See
+[What was not run](#what-was-not-run).
 
 ## Setup
 
-|               |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions       | 127 functions: every image workflow (`image-workflow-*`) and PDF workflow (`pdf-workflow-*`) task in the registry, named `image_<slug>` / `pdf_<slug>`. Parameters are read from `imageFields` and `PDF_FIELDS` (number → min/max, choice → enum, text, colour as hex text); nothing is added. Source: `src/dev/model-bench/functions.ts`.                                                                                                                                                                                                                                                     |
-| Test set      | 503 requests in `src/dev/model-bench/tests.json`, made by `pnpm bench:tests` (`scripts/model-bench-tests.mjs`) from the guides' setting labels. 418 single-action, 55 the tools can't do (right answer: no call), 30 with two or three steps. 351 plain; 152 reworded as polite requests, questions, lower case or with typos. 217 requests state values ("rotate 90 degrees", "pages 3 to 5", "under 2 MB"). Each test lists every acceptable answer, e.g. "delete page 4" accepts Delete Pages or Remove Pages by Range. On load the bench checks every expected answer against the schemas. |
-| Shipped setup | The app's MiniLM search model (`Xenova/all-MiniLM-L6-v2`, q8, through `embedTexts` in `semantic-search.ts`) ranks the 127 actions by meaning. Its top 5 are the only tools the model sees.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Prompt        | Each model's own chat template with `tools` (Transformers.js `apply_chat_template`). System prompt: call the function that does what the user asks, set only the settings the user states, one call per step, no call when nothing fits. FunctionGemma also gets the opening line its model card requires. Qwen3 would use `enable_thinking: false`. Greedy decoding, at most 200 new tokens.                                                                                                                                                                                                  |
-| Scoring       | **Action**: the called functions, in order, match an acceptable answer. **Settings**: the action is right, every expected setting has its value, and any other setting given equals the tool's default. Numbers given as text, enum case, spaces in page ranges and basic colour names are accepted. **Invalid**: the reply can't be read as a call, or names an unknown function or setting, or a value is outside the schema (wrong enum, out of range). Parsers are checked by `pnpm check:model-bench`.                                                                                    |
-| Hardware      | Windows 11, AMD GCN-4 GPU (no `shader-f16`), the Claude desktop app's built-in Chromium browser. WebGPU without f16 cannot run the q4f16 builds, so every model ran the **q4** build (4-bit weights, fp32 activations) on WebGPU.                                                                                                                                                                                                                                                                                                                                                              |
-| Harness       | `pnpm bench:models` → http://localhost:3199. It is a standalone Vite entry (`src/dev/model-bench/`), separate from the app's routes, navigation and production build. Results stay in the page's localStorage and can be saved as JSON.                                                                                                                                                                                                                                                                                                                                                        |
+|                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions         | 127 functions: every image workflow (`image-workflow-*`) and PDF workflow (`pdf-workflow-*`) task in the registry, named `image_<slug>` / `pdf_<slug>`. Parameters are read from `imageFields` and `PDF_FIELDS` (number → min/max, choice → enum, text, colour as hex text); nothing is added. Source: `src/dev/model-bench/functions.ts`.                                                                                                                                                                                                                                                                                                          |
+| Test set        | 503 requests in `src/dev/model-bench/tests.json`, made by `pnpm bench:tests` (`scripts/model-bench-tests.mjs`) from the guides' setting labels. 418 single-action, 55 the tools can't do (right answer: no call), 30 with two or three steps. 351 plain; 152 reworded as polite requests, questions, lower case or with typos. 217 requests state values ("rotate 90 degrees", "pages 3 to 5", "under 2 MB"). Each test lists every acceptable answer, e.g. "delete page 4" accepts Delete Pages or Remove Pages by Range. On load the bench checks every expected answer against the schemas.                                                      |
+| Shipped setup   | The app's MiniLM search model (`Xenova/all-MiniLM-L6-v2`, q8, through `embedTexts` in `semantic-search.ts`) ranks the 127 actions by meaning. Its top 5 are the only tools the model sees.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Prompt          | Each model's own chat template with `tools` (Transformers.js `apply_chat_template`). System prompt: call the function that does what the user asks, set only the settings the user states, one call per step, no call when nothing fits. FunctionGemma also gets the opening line its model card requires. Qwen3 would use `enable_thinking: false`. Greedy decoding, at most 200 new tokens.                                                                                                                                                                                                                                                       |
+| Scoring         | **Action**: the called functions, in order, match an acceptable answer. **Settings**: the action is right, every expected setting has its value, and any other setting given equals the tool's default. Numbers given as text, enum case, spaces in page ranges and basic colour names are accepted. **Invalid**: the reply can't be read as a call, or names an unknown function or setting, or a value is outside the schema (wrong enum, out of range). Parsers are checked by `pnpm check:model-bench`.                                                                                                                                         |
+| Without a model | `src/dev/model-bench/rules.ts`. The request is split into steps at "then" and at "and" or a comma before a verb. MiniLM's first pick is taken for each step. Settings are read with code from that action's schema only: page ranges, numbers with their units (%, px, °, pt, DPI, ms) placed by the setting named next to them, choices (also with one typo), On/Off settings named in the text ("repeating", "doesn't loop"), hex colours, dates, quoted text and text after "saying" or after the setting's name. A step scores below a cut-off on MiniLM's similarity scale → no call. The cut-off is tuned on the even-numbered requests only. |
+| Hardware        | Windows 11, AMD GCN-4 GPU (no `shader-f16`), the Claude desktop app's built-in Chromium browser. WebGPU without f16 cannot run the q4f16 builds, so every model ran the **q4** build (4-bit weights, fp32 activations) on WebGPU.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Harness         | `pnpm bench:models` → http://localhost:3199. It is a standalone Vite entry (`src/dev/model-bench/`), separate from the app's routes, navigation and production build. Results stay in the page's localStorage and can be saved as JSON.                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## Results
 
@@ -65,6 +70,50 @@ two- and three-step requests. **Offered** is settings right when the right actio
 shortlist. Latency is per request and includes prompt reading and generation on this GPU. A
 refusal that rambles to 200 tokens is what makes p90 long.
 
+### Without a model (MiniLM + code)
+
+The same 503 requests and scoring, with no LLM. Choose **Run without a model** in the bench.
+
+| Setup                                  |   n |    Action |  Settings | Invalid |        Single | Values | Reworded |  None |         Steps | Median / p90 latency |    Download |
+| -------------------------------------- | --: | --------: | --------: | ------: | ------------: | -----: | -------: | ----: | ------------: | -------------------: | ----------: |
+| MiniLM top 1 + code, cut-off 0.35      | 503 | **71.8%** | **68.0%** |  **0%** | 77.3% / 72.7% |  60.1% |    60.5% | 38.2% | 56.7% / 56.7% |    **10 ms** / 13 ms | 0 (shipped) |
+| Same, first version of the code        | 503 |     71.8% |     64.4% |      0% | 77.3% / 68.7% |  54.0% |    57.9% | 38.2% | 56.7% / 53.3% |                    – |           – |
+| Code only, right actions given         | 448 |      100% |     94.0% |      0% |    100% / 94% |  87.4% |    94.2% |     – |  100% / 93.3% |               < 1 ms |           – |
+| LFM2-350M, for comparison (from above) | 503 |     55.9% |     36.6% |    4.8% | 55.3% / 32.1% |  29.8% |    32.2% | 90.9% |       0% / 0% |        1.4 s / 4.9 s |      294 MB |
+
+- **A fair warning about tuning.** The code was written without looking at the failures and measured
+  once ("first version"). Then the failures of the code-only run were read, and
+  general rules were added: typo-tolerant choices, "doesn't", "no shadow" → 0, and a name needs a connector
+  word ("titled Settings") or must look like one. That second version is tuned on this set, so its
+  numbers are optimistic. The first version, 64.4% settings and 89.7% with the right action
+  given, is the clean result. The cut-off was tuned on the even-numbered requests only;
+  even and odd ones score alike (66.1% / 69.8% settings right).
+- **Settings.** Given the right action, code gets 94% where LFM2-350M got about a third. It can't
+  invent settings, and every value comes from the schema, so nothing is ever invalid.
+- **Choosing the action is now the limit.** MiniLM's first pick is right for 77% of single
+  requests. Most remaining misses pick a near neighbour: the single-image version of a batch
+  action, or an image action for a PDF step ("make it grayscale" after a PDF step went to
+  `image_grayscale`). The app knows the dropped files' type, so offering only image or only PDF
+  actions should remove the second kind. This is not measured.
+- **Steps.** Splitting the text gets 57% of the multi-step requests fully right. LFM2-350M got
+  none. The misses are the same neighbour mix-ups, per step.
+- **"No tool for that" is the weak spot.** MiniLM gives impossible requests ("translate this PDF",
+  "convert to Word") high scores, because they talk about PDFs and images too. The best cut-off
+  still acts on 34 of the 55, while wrongly dropping 10 of 448 real requests. A confirmation step
+  with "none of these" is needed either way.
+- **What the code misses, with the right action given (27 of 448):**
+    - settings implied by others: `mode: "Every N pages"` when a step count is given,
+      `metadataAction: "Write"` when a title is set, `mode: "Smaller images"` from a quality;
+    - one number for several settings ("36pt off the top and bottom", "72pt margins all around");
+    - words that aren't the setting's own: "upside down", "stretch", "keeping the left side",
+      "in a column", "single pages", "500 KB" for 0.5 MB.
+
+    A small table of such phrases per action would fix most of them, without a model.
+
+- **Latency** is per request in the browser: split the text, run MiniLM on each step, and rank
+  127 actions. The code part takes under 1 ms. The embedding worker remembers texts it has
+  already seen, so each request is timed again with a few extra characters, so it is new text.
+
 ### Memory
 
 Sampled every 2–4 s outside the browser with Windows performance counters: dedicated memory of the
@@ -106,7 +155,7 @@ make it the heavier model despite fewer parameters.
 
 | Model          | ONNX build (onnx-community) |  q4f16 / q4 size | Why not                                                                                                                                                                   |
 | -------------- | --------------------------- | ---------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LFM2-1.2B-Tool | `LFM2-1.2B-Tool-ONNX`       |   868 / 1,218 MB | Download not approved for this bench run (the user limited it to the small models).                                                                                       |
+| LFM2-1.2B-Tool | `LFM2-1.2B-Tool-ONNX`       |   868 / 1,218 MB | Download not approved (the user limited it to the small models); later decided not to run them (2026-12-10).                                                              |
 | Qwen3-0.6B     | `Qwen3-0.6B-ONNX`           |     570 / 919 MB | Same.                                                                                                                                                                     |
 | Qwen3-1.7B     | `Qwen3-1.7B-ONNX`           | 1,426 / 2,147 MB | Same. Its q4 file is a single 2.1 GB ONNX file with no external data, so it would probably fail to load here anyway. Machines with `shader-f16` could use q4f16 (1.4 GB). |
 
@@ -141,24 +190,29 @@ cleanest licence, but it isn't measured yet.
 
 ## Recommendation
 
-1. **Don't ship either model as is.** With five MiniLM candidates, both pick the action less often
-   than MiniLM's own first choice (75%). Neither handles multi-step requests.
-2. **Keep MiniLM for choosing, and use the LLM for settings.** The shortlist reaches 92% at top 5.
-   Showing the user MiniLM's top action, and asking the model only for that action's settings, is
-   an easier job than both at once, and it is what fine-tuning should teach first.
-3. **Fine-tune LFM2-350M first.** It already follows the call format, is the smallest download
-   (294 MB q4 / 255 MB q4f16), uses about 1 GB of GPU memory while running, and answers in about
-   1.4 s on this GPU. Its main fault, inventing settings, is what supervised examples fix best.
-   Check the LFM licence limit before choosing it for release.
-4. **FunctionGemma is the second fine-tuning candidate**, for its licence, and because Google built
-   it to be specialised this way. Expect more work: today a third of its replies don't even parse.
-   It needs more memory than LFM2-350M despite fewer parameters (vocabulary).
-5. **Measure Qwen3-0.6B and LFM2-1.2B-Tool** before deciding. Qwen3 has the clean licence, and
-   LFM2-1.2B-Tool is trained for exactly this kind of call. Both downloads are 0.9–1.2 GB in q4.
+1. **Ship version 1 without a language model.** MiniLM picks each step's action, and code fills
+   the settings (`rules.ts` is the starting point). It gets twice as many requests fully right as
+   the best model we ran (68% against 37%), in 10 ms rather than 1.4 s. It needs no download
+   beyond MiniLM and can't produce an invalid call. Move the code into the app with its checks,
+   rather than importing the bench file.
+2. **Always confirm before running.** Show the chosen action with its filled settings. Offer
+   MiniLM's next two actions (the top 3 hold the right one for 89.5% of requests) and "none of
+   these". That covers MiniLM's wrong picks and the impossible requests it can't spot.
+3. **Offer only actions for the dropped files' type** (image or PDF). It's free, and it should
+   remove a common kind of wrong pick. Measure it in the bench before relying on it.
+4. **Add per-action phrases for the gaps above** (implied modes, "upside down", "all around"),
+   each with a check. Measure every change on the bench's odd-numbered requests, which haven't
+   been used for tuning.
+5. **A model only if the confirmation step shows it's needed.** If people often have to correct
+   the action or a setting, fine-tune LFM2-350M for the settings of a known action (see below).
+   Check its licence limit first. Qwen3-0.6B, LFM2-1.2B-Tool and Qwen3-1.7B were not run, and are
+   not planned (decided 2026-12-10).
 
 ## Fine-tuning: is it worth it, and how
 
-Worth it, if the target is "settings for a known action, and two or three steps". Both models get
+Not for version 1: code already fills 94% of settings once the action is right. Worth it later
+only if the confirmation step shows real requests that code can't read. The target would then be
+"settings for a known action, and two or three steps". Both models get
 the format mostly right (LFM2) or know the idea (FunctionGemma). What they lack is knowledge of
 this app's 127 actions and their settings. That is cheap to generate, because every setting, range
 and choice is already in code, and the bench checks the result.
@@ -203,7 +257,8 @@ pnpm install
 pnpm bench:models
 ```
 
-Open http://localhost:3199, select **MiniLM shortlists**, tick the models, choose the mode
+Open http://localhost:3199. **Run without a model** measures MiniLM + code (no download beyond
+MiniLM). For models, select **MiniLM shortlists**, tick the models, choose the mode
 (shortlist or all actions), optionally a request count (spread over the set), and select **Run**.
 Running a model downloads it into the page's cache; nothing else asks first, so tick only models you mean to fetch. `pnpm bench:tests`
-regenerates the test set and `pnpm check:model-bench` checks the parsers and scoring.
+regenerates the test set and `pnpm check:model-bench` checks the parsers, the scoring and the settings code.

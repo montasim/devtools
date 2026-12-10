@@ -6,7 +6,8 @@ import { embedTexts } from '@/features/ai/semantic-search';
 
 import type { BenchIn, BenchOut } from './bench.worker';
 import { ACTION_BY_NAME, ACTIONS, asTools, shortlistText, type Action } from './functions';
-import { checkTests, type Format, score, type Score, type Test } from './score';
+import { fillSettings, splitSteps } from './rules';
+import { type Call, checkTests, type Format, score, type Score, type Test } from './score';
 import testSet from './tests.json';
 
 const tests = testSet as Test[];
@@ -123,26 +124,36 @@ async function detect() {
 
 // ── Shortlist: the shipped MiniLM model ranks the actions by meaning
 
+const DIM = 384;
+let actionVectors: Float32Array | null = null;
+/** Actions by meaning for each text, best first, with MiniLM's cosine score. */
+async function rank(texts: string[]) {
+    actionVectors ??= await embedTexts(ACTIONS.map(shortlistText));
+    const av = actionVectors;
+    const tv = await embedTexts(texts);
+    return texts.map((_, i) =>
+        ACTIONS.map((a, k) => {
+            let s = 0;
+            for (let d = 0; d < DIM; d++) s += tv[i * DIM + d] * av[k * DIM + d];
+            return { name: a.name, score: s };
+        })
+            .sort((x, y) => y.score - x.score)
+            .slice(0, 12),
+    );
+}
+
 let shortlists: Map<number, string[]> | null = null;
 async function makeShortlists() {
     if (shortlists) return shortlists;
     log('MiniLM: embedding the actions and the requests…');
-    const texts = ACTIONS.map(shortlistText);
-    const av = await embedTexts(texts);
-    const tv = await embedTexts(tests.map((t) => t.text));
-    const DIM = 384;
+    const ranked = await rank(tests.map((t) => t.text));
     const map = new Map<number, string[]>();
-    tests.forEach((t, i) => {
-        const scored = ACTIONS.map((a, k) => {
-            let s = 0;
-            for (let d = 0; d < DIM; d++) s += tv[i * DIM + d] * av[k * DIM + d];
-            return [a.name, s] as const;
-        }).sort((x, y) => y[1] - x[1]);
+    tests.forEach((t, i) =>
         map.set(
             t.id,
-            scored.slice(0, 12).map(([name]) => name),
-        );
-    });
+            ranked[i].map((r) => r.name),
+        ),
+    );
     shortlists = map;
     const needs = tests.filter((t) => t.kind !== 'none');
     const recall = (k: number) =>
@@ -253,6 +264,125 @@ async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number, 
     render();
 }
 
+// ── The model-free setup: MiniLM picks each step's action, code fills its settings
+
+const asReply = (calls: Call[]) =>
+    calls
+        .map((c) => `<tool_call>${JSON.stringify({ name: c.name, arguments: c.args })}</tool_call>`)
+        .join('');
+const isDev = (t: Test) => t.id % 2 === 0;
+
+/**
+ * Splits each request into steps, lets MiniLM pick each step's action and fills its settings with
+ * code. A step whose best MiniLM score is under the cut-off gets no action; the cut-off is chosen
+ * on the even-numbered requests only, so the odd ones show how it does on requests it wasn't tuned on.
+ */
+async function runRules() {
+    const lists = await makeShortlists();
+    log('No model: splitting, ranking and filling settings…');
+    const steps: {
+        test: Test;
+        ms: number;
+        parts: { text: string; name: string; score: number; args: Call['args'] }[];
+    }[] = [];
+    for (const t of tests) {
+        let parts = splitSteps(t.text);
+        let ranked = await rank(parts);
+        // Two steps landing on the same action were one step ("crop it and keep the left side")
+        if (parts.length > 1 && new Set(ranked.map((r) => r[0].name)).size < parts.length) {
+            parts = [t.text];
+            ranked = await rank(parts);
+        }
+        steps.push({
+            test: t,
+            ms: 0,
+            parts: parts.map((text, i) => {
+                const { name, score } = ranked[i][0];
+                return { text, name, score, args: fillSettings(text, ACTION_BY_NAME.get(name)!) };
+            }),
+        });
+        $('progress').textContent = `no model: ${steps.length}/${tests.length}`;
+    }
+    // The embedding worker keeps texts it has seen (the shortlist embedded these), so time each
+    // request again as text it hasn't seen
+    for (const [i, s] of steps.entries()) {
+        const text = `${s.test.text} ${i}`;
+        const t0 = performance.now();
+        const parts = splitSteps(text);
+        const ranked = await rank(parts);
+        parts.forEach((part, j) => fillSettings(part, ACTION_BY_NAME.get(ranked[j][0].name)!));
+        s.ms = performance.now() - t0;
+    }
+    const callsAt = (cut: number, s: (typeof steps)[number]) =>
+        s.parts.filter((p) => p.score >= cut).map((p) => ({ name: p.name, args: p.args }));
+    // Cut-off: the one that gets most dev requests' "act or not" right
+    const dev = steps.filter((s) => isDev(s.test));
+    let cut = 0;
+    let best = -1;
+    for (let c = 0.1; c <= 0.8; c += 0.005) {
+        const right = dev.filter(
+            (s) => callsAt(c, s).length > 0 === (s.test.kind !== 'none'),
+        ).length;
+        if (right > best) [best, cut] = [right, c];
+    }
+    const rows: Row[] = steps.map((s) => {
+        const reply = asReply(callsAt(cut, s));
+        return {
+            id: s.test.id,
+            reply,
+            ms: s.ms,
+            promptTokens: 0,
+            newTokens: 0,
+            offered: offeredFor(s.test, lists.get(s.test.id)!.slice(0, SHORTLIST)),
+            ...score(s.test, reply, 'qwen', ACTION_BY_NAME),
+        };
+    });
+    // Code alone: the right actions given, only the settings filled by code
+    const oracle: Row[] = tests
+        .filter((t) => t.kind !== 'none')
+        .map((t) => {
+            const answer = t.answers[0];
+            const parts = splitSteps(t.text);
+            const texts = parts.length === answer.length ? parts : answer.map(() => t.text);
+            const reply = asReply(
+                answer.map((c, i) => ({
+                    name: c.name,
+                    args: fillSettings(texts[i], ACTION_BY_NAME.get(c.name)!),
+                })),
+            );
+            return {
+                id: t.id,
+                reply,
+                ms: 0,
+                promptTokens: 0,
+                newTokens: 0,
+                offered: true,
+                ...score(t, reply, 'qwen', ACTION_BY_NAME),
+            };
+        });
+    const base = {
+        model: 'no model',
+        repo: 'MiniLM + code',
+        dtype: '',
+        device: 'wasm/webgpu',
+        loadMs: 0,
+        downloadMb: 0,
+    };
+    store({ ...base, mode: `MiniLM top 1, cut-off ${cut.toFixed(3)}`, rows });
+    store({ ...base, mode: 'right actions given (code only)', rows: oracle });
+    log(`no model: done, cut-off ${cut.toFixed(3)} from ${dev.length} dev requests`);
+}
+
+function store(run: Run) {
+    const old = runs.findIndex(
+        (r) => r.model === run.model && r.mode.split(',')[0] === run.mode.split(',')[0],
+    );
+    if (old >= 0) runs.splice(old, 1);
+    runs.push(run);
+    save();
+    render();
+}
+
 /** n tests spread evenly over the set, so every kind and action family is in a short run. */
 const spread = <T>(xs: T[], n: number) =>
     Array.from(
@@ -304,6 +434,10 @@ export function summary(run: Run) {
             'settings',
         )}`,
         whenOffered: rate(offered, 'settings'),
+        devHeldOut: `${rate(of(isDev), 'settings')} / ${rate(
+            of((t) => !isDev(t)),
+            'settings',
+        )}`,
         medianMs: Math.round(
             quantile(
                 run.rows.map((r) => r.ms),
@@ -376,12 +510,25 @@ $<HTMLButtonElement>('run').onclick = async () => {
     log('done');
 };
 $<HTMLButtonElement>('download').onclick = download;
+$<HTMLButtonElement>('rules').onclick = () => void runRules().catch((e) => log(String(e)));
 $<HTMLButtonElement>('clear').onclick = () => {
     runs.length = 0;
     save();
     render();
 };
 // For reading results from the console or a script
-Object.assign(window, { bench: { runs, summary, tests, ACTIONS, asTools } });
+Object.assign(window, {
+    bench: {
+        runs,
+        summary,
+        tests,
+        ACTIONS,
+        asTools,
+        fillSettings,
+        splitSteps,
+        ACTION_BY_NAME,
+        rank,
+    },
+});
 void detect();
 render();
