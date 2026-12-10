@@ -7,4 +7,6 @@ export default defineConfig({
     resolve: { tsconfigPaths: true },
     server: { port: 3199, strictPort: true },
     worker: { format: 'es' },
+    // Found only when a worker starts: optimizing it then reloads the page mid-run
+    optimizeDeps: { include: ['@huggingface/transformers'] },
 });

@@ -2,8 +2,6 @@
  * Dev-only bench for small tool-calling models on the image and PDF actions.
  * Run: pnpm bench:models → http://localhost:3199. Not part of the app's routes or build.
  */
-import { cacheBytes } from '@/features/ai/model-cache';
-import { MODEL_CACHE } from '@/features/ai/runtime';
 import { embedTexts } from '@/features/ai/semantic-search';
 
 import type { BenchIn, BenchOut } from './bench.worker';
@@ -96,7 +94,8 @@ interface Run {
     device: string;
     mode: string;
     loadMs: number;
-    cachedMb: number;
+    /** What the loader fetched (model, tokenizer, config); the weights' .onnx_data isn't kept in the Cache API. */
+    downloadMb: number;
     rows: Row[];
     error?: string;
 }
@@ -166,15 +165,17 @@ function startWorker() {
     return new Worker(new URL('./bench.worker.ts', import.meta.url), { type: 'module' });
 }
 
-async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number) {
+/** own: only the model card's own system line, without the bench's instructions. */
+async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number, own: boolean) {
+    const system = own && c.system ? c.system : c.system ? `${c.system}\n${SYSTEM}` : SYSTEM;
     const run: Run = {
         model: c.id,
         repo: c.repo,
         dtype,
         device,
-        mode,
+        mode: own && c.system ? mode + ', own prompt' : mode,
         loadMs: 0,
-        cachedMb: 0,
+        downloadMb: 0,
         rows: [],
     };
     const lists = mode === 'shortlist' ? await makeShortlists() : null;
@@ -186,10 +187,11 @@ async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number) 
     let failed: (e: Error) => void;
     const ready = new Promise<number>((res, rej) => ((loaded = res), (failed = rej)));
     worker.onmessage = ({ data }: MessageEvent<BenchOut>) => {
-        if (data.type === 'progress')
+        if (data.type === 'progress') {
+            run.downloadMb = data.total / 1e6;
             $('progress').textContent =
                 `${c.id}: ${((data.loaded / data.total) * 100).toFixed(0)}% of ${(data.total / 1e6).toFixed(0)} MB`;
-        else if (data.type === 'loaded') loaded(data.ms);
+        } else if (data.type === 'loaded') loaded(data.ms);
         else if (data.type === 'error' && data.seq === undefined) failed(new Error(data.message));
         else if ('seq' in data && data.seq !== undefined) waits.get(data.seq)?.(data);
     };
@@ -202,7 +204,7 @@ async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number) 
                 type: 'run',
                 seq: id,
                 messages: [
-                    { role: 'system', content: c.system ? `${c.system}\n${SYSTEM}` : SYSTEM },
+                    { role: 'system', content: system },
                     { role: 'user', content: text },
                 ],
                 tools: asTools(actions),
@@ -214,9 +216,9 @@ async function runModel(c: Candidate, mode: 'shortlist' | 'all', limit: number) 
         log(`${c.id}: loading ${c.repo} (${dtype}, ${device})`);
         worker.postMessage({ type: 'load', repo: c.repo, dtype, device } satisfies BenchIn);
         run.loadMs = await ready;
-        run.cachedMb = (await cacheBytes(MODEL_CACHE, (u) => u.includes(c.repo))) / 1e6;
+
         log(
-            `${c.id}: loaded in ${(run.loadMs / 1000).toFixed(1)} s, ${run.cachedMb.toFixed(0)} MB cached`,
+            `${c.id}: loaded in ${(run.loadMs / 1000).toFixed(1)} s, ${run.downloadMb.toFixed(0)} MB fetched`,
         );
         await ask(ACTIONS.slice(0, SHORTLIST), 'rotate this image'); // warm-up: shader compile
         for (const t of chosen) {
@@ -321,7 +323,7 @@ export function summary(run: Run) {
             ),
         ),
         loadS: +(run.loadMs / 1000).toFixed(1),
-        cachedMb: Math.round(run.cachedMb),
+        downloadMb: Math.round(run.downloadMb),
         error: run.error ?? '',
     };
 }
@@ -369,7 +371,8 @@ $<HTMLButtonElement>('run').onclick = async () => {
     );
     const mode = $<HTMLSelectElement>('mode').value as 'shortlist' | 'all';
     const limit = Number($<HTMLInputElement>('limit').value) || 0;
-    for (const c of CANDIDATES.filter((c) => ids.includes(c.id))) await runModel(c, mode, limit);
+    for (const c of CANDIDATES.filter((c) => ids.includes(c.id)))
+        await runModel(c, mode, limit, $<HTMLSelectElement>('prompt').value === 'own');
     log('done');
 };
 $<HTMLButtonElement>('download').onclick = download;

@@ -54,6 +54,10 @@
                 <option value="shortlist">Shortlist: top 5 from MiniLM</option>
                 <option value="all">All actions</option>
             </select>
+            <select id="prompt">
+                <option value="bench">Bench system prompt</option>
+                <option value="own">Model card line only</option>
+            </select>
             <input id="limit" type="number" min="0" placeholder="Requests (0 = all)" />
             <button id="run">Run</button>
             <button id="download">Download results</button>
