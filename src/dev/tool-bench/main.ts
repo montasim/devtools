@@ -10,6 +10,7 @@ import { checkSearchModel, embedTexts, useSearchModel } from '@/features/ai/sema
 
 import oldTests from '../model-bench/tests.json';
 import catalogue from './catalogue.json';
+import { mixedMessages, splitMessage } from './mixed';
 import { narrow } from './narrow';
 import { actionsFor, settingsScore, type Task, type Test } from './task-actions';
 import noneTests from './none.json';
@@ -279,6 +280,76 @@ async function runAll() {
         results.engines = { loadFailed: (err as Error).message };
     }
     log(`\nengines: ${JSON.stringify(results.engines).slice(0, 400)}`);
+    // ── Request and input in one message: split it, then route as above (described, narrowed)
+    {
+        const asText = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
+        const cases: { t: Test; shape: string; message: string }[] = [];
+        for (const t of tests) {
+            if (t.a != null) continue; // compare: two inputs, pasted apart
+            if (t.input == null) cases.push({ t, shape: 'no input', message: t.request });
+            else
+                for (const m of mixedMessages(t.request, asText(t.input)))
+                    cases.push({ t, shape: m.shape, message: m.message });
+        }
+        const splits = cases.map((c) => splitMessage(c.message));
+        const [splitVecs, wholeVecs] = [
+            await vectors(splits.map((x) => x.request || x.input)),
+            await vectors(cases.map((c) => c.message)),
+        ];
+        const by: Record<string, Record<string, [number, number, number]>> = {};
+        const score = (
+            vecs: Float32Array,
+            q: number,
+            ids: number[],
+            t: Test,
+            how: string,
+            shape: string,
+        ) => {
+            const ranked = ids
+                .map((i) => ({ i, score: dot(vecs, q, taskVecs.described, i) }))
+                .sort((a, b) => b.score - a.score);
+            const ok = new Set([t.id, ...t.alsoOk]);
+            for (const k of [shape, 'all']) {
+                by[how] ??= {};
+                const row = (by[how][k] ??= [0, 0, 0]);
+                row[0] += +ok.has(tasks[ranked[0]?.i]?.id);
+                row[1] += +ranked.slice(0, 3).some((x) => ok.has(tasks[x.i].id));
+                row[2]++;
+            }
+        };
+        cases.forEach((c, q) => {
+            const all = tasks.map((_, i) => i);
+            score(wholeVecs, q, all, c.t, 'whole message, all tasks', c.shape);
+            score(
+                wholeVecs,
+                q,
+                narrow(tasks, splits[q].input || null),
+                c.t,
+                'whole message, narrowed by split input',
+                c.shape,
+            );
+            score(
+                splitVecs,
+                q,
+                narrow(tasks, splits[q].input || null),
+                c.t,
+                'split request, narrowed by split input',
+                c.shape,
+            );
+        });
+        results.mixed = Object.fromEntries(
+            Object.entries(by).map(([how, rows]) => [
+                how,
+                Object.fromEntries(
+                    Object.entries(rows).map(([k, [a, b, n]]) => [
+                        k,
+                        `${pct(a, n)} / ${pct(b, n)} of ${n}`,
+                    ]),
+                ),
+            ]),
+        );
+        log(`\nmixed (top 1 / top 3): ${JSON.stringify(results.mixed, null, 1)}`);
+    }
     log('\ndone: window.results');
 }
 
