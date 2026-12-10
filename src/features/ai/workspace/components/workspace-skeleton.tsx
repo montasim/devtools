@@ -44,11 +44,18 @@ export function WorkspaceSkeleton() {
                             <span className="sk h-3 w-2/3 rounded-full" />
                         </div>
                     </div>
-                    <div className="shrink-0 border-t border-slate-200 p-3 dark:border-white/10">
-                        <div className="mx-auto flex max-w-3xl gap-2">
-                            <span className="sk size-8 shrink-0 rounded-lg" />
-                            <span className="sk h-8 flex-1 rounded-lg" />
-                            <span className="sk h-8 w-20 shrink-0 rounded-lg" />
+                    <div className="shrink-0 px-3 pt-1 pb-2 sm:px-5">
+                        <div className="mx-auto grid max-w-3xl rounded-2xl border border-slate-200 dark:border-white/15">
+                            <div className="flex min-h-12 items-start px-4 pt-3 pb-1">
+                                <span className="sk mt-1 h-3.5 w-64 max-w-full rounded-full" />
+                            </div>
+                            <div className="flex items-center justify-between px-2 pb-2">
+                                <span className="sk size-8 rounded-full" />
+                                <span className="sk size-8 rounded-full" />
+                            </div>
+                        </div>
+                        <div className="mx-auto mt-1.5 flex h-4 max-w-3xl justify-center">
+                            <span className="sk h-3 w-72 max-w-full rounded-full" />
                         </div>
                     </div>
                 </div>

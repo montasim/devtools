@@ -1,4 +1,9 @@
-import { ArrowRight01Icon, File01Icon, Image01Icon } from '@hugeicons/core-free-icons';
+import {
+    ArrowRight01Icon,
+    Cancel01Icon,
+    File01Icon,
+    Image01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
@@ -266,5 +271,48 @@ export function ResultCard({ message }: { message: Result }) {
                 onConfirm={download.confirm}
             />
         </div>
+    );
+}
+
+/** A file waiting in the message box: a thumbnail for an image, a name card for a PDF. */
+export function AttachmentTile({ file, onRemove }: { file: File; onRemove: () => void }) {
+    const url = useImageUrl(file.type.startsWith('image/') ? file : undefined);
+    return (
+        <span className="group relative block">
+            {file.type.startsWith('image/') ? (
+                url ? (
+                    <img
+                        src={url}
+                        alt={file.name}
+                        title={`${file.name} · ${sizeLabel(file.size)}`}
+                        className="size-14 rounded-xl border border-slate-200 object-cover dark:border-white/10"
+                    />
+                ) : (
+                    <span className="sk block size-14 rounded-xl" />
+                )
+            ) : (
+                <span className="flex h-14 max-w-56 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-2 dark:border-white/10 dark:bg-white/5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-500 text-white">
+                        <HugeiconsIcon icon={File01Icon} size={18} />
+                    </span>
+                    <span className="min-w-0">
+                        <span className="block truncate text-xs font-medium text-slate-800 dark:text-slate-100">
+                            {file.name}
+                        </span>
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">
+                            PDF · {sizeLabel(file.size)}
+                        </span>
+                    </span>
+                </span>
+            )}
+            <button
+                type="button"
+                aria-label={`Remove ${file.name}`}
+                onClick={onRemove}
+                className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-slate-900 text-white shadow-sm ring-2 ring-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-brand-500 dark:bg-white dark:text-slate-900 dark:ring-zinc-900"
+            >
+                <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2.5} />
+            </button>
+        </span>
     );
 }

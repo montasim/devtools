@@ -1,9 +1,7 @@
 import {
     AiChat02Icon,
     ArrowUp02Icon,
-    Attachment01Icon,
     BubbleChatIcon,
-    Cancel01Icon,
     Delete02Icon,
     PlusSignIcon,
     SparklesIcon,
@@ -41,7 +39,14 @@ import {
     type Message,
 } from '../chats';
 import { runSteps } from '../run';
-import { CARD_BOX, FileChip, optionOf, PlanCard, ResultCard } from './message-cards';
+import {
+    AttachmentTile,
+    CARD_BOX,
+    FileChip,
+    optionOf,
+    PlanCard,
+    ResultCard,
+} from './message-cards';
 
 export const WORKSPACE_CARD =
     'flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
@@ -86,6 +91,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [dragging, setDragging] = useState(false);
     const work = useRef<AbortController>(undefined);
     const picker = useRef<HTMLInputElement>(null);
+    const field = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
         void checkSearchModel({ warm: true });
@@ -532,37 +538,70 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         </div>
                     )}
                     <form
-                        className="shrink-0 border-t border-slate-200 p-3 dark:border-white/10"
+                        className="shrink-0 px-3 pt-1 pb-2 sm:px-5"
                         onSubmit={(event) => {
                             event.preventDefault();
                             void send();
                         }}
                     >
-                        <div className="mx-auto grid max-w-3xl gap-2">
+                        <div
+                            className="mx-auto grid max-w-3xl rounded-2xl border border-slate-200 bg-white shadow-soft transition-colors focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-white/15 dark:bg-zinc-900"
+                            onMouseDown={(event) => {
+                                // The whole box is the text field: a click on its padding types there too
+                                if (event.target === event.currentTarget) {
+                                    event.preventDefault();
+                                    field.current?.focus();
+                                }
+                            }}
+                        >
                             {attached.length > 0 && (
-                                <ul className="flex flex-wrap gap-2" aria-label="Attached files">
+                                <ul
+                                    className="flex flex-wrap gap-2 px-3 pt-3"
+                                    aria-label="Attached files"
+                                >
                                     {attached.map((file, index) => (
-                                        <li key={index} className="flex items-center gap-1">
-                                            <FileChip file={file} />
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-7"
-                                                aria-label={`Remove ${file.name}`}
-                                                onClick={() =>
+                                        <li key={index}>
+                                            <AttachmentTile
+                                                file={file}
+                                                onRemove={() =>
                                                     setAttached(
                                                         attached.filter((_, i) => i !== index),
                                                     )
                                                 }
-                                            >
-                                                <HugeiconsIcon icon={Cancel01Icon} size={14} />
-                                            </Button>
+                                            />
                                         </li>
                                     ))}
                                 </ul>
                             )}
-                            <div className="flex items-end gap-2">
+                            <label htmlFor="workspace-request" className="sr-only">
+                                Say what to do
+                            </label>
+                            <textarea
+                                ref={field}
+                                id="workspace-request"
+                                value={text}
+                                rows={1}
+                                maxLength={300}
+                                placeholder={
+                                    messages.length
+                                        ? 'Say what to do next…'
+                                        : 'Attach an image or PDF, then say what to do…'
+                                }
+                                onChange={(event) => setText(event.target.value)}
+                                onPaste={(event) => {
+                                    const files = [...event.clipboardData.files];
+                                    if (!files.length) return;
+                                    event.preventDefault();
+                                    attach(files);
+                                }}
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'Enter' || event.shiftKey) return;
+                                    event.preventDefault();
+                                    void send();
+                                }}
+                                className="field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent px-4 pt-3 pb-1 text-sm text-slate-900 outline-hidden placeholder:text-slate-400 dark:text-white"
+                            />
+                            <div className="flex items-center justify-between gap-2 px-2 pb-2">
                                 <input
                                     ref={picker}
                                     type="file"
@@ -576,59 +615,34 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                 />
                                 <Button
                                     type="button"
-                                    variant="outline"
+                                    variant="ghost"
                                     size="icon"
-                                    className="size-8 shrink-0"
+                                    className="size-8 rounded-full"
                                     aria-label="Attach an image or PDF"
                                     title="Attach an image or PDF"
                                     onClick={() => picker.current?.click()}
                                 >
-                                    <HugeiconsIcon icon={Attachment01Icon} size={16} />
+                                    <HugeiconsIcon icon={PlusSignIcon} size={18} />
                                 </Button>
-                                <label htmlFor="workspace-request" className="sr-only">
-                                    Say what to do
-                                </label>
-                                <textarea
-                                    id="workspace-request"
-                                    value={text}
-                                    rows={1}
-                                    maxLength={300}
-                                    placeholder={
-                                        messages.length
-                                            ? 'Say what to do next…'
-                                            : 'Attach a file, then say what to do…'
-                                    }
-                                    onChange={(event) => setText(event.target.value)}
-                                    onPaste={(event) => {
-                                        const files = [...event.clipboardData.files];
-                                        if (!files.length) return;
-                                        event.preventDefault();
-                                        attach(files);
-                                    }}
-                                    onKeyDown={(event) => {
-                                        if (event.key !== 'Enter' || event.shiftKey) return;
-                                        event.preventDefault();
-                                        void send();
-                                    }}
-                                    className="field-sizing-content max-h-40 min-h-8 min-w-0 flex-1 resize-none rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-hidden placeholder:text-slate-400 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:border-white/15 dark:bg-transparent dark:text-white"
-                                />
                                 {ready ? (
                                     <Button
                                         type="submit"
-                                        size="sm"
-                                        variant="primary"
-                                        className="shrink-0"
+                                        size="icon"
+                                        variant="ghost"
+                                        // Solid like the message bubbles; grey while there is nothing to send
+                                        className="size-8 rounded-full bg-brand-600 text-white hover:bg-brand-700 hover:text-white disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:hover:bg-slate-200 dark:bg-brand-500 dark:hover:bg-brand-400 dark:disabled:bg-white/10 dark:disabled:text-slate-400"
+                                        aria-label="Send"
+                                        title="Send (Enter)"
                                         disabled={busy || (!text.trim() && !attached.length)}
                                     >
-                                        <HugeiconsIcon icon={ArrowUp02Icon} />
-                                        Send
+                                        <HugeiconsIcon icon={ArrowUp02Icon} size={18} />
                                     </Button>
                                 ) : (
                                     <Button
                                         type="button"
                                         size="sm"
                                         variant="primary"
-                                        className="shrink-0"
+                                        className="rounded-full"
                                         onClick={downloadSearchModel}
                                         disabled={preparing || model.status === 'unsupported'}
                                     >
@@ -639,27 +653,27 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     </Button>
                                 )}
                             </div>
-                            {(problem || !ready) && (
-                                <p
-                                    className={cn(
-                                        'text-xs text-slate-600 dark:text-slate-400',
-                                        problem && 'text-rose-700 dark:text-rose-300',
-                                    )}
-                                    role="status"
-                                >
-                                    {problem ||
-                                        (model.status === 'unsupported'
-                                            ? 'This browser can’t run the on-device search model. The tools still work from the menu.'
-                                            : model.status === 'downloading'
-                                              ? `Downloading the search model… ${Math.round(model.progress * 100)}%`
-                                              : model.status === 'preparing'
-                                                ? 'Reading the tool list…'
-                                                : model.status === 'error'
-                                                  ? 'The download stopped. Try again.'
-                                                  : 'A small search model runs on this device to find the action. Your files and words stay here.')}
-                                </p>
-                            )}
                         </div>
+                        <p
+                            className={cn(
+                                'mx-auto mt-1.5 max-w-3xl text-center text-xs text-slate-500 dark:text-slate-400',
+                                problem && 'text-rose-700 dark:text-rose-300',
+                            )}
+                            role="status"
+                        >
+                            {problem ||
+                                (model.status === 'unsupported'
+                                    ? 'This browser can’t run the on-device search model. The tools still work from the menu.'
+                                    : model.status === 'downloading'
+                                      ? `Downloading the search model… ${Math.round(model.progress * 100)}%`
+                                      : model.status === 'preparing'
+                                        ? 'Reading the tool list…'
+                                        : model.status === 'error'
+                                          ? 'The download stopped. Try again.'
+                                          : ready
+                                            ? 'Runs on this device. You check each action before it runs.'
+                                            : 'A small search model runs on this device to find the action. Your files and words stay here.')}
+                        </p>
                     </form>
                 </section>
             </div>
