@@ -47,7 +47,7 @@ import {
     PlanCard,
     ResultCard,
 } from './message-cards';
-import { useVoiceInput } from './voice-input';
+import { useVoiceInput } from '@/features/ai/voice-input';
 
 export const WORKSPACE_CARD =
     'flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';

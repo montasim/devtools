@@ -1,5 +1,7 @@
 import { AiBadge } from '@/features/ai/ai-badge';
 import { isAiTask } from '@/features/ai/ai-tasks';
+import { useVoiceInput } from '@/features/ai/voice-input';
+import { cn } from '@/lib/utils';
 import { collectionLink } from '@/features/catalog/collections';
 import {
     ApiIcon,
@@ -568,6 +570,9 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
         }
     }, [typed, onlyMeaning, record]);
 
+    // Speaking replaces the query (a search is said again, not added to), without Whisper's full stop
+    const voice = useVoiceInput((said) => setQ(said.replace(/[.!?]+$/, '')), 'search');
+
     const offerMeaning =
         words.length >= 2 &&
         (model.status === 'absent' ||
@@ -577,6 +582,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            {voice.dialog}
             <DialogContent
                 showClose={false}
                 data-parts="custom"
@@ -592,7 +598,19 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                         placeholder="Search tools and saved items, or describe what you want to do…"
                         aria-label="Search everything"
                         autoFocus
+                        action={voice.button}
                     />
+                    {voice.status && (
+                        <p
+                            role="status"
+                            className={cn(
+                                'shrink-0 border-b border-slate-200 px-4 py-2 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300',
+                                voice.problem && 'text-rose-700 dark:text-rose-300',
+                            )}
+                        >
+                            {voice.status}
+                        </p>
+                    )}
                     <CommandList aria-label="Results">
                         <CommandEmpty>
                             <HugeiconsIcon

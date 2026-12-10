@@ -37,7 +37,7 @@ const canRecord = () =>
  * Speak a request instead of typing it. Whisper tiny turns it into text on this device; the
  * first click asks before downloading it. The words land in the message box to check and send.
  */
-export function useVoiceInput(onText: (text: string) => void) {
+export function useVoiceInput(onText: (text: string) => void, what = 'request') {
     const model = useModel('speech');
     const runtime = useModels((s) => s.runtime);
     const [voice, setVoice] = useState<Voice>('idle');
@@ -143,8 +143,8 @@ export function useVoiceInput(onText: (text: string) => void) {
                 voice === 'recording' &&
                     'bg-rose-600 text-white hover:bg-rose-700 hover:text-white dark:bg-rose-500 dark:hover:bg-rose-400',
             )}
-            aria-label={voice === 'recording' ? 'Stop and use what you said' : 'Speak your request'}
-            title={voice === 'recording' ? 'Stop' : 'Speak your request'}
+            aria-label={voice === 'recording' ? 'Stop and use what you said' : `Speak your ${what}`}
+            title={voice === 'recording' ? 'Stop' : `Speak your ${what}`}
             aria-pressed={voice === 'recording'}
             disabled={
                 voice === 'starting' || voice === 'transcribing' || model.status === 'downloading'
@@ -159,7 +159,7 @@ export function useVoiceInput(onText: (text: string) => void) {
         <Dialog open={asking} onOpenChange={setAsking}>
             <DialogContent className="w-[min(92vw,460px)]">
                 <DialogHeader icon={<HugeiconsIcon icon={Mic01Icon} size={20} />}>
-                    <DialogTitle>Speak your requests</DialogTitle>
+                    <DialogTitle>Speak instead of typing</DialogTitle>
                     <DialogDescription>
                         Voice typing needs the Speech to text model (Whisper tiny). It downloads
                         once, {downloadMb('speech', runtime)} MB, and runs on this device: your
