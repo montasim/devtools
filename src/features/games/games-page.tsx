@@ -48,6 +48,22 @@ export function GamesPage() {
 /** The trailer's thumbnail; the video itself loads only when asked for (privacy-enhanced player). */
 function Trailer({ game }: { game: Game }) {
     const [playing, setPlaying] = useState(false);
+    if (!game.trailer)
+        return (
+            <div
+                className="grid aspect-video w-full place-items-center"
+                style={{ backgroundColor: game.color }}
+            >
+                <img
+                    src={game.icon}
+                    alt=""
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    className="size-24 rounded-2xl shadow-md"
+                />
+            </div>
+        );
     if (playing)
         return (
             <iframe
@@ -156,7 +172,13 @@ function GameDetails({ game }: { game: Game }) {
                 <div className="ml-auto flex items-center gap-2">
                     <IconLink href={game.repo} label="Source on GitHub" icon={GithubIcon} />
                     <IconLink href={game.url} label="Game website" icon={Globe02Icon} />
-                    <IconLink href={game.details} label="Project page" icon={ArrowUpRight01Icon} />
+                    {game.details && (
+                        <IconLink
+                            href={game.details}
+                            label="Project page"
+                            icon={ArrowUpRight01Icon}
+                        />
+                    )}
                 </div>
             </div>
         </div>

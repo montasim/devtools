@@ -10,11 +10,11 @@ export interface Game {
     icon: string;
     /** The game's theme colour: behind the icon and while the game loads. */
     color: string;
-    /** YouTube id of the trailer. */
-    trailer: string;
+    /** YouTube id of the trailer; without one the card shows the icon on the theme colour. */
+    trailer?: string;
     repo: string;
-    /** The project page with the full story. */
-    details: string;
+    /** The project page with the full story, if there is one. */
+    details?: string;
     stores?: { label: string; href: string }[];
 }
 
@@ -62,6 +62,16 @@ export const GAMES: Game[] = [
         trailer: 'De5E9FUy4V4',
         repo: 'https://github.com/montasim/orbline',
         details: 'https://montasim.dev/projects/orbline',
+    },
+    {
+        id: 'ludo-mela',
+        name: 'Ludo Mela',
+        blurb: 'Classic Ludo for 2–4 players on one phone: roll, race and capture, with optional arrow shortcuts and a guided first game. Installs for offline play.',
+        tags: ['Board game', 'Multiplayer', 'Browser'],
+        url: 'https://ludo-mela.netlify.app/',
+        icon: 'https://ludo-mela.netlify.app/icon-512.png',
+        color: '#fbf6ee',
+        repo: 'https://github.com/montasim/ludo-mela',
     },
 ];
 

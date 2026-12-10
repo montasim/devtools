@@ -181,7 +181,9 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
             notes.push(
                 'The AI model downloads once and is kept on this device; Settings → AI models shows it and removes it.',
                 ...(slug === 'upscale'
-                    ? ['Upscaling takes images up to 0.25 megapixels, such as 500 × 500.']
+                    ? [
+                          'Upscaling works in parts and shows how many are done. Images over 0.5 megapixels, such as 700 × 700, are reduced to that size first, so the result is about 1 megapixel. Expect a few minutes at full size.',
+                      ]
                     : []),
                 ...(slug === 'ocr'
                     ? [
