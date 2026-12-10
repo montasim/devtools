@@ -9,7 +9,7 @@ export function WorkspaceSkeleton() {
             id="main"
             aria-busy="true"
             aria-label="Loading the AI workspace"
-            className="flex min-h-0 flex-1 flex-col"
+            className="flex min-h-0 flex-1 flex-col p-(--page-gutter)"
         >
             <div className={WORKSPACE_GRID}>
                 <div className={cn(WORKSPACE_CARD, 'max-lg:hidden')}>
