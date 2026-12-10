@@ -570,7 +570,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
         }
     }, [typed, onlyMeaning, record]);
 
-    // Speaking replaces the query (a search is said again, not added to), without Whisper's full stop
+    // Speaking replaces the query (a search is said again, not added to), without the closing full stop
     const voice = useVoiceInput((said) => setQ(said.replace(/[.!?]+$/, '')), 'search');
 
     const offerMeaning =

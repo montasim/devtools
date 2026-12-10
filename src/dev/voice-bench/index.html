@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Speech bench (dev)</title>
+        <style>
+            body {
+                font:
+                    14px/1.5 system-ui,
+                    sans-serif;
+                margin: 24px;
+                color: #172033;
+            }
+            button {
+                font: inherit;
+                height: 32px;
+                margin: 0 8px 8px 0;
+            }
+            table {
+                border-collapse: collapse;
+                font-size: 12px;
+                margin-top: 12px;
+            }
+            td,
+            th {
+                border: 1px solid #dde;
+                padding: 4px 8px;
+                text-align: left;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Speech bench (dev)</h1>
+        <div id="buttons"></div>
+        <p id="status">Pick a candidate. Each downloads its model on first run.</p>
+        <table id="results"></table>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

@@ -7,6 +7,7 @@ import {
     BlurIcon,
     FaceIdIcon,
     ImageUpscaleIcon,
+    Mic01Icon,
     ScanImageIcon,
     Settings02Icon,
     SparklesIcon,
@@ -71,6 +72,7 @@ const ICONS: Record<ModelId, IconSvgElement> = {
     depth: BlurIcon,
     upscale: ImageUpscaleIcon,
     speech: SpeechToTextIcon,
+    voice: Mic01Icon,
 };
 
 /** /settings: choices that belong to this browser. For now, the on-device AI models. */

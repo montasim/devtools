@@ -90,6 +90,16 @@ export const MODELS = {
         repo: 'onnx-community/whisper-tiny',
         task: 'automatic-speech-recognition',
     },
+    // Spoken requests: English, short. Measured in src/dev/voice-bench (docs/voice-bench.md): 10× faster than Whisper base at about its accuracy
+    voice: {
+        kind: 'transformers',
+        name: 'Voice typing',
+        about: 'Speak requests and searches (English)',
+        credit: 'Moonshine base (English)',
+        mb: 63,
+        repo: 'onnx-community/moonshine-base-ONNX',
+        task: 'automatic-speech-recognition',
+    },
 } satisfies Record<string, ModelInfo>;
 export type ModelId = keyof typeof MODELS;
 export const MODEL_IDS = Object.keys(MODELS) as ModelId[];

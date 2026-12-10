@@ -17,11 +17,13 @@ import {
     downloadMb,
     ensureModel,
     onDevice,
+    runModel,
     useModel,
     useModels,
 } from '@/features/ai/models';
 import { decodeAudio } from '@/features/media/audio-processing';
-import { SPEECH_RATE, transcribe } from '@/features/media/transcribe';
+import { SPEECH_RATE } from '@/features/media/transcribe';
+import { speechPieces } from '@/features/media/speech-pieces';
 import { clock } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
@@ -34,11 +36,11 @@ const canRecord = () =>
     typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
 /**
- * Speak a request instead of typing it. Whisper tiny turns it into text on this device; the
+ * Speak a request instead of typing it. Moonshine base (English) turns it into text on this device; the
  * first click asks before downloading it. The words land in the message box to check and send.
  */
 export function useVoiceInput(onText: (text: string) => void, what = 'request') {
-    const model = useModel('speech');
+    const model = useModel('voice');
     const runtime = useModels((s) => s.runtime);
     const [voice, setVoice] = useState<Voice>('idle');
     const [asking, setAsking] = useState(false);
@@ -48,7 +50,7 @@ export function useVoiceInput(onText: (text: string) => void, what = 'request') 
     const work = useRef<AbortController>(null);
 
     useEffect(() => {
-        void checkModel('speech');
+        void checkModel('voice');
         return () => {
             work.current?.abort();
             recorder.current?.stop();
@@ -90,8 +92,16 @@ export function useVoiceInput(onText: (text: string) => void, what = 'request') 
                     new Blob(chunks, { type: rec.mimeType }),
                     SPEECH_RATE,
                 );
-                const out = await transcribe(audio, {}, new File([], 'voice'), controller.signal);
-                if (out.text) onText(out.text);
+                const mono = audio.channels[0];
+                // Pieces of at most 28 s, cut at pauses; a request is usually one piece
+                let text = '';
+                for (const [from, to] of speechPieces(mono, SPEECH_RATE)) {
+                    const piece = await runModel<{ text: string }>('voice', mono.slice(from, to));
+                    controller.signal.throwIfAborted();
+                    text += ' ' + piece.text;
+                }
+                text = text.replace(/\s+/g, ' ').trim();
+                if (text) onText(text);
                 else setProblem('No speech heard. Try again, a little closer to the microphone.');
             } catch (e) {
                 if (!controller.signal.aborted)
@@ -115,7 +125,7 @@ export function useVoiceInput(onText: (text: string) => void, what = 'request') 
         setAsking(false);
         setProblem('');
         try {
-            await ensureModel('speech');
+            await ensureModel('voice');
             await record(); // they clicked the mic to speak: start as soon as it's here
         } catch {
             setProblem('The speech model download stopped. Try the microphone again.');
@@ -161,9 +171,9 @@ export function useVoiceInput(onText: (text: string) => void, what = 'request') 
                 <DialogHeader icon={<HugeiconsIcon icon={Mic01Icon} size={20} />}>
                     <DialogTitle>Speak instead of typing</DialogTitle>
                     <DialogDescription>
-                        Voice typing needs the Speech to text model (Whisper tiny). It downloads
-                        once, {downloadMb('speech', runtime)} MB, and runs on this device: your
-                        voice is never uploaded.
+                        Voice typing needs a speech model (Moonshine base, English). It downloads
+                        once, {downloadMb('voice', runtime)} MB, and runs on this device: your voice
+                        is never uploaded.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
@@ -173,7 +183,7 @@ export function useVoiceInput(onText: (text: string) => void, what = 'request') 
                         </Button>
                     </DialogClose>
                     <Button type="button" variant="primary" onClick={() => void download()}>
-                        Download ({downloadMb('speech', runtime)} MB)
+                        Download ({downloadMb('voice', runtime)} MB)
                     </Button>
                 </DialogFooter>
             </DialogContent>
