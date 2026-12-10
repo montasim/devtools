@@ -1,4 +1,4 @@
-import { Mic01Icon, StopIcon } from '@hugeicons/core-free-icons';
+import { Mic01Icon, SparklesIcon, StopIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -21,6 +21,12 @@ import {
     useModel,
     useModels,
 } from '@/features/ai/models';
+import {
+    downloadSearchModel,
+    SEARCH_MODEL_MB,
+    searchDownloadMb,
+    useSearchModel,
+} from '@/features/ai/semantic-search';
 import { decodeAudio } from '@/features/media/audio-processing';
 import { SPEECH_RATE } from '@/features/media/transcribe';
 import { speechPieces } from '@/features/media/speech-pieces';
@@ -105,6 +111,8 @@ interface VoiceHandlers {
     onStart?: () => void;
     /** The words so far while listening (`final` false), then once more when done ('' if none). */
     onText: (text: string, final: boolean) => void;
+    /** Search: spoken searches are sentences, so offer the search-by-meaning model in the same download. */
+    withSearch?: boolean;
 }
 
 /**
@@ -112,11 +120,16 @@ interface VoiceHandlers {
  * as the person speaks; the first click asks before downloading it. The words land in the message
  * box to check and send.
  */
-export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'request') {
+export function useVoiceInput(
+    { onStart, onText, withSearch = false }: VoiceHandlers,
+    what = 'request',
+) {
     const model = useModel('voice');
     const runtime = useModels((s) => s.runtime);
     const [voice, setVoice] = useState<Voice>('idle');
-    const [asking, setAsking] = useState(false);
+    // Why the download dialog is open: the mic (listen once it is here) or a typed search (just download)
+    const [asking, setAsking] = useState<false | 'mic' | 'typed'>(false);
+    const searchStatus = useSearchModel((m) => m.status);
     const [elapsed, setElapsed] = useState(0);
     const [problem, setProblem] = useState('');
     const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
@@ -209,22 +222,30 @@ export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'reques
 
     function click() {
         if (voice === 'recording') return recorder.current?.stop();
-        if (onDevice(model.status)) return void record();
-        setAsking(true);
+        if (onDevice(model.status) && !needSearch) return void record();
+        setAsking('mic');
     }
 
     async function download() {
+        const listen = asking === 'mic';
         setAsking(false);
         setProblem('');
+        if (needSearch) downloadSearchModel();
         try {
             await ensureModel('voice');
-            await record(); // they clicked the mic to speak: start as soon as it's here
+            if (listen) await record(); // they clicked the mic to speak: start as soon as it's here
         } catch {
             setProblem('The speech model download stopped. Try the microphone again.');
         }
     }
 
     const shown = canRecord() && model.status !== 'unsupported';
+    const needSearch = withSearch && (searchStatus === 'absent' || searchStatus === 'error');
+    const needVoice = shown && !onDevice(model.status);
+    // One runtime serves both models: count it once
+    const totalMb = needVoice
+        ? downloadMb('voice', runtime) + (needSearch ? SEARCH_MODEL_MB : 0)
+        : searchDownloadMb(runtime);
     const status =
         problem ||
         (model.status === 'downloading'
@@ -257,17 +278,55 @@ export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'reques
         </Button>
     );
 
+    const both = needSearch && needVoice;
     const dialog = (
-        <Dialog open={asking} onOpenChange={setAsking}>
-            <DialogContent className="w-[min(92vw,460px)]">
-                <DialogHeader icon={<HugeiconsIcon icon={Mic01Icon} size={20} />}>
-                    <DialogTitle>Speak instead of typing</DialogTitle>
+        <Dialog open={!!asking} onOpenChange={(open) => !open && setAsking(false)}>
+            <DialogContent className="w-[min(92vw,480px)]">
+                <DialogHeader
+                    icon={
+                        <HugeiconsIcon
+                            icon={both || !needSearch ? Mic01Icon : SparklesIcon}
+                            size={20}
+                        />
+                    }
+                >
+                    <DialogTitle>
+                        {both
+                            ? 'Search by speaking, in your own words'
+                            : needSearch
+                              ? 'Search in your own words'
+                              : 'Speak instead of typing'}
+                    </DialogTitle>
                     <DialogDescription>
-                        Voice typing needs a speech model (Moonshine base, English). It downloads
-                        once, {downloadMb('voice', runtime)} MB, and runs on this device: your voice
-                        is never uploaded.
+                        {both
+                            ? 'Two small models make this work. They download once, together, and run on this device: what you say or type is never uploaded.'
+                            : needSearch
+                              ? 'A small search model finds tools from what you want to do. It downloads once and runs on this device: what you type is never uploaded.'
+                              : 'Voice typing needs a speech model. It downloads once and runs on this device: your voice is never uploaded.'}
                     </DialogDescription>
                 </DialogHeader>
+                <ul className="grid gap-2">
+                    {needVoice && (
+                        <ModelRow
+                            icon={Mic01Icon}
+                            name="Voice typing"
+                            mb={downloadMb('voice', true)}
+                            why="Moonshine base (English) turns what you say into text, as you say it."
+                        />
+                    )}
+                    {needSearch && (
+                        <ModelRow
+                            icon={SparklesIcon}
+                            name="Search by meaning"
+                            mb={SEARCH_MODEL_MB}
+                            why={
+                                both
+                                    ? 'Finds the right tool from a whole sentence, like "make this photo smaller". Spoken searches are sentences, so voice search needs it.'
+                                    : 'Finds the right tool from a whole sentence, like "make this photo smaller", not only from its name.'
+                            }
+                        />
+                    )}
+                </ul>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button type="button" variant="ghost">
@@ -275,7 +334,7 @@ export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'reques
                         </Button>
                     </DialogClose>
                     <Button type="button" variant="primary" onClick={() => void download()}>
-                        Download ({downloadMb('voice', runtime)} MB)
+                        {both ? 'Download both' : 'Download'} ({totalMb} MB)
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -289,6 +348,10 @@ export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'reques
         ) : null;
 
     return {
+        /** A typed search asks for the search model: offer both models in one download. */
+        offerSearch: () => (needVoice ? setAsking('typed') : downloadSearchModel()),
+        /** What that one download weighs. */
+        searchOfferMb: totalMb,
         meter,
         button,
         dialog,
@@ -296,4 +359,32 @@ export function useVoiceInput({ onStart, onText }: VoiceHandlers, what = 'reques
         problem,
         listening: voice === 'recording' || voice === 'transcribing',
     };
+}
+
+/** One model in the download dialog: what it is, its size, and why it is needed. */
+function ModelRow({
+    icon,
+    name,
+    mb,
+    why,
+}: {
+    icon: typeof Mic01Icon;
+    name: string;
+    mb: number;
+    why: string;
+}) {
+    return (
+        <li className="flex gap-3 rounded-lg border border-slate-200 p-3 dark:border-white/10">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                <HugeiconsIcon icon={icon} size={16} />
+            </span>
+            <span className="min-w-0 text-sm">
+                <span className="font-medium text-slate-800 dark:text-slate-100">{name}</span>{' '}
+                <span className="text-slate-500 dark:text-slate-400">· {mb} MB</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {why}
+                </span>
+            </span>
+        </li>
+    );
 }

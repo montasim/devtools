@@ -35,13 +35,11 @@ import {
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
     checkSearchModel,
-    downloadSearchModel,
     type Hit,
-    searchDownloadMb,
     searchByMeaning,
     useSearchModel,
 } from '@/features/ai/semantic-search';
-import { checkRuntime, useModels } from '@/features/ai/models';
+import { checkRuntime } from '@/features/ai/models';
 import { useModelUsage } from '@/features/ai/model-usage';
 import { WorkflowArt, workflowPalettes } from '@/features/catalog/collection-art';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
@@ -572,7 +570,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
 
     // Speaking replaces the query (a search is said again, not added to), without the closing full stop
     const voice = useVoiceInput(
-        { onText: (said) => said && setQ(said.replace(/[.!?]+$/, '')) },
+        { onText: (said) => said && setQ(said.replace(/[.!?]+$/, '')), withSearch: true },
         'search',
     );
 
@@ -700,7 +698,8 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                                 <MeaningOffer
                                     status={model.status}
                                     progress={model.progress}
-                                    onDownload={downloadSearchModel}
+                                    onDownload={voice.offerSearch}
+                                    mb={voice.searchOfferMb}
                                 />
                             </CommandGroup>
                         )}
@@ -737,12 +736,14 @@ function MeaningOffer({
     status,
     progress,
     onDownload,
+    mb,
 }: {
     status: string;
     progress: number;
     onDownload: () => void;
+    /** The download it offers: the search model, plus voice typing when that isn't here yet. */
+    mb: number;
 }) {
-    const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
     const busy = status === 'downloading' || status === 'preparing';
     const pct = Math.round(progress * 100);
     return (
@@ -776,8 +777,8 @@ function MeaningOffer({
                     </span>
                 ) : (
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Downloads a {downloadMb} MB model once. It runs on this device; what you
-                        type never leaves it.
+                        Downloads {mb} MB once, with voice search. It runs on this device; what you
+                        type or say never leaves it.
                     </span>
                 )}
             </span>
