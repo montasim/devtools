@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     ArrowRight01Icon,
     Cancel01Icon,
@@ -12,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { ACTION_BY_NAME } from '@/features/ai/file-commands/actions';
 import { labelOf, settingsText, type Option } from '@/features/ai/file-commands/plan';
 import type { Args } from '@/features/ai/file-commands/settings';
-import { settingLabel } from '@/features/ai/tool-commands/params';
+import { missingRequired, settingLabel } from '@/features/ai/tool-commands/params';
 import { toolActionByName } from '@/features/ai/tool-commands/tool-actions';
 import { sizeLabel } from '@/features/image/image';
 import { useImageUrl } from '@/features/image/image-viewer';
@@ -26,6 +27,7 @@ import { BarSelect, SecretBox } from '@/features/security/components/security-ui
 import { cn } from '@/lib/utils';
 
 import { HIDDEN, type Message, type PlannedStep } from '../chats';
+import { isTextFile } from '../route';
 import { runsInChat } from '../run';
 
 type Plan = Extract<Message, { kind: 'plan' }>;
@@ -42,12 +44,8 @@ export const optionOf = (step: PlannedStep, index: number): Option | undefined =
 };
 
 const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-/** Text the tool tasks take: a pasted input, a text file, or a tool's result. */
-export const isTextFile = (file: Pick<File, 'name' | 'type'>) =>
-    /^text\/|json|xml|yaml|toml|csv|javascript|typescript|sql|x-sh/.test(file.type) ||
-    /\.(txt|json|jsonc|csv|tsv|md|markdown|ya?ml|toml|env|ini|xml|html?|sql|js|mjs|ts|tsx|jsx|css|graphql|gql|log|diff|patch|jwt|pem)$/i.test(
-        file.name,
-    );
+
+export { isTextFile };
 
 export function FileChip({ file }: { file: File }) {
     return (
@@ -89,7 +87,17 @@ export function PlanCard({
 }) {
     const open = message.state === 'proposed';
     const chosen = message.steps.map((step) => optionOf(step, step.chosen));
-    const ready = chosen.every(Boolean);
+    // Required settings the request didn't give (a JWT key, a UTM source): asked for before Run
+    const missing = chosen.flatMap((option) =>
+        option?.action.tool
+            ? missingRequired(
+                  option.settings,
+                  option.action.tool.required,
+                  option.action.tool.schema,
+              )
+            : [],
+    );
+    const ready = chosen.every(Boolean) && !missing.length;
     const elsewhere = chosen.findIndex((option) => option && !runsInChat(option.action));
     return (
         <div className={cn(CARD_BOX, !open && 'opacity-80')}>
@@ -217,7 +225,12 @@ export function PlanCard({
                             {message.steps.length > 1 ? '; run the other steps from there.' : '.'}
                         </span>
                     )}
-                    {!ready && elsewhere < 0 && (
+                    {missing.length > 0 && elsewhere < 0 && (
+                        <span className="text-xs text-amber-700 dark:text-amber-300">
+                            Fill in {missing.join(', ')} under Change settings to run it.
+                        </span>
+                    )}
+                    {!ready && !missing.length && elsewhere < 0 && (
                         <span className="text-xs text-slate-600 dark:text-slate-400">
                             Pick an action for every step.
                         </span>
@@ -255,12 +268,15 @@ function ToolSettings({
     onChange: (settings: Args) => void;
 }) {
     const { action, settings } = option;
+    const { required = [], schema = {} } = action.tool ?? {};
+    // Open from the start when a required value is missing; typing it in doesn't close it
+    const [startOpen] = useState(() => missingRequired(settings, required, schema).length > 0);
     const params = Object.entries(action.parameters.properties);
     if (!params.length) return null;
     const secret = new Set(action.tool?.secretKeys);
     const set = (key: string, value: string | number) => onChange({ ...settings, [key]: value });
     return (
-        <details className="group mt-1.5">
+        <details className="group mt-1.5" open={startOpen || undefined}>
             <summary className="w-fit cursor-pointer text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
                 Change settings
             </summary>

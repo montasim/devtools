@@ -24,6 +24,8 @@ export interface ToolMeta {
     secretInput: boolean;
     /** Setting keys that hold a password, key or secret: kept out of the saved chat. */
     secretKeys: readonly string[];
+    /** Settings it can't run without (no default): the card asks for them before Run. */
+    required: readonly string[];
     /** Runs only in its page (the browser can't run its engine here). */
     pageOnly: boolean;
 }
@@ -36,6 +38,8 @@ export const isToolName = (name: string) => name.startsWith(TOOL_PREFIX);
  * its own runner), and color convert, whose browser result differs from its documented one.
  */
 const PAGE_ONLY = new Set(['regex/test', 'regex/split', 'regex/extract', 'color/convert']);
+/** Inputs that are files, not text: the chat takes text files only. */
+const FILE_INPUT = /\b(xlsx|xls|ods|spreadsheet file|binary file)\b/i;
 const SECRET_KEY = /password|passphrase|secret|^key$|token|^pin$/i;
 const SECRET = /password|passphrase|secret|private key|\btoken\b|\bpin\b|\bkey\b/i;
 
@@ -54,6 +58,9 @@ function actionOf(toolId: ToolId, e: Endpoint): Action {
     const id = `${toolId}/${e.slug}`;
     const schema = (z.toJSONSchema(e.options, { unrepresentable: 'any' }).properties ??
         {}) as Record<string, SchemaOption>;
+    // What a caller must give: required on input, with no default to fall back on
+    const needed = (z.toJSONSchema(e.options, { unrepresentable: 'any', io: 'input' }).required ??
+        []) as string[];
     const properties = Object.fromEntries(
         Object.entries(schema).flatMap(([k, o]) => {
             const p = paramOf(k, o);
@@ -93,7 +100,13 @@ function actionOf(toolId: ToolId, e: Endpoint): Action {
                             /password|passphrase|secret|private key/i.test(p.description)),
                 )
                 .map(([k]) => k),
-            pageOnly: PAGE_ONLY.has(id),
+            required: needed.filter((k) => k in properties),
+            // A required setting the chat can't edit (a whole document, a map of directives) or
+            // a file input (a spreadsheet) needs the page's own form
+            pageOnly:
+                PAGE_ONLY.has(id) ||
+                needed.some((k) => !(k in properties) || schema[k]?.type === 'object') ||
+                FILE_INPUT.test(e.inputAbout ?? ''),
         },
     };
 }

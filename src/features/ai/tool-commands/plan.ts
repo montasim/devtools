@@ -12,7 +12,7 @@ import { rankByMeaning } from '@/features/ai/semantic-search';
 import { runEndpoint } from '@/features/api/endpoint';
 
 import { detect } from './detect';
-import { humanize, toOptions } from './params';
+import { humanize, missingRequired, toOptions } from './params';
 import { loadToolActions, toolPool } from './tool-actions';
 
 const OPTIONS = 3;
@@ -107,7 +107,10 @@ export async function runToolAction(
     inputs: readonly string[],
     settings: Args,
 ): Promise<ToolOutput> {
-    const { endpoint: e, schema } = action.tool!;
+    const { endpoint: e, schema, required } = action.tool!;
+    const missing = missingRequired(settings, required, schema);
+    if (missing.length)
+        throw new Error(`Fill in ${missing.join(', ')} under Change settings, then run it.`);
     await e.ready?.();
     const options = toOptions(settings, schema);
     const body = e.pair

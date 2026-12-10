@@ -12,6 +12,7 @@ import oldTests from '../model-bench/tests.json';
 import catalogue from './catalogue.json';
 import { mixedMessages, splitMessage } from './mixed';
 import { detect } from '@/features/ai/tool-commands/detect';
+import { runE2E } from './e2e';
 import { kindsOf, narrow } from './narrow';
 import { actionsFor, settingsScore, type Task, type Test } from './task-actions';
 import noneTests from './none.json';
@@ -434,3 +435,5 @@ async function runAll() {
 
 (window as unknown as { runAll: typeof runAll }).runAll = runAll;
 $('run').addEventListener('click', () => void runAll());
+(window as unknown as { runE2E: typeof runE2E }).runE2E = runE2E;
+$('e2e').addEventListener('click', () => void runE2E());

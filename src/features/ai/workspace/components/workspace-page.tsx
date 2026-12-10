@@ -14,10 +14,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
 import { acceptsFile } from '@/features/ai/file-commands/actions';
-import { planRequest, takesRequests, type Option } from '@/features/ai/file-commands/plan';
+import { takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
-import { planToolRequest, runToolAction } from '@/features/ai/tool-commands/plan';
-import { splitMessage } from '@/features/ai/tool-commands/split';
+import { runToolAction } from '@/features/ai/tool-commands/plan';
 import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
 import { checkRuntime, useModels } from '@/features/ai/models';
 import {
@@ -27,6 +26,7 @@ import {
     useSearchModel,
 } from '@/features/ai/semantic-search';
 import { Centered } from '@/features/json/components/result/states';
+import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
 import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
 import { stageFileImport } from '@/features/library/file-handoff';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
@@ -263,7 +263,6 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             })();
         const earlier = latestFiles(messages);
         const files = attached.length ? attached : earlier;
-        const media = files.filter((file) => !isTextFile(file));
         retire(id);
         appendUnsaved(id, { id: newId(), role: 'user', text: words, files: attached });
         setText('');
@@ -279,25 +278,9 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             );
         setThinking(true);
         try {
-            // Images and PDFs, attached or from before: their actions, as before
-            if (media.length) return await planFiles(id, request, media);
-            // Text typed in this message, else attached or pasted as a file, else the last result
-            const split = attached.length ? undefined : splitMessage(request);
-            if (split?.input)
-                return await planTools(id, {
-                    // A guessed split routes on the whole message (docs/ai-workspace-tools-plan.md)
-                    text: split.how === 'trailing' ? request : split.request,
-                    inputs: [split.input],
-                    typed: true,
-                    guessed: split.how === 'trailing',
-                });
-            if (files.length)
-                return await planTools(id, {
-                    text: request,
-                    inputs: await Promise.all(files.map((file) => file.text())),
-                    inherited: !attached.length,
-                });
-            await planTools(id, { text: request, inputs: [], awaiting: words || undefined });
+            const routed = await routeMessage(request, attached, earlier);
+            if (routed.kind === 'files') return planFiles(id, routed.files, routed.steps);
+            planTools(id, routed.request, routed.step, words || undefined);
         } catch (cause) {
             append(id, note((cause as Error).message, true));
         } finally {
@@ -305,8 +288,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
-    async function planFiles(id: string, request: string, files: File[]) {
-        const steps = await planRequest(request, files[0]);
+    function planFiles(id: string, files: File[], steps: Step[]) {
         if (!steps.length)
             return append(
                 id,
@@ -332,26 +314,15 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         });
     }
 
-    async function planTools(
-        id: string,
-        request: {
-            text: string;
-            inputs: string[];
-            inherited?: boolean;
-            typed?: boolean;
-            guessed?: boolean;
-            /** Nothing to work on: wait for a file if no tool task fits. */
-            awaiting?: string;
-        },
-    ) {
-        const step = await planToolRequest(request);
+    /** @param awaiting the words to run once a file comes, if no tool task fits */
+    function planTools(id: string, request: ToolRoute, step: Step | null, awaiting?: string) {
         if (!step) return append(id, note('The search model isn’t ready. Try again in a moment.'));
         if (!request.inputs.length && !step.fits)
             return append(id, {
                 ...note(
                     'I didn’t find a tool for that. Attach an image, a PDF or a text file, or paste text, and say what to do with it.',
                 ),
-                awaiting: request.awaiting,
+                awaiting,
             });
         // What the tasks would keep secret stays in memory only
         for (const { action, settings } of step.options) {
@@ -366,7 +337,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             role: 'assistant',
             kind: 'plan',
             files: [],
-            inputs: request.inputs,
+            inputs: [...request.inputs],
             inputTyped: request.typed,
             guessed: request.guessed,
             state: 'proposed',

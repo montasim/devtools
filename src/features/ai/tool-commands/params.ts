@@ -64,7 +64,39 @@ export function shownDefault(o: SchemaOption): string | number | undefined {
     if (o.default === undefined || o.default === null) return undefined;
     if (typeof o.default === 'boolean') return o.default ? 'On' : 'Off';
     if (typeof o.default === 'number') return o.default;
-    return typeof o.default === 'string' ? o.default : undefined;
+    if (typeof o.default === 'string') return o.default;
+    // Lists and objects (jq flags, cron fields) are edited as JSON
+    return JSON.stringify(o.default);
+}
+
+const structured = (o: SchemaOption) =>
+    ['array', 'object'].includes(o.type ?? '') ||
+    Boolean(o.anyOf?.some((x) => ['array', 'object'].includes(x.type ?? '')));
+
+/** A list or object setting from its text: JSON, or for a list "a, b, c". Undefined: unreadable. */
+function structuredValue(value: string, o: SchemaOption) {
+    try {
+        return JSON.parse(value) as unknown;
+    } catch {
+        const list = o.type === 'array' || o.anyOf?.some((x) => x.type === 'array');
+        return list
+            ? value
+                  .split(',')
+                  .map((v) => v.trim())
+                  .filter(Boolean)
+            : undefined;
+    }
+}
+
+/** The required settings a run would go without: their labels, to ask for. */
+export function missingRequired(
+    settings: Args,
+    required: readonly string[],
+    schema: Record<string, SchemaOption>,
+) {
+    return required
+        .filter((k) => settings[k] === undefined || String(settings[k]).trim() === '')
+        .map((k) => settingLabel(k, schema[k]?.description ?? ''));
 }
 
 /** Settings read or edited (strings and numbers) as the options the endpoint takes. */
@@ -76,9 +108,14 @@ export function toOptions(settings: Args, schema: Record<string, SchemaOption>) 
         const choices = choicesOf(o);
         const match = choices?.find((c) => String(c) === String(value));
         if (match !== undefined) out[key] = match;
-        else if (o.type === 'boolean') out[key] = value === 'On' || value === 'true';
+        else if (o.type === 'boolean')
+            out[key] = (value as unknown) === true || value === 'On' || value === 'true';
         else if (o.type === 'number' || o.type === 'integer') out[key] = Number(value);
-        else out[key] = String(value);
+        else if (structured(o)) {
+            // Unreadable: leave it out, so the endpoint keeps its default
+            const parsed = structuredValue(String(value), o);
+            if (parsed !== undefined) out[key] = parsed;
+        } else out[key] = String(value);
     }
     return out;
 }
@@ -87,13 +124,28 @@ export function toOptions(settings: Args, schema: Record<string, SchemaOption>) 
 console.assert(
     JSON.stringify(
         toOptions(
-            { sortKeys: 'On', indent: '4', name: 36 },
+            {
+                sortKeys: 'On',
+                urlSafe: true as unknown as string,
+                indent: '4',
+                name: 36,
+                flags: 'a, b',
+                steps: '["x"]',
+                cron: '{',
+                map: '{"a":1}',
+            },
             {
                 sortKeys: { type: 'boolean' },
+                urlSafe: { type: 'boolean' },
                 indent: { anyOf: [{ const: 2 }, { const: 4 }, { const: 'tab' }] },
                 name: { type: 'string' },
+                flags: { type: 'array' },
+                steps: { type: 'array' },
+                cron: { type: 'object' },
+                map: { type: 'object' },
             },
         ),
-    ) === '{"sortKeys":true,"indent":4,"name":"36"}',
+    ) ===
+        '{"sortKeys":true,"urlSafe":true,"indent":4,"name":"36","flags":["a","b"],"steps":["x"],"map":{"a":1}}',
     'toOptions',
 );
