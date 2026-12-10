@@ -174,11 +174,16 @@ export function PlanCard({
                 </div>
             ) : (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {message.state === 'ran'
-                        ? 'Ran'
-                        : message.state === 'failed'
-                          ? 'Didn’t finish'
-                          : 'Cancelled'}
+                    {
+                        {
+                            ran: 'Ran',
+                            failed: 'Didn’t finish',
+                            cancelled: 'Cancelled',
+                            replaced: 'Replaced by your next request',
+                            opened: 'Opened in its tool',
+                            proposed: '',
+                        }[message.state]
+                    }
                 </p>
             )}
         </div>

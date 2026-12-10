@@ -18,7 +18,8 @@ export type Message =
           steps: PlannedStep[];
           /** The files the plan runs on (attached, or the last result). */
           files: File[];
-          state: 'proposed' | 'ran' | 'cancelled' | 'failed';
+          /** replaced: a newer request came first; opened: handed to its tool's page. */
+          state: 'proposed' | 'ran' | 'cancelled' | 'failed' | 'replaced' | 'opened';
       }
     | {
           id: string;
@@ -31,7 +32,15 @@ export type Message =
           text?: string;
           empty?: boolean;
       }
-    | { id: string; role: 'assistant'; kind: 'note'; text: string; error?: boolean };
+    | {
+          id: string;
+          role: 'assistant';
+          kind: 'note';
+          text: string;
+          error?: boolean;
+          /** A request that came before any file: it runs once one is attached. */
+          awaiting?: string;
+      };
 
 export interface Chat {
     id: string;

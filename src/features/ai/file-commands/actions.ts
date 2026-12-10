@@ -53,6 +53,9 @@ const param = (f: Field): Param =>
 // Labels alone are the clearest description; these add what a label leaves out.
 const imageHints: Partial<Record<ImageWorkflow, string>> = {
     optimize: 'Shrink one image file (converts to WebP)',
+    // Its defaults frame the image on a padded card with a shadow: not a plain rotate
+    'batch-transform':
+        'Put images on a framed card with padding and shadow, also rotated, mirrored or cropped',
     'batch-compress': 'Make images smaller by re-encoding at a lower quality',
     'batch-resize': 'Resize images to a width and height in pixels',
     'batch-convert': 'Convert images to PNG, JPEG, WebP or AVIF',
@@ -96,6 +99,9 @@ const pdfHints: Partial<Record<string, string>> = {
     editor: 'Edit a PDF: arrange pages, fill forms, add marks',
     studio: 'Arrange pages from several PDFs and annotate them',
     'remove-range': 'Remove a range of pages',
+    // Opposites: say which pages stay, so "keep only" and "delete" don't swap
+    'extract-pages': 'Keep only the chosen pages, as a new PDF',
+    'delete-pages': 'Delete the chosen pages and keep the rest',
     interleave: 'Combine a front-side scan and a back-side scan into one PDF',
     'n-up': 'Put several pages on each sheet',
     rasterize: 'Turn every page into an image',

@@ -78,6 +78,7 @@ The same 503 requests and scoring, with no LLM. Choose **Run without a model** i
 | ----------------------------------------- | --: | --------: | --------: | ------: | ------------: | -----: | -------: | ----: | ------------: | -------------------: | ----------: |
 | MiniLM top 1 + code, cut-off 0.35         | 503 | **71.8%** | **68.0%** |  **0%** | 77.3% / 72.7% |  60.1% |    60.5% | 38.2% | 56.7% / 56.7% |    **10 ms** / 13 ms | 0 (shipped) |
 | Same, re-ranked by stated settings (0.06) | 503 |     74.0% |     69.8% |      0% | 79.7% / 74.6% |  65.2% |    61.8% | 38.2% | 60.0% / 60.0% |        10 ms / 13 ms | 0 (shipped) |
+| Same, after the description fixes         | 503 |     75.7% |     71.6% |      0% | 81.3% / 76.3% |  68.2% |    63.2% | 41.8% | 60.0% / 60.0% |                    – | 0 (shipped) |
 | MiniLM top 1, first version of the code   | 503 |     71.8% |     64.4% |      0% | 77.3% / 68.7% |  54.0% |    57.9% | 38.2% | 56.7% / 53.3% |                    – |           – |
 | Code only, right actions given            | 448 |      100% |     94.0% |      0% |    100% / 94% |  87.4% |    94.2% |     – |  100% / 93.3% |               < 1 ms |           – |
 | LFM2-350M, for comparison (from above)    | 503 |     55.9% |     36.6% |    4.8% | 55.3% / 32.1% |  29.8% |    32.2% | 90.9% |       0% / 0% |        1.4 s / 4.9 s |      294 MB |
@@ -98,6 +99,14 @@ The same 503 requests and scoring, with no LLM. Choose **Run without a model** i
   goes from 69.8% to 71.0%. The right action is among the three the app shows for 93.8% of single
   requests, up from 90.9%. It is a small gain, and it can't rescue a request MiniLM ranks far
   off: "turn it 90 degrees counterclockwise" still misses Image Rotator.
+- **Descriptions matter (found testing the AI Workspace).** "Rotate it 180 degrees" picked
+  Rotate, Flip & Crop (Batch), whose defaults also frame the image on a padded card with a shadow;
+  "keep only pages 1 to 3" picked Remove Pages by Range. Those descriptions now say what the
+  action does to the result (the frame; which pages stay). Re-measured with the same 0.06 weight:
+  fully right 71.6% (held-out 72.2%, was 71.0%), "none" requests 41.8% (was 38.2%), and the right
+  action is among the three shown for 92.8% / 93.8% of single requests (dev / held-out). MiniLM
+  still ranks Remove Pages first for "keep only pages 1 to 3" (0.55 against 0.50 for Extract
+  Pages): Extract Pages is now among the three choices, so the check before running catches it.
 - **Choosing the action is now the limit.** MiniLM's first pick is right for 77% of single
   requests. Most remaining misses pick a near neighbour: the single-image version of a batch
   action, or an image action for a PDF step ("make it grayscale" after a PDF step went to

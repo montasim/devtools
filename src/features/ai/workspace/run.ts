@@ -96,6 +96,8 @@ export async function runAction(
         const input = sanitizeSettings(slug, { ...defaultsForPdf(slug), ...settings });
         const stamp = files.find((file) => file.type.startsWith('image/'));
         const pdfs = files.filter((file) => file !== stamp);
+        if (slug === 'watermark' && input.kind === 'Image' && !stamp)
+            throw new Error('Attach the image to stamp together with the PDF, then ask again.');
         const output =
             slug === 'to-markdown'
                 ? await pdfToMarkdown(pdfs[0], '', signal)

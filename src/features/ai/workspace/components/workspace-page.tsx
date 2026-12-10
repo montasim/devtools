@@ -56,9 +56,12 @@ const when = (time: number) =>
 /** The files a new request works on: the last result's, else the last ones attached. */
 function latestFiles(messages: Message[]) {
     for (const message of messages.toReversed()) {
-        if ('kind' in message && message.kind === 'result' && message.files.length)
-            return message.files;
-        if (message.role === 'user' && message.files.length) return message.files;
+        // A report (word count, metadata) can't be worked on: go back to the file before it
+        const usable =
+            message.role === 'user' || message.kind === 'result'
+                ? message.files.filter(takesRequests)
+                : [];
+        if (usable.length) return usable;
     }
     return [];
 }
@@ -119,7 +122,24 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 messages: current.messages.map((m) => (m.id === messageId ? change(m) : m)),
             });
     }
-    const note = (words: string, error?: boolean): Message => ({
+    /** Proposals still waiting when a new request comes in no longer apply. */
+    function retire(id: string) {
+        const current = get(id);
+        if (
+            current?.messages.some(
+                (m) => m.role === 'assistant' && m.kind === 'plan' && m.state === 'proposed',
+            )
+        )
+            commit({
+                ...current,
+                messages: current.messages.map((m) =>
+                    m.role === 'assistant' && m.kind === 'plan' && m.state === 'proposed'
+                        ? { ...m, state: 'replaced' }
+                        : m,
+                ),
+            });
+    }
+    const note = (words: string, error?: boolean): Extract<Message, { kind: 'note' }> => ({
         id: newId(),
         role: 'assistant',
         kind: 'note',
@@ -145,6 +165,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     async function send() {
         const words = text.trim();
         if (busy || (!words && !attached.length)) return;
+        if (!ready) {
+            setProblem('Turn on the search model first: it finds the action for your request.');
+            return;
+        }
+        // "make it smaller" sent before any file runs once a file is attached
+        const last = messages.at(-1);
+        const request =
+            words ||
+            (last?.role === 'assistant' && last.kind === 'note' ? last.awaiting : undefined) ||
+            '';
         const id =
             chat?.id ??
             (() => {
@@ -153,14 +183,18 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 return fresh.id;
             })();
         const files = attached.length ? attached : latestFiles(messages);
+        retire(id);
         append(id, { id: newId(), role: 'user', text: words, files: attached });
         setText('');
         setAttached([]);
         setProblem('');
         if (!chatId) void navigate({ to: '/ai-workspace', search: { chat: id }, replace: true });
         if (!files.length)
-            return append(id, note('Attach an image or a PDF, then say what to do with it.'));
-        if (!words)
+            return append(id, {
+                ...note('Attach an image or a PDF, and I’ll do that.'),
+                awaiting: words || undefined,
+            });
+        if (!request)
             return append(
                 id,
                 note(
@@ -169,9 +203,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             );
         setThinking(true);
         try {
-            const steps = await planRequest(words, files[0]);
+            const steps = await planRequest(request, files[0]);
             if (!steps.length)
-                return append(id, note('Turn on the search model below, then send this again.'));
+                return append(
+                    id,
+                    note(`No action here works on ${files[0].name}. Attach an image or a PDF.`),
+                );
             append(id, {
                 id: newId(),
                 role: 'assistant',
@@ -451,9 +488,18 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                                     }) as Message,
                                                             )
                                                         }
-                                                        onOpen={(option) =>
-                                                            void open(option, message.files)
-                                                        }
+                                                        onOpen={(option) => {
+                                                            patch(
+                                                                chat!.id,
+                                                                message.id,
+                                                                (m) =>
+                                                                    ({
+                                                                        ...m,
+                                                                        state: 'opened',
+                                                                    }) as Message,
+                                                            );
+                                                            void open(option, message.files);
+                                                        }}
                                                     />
                                                     {running?.id === message.id && (
                                                         <div className={CARD_BOX} aria-busy="true">
