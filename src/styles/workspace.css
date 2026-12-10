@@ -242,3 +242,31 @@
         display: none;
     }
 }
+
+/* AI Workspace in the sidebar: the sparkle on its chat bubble (the icon's last path) glows */
+.ai-sparkle path:last-child {
+    color: var(--color-brand-500);
+    filter: drop-shadow(0 0 1.5px color-mix(in oklch, var(--color-brand-500) 90%, transparent))
+        drop-shadow(0 0 4px color-mix(in oklch, var(--color-brand-500) 55%, transparent));
+}
+:where(.dark) .ai-sparkle path:last-child {
+    color: var(--color-brand-300);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ai-sparkle path:last-child {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ai-sparkle 2.8s ease-in-out infinite;
+    }
+    @keyframes ai-sparkle {
+        0%,
+        100% {
+            opacity: 0.75;
+            transform: scale(0.92);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.08);
+        }
+    }
+}

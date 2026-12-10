@@ -184,7 +184,14 @@ function ToolsNavigation({
                                         on && ACTIVE,
                                     )}
                                 >
-                                    <HugeiconsIcon icon={icon} size={17} className="shrink-0" />
+                                    <HugeiconsIcon
+                                        icon={icon}
+                                        size={17}
+                                        className={cn(
+                                            'shrink-0',
+                                            label === 'AI Workspace' && 'ai-sparkle',
+                                        )}
+                                    />
                                     <span className={cn(collapsed && 'sr-only')}>{label}</span>
                                 </Link>
                             </li>

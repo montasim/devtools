@@ -15,7 +15,7 @@ export function WorkspaceSkeleton() {
                 <div className={cn(WORKSPACE_CARD, 'max-lg:hidden')}>
                     <div className={PANEL_HEADER}>
                         <span className="sk h-3.5 w-12 rounded-full" />
-                        <span className="sk h-8 w-24 rounded-lg" />
+                        <span className="sk h-8 w-17 rounded-lg" />
                     </div>
                     <div className="space-y-0.5 p-2">
                         {[70, 55, 80, 45].map((width) => (

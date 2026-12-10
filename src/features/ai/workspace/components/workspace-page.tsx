@@ -347,7 +347,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         </span>
                         <Button size="sm" variant="outline" onClick={startNew}>
                             <HugeiconsIcon icon={PlusSignIcon} />
-                            New chat
+                            New
                         </Button>
                     </div>
                     {history}
