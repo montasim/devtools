@@ -1,10 +1,12 @@
 /**
  * The model-free setup: plain code fills an action's settings from the request, reading only the
  * action's own schema (labels, choices, ranges), and splits multi-step requests into steps.
- * No app imports here, so scripts/check-model-bench.mjs can run it in Node.
+ * Only type imports here, so scripts/check-model-bench.mjs can run it in Node.
  */
-import type { Action, Param } from './functions';
-import type { Args } from './score';
+import type { Action, Param } from './actions';
+
+/** Setting values by key, as the tool's page takes them. */
+export type Args = Record<string, string | number>;
 
 const COLOR_HEX: Record<string, string> = {
     white: '#ffffff',

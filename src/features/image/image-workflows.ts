@@ -403,6 +403,16 @@ export function imageConversion(slug: ImageWorkflow) {
     if (!to || !Object.hasOwn(mime, from) || !Object.hasOwn(mime, to)) return;
     return { input: mime[from], output: mime[to] as OutputType, extension: from };
 }
+/** The file types a workflow takes, as an input's accept list. */
+export function imageAccept(slug: ImageWorkflow) {
+    if (slug === 'extract-images') return '.pdf,application/pdf';
+    if (slug === 'gif-frames') return '.gif,image/gif';
+    const conversion = imageConversion(slug);
+    if (!conversion?.input) return 'image/*';
+    return conversion.extension === 'jpg'
+        ? '.jpg,.jpeg,image/jpeg'
+        : '.' + conversion.extension + ',' + conversion.input;
+}
 export const outputType = (values: DesignValues) =>
     outputNames[String(values.format)] ?? 'image/png';
 export const imageEffect = (slug: ImageWorkflow): Effect | undefined =>

@@ -1,7 +1,7 @@
 // Checks the model bench's reply parsing and scoring: node scripts/check-model-bench.mjs
 import assert from 'node:assert/strict';
 const { parseCalls, score } = await import('../src/dev/model-bench/score.ts');
-const { fillSettings, splitSteps } = await import('../src/dev/model-bench/rules.ts');
+const { fillSettings, splitSteps } = await import('../src/features/ai/file-commands/settings.ts');
 
 const rotate = {
     name: 'image_rotate',

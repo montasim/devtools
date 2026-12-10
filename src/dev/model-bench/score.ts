@@ -2,7 +2,7 @@
  * Reading a model's reply as function calls and scoring it against a test's answers.
  * No app imports here, so scripts/check-model-bench.mjs can run it in Node.
  */
-import type { Action } from './functions';
+import type { Action } from '@/features/ai/file-commands/actions';
 
 export type Args = Record<string, unknown>;
 export interface Call {

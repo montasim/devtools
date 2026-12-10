@@ -9,6 +9,7 @@ import type { DesignValues } from '@/features/design/specs';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
+import type { IncomingSettings } from '@/features/library/file-handoff';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -87,8 +88,9 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
         setQuery('');
         setError('');
     }
-    function pick(incoming: File[]) {
+    function pick(incoming: File[], settings?: IncomingSettings) {
         if (!incoming.length) return;
+        if (settings) setValues((old) => ({ ...old, ...settings }));
         const next = acceptsManyPdfs(slug) ? [...files, ...incoming] : incoming.slice(0, 1);
         if (next.length > (slug === 'interleave' ? 2 : 100)) {
             setError(slug === 'interleave' ? 'Choose two PDF scans.' : 'Choose up to 100 files.');

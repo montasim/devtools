@@ -5,8 +5,13 @@
 import { embedTexts } from '@/features/ai/semantic-search';
 
 import type { BenchIn, BenchOut } from './bench.worker';
-import { ACTION_BY_NAME, ACTIONS, asTools, shortlistText, type Action } from './functions';
-import { fillSettings, splitSteps } from './rules';
+import {
+    ACTION_BY_NAME,
+    ACTIONS,
+    shortlistText,
+    type Action,
+} from '@/features/ai/file-commands/actions';
+import { fillSettings, splitSteps } from '@/features/ai/file-commands/settings';
 import { type Call, checkTests, type Format, score, type Score, type Test } from './score';
 import testSet from './tests.json';
 
@@ -70,6 +75,13 @@ const SYSTEM =
     'If the request has several steps, call one function per step, in order. ' +
     'If no function can do it, answer in one short sentence without calling a function.';
 const SHORTLIST = 5;
+
+/** The OpenAI-style tool list chat templates take. */
+const asTools = (actions: readonly Action[]) =>
+    actions.map(({ name, description, parameters }) => ({
+        type: 'function' as const,
+        function: { name, description, parameters },
+    }));
 
 // ── Page
 

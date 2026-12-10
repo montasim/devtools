@@ -43,7 +43,7 @@ import { ImageViewer, useImageUrl } from './image-viewer';
 import {
     AUTOMATIC_IMAGE_TASKS,
     AI_ACTIONS,
-    imageConversion,
+    imageAccept,
     imageDefaults,
     imageEffect,
     imageFields,
@@ -231,16 +231,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const [importOpen, setImportOpen] = useState(false);
     const [marking, setMarking] = useState(false);
     const revision = useRef(0);
-    const conversion = imageConversion(slug);
-    const accept = pdf
-        ? '.pdf,application/pdf'
-        : slug === 'gif-frames'
-          ? '.gif,image/gif'
-          : conversion?.input
-            ? conversion.extension === 'jpg'
-                ? '.jpg,.jpeg,image/jpeg'
-                : '.' + conversion.extension + ',' + conversion.input
-            : 'image/*';
+    const accept = imageAccept(slug);
     const ready = files.length >= minimumFiles(slug);
     const auto = useMemo(
         () => (automatic && ready ? { files, values, regions, password } : undefined),
@@ -307,7 +298,10 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
         setRegions([]);
         setError('');
     }
-    useIncomingFile(task, (file) => add([file]));
+    useIncomingFile(task, (file, settings) => {
+        for (const [key, value] of Object.entries(settings ?? {})) change(key, value);
+        add([file]);
+    });
 
     function mark(region: Region) {
         setRegions((previous) =>

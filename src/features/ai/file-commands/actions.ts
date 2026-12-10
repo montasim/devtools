@@ -1,11 +1,14 @@
 /**
- * The image and PDF actions as tool-calling functions, read from the tools' own setting
- * definitions (imageFields, PDF_FIELDS): no setting here that the pages don't have.
+ * The image and PDF actions file chat can pick, read from the tools' own setting definitions
+ * (imageFields, PDF_FIELDS): no setting here that the pages don't have. The names and schemas
+ * are tool-calling style, so the model bench (src/dev/model-bench) can offer them to LLMs too.
  */
 import type { Field } from '@/features/design/specs';
+import type { TaskId } from '@/features/json/tasks/registry';
 import {
     AI_ACTIONS,
     IMAGE_WORKFLOWS,
+    imageAccept,
     imageDefaults,
     imageFields,
     imageSpec,
@@ -16,6 +19,7 @@ import {
     labelForPdf,
     PDF_FIELDS,
     PDF_SEARCH_ALIASES,
+    pdfAccept,
     PDF_WORKFLOW_TASKS,
     pdfWorkflowSlug,
 } from '@/features/pdf/pdf-workflows';
@@ -31,7 +35,9 @@ export interface Action {
     /** Function name the model calls, e.g. image_rotate. */
     name: string;
     /** The registry task it runs, e.g. image-workflow-rotate. */
-    task: string;
+    task: TaskId;
+    /** The files it takes, as an input's accept list. */
+    accept: string;
     description: string;
     parameters: { type: 'object'; properties: Record<string, Param>; required: string[] };
     defaults: Record<string, string | number>;
@@ -75,6 +81,7 @@ const imageActions: Action[] = IMAGE_WORKFLOWS.map((slug) => {
     return {
         name: (slug === 'extract-images' ? 'pdf_' : 'image_') + slug.replaceAll('-', '_'),
         task: `image-workflow-${slug}`,
+        accept: imageAccept(slug),
         description: [spec.label, ai ?? imageHints[slug]].filter(Boolean).join(': '),
         parameters: {
             type: 'object',
@@ -104,6 +111,7 @@ const pdfActions: Action[] = PDF_WORKFLOW_TASKS.map((task) => {
     return {
         name: 'pdf_' + slug.replaceAll('-', '_'),
         task,
+        accept: pdfAccept(slug),
         description: [labelForPdf(slug), pdfHints[slug] ?? (alias && 'also ' + alias)]
             .filter(Boolean)
             .join(': '),
@@ -119,12 +127,20 @@ const pdfActions: Action[] = PDF_WORKFLOW_TASKS.map((task) => {
 export const ACTIONS: readonly Action[] = [...imageActions, ...pdfActions];
 export const ACTION_BY_NAME = new Map(ACTIONS.map((a) => [a.name, a]));
 
-/** The OpenAI-style tool list chat templates take. */
-export const asTools = (actions: readonly Action[]) =>
-    actions.map(({ name, description, parameters }) => ({
-        type: 'function' as const,
-        function: { name, description, parameters },
-    }));
+/** Does the action take this file? Same rule as a file input's accept list. */
+export function acceptsFile(action: Action, file: Pick<File, 'name' | 'type'>) {
+    const name = file.name.toLowerCase();
+    const type = file.type.toLowerCase();
+    return action.accept
+        .split(',')
+        .some((entry) =>
+            entry.startsWith('.')
+                ? name.endsWith(entry)
+                : entry.endsWith('/*')
+                  ? type.startsWith(entry.slice(0, -1))
+                  : type === entry,
+        );
+}
 
 /** What MiniLM reads for the shortlist: the same words a person sees. */
 export const shortlistText = (a: Action) =>
