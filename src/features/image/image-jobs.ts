@@ -2,7 +2,7 @@ import type { DesignValues } from '@/features/design/specs';
 import { MAX_FILE_BYTES, uniquePaths } from '@/features/files/file-operations';
 import type { Region } from '@/features/security/file-redaction';
 
-import { aiImageJob, IMAGE_MODELS } from './ai-image-jobs';
+import { aiImageJob, IMAGE_MODELS, type OnImageStep } from './ai-image-jobs';
 import { canvasAt, encodeCanvas } from './browser-canvas';
 import {
     extOf,
@@ -314,6 +314,7 @@ export async function runImageJob(
     regions: Region[],
     signal: AbortSignal,
     password: string,
+    onStep?: OnImageStep,
 ): Promise<ImageJob> {
     const [first, overlay] = files;
     signal.throwIfAborted();
@@ -378,7 +379,7 @@ export async function runImageJob(
                         ? 'iOS and Android icon package'
                         : 'Multi-size ICO · 16–256 px',
             };
-        if (IMAGE_MODELS[slug]) return aiImageJob(slug, first, image, values, signal);
+        if (IMAGE_MODELS[slug]) return aiImageJob(slug, first, image, values, signal, onStep);
         return drawPhoto(slug, first, image, values, regions, overlay);
     });
 }

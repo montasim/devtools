@@ -7,6 +7,7 @@ import type { ImageJob } from './image-jobs';
 import { fileFrom } from './image-media';
 import type { ImageWorkflow } from './image-workflows';
 import { number } from './photo-effects';
+import { fitPixels, upscaleTiles } from './upscale-tiles';
 
 /** Image tasks that run an on-device model, and the model each needs. */
 export const IMAGE_MODELS: Partial<Record<ImageWorkflow, ModelId>> = {
@@ -15,8 +16,10 @@ export const IMAGE_MODELS: Partial<Record<ImageWorkflow, ModelId>> = {
     'portrait-blur': 'depth',
     ocr: 'ocr',
 };
-/** Swin2SR works on the whole image at once: about 0.3 ms a pixel on one CPU thread, so a minute at this size. */
-export const UPSCALE_MAX_PIXELS = 250_000;
+/** Swin2SR takes about 0.3 ms a pixel on one CPU thread: two to three minutes at this size on a laptop. Larger images are reduced to it first. */
+export const UPSCALE_MAX_PIXELS = 500_000;
+
+export type OnImageStep = (step: { label: string; done?: number }) => void;
 
 const stem = (file: File) => file.name.replace(/\.[^.]+$/, '') || 'image';
 
@@ -86,12 +89,71 @@ function portrait(picture: Picture, depth: RawPixels, values: DesignValues) {
     return out.canvas;
 }
 
+/** 2× in parts, so any size works, progress is real and Cancel stops between parts. */
+async function upscale(
+    file: File,
+    picture: Picture,
+    signal: AbortSignal,
+    onStep: OnImageStep,
+): Promise<ImageJob> {
+    const { width, height } = fitPixels(picture.width, picture.height, UPSCALE_MAX_PIXELS);
+    const reduced = width !== picture.width || height !== picture.height;
+    const source = canvasAt(width, height);
+    source.context.drawImage(picture.bitmap, 0, 0, width, height);
+    const out = canvasAt(width * 2, height * 2);
+    const tiles = upscaleTiles(width, height);
+    try {
+        for (const [i, t] of tiles.entries()) {
+            signal.throwIfAborted();
+            onStep({
+                label:
+                    tiles.length > 1
+                        ? `Upscaling part ${i + 1} of ${tiles.length}`
+                        : 'Upscaling 2×',
+                done: i / tiles.length,
+            });
+            const part = canvasAt(t.sw, t.sh);
+            part.context.drawImage(source.canvas, t.sx, t.sy, t.sw, t.sh, 0, 0, t.sw, t.sh);
+            const blob = await encodeCanvas(part.canvas, 'image/png');
+            part.canvas.width = 0;
+            const big = canvasOf(await runModel<RawPixels>('upscale', blob)).canvas;
+            // The model may pad its output on the right and bottom: take only this part's area
+            out.context.drawImage(
+                big,
+                (t.x - t.sx) * 2,
+                (t.y - t.sy) * 2,
+                t.w * 2,
+                t.h * 2,
+                t.x * 2,
+                t.y * 2,
+                t.w * 2,
+                t.h * 2,
+            );
+            big.width = 0;
+        }
+    } finally {
+        source.canvas.width = 0;
+    }
+    signal.throwIfAborted();
+    onStep({ label: 'Saving the image', done: 1 });
+    const job = await png(out.canvas, file, 'upscaled-2x');
+    return {
+        ...job,
+        summary:
+            (reduced
+                ? `Reduced to ${width} × ${height} first, the largest size upscaled on this device · `
+                : '') +
+            `${picture.width} × ${picture.height} → ${width * 2} × ${height * 2} px · ${job.summary}`,
+    };
+}
+
 export async function aiImageJob(
     slug: ImageWorkflow,
     file: File,
     picture: Picture,
     values: DesignValues,
     signal: AbortSignal,
+    onStep: OnImageStep = () => {},
 ): Promise<ImageJob> {
     switch (slug) {
         case 'cutout': {
@@ -101,19 +163,8 @@ export async function aiImageJob(
             const job = await png(canvasOf(cut).canvas, file, slug);
             return { ...job, summary: `${cut.width} × ${cut.height} px · ${job.summary}` };
         }
-        case 'upscale': {
-            if (picture.width * picture.height > UPSCALE_MAX_PIXELS)
-                throw new Error(
-                    `Use an image of at most 0.25 megapixels, such as 500 × 500 (this one is ${picture.width} × ${picture.height}). Larger images take minutes on this device; crop or resize it first.`,
-                );
-            const big = await runModel<RawPixels>('upscale', file);
-            signal.throwIfAborted();
-            const job = await png(canvasOf(big).canvas, file, 'upscaled-2x');
-            return {
-                ...job,
-                summary: `${picture.width} × ${picture.height} → ${big.width} × ${big.height} px · ${job.summary}`,
-            };
-        }
+        case 'upscale':
+            return upscale(file, picture, signal, onStep);
         case 'portrait-blur': {
             const depth = await runModel<RawPixels>('depth', file);
             signal.throwIfAborted();

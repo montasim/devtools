@@ -70,7 +70,7 @@ export function ResultActions({
     );
 }
 
-/** What went wrong in plain words, what to try next, and Try again when the page can rerun. */
+/** What went wrong in plain words and what to try next. Try again shows only for runtime failures: the tool's own messages are about the input, which a rerun won't change. */
 export function ToolError({ message, onRetry }: { message: string; onRetry?: () => void }) {
     if (!message) return null;
     const help = explainError(message);
@@ -89,7 +89,7 @@ export function ToolError({ message, onRetry }: { message: string; onRetry?: () 
                         <p className="mt-1 font-mono break-words">{help.technical}</p>
                     </details>
                 )}
-                {onRetry && (
+                {onRetry && help.technical && (
                     <div className="mt-1">
                         <Button variant="outline" size="sm" onClick={onRetry}>
                             <HugeiconsIcon icon={RefreshIcon} aria-hidden />

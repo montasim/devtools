@@ -71,7 +71,7 @@ const sourceLabel = (slug: ImageWorkflow) =>
 /** What the AI tasks say while they run. */
 const AI_WORKING: Partial<Record<ImageWorkflow, string>> = {
     cutout: 'Removing the background',
-    upscale: 'Upscaling 2×. Larger images take up to a few minutes',
+    upscale: 'Upscaling 2×',
     'portrait-blur': 'Finding the subject and blurring the background',
     ocr: 'Reading the text',
 };
@@ -227,6 +227,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const [error, setError] = useState('');
     const [manual, setManual] = useState<RenderRequest>();
     const [outcome, setOutcome] = useState<Outcome>();
+    const [step, setStep] = useState<{ label: string; done?: number }>();
     const [importOpen, setImportOpen] = useState(false);
     const [marking, setMarking] = useState(false);
     const revision = useRef(0);
@@ -256,6 +257,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
         const next = ++revision.current;
         const timer = window.setTimeout(
             async () => {
+                setStep(undefined);
                 try {
                     const result = await runImageJob(
                         slug,
@@ -264,6 +266,9 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                         request.regions,
                         work.signal,
                         request.password,
+                        (now) => {
+                            if (!work.signal.aborted) setStep(now);
+                        },
                     );
                     if (!work.signal.aborted) setOutcome({ result, request, revision: next });
                 } catch (cause) {
@@ -676,16 +681,18 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                                     ? (modelState?.status === 'preparing'
                                           ? 'Starting the '
                                           : 'Downloading the ') + MODELS[model].name.toLowerCase()
-                                    : model
-                                      ? (AI_WORKING[slug] ?? 'Working on the image')
-                                      : files.length > 1
-                                        ? `Processing ${files.length} images`
-                                        : 'Processing the image'
+                                    : step
+                                      ? step.label
+                                      : model
+                                        ? (AI_WORKING[slug] ?? 'Working on the image')
+                                        : files.length > 1
+                                          ? `Processing ${files.length} images`
+                                          : 'Processing the image'
                             }
                             done={
                                 modelState?.status === 'downloading'
                                     ? modelState.progress
-                                    : undefined
+                                    : step?.done
                             }
                         />
                     ) : (
