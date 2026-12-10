@@ -270,3 +270,18 @@
         }
     }
 }
+
+/* Voice typing: the stop button breathes a soft ring while it listens */
+@media (prefers-reduced-motion: no-preference) {
+    .voice-live {
+        animation: voice-ring 1.6s ease-out infinite;
+    }
+    @keyframes voice-ring {
+        0% {
+            box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-rose-500) 45%, transparent);
+        }
+        100% {
+            box-shadow: 0 0 0 9px transparent;
+        }
+    }
+}

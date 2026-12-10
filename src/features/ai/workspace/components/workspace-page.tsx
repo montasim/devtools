@@ -93,9 +93,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const work = useRef<AbortController>(undefined);
     const picker = useRef<HTMLInputElement>(null);
     const field = useRef<HTMLTextAreaElement>(null);
-    const voice = useVoiceInput((said) => {
-        setText((typed) => (typed.trim() ? typed.trimEnd() + ' ' : '') + said);
-        field.current?.focus();
+    // Spoken words follow what was typed before listening, and grow as they are heard
+    const typedBefore = useRef('');
+    const voice = useVoiceInput({
+        onStart: () => {
+            typedBefore.current = text.trim() ? text.trimEnd() + ' ' : '';
+        },
+        onText: (said, final) => {
+            setText(typedBefore.current + said);
+            if (final) field.current?.focus();
+        },
     });
 
     useEffect(() => {
@@ -584,6 +591,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                             <textarea
                                 ref={field}
                                 id="workspace-request"
+                                readOnly={voice.listening}
                                 value={text}
                                 rows={1}
                                 maxLength={300}
@@ -630,6 +638,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     <HugeiconsIcon icon={PlusSignIcon} size={18} />
                                 </Button>
                                 <div className="flex items-center gap-2">
+                                    {ready && voice.meter()}
                                     {ready && voice.button}
                                     {ready ? (
                                         <Button

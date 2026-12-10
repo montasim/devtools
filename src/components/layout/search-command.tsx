@@ -571,7 +571,10 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
     }, [typed, onlyMeaning, record]);
 
     // Speaking replaces the query (a search is said again, not added to), without the closing full stop
-    const voice = useVoiceInput((said) => setQ(said.replace(/[.!?]+$/, '')), 'search');
+    const voice = useVoiceInput(
+        { onText: (said) => said && setQ(said.replace(/[.!?]+$/, '')) },
+        'search',
+    );
 
     const offerMeaning =
         words.length >= 2 &&
@@ -598,7 +601,13 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                         placeholder="Search tools and saved items, or describe what you want to do…"
                         aria-label="Search everything"
                         autoFocus
-                        action={voice.button}
+                        action={
+                            <>
+                                {voice.meter('max-sm:hidden')}
+                                {voice.button}
+                            </>
+                        }
+                        readOnly={voice.listening}
                     />
                     {voice.status && (
                         <p
