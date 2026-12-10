@@ -435,8 +435,8 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                     collapsed && 'flex-col',
                 )}
             >
-                <McpLink className={collapsed ? undefined : 'ml-auto'} />
-                <ShortcutsButton />
+                <McpLink iconOnly={collapsed} />
+                <ShortcutsButton className={collapsed ? undefined : 'ml-auto'} />
                 <ThemeToggle />
                 <SettingsButton />
             </div>
@@ -444,13 +444,13 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
     );
 }
 
-/** The MCP page, as an icon beside the shortcuts, theme and settings buttons. */
-function McpLink({ className, onClick }: { className?: string; onClick?: () => void }) {
+/** The MCP page, left of the shortcuts, theme and settings buttons: icon and name, or the icon when collapsed. */
+function McpLink({ iconOnly = false, onClick }: { iconOnly?: boolean; onClick?: () => void }) {
     return (
-        <Button asChild variant="ghost" size="icon" className={className}>
+        <Button asChild variant="ghost" size={iconOnly ? 'icon' : 'default'}>
             <Link to="/mcp" title="MCP: use DevTools from an AI assistant" onClick={onClick}>
-                <HugeiconsIcon icon={McpServerIcon} size={18} />
-                <span className="sr-only">MCP</span>
+                <HugeiconsIcon icon={McpServerIcon} size={iconOnly ? 18 : 16} />
+                <span className={iconOnly ? 'sr-only' : undefined}>MCP</span>
             </Link>
         </Button>
     );
@@ -512,8 +512,9 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                         }}
                     />
                     <div className="flex shrink-0 items-center gap-1 border-t border-slate-200 p-2 dark:border-white/10">
-                        <McpLink className="ml-auto" onClick={() => setOpen(false)} />
+                        <McpLink onClick={() => setOpen(false)} />
                         <ShortcutsButton
+                            className="ml-auto"
                             onClick={() => {
                                 setOpen(false);
                                 openShortcuts();
