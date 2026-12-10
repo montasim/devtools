@@ -46,11 +46,11 @@ import {
     imageAccept,
     imageDefaults,
     imageEffect,
-    imageFields,
     imageSettingsLayout,
     imageWorkflowSlug,
     isMultiImage,
     usesRegion,
+    safeControls,
     type Effect,
     type ImageWorkflow,
     type ImageWorkflowTask,
@@ -187,29 +187,6 @@ function formatsFor(result?: ImageJob): DownloadFormat[] {
 type RenderRequest = { files: File[]; values: DesignValues; regions: Region[]; password: string };
 type Outcome = { request: RenderRequest; result?: ImageJob; error?: string; revision: number };
 const manualRegion = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
-
-function safeControls(slug: ImageWorkflow, values: DesignValues) {
-    return Object.fromEntries(
-        imageFields(slug, values.effect as Effect | undefined).map((field) => {
-            const value = values[field.key] ?? field.initial;
-            if (field.kind === 'number') {
-                const n = Number.isFinite(value) ? Number(value) : field.initial;
-                return [
-                    field.key,
-                    Math.max(
-                        field.min,
-                        Math.min(field.max, field.step && field.step < 1 ? n : Math.round(n)),
-                    ),
-                ];
-            }
-            if (field.kind === 'color') {
-                if (!/^#[a-f0-9]{6}$/i.test(String(value)))
-                    throw new Error('Enter a six-digit color for ' + field.label + '.');
-            }
-            return [field.key, value];
-        }),
-    );
-}
 
 /** The action of each model task, named for what it does. */
 

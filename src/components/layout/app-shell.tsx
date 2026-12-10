@@ -30,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
                 path === '' ||
                 path === '/library' ||
+                path === '/ai-workspace' ||
                 path === '/mcp' ||
                 path === '/settings' ||
                 section === 'games' ||

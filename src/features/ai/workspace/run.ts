@@ -1,0 +1,147 @@
+import type { Action } from '@/features/ai/file-commands/actions';
+import { acceptsFile } from '@/features/ai/file-commands/actions';
+import type { Args } from '@/features/ai/file-commands/settings';
+import { runImageJob } from '@/features/image/image-jobs';
+import {
+    AI_ACTIONS,
+    type Effect,
+    imageDefaults,
+    imageWorkflowSlug,
+    isImageWorkflow,
+    safeControls,
+    type ImageWorkflow,
+} from '@/features/image/image-workflows';
+import { inspectPdf } from '@/features/pdf/pdf-inspection';
+import { pdfToMarkdown } from '@/features/pdf/pdf-markdown';
+import { processPdfPages } from '@/features/pdf/pdf-page-operations';
+import {
+    defaultsForPdf,
+    EDIT_PDF,
+    INSPECT_PDF,
+    isPdfWorkflow,
+    pdfWorkflowSlug,
+    READ_PDF,
+    sanitizeSettings,
+    type PdfWorkflow,
+} from '@/features/pdf/pdf-workflows';
+
+/** What a step leaves behind: files to pass on or download, and any text it reports. */
+export interface Output {
+    summary: string;
+    files: File[];
+    text?: string;
+    /** Ran fine but found nothing to work on (e.g. no embedded images). */
+    empty?: boolean;
+}
+
+/**
+ * Pages whose work needs the page itself: drawing an area, a camera, an editor, a viewer, or a
+ * model download the person agrees to there. The chat opens these in their tool instead.
+ */
+const PAGE_ONLY_IMAGE: readonly ImageWorkflow[] = [
+    'webcam',
+    'viewer',
+    'crop',
+    'pixelate-region',
+    'photo-editor',
+    'screenshot-studio',
+    ...(Object.keys(AI_ACTIONS) as ImageWorkflow[]),
+];
+const PAGE_ONLY_PDF: readonly PdfWorkflow[] = [
+    ...EDIT_PDF,
+    ...READ_PDF,
+    'word-to-pdf',
+    'powerpoint-to-pdf',
+    'html-to-pdf',
+    'excel-to-pdf',
+    'word-to-markdown',
+];
+
+/** Can the chat run this action itself? */
+export function runsInChat(action: Action) {
+    const { task } = action;
+    if (isImageWorkflow(task)) return !PAGE_ONLY_IMAGE.includes(imageWorkflowSlug(task));
+    if (isPdfWorkflow(task)) return !PAGE_ONLY_PDF.includes(pdfWorkflowSlug(task));
+    return false;
+}
+
+/** Run one action on files with the settings read from the request, through the page's own engine. */
+export async function runAction(
+    action: Action,
+    files: File[],
+    settings: Args,
+    signal: AbortSignal,
+): Promise<Output> {
+    const { task } = action;
+    if (isImageWorkflow(task)) {
+        const slug = imageWorkflowSlug(task);
+        const values = {
+            ...imageDefaults(slug, settings.effect as Effect | undefined),
+            ...settings,
+        };
+        const job = await runImageJob(slug, files, safeControls(slug, values), [], signal, '');
+        return {
+            // One file: its size change belongs with the summary, not in a report to copy
+            summary: job.details?.length === 1 ? `${job.summary}: ${job.details[0]}` : job.summary,
+            files: job.file ? [job.file] : [],
+            text:
+                job.report ??
+                job.empty ??
+                (job.details && job.details.length > 1 ? job.details.join('\n') : undefined),
+            empty: Boolean(job.empty),
+        };
+    }
+    if (isPdfWorkflow(task)) {
+        const slug = pdfWorkflowSlug(task);
+        const input = sanitizeSettings(slug, { ...defaultsForPdf(slug), ...settings });
+        const stamp = files.find((file) => file.type.startsWith('image/'));
+        const pdfs = files.filter((file) => file !== stamp);
+        const output =
+            slug === 'to-markdown'
+                ? await pdfToMarkdown(pdfs[0], '', signal)
+                : INSPECT_PDF.includes(slug) || slug === 'to-html'
+                  ? await inspectPdf(slug, pdfs[0], '', signal)
+                  : await processPdfPages(
+                        slug,
+                        slug === 'images-to-pdf' ? files : pdfs,
+                        input,
+                        '',
+                        signal,
+                        stamp,
+                    );
+        return {
+            summary: output.summary,
+            files: output.files ?? [],
+            text: output.text ?? output.rows?.map((row) => `${row.label}: ${row.value}`).join('\n'),
+            empty: output.empty,
+        };
+    }
+    throw new Error('This action runs in its own tool.');
+}
+
+/**
+ * Run the steps in turn, each on the previous step's files. Stops with a clear error when a
+ * step's result is something the next step can't take (a report, a ZIP).
+ */
+export async function runSteps(
+    steps: { action: Action; settings: Args }[],
+    files: File[],
+    signal: AbortSignal,
+    onStep?: (index: number) => void,
+) {
+    let input = files;
+    let last: Output | undefined;
+    for (const [index, { action, settings }] of steps.entries()) {
+        onStep?.(index);
+        if (index > 0) {
+            input = last!.files.filter((file) => acceptsFile(action, file));
+            if (!input.length)
+                throw new Error(
+                    `Step ${index} gave ${last!.files.length ? 'a file' : 'no file'} the next step can’t open.`,
+                );
+        }
+        last = await runAction(action, input, settings, signal);
+        signal.throwIfAborted();
+    }
+    return last!;
+}

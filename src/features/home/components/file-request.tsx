@@ -6,7 +6,13 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AiBadge } from '@/features/ai/ai-badge';
-import { type Option, planRequest, type Step } from '@/features/ai/file-commands/plan';
+import {
+    labelOf,
+    type Option,
+    planRequest,
+    settingsText,
+    type Step,
+} from '@/features/ai/file-commands/plan';
 import { checkRuntime, useModels } from '@/features/ai/models';
 import {
     checkSearchModel,
@@ -14,22 +20,8 @@ import {
     searchDownloadMb,
     useSearchModel,
 } from '@/features/ai/semantic-search';
-import { taskLink, TASKS } from '@/features/json/tasks/registry';
+import { taskLink } from '@/features/json/tasks/registry';
 import { stageFileImport } from '@/features/library/file-handoff';
-
-const labelOf = (option: Option) => TASKS[option.action.task].label;
-
-/** "Rotation (°): -90 · Flip: On", in the page's own labels. */
-function settingsText({ action, settings }: Option) {
-    const shown = Object.entries(settings).map(([key, value]) => {
-        const label = action.parameters.properties[key].description.replace(
-            / \((hex|e\.g\.[^)]*)\)/,
-            '',
-        );
-        return `${label}: ${value}`;
-    });
-    return shown.length ? shown.join(' · ') : 'Default settings';
-}
 
 /**
  * Describe what to do with an image or PDF: the on-device search model picks the closest actions,

@@ -6,6 +6,7 @@ import {
     ArrowRight02Icon,
     Clock01Icon,
     FolderLibraryIcon,
+    AiChat02Icon,
     GameController03Icon,
     KeyboardIcon,
     Link01Icon,
@@ -320,6 +321,15 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 kw: 'recent history',
                 run: openItem(x),
             })),
+            {
+                id: 'page-ai-workspace',
+                group: 'Pages & actions',
+                title: 'AI Workspace',
+                sub: 'Attach an image or PDF and say what to do — runs on this device',
+                icon: AiChat02Icon,
+                kw: 'ai chat assistant workspace ask files image pdf',
+                run: go(() => navigate({ to: '/ai-workspace' })),
+            },
             {
                 id: 'page-library',
                 group: 'Pages & actions',

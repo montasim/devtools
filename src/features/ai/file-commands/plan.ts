@@ -1,3 +1,5 @@
+import { TASKS } from '@/features/json/tasks/registry';
+
 import { rankByMeaning } from '../semantic-search';
 import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from './actions';
 import { type Args, rerank, splitSteps } from './settings';
@@ -64,4 +66,19 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         // MiniLM's own best score: re-ranking reorders, it doesn't make a request fit
         fits: ranked[i][0].score >= FITS,
     }));
+}
+
+/** The action as its page is named. */
+export const labelOf = (option: Option) => TASKS[option.action.task].label;
+
+/** "Rotation (°): -90 · Flip: On", in the page's own labels. */
+export function settingsText({ action, settings }: Option) {
+    const shown = Object.entries(settings).map(([key, value]) => {
+        const label = action.parameters.properties[key].description.replace(
+            / \((hex|e\.g\.[^)]*)\)/,
+            '',
+        );
+        return `${label}: ${value}`;
+    });
+    return shown.length ? shown.join(' · ') : 'Default settings';
 }

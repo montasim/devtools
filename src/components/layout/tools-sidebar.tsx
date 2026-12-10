@@ -1,5 +1,6 @@
 import { AiBadge } from '@/features/ai/ai-badge';
 import {
+    AiChat02Icon,
     AiComputerIcon,
     ArrowRight01Icon,
     BookOpen01Icon,
@@ -60,6 +61,7 @@ const GROUP_ACTIVE = cn(
     'bg-brand-100/75 ring-1 ring-inset ring-brand-200/70 dark:ring-brand-500/25',
 );
 const PRIMARY_LINKS = [
+    { link: { to: '/ai-workspace' }, label: 'AI Workspace', icon: AiChat02Icon },
     { link: { to: '/library' }, label: 'Library', icon: BookOpen01Icon },
     { link: taskLink(TOOLS.share.defaultTask), label: TOOLS.share.name, icon: TOOLS.share.icon },
     {

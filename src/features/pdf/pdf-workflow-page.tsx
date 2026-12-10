@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Setting } from '@/features/design/setting';
-import type { DesignValues } from '@/features/design/specs';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
@@ -34,7 +33,7 @@ import type { PdfOutput } from './pdf-workflow-io';
 import {
     EDIT_PDF,
     INSPECT_PDF,
-    PDF_FIELDS,
+    sanitizeSettings,
     READ_PDF,
     acceptsManyPdfs,
     defaultsForPdf,
@@ -55,18 +54,6 @@ const toMarkdown = ['to-markdown', 'word-to-markdown'];
 const multiRequired = ['compare', 'interleave', 'merge'];
 const minFiles = (slug: PdfWorkflow) => (multiRequired.includes(slug) ? 2 : 1);
 const hasPassword = (slug: PdfWorkflow) => !office.includes(slug) && slug !== 'images-to-pdf';
-function sanitizeSettings(slug: PdfWorkflow, values: DesignValues) {
-    return Object.fromEntries(
-        (PDF_FIELDS[slug] ?? []).map((field) => {
-            const value = values[field.key];
-            if (field.kind !== 'number') return [field.key, value ?? field.initial];
-            const current =
-                typeof value === 'number' && Number.isFinite(value) ? value : field.initial;
-            return [field.key, Math.max(field.min, Math.min(field.max, Math.round(current)))];
-        }),
-    );
-}
-
 function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow }) {
     const [files, setFiles] = useState<File[]>([]);
     const [values, setValues] = useState(() => defaultsForPdf(slug));
