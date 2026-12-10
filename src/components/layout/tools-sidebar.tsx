@@ -1,7 +1,7 @@
 import { AiBadge } from '@/features/ai/ai-badge';
 import {
+    McpServerIcon,
     AiChat02Icon,
-    AiComputerIcon,
     ArrowRight01Icon,
     BookOpen01Icon,
     GameController03Icon,
@@ -46,7 +46,6 @@ import { openShortcuts } from '@/stores/ui-store';
 
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
-import { SupportLink } from './support-link';
 import { SettingsButton } from './settings-button';
 import { ThemeToggle } from './theme';
 import { useModKey } from './use-mod-key';
@@ -69,7 +68,6 @@ const PRIMARY_LINKS = [
         label: TOOLS['url-shortener'].name,
         icon: TOOLS['url-shortener'].icon,
     },
-    { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
     { link: { to: '/games' }, label: 'Games', icon: GameController03Icon },
 ] as const;
 const COLLECTION_BY_TOOL = new Map<string, CollectionId>([
@@ -437,12 +435,24 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                     collapsed && 'flex-col',
                 )}
             >
-                <SupportLink iconOnly={collapsed} />
-                <ShortcutsButton className={collapsed ? undefined : 'ml-auto'} />
+                <McpLink className={collapsed ? undefined : 'ml-auto'} />
+                <ShortcutsButton />
                 <ThemeToggle />
                 <SettingsButton />
             </div>
         </aside>
+    );
+}
+
+/** The MCP page, as an icon beside the shortcuts, theme and settings buttons. */
+function McpLink({ className, onClick }: { className?: string; onClick?: () => void }) {
+    return (
+        <Button asChild variant="ghost" size="icon" className={className}>
+            <Link to="/mcp" title="MCP: use DevTools from an AI assistant" onClick={onClick}>
+                <HugeiconsIcon icon={McpServerIcon} size={18} />
+                <span className="sr-only">MCP</span>
+            </Link>
+        </Button>
     );
 }
 
@@ -502,9 +512,8 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                         }}
                     />
                     <div className="flex shrink-0 items-center gap-1 border-t border-slate-200 p-2 dark:border-white/10">
-                        <SupportLink />
+                        <McpLink className="ml-auto" onClick={() => setOpen(false)} />
                         <ShortcutsButton
-                            className="ml-auto"
                             onClick={() => {
                                 setOpen(false);
                                 openShortcuts();
