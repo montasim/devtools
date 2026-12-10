@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Tool-routing bench (dev)</title>
+        <style>
+            body {
+                font:
+                    14px/1.5 system-ui,
+                    sans-serif;
+                margin: 24px;
+                color: #172033;
+            }
+            button {
+                font: inherit;
+                height: 32px;
+                margin-right: 8px;
+            }
+            pre {
+                background: #f4f5f8;
+                padding: 8px;
+                white-space: pre-wrap;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Tool-routing bench</h1>
+        <p>
+            Can MiniLM pick the right tool among the REST tasks from a request? Tests:
+            <code>tests.json</code>, out of scope: <code>none.json</code>. See
+            docs/tool-routing-bench.md.
+        </p>
+        <button id="run">Run all</button>
+        <pre id="log"></pre>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

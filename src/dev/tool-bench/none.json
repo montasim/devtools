@@ -1,0 +1,122 @@
+[
+    { "request": "look up the DNS records for example.com", "input": null, "why": "network" },
+    { "request": "who owns this domain", "input": "example.org", "why": "network" },
+    {
+        "request": "check if this site's SSL certificate is still valid",
+        "input": "https://example.com",
+        "why": "network"
+    },
+    {
+        "request": "shorten this link",
+        "input": "https://example.com/a/very/long/path?with=query",
+        "why": "network"
+    },
+    {
+        "request": "fetch this RSS feed and show the latest posts",
+        "input": "https://example.com/feed.xml",
+        "why": "network"
+    },
+    {
+        "request": "what security headers does this website send",
+        "input": "https://example.com",
+        "why": "network"
+    },
+    {
+        "request": "send a GET request to this API",
+        "input": "https://api.example.com/users",
+        "why": "network"
+    },
+    {
+        "request": "show the preview card this page gets on social media",
+        "input": "https://example.com/post",
+        "why": "network"
+    },
+    {
+        "request": "is this site's robots.txt blocking google",
+        "input": "https://example.com",
+        "why": "network"
+    },
+    { "request": "make a webhook inbox i can post to", "input": null, "why": "network" },
+    {
+        "request": "share this text with a link",
+        "input": "Meeting notes for Monday",
+        "why": "network"
+    },
+    { "request": "check CORS on my api", "input": "https://api.example.com", "why": "network" },
+    {
+        "request": "translate this into French",
+        "input": "Hello, how are you today?",
+        "why": "no tool"
+    },
+    {
+        "request": "summarize this article in three sentences",
+        "input": "The city council met on Tuesday to discuss the new park. Residents raised concerns about parking and noise. The council agreed to a second hearing next month.",
+        "why": "no tool"
+    },
+    { "request": "write a polite email declining the meeting", "input": null, "why": "no tool" },
+    {
+        "request": "fix the grammar in this paragraph",
+        "input": "Me and him goes to the store yesterday and buyed apples.",
+        "why": "no tool"
+    },
+    { "request": "what's the weather in Berlin tomorrow", "input": null, "why": "no tool" },
+    { "request": "book a table for two at 8pm", "input": null, "why": "no tool" },
+    {
+        "request": "explain what this code does",
+        "input": "const add = (a, b) => a + b;",
+        "why": "no tool"
+    },
+    {
+        "request": "find the bug in this function",
+        "input": "function avg(xs) { return xs.reduce((a, b) => a + b) / xs.lenght; }",
+        "why": "no tool"
+    },
+    {
+        "request": "convert this document to a Word file",
+        "input": "# Report\n\nQuarterly numbers are up.",
+        "why": "no tool"
+    },
+    { "request": "what is the capital of Australia", "input": null, "why": "no tool" },
+    { "request": "tell me a joke", "input": null, "why": "no tool" },
+    {
+        "request": "write unit tests for this",
+        "input": "export const double = (n) => n * 2;",
+        "why": "no tool"
+    },
+    {
+        "request": "rewrite this to sound more professional",
+        "input": "hey guys, server is down again lol, fixing it",
+        "why": "no tool"
+    },
+    {
+        "request": "is this sentence positive or negative",
+        "input": "I really did not enjoy the movie.",
+        "why": "no tool"
+    },
+    { "request": "how many people live in Tokyo", "input": null, "why": "no tool" },
+    {
+        "request": "convert this python code to javascript",
+        "input": "def add(a, b):\n    return a + b",
+        "why": "no tool"
+    },
+    { "request": "what time is my flight", "input": null, "why": "no tool" },
+    { "request": "order more printer paper", "input": null, "why": "no tool" },
+    {
+        "request": "make this csv into a pie chart image and email it to my boss",
+        "input": "region,sales\nnorth,10\nsouth,20",
+        "why": "no tool"
+    },
+    { "request": "transcribe this meeting recording", "input": null, "why": "no tool" },
+    { "request": "deploy this to production", "input": null, "why": "no tool" },
+    {
+        "request": "answer this customer's question",
+        "input": "Hi, when will my order #4821 ship?",
+        "why": "no tool"
+    },
+    { "request": "generate a logo for my bakery", "input": null, "why": "no tool" },
+    {
+        "request": "what does this error mean",
+        "input": "TypeError: Cannot read properties of undefined (reading 'map')",
+        "why": "no tool"
+    }
+]

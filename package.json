@@ -26,7 +26,9 @@
         "bench:models": "vite --config src/dev/model-bench/vite.config.ts",
         "bench:tests": "node scripts/model-bench-tests.mjs",
         "prepare": "husky",
-        "bench:voice": "vite --config src/dev/voice-bench/vite.config.ts"
+        "bench:voice": "vite --config src/dev/voice-bench/vite.config.ts",
+        "bench:tools": "vite --config src/dev/tool-bench/vite.config.ts",
+        "bench:catalogue": "node scripts/tool-bench-catalogue.mjs"
     },
     "packageManager": "pnpm@10.34.9",
     "dependencies": {
