@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Model bench (dev)</title>
+        <style>
+            body {
+                font:
+                    14px/1.5 system-ui,
+                    sans-serif;
+                margin: 24px;
+                color: #172033;
+            }
+            label {
+                display: block;
+                margin: 2px 0;
+            }
+            small {
+                color: #667;
+            }
+            button,
+            select,
+            input {
+                font: inherit;
+                height: 32px;
+                margin-right: 8px;
+            }
+            pre {
+                background: #f4f5f8;
+                padding: 8px;
+                max-height: 240px;
+                overflow: auto;
+                white-space: pre-wrap;
+            }
+            table {
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+            td,
+            th {
+                border: 1px solid #dde;
+                padding: 3px 6px;
+                text-align: left;
+            }
+        </style>
+    </head>
+    <body>
+        <p id="device">Checking WebGPU…</p>
+        <pre id="tests"></pre>
+        <p><button id="shortlist">MiniLM shortlists</button> <span id="recall"></span></p>
+        <div id="models"></div>
+        <p>
+            <select id="mode">
+                <option value="shortlist">Shortlist: top 5 from MiniLM</option>
+                <option value="all">All actions</option>
+            </select>
+            <input id="limit" type="number" min="0" placeholder="Requests (0 = all)" />
+            <button id="run">Run</button>
+            <button id="download">Download results</button>
+            <button id="clear">Clear results</button>
+            <span id="progress"></span>
+        </p>
+        <div id="results"></div>
+        <pre id="log"></pre>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

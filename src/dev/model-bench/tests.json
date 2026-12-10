@@ -1,0 +1,7979 @@
+[
+    {
+        "id": 1,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "edit this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_photo_editor",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 2,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "increase the brightness of this photo to 130%",
+        "answers": [
+            [
+                {
+                    "name": "image_photo_editor",
+                    "args": {
+                        "brightness": 130
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 3,
+        "kind": "single",
+        "style": "polite",
+        "text": "increase the brightness of this photo to 130% pls",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_photo_editor",
+                    "args": {
+                        "brightness": 130
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 4,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "set contrast to 80% and saturation to 120% in the photo editor",
+        "answers": [
+            [
+                {
+                    "name": "image_photo_editor",
+                    "args": {
+                        "contrast": 80,
+                        "saturation": 120
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 5,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "annotate my screenshot with boxes and text",
+        "answers": [
+            [
+                {
+                    "name": "image_screenshot_studio",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 6,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop this image to a square",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "1:1"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 7,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop it to 16:9",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "16:9"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 8,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop the photo to 4:5 for instagram",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "4:5"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 9,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I crop the photo to 4:5 for instagram?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "4:5"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 10,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "cut off the edges of this picture",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 11,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I cut off the edges of this picture?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 12,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop to 3:2 keeping the left side",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "3:2",
+                        "anchorX": 0
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 13,
+        "kind": "single",
+        "style": "typo",
+        "text": "crop to 3:2 keepiing the left side",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "3:2",
+                        "anchorX": 0
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 14,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rotate this image 90 degrees",
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 15,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rotate the photo 180°",
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 180
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 16,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "turn this picture 90 degrees counterclockwise",
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": -90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 17,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to turn this picture 90 degrees counterclockwise",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": -90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 18,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rotate it by 45 degrees",
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 45
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 19,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I rotate it by 45 degrees?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 45
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 20,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "this photo is sideways, rotate it",
+        "answers": [
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 21,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "flip this image horizontally",
+        "answers": [
+            [
+                {
+                    "name": "image_flip",
+                    "args": {
+                        "flipX": "On"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 22,
+        "kind": "single",
+        "style": "typo",
+        "text": "flip this image horizontaally",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_flip",
+                    "args": {
+                        "flipX": "On"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 23,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "mirror the photo",
+        "answers": [
+            [
+                {
+                    "name": "image_flip",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 24,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "flip it upside down",
+        "answers": [
+            [
+                {
+                    "name": "image_flip",
+                    "args": {
+                        "flipY": "On",
+                        "flipX": "Off"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 25,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "flip this picture vertically",
+        "answers": [
+            [
+                {
+                    "name": "image_flip",
+                    "args": {
+                        "flipY": "On",
+                        "flipX": "Off"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 26,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "what are the dimensions of this image?",
+        "answers": [
+            [
+                {
+                    "name": "image_dimensions",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 27,
+        "kind": "single",
+        "style": "typo",
+        "text": "what are the dimensons of this image?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_dimensions",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 28,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "how many pixels wide is this picture?",
+        "answers": [
+            [
+                {
+                    "name": "image_dimensions",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 29,
+        "kind": "single",
+        "style": "lower",
+        "text": "how many pixels wide is this picture?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_dimensions",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 30,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "compare these two images",
+        "answers": [
+            [
+                {
+                    "name": "image_compare",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 31,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to compare these two images?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_compare",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 32,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "show the pixel difference between these two pictures",
+        "answers": [
+            [
+                {
+                    "name": "image_compare",
+                    "args": {
+                        "mode": "Difference"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 33,
+        "kind": "single",
+        "style": "polite",
+        "text": "I need to show the pixel difference between these two pictures",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_compare",
+                    "args": {
+                        "mode": "Difference"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 34,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "pixelate the license plate in this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate_region",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 35,
+        "kind": "single",
+        "style": "typo",
+        "text": "pixelate the license plate in this phto",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate_region",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 36,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "pixelate a face in this picture with big 24px blocks",
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate_region",
+                    "args": {
+                        "block": 24
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 37,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "censor the name in this screenshot",
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate_region",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 38,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add text to this image",
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 39,
+        "kind": "single",
+        "style": "polite",
+        "text": "please add text to this image",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 40,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "write 'Happy Birthday' on this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Happy Birthday"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 41,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to write 'Happy Birthday' on this photo",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Happy Birthday"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 42,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add the caption \"Sale 50% off\" in a 64px font",
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Sale 50% off",
+                        "fontSize": 64
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 43,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "put the words Hello World on the picture in a serif font",
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Hello World",
+                        "font": "serif"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 44,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you put the words Hello World on the picture in a serif font?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Hello World",
+                        "font": "serif"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 45,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a watermark to my photos",
+        "answers": [
+            [
+                {
+                    "name": "image_watermark",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 46,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "watermark these images with © Jane Doe",
+        "answers": [
+            [
+                {
+                    "name": "image_watermark",
+                    "args": {
+                        "text": "© Jane Doe"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 47,
+        "kind": "single",
+        "style": "typo",
+        "text": "watermark these imaes with © jane doe",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_watermark",
+                    "args": {
+                        "text": "© Jane Doe"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 48,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a repeating watermark saying CONFIDENTIAL at 30% opacity",
+        "answers": [
+            [
+                {
+                    "name": "image_watermark",
+                    "args": {
+                        "text": "CONFIDENTIAL",
+                        "repeat": "On",
+                        "opacity": 30
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 49,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "extract the text from this image",
+        "answers": [
+            [
+                {
+                    "name": "image_ocr",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 50,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you extract the text from this image for me?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_ocr",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 51,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "read the words in this screenshot",
+        "answers": [
+            [
+                {
+                    "name": "image_ocr",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 52,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "copy the text from this photo of a receipt",
+        "answers": [
+            [
+                {
+                    "name": "image_ocr",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 53,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "upscale this image",
+        "answers": [
+            [
+                {
+                    "name": "image_upscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 54,
+        "kind": "single",
+        "style": "typo",
+        "text": "upscale this iamge",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_upscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 55,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make this small picture bigger and sharper",
+        "answers": [
+            [
+                {
+                    "name": "image_upscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 56,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "enlarge the photo 2x",
+        "answers": [
+            [
+                {
+                    "name": "image_upscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 57,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "remove the background from this photo of a person",
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 58,
+        "kind": "single",
+        "style": "typo",
+        "text": "remove the background from this pohto of a person",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 59,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "cut out the person from this picture",
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 60,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a transparent PNG of me without the background",
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 61,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you make a transparent PNG of me without the background?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 62,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "remove the background",
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_remove_background",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 63,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "remove the solid blue background, color #0000ff",
+        "answers": [
+            [
+                {
+                    "name": "image_remove_background",
+                    "args": {
+                        "key": "#0000ff"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 64,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "remove the flat colour background from this product shot",
+        "answers": [
+            [
+                {
+                    "name": "image_remove_background",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 65,
+        "kind": "single",
+        "style": "typo",
+        "text": "remove the flat colour background from this prdouct shot",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_remove_background",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 66,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "remove the background color using the top-left pixel",
+        "answers": [
+            [
+                {
+                    "name": "image_remove_background",
+                    "args": {
+                        "sample": "On"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 67,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "remove the white background from this logo",
+        "answers": [
+            [
+                {
+                    "name": "image_remove_white",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 68,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make the white parts transparent",
+        "answers": [
+            [
+                {
+                    "name": "image_remove_white",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 69,
+        "kind": "single",
+        "style": "typo",
+        "text": "make the white paarts transparent",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_remove_white",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 70,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "extract my signature from this photo of paper",
+        "answers": [
+            [
+                {
+                    "name": "image_signature",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 71,
+        "kind": "single",
+        "style": "polite",
+        "text": "I need to extract my signature from this photo of paper",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_signature",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 72,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make my handwritten signature transparent",
+        "answers": [
+            [
+                {
+                    "name": "image_signature",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 73,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "remove the green screen",
+        "answers": [
+            [
+                {
+                    "name": "image_green_screen",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 74,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "remove the blue screen background",
+        "answers": [
+            [
+                {
+                    "name": "image_green_screen",
+                    "args": {
+                        "screen": "Blue"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 75,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "open these images to look at them",
+        "answers": [
+            [
+                {
+                    "name": "image_viewer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 76,
+        "kind": "single",
+        "style": "typo",
+        "text": "open theese images to look at them",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_viewer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 77,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "view this picture",
+        "answers": [
+            [
+                {
+                    "name": "image_viewer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 78,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "give this photo a vintage look",
+        "answers": [
+            [
+                {
+                    "name": "image_filters",
+                    "args": {
+                        "look": "Vintage"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 79,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "apply the noir filter",
+        "answers": [
+            [
+                {
+                    "name": "image_filters",
+                    "args": {
+                        "look": "Noir"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 80,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make it look warm",
+        "answers": [
+            [
+                {
+                    "name": "image_filters",
+                    "args": {
+                        "look": "Warm"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 81,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "apply a cool film look",
+        "answers": [
+            [
+                {
+                    "name": "image_filters",
+                    "args": {
+                        "look": "Cool"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 82,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "apply an effect to this image",
+        "answers": [
+            [
+                {
+                    "name": "image_effects",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 83,
+        "kind": "single",
+        "style": "polite",
+        "text": "apply an effect to this image pls",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_effects",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 84,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this image to grayscale",
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 85,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make this photo black and white",
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_threshold",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 86,
+        "kind": "single",
+        "style": "polite",
+        "text": "make this photo black and white pls",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_threshold",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 87,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make it 50% grayscale",
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {
+                        "strength": 50
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 88,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a sepia tone",
+        "answers": [
+            [
+                {
+                    "name": "image_sepia",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 89,
+        "kind": "single",
+        "style": "typo",
+        "text": "add a speia tone",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_sepia",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 90,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "sepia filter at 60%",
+        "answers": [
+            [
+                {
+                    "name": "image_sepia",
+                    "args": {
+                        "strength": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 91,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "invert the colors of this image",
+        "answers": [
+            [
+                {
+                    "name": "image_invert",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 92,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a negative of this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_invert",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 93,
+        "kind": "single",
+        "style": "polite",
+        "text": "please make a negative of this photo",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_invert",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 94,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a duotone of this image",
+        "answers": [
+            [
+                {
+                    "name": "image_duotone",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 95,
+        "kind": "single",
+        "style": "polite",
+        "text": "I need to make a duotone of this image",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_duotone",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 96,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "duotone with shadows #1e3a8a and highlights #fde68a",
+        "answers": [
+            [
+                {
+                    "name": "image_duotone",
+                    "args": {
+                        "dark": "#1e3a8a",
+                        "light": "#fde68a"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 97,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "posterize this picture",
+        "answers": [
+            [
+                {
+                    "name": "image_posterize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 98,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "posterize with 6 color levels",
+        "answers": [
+            [
+                {
+                    "name": "image_posterize",
+                    "args": {
+                        "levels": 6
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 99,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you posterize with 6 color levels?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_posterize",
+                    "args": {
+                        "levels": 6
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 100,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "turn this scan into pure black and white with cutoff 150",
+        "answers": [
+            [
+                {
+                    "name": "image_threshold",
+                    "args": {
+                        "cutoff": 150
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 101,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "apply a black and white threshold",
+        "answers": [
+            [
+                {
+                    "name": "image_threshold",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 102,
+        "kind": "single",
+        "style": "typo",
+        "text": "apply a black and whhite threshold",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_threshold",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 103,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "emboss this image",
+        "answers": [
+            [
+                {
+                    "name": "image_emboss",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 104,
+        "kind": "single",
+        "style": "typo",
+        "text": "emboss this imge",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_emboss",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 105,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "detect the edges in this picture",
+        "answers": [
+            [
+                {
+                    "name": "image_edges",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 106,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "edge detection at 80% strength",
+        "answers": [
+            [
+                {
+                    "name": "image_edges",
+                    "args": {
+                        "strength": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 107,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I edge detection at 80% strength?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_edges",
+                    "args": {
+                        "strength": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 108,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "turn this photo into a pencil sketch",
+        "answers": [
+            [
+                {
+                    "name": "image_sketch",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 109,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make it look hand drawn",
+        "answers": [
+            [
+                {
+                    "name": "image_sketch",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 110,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a halftone version",
+        "answers": [
+            [
+                {
+                    "name": "image_halftone",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 111,
+        "kind": "single",
+        "style": "polite",
+        "text": "help me make a halftone version",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_halftone",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 112,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "halftone with 8px dots",
+        "answers": [
+            [
+                {
+                    "name": "image_halftone",
+                    "args": {
+                        "block": 8
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 113,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "pixelate the whole image",
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 114,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to pixelate the whole image?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 115,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "pixelate this with 20 px blocks",
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate",
+                    "args": {
+                        "block": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 116,
+        "kind": "single",
+        "style": "question",
+        "text": "how can I pixelate this with 20 px blocks?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_pixelate",
+                    "args": {
+                        "block": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 117,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "colorize this picture with #ff6600",
+        "answers": [
+            [
+                {
+                    "name": "image_colorize",
+                    "args": {
+                        "color": "#ff6600"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 118,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I colorize this picture with #ff6600?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_colorize",
+                    "args": {
+                        "color": "#ff6600"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 119,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "colorize the photo",
+        "answers": [
+            [
+                {
+                    "name": "image_colorize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 120,
+        "kind": "single",
+        "style": "typo",
+        "text": "coloriize the photo",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_colorize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 121,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a vignette",
+        "answers": [
+            [
+                {
+                    "name": "image_vignette",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 122,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a strong vignette, 90%",
+        "answers": [
+            [
+                {
+                    "name": "image_vignette",
+                    "args": {
+                        "strength": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 123,
+        "kind": "single",
+        "style": "polite",
+        "text": "help me add a strong vignette, 90%",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_vignette",
+                    "args": {
+                        "strength": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 124,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add film grain to this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_grain",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 125,
+        "kind": "single",
+        "style": "typo",
+        "text": "add film gain to this photo",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_grain",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 126,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a bit of grain, strength 30",
+        "answers": [
+            [
+                {
+                    "name": "image_grain",
+                    "args": {
+                        "strength": 30
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 127,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "blur this image",
+        "answers": [
+            [
+                {
+                    "name": "image_blur",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 128,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you blur this image?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_blur",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 129,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "blur the picture by 10 pixels",
+        "answers": [
+            [
+                {
+                    "name": "image_blur",
+                    "args": {
+                        "blur": 10
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 130,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make it a little blurry, radius 3",
+        "answers": [
+            [
+                {
+                    "name": "image_blur",
+                    "args": {
+                        "blur": 3
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 131,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I make it a little blurry, radius 3?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_blur",
+                    "args": {
+                        "blur": 3
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 132,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "sharpen this blurry photo",
+        "answers": [
+            [
+                {
+                    "name": "image_sharpen",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 133,
+        "kind": "single",
+        "style": "typo",
+        "text": "sharpen this blurry phooto",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_sharpen",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 134,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "sharpen it at 80%",
+        "answers": [
+            [
+                {
+                    "name": "image_sharpen",
+                    "args": {
+                        "strength": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 135,
+        "kind": "single",
+        "style": "typo",
+        "text": "sarpen it at 80%",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_sharpen",
+                    "args": {
+                        "strength": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 136,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "blur the background behind the person",
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 137,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I blur the background behind the person?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 138,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "give this portrait a bokeh background, blur 20",
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {
+                        "blur": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 139,
+        "kind": "single",
+        "style": "typo",
+        "text": "give this porrait a bokeh background, blur 20",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {
+                        "blur": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 140,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "apply gamma 2.2",
+        "answers": [
+            [
+                {
+                    "name": "image_gamma",
+                    "args": {
+                        "gamma": 2.2
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 141,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "brighten the midtones with a gamma correction",
+        "answers": [
+            [
+                {
+                    "name": "image_gamma",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 142,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "shift the hue by 90 degrees",
+        "answers": [
+            [
+                {
+                    "name": "image_hue",
+                    "args": {
+                        "hue": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 143,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "change the hue of this image",
+        "answers": [
+            [
+                {
+                    "name": "image_hue",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 144,
+        "kind": "single",
+        "style": "typo",
+        "text": "change the hue of this imae",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_hue",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 145,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "solarize this photo",
+        "answers": [
+            [
+                {
+                    "name": "image_solarize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 146,
+        "kind": "single",
+        "style": "polite",
+        "text": "help me solarize this photo",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_solarize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 147,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "solarize with a cutoff of 100",
+        "answers": [
+            [
+                {
+                    "name": "image_solarize",
+                    "args": {
+                        "cutoff": 100
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 148,
+        "kind": "single",
+        "style": "typo",
+        "text": "soalrize with a cutoff of 100",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_solarize",
+                    "args": {
+                        "cutoff": 100
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 149,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make my screenshot look nice with a frame and title bar",
+        "answers": [
+            [
+                {
+                    "name": "image_screenshot_studio",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 150,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "split this image into a 3x3 grid",
+        "answers": [
+            [
+                {
+                    "name": "image_split",
+                    "args": {
+                        "columns": 3,
+                        "rows": 3
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 151,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "cut this picture into 2 columns and 1 row",
+        "answers": [
+            [
+                {
+                    "name": "image_split",
+                    "args": {
+                        "columns": 2,
+                        "rows": 1
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 152,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "split the image into 4 tiles side by side",
+        "answers": [
+            [
+                {
+                    "name": "image_split",
+                    "args": {
+                        "columns": 4,
+                        "rows": 1
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 153,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "combine these images into one",
+        "answers": [
+            [
+                {
+                    "name": "image_combine",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 154,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "combine these images in a column with a 20px gap",
+        "answers": [
+            [
+                {
+                    "name": "image_combine",
+                    "args": {
+                        "direction": "Vertical",
+                        "gap": 20
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "image_stitch_vertical",
+                    "args": {
+                        "gap": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 155,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a border to this image",
+        "answers": [
+            [
+                {
+                    "name": "image_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 156,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to add a border to this image",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 157,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a 10px border",
+        "answers": [
+            [
+                {
+                    "name": "image_frame",
+                    "args": {
+                        "border": 10
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 158,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "put a frame with 60px padding",
+        "answers": [
+            [
+                {
+                    "name": "image_frame",
+                    "args": {
+                        "padding": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 159,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a frame with no shadow",
+        "answers": [
+            [
+                {
+                    "name": "image_frame",
+                    "args": {
+                        "shadow": 0
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 160,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "round the corners of this image",
+        "answers": [
+            [
+                {
+                    "name": "image_rounded",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 161,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "give it rounded corners of 16px",
+        "answers": [
+            [
+                {
+                    "name": "image_rounded",
+                    "args": {
+                        "radius": 16
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 162,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "crop this photo into a circle",
+        "answers": [
+            [
+                {
+                    "name": "image_circle",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 163,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a round profile picture",
+        "answers": [
+            [
+                {
+                    "name": "image_circle",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 164,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to make a round profile picture?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_circle",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 165,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "stitch these screenshots together vertically",
+        "answers": [
+            [
+                {
+                    "name": "image_stitch_vertical",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_combine",
+                    "args": {
+                        "direction": "Vertical"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 166,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "put these screenshots one under another",
+        "answers": [
+            [
+                {
+                    "name": "image_stitch_vertical",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_combine",
+                    "args": {
+                        "direction": "Vertical"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 167,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "put these images side by side",
+        "answers": [
+            [
+                {
+                    "name": "image_stitch_horizontal",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "image_combine",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 168,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "stitch these horizontally with a 10px gap",
+        "answers": [
+            [
+                {
+                    "name": "image_stitch_horizontal",
+                    "args": {
+                        "gap": 10
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "image_combine",
+                    "args": {
+                        "gap": 10
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 169,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "put this screenshot in a browser window mockup",
+        "answers": [
+            [
+                {
+                    "name": "image_browser_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 170,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "browser mockup with the address mysite.com",
+        "answers": [
+            [
+                {
+                    "name": "image_browser_frame",
+                    "args": {
+                        "address": "mysite.com"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 171,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you browser mockup with the address mysite.com?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_browser_frame",
+                    "args": {
+                        "address": "mysite.com"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 172,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a mac window frame around my screenshot",
+        "answers": [
+            [
+                {
+                    "name": "image_macos_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 173,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "macOS window frame titled Settings",
+        "answers": [
+            [
+                {
+                    "name": "image_macos_frame",
+                    "args": {
+                        "title": "Settings"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 174,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I macOS window frame titled Settings?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_macos_frame",
+                    "args": {
+                        "title": "Settings"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 175,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "frame this screenshot like a Windows window",
+        "answers": [
+            [
+                {
+                    "name": "image_windows_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 176,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "put this screenshot in a phone mockup",
+        "answers": [
+            [
+                {
+                    "name": "image_phone_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 177,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "show it on a light colored phone",
+        "answers": [
+            [
+                {
+                    "name": "image_phone_frame",
+                    "args": {
+                        "device": "Light"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 178,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you show it on a light colored phone?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_phone_frame",
+                    "args": {
+                        "device": "Light"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 179,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "show this screenshot on a laptop",
+        "answers": [
+            [
+                {
+                    "name": "image_laptop_frame",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 180,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "optimize this image for the web",
+        "answers": [
+            [
+                {
+                    "name": "image_optimize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 181,
+        "kind": "single",
+        "style": "typo",
+        "text": "optiimize this image for the web",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_optimize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 182,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make this image load faster on my website",
+        "answers": [
+            [
+                {
+                    "name": "image_optimize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 183,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize these images to 800 pixels wide",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 800
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 184,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize to 1920x1080",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1920,
+                        "height": 1080
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 185,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to resize to 1920x1080?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1920,
+                        "height": 1080
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 186,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make all these photos 500 px tall",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 0,
+                        "height": 500
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 187,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize these images to 1024 wide and save as PNG",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1024,
+                        "format": "PNG"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 188,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to resize these images to 1024 wide and save as PNG",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1024,
+                        "format": "PNG"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 189,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "scale these pictures down to 640 px width, jpeg quality 70",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 640,
+                        "format": "JPEG",
+                        "quality": 70
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 190,
+        "kind": "single",
+        "style": "typo",
+        "text": "sacle these pictures down to 640 px width, jpeg quality 70",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 640,
+                        "format": "JPEG",
+                        "quality": 70
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 191,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize to exactly 300x300 and stretch them",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 300,
+                        "height": 300,
+                        "lock": "Off"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 192,
+        "kind": "single",
+        "style": "polite",
+        "text": "resize to exactly 300x300 and stretch them pls",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 300,
+                        "height": 300,
+                        "lock": "Off"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 193,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert these images to webp",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "WebP"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 194,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "change these pictures to AVIF",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "AVIF"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 195,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert all of these to jpeg at 90% quality",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "JPEG",
+                        "quality": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 196,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "compress these images",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_compress",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 197,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "reduce the file size of these photos, quality 60",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_compress",
+                    "args": {
+                        "quality": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 198,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "compress these pics to webp at 75 quality",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_compress",
+                    "args": {
+                        "format": "WebP",
+                        "quality": 75
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 199,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "compress these images as jpeg",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_compress",
+                    "args": {
+                        "format": "JPEG"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 200,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "rotate, flip and crop all these images at once",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_transform",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 201,
+        "kind": "single",
+        "style": "typo",
+        "text": "rotate, flip and crop all thee images at once",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_transform",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 202,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rotate all these images 90 degrees",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 203,
+        "kind": "single",
+        "style": "typo",
+        "text": "rotate all these images 90 degreees",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 204,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rotate every photo by 180",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_rotate",
+                    "args": {
+                        "angle": 180
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 205,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop all these photos to square",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_crop",
+                    "args": {
+                        "ratio": "1:1"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 206,
+        "kind": "single",
+        "style": "typo",
+        "text": "crop all thesse photos to square",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_crop",
+                    "args": {
+                        "ratio": "1:1"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 207,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop every image to 9:16 for stories",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_crop",
+                    "args": {
+                        "ratio": "9:16"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 208,
+        "kind": "single",
+        "style": "polite",
+        "text": "please crop every image to 9:16 for stories",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_crop",
+                    "args": {
+                        "ratio": "9:16"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 209,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this jpg to png",
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 210,
+        "kind": "single",
+        "style": "typo",
+        "text": "convetr this jpg to png",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 211,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "jpeg to png",
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 212,
+        "kind": "single",
+        "style": "typo",
+        "text": "jpeg to png",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 213,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert png to jpg",
+        "answers": [
+            [
+                {
+                    "name": "image_png_to_jpg",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 214,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "png to jpg at 80% quality",
+        "answers": [
+            [
+                {
+                    "name": "image_png_to_jpg",
+                    "args": {
+                        "quality": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 215,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this jpg to webp",
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_webp",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 216,
+        "kind": "single",
+        "style": "typo",
+        "text": "convret this jpg to webp",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_jpg_to_webp",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 217,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert png to webp, quality 90",
+        "answers": [
+            [
+                {
+                    "name": "image_png_to_webp",
+                    "args": {
+                        "quality": 90
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 218,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "turn this webp into a jpg",
+        "answers": [
+            [
+                {
+                    "name": "image_webp_to_jpg",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 219,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert webp to png",
+        "answers": [
+            [
+                {
+                    "name": "image_webp_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 220,
+        "kind": "single",
+        "style": "polite",
+        "text": "convert webp to png pls",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_webp_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 221,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert avif to jpg",
+        "answers": [
+            [
+                {
+                    "name": "image_avif_to_jpg",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 222,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "avif to png",
+        "answers": [
+            [
+                {
+                    "name": "image_avif_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 223,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this bmp to png",
+        "answers": [
+            [
+                {
+                    "name": "image_bmp_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 224,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert gif to png",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 225,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a gif from these images",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_maker",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 226,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "create an animated gif with 500 ms per frame",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_maker",
+                    "args": {
+                        "delay": 500
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 227,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make a gif 300px wide that doesn't loop",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_maker",
+                    "args": {
+                        "width": 300,
+                        "loop": "Off"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 228,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "split this gif into frames",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_frames",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 229,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "extract the frames of this animated GIF",
+        "answers": [
+            [
+                {
+                    "name": "image_gif_frames",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 230,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a favicon .ico from this logo",
+        "answers": [
+            [
+                {
+                    "name": "image_ico",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 231,
+        "kind": "single",
+        "style": "typo",
+        "text": "make a favicoon .ico from this logo",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_ico",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 232,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert to ico",
+        "answers": [
+            [
+                {
+                    "name": "image_ico",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 233,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "generate app icons for iOS and Android from this",
+        "answers": [
+            [
+                {
+                    "name": "image_app_icons",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 234,
+        "kind": "single",
+        "style": "polite",
+        "text": "please generate app icons for iOS and Android from this",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_app_icons",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 235,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "take a picture with my webcam",
+        "answers": [
+            [
+                {
+                    "name": "image_webcam",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 236,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "take a selfie with a 5 second countdown",
+        "answers": [
+            [
+                {
+                    "name": "image_webcam",
+                    "args": {
+                        "delay": 5
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 237,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "turn these images into a PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 238,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to turn these images into a PDF?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 239,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make a pdf from these photos on A4 paper",
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 240,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I make a pdf from these photos on A4 paper?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 241,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "combine these scans into a PDF, letter size, landscape",
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {
+                        "paper": "Letter",
+                        "orientation": "Landscape"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 242,
+        "kind": "single",
+        "style": "typo",
+        "text": "combine these scans into a pdf, lettre size, landscape",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {
+                        "paper": "Letter",
+                        "orientation": "Landscape"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 243,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert these JPGs to PDF with 20pt margins",
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {
+                        "margin": 20
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 244,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this word document to PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 245,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "docx to pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 246,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert my powerpoint to pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_powerpoint_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 247,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you convert my powerpoint to pdf for me?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_powerpoint_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 248,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "turn these slides (pptx) into a PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_powerpoint_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 249,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you turn these slides (pptx) into a PDF for me?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_powerpoint_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 250,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this HTML page to PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_html_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 251,
+        "kind": "single",
+        "style": "typo",
+        "text": "convvert this html page to pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_html_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 252,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this excel sheet to pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_excel_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 253,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "xlsx to pdf in portrait",
+        "answers": [
+            [
+                {
+                    "name": "pdf_excel_to_pdf",
+                    "args": {
+                        "orientation": "Portrait"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 254,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this pdf to html",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_html",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 255,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I convert this pdf to html?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_html",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 256,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this PDF to markdown",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_markdown",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 257,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "pdf to md",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_markdown",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 258,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you pdf to md?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_markdown",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 259,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this docx to markdown",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_markdown",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 260,
+        "kind": "single",
+        "style": "polite",
+        "text": "please convert this docx to markdown",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_markdown",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 261,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert the pdf pages to webp",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_webp",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 262,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "export pages 1-3 as webp",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_webp",
+                    "args": {
+                        "range": "1-3"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 263,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this PDF to JPG",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_jpg",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 264,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "save page 2 as a jpeg image at 300 dpi",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_jpg",
+                    "args": {
+                        "range": "2",
+                        "dpi": 300
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 265,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to save page 2 as a jpeg image at 300 dpi",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_jpg",
+                    "args": {
+                        "range": "2",
+                        "dpi": 300
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 266,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "export every page as jpg with quality 80",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_jpg",
+                    "args": {
+                        "quality": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 267,
+        "kind": "single",
+        "style": "typo",
+        "text": "export eery page as jpg with quality 80",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_jpg",
+                    "args": {
+                        "quality": 80
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 268,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "convert this pdf to png images",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 269,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "export page 1 to PNG at 200 DPI",
+        "answers": [
+            [
+                {
+                    "name": "pdf_to_png",
+                    "args": {
+                        "range": "1",
+                        "dpi": 200
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 270,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "extract all the images from this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_images",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 271,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "get the pictures out of this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_images",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 272,
+        "kind": "single",
+        "style": "typo",
+        "text": "get the pcitures out of this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_images",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 273,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "edit this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_editor",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 274,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you edit this PDF?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_editor",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 275,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "fill in this PDF form",
+        "answers": [
+            [
+                {
+                    "name": "pdf_editor",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 276,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "arrange pages from these PDFs and annotate them",
+        "answers": [
+            [
+                {
+                    "name": "pdf_studio",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 277,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I arrange pages from these PDFs and annotate them?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_studio",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 278,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "open this PDF so I can read it",
+        "answers": [
+            [
+                {
+                    "name": "pdf_viewer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 279,
+        "kind": "single",
+        "style": "typo",
+        "text": "open this pdf so i can read it",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_viewer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 280,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "present this PDF fullscreen like slides",
+        "answers": [
+            [
+                {
+                    "name": "pdf_presentation",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 281,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "highlight text in this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_annotator",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 282,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add comments to this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_annotator",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 283,
+        "kind": "single",
+        "style": "polite",
+        "text": "help me add comments to this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_annotator",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 284,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "sign this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_sign",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 285,
+        "kind": "single",
+        "style": "typo",
+        "text": "sign this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_sign",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 286,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add my signature to the contract",
+        "answers": [
+            [
+                {
+                    "name": "pdf_sign",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 287,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "compare these two PDFs",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compare",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 288,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "what changed between these two pdf versions?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compare",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 289,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "take a screenshot of part of a PDF page",
+        "answers": [
+            [
+                {
+                    "name": "pdf_screenshot",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 290,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "merge these PDFs",
+        "answers": [
+            [
+                {
+                    "name": "pdf_merge",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 291,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "combine these pdf files into one",
+        "answers": [
+            [
+                {
+                    "name": "pdf_merge",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 292,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "join these two PDFs together",
+        "answers": [
+            [
+                {
+                    "name": "pdf_merge",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 293,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "split this PDF into single pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {
+                        "mode": "Every page"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 294,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "split the pdf every 5 pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {
+                        "mode": "Every N pages",
+                        "step": 5
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 295,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I split the pdf every 5 pages?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {
+                        "mode": "Every N pages",
+                        "step": 5
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 296,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "split this PDF into pages 1-3 and 4-10",
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {
+                        "mode": "Ranges",
+                        "range": "1-3,4-10"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 297,
+        "kind": "single",
+        "style": "question",
+        "text": "how can I split this PDF into pages 1-3 and 4-10?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {
+                        "mode": "Ranges",
+                        "range": "1-3,4-10"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 298,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "split this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 299,
+        "kind": "single",
+        "style": "typo",
+        "text": "spllit this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_split",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 300,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "extract pages 3 to 5",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "3-5"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 301,
+        "kind": "single",
+        "style": "polite",
+        "text": "extract pages 3 to 5 pls",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "3-5"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 302,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "take pages 2, 4 and 9 out into a new PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "2,4,9"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 303,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "save only page 1 as a new pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "1"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 304,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "delete page 4",
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "4"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 305,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "remove pages 2-3 from this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "2-3"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "2-3"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 306,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "delete pages 1, 5 and 7",
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "1,5,7"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "1,5,7"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 307,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to delete pages 1, 5 and 7?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "1,5,7"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "1,5,7"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 308,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "remove pages 10 to 20",
+        "answers": [
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "10-20"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "10-20"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 309,
+        "kind": "single",
+        "style": "typo",
+        "text": "removve pages 10 to 20",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "10-20"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "10-20"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 310,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "duplicate page 2",
+        "answers": [
+            [
+                {
+                    "name": "pdf_duplicate_pages",
+                    "args": {
+                        "range": "2"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 311,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make a copy of pages 1-2 in the pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_duplicate_pages",
+                    "args": {
+                        "range": "1-2"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 312,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "reverse the page order",
+        "answers": [
+            [
+                {
+                    "name": "pdf_reverse_pages",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 313,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "put the pages in reverse order",
+        "answers": [
+            [
+                {
+                    "name": "pdf_reverse_pages",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 314,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to put the pages in reverse order?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_reverse_pages",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 315,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "keep only the odd pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_odd_even",
+                    "args": {
+                        "parity": "Odd"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 316,
+        "kind": "single",
+        "style": "typo",
+        "text": "keep only the odd paes",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_odd_even",
+                    "args": {
+                        "parity": "Odd"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 317,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "extract the even pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_odd_even",
+                    "args": {
+                        "parity": "Even"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 318,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "merge my front and back scans",
+        "answers": [
+            [
+                {
+                    "name": "pdf_interleave",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 319,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "combine the front and back scans, the backs are in reverse order",
+        "answers": [
+            [
+                {
+                    "name": "pdf_interleave",
+                    "args": {
+                        "backs": "Reverse"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 320,
+        "kind": "single",
+        "style": "typo",
+        "text": "combine the fornt and back scans, the backs are in reverse order",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_interleave",
+                    "args": {
+                        "backs": "Reverse"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 321,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "print 4 pages per sheet",
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 322,
+        "kind": "single",
+        "style": "typo",
+        "text": "print 4 pages per sehet",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 323,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "put 2 pages on each sheet in landscape",
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "2",
+                        "orientation": "Landscape"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 324,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make a 9-up pdf on A3",
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "9",
+                        "paper": "A3"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 325,
+        "kind": "single",
+        "style": "polite",
+        "text": "make a 9-up pdf on A3 pls",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "9",
+                        "paper": "A3"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 326,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make a booklet from this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_booklet",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 327,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make a booklet for right-side binding",
+        "answers": [
+            [
+                {
+                    "name": "pdf_booklet",
+                    "args": {
+                        "binding": "Right"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 328,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "create a printable booklet on Letter paper",
+        "answers": [
+            [
+                {
+                    "name": "pdf_booklet",
+                    "args": {
+                        "paper": "Letter"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 329,
+        "kind": "single",
+        "style": "polite",
+        "text": "I need to create a printable booklet on Letter paper",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_booklet",
+                    "args": {
+                        "paper": "Letter"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 330,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "crop the PDF pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_crop",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 331,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "trim the white space around the pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_crop",
+                    "args": {
+                        "method": "Detect white space"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 332,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "crop 36pt off the top and bottom of every page",
+        "answers": [
+            [
+                {
+                    "name": "pdf_crop",
+                    "args": {
+                        "top": 36,
+                        "bottom": 36
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 333,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize the pdf pages to A4",
+        "answers": [
+            [
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 334,
+        "kind": "single",
+        "style": "typo",
+        "text": "reisze the pdf pages to a4",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 335,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "change the page size to letter",
+        "answers": [
+            [
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "Letter"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 336,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "resize pages to A5 landscape",
+        "answers": [
+            [
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A5",
+                        "orientation": "Landscape"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 337,
+        "kind": "single",
+        "style": "question",
+        "text": "how can I resize pages to A5 landscape?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A5",
+                        "orientation": "Landscape"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 338,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add margins to this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_margins",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 339,
+        "kind": "single",
+        "style": "polite",
+        "text": "please add margins to this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_margins",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 340,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a 50pt margin on the left for binding",
+        "answers": [
+            [
+                {
+                    "name": "pdf_margins",
+                    "args": {
+                        "left": 50
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 341,
+        "kind": "single",
+        "style": "question",
+        "text": "how can I add a 50pt margin on the left for binding?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_margins",
+                    "args": {
+                        "left": 50
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 342,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add 1 inch (72pt) margins all around",
+        "answers": [
+            [
+                {
+                    "name": "pdf_margins",
+                    "args": {
+                        "top": 72,
+                        "right": 72,
+                        "bottom": 72,
+                        "left": 72
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 343,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "why is this PDF so big?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_size_analyzer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 344,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "what's taking up space in this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_size_analyzer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 345,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "inspect the structure of this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_structure",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 346,
+        "kind": "single",
+        "style": "typo",
+        "text": "inspetc the structure of this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_structure",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 347,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "show the internal objects of the PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_structure",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 348,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I show the internal objects of the PDF?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_structure",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 349,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "how many pages does this PDF have?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_count",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 350,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "count the pages",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_count",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 351,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "what page size is this pdf?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_size",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 352,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "is this PDF landscape or portrait?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_size",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 353,
+        "kind": "single",
+        "style": "typo",
+        "text": "is this pdf landcsape or portrait?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_size",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 354,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "which PDF version is this file?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_version",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 355,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "what fonts are used in this PDF?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_fonts",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 356,
+        "kind": "single",
+        "style": "typo",
+        "text": "what fonst are used in this pdf?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_fonts",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 357,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "list the fonts in this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_fonts",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 358,
+        "kind": "single",
+        "style": "typo",
+        "text": "list the fons in this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_fonts",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 359,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "extract the attachments from this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_attachments",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 360,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "are there any files attached to this pdf?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_attachments",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 361,
+        "kind": "single",
+        "style": "lower",
+        "text": "are there any files attached to this pdf?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_attachments",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 362,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "check the color spaces in this PDF, is it CMYK?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_color_spaces",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 363,
+        "kind": "single",
+        "style": "lower",
+        "text": "check the color spaces in this pdf, is it cmyk?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_color_spaces",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 364,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "how many words are in this PDF?",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_count",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 365,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "count the words in this pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_count",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 366,
+        "kind": "single",
+        "style": "typo",
+        "text": "count the wodrs in this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_count",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 367,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "show the metadata of this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_metadata_info",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 368,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you show the metadata of this PDF for me?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_metadata_info",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 369,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "set the PDF title to Annual Report",
+        "answers": [
+            [
+                {
+                    "name": "pdf_metadata_info",
+                    "args": {
+                        "metadataAction": "Write",
+                        "title": "Annual Report"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 370,
+        "kind": "single",
+        "style": "typo",
+        "text": "set the pdf title to annuual report",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_metadata_info",
+                    "args": {
+                        "metadataAction": "Write",
+                        "title": "Annual Report"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 371,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "change the author to John Smith",
+        "answers": [
+            [
+                {
+                    "name": "pdf_metadata_info",
+                    "args": {
+                        "metadataAction": "Write",
+                        "author": "John Smith"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 372,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a watermark to this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 373,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "watermark every page with CONFIDENTIAL",
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "CONFIDENTIAL"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 374,
+        "kind": "single",
+        "style": "question",
+        "text": "how do I watermark every page with CONFIDENTIAL?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "CONFIDENTIAL"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 375,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "stamp DRAFT diagonally at 45 degrees",
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "DRAFT",
+                        "angle": 45
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 376,
+        "kind": "single",
+        "style": "question",
+        "text": "is it possible to stamp DRAFT diagonally at 45 degrees?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "DRAFT",
+                        "angle": 45
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 377,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add a pdf watermark with 50% opacity",
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "opacity": 50
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 378,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add my logo as a watermark on the PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "kind": "Image"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 379,
+        "kind": "single",
+        "style": "typo",
+        "text": "add my logo as a wateermark on the pdf",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "kind": "Image"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 380,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add page numbers",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 381,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "number the pages at the top right",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "position": "Top right"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 382,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add page numbers starting at 5",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "start": 5
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 383,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you add page numbers starting at 5 for me?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "start": 5
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 384,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add page numbers like Page {page} of {total}",
+        "answers": [
+            [
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "text": "Page {page} of {total}"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 385,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add a header and footer",
+        "answers": [
+            [
+                {
+                    "name": "pdf_header_footer",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 386,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "put 'Acme Corp' in the header",
+        "answers": [
+            [
+                {
+                    "name": "pdf_header_footer",
+                    "args": {
+                        "header": "Acme Corp"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 387,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add the footer text Confidential",
+        "answers": [
+            [
+                {
+                    "name": "pdf_header_footer",
+                    "args": {
+                        "footer": "Confidential"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 388,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add today's date to the pdf",
+        "answers": [
+            [
+                {
+                    "name": "pdf_add_date",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 389,
+        "kind": "single",
+        "style": "polite",
+        "text": "I want to add today's date to the pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_add_date",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 390,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "stamp the date 2026-03-15 on every page",
+        "answers": [
+            [
+                {
+                    "name": "pdf_add_date",
+                    "args": {
+                        "date": "2026-03-15"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 391,
+        "kind": "single",
+        "style": "typo",
+        "text": "staamp the date 2026-03-15 on every page",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_add_date",
+                    "args": {
+                        "date": "2026-03-15"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 392,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "add the date at the top left of each page",
+        "answers": [
+            [
+                {
+                    "name": "pdf_add_date",
+                    "args": {
+                        "position": "Top left"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 393,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "add bates numbers",
+        "answers": [
+            [
+                {
+                    "name": "pdf_bates",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 394,
+        "kind": "single",
+        "style": "question",
+        "text": "how can I add bates numbers?",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_bates",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 395,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "bates number with prefix CASE- starting at 100",
+        "answers": [
+            [
+                {
+                    "name": "pdf_bates",
+                    "args": {
+                        "prefix": "CASE-",
+                        "start": 100
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 396,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "bates numbering with 8 digits",
+        "answers": [
+            [
+                {
+                    "name": "pdf_bates",
+                    "args": {
+                        "digits": 8
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 397,
+        "kind": "single",
+        "style": "typo",
+        "text": "bates numbeirng with 8 digits",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_bates",
+                    "args": {
+                        "digits": 8
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 398,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "flatten the form in this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_flatten_form",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 399,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "make the form fields uneditable",
+        "answers": [
+            [
+                {
+                    "name": "pdf_flatten_form",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 400,
+        "kind": "single",
+        "style": "typo",
+        "text": "make the form fields uneidtable",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_flatten_form",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 401,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "compress this PDF",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 402,
+        "kind": "single",
+        "style": "typo",
+        "text": "comrpess this pdf",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 403,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make this pdf smaller than 2 MB",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "2 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 404,
+        "kind": "single",
+        "style": "polite",
+        "text": "can you make this pdf smaller than 2 MB?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "2 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 405,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "shrink this PDF under 1 MB for email",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "1 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 406,
+        "kind": "single",
+        "style": "typo",
+        "text": "shrink this pdf undder 1 mb for email",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "1 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 407,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "reduce the pdf size by lowering image quality to 60%",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Smaller images",
+                        "quality": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 408,
+        "kind": "single",
+        "style": "typo",
+        "text": "reduce the pdf size by lowering imagge quality to 60%",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Smaller images",
+                        "quality": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 409,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "compress the PDF without losing quality",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Lossless"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 410,
+        "kind": "single",
+        "style": "polite",
+        "text": "could you compress the PDF without losing quality for me?",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Lossless"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 411,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "compress the images in this pdf to 100 dpi",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Smaller images",
+                        "dpi": 100
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 412,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "get this pdf below 500 KB",
+        "answers": [
+            [
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "0.5 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 413,
+        "kind": "single",
+        "style": "plain",
+        "values": false,
+        "text": "flatten this pdf into images",
+        "answers": [
+            [
+                {
+                    "name": "pdf_rasterize",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 414,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "rasterize the PDF at 300 dpi as PNG",
+        "answers": [
+            [
+                {
+                    "name": "pdf_rasterize",
+                    "args": {
+                        "format": "PNG",
+                        "dpi": 300
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 415,
+        "kind": "single",
+        "style": "typo",
+        "text": "rsterize the pdf at 300 dpi as png",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_rasterize",
+                    "args": {
+                        "format": "PNG",
+                        "dpi": 300
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 416,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "make this PDF black and white",
+        "answers": [
+            [
+                {
+                    "name": "pdf_grayscale",
+                    "args": {}
+                }
+            ],
+            [
+                {
+                    "name": "pdf_grayscale",
+                    "args": {
+                        "tone": "Black & white"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 417,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert the pdf to grayscale",
+        "answers": [
+            [
+                {
+                    "name": "pdf_grayscale",
+                    "args": {
+                        "tone": "Grayscale"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 418,
+        "kind": "single",
+        "style": "plain",
+        "values": true,
+        "text": "convert this scan to pure black & white with threshold 60%",
+        "answers": [
+            [
+                {
+                    "name": "pdf_grayscale",
+                    "args": {
+                        "tone": "Black & white",
+                        "threshold": 60
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 419,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "translate this PDF into Spanish",
+        "answers": [[]]
+    },
+    {
+        "id": 420,
+        "kind": "none",
+        "style": "polite",
+        "text": "I want to translate this PDF into Spanish",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 421,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "summarize this document",
+        "answers": [[]]
+    },
+    {
+        "id": 422,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "email this PDF to my boss",
+        "answers": [[]]
+    },
+    {
+        "id": 423,
+        "kind": "none",
+        "style": "typo",
+        "text": "emmail this pdf to my boss",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 424,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "make a video from these photos",
+        "answers": [[]]
+    },
+    {
+        "id": 425,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "convert this mp3 to wav",
+        "answers": [[]]
+    },
+    {
+        "id": 426,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "what's the weather tomorrow?",
+        "answers": [[]]
+    },
+    {
+        "id": 427,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "write me a poem about cats",
+        "answers": [[]]
+    },
+    {
+        "id": 428,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "remove the watermark from this PDF",
+        "answers": [[]]
+    },
+    {
+        "id": 429,
+        "kind": "none",
+        "style": "typo",
+        "text": "remove the waermark from this pdf",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 430,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "make the person in this photo smile",
+        "answers": [[]]
+    },
+    {
+        "id": 431,
+        "kind": "none",
+        "style": "polite",
+        "text": "could you make the person in this photo smile for me?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 432,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "change her hair color to blond",
+        "answers": [[]]
+    },
+    {
+        "id": 433,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "generate an image of a cat in space",
+        "answers": [[]]
+    },
+    {
+        "id": 434,
+        "kind": "none",
+        "style": "polite",
+        "text": "can you generate an image of a cat in space?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 435,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "convert this PDF to an Excel spreadsheet",
+        "answers": [[]]
+    },
+    {
+        "id": 436,
+        "kind": "none",
+        "style": "polite",
+        "text": "please convert this PDF to an Excel spreadsheet",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 437,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "convert this pdf to a word document",
+        "answers": [[]]
+    },
+    {
+        "id": 438,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "fix the spelling mistakes in this document",
+        "answers": [[]]
+    },
+    {
+        "id": 439,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "upload these photos to google drive",
+        "answers": [[]]
+    },
+    {
+        "id": 440,
+        "kind": "none",
+        "style": "polite",
+        "text": "I need to upload these photos to google drive",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 441,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "who is in this photo?",
+        "answers": [[]]
+    },
+    {
+        "id": 442,
+        "kind": "none",
+        "style": "lower",
+        "text": "who is in this photo?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 443,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "what breed is this dog?",
+        "answers": [[]]
+    },
+    {
+        "id": 444,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "translate the text in this image to German",
+        "answers": [[]]
+    },
+    {
+        "id": 445,
+        "kind": "none",
+        "style": "polite",
+        "text": "please translate the text in this image to German",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 446,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "add music to this gif",
+        "answers": [[]]
+    },
+    {
+        "id": 447,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "make this photo look like a Van Gogh painting",
+        "answers": [[]]
+    },
+    {
+        "id": 448,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "turn this PDF into an audiobook",
+        "answers": [[]]
+    },
+    {
+        "id": 449,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "delete these files from my computer",
+        "answers": [[]]
+    },
+    {
+        "id": 450,
+        "kind": "none",
+        "style": "polite",
+        "text": "I need to delete these files from my computer",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 451,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "order more printer ink",
+        "answers": [[]]
+    },
+    {
+        "id": 452,
+        "kind": "none",
+        "style": "polite",
+        "text": "I need to order more printer ink",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 453,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "count the faces in this image",
+        "answers": [[]]
+    },
+    {
+        "id": 454,
+        "kind": "none",
+        "style": "question",
+        "text": "how do I count the faces in this image?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 455,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "change the font of the PDF text to Arial",
+        "answers": [[]]
+    },
+    {
+        "id": 456,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "remove the red-eye from this photo",
+        "answers": [[]]
+    },
+    {
+        "id": 457,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "send this to the printer",
+        "answers": [[]]
+    },
+    {
+        "id": 458,
+        "kind": "none",
+        "style": "polite",
+        "text": "send this to the printer pls",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 459,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "schedule a meeting for monday",
+        "answers": [[]]
+    },
+    {
+        "id": 460,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "what's 17 times 23?",
+        "answers": [[]]
+    },
+    {
+        "id": 461,
+        "kind": "none",
+        "style": "typo",
+        "text": "what's 17 timmes 23?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 462,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "hello",
+        "answers": [[]]
+    },
+    {
+        "id": 463,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "thanks, that was great!",
+        "answers": [[]]
+    },
+    {
+        "id": 464,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "who made you?",
+        "answers": [[]]
+    },
+    {
+        "id": 465,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "unzip this archive",
+        "answers": [[]]
+    },
+    {
+        "id": 466,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "make my voice sound deeper",
+        "answers": [[]]
+    },
+    {
+        "id": 467,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "open my last downloaded file",
+        "answers": [[]]
+    },
+    {
+        "id": 468,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "restore this old torn photo",
+        "answers": [[]]
+    },
+    {
+        "id": 469,
+        "kind": "none",
+        "style": "question",
+        "text": "how do I restore this old torn photo?",
+        "values": false,
+        "answers": [[]]
+    },
+    {
+        "id": 470,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "add subtitles to this video",
+        "answers": [[]]
+    },
+    {
+        "id": 471,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "edit the paragraph on page 2 to say something nicer",
+        "answers": [[]]
+    },
+    {
+        "id": 472,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "sort these photos by date taken",
+        "answers": [[]]
+    },
+    {
+        "id": 473,
+        "kind": "none",
+        "style": "plain",
+        "values": false,
+        "text": "convert this pdf to an epub",
+        "answers": [[]]
+    },
+    {
+        "id": 474,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "merge these PDFs and then compress the result under 5 MB",
+        "answers": [
+            [
+                {
+                    "name": "pdf_merge",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "5 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 475,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "rotate these images 90 degrees and convert them to webp",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                },
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "WebP"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                },
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "WebP"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 476,
+        "kind": "chain",
+        "style": "typo",
+        "text": "rotate these images 90 degrees and convrt them to webp",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                },
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "WebP"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "image_rotate",
+                    "args": {
+                        "angle": 90
+                    }
+                },
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "WebP"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 477,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "crop to a square then add rounded corners",
+        "answers": [
+            [
+                {
+                    "name": "image_crop",
+                    "args": {
+                        "ratio": "1:1"
+                    }
+                },
+                {
+                    "name": "image_rounded",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 478,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "turn these photos into a pdf and add page numbers",
+        "answers": [
+            [
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 479,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "extract pages 1-5 and add a DRAFT watermark",
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "1-5"
+                    }
+                },
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "DRAFT"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 480,
+        "kind": "chain",
+        "style": "typo",
+        "text": "extract pages 1-5 and add a drfat watermark",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_extract_pages",
+                    "args": {
+                        "range": "1-5"
+                    }
+                },
+                {
+                    "name": "pdf_watermark",
+                    "args": {
+                        "text": "DRAFT"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 481,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "cut out the person and then crop the picture into a circle",
+        "answers": [
+            [
+                {
+                    "name": "image_cutout",
+                    "args": {}
+                },
+                {
+                    "name": "image_circle",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 482,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "convert this word file to pdf and then compress it",
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_pdf",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_compress",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 483,
+        "kind": "chain",
+        "style": "typo",
+        "text": "convert this word file to pdf and then comprses it",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "pdf_word_to_pdf",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_compress",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 484,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "delete page 2 then add page numbers at the bottom right",
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "2"
+                    }
+                },
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "position": "Bottom right"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "2"
+                    }
+                },
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "position": "Bottom right"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 485,
+        "kind": "chain",
+        "style": "typo",
+        "text": "delete page 2 then add page numbers at the bottom rgiht",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_delete_pages",
+                    "args": {
+                        "range": "2"
+                    }
+                },
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "position": "Bottom right"
+                    }
+                }
+            ],
+            [
+                {
+                    "name": "pdf_remove_range",
+                    "args": {
+                        "range": "2"
+                    }
+                },
+                {
+                    "name": "pdf_page_numbers",
+                    "args": {
+                        "position": "Bottom right"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 486,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "make this photo grayscale and add a vignette",
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {}
+                },
+                {
+                    "name": "image_vignette",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 487,
+        "kind": "chain",
+        "style": "typo",
+        "text": "make this photto grayscale and add a vignette",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_grayscale",
+                    "args": {}
+                },
+                {
+                    "name": "image_vignette",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 488,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "resize these to 1080 wide, then add a watermark @studio",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1080
+                    }
+                },
+                {
+                    "name": "image_watermark",
+                    "args": {
+                        "text": "@studio"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 489,
+        "kind": "chain",
+        "style": "polite",
+        "text": "resize these to 1080 wide, then add a watermark @studio pls",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_batch_resize",
+                    "args": {
+                        "width": 1080
+                    }
+                },
+                {
+                    "name": "image_watermark",
+                    "args": {
+                        "text": "@studio"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 490,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "merge the PDFs, add bates numbers, then flatten the forms",
+        "answers": [
+            [
+                {
+                    "name": "pdf_merge",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_bates",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_flatten_form",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 491,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "convert the pdf to grayscale and then compress it under 1 MB",
+        "answers": [
+            [
+                {
+                    "name": "pdf_grayscale",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_compress",
+                    "args": {
+                        "mode": "Target size",
+                        "target": "1 MB"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 492,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "blur the background of this portrait, then add the text 'Hello' on it",
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {}
+                },
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Hello"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 493,
+        "kind": "chain",
+        "style": "typo",
+        "text": "blur the bacgkround of this portrait, then add the text 'hello' on it",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "image_portrait_blur",
+                    "args": {}
+                },
+                {
+                    "name": "image_add_text",
+                    "args": {
+                        "text": "Hello"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 494,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "split the image into 3 columns and 1 row, then make a gif from the pieces",
+        "answers": [
+            [
+                {
+                    "name": "image_split",
+                    "args": {
+                        "columns": 3,
+                        "rows": 1
+                    }
+                },
+                {
+                    "name": "image_gif_maker",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 495,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "reverse the page order and save the pages as png",
+        "answers": [
+            [
+                {
+                    "name": "pdf_reverse_pages",
+                    "args": {}
+                },
+                {
+                    "name": "pdf_to_png",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 496,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "trim the white space around the pdf pages and resize them to A4",
+        "answers": [
+            [
+                {
+                    "name": "pdf_crop",
+                    "args": {
+                        "method": "Detect white space"
+                    }
+                },
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 497,
+        "kind": "chain",
+        "style": "typo",
+        "text": "trim the white spacce around the pdf pages and resize them to a4",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_crop",
+                    "args": {
+                        "method": "Detect white space"
+                    }
+                },
+                {
+                    "name": "pdf_resize",
+                    "args": {
+                        "paper": "A4"
+                    }
+                }
+            ]
+        ]
+    },
+    {
+        "id": 498,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "sharpen this photo, then upscale it",
+        "answers": [
+            [
+                {
+                    "name": "image_sharpen",
+                    "args": {}
+                },
+                {
+                    "name": "image_upscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 499,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "put 2 pages on each sheet and then make it grayscale",
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "2"
+                    }
+                },
+                {
+                    "name": "pdf_grayscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 500,
+        "kind": "chain",
+        "style": "polite",
+        "text": "help me put 2 pages on each sheet and then make it grayscale",
+        "values": true,
+        "answers": [
+            [
+                {
+                    "name": "pdf_n_up",
+                    "args": {
+                        "per": "2"
+                    }
+                },
+                {
+                    "name": "pdf_grayscale",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 501,
+        "kind": "chain",
+        "style": "plain",
+        "values": true,
+        "text": "convert these images to jpg then make a pdf from them",
+        "answers": [
+            [
+                {
+                    "name": "image_batch_convert",
+                    "args": {
+                        "format": "JPEG"
+                    }
+                },
+                {
+                    "name": "pdf_images_to_pdf",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 502,
+        "kind": "chain",
+        "style": "plain",
+        "values": false,
+        "text": "add a sepia tone, add film grain, then a vignette",
+        "answers": [
+            [
+                {
+                    "name": "image_sepia",
+                    "args": {}
+                },
+                {
+                    "name": "image_grain",
+                    "args": {}
+                },
+                {
+                    "name": "image_vignette",
+                    "args": {}
+                }
+            ]
+        ]
+    },
+    {
+        "id": 503,
+        "kind": "chain",
+        "style": "typo",
+        "text": "add a sepia tone, add film grain, then a vignettte",
+        "values": false,
+        "answers": [
+            [
+                {
+                    "name": "image_sepia",
+                    "args": {}
+                },
+                {
+                    "name": "image_grain",
+                    "args": {}
+                },
+                {
+                    "name": "image_vignette",
+                    "args": {}
+                }
+            ]
+        ]
+    }
+]

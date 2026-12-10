@@ -22,6 +22,9 @@
         "check:speech": "node scripts/check-speech.mjs",
         "check:errors": "node scripts/check-errors.mjs",
         "check:upscale": "node scripts/check-upscale.mjs",
+        "check:model-bench": "node scripts/check-model-bench.mjs",
+        "bench:models": "vite --config src/dev/model-bench/vite.config.ts",
+        "bench:tests": "node scripts/model-bench-tests.mjs",
         "prepare": "husky"
     },
     "packageManager": "pnpm@10.34.9",
