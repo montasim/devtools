@@ -28,7 +28,9 @@
         "prepare": "husky",
         "bench:voice": "vite --config src/dev/voice-bench/vite.config.ts",
         "bench:tools": "vite --config src/dev/tool-bench/vite.config.ts",
-        "bench:catalogue": "node scripts/tool-bench-catalogue.mjs"
+        "bench:catalogue": "node scripts/tool-bench-catalogue.mjs",
+        "check:tool-settings": "node scripts/check-tool-settings.mjs",
+        "check:tool-narrowing": "node scripts/check-tool-narrowing.mjs"
     },
     "packageManager": "pnpm@10.34.9",
     "dependencies": {

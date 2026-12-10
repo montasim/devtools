@@ -12,6 +12,8 @@ const vite = await createServer({
     cacheDir: 'node_modules/.vite-check-api',
     logLevel: 'error',
     server: { middlewareMode: true, hmr: false },
+    // SSR only: a browser pre-bundle isn't needed, and a fresh one fails on TanStack Start's entry
+    optimizeDeps: { noDiscovery: true },
     resolve: {
         alias: {
             '@legacy': fileURLToPath(new URL('../src/legacy', import.meta.url)),

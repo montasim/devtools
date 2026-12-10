@@ -55,6 +55,42 @@ const STOP = new Set(
         ' ',
     ),
 );
+const DELIMITERS: Record<string, string> = {
+    semicolon: ';',
+    comma: ',',
+    tab: '\t',
+    pipe: '|',
+    space: ' ',
+    dot: '.',
+    dash: '-',
+    hyphen: '-',
+    underscore: '_',
+    colon: ':',
+};
+const DELIMITER_WORDS = new RegExp(
+    String.raw`\b(${Object.keys(DELIMITERS)
+        .map((w) => `${w}(?:e?s)?`)
+        .join('|')})\b`,
+    'g',
+);
+/** Unit words between a number and the setting it names ("40 px blur"). */
+const UNIT_WORDS = new Set(
+    'px pixel pixels percent pt points deg degree degrees ms milliseconds sec secs second seconds'.split(
+        ' ',
+    ),
+);
+/** Short forms people write for a setting's name. */
+const ABBREVIATIONS: Record<string, string> = {
+    yr: 'year',
+    yrs: 'years',
+    mo: 'months',
+    mos: 'months',
+    hr: 'hours',
+    hrs: 'hours',
+    min: 'minutes',
+    mins: 'minutes',
+    qty: 'quantity',
+};
 /** Words that name a setting: its label without units and filler, plus its key split up. */
 const labelWords = (key: string, p: Param) =>
     [
@@ -147,10 +183,10 @@ export function fillSettings(text: string, action: Action): Args {
 
     // Dates
     for (const [k] of open(isDate)) {
-        const iso = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(lower);
+        const iso = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(free);
         const named =
-            /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/.exec(lower) ??
-            /\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/.exec(lower);
+            /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/.exec(free) ??
+            /\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/.exec(free);
         if (iso) {
             args[k] = iso[0];
             take(iso.index, iso.index + iso[0].length);
@@ -214,7 +250,7 @@ export function fillSettings(text: string, action: Action): Args {
     }
 
     // Width × height
-    const size = /\b(\d+)\s*[x×]\s*(\d+)\b/.exec(free);
+    const size = /\b(\d+)\s*(?:[x×]|by)\s*(\d+)\b/.exec(free);
     const wh = ['width', 'height'].filter((k) => k in action.parameters.properties && !(k in args));
     if (size && wh.length === 2) {
         args.width = Number(size[1]);
@@ -223,6 +259,49 @@ export function fillSettings(text: string, action: Action): Args {
     }
 
     // Choices named in the text (not On/Off, which are read below from the setting's own name)
+    const choiceHits = (p: Param) =>
+        p
+            .enum!.flatMap((choice) =>
+                [choice, ...(CHOICE_SYNONYMS[choice.toLowerCase()] ?? [])].map((form) => {
+                    const re = new RegExp(
+                        String.raw`(?<![\w:.])${escape(norm(form)).replace(/ /g, '[\\s-]+')}(?:ly|s|al)?(?![\w:])`,
+                    );
+                    const m = re.exec(norm(free));
+                    return m && { choice, start: m.index, end: m.index + m[0].length };
+                }),
+            )
+            .filter((h) => h !== null)
+            .sort((a, b) => a.start - b.start);
+    // Two settings with the same choices (From / To units, Source / Output format): the one right
+    // after a number, or not after "to", "into", "in", is the first setting
+    const listOf = (p: Param) => (p.enum && !isToggle(p) ? p.enum.join('|') : '');
+    for (const [k, p] of open((p) => listOf(p) !== '')) {
+        const twin = open((q) => listOf(q) === listOf(p)).find(([other]) => other !== k);
+        if (!twin) continue;
+        const hits = choiceHits(p).filter(
+            (h, i, all) => !all.slice(0, i).some((g) => g.choice === h.choice || g.end > h.start),
+        );
+        if (!hits.length) continue;
+        const isTarget = (h: { start: number }) =>
+            /\b(to|into|in|as)\s+$/.test(free.slice(0, h.start)) &&
+            !/\d\s*$/.test(free.slice(0, h.start).replace(/\b(to|into|in|as)\s+$/, ''));
+        const afterNumber = (h: { start: number }) => /\d\s*$/.test(free.slice(0, h.start));
+        const ordered =
+            hits.length >= 2
+                ? (afterNumber(hits[1]) && !afterNumber(hits[0])) ||
+                  (isTarget(hits[0]) && !isTarget(hits[1]))
+                    ? [hits[1], hits[0]]
+                    : [hits[0], hits[1]]
+                : isTarget(hits[0])
+                  ? [null, hits[0]]
+                  : [hits[0], null];
+        [[k], twin].forEach(([key], i) => {
+            const h = ordered[i];
+            if (!h) return;
+            args[key] = h.choice;
+            take(h.start, h.end);
+        });
+    }
     for (const [k, p] of open((p) => !!p.enum && !isToggle(p))) {
         const hits = p
             .enum!.flatMap((choice) =>
@@ -275,6 +354,23 @@ export function fillSettings(text: string, action: Action): Args {
         }
     }
 
+    // Delimiters by name ("semicolon csv", "pipe separated", "dots between"): the character. With an
+    // input and an output delimiter, one after "to", "use" or "as" is the output's
+    const separators = open((p) => /delimit|separat/i.test(p.description) && !isToggle(p));
+    for (const m of free.matchAll(DELIMITER_WORDS)) {
+        const char = DELIMITERS[m[1].replace(/e?s$/, '')];
+        const fits = (p: Param) => !p.enum || p.enum.includes(char);
+        const output = /\b(to|into|use|using|as|with)\s+(a\s+|an\s+)?$/.test(
+            free.slice(0, m.index),
+        );
+        const slot =
+            separators.find(([k, p]) => fits(p) && !(k in args) && output === /out/i.test(k)) ??
+            separators.find(([k, p]) => fits(p) && !(k in args));
+        if (!slot) break;
+        args[slot[0]] = char;
+        take(m.index, m.index + m[0].length);
+    }
+
     // Unquoted text, in passes over all text settings: right after the setting's name ("titled
     // Settings", "author to John Smith"), then after "saying", "the words" …, then an ALL-CAPS word
     // ("add a DRAFT watermark")
@@ -291,17 +387,32 @@ export function fillSettings(text: string, action: Action): Args {
         return value;
     };
     for (const [k, p] of open(isFreeText)) {
-        const names = labelWords(k, p);
-        const re = new RegExp(
-            String.raw`\b(?:${names.map(escape).join('|')})\w*(?:\s+text)?(?:\s(?:to|as|:|=|of|saying|reading|titled|called|named|like))?\s+`,
-            'g',
-        );
-        for (const named of free.matchAll(re)) {
-            const value = valueAt(
+        // The setting's own key first ("comment dev@laptop", not "key of type…"), then its label's words
+        const pattern = (names: string[]) =>
+            new RegExp(
+                String.raw`\b(?:${names.map(escape).join('|')})\w*(?:\s+text)?(?:\s(?:to|as|:|=|of|saying|reading|titled|called|named|like))?\s+`,
+                'g',
+            );
+        const keyWords = labelWords(k, { ...p, description: '' });
+        const byKey = keyWords.length ? [...free.matchAll(pattern(keyWords))] : [];
+        const found = [...byKey, ...free.matchAll(pattern(labelWords(k, p)))];
+        for (const named of found) {
+            const start = named.index + named[0].length;
+            let value = valueAt(
                 named.index,
-                named.index + named[0].length,
+                start,
                 CONNECTOR.test(named[0]) || /\stext\s+$/.test(named[0]),
             );
+            // Right after the setting's own key, one plain word is its value ("password swordfish")
+            // when the name follows "the", "with", "using", "a" or a comma, not in "title bar"
+            const word =
+                byKey.includes(named) &&
+                /(?:^|\b(?:the|with|using|a|an)|,)\s*$/.test(free.slice(0, named.index)) &&
+                /^[\w@./:+-]+/.exec(text.slice(start))?.[0];
+            if (!value && word && !NOT_A_VALUE.test(word) && !STOP.has(word.toLowerCase())) {
+                take(named.index, start + word.length);
+                value = word;
+            }
             if (value) {
                 args[k] = value;
                 break;
@@ -326,6 +437,39 @@ export function fillSettings(text: string, action: Action): Args {
         }
     }
 
+    // Ranges ("from 1 to 50", "between 400 and 1200", "14px to 28px"): a lowest / highest pair of
+    // settings, the one named next to the range, else the first
+    const LOW = /\b(min|minimum|low|lowest|smallest|small|start|from|first)\b/g;
+    const HIGH = /\b(max|maximum|high|highest|largest|large|end|to|last)\b/g;
+    const keyName = (k: string) => k.replace(/([A-Z])/g, ' $1').toLowerCase();
+    const named = (k: string, p: Param) => `${p.description.toLowerCase()} ${keyName(k)}`;
+    /** Same setting apart from its low / high word: "Minimum size (px)" and "Maximum size (px)". */
+    const partners = (lk: string, lp: Param, hk: string, hp: Param) =>
+        (lp.description.toLowerCase().replace(LOW, '').trim() ===
+            hp.description.toLowerCase().replace(HIGH, '').trim() &&
+            lp.description !== hp.description) ||
+        keyName(lk).replace(LOW, '').trim() === keyName(hk).replace(HIGH, '').trim();
+    for (const m of free.matchAll(
+        /\b(?:from|between)?\s*(-?\d+(?:\.\d+)?)\s*([a-z%]*)\s*(?:to|and|-|–)\s*(-?\d+(?:\.\d+)?)\s*\2\b/g,
+    )) {
+        const numberSettings = open((p) => p.type === 'number');
+        const lows = numberSettings.filter(([k, p]) => named(k, p).match(LOW));
+        const pairsOf = lows.flatMap(([lk, lp]) => {
+            const high = numberSettings.find(
+                ([hk, hp]) => hk !== lk && named(hk, hp).match(HIGH) && partners(lk, lp, hk, hp),
+            );
+            return high ? [[lk, high[0], lp] as const] : [];
+        });
+        const pair =
+            pairsOf.find(([lk, , lp]) => near(lk, lp, m.index, m.index + m[0].length)) ??
+            pairsOf[0];
+        if (!pair) continue;
+        const [low, high] = [Number(m[1]), Number(m[3])];
+        args[pair[0]] = low;
+        args[pair[1]] = high;
+        take(m.index, m.index + m[0].length);
+    }
+
     // Numbers: each goes to the setting whose name is next to it, else whose unit it carries,
     // else the first setting it fits
     const numbers = [...free.matchAll(/(?<![\w.:#-])-?\d+(?:\.\d+)?(?![\w.:]*\d)/g)].map((m) => {
@@ -341,6 +485,23 @@ export function fillSettings(text: string, action: Action): Args {
     });
     const counter = COUNTER.test(lower);
     const first = props.find(([, p]) => p.type === 'number')?.[0];
+    /** The setting word right after the number ("40px blur", "3 layers") or right before it ("blur 40"). */
+    const nextTo = (key: string, p: Param, start: number, end: number) => {
+        const names = labelWords(key, p).map(stem);
+        const named = (w?: string) => !!w && names.includes(stem(ABBREVIATIONS[w] ?? w));
+        const after = words(lower.slice(end).split(/,|\band\b|\bwith\b/)[0]).filter(
+            (w) => !STOP.has(w) && !UNIT_WORDS.has(w),
+        )[0];
+        const before = words(
+            lower
+                .slice(0, start)
+                .split(/,|\band\b|\bwith\b/)
+                .pop()!,
+        )
+            .filter((w) => !STOP.has(w) && !UNIT_WORDS.has(w))
+            .pop();
+        return named(after) ? 2 : named(before) ? 1 : 0;
+    };
     const pairs = numbers.flatMap((n) =>
         open((p) => p.type === 'number').flatMap(([k, p]) => {
             let value = n.value;
@@ -351,10 +512,11 @@ export function fillSettings(text: string, action: Action): Args {
             if (dimension ? k !== n.unit : n.unit && unit && n.unit !== unit) return [];
             if (n.unit && !unit && !dimension) return [];
             const score =
+                2 * nextTo(k, p, n.start, n.end) +
                 (near(k, p, n.start, n.end) ? 2 : 0) +
                 (n.unit && n.unit === unit ? 1 : 0) +
                 (dimension ? 3 : 0);
-            // A number nothing points at only fills the action's main setting
+            // A number nothing points at only fills the action's main setting (or, below, the next open one)
             return score > 0 || k === first ? [{ n, k, value, score }] : [];
         }),
     );
@@ -370,10 +532,25 @@ export function fillSettings(text: string, action: Action): Args {
     pairs.sort((a, b) => b.score - a.score || order.indexOf(a.k) - order.indexOf(b.k));
     const used = new Set<(typeof numbers)[number]>();
     for (const pair of pairs) {
+        if (pair.score === 0) continue; // after the named ones, below
         if (used.has(pair.n) || pair.k in args) continue;
         args[pair.k] = pair.value;
         used.add(pair.n);
     }
+    // Numbers nothing names fill the open number settings in order ("gcd of 36 and 60", "from 80
+    // to 100"), when the action has no single main setting they would all belong to
+    const loose = numbers.filter((n) => !used.has(n) && !n.unit);
+    const openNumbers = open((p) => p.type === 'number');
+    if (loose.length > 1 || (loose.length && !(first! in args) && openNumbers[0]?.[0] === first))
+        for (const n of loose) {
+            const slot = open((p) => p.type === 'number').find(
+                ([, p]) =>
+                    n.value >= (p.minimum ?? -Infinity) && n.value <= (p.maximum ?? Infinity),
+            );
+            if (!slot) break;
+            args[slot[0]] = n.value;
+            used.add(n);
+        }
 
     // On/Off settings: on when the text names them ("horizontally", "repeating"), off when negated.
     // Words every toggle of the action shares ("mirror") don't count; turning one of a set on turns
@@ -391,9 +568,13 @@ export function fillSettings(text: string, action: Action): Args {
         const names = labelWords(k, p)
             .filter((w) => !shared.includes(w))
             .map(stem);
-        const hit = [...lower.matchAll(/[a-z]+/g)].find((m) => names.includes(stem(m[0])));
-        if (!hit) continue;
-        const negated = NEGATION.test(lower.slice(0, hit.index));
+        const hits = [...lower.matchAll(/[a-z]+/g)].filter(
+            (m) =>
+                names.includes(stem(m[0])) ||
+                names.some((n) => n.length >= 4 && m[0].length > n.length && m[0].endsWith(n)),
+        );
+        if (!hits.length) continue;
+        const negated = hits.some((hit) => NEGATION.test(lower.slice(0, hit.index)));
         args[k] = negated ? 'Off' : 'On';
         if (!negated) turnedOn.push(k);
     }

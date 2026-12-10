@@ -14,6 +14,7 @@ export type Kind =
     | 'yaml'
     | 'csv'
     | 'markdown'
+    | 'code'
     | 'text';
 
 const lines = (s: string) => s.split(/\r?\n/).filter((l) => l.trim());
@@ -27,8 +28,12 @@ function isJwt(s: string) {
     }
 }
 
-const HTML_TAG =
-    /<(!doctype|html|head|body|div|span|p|a|ul|ol|li|h[1-6]|table|tr|td|img|br|meta|link|script|style|section|header|footer|nav|button|form|input|strong|em|b|i)\b/i;
+/** HTML when the first tag is one of HTML's own; an RSS feed or <note> with a <title> inside is XML. */
+const HTML_ROOT =
+    /^<(!doctype|html|head|body|div|span|p|a|ul|ol|li|h[1-6]|table|tr|td|img|br|meta|link|script|style|section|header|footer|nav|button|form|input|strong|em|b|i|main|article|label|select|textarea|pre|code)\b/i;
+const SQL =
+    /^(select\b[\s\S]*\bfrom\b|insert\s+into\b|update\s+\S+\s+set\b|delete\s+from\b|(create|alter|drop)\s+(table|index|view|database|schema)\b|with\s+\w+\s+as\s*\()/i;
+const CODE = /^(const|let|var|function|import|export|class|async|interface|type)\s/m;
 
 export function detect(raw: string | null | undefined): Kind | null {
     if (raw == null) return null;
@@ -40,12 +45,14 @@ export function detect(raw: string | null | undefined): Kind | null {
             JSON.parse(s);
             return 'json';
         } catch {
-            // Not JSON after all: a TOML table header or Markdown link starts with [ too
+            // Broken JSON is still JSON to a validator; a TOML table header or Markdown link isn't
+            if (/^\{\s*"|^\[\s*[[{"\d]/.test(s)) return 'json';
         }
     if (isJwt(s)) return 'jwt';
     if (ls.length === 1 && /^https?:\/\/\S+$/i.test(s)) return 'url';
-    if (s.startsWith('<')) return /^<\?xml/i.test(s) || !HTML_TAG.test(s) ? 'xml' : 'html';
-    if (/^(select|insert|update|delete|create|alter|drop|with)\s/i.test(s)) return 'sql';
+    if (s.startsWith('<')) return HTML_ROOT.test(s) ? 'html' : 'xml';
+    if (SQL.test(s)) return 'sql';
+    if (CODE.test(s) && /[;{}()=]/.test(s)) return 'code';
     if (
         ls.some((l) => /^[A-Z_][A-Z0-9_]*=/.test(l)) &&
         ls.every((l) => /^[A-Z_][A-Z0-9_]*=/.test(l) || l.startsWith('#'))
@@ -68,6 +75,7 @@ export function detect(raw: string | null | undefined): Kind | null {
     for (const sep of [',', '\t', ';']) {
         const counts = ls.map((l) => l.split(sep).length - 1);
         if (ls.length >= 2 && counts[0] > 0 && counts.every((c) => c === counts[0])) return 'csv';
+        if (sep === ',' && ls.length >= 3 && counts.every((c) => c > 0)) return 'csv';
     }
     return 'text';
 }
@@ -92,6 +100,12 @@ const CASES: [string, Kind][] = [
     ['# Intro\n## Setup', 'markdown'],
     ['a=1&b=2', 'text'],
     ['Hello there, how are you?', 'text'],
+    ['Update the documentation', 'text'],
+    ['UPDATE users SET a = 1', 'sql'],
+    ['let count = 1;\nlog(count);', 'code'],
+    ['<rss version="2.0"><channel><title>x</title></channel></rss>', 'xml'],
+    ['{"name": "Ada", }', 'json'],
+    ['a,b,c\n1,2\n3,4,5', 'csv'],
 ];
 for (const [input, kind] of CASES)
     console.assert(

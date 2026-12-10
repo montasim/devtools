@@ -4,51 +4,17 @@
  * Run: pnpm bench:tools → http://localhost:3199, then Run all (or window.runAll()).
  * Method and results: docs/tool-routing-bench.md.
  */
-import {
-    ACTIONS,
-    shortlistText,
-    type Action,
-    type Param,
-} from '@/features/ai/file-commands/actions';
+import { ACTIONS, shortlistText } from '@/features/ai/file-commands/actions';
 import { fillSettings } from '@/features/ai/file-commands/settings';
 import { checkSearchModel, embedTexts, useSearchModel } from '@/features/ai/semantic-search';
 
 import oldTests from '../model-bench/tests.json';
 import catalogue from './catalogue.json';
-import { detect, type Kind } from './detect';
+import { narrow } from './narrow';
+import { actionsFor, settingsScore, type Task, type Test } from './task-actions';
 import noneTests from './none.json';
 import testSet from './tests.json';
 
-interface Option {
-    type?: string;
-    enum?: unknown[];
-    anyOf?: { const?: unknown; type?: string }[];
-    minimum?: number;
-    maximum?: number;
-    description?: string;
-}
-interface Task {
-    id: string;
-    tool: string;
-    toolName: string;
-    label: string;
-    summary: string;
-    description: string;
-    input: 'json' | 'text' | 'none';
-    pair: boolean;
-    live: boolean;
-    options: Record<string, Option>;
-    example: Record<string, unknown>;
-}
-interface Test {
-    id: string;
-    kind: 'plain' | 'casual' | 'settings';
-    request: string;
-    input?: string | null;
-    a?: string;
-    settings: Record<string, unknown>;
-    alsoOk: string[];
-}
 interface NoneTest {
     request: string;
     input: string | null;
@@ -57,6 +23,7 @@ interface NoneTest {
 
 const DIM = 384;
 const tasks = (catalogue as unknown as Task[]).filter((t) => !t.live);
+const actionOf = actionsFor(tasks);
 const tests = testSet as Test[];
 const nones = noneTests as NoneTest[];
 const $ = (id: string) => document.getElementById(id)!;
@@ -65,84 +32,18 @@ const log = (s: string) => {
     console.log(s);
 };
 const pct = (n: number, d: number) => (d ? ((100 * n) / d).toFixed(1) + '%' : '–');
-const asText = (v: unknown) => (v == null ? null : typeof v === 'string' ? v : JSON.stringify(v));
 
 // ── What MiniLM reads for each task: two wordings, measured side by side
 const VARIANTS = {
     name: (t: Task) => `${t.toolName}: ${t.label}`,
-    described: (t: Task) => `${t.toolName}: ${t.label}. ${t.description}`,
+    // The endpoint's own name: a page's task label can be shared (jwt verify sits on the Decode page)
+    described: (t: Task) => `${t.toolName}: ${t.summary}. ${t.description}`,
 } as const;
 type Variant = keyof typeof VARIANTS;
 
-// ── Input narrowing: a task's kind is the detector on its own documented example
-const taskKind = new Map<string, Kind | null>(
-    tasks.map((t) => [
-        t.id,
-        t.input === 'none' ? null : detect(asText(t.example.input ?? t.example.a) ?? ''),
-    ]),
-);
 /** The tasks a request can go to, given what was pasted (null: nothing). */
-function pool(input: string | null | undefined, narrow: boolean) {
-    if (!narrow) return tasks.map((_, i) => i);
-    const kind = detect(input);
-    return tasks
-        .map((t, i) => [t, i] as const)
-        .filter(([t]) =>
-            kind === null
-                ? t.input === 'none'
-                : t.input !== 'none' && [kind, 'text'].includes(taskKind.get(t.id)!),
-        )
-        .map(([, i]) => i);
-}
-
-// ── Settings: each task's options as the file actions' parameters, so the shipped code reads them
-const humanize = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-function paramOf(key: string, o: Option): Param | null {
-    const description = humanize(key) + (o.description ? ` (${o.description})` : '');
-    const consts = o.anyOf?.map((x) => x.const).filter((x) => x !== undefined);
-    if (o.enum) return { type: 'string', description, enum: o.enum.map(String) };
-    if (consts?.length) return { type: 'string', description, enum: consts.map(String) };
-    if (o.type === 'boolean') return { type: 'string', description, enum: ['On', 'Off'] };
-    if (o.type === 'number' || o.type === 'integer')
-        return { type: 'number', description, minimum: o.minimum, maximum: o.maximum };
-    if (o.type === 'string') return { type: 'string', description };
-    return null; // arrays and objects: not read from words
-}
-const actionOf = new Map<string, Action>(
-    tasks.map((t) => {
-        const properties = Object.fromEntries(
-            Object.entries(t.options).flatMap(([k, o]) => {
-                const p = paramOf(k, o);
-                return p ? [[k, p]] : [];
-            }),
-        );
-        return [
-            t.id,
-            {
-                name: t.id,
-                task: t.id as Action['task'],
-                accept: '',
-                description: t.label,
-                parameters: { type: 'object', properties, required: [] },
-                defaults: {},
-            },
-        ];
-    }),
-);
-function sameValue(expected: unknown, got: unknown) {
-    if (got === undefined) return false;
-    if (typeof expected === 'boolean') return got === (expected ? 'On' : 'Off');
-    if (typeof expected === 'number') return Number(got) === expected;
-    return String(got).toLowerCase() === String(expected).toLowerCase();
-}
-/** Expected settings the code can read (not arrays/objects), and how many it got right. */
-function settingsScore(t: Test) {
-    const action = actionOf.get(t.id)!;
-    const readable = Object.entries(t.settings).filter(([k]) => k in action.parameters.properties);
-    const got = fillSettings(t.request, action);
-    const right = readable.filter(([k, v]) => sameValue(v, got[k])).length;
-    return { readable: readable.length, right, all: right === readable.length };
-}
+const pool = (input: string | null | undefined, narrowed: boolean) =>
+    narrowed ? narrow(tasks, input) : tasks.map((_, i) => i);
 
 // ── MiniLM
 async function vectors(texts: string[]) {
@@ -236,7 +137,7 @@ async function runAll() {
                     confusions[`${t.id} → ${tasks[ranked[0].i].id}`] =
                         (confusions[`${t.id} → ${tasks[ranked[0].i].id}`] ?? 0) + 1;
                 if (top1 && Object.keys(t.settings).length) {
-                    const s = settingsScore(t);
+                    const s = settingsScore(t, actionOf);
                     if (s.readable) {
                         settingsN++;
                         settingsRight += +s.all;
@@ -287,7 +188,7 @@ async function runAll() {
     const misses: string[] = [];
     for (const t of tests) {
         if (!Object.keys(t.settings).length) continue;
-        const s = settingsScore(t);
+        const s = settingsScore(t, actionOf);
         if (!s.readable) continue;
         sn++;
         sr += +s.all;

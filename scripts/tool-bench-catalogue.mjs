@@ -10,6 +10,7 @@ const vite = await createServer({
     cacheDir: 'node_modules/.vite-check-api',
     logLevel: 'error',
     server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
     resolve: {
         alias: {
             '@legacy': fileURLToPath(new URL('../src/legacy', import.meta.url)),
@@ -36,6 +37,7 @@ for (const [tool, list] of Object.entries(API_ENDPOINTS))
             input: e.input,
             inputAbout: e.inputAbout ?? '',
             pair: !!e.pair,
+            optional: !!e.optionalInput,
             secret: !!e.secretReply,
             // Needs the network or the server (DNS, short links, webhooks): the workspace stays on the device
             live: !!e.example.live,

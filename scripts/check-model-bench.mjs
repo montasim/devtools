@@ -168,6 +168,35 @@ assert.deepEqual(
     {},
 );
 
+// Several numbers: each by the name next to it, the rest in order (docs/tool-routing-bench.md)
+const shadow = action({ blur: num('Blur (px)', 0, 100), layers: num('Layers', 1, 6) });
+assert.deepEqual(fillSettings('an inset shadow with 40px blur and 3 layers', shadow), {
+    blur: 40,
+    layers: 3,
+});
+const gcd = action({ a: num('First number'), b: num('Second number') });
+assert.deepEqual(fillSettings('gcd of 36 and 60', gcd), { a: 36, b: 60 });
+// Two settings with the same choices: the one after the number is the first
+const units = ['Inches', 'Centimetres'];
+const length = action({ from: choice('From', ...units), to: choice('To', ...units) });
+assert.deepEqual(fillSettings('how many inches in 30 centimetres', length), {
+    from: 'Centimetres',
+    to: 'Inches',
+});
+// A range fills a lowest / highest pair
+const random = action({ min: num('Minimum'), max: num('Maximum'), count: num('How many', 1, 100) });
+assert.deepEqual(fillSettings('random numbers from 1 to 50', random), { min: 1, max: 50 });
+// Delimiters by name; one plain word after the setting's own key
+assert.deepEqual(fillSettings('use semicolons', action({ delimiter: text('Delimiter') })), {
+    delimiter: ';',
+});
+assert.deepEqual(
+    fillSettings('decrypt with the password swordfish', action({ password: text('Password') })),
+    {
+        password: 'swordfish',
+    },
+);
+
 // Steps: split before a verb or at "then", not between two settings
 assert.deepEqual(splitSteps('add a sepia tone, add film grain, then a vignette'), [
     'add a sepia tone',

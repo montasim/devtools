@@ -23,6 +23,7 @@ import { runStatistics } from '@/features/data-tools/statistics';
 import { CSV_DELIMITERS } from '@/features/json/engine/csv';
 import type { Language } from '@/features/json/engine';
 import type { TaskOptions } from '@/features/json/tasks/options';
+import { TASKS } from '@/features/json/tasks/registry';
 
 import { indent, type Endpoint } from './endpoint';
 
@@ -260,7 +261,7 @@ export const JSON_DATA_ENDPOINTS: Endpoint[] = [
         task,
         slug,
         summary,
-        description: summary + ' JSON object keys',
+        description: TASKS[task].description, // the page's own words: flatten vs unflatten tell apart
         input: 'json' as const,
         output: 'json' as const,
         options: z.strictObject({ indent }),
