@@ -1,6 +1,8 @@
 // Request and input in one message (docs/ai-workspace-tools-plan.md, piece 1): how often does the
 // rule-based split get the input back exactly, by how the message was written? No model.
 // Run: pnpm check:tool-mixed [--misses]
+import { fileURLToPath } from 'node:url';
+
 import { createServer } from 'vite';
 
 const vite = await createServer({
@@ -9,6 +11,7 @@ const vite = await createServer({
     logLevel: 'error',
     server: { middlewareMode: true, hmr: false },
     optimizeDeps: { noDiscovery: true },
+    resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
 });
 const { mixedMessages, splitMessage } = await vite.ssrLoadModule('/src/dev/tool-bench/mixed.ts');
 const tests = (await vite.ssrLoadModule('/src/dev/tool-bench/tests.json')).default;

@@ -3,7 +3,7 @@
  * documented example; URL, HTML and code tasks take plain text too (a link without https://, text to
  * encode as entities); with nothing pasted, only tasks that need no input, or where it is optional.
  */
-import { detect, type Kind } from './detect';
+import { detect, type Kind } from '@/features/ai/tool-commands/detect';
 import type { Task } from './task-actions';
 
 const asText = (v: unknown) => (v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v));

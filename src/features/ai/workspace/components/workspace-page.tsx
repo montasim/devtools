@@ -15,6 +15,10 @@ import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
 import { acceptsFile } from '@/features/ai/file-commands/actions';
 import { planRequest, takesRequests, type Option } from '@/features/ai/file-commands/plan';
+import { detect } from '@/features/ai/tool-commands/detect';
+import { planToolRequest, runToolAction } from '@/features/ai/tool-commands/plan';
+import { splitMessage } from '@/features/ai/tool-commands/split';
+import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
 import { checkRuntime, useModels } from '@/features/ai/models';
 import {
     checkSearchModel,
@@ -23,8 +27,10 @@ import {
     useSearchModel,
 } from '@/features/ai/semantic-search';
 import { Centered } from '@/features/json/components/result/states';
-import { taskLink } from '@/features/json/tasks/registry';
+import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
 import { stageFileImport } from '@/features/library/file-handoff';
+import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
+import { usePastedInput } from '@/features/library/paste-input';
 import { PDF_MAX_BYTES } from '@/features/pdf/limits';
 import { cn } from '@/lib/utils';
 
@@ -35,6 +41,7 @@ import {
     removeChat,
     saveChat,
     withMessages,
+    withoutSecrets,
     type Chat,
     type Message,
 } from '../chats';
@@ -43,6 +50,7 @@ import {
     AttachmentTile,
     CARD_BOX,
     FileChip,
+    isTextFile,
     optionOf,
     PlanCard,
     ResultCard,
@@ -55,7 +63,35 @@ export const WORKSPACE_GRID = 'grid min-h-0 flex-1 gap-3 lg:grid-cols-[16rem_min
 export const PANEL_HEADER =
     'flex h-11 shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 dark:border-white/10';
 
-const ACCEPT = 'image/*,.pdf,application/pdf';
+const ACCEPT =
+    'image/*,.pdf,application/pdf,text/*,.json,.csv,.tsv,.md,.yaml,.yml,.toml,.env,.xml,.html,.sql,.js,.ts,.css,.graphql';
+/** Longest text input, as the API takes it. */
+const MAX_TEXT = 1_000_000;
+/** A paste this long, on several lines, or reading as data becomes an input chip. */
+const asChip = (text: string) =>
+    text.includes('\n') ||
+    text.length > 200 ||
+    (text.length > 40 && !['text', 'url'].includes(detect(text.trim()) ?? 'text'));
+const EXTENSION: Partial<Record<string, string>> = {
+    json: 'json',
+    csv: 'csv',
+    xml: 'xml',
+    html: 'html',
+    yaml: 'yaml',
+    toml: 'toml',
+    env: 'env',
+    markdown: 'md',
+    sql: 'sql',
+};
+/** Pasted text as a file in the message box, named by what it reads as. */
+function pastedFile(text: string) {
+    const kind = detect(text.trim()) ?? 'text';
+    const ext = EXTENSION[kind] ?? 'txt';
+    const name = kind === 'text' || kind === 'code' ? 'text' : kind.toUpperCase();
+    return new File([text], `Pasted ${name}.${ext}`, { type: 'text/plain' });
+}
+/** An image, a PDF, or text for the tool tasks. */
+const usable = (file: File) => takesRequests(file) || isTextFile(file);
 const when = (time: number) =>
     new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -63,11 +99,11 @@ const when = (time: number) =>
 function latestFiles(messages: Message[]) {
     for (const message of messages.toReversed()) {
         // A report (word count, metadata) can't be worked on: go back to the file before it
-        const usable =
+        const found =
             message.role === 'user' || message.kind === 'result'
-                ? message.files.filter(takesRequests)
+                ? message.files.filter(usable)
                 : [];
-        if (usable.length) return usable;
+        if (found.length) return found;
     }
     return [];
 }
@@ -91,6 +127,9 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [showHistory, setShowHistory] = useState(false);
     const [dragging, setDragging] = useState(false);
     const work = useRef<AbortController>(undefined);
+    // Passwords, keys and checked passwords of this visit: shown, never saved (withoutSecrets)
+    const secrets = useRef(new Set<string>());
+    const [toolsLoaded, setToolsLoaded] = useState(false);
     const picker = useRef<HTMLInputElement>(null);
     const field = useRef<HTMLTextAreaElement>(null);
     // Spoken words follow what was typed before listening, and grow as they are heard
@@ -117,20 +156,37 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
 
     const chat = chats?.find((c) => c.id === chatId);
     const messages = chat?.messages ?? [];
+    // A chat with tool tasks in it needs their list to show them
+    const hasTools = messages.some(
+        (m) =>
+            m.role === 'assistant' &&
+            ((m.kind === 'plan' &&
+                m.steps.some((s) => s.options.some((o) => isToolName(o.name)))) ||
+                (m.kind === 'result' && m.ran.some(isToolName))),
+    );
+    useEffect(() => {
+        if (hasTools && !toolsLoaded) void loadToolActions().then(() => setToolsLoaded(true));
+    }, [hasTools, toolsLoaded]);
 
     const ready = model.status === 'ready';
     const preparing = model.status === 'downloading' || model.status === 'preparing';
     const busy = thinking || Boolean(running);
 
-    function commit(next: Chat) {
+    /** Keep the chat in memory and, unless told not to yet, save it without its secrets. */
+    function commit(next: Chat, save = true) {
         store.current = [next, ...store.current.filter((c) => c.id !== next.id)];
         setChats(store.current);
-        void saveChat(next);
+        if (save) void saveChat(withoutSecrets(next, secrets.current));
     }
     const get = (id: string) => store.current.find((c) => c.id === id);
     function append(id: string, ...added: Message[]) {
         const current = get(id);
         if (current) commit(withMessages(current, added));
+    }
+    /** Shown now, saved with the answer: its secrets are known only once it is planned. */
+    function appendUnsaved(id: string, ...added: Message[]) {
+        const current = get(id);
+        if (current) commit(withMessages(current, added), false);
     }
     function patch(id: string, messageId: string, change: (message: Message) => Message) {
         const current = get(id);
@@ -167,16 +223,21 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
 
     function attach(files: File[]) {
         const next = [...attached, ...files];
-        const unusable = files.filter((file) => !takesRequests(file));
-        setProblem(
-            unusable.length
-                ? `${unusable[0].name} isn’t an image or a PDF. The workspace works with those for now.`
-                : next.reduce((sum, file) => sum + file.size, 0) > PDF_MAX_BYTES
-                  ? 'Attach files totaling 100 MB or less.'
-                  : '',
-        );
-        if (unusable.length || next.reduce((sum, file) => sum + file.size, 0) > PDF_MAX_BYTES)
-            return;
+        const unusable = files.filter((file) => !usable(file));
+        const texts = next.filter(isTextFile);
+        const issue = unusable.length
+            ? `${unusable[0].name} isn’t an image, a PDF or a text file.`
+            : texts.length && texts.length < next.length
+              ? 'Attach text on its own, apart from images and PDFs.'
+              : texts.length > 2
+                ? 'Attach one text, or two to compare.'
+                : texts.some((file) => file.size > MAX_TEXT)
+                  ? 'Attach text files of 1 MB or less.'
+                  : next.reduce((sum, file) => sum + file.size, 0) > PDF_MAX_BYTES
+                    ? 'Attach files totaling 100 MB or less.'
+                    : '';
+        setProblem(issue);
+        if (issue) return;
         setAttached(next.slice(0, 20));
     }
 
@@ -197,43 +258,120 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             chat?.id ??
             (() => {
                 const fresh = newChat(words || attached[0].name);
-                commit(fresh);
+                commit(fresh, false);
                 return fresh.id;
             })();
-        const files = attached.length ? attached : latestFiles(messages);
+        const earlier = latestFiles(messages);
+        const files = attached.length ? attached : earlier;
+        const media = files.filter((file) => !isTextFile(file));
         retire(id);
-        append(id, { id: newId(), role: 'user', text: words, files: attached });
+        appendUnsaved(id, { id: newId(), role: 'user', text: words, files: attached });
         setText('');
         setAttached([]);
         setProblem('');
         if (!chatId) void navigate({ to: '/ai-workspace', search: { chat: id }, replace: true });
-        if (!files.length)
-            return append(id, {
-                ...note('Attach an image or a PDF, and I’ll do that.'),
-                awaiting: words || undefined,
-            });
         if (!request)
             return append(
                 id,
                 note(
-                    `What should I do with ${files.length > 1 ? 'these files' : files[0].name}? For example: rotate 90 degrees, compress it, or keep pages 2 to 4.`,
+                    `What should I do with ${files.length > 1 ? 'these files' : (files[0]?.name ?? 'this')}? For example: rotate 90 degrees, keep pages 2 to 4, or format this JSON.`,
                 ),
             );
         setThinking(true);
         try {
-            const steps = await planRequest(request, files[0]);
-            if (!steps.length)
-                return append(
-                    id,
-                    note(`No action here works on ${files[0].name}. Attach an image or a PDF.`),
-                );
-            append(id, {
-                id: newId(),
-                role: 'assistant',
-                kind: 'plan',
-                files,
-                state: 'proposed',
-                steps: steps.map((step) => ({
+            // Images and PDFs, attached or from before: their actions, as before
+            if (media.length) return await planFiles(id, request, media);
+            // Text typed in this message, else attached or pasted as a file, else the last result
+            const split = attached.length ? undefined : splitMessage(request);
+            if (split?.input)
+                return await planTools(id, {
+                    // A guessed split routes on the whole message (docs/ai-workspace-tools-plan.md)
+                    text: split.how === 'trailing' ? request : split.request,
+                    inputs: [split.input],
+                    typed: true,
+                    guessed: split.how === 'trailing',
+                });
+            if (files.length)
+                return await planTools(id, {
+                    text: request,
+                    inputs: await Promise.all(files.map((file) => file.text())),
+                    inherited: !attached.length,
+                });
+            await planTools(id, { text: request, inputs: [], awaiting: words || undefined });
+        } catch (cause) {
+            append(id, note((cause as Error).message, true));
+        } finally {
+            setThinking(false);
+        }
+    }
+
+    async function planFiles(id: string, request: string, files: File[]) {
+        const steps = await planRequest(request, files[0]);
+        if (!steps.length)
+            return append(
+                id,
+                note(
+                    `No action here works on ${files[0].name}. Attach an image, a PDF or a text file.`,
+                ),
+            );
+        append(id, {
+            id: newId(),
+            role: 'assistant',
+            kind: 'plan',
+            files,
+            state: 'proposed',
+            steps: steps.map((step) => ({
+                text: step.text,
+                fits: step.fits,
+                chosen: step.fits ? 0 : -1,
+                options: step.options.map(({ action, settings }) => ({
+                    name: action.name,
+                    settings,
+                })),
+            })),
+        });
+    }
+
+    async function planTools(
+        id: string,
+        request: {
+            text: string;
+            inputs: string[];
+            inherited?: boolean;
+            typed?: boolean;
+            guessed?: boolean;
+            /** Nothing to work on: wait for a file if no tool task fits. */
+            awaiting?: string;
+        },
+    ) {
+        const step = await planToolRequest(request);
+        if (!step) return append(id, note('The search model isn’t ready. Try again in a moment.'));
+        if (!request.inputs.length && !step.fits)
+            return append(id, {
+                ...note(
+                    'I didn’t find a tool for that. Attach an image, a PDF or a text file, or paste text, and say what to do with it.',
+                ),
+                awaiting: request.awaiting,
+            });
+        // What the tasks would keep secret stays in memory only
+        for (const { action, settings } of step.options) {
+            if (action.tool?.secretInput)
+                request.inputs.forEach((input) => secrets.current.add(input));
+            for (const key of action.tool?.secretKeys ?? [])
+                if (typeof settings[key] === 'string') secrets.current.add(settings[key] as string);
+        }
+        setToolsLoaded(true);
+        append(id, {
+            id: newId(),
+            role: 'assistant',
+            kind: 'plan',
+            files: [],
+            inputs: request.inputs,
+            inputTyped: request.typed,
+            guessed: request.guessed,
+            state: 'proposed',
+            steps: [
+                {
                     text: step.text,
                     fits: step.fits,
                     chosen: step.fits ? 0 : -1,
@@ -241,11 +379,9 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         name: action.name,
                         settings,
                     })),
-                })),
-            });
-        } finally {
-            setThinking(false);
-        }
+                },
+            ],
+        });
     }
 
     async function run(id: string, plan: Extract<Message, { kind: 'plan' }>) {
@@ -254,6 +390,26 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         work.current = controller;
         setRunning({ id: plan.id, step: 0, of: steps.length });
         try {
+            const [first] = steps;
+            if (first?.action.tool) {
+                for (const key of first.action.tool.secretKeys)
+                    if (typeof first.settings[key] === 'string')
+                        secrets.current.add(first.settings[key] as string);
+                const output = await runToolAction(first.action, plan.inputs ?? [], first.settings);
+                if (controller.signal.aborted) return;
+                patch(id, plan.id, (m) => ({ ...m, state: 'ran' }) as Message);
+                return append(id, {
+                    id: newId(),
+                    role: 'assistant',
+                    kind: 'result',
+                    ran: [first.action.name],
+                    summary: output.summary,
+                    files: output.files,
+                    text: output.text,
+                    language: output.language,
+                    secret: output.secret,
+                });
+            }
             const output = await runSteps(steps, plan.files, controller.signal, (step) =>
                 setRunning({ id: plan.id, step, of: steps.length }),
             );
@@ -277,10 +433,18 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
-    async function open(option: Option, files: File[]) {
-        const file = files.find((f) => acceptsFile(option.action, f)) ?? files[0];
-        stageFileImport(option.action.task, file, option.settings);
-        await navigate(taskLink(option.action.task));
+    async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
+        const { task } = option.action;
+        if (option.action.tool) {
+            // The input goes with it; its page keeps its own settings
+            const [content = '', contentB] = plan.inputs ?? [];
+            if (isSecurityTask(task)) usePastedInput.getState().open(task, content);
+            else loadIntoWorkspace({ task, content, contentB });
+        } else {
+            const file = plan.files.find((f) => acceptsFile(option.action, f)) ?? plan.files[0];
+            stageFileImport(task, file, option.settings);
+        }
+        await navigate(taskLink(task));
     }
 
     function remove(target: Chat) {
@@ -426,12 +590,14 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     icon={AiChat02Icon}
                                     tone="brand"
                                     art
-                                    title="Attach an image or a PDF and say what to do"
+                                    title="Say what to do, with a file or text to work on"
                                 >
                                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                        For example “rotate it 90 degrees”, “keep pages 2 to 4 then
-                                        compress”, or “convert to JPG”. You check the action before
-                                        it runs, and everything stays on this device.
+                                        For example “rotate it 90 degrees” with an image, “keep
+                                        pages 2 to 4 then compress” with a PDF, “format this JSON”
+                                        with pasted text, or “a loan of 20000 at 5% for 5 years”.
+                                        You check the action and its settings before it runs, and
+                                        everything stays on this device.
                                     </p>
                                 </Centered>
                             ) : (
@@ -516,8 +682,56 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                                         state: 'opened',
                                                                     }) as Message,
                                                             );
-                                                            void open(option, message.files);
+                                                            void open(option, message);
                                                         }}
+                                                        onSettings={(step, option, settings) =>
+                                                            patch(chat!.id, message.id, (m) =>
+                                                                m.role === 'assistant' &&
+                                                                m.kind === 'plan'
+                                                                    ? {
+                                                                          ...m,
+                                                                          steps: m.steps.map(
+                                                                              (s, i) =>
+                                                                                  i === step
+                                                                                      ? {
+                                                                                            ...s,
+                                                                                            options:
+                                                                                                s.options.map(
+                                                                                                    (
+                                                                                                        o,
+                                                                                                        j,
+                                                                                                    ) =>
+                                                                                                        j ===
+                                                                                                        option
+                                                                                                            ? {
+                                                                                                                  ...o,
+                                                                                                                  settings,
+                                                                                                              }
+                                                                                                            : o,
+                                                                                                ),
+                                                                                        }
+                                                                                      : s,
+                                                                          ),
+                                                                      }
+                                                                    : m,
+                                                            )
+                                                        }
+                                                        onInput={(index, value) =>
+                                                            patch(chat!.id, message.id, (m) =>
+                                                                m.role === 'assistant' &&
+                                                                m.kind === 'plan'
+                                                                    ? {
+                                                                          ...m,
+                                                                          inputs: m.inputs?.map(
+                                                                              (input, i) =>
+                                                                                  i === index
+                                                                                      ? value
+                                                                                      : input,
+                                                                          ),
+                                                                      }
+                                                                    : m,
+                                                            )
+                                                        }
                                                     />
                                                     {running?.id === message.id && (
                                                         <div className={CARD_BOX} aria-busy="true">
@@ -594,15 +808,19 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                 readOnly={voice.listening}
                                 value={text}
                                 rows={1}
-                                maxLength={300}
+                                maxLength={4000}
                                 placeholder={
                                     messages.length
                                         ? 'Say what to do next…'
-                                        : 'Attach an image or PDF, then say what to do…'
+                                        : 'Say what to do, and attach or paste what to work on…'
                                 }
                                 onChange={(event) => setText(event.target.value)}
                                 onPaste={(event) => {
                                     const files = [...event.clipboardData.files];
+                                    const pasted = event.clipboardData.getData('text/plain');
+                                    // Long or data-like text becomes an input chip: the words stay the request
+                                    if (!files.length && pasted && asChip(pasted))
+                                        files.push(pastedFile(pasted));
                                     if (!files.length) return;
                                     event.preventDefault();
                                     attach(files);
@@ -631,8 +849,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     variant="ghost"
                                     size="icon"
                                     className="size-8 rounded-full"
-                                    aria-label="Attach an image or PDF"
-                                    title="Attach an image or PDF"
+                                    aria-label="Attach an image, a PDF or a text file"
+                                    title="Attach an image, a PDF or a text file"
                                     onClick={() => picker.current?.click()}
                                 >
                                     <HugeiconsIcon icon={PlusSignIcon} size={18} />
@@ -689,7 +907,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                         : model.status === 'error'
                                           ? 'The download stopped. Try again.'
                                           : ready
-                                            ? 'Runs on this device. You check each action before it runs.'
+                                            ? 'Runs on this device. You check each action and its settings before it runs.'
                                             : 'A small search model runs on this device to find the action. Your files and words stay here.')}
                         </p>
                     </form>

@@ -205,3 +205,43 @@ continue there.
 - **Secrets:** generated secrets and secret settings stay in memory, are shown once, and are
   saved as "[hidden]" in the chat history; re-running asks for them again.
 - **Scope:** all 412 tasks that run on the device, from the first release.
+
+## First release (built 2026-12-11)
+
+What the chat does now (`src/features/ai/tool-commands/`, `workspace-page.tsx`, `message-cards.tsx`):
+
+- **Inputs.** Pasted text that is multi-line, longer than 200 characters or reads as data becomes an
+  input chip ("Pasted CSV.csv"). Text files can be attached: one, or two to compare, of 1 MB or less,
+  not mixed with images or PDFs. Otherwise the message is split (`split.ts`). A guessed split routes
+  the whole message over every task, and the plan card shows the input to check. With no input, a
+  follow-up works on the last text result.
+- **Routing.** The pool is narrowed by input kind. MiniLM ranks it (top 8). Tasks made for the pasted
+  kind get +0.06. The settings re-rank images and PDFs use (+0.06 a setting, two at most) runs on
+  top. Three options are shown.
+- **Running.** The endpoint runs on the device (`runEndpoint`). Validators' answers for bad input
+  show as results. Text, label and value rows, and SVG or PNG files are shown. Results that aren't
+  secret are kept as a file, so the next request can work on them.
+- **Settings.** The plan card has a "Change settings" editor: choices, numbers, text, and `SecretBox`
+  for secret settings.
+- **Secrets.** Generated secrets, secret settings and checked passwords stay in memory only.
+  `withoutSecrets` saves them as "[hidden]".
+- **Open in its tool** carries the input only.
+
+Measured in the tool bench (described, narrowed; 1,236 requests):
+
+| Variant                                | First     | Top three |
+| -------------------------------------- | --------- | --------- |
+| As decided                             | 78.3%     | 92.0%     |
+| + kind bonus 0.06                      | 79.3%     | 92.4%     |
+| + kind bonus and settings re-rank 0.06 | **79.8%** | **93.0%** |
+
+- The kind bonus gains on pasted data: 80.8% → 84.5% first.
+- Naming the pasted kind in the request ("convert to json (CSV)") did worse: 78.9% first.
+- Every check is unchanged (`check-tool-*`, `check-api`, `check-model-bench`).
+
+Known limits, seen in the browser:
+
+- Short requests can still miss. For "convert to json" with CSV pasted, CSV → JSON is the third
+  option. For "what is 2+2*3", the scientific calculator doesn't rank.
+- 12.3% of requests get a setting nobody asked for (`check-tool-settings`). It shows in the card and
+  can be changed.

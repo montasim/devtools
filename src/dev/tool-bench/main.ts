@@ -11,7 +11,8 @@ import { checkSearchModel, embedTexts, useSearchModel } from '@/features/ai/sema
 import oldTests from '../model-bench/tests.json';
 import catalogue from './catalogue.json';
 import { mixedMessages, splitMessage } from './mixed';
-import { narrow } from './narrow';
+import { detect } from '@/features/ai/tool-commands/detect';
+import { kindsOf, narrow } from './narrow';
 import { actionsFor, settingsScore, type Task, type Test } from './task-actions';
 import noneTests from './none.json';
 import testSet from './tests.json';
@@ -205,6 +206,84 @@ async function runAll() {
         values: `${pct(keysRight, keysN)} of ${keysN}`,
         misses,
     };
+    // ── Kind bonus: a task made for the pasted kind (CSV to JSON for CSV) over one taking any text
+    const taskKinds = tasks.map(kindsOf);
+    const bonusRuns: Record<string, unknown> = {};
+    for (const bonus of [0, 0.02, 0.04, 0.06, 0.1]) {
+        const by: Record<string, [number, number, number]> = {};
+        tests.forEach((t, q) => {
+            const input = t.input ?? t.a;
+            const kind = detect(input);
+            const ranked = pool(input, true)
+                .map((i) => ({
+                    i,
+                    score:
+                        dot(requestVecs, q, taskVecs.described, i) +
+                        (kind && kind !== 'text' && taskKinds[i].has(kind) ? bonus : 0),
+                }))
+                .sort((a, b) => b.score - a.score);
+            const ok = new Set([t.id, ...t.alsoOk]);
+            for (const k of [
+                'all',
+                input == null ? 'no input' : kind === 'text' ? 'text input' : 'data input',
+            ]) {
+                by[k] ??= [0, 0, 0];
+                by[k][0] += +ok.has(tasks[ranked[0]?.i]?.id);
+                by[k][1] += +ranked.slice(0, 3).some((x) => ok.has(tasks[x.i].id));
+                by[k][2]++;
+            }
+        });
+        bonusRuns[bonus] = Object.fromEntries(
+            Object.entries(by).map(([k, [a, b, n]]) => [k, `${pct(a, n)} / ${pct(b, n)} of ${n}`]),
+        );
+    }
+    // Naming the pasted kind in the request instead ("convert to json (CSV)") did worse: 78.9% first
+    // Settings re-rank on top (as for images and PDFs): an action the request gives values for
+    // moves up, at most two settings counting, among the top 8 after the kind bonus
+    for (const weight of [0.02, 0.04, 0.06]) {
+        const by: Record<string, [number, number, number]> = {};
+        tests.forEach((t, q) => {
+            const input = t.input ?? t.a;
+            const kind = detect(input);
+            const ranked = pool(input, true)
+                .map((i) => ({
+                    i,
+                    score:
+                        dot(requestVecs, q, taskVecs.described, i) +
+                        (kind && kind !== 'text' && taskKinds[i].has(kind) ? 0.06 : 0),
+                }))
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 8)
+                .map((h) => ({
+                    ...h,
+                    score:
+                        h.score +
+                        weight *
+                            Math.min(
+                                2,
+                                Object.keys(fillSettings(t.request, actionOf.get(tasks[h.i].id)!))
+                                    .length,
+                            ),
+                }))
+                .sort((a, b) => b.score - a.score);
+            const ok = new Set([t.id, ...t.alsoOk]);
+            for (const k of [
+                'all',
+                input == null ? 'no input' : kind === 'text' ? 'text input' : 'data input',
+            ]) {
+                by[k] ??= [0, 0, 0];
+                by[k][0] += +ok.has(tasks[ranked[0]?.i]?.id);
+                by[k][1] += +ranked.slice(0, 3).some((x) => ok.has(tasks[x.i].id));
+                by[k][2]++;
+            }
+        });
+        bonusRuns[`kind 0.06 + settings ${weight}`] = Object.fromEntries(
+            Object.entries(by).map(([k, [a, b, n]]) => [k, `${pct(a, n)} / ${pct(b, n)} of ${n}`]),
+        );
+    }
+    results.kindBonus = bonusRuns;
+    log(`\nkind bonus (top 1 / top 3): ${JSON.stringify(bonusRuns, null, 1)}`);
+
     log(`\nsettings, right task given: ${JSON.stringify(results.settingsGivenTask).slice(0, 200)}`);
 
     // Image and PDF: do the new tasks pull old requests away? (actions only vs actions + tasks)

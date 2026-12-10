@@ -48,6 +48,18 @@ for (const t of tests) {
         );
 }
 
+// Settings nobody asked for: values read for a setting the request doesn't set (in the chat they
+// change the result). Test settings list what each request states, so any other key counts.
+let unasked = 0;
+const extras = [];
+for (const t of tests) {
+    const got = fillSettings(t.request, actionOf.get(t.id));
+    const extra = Object.keys(got).filter((k) => !(k in t.settings));
+    if (!extra.length) continue;
+    unasked++;
+    extras.push(`${t.id}: "${t.request}" → ${extra.map((k) => `${k}=${got[k]}`).join(', ')}`);
+}
+
 // Image and PDF: the right actions given, settings by code, scored as the model bench does
 let right = 0;
 let n = 0;
@@ -66,8 +78,12 @@ for (const t of oldTests.filter((t) => t.kind !== 'none')) {
 }
 
 if (process.argv.includes('--misses')) console.log(misses.join('\n'));
+if (process.argv.includes('--extras')) console.log(extras.join('\n'));
 for (const [k, [a, b, c, d]] of Object.entries(rows))
     console.log(
         `tools, values ${k} in the request: every value ${pct(b, a)} of ${a} · each value ${pct(d, c)} of ${c}`,
     );
+console.log(
+    `tools, a setting nobody asked for: ${pct(unasked, tests.length)} of ${tests.length} requests`,
+);
 console.log(`image and PDF (guard, was 94.0%): ${pct(right, n)} of ${n}`);

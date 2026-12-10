@@ -1,3 +1,4 @@
+import { settingLabel } from '@/features/ai/tool-commands/params';
 import { TASKS } from '@/features/json/tasks/registry';
 
 import { rankByMeaning } from '../semantic-search';
@@ -69,15 +70,15 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
 }
 
 /** The action as its page is named. */
-export const labelOf = (option: Option) => TASKS[option.action.task].label;
+export const labelOf = (option: Option) => option.action.label ?? TASKS[option.action.task].label;
 
 /** "Rotation (°): -90 · Flip: On", in the page's own labels. */
 export function settingsText({ action, settings }: Option) {
     const shown = Object.entries(settings).map(([key, value]) => {
-        const label = action.parameters.properties[key].description.replace(
-            / \((hex|e\.g\.[^)]*)\)/,
-            '',
-        );
+        const { description } = action.parameters.properties[key];
+        const label = action.tool
+            ? settingLabel(key, description)
+            : description.replace(/ \((hex|e\.g\.[^)]*)\)/, '');
         return `${label}: ${value}`;
     });
     return shown.length ? shown.join(' · ') : 'Default settings';

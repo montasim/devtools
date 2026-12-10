@@ -3,12 +3,17 @@ import {
     Cancel01Icon,
     File01Icon,
     Image01Icon,
+    TextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ACTION_BY_NAME } from '@/features/ai/file-commands/actions';
 import { labelOf, settingsText, type Option } from '@/features/ai/file-commands/plan';
+import type { Args } from '@/features/ai/file-commands/settings';
+import { settingLabel } from '@/features/ai/tool-commands/params';
+import { toolActionByName } from '@/features/ai/tool-commands/tool-actions';
 import { sizeLabel } from '@/features/image/image';
 import { useImageUrl } from '@/features/image/image-viewer';
 import { DownloadButton } from '@/features/json/components/download-button';
@@ -17,9 +22,10 @@ import { FileNameDialog } from '@/features/json/download/file-name-dialog';
 import { useDownload } from '@/features/json/download/use-download';
 import { PdfPreview } from '@/features/pdf/pdf-preview';
 import { downloadFile } from '@/features/security/components/local-file-page';
+import { BarSelect, SecretBox } from '@/features/security/components/security-ui';
 import { cn } from '@/lib/utils';
 
-import type { Message, PlannedStep } from '../chats';
+import { HIDDEN, type Message, type PlannedStep } from '../chats';
 import { runsInChat } from '../run';
 
 type Plan = Extract<Message, { kind: 'plan' }>;
@@ -31,17 +37,23 @@ export const CARD_BOX =
 /** A stored option, with its action looked up again (actions aren't stored, only their names). */
 export const optionOf = (step: PlannedStep, index: number): Option | undefined => {
     const option = step.options[index];
-    const action = option && ACTION_BY_NAME.get(option.name);
+    const action = option && (ACTION_BY_NAME.get(option.name) ?? toolActionByName(option.name));
     return action && { action, settings: option.settings };
 };
 
 const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+/** Text the tool tasks take: a pasted input, a text file, or a tool's result. */
+export const isTextFile = (file: Pick<File, 'name' | 'type'>) =>
+    /^text\/|json|xml|yaml|toml|csv|javascript|typescript|sql|x-sh/.test(file.type) ||
+    /\.(txt|json|jsonc|csv|tsv|md|markdown|ya?ml|toml|env|ini|xml|html?|sql|js|mjs|ts|tsx|jsx|css|graphql|gql|log|diff|patch|jwt|pem)$/i.test(
+        file.name,
+    );
 
 export function FileChip({ file }: { file: File }) {
     return (
         <span className="inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
             <HugeiconsIcon
-                icon={isPdf(file) ? File01Icon : Image01Icon}
+                icon={isPdf(file) ? File01Icon : isTextFile(file) ? TextIcon : Image01Icon}
                 size={14}
                 className="shrink-0"
             />
@@ -61,10 +73,16 @@ export function PlanCard({
     onRun,
     onCancel,
     onOpen,
+    onSettings,
+    onInput,
 }: {
     message: Plan;
     busy: boolean;
     onChoose: (step: number, option: number) => void;
+    /** A tool task's settings changed in the card. */
+    onSettings: (step: number, option: number, settings: Args) => void;
+    /** The typed input corrected in the card. */
+    onInput: (index: number, value: string) => void;
     onRun: () => void;
     onCancel: () => void;
     onOpen: (option: Option) => void;
@@ -75,6 +93,25 @@ export function PlanCard({
     const elsewhere = chosen.findIndex((option) => option && !runsInChat(option.action));
     return (
         <div className={cn(CARD_BOX, !open && 'opacity-80')}>
+            {message.inputTyped &&
+                chosen[0]?.action.tool?.endpoint.input !== 'none' &&
+                message.inputs?.map((input, index) => (
+                    <label key={index} className="grid gap-1">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                            {message.guessed
+                                ? 'Input (guessed from your message: check it)'
+                                : 'Input, from your message'}
+                        </span>
+                        <textarea
+                            value={input}
+                            readOnly={!open || busy}
+                            rows={1}
+                            spellCheck={false}
+                            onChange={(event) => onInput(index, event.target.value)}
+                            className="field-sizing-content max-h-40 min-h-8 w-full resize-none rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-hidden read-only:bg-slate-50 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-200"
+                        />
+                    </label>
+                ))}
             {message.steps.map((step, index) => {
                 const pick = chosen[index];
                 return (
@@ -92,6 +129,15 @@ export function PlanCard({
                                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                                     {settingsText(pick)}
                                 </p>
+                                {pick.action.tool && open && (
+                                    <ToolSettings
+                                        option={pick}
+                                        disabled={busy}
+                                        onChange={(settings) =>
+                                            onSettings(index, step.chosen, settings)
+                                        }
+                                    />
+                                )}
                             </div>
                         ) : (
                             <p className="text-sm text-slate-700 dark:text-slate-200">
@@ -195,6 +241,85 @@ export function PlanCard({
     );
 }
 
+/**
+ * Every setting of a tool task, filled with what the request said or the page's default, to
+ * check and change before it runs. Closed unless the request set something.
+ */
+function ToolSettings({
+    option,
+    disabled,
+    onChange,
+}: {
+    option: Option;
+    disabled: boolean;
+    onChange: (settings: Args) => void;
+}) {
+    const { action, settings } = option;
+    const params = Object.entries(action.parameters.properties);
+    if (!params.length) return null;
+    const secret = new Set(action.tool?.secretKeys);
+    const set = (key: string, value: string | number) => onChange({ ...settings, [key]: value });
+    return (
+        <details className="group mt-1.5">
+            <summary className="w-fit cursor-pointer text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
+                Change settings
+            </summary>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {params.map(([key, p]) => {
+                    const value = settings[key] ?? action.defaults[key] ?? '';
+                    const label = settingLabel(key, p.description);
+                    if (p.enum)
+                        return (
+                            <BarSelect
+                                key={key}
+                                label={label}
+                                value={String(value || p.enum[0])}
+                                options={p.enum.map((choice) => ({ value: choice, label: choice }))}
+                                disabled={disabled}
+                                onChange={(next) => set(key, next)}
+                            />
+                        );
+                    if (secret.has(key))
+                        return (
+                            <SecretBox
+                                key={key}
+                                label={label}
+                                value={String(value)}
+                                placeholder={label}
+                                onChange={(next) => set(key, next)}
+                            />
+                        );
+                    return (
+                        <label
+                            key={key}
+                            className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+                            title={p.description}
+                        >
+                            <span className="max-w-40 truncate whitespace-nowrap">{label}</span>
+                            <Input
+                                type={p.type === 'number' ? 'number' : 'text'}
+                                value={String(value)}
+                                min={p.minimum}
+                                max={p.maximum}
+                                disabled={disabled}
+                                onChange={(event) =>
+                                    set(
+                                        key,
+                                        p.type === 'number' && event.target.value !== ''
+                                            ? Number(event.target.value)
+                                            : event.target.value,
+                                    )
+                                }
+                                className="h-8 min-w-0 flex-1 text-xs"
+                            />
+                        </label>
+                    );
+                })}
+            </div>
+        </details>
+    );
+}
+
 function ImagePreview({ file }: { file: File }) {
     const url = useImageUrl(file);
     return url ? (
@@ -213,7 +338,7 @@ export function ResultCard({ message }: { message: Result }) {
     const download = useDownload();
     const [first] = message.files;
     const labels = message.ran.map((name) => {
-        const action = ACTION_BY_NAME.get(name);
+        const action = ACTION_BY_NAME.get(name) ?? toolActionByName(name);
         return action ? labelOf({ action, settings: {} }) : name;
     });
     return (
@@ -228,10 +353,10 @@ export function ResultCard({ message }: { message: Result }) {
                     </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                    {message.text && (
+                    {message.text && message.text !== HIDDEN && (
                         <CopyChip
                             text={message.text}
-                            what="the report"
+                            what={message.language ? 'the result' : 'the report'}
                             iconOnly={false}
                             variant="ghost"
                         />
@@ -253,10 +378,24 @@ export function ResultCard({ message }: { message: Result }) {
             </div>
             {first?.type.startsWith('image/') && <ImagePreview file={first} />}
             {first && isPdf(first) && <PdfPreview file={first} title="Result preview" />}
-            {message.text && (
-                <pre className="max-h-72 overflow-auto rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs whitespace-pre-wrap text-slate-800 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-200">
-                    {message.text}
-                </pre>
+            {message.secret && message.text !== HIDDEN && (
+                <p className="text-xs text-amber-700 dark:text-amber-300">
+                    Shown once: secrets aren’t saved in the chat. Copy it now.
+                </p>
+            )}
+            {message.text === HIDDEN ? (
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Hidden: secrets aren’t kept in the chat history. Ask again for a new one.
+                </p>
+            ) : (
+                message.text && (
+                    <pre
+                        data-language={message.language}
+                        className="max-h-72 overflow-auto rounded-lg border border-slate-200 bg-white p-3 font-mono text-xs whitespace-pre-wrap text-slate-800 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-200"
+                    >
+                        {message.text}
+                    </pre>
+                )
             )}
             {message.files.length > 1 && (
                 <div className="flex flex-wrap gap-2">
@@ -274,7 +413,7 @@ export function ResultCard({ message }: { message: Result }) {
     );
 }
 
-/** A file waiting in the message box: a thumbnail for an image, a name card for a PDF. */
+/** A file waiting in the message box: a thumbnail for an image, a name card for a PDF or text. */
 export function AttachmentTile({ file, onRemove }: { file: File; onRemove: () => void }) {
     const url = useImageUrl(file.type.startsWith('image/') ? file : undefined);
     return (
@@ -292,15 +431,20 @@ export function AttachmentTile({ file, onRemove }: { file: File; onRemove: () =>
                 )
             ) : (
                 <span className="flex h-14 max-w-56 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-2 dark:border-white/10 dark:bg-white/5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-500 text-white">
-                        <HugeiconsIcon icon={File01Icon} size={18} />
+                    <span
+                        className={cn(
+                            'grid size-10 shrink-0 place-items-center rounded-lg text-white',
+                            isTextFile(file) ? 'bg-slate-600 dark:bg-slate-500' : 'bg-rose-500',
+                        )}
+                    >
+                        <HugeiconsIcon icon={isTextFile(file) ? TextIcon : File01Icon} size={18} />
                     </span>
                     <span className="min-w-0">
                         <span className="block truncate text-xs font-medium text-slate-800 dark:text-slate-100">
                             {file.name}
                         </span>
                         <span className="block text-xs text-slate-500 dark:text-slate-400">
-                            PDF · {sizeLabel(file.size)}
+                            {isTextFile(file) ? 'Text' : 'PDF'} · {sizeLabel(file.size)}
                         </span>
                     </span>
                 </span>

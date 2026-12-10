@@ -1,0 +1,142 @@
+/**
+ * Every tool task with a REST endpoint as an action the AI workspace can pick and run on this
+ * device, through the endpoint's own engine (the page and the API run the same one). The list is
+ * loaded with import() on the first text request: it holds every tool's engine (about 850 KB
+ * gzipped, docs/ai-workspace-tools-plan.md). Tasks that need the network or the server are left
+ * out: the workspace stays on the device.
+ */
+import { z } from 'zod';
+
+import type { Action } from '@/features/ai/file-commands/actions';
+import type { Endpoint } from '@/features/api/endpoint';
+import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
+
+import { detect, type Kind } from './detect';
+import { paramOf, shownDefault, type SchemaOption } from './params';
+
+export interface ToolMeta {
+    endpoint: Endpoint;
+    toolId: ToolId;
+    /** The kinds of text it takes (detect() on its documented example); empty: no input. */
+    kinds: ReadonlySet<Kind>;
+    schema: Record<string, SchemaOption>;
+    /** Its input is a password, key or token: kept out of the saved chat. */
+    secretInput: boolean;
+    /** Setting keys that hold a password, key or secret: kept out of the saved chat. */
+    secretKeys: readonly string[];
+    /** Runs only in its page (the browser can't run its engine here). */
+    pageOnly: boolean;
+}
+
+export const TOOL_PREFIX = 'tool:';
+export const isToolName = (name: string) => name.startsWith(TOOL_PREFIX);
+
+/**
+ * Engines that only the server or the page runs: regex in Node's vm with a timeout (the page has
+ * its own runner), and color convert, whose browser result differs from its documented one.
+ */
+const PAGE_ONLY = new Set(['regex/test', 'regex/split', 'regex/extract', 'color/convert']);
+const SECRET_KEY = /password|passphrase|secret|^key$|token|^pin$/i;
+const SECRET = /password|passphrase|secret|private key|\btoken\b|\bpin\b|\bkey\b/i;
+
+const asText = (v: unknown) => (v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v));
+
+/** A task takes text of its example's kind; URL, HTML and code tasks plain text too. */
+function kindsOf(e: Endpoint): Set<Kind> {
+    if (e.input === 'none') return new Set();
+    const body = e.example.body as Record<string, unknown>;
+    const kind = detect(asText(body.input ?? body.a)) ?? 'text';
+    if (kind === 'xml') return new Set(['xml', 'html']); // <p><b>x</b></p> is XML too
+    return new Set(['url', 'html', 'code'].includes(kind) ? [kind, 'text'] : [kind]);
+}
+
+function actionOf(toolId: ToolId, e: Endpoint): Action {
+    const id = `${toolId}/${e.slug}`;
+    const schema = (z.toJSONSchema(e.options, { unrepresentable: 'any' }).properties ??
+        {}) as Record<string, SchemaOption>;
+    const properties = Object.fromEntries(
+        Object.entries(schema).flatMap(([k, o]) => {
+            const p = paramOf(k, o);
+            return p ? [[k, p]] : [];
+        }),
+    );
+    const toolName = TOOLS[toolId]?.name ?? toolId;
+    return {
+        name: TOOL_PREFIX + id,
+        task: e.task,
+        accept: '',
+        // What MiniLM reads: the tool, the endpoint's own name and its description ("described")
+        description: `${toolName}: ${e.summary}. ${e.description}`,
+        label: `${toolName} · ${e.summary}`,
+        parameters: { type: 'object', properties, required: [] },
+        defaults: Object.fromEntries(
+            Object.entries(schema).flatMap(([k, o]) => {
+                const value = shownDefault(o);
+                return value === undefined || !(k in properties) ? [] : [[k, value]];
+            }),
+        ),
+        tool: {
+            endpoint: e,
+            toolId,
+            kinds: kindsOf(e),
+            schema,
+            secretInput:
+                e.input !== 'none' &&
+                SECRET.test(`${e.inputAbout ?? ''} ${e.summary}`) &&
+                !/key\s*(=|names?|order)|keys?\b.*json/i.test(e.inputAbout ?? ''),
+            secretKeys: Object.entries(properties)
+                .filter(
+                    ([k, p]) =>
+                        p.type === 'string' &&
+                        !p.enum &&
+                        (SECRET_KEY.test(k) ||
+                            /password|passphrase|secret|private key/i.test(p.description)),
+                )
+                .map(([k]) => k),
+            pageOnly: PAGE_ONLY.has(id),
+        },
+    };
+}
+
+let loading: Promise<readonly Action[]> | undefined;
+const byName = new Map<string, Action>();
+
+/** The tool actions, loaded once. */
+export function loadToolActions(): Promise<readonly Action[]> {
+    loading ??= import('@/features/api/endpoints').then(({ API_ENDPOINTS }) => {
+        const actions = Object.entries(API_ENDPOINTS).flatMap(([toolId, list]) =>
+            (list ?? []).filter((e) => !e.example.live).map((e) => actionOf(toolId as ToolId, e)),
+        );
+        for (const a of actions) byName.set(a.name, a);
+        return actions;
+    });
+    loading.catch(() => (loading = undefined));
+    return loading;
+}
+
+/** A loaded tool action by its stored name (undefined until loadToolActions has run). */
+export const toolActionByName = (name: string) => byName.get(name);
+
+/**
+ * The tool actions a request can go to, from its input: two texts → compare tasks; one text →
+ * tasks of its kind (and, when the text came from an earlier result rather than this message,
+ * tasks that take no input too: "now generate a UUID"); none → tasks that take no input.
+ */
+export function toolPool(
+    actions: readonly Action[],
+    inputs: readonly string[],
+    { inherited = false, anyKind = false } = {},
+) {
+    const kind = inputs.length ? detect(inputs[0]) : null;
+    return actions.filter(({ tool }) => {
+        const t = tool!;
+        const takesNone = t.endpoint.input === 'none' || Boolean(t.endpoint.optionalInput);
+        if (inputs.length >= 2) return Boolean(t.endpoint.pair);
+        if (t.endpoint.pair) return false;
+        if (kind === null) return takesNone;
+        const fits =
+            t.endpoint.input !== 'none' && (anyKind || t.kinds.has(kind) || t.kinds.has('text'));
+        // A guessed input may be part of the request ("what is 2+2*3"): every task stays, as measured
+        return fits || ((inherited || anyKind) && takesNone);
+    });
+}

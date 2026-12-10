@@ -3,6 +3,7 @@
  * (imageFields, PDF_FIELDS): no setting here that the pages don't have. The names and schemas
  * are tool-calling style, so the model bench (src/dev/model-bench) can offer them to LLMs too.
  */
+import type { ToolMeta } from '@/features/ai/tool-commands/tool-actions';
 import type { Field } from '@/features/design/specs';
 import type { TaskId } from '@/features/json/tasks/registry';
 import {
@@ -41,6 +42,10 @@ export interface Action {
     description: string;
     parameters: { type: 'object'; properties: Record<string, Param>; required: string[] };
     defaults: Record<string, string | number>;
+    /** How the chat names it, when not by its page task's label (tool tasks: "Base64 · Encode"). */
+    label?: string;
+    /** A tool task run through its REST endpoint (tool-commands/tool-actions.ts). */
+    tool?: ToolMeta;
 }
 
 const param = (f: Field): Param =>

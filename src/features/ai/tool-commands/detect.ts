@@ -1,5 +1,5 @@
 /**
- * What kind of text was given: the tool-routing bench keeps only the tasks that take it. A task's
+ * What kind of text was given: only the tool tasks that take it are offered for it. A task's
  * own kind is this function on its documented example, so nothing is mapped by hand.
  */
 export type Kind =
@@ -80,7 +80,7 @@ export function detect(raw: string | null | undefined): Kind | null {
     return 'text';
 }
 
-// Self-check: pnpm check:model-bench style, run on import in the bench page
+// Self-check: runs on import; a failure only logs
 const CASES: [string, Kind][] = [
     ['{"a":1}', 'json'],
     ['[1,2]', 'json'],

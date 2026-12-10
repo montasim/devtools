@@ -18,6 +18,12 @@ export type Message =
           steps: PlannedStep[];
           /** The files the plan runs on (attached, or the last result). */
           files: File[];
+          /** Tool tasks: the text input(s), from the message, a text file or the last result. */
+          inputs?: string[];
+          /** The input was found in the message's words, so it is shown to check and change. */
+          inputTyped?: boolean;
+          /** …and only guessed (it followed the words with nothing marking it). */
+          guessed?: boolean;
           /** replaced: a newer request came first; opened: handed to its tool's page. */
           state: 'proposed' | 'ran' | 'cancelled' | 'failed' | 'replaced' | 'opened';
       }
@@ -31,6 +37,10 @@ export type Message =
           files: File[];
           text?: string;
           empty?: boolean;
+          /** The text's code language (tool results). */
+          language?: string;
+          /** It held a secret: shown once, never saved. */
+          secret?: boolean;
       }
     | {
           id: string;
@@ -82,6 +92,54 @@ export const listChats = async (): Promise<Chat[]> =>
     );
 
 export const saveChat = (chat: Chat) => chatRequest('readwrite', (store) => store.put(chat));
+
+export const HIDDEN = '[hidden]';
+
+/**
+ * The chat as it may be saved: secret results emptied, and every secret value (a password in a
+ * request, a key setting, a password checked) replaced wherever it appears. The page keeps the
+ * real values in memory only, so they are shown once and never stored (AGENTS.md: no secrets in a
+ * save).
+ */
+export function withoutSecrets(chat: Chat, secrets: ReadonlySet<string>): Chat {
+    const values = [...secrets].filter((v) => v.length >= 3).sort((a, b) => b.length - a.length);
+    if (
+        !values.length &&
+        !chat.messages.some((m) => m.role === 'assistant' && m.kind === 'result' && m.secret)
+    )
+        return chat;
+    const hide = (text: string) => values.reduce((out, v) => out.split(v).join(HIDDEN), text);
+    return {
+        ...chat,
+        title: hide(chat.title),
+        messages: chat.messages.map((m): Message => {
+            if (m.role === 'user') return { ...m, text: hide(m.text) };
+            if (m.kind === 'note')
+                return { ...m, text: hide(m.text), awaiting: m.awaiting && hide(m.awaiting) };
+            if (m.kind === 'plan')
+                return {
+                    ...m,
+                    inputs: m.inputs?.map(hide),
+                    steps: m.steps.map((step) => ({
+                        ...step,
+                        text: hide(step.text),
+                        options: step.options.map((o) => ({
+                            ...o,
+                            settings: Object.fromEntries(
+                                Object.entries(o.settings).map(([k, v]) => [
+                                    k,
+                                    typeof v === 'string' ? hide(v) : v,
+                                ]),
+                            ),
+                        })),
+                    })),
+                };
+            return m.secret
+                ? { ...m, text: HIDDEN, files: [] }
+                : { ...m, text: m.text && hide(m.text) };
+        }),
+    };
+}
 
 export const removeChat = (id: string) => chatRequest('readwrite', (store) => store.delete(id));
 

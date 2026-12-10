@@ -1,0 +1,155 @@
+/**
+ * A text request for the tool tasks: its three closest tasks with the settings read from it, and
+ * running the chosen one through its REST endpoint on this device. The routing is the measured
+ * "described, narrowed by input" setup (docs/tool-routing-bench.md), plus a bonus for tasks made
+ * for the pasted kind and the settings re-rank images and PDFs use: right first 79.8%, among three
+ * 93.0% (tool bench, kind bonus).
+ */
+import type { Action } from '@/features/ai/file-commands/actions';
+import { FITS, type Step } from '@/features/ai/file-commands/plan';
+import { rerank, type Args } from '@/features/ai/file-commands/settings';
+import { rankByMeaning } from '@/features/ai/semantic-search';
+import { runEndpoint } from '@/features/api/endpoint';
+
+import { detect } from './detect';
+import { humanize, toOptions } from './params';
+import { loadToolActions, toolPool } from './tool-actions';
+
+const OPTIONS = 3;
+const CANDIDATES = 8;
+/**
+ * Added to tasks made for the pasted kind (CSV to JSON for CSV), over those taking any text:
+ * pasted data 80.8% → 84.5% first, nothing else changed (tool bench, kind bonus).
+ */
+const KIND_BONUS = 0.06;
+
+export interface ToolRequest {
+    /** What MiniLM ranks: the request words, or the whole message when the split is a guess. */
+    text: string;
+    inputs: readonly string[];
+    /** The input came from an earlier result, not this message. */
+    inherited?: boolean;
+    /** The input was guessed from the end of the words: every kind of task stays. */
+    guessed?: boolean;
+}
+
+/** The request's closest tool tasks; null while the search model isn't ready. */
+export async function planToolRequest(request: ToolRequest): Promise<Step | null> {
+    const actions = await loadToolActions();
+    const pool = toolPool(actions, request.inputs, {
+        inherited: request.inherited,
+        anyKind: request.guessed,
+    });
+    if (!pool.length) return null;
+    const byName = new Map(pool.map((a) => [a.name, a]));
+    const detected = request.inputs[0] ? detect(request.inputs[0].trim()) : null;
+    const kind = detected && detected !== 'text' ? detected : null;
+    const ranked = (
+        await rankByMeaning(
+            request.text,
+            pool.map((a) => ({ id: a.name, text: a.description })),
+        )
+    )
+        .map((hit) => ({
+            ...hit,
+            score: hit.score + (kind && byName.get(hit.id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0),
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, CANDIDATES);
+    if (!ranked.length) return null;
+    return {
+        text: request.text,
+        options: rerank(
+            request.text,
+            ranked.map((hit) => ({ action: byName.get(hit.id)!, score: hit.score })),
+        )
+            .slice(0, OPTIONS)
+            .map(({ action, settings }) => ({ action, settings })),
+        fits: ranked[0].score >= FITS,
+    };
+}
+
+export interface ToolOutput {
+    summary: string;
+    /** The result as a file (the next request can work on it), unless it is secret. */
+    files: File[];
+    text?: string;
+    /** The code language of text, for highlighting and the file name. */
+    language?: string;
+    /** It holds a secret: shown once, never saved. */
+    secret?: boolean;
+}
+
+/** Label: value lines for a result that has no text of its own (calculators, analyses). */
+function rowsOf(result: object, depth = 0): string {
+    return Object.entries(result)
+        .map(([key, value]) => {
+            const label = humanize(key).replace(/^./, (c) => c.toUpperCase());
+            if (value && typeof value === 'object' && !Array.isArray(value) && depth < 1)
+                return `${label}:\n${rowsOf(value, depth + 1).replace(/^/gm, '  ')}`;
+            return `${label}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`;
+        })
+        .join('\n');
+}
+
+const extensionOf = (mime: string) =>
+    mime.includes('svg')
+        ? 'svg'
+        : mime.includes('png')
+          ? 'png'
+          : mime.includes('json')
+            ? 'json'
+            : 'txt';
+
+/** Run a tool action on its input(s) with the settings read or chosen. */
+export async function runToolAction(
+    action: Action,
+    inputs: readonly string[],
+    settings: Args,
+): Promise<ToolOutput> {
+    const { endpoint: e, schema } = action.tool!;
+    await e.ready?.();
+    const options = toOptions(settings, schema);
+    const body = e.pair
+        ? { a: inputs[0] ?? '', b: inputs[1] ?? '', options }
+        : e.input === 'none'
+          ? { options }
+          : { input: inputs[0] ?? '', options };
+    const outcome = await runEndpoint(e, body);
+    const label = action.label ?? e.summary;
+    const secret = Boolean(e.secretReply);
+    if (!outcome.ok) {
+        // Validators answer unreadable input with a result, not an error
+        if (outcome.result)
+            return { summary: `${label}: not valid`, files: [], text: rowsOf(outcome.result) };
+        const { message, line, col, hint } = outcome.error;
+        throw new Error(
+            [message, line ? `Line ${line}${col ? `, column ${col}` : ''}.` : '', hint ?? '']
+                .filter(Boolean)
+                .join(' '),
+        );
+    }
+    const result = outcome.ran.result;
+    const language = result.view.kind === 'code' ? result.view.language : undefined;
+    const text = result.copy ?? rowsOf(outcome.result);
+    const summary = result.meta ? `${label} · ${result.meta}` : label;
+    if (secret) return { summary, files: [], text, language, secret };
+    const raw = e.raw?.(outcome.ran);
+    const file = result.file
+        ? new File([await (await fetch(result.file.dataUrl)).blob()], result.filename, {
+              type: result.file.mime,
+          })
+        : raw && typeof raw.body !== 'string'
+          ? new File([raw.body], `result.${extensionOf(raw.mime)}`, { type: raw.mime })
+          : raw && raw.mime.includes('svg')
+            ? new File([raw.body], 'result.svg', { type: raw.mime })
+            : new File([text], result.copy ? result.filename : 'result.txt', {
+                  type: result.copy ? result.mime : 'text/plain',
+              });
+    return {
+        summary,
+        files: [file],
+        text: file.type.startsWith('image/') ? undefined : text,
+        language,
+    };
+}

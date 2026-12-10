@@ -3,18 +3,10 @@
  * options. Only type imports from the app besides fillSettings, so it runs in Node too
  * (scripts/check-tool-settings.ts).
  */
-import type { Action, Param } from '@/features/ai/file-commands/actions';
+import type { Action } from '@/features/ai/file-commands/actions';
 import { fillSettings } from '@/features/ai/file-commands/settings';
+import { paramOf, type SchemaOption } from '@/features/ai/tool-commands/params';
 
-export interface Option {
-    type?: string;
-    enum?: unknown[];
-    anyOf?: { const?: unknown; type?: string }[];
-    minimum?: number;
-    maximum?: number;
-    description?: string;
-    default?: unknown;
-}
 export interface Task {
     id: string;
     tool: string;
@@ -27,7 +19,7 @@ export interface Task {
     /** Input may be left out (lists, searches). */
     optional?: boolean;
     live: boolean;
-    options: Record<string, Option>;
+    options: Record<string, SchemaOption>;
     example: Record<string, unknown>;
 }
 export interface Test {
@@ -38,35 +30,6 @@ export interface Test {
     a?: string;
     settings: Record<string, unknown>;
     alsoOk: string[];
-}
-
-const humanize = (key: string) =>
-    key
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-        .replace(/[_-]/g, ' ')
-        .toLowerCase();
-
-/** One option as an action parameter: its description is its label, as a page field's label is. */
-export function paramOf(key: string, o: Option): Param | null {
-    const description = o.description ?? humanize(key);
-    const consts = o.anyOf?.map((x) => x.const).filter((x) => x !== undefined);
-    if (o.enum) return { type: 'string', description, enum: o.enum.map(String) };
-    if (consts?.length) return { type: 'string', description, enum: consts.map(String) };
-    if (o.type === 'boolean') return { type: 'string', description, enum: ['On', 'Off'] };
-    if (o.type === 'number' || o.type === 'integer')
-        return { type: 'number', description, minimum: o.minimum, maximum: o.maximum };
-    // A number typed as text (calculator fields keep what was typed: "36", "2/5"): read as a number
-    if (o.type === 'string' && typeof o.default === 'string' && /^-?\d+(\.\d+)?$/.test(o.default))
-        return { type: 'number', description };
-    // A date field: the reader's date rule takes it ("week number for 2026-12-28")
-    if (
-        o.type === 'string' &&
-        typeof o.default === 'string' &&
-        /^\d{4}-\d{2}-\d{2}$/.test(o.default)
-    )
-        return { type: 'string', description: `${description} (YYYY-MM-DD)` };
-    if (o.type === 'string') return { type: 'string', description };
-    return null; // arrays and objects: not read from words
 }
 
 export function actionsFor(tasks: readonly Task[]) {

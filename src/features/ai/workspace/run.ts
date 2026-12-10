@@ -60,6 +60,7 @@ const PAGE_ONLY_PDF: readonly PdfWorkflow[] = [
 /** Can the chat run this action itself? */
 export function runsInChat(action: Action) {
     const { task } = action;
+    if (action.tool) return !action.tool.pageOnly;
     if (isImageWorkflow(task)) return !PAGE_ONLY_IMAGE.includes(imageWorkflowSlug(task));
     if (isPdfWorkflow(task)) return !PAGE_ONLY_PDF.includes(pdfWorkflowSlug(task));
     return false;

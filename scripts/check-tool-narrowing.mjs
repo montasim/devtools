@@ -18,7 +18,7 @@ const vite = await createServer({
     },
 });
 const { narrow, kindsOf } = await vite.ssrLoadModule('/src/dev/tool-bench/narrow.ts');
-const { detect } = await vite.ssrLoadModule('/src/dev/tool-bench/detect.ts');
+const { detect } = await vite.ssrLoadModule('/src/features/ai/tool-commands/detect.ts');
 const tasks = (await vite.ssrLoadModule('/src/dev/tool-bench/catalogue.json')).default.filter(
     (t) => !t.live,
 );
