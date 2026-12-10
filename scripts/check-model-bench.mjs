@@ -1,7 +1,8 @@
 // Checks the model bench's reply parsing and scoring: node scripts/check-model-bench.mjs
 import assert from 'node:assert/strict';
 const { parseCalls, score } = await import('../src/dev/model-bench/score.ts');
-const { fillSettings, splitSteps } = await import('../src/features/ai/file-commands/settings.ts');
+const { fillSettings, rerank, splitSteps } =
+    await import('../src/features/ai/file-commands/settings.ts');
 
 const rotate = {
     name: 'image_rotate',
@@ -180,4 +181,19 @@ assert.deepEqual(splitSteps('rotate these 90 degrees and convert them to webp'),
 assert.deepEqual(splitSteps('set contrast to 80% and saturation to 120%'), [
     'set contrast to 80% and saturation to 120%',
 ]);
+// Re-ranking: an action the request states a setting for passes a slightly closer one without
+const blur = action({ blur: num('Blur radius (px)', 0, 50) });
+const sepia = action({ strength: num('Strength (%)', 0, 100) });
+const order = (text, weight) =>
+    rerank(
+        text,
+        [
+            { action: sepia, score: 0.5, id: 'sepia' },
+            { action: blur, score: 0.47, id: 'blur' },
+        ],
+        weight,
+    ).map((h) => h.id);
+assert.deepEqual(order('blur it by 10 px', 0), ['sepia', 'blur']);
+assert.deepEqual(order('blur it by 10 px', 0.06), ['blur', 'sepia']);
+assert.deepEqual(order('make it old-looking', 0.06), ['sepia', 'blur']);
 console.log('model bench scoring and settings rules: ok');

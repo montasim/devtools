@@ -1,6 +1,6 @@
 import { rankByMeaning } from '../semantic-search';
 import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from './actions';
-import { type Args, fillSettings, splitSteps } from './settings';
+import { type Args, rerank, splitSteps } from './settings';
 
 /**
  * Below this MiniLM score a request is likely something no action does ("translate this PDF").
@@ -8,6 +8,8 @@ import { type Args, fillSettings, splitSteps } from './settings';
  */
 export const FITS = 0.35;
 const OPTIONS = 3;
+/** MiniLM matches the settings re-ranking looks at, as in the bench. */
+const CANDIDATES = 8;
 
 export interface Option {
     action: Action;
@@ -36,7 +38,7 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
     }));
     if (!items.length) return [];
     const rank = async (part: string) =>
-        (await rankByMeaning(part, items)).sort((a, b) => b.score - a.score).slice(0, OPTIONS);
+        (await rankByMeaning(part, items)).sort((a, b) => b.score - a.score).slice(0, CANDIDATES);
     // One query at a time: the worker answers only the latest of a kind
     const rankAll = async (parts: string[]) => {
         const out = [];
@@ -53,10 +55,13 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
     if (ranked.some((r) => !r.length)) return [];
     return parts.map((part, i): Step => ({
         text: part,
-        options: ranked[i].map((hit) => {
-            const action = ACTION_BY_NAME.get(hit.id)!;
-            return { action, settings: fillSettings(part, action) };
-        }),
+        options: rerank(
+            part,
+            ranked[i].map((hit) => ({ action: ACTION_BY_NAME.get(hit.id)!, score: hit.score })),
+        )
+            .slice(0, OPTIONS)
+            .map(({ action, settings }) => ({ action, settings })),
+        // MiniLM's own best score: re-ranking reorders, it doesn't make a request fit
         fits: ranked[i][0].score >= FITS,
     }));
 }

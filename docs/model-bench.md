@@ -74,12 +74,13 @@ refusal that rambles to 200 tokens is what makes p90 long.
 
 The same 503 requests and scoring, with no LLM. Choose **Run without a model** in the bench.
 
-| Setup                                  |   n |    Action |  Settings | Invalid |        Single | Values | Reworded |  None |         Steps | Median / p90 latency |    Download |
-| -------------------------------------- | --: | --------: | --------: | ------: | ------------: | -----: | -------: | ----: | ------------: | -------------------: | ----------: |
-| MiniLM top 1 + code, cut-off 0.35      | 503 | **71.8%** | **68.0%** |  **0%** | 77.3% / 72.7% |  60.1% |    60.5% | 38.2% | 56.7% / 56.7% |    **10 ms** / 13 ms | 0 (shipped) |
-| Same, first version of the code        | 503 |     71.8% |     64.4% |      0% | 77.3% / 68.7% |  54.0% |    57.9% | 38.2% | 56.7% / 53.3% |                    – |           – |
-| Code only, right actions given         | 448 |      100% |     94.0% |      0% |    100% / 94% |  87.4% |    94.2% |     – |  100% / 93.3% |               < 1 ms |           – |
-| LFM2-350M, for comparison (from above) | 503 |     55.9% |     36.6% |    4.8% | 55.3% / 32.1% |  29.8% |    32.2% | 90.9% |       0% / 0% |        1.4 s / 4.9 s |      294 MB |
+| Setup                                     |   n |    Action |  Settings | Invalid |        Single | Values | Reworded |  None |         Steps | Median / p90 latency |    Download |
+| ----------------------------------------- | --: | --------: | --------: | ------: | ------------: | -----: | -------: | ----: | ------------: | -------------------: | ----------: |
+| MiniLM top 1 + code, cut-off 0.35         | 503 | **71.8%** | **68.0%** |  **0%** | 77.3% / 72.7% |  60.1% |    60.5% | 38.2% | 56.7% / 56.7% |    **10 ms** / 13 ms | 0 (shipped) |
+| Same, re-ranked by stated settings (0.06) | 503 |     74.0% |     69.8% |      0% | 79.7% / 74.6% |  65.2% |    61.8% | 38.2% | 60.0% / 60.0% |        10 ms / 13 ms | 0 (shipped) |
+| MiniLM top 1, first version of the code   | 503 |     71.8% |     64.4% |      0% | 77.3% / 68.7% |  54.0% |    57.9% | 38.2% | 56.7% / 53.3% |                    – |           – |
+| Code only, right actions given            | 448 |      100% |     94.0% |      0% |    100% / 94% |  87.4% |    94.2% |     – |  100% / 93.3% |               < 1 ms |           – |
+| LFM2-350M, for comparison (from above)    | 503 |     55.9% |     36.6% |    4.8% | 55.3% / 32.1% |  29.8% |    32.2% | 90.9% |       0% / 0% |        1.4 s / 4.9 s |      294 MB |
 
 - **A fair warning about tuning.** The code was written without looking at the failures and measured
   once ("first version"). Then the failures of the code-only run were read, and
@@ -90,6 +91,13 @@ The same 503 requests and scoring, with no LLM. Choose **Run without a model** i
   even and odd ones score alike (66.1% / 69.8% settings right).
 - **Settings.** Given the right action, code gets 94% where LFM2-350M got about a third. It can't
   invent settings, and every value comes from the schema, so nothing is ever invalid.
+- **Re-ranking by stated settings (in the app).** MiniLM's top 8 are re-ordered: each setting the
+  request gives a value for adds 0.06 to that action's score, and at most two count. So "blur it
+  by 10 px" lifts the blur action past a slightly closer one with no blur setting. The weight was
+  chosen on the even-numbered requests (0.06 to 0.10 tie). On the odd-numbered ones, fully right
+  goes from 69.8% to 71.0%. The right action is among the three the app shows for 93.8% of single
+  requests, up from 90.9%. It is a small gain, and it can't rescue a request MiniLM ranks far
+  off: "turn it 90 degrees counterclockwise" still misses Image Rotator.
 - **Choosing the action is now the limit.** MiniLM's first pick is right for 77% of single
   requests. Most remaining misses pick a near neighbour: the single-image version of a batch
   action, or an image action for a PDF step ("make it grayscale" after a PDF step went to

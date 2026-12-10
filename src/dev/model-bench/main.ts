@@ -11,7 +11,7 @@ import {
     shortlistText,
     type Action,
 } from '@/features/ai/file-commands/actions';
-import { fillSettings, splitSteps } from '@/features/ai/file-commands/settings';
+import { fillSettings, rerank, splitSteps } from '@/features/ai/file-commands/settings';
 import { type Call, checkTests, type Format, score, type Score, type Test } from './score';
 import testSet from './tests.json';
 
@@ -295,7 +295,7 @@ async function runRules() {
     const steps: {
         test: Test;
         ms: number;
-        parts: { text: string; name: string; score: number; args: Call['args'] }[];
+        parts: { text: string; score: number; hits: { action: Action; score: number }[] }[];
     }[] = [];
     for (const t of tests) {
         let parts = splitSteps(t.text);
@@ -308,10 +308,13 @@ async function runRules() {
         steps.push({
             test: t,
             ms: 0,
-            parts: parts.map((text, i) => {
-                const { name, score } = ranked[i][0];
-                return { text, name, score, args: fillSettings(text, ACTION_BY_NAME.get(name)!) };
-            }),
+            parts: parts.map((text, i) => ({
+                text,
+                score: ranked[i][0].score,
+                hits: ranked[i]
+                    .slice(0, 8)
+                    .map((h) => ({ action: ACTION_BY_NAME.get(h.name)!, score: h.score })),
+            })),
         });
         $('progress').textContent = `no model: ${steps.length}/${tests.length}`;
     }
@@ -322,11 +325,24 @@ async function runRules() {
         const t0 = performance.now();
         const parts = splitSteps(text);
         const ranked = await rank(parts);
-        parts.forEach((part, j) => fillSettings(part, ACTION_BY_NAME.get(ranked[j][0].name)!));
+        parts.forEach((part, j) =>
+            rerank(
+                part,
+                ranked[j]
+                    .slice(0, 8)
+                    .map((h) => ({ action: ACTION_BY_NAME.get(h.name)!, score: h.score })),
+            ),
+        );
         s.ms = performance.now() - t0;
     }
-    const callsAt = (cut: number, s: (typeof steps)[number]) =>
-        s.parts.filter((p) => p.score >= cut).map((p) => ({ name: p.name, args: p.args }));
+    // weight: how much each stated setting re-ranks MiniLM's top 8 (0 = MiniLM's order)
+    const callsAt = (cut: number, s: (typeof steps)[number], weight = 0) =>
+        s.parts
+            .filter((p) => p.score >= cut)
+            .map((p) => {
+                const [top] = rerank(p.text, p.hits, weight);
+                return { name: top.action.name, args: top.settings };
+            });
     // Cut-off: the one that gets most dev requests' "act or not" right
     const dev = steps.filter((s) => isDev(s.test));
     let cut = 0;
@@ -337,18 +353,49 @@ async function runRules() {
         ).length;
         if (right > best) [best, cut] = [right, c];
     }
-    const rows: Row[] = steps.map((s) => {
-        const reply = asReply(callsAt(cut, s));
-        return {
-            id: s.test.id,
-            reply,
-            ms: s.ms,
-            promptTokens: 0,
-            newTokens: 0,
-            offered: offeredFor(s.test, lists.get(s.test.id)!.slice(0, SHORTLIST)),
-            ...score(s.test, reply, 'qwen', ACTION_BY_NAME),
-        };
-    });
+    const rowsAt = (weight: number) =>
+        steps.map((s): Row => {
+            const reply = asReply(callsAt(cut, s, weight));
+            return {
+                id: s.test.id,
+                reply,
+                ms: s.ms,
+                promptTokens: 0,
+                newTokens: 0,
+                offered: offeredFor(s.test, lists.get(s.test.id)!.slice(0, SHORTLIST)),
+                ...score(s.test, reply, 'qwen', ACTION_BY_NAME),
+            };
+        });
+    // Re-ranking weight: the one that gets most dev requests' settings right
+    let weight = 0;
+    let bestRight = -1;
+    const sweep: string[] = [];
+    for (let w = 0; w <= 0.2001; w += 0.01) {
+        const rows = rowsAt(w);
+        const right = rows.filter(
+            (r) => r.settings && isDev(tests.find((t) => t.id === r.id)!),
+        ).length;
+        sweep.push(`${w.toFixed(2)}:${right}`);
+        if (right > bestRight) [bestRight, weight] = [right, w];
+    }
+    log(`re-rank sweep (dev settings right): ${sweep.join(' ')}`);
+    // The card shows three: how often is a right action among them, before and after re-ranking?
+    const singles = steps.filter((s) => s.test.kind === 'single');
+    const inTop3 = (w: number, keep: (t: Test) => boolean) => {
+        const xs = singles.filter((s) => keep(s.test));
+        const hit = xs.filter((s) => {
+            const top = rerank(s.parts[0].text, s.parts[0].hits, w)
+                .slice(0, 3)
+                .map((h) => h.action.name);
+            return s.parts.length === 1 && s.test.answers.some((a) => top.includes(a[0].name));
+        }).length;
+        return ((hit / xs.length) * 100).toFixed(1);
+    };
+    log(
+        `top 3 holds a right action (single requests, dev / held-out): MiniLM ${inTop3(0, isDev)} / ${inTop3(0, (t) => !isDev(t))}, re-ranked ${inTop3(weight, isDev)} / ${inTop3(weight, (t) => !isDev(t))}`,
+    );
+    const rows = rowsAt(0);
+    const reranked = rowsAt(weight);
     // Code alone: the right actions given, only the settings filled by code
     const oracle: Row[] = tests
         .filter((t) => t.kind !== 'none')
@@ -381,6 +428,7 @@ async function runRules() {
         downloadMb: 0,
     };
     store({ ...base, mode: `MiniLM top 1, cut-off ${cut.toFixed(3)}`, rows });
+    store({ ...base, mode: `re-ranked by settings, weight ${weight.toFixed(2)}`, rows: reranked });
     store({ ...base, mode: 'right actions given (code only)', rows: oracle });
     log(`no model: done, cut-off ${cut.toFixed(3)} from ${dev.length} dev requests`);
 }

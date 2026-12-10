@@ -423,3 +423,21 @@ export function splitSteps(text: string): string[] {
         .map((s) => s.replace(/^[\s,;]+|[\s,;.!?]+$/g, ''))
         .filter((s) => /[a-z]/i.test(s));
 }
+
+/** How much one stated setting counts against MiniLM's similarity (cosine, 0–1). From the model bench. */
+export const SETTING_WEIGHT = 0.06;
+/**
+ * MiniLM's matches, re-ordered by what the request states for each: an action the request gives
+ * values for ("90 degrees" → Rotation) moves up past one it gives none for. At most two settings count.
+ */
+export function rerank<T extends { action: Action; score: number }>(
+    text: string,
+    hits: readonly T[],
+    weight = SETTING_WEIGHT,
+) {
+    const value = (h: { score: number; settings: Args }) =>
+        h.score + weight * Math.min(2, Object.keys(h.settings).length);
+    return hits
+        .map((h) => ({ ...h, settings: fillSettings(text, h.action) }))
+        .sort((a, b) => value(b) - value(a));
+}
