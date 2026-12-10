@@ -47,6 +47,7 @@ import {
     PlanCard,
     ResultCard,
 } from './message-cards';
+import { useVoiceInput } from './voice-input';
 
 export const WORKSPACE_CARD =
     'flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
@@ -92,6 +93,10 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const work = useRef<AbortController>(undefined);
     const picker = useRef<HTMLInputElement>(null);
     const field = useRef<HTMLTextAreaElement>(null);
+    const voice = useVoiceInput((said) => {
+        setText((typed) => (typed.trim() ? typed.trimEnd() + ' ' : '') + said);
+        field.current?.focus();
+    });
 
     useEffect(() => {
         void checkSearchModel({ warm: true });
@@ -624,44 +629,48 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                 >
                                     <HugeiconsIcon icon={PlusSignIcon} size={18} />
                                 </Button>
-                                {ready ? (
-                                    <Button
-                                        type="submit"
-                                        size="icon"
-                                        variant="ghost"
-                                        // Solid like the message bubbles; grey while there is nothing to send
-                                        className="size-8 rounded-full bg-brand-600 text-white hover:bg-brand-700 hover:text-white disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:hover:bg-slate-200 dark:bg-brand-500 dark:hover:bg-brand-400 dark:disabled:bg-white/10 dark:disabled:text-slate-400"
-                                        aria-label="Send"
-                                        title="Send (Enter)"
-                                        disabled={busy || (!text.trim() && !attached.length)}
-                                    >
-                                        <HugeiconsIcon icon={ArrowUp02Icon} size={18} />
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="primary"
-                                        className="rounded-full"
-                                        onClick={downloadSearchModel}
-                                        disabled={preparing || model.status === 'unsupported'}
-                                    >
-                                        <HugeiconsIcon icon={SparklesIcon} />
-                                        {preparing
-                                            ? 'Getting ready…'
-                                            : `Turn on (${downloadMb} MB)`}
-                                    </Button>
-                                )}
+                                <div className="flex items-center gap-2">
+                                    {ready && voice.button}
+                                    {ready ? (
+                                        <Button
+                                            type="submit"
+                                            size="icon"
+                                            variant="ghost"
+                                            // Solid like the message bubbles; grey while there is nothing to send
+                                            className="size-8 rounded-full bg-brand-600 text-white hover:bg-brand-700 hover:text-white disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:hover:bg-slate-200 dark:bg-brand-500 dark:hover:bg-brand-400 dark:disabled:bg-white/10 dark:disabled:text-slate-400"
+                                            aria-label="Send"
+                                            title="Send (Enter)"
+                                            disabled={busy || (!text.trim() && !attached.length)}
+                                        >
+                                            <HugeiconsIcon icon={ArrowUp02Icon} size={18} />
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="primary"
+                                            className="rounded-full"
+                                            onClick={downloadSearchModel}
+                                            disabled={preparing || model.status === 'unsupported'}
+                                        >
+                                            <HugeiconsIcon icon={SparklesIcon} />
+                                            {preparing
+                                                ? 'Getting ready…'
+                                                : `Turn on (${downloadMb} MB)`}
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                         <p
                             className={cn(
                                 'mx-auto mt-1.5 max-w-3xl text-center text-xs text-slate-500 dark:text-slate-400',
-                                problem && 'text-rose-700 dark:text-rose-300',
+                                (voice.problem || problem) && 'text-rose-700 dark:text-rose-300',
                             )}
                             role="status"
                         >
-                            {problem ||
+                            {voice.status ||
+                                problem ||
                                 (model.status === 'unsupported'
                                     ? 'This browser can’t run the on-device search model. The tools still work from the menu.'
                                     : model.status === 'downloading'
@@ -675,6 +684,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                             : 'A small search model runs on this device to find the action. Your files and words stay here.')}
                         </p>
                     </form>
+                    {voice.dialog}
                 </section>
             </div>
         </main>
