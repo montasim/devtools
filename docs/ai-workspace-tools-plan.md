@@ -195,12 +195,13 @@ continue there.
 3. **Then:** text files as input, chained text steps, settings handed to pages (the JSON
    workspace first, via `apply`).
 
-## Decisions needed before building
+## Decisions (taken 2026-12-10)
 
-- Run tool tasks **in the chat** (recommended), or only open the tool with the input?
-- Input: **a paste chip, typed messages split by rules, and the whole message routed when the
-  split is a guess** (recommended), or only one of those?
-- Secrets: **memory only, "[hidden]" in the history** (recommended), or leave secret tasks
-  out of the chat?
-- First release: all 412 tasks, or the families the bench rates best (formatters, converters,
-  calculators) first?
+- **Tool tasks run in the chat**, with their settings shown and editable in the plan card.
+  "Open in its tool" carries the input.
+- **Input:** a paste of data becomes an input chip; typed messages are split by rules (below,
+  above, colon, quotes); when only the "straight after the words" rule finds an input, the whole
+  message is routed over every task and the guessed input is shown for correction.
+- **Secrets:** generated secrets and secret settings stay in memory, are shown once, and are
+  saved as "[hidden]" in the chat history; re-running asks for them again.
+- **Scope:** all 412 tasks that run on the device, from the first release.
