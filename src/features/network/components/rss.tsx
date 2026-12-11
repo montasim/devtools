@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils';
 import { activity, cadence, type Feed, feedChecks, parseFeed } from '../feed';
 import { sendRequest } from '../network.functions';
 import { urlError } from '@/lib/validate';
+import { useHandedInput } from '@/features/library/paste-input';
 
 /** Feeds carry any URL: only web links become links. */
 const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
@@ -405,6 +406,8 @@ function FromUrl({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
+
     return (
         <Card label="Feed from URL">
             <Bar

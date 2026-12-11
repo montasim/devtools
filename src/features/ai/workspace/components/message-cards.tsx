@@ -4,6 +4,7 @@ import {
     Cancel01Icon,
     File01Icon,
     Image01Icon,
+    LinkSquare02Icon,
     TextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -262,18 +263,23 @@ export function PlanCard({
                     )}
                 </div>
             ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                         {
-                            ran: 'Ran',
-                            failed: 'Didn’t finish',
-                            cancelled: 'Cancelled',
-                            replaced: 'Replaced by your next request',
-                            opened: 'Opened in its tool',
-                            proposed: '',
-                        }[message.state]
-                    }
-                </p>
+                            {
+                                ran: 'Ran',
+                                failed: 'Didn’t finish',
+                                cancelled: 'Cancelled',
+                                replaced: 'Replaced by your next request',
+                                opened: 'Opened in its tool',
+                                proposed: '',
+                            }[message.state]
+                        }
+                    </p>
+                    {chosen[0] && canOpen(message) && (
+                        <OpenInTool option={chosen[0]} onOpen={onOpen} disabled={busy} />
+                    )}
+                </div>
             )}
         </div>
     );
@@ -375,7 +381,44 @@ function ImagePreview({ file }: { file: File }) {
 }
 
 /** What a run produced: a preview, any report text, and Copy / Download. */
-export function ResultCard({ message }: { message: Result }) {
+/** Plans whose input can go to the tool's page: not one kept secret (saved as hidden). */
+export const canOpen = (plan: Plan) => !plan.inputs?.includes(HIDDEN);
+
+/** Opens the task's own page with the same input, where it shows the result too. */
+function OpenInTool({
+    option,
+    onOpen,
+    disabled,
+}: {
+    option: Option;
+    onOpen: (option: Option) => void;
+    disabled?: boolean;
+}) {
+    return (
+        <Button
+            size="sm"
+            variant="ghost"
+            disabled={disabled}
+            title={`Open ${labelOf(option)} with this input`}
+            onClick={() => onOpen(option)}
+        >
+            <HugeiconsIcon icon={LinkSquare02Icon} />
+            Open in tool
+        </Button>
+    );
+}
+
+/** @param from the plan it ran from, when its input can be opened in the tool */
+export function ResultCard({
+    message,
+    from,
+    onOpen,
+}: {
+    message: Result;
+    from?: Plan;
+    onOpen: (option: Option) => void;
+}) {
+    const opens = from && canOpen(from) ? optionOf(from.steps[0], from.steps[0].chosen) : null;
     const download = useDownload();
     const [first] = message.files;
     const labels = message.ran.map((name) => {
@@ -394,6 +437,7 @@ export function ResultCard({ message }: { message: Result }) {
                     </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
+                    {opens && <OpenInTool option={opens} onOpen={onOpen} />}
                     {message.text && message.text !== HIDDEN && (
                         <CopyChip
                             text={message.text}

@@ -17,6 +17,7 @@ import { hostError } from '@/lib/validate';
 import { checkTls } from '../network.functions';
 import { expiryLevel, expiryWords, OLD_TLS, tlsLabel, trustWords } from '../tls';
 import { Band, Fact, Muted, Tag } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Result = Awaited<ReturnType<typeof checkTls>>;
 
@@ -163,6 +164,8 @@ export default function SslCheck({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, host, setHost, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

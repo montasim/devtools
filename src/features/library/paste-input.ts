@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -50,3 +51,26 @@ export const usePastedInput = create<PasteHandoff>((set) => ({
     open: (task, content) => set((s) => ({ task, content, revision: s.revision + 1 })),
     release: (revision) => set((s) => (s.revision === revision ? { content: undefined } : s)),
 }));
+
+/**
+ * A page opened with input handed to it (the AI Workspace's Open in tool): fills its field, then
+ * runs once the field holds it. Without `run` it only fills (a short link would make a new one).
+ */
+export function useHandedInput(
+    initial: string | undefined,
+    value: string,
+    fill: (value: string) => void,
+    run?: () => void,
+) {
+    const waiting = useRef(initial !== undefined);
+    useEffect(() => {
+        if (initial !== undefined) fill(initial);
+        // Once, on opening
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    useEffect(() => {
+        if (!waiting.current || value !== initial) return;
+        waiting.current = false;
+        run?.();
+    });
+}

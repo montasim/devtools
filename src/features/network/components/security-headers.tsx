@@ -16,6 +16,7 @@ import { securityCheck } from '../headers';
 import { fetchHeaders } from '../network.functions';
 import { Band, Fact, Muted } from './facts';
 import { Scorecard } from './scorecard';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Fetched = Awaited<ReturnType<typeof fetchHeaders>>;
 
@@ -45,6 +46,8 @@ export default function SecurityHeaders({ operation }: { operation: Operation })
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

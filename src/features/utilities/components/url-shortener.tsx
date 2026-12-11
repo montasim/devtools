@@ -354,7 +354,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const create = useServerFn(createShare);
     const addLink = useLibraryStore((s) => s.addLink);
     const { links, stats, stop, clearEnded } = useOwnLinks('url-shorten');
-    const [url, setUrl] = useState('');
+    const [url, setUrl] = useState(operation.initialInput ?? '');
     const [search, setSearch] = useState('');
     const [expiry, setExpiry] = usePreference<Expiry>('url.expiry', '30d');
     const [picked, setPicked] = useState('');

@@ -26,6 +26,7 @@ import { type CorsAsk, type CorsRow, judgeCors } from '../cors';
 import { checkCors, METHODS } from '../network.functions';
 import { statusTone } from './response-view';
 import { urlError } from '@/lib/validate';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Method = (typeof METHODS)[number];
 type Result = Awaited<ReturnType<typeof checkCors>>;
@@ -224,6 +225,8 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
             actual.ok ? actual.headers : null,
         );
     }, [result]);
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

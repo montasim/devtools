@@ -17,6 +17,7 @@ import { dnsQuery, type DnsInsights, readDns } from '../dns-insights';
 import { DNS_TYPES, type DnsType, lookupDns } from '../network.functions';
 import { Fact, Muted, Tag } from './facts';
 import { hostError } from '@/lib/validate';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const TYPE_OPTIONS = [
     { value: 'all', label: 'All common' },
@@ -276,6 +277,8 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
     const info = useMemo(() => (result?.exists ? readDns(result.results) : null), [result]);
     // A summary helps only when the common types were asked for
     const summarise = !!info && result!.results.length > 1;
+
+    useHandedInput(operation.initialInput, name, setName, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

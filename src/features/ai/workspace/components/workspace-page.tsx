@@ -480,8 +480,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
+    /** Hands the input to the task's page, which shows its result. */
     async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
-        learn(plan);
         const { task } = option.action;
         if (option.action.tool) {
             // The input goes with it; its page keeps its own settings
@@ -757,15 +757,19 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             )
                                                         }
                                                         onOpen={(option) => {
-                                                            patch(
-                                                                chat!.id,
-                                                                message.id,
-                                                                (m) =>
-                                                                    ({
-                                                                        ...m,
-                                                                        state: 'opened',
-                                                                    }) as Message,
-                                                            );
+                                                            // A proposal handed over is done here; a past one only reopens
+                                                            if (message.state === 'proposed') {
+                                                                learn(message);
+                                                                patch(
+                                                                    chat!.id,
+                                                                    message.id,
+                                                                    (m) =>
+                                                                        ({
+                                                                            ...m,
+                                                                            state: 'opened',
+                                                                        }) as Message,
+                                                                );
+                                                            }
                                                             void open(option, message);
                                                         }}
                                                         onSettings={(step, option, settings) =>
@@ -831,7 +835,14 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                     )}
                                                 </>
                                             ) : (
-                                                <ResultCard message={message} />
+                                                <ResultCard
+                                                    message={message}
+                                                    from={planBefore(messages, message)}
+                                                    onOpen={(option) => {
+                                                        const plan = planBefore(messages, message);
+                                                        if (plan) void open(option, plan);
+                                                    }}
+                                                />
                                             )}
                                             <MessageMeta
                                                 at={message.at}
@@ -1028,3 +1039,12 @@ const NOT_OFFERED: Record<string, string> = {
 const isTaskId = (id: string): id is TaskId => id in TASKS;
 /** "Trim Video (Media tools)". */
 const pageName = (task: TaskId) => `${TASKS[task].label} (${TOOLS[TASKS[task].tool].name})`;
+
+/** The plan a result ran from: the last one before it that ran. */
+const planBefore = (messages: Message[], result: Message) =>
+    messages
+        .slice(0, messages.indexOf(result))
+        .findLast(
+            (m): m is Extract<Message, { kind: 'plan' }> =>
+                m.role === 'assistant' && m.kind === 'plan' && m.state === 'ran',
+        );

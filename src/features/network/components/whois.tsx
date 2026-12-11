@@ -18,6 +18,7 @@ import { hostError } from '@/lib/validate';
 import { lookupWhois } from '../network.functions';
 import { fromNow, type RdapInfo } from '../rdap';
 import { Band, Fact, type Level, Muted } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Result = Awaited<ReturnType<typeof lookupWhois>>;
 
@@ -73,6 +74,8 @@ export default function WhoisLookup({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, domain, setDomain, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

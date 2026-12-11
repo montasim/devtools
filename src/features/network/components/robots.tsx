@@ -32,6 +32,7 @@ import { urlError } from '@/lib/validate';
 import { checkSitemap, fetchRobots } from '../network.functions';
 import { parseRobots, robotsStatusMeaning, testRobots } from '../robots';
 import { Band, Fact, Muted, Tag } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const CRAWLERS = [
     '*',
@@ -85,6 +86,8 @@ function RobotsCheck({ operation }: { operation: Operation }) {
     }));
     const crawler = agent.toLowerCase();
     const verdict = text.trim() ? testRobots(file, crawler, path) : null;
+
+    useHandedInput(operation.initialInput, site, setSite, () => void fetchFromSite());
 
     const { publish } = operation;
     useEffect(() => {
@@ -307,6 +310,8 @@ function SitemapCheck({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {

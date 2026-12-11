@@ -16,6 +16,7 @@ import { urlError } from '@/lib/validate';
 import { previewLink } from '../network.functions';
 import { metaChecks, type PageMeta } from '../og';
 import { Band, Fact, Muted } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Result = Awaited<ReturnType<typeof previewLink>>;
 
@@ -209,6 +210,8 @@ export default function OgPreview({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {
