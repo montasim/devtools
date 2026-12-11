@@ -378,27 +378,27 @@
         "file": null
     },
     {
-        "request": "check whether my pattern ^\\d{5}$ matches these zip codes",
+        "request": "check whether my pattern ^\\d{5}$ matches these zip codes\n12345\n1234\n98765",
         "answer": "match",
         "ids": ["tool:regex/test"],
         "file": null
     },
     {
-        "request": "swap every date in this log for [date] using a regex",
+        "request": "swap every date in this log for [date] using a regex\n2024-05-17 started\n2024-05-18 stopped",
         "answer": "match",
         "ids": ["tool:regex/test"],
         "file": null
     },
     {
-        "request": "break this into pieces wherever there's a pipe or a tab",
+        "request": "break this into pieces wherever there's a pipe or a tab\nred|green\tblue|yellow",
         "answer": "match",
         "ids": ["tool:regex/split"],
         "file": null
     },
     {
-        "request": "grab every hashtag from this post with a pattern",
+        "request": "grab every hashtag from this post with a pattern\nloving the #sunset at #malibu today",
         "answer": "match",
-        "ids": ["tool:regex/extract", "tool:regex/test"],
+        "ids": ["tool:regex/extract", "tool:regex/test", "tool:text/extract-hashtags"],
         "file": null
     },
     {

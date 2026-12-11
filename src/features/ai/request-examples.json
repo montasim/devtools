@@ -2461,7 +2461,11 @@
             "my pattern is not matching what i expect and i want to see what it captures",
             "how do i test a javascript regex?",
             "show capture groups for each match",
-            "tets my regualr expresion"
+            "tets my regualr expresion",
+            "does ^[A-Z]{3}\\d+$ match these codes",
+            "see which of these lines my pattern hits",
+            "replace every email in this text with [email] using a regex",
+            "regex find and replace on this text"
         ]
     },
     "tool:css/minify": {
@@ -7901,7 +7905,10 @@
             "how does split behave when the regex has capture groups?",
             "split lines using a regular expression",
             "need the pieces of text between regex matches",
-            "regex spliter"
+            "regex spliter",
+            "split this wherever there is a comma, a semicolon or a slash",
+            "cut this text into parts at every dash or colon",
+            "chop this into fields on a mix of delimiters"
         ]
     },
     "tool:javascript/minify": {
@@ -9703,7 +9710,10 @@
             "grab capture groups in order",
             "regex extrator",
             "pull out all numbers using a regular expression",
-            "find all matches and show them one by one"
+            "find all matches and show them one by one",
+            "pull every @mention out of this text with a pattern",
+            "collect all the words starting with # from this",
+            "list every match of [A-Z]{2}\\d{4} in this document"
         ]
     },
     "tool:javascript/validate": {
