@@ -2,6 +2,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { NoMatches } from '@/features/json/components/result/states';
+import { useHandedInput } from '@/features/library/paste-input';
 import { Bar, BarSelect, Card } from '@/features/security/components/security-ui';
 import { ResultActions } from '@/features/security/components/security-results';
 import type { Operation, ReportCard } from '@/features/security/components/security-workspace';
@@ -97,6 +98,7 @@ export function GroupedReference<T>({
     children: (items: T[], group: RefGroup) => ReactNode;
 }) {
     const [search, setSearch] = useState('');
+    useHandedInput(operation.initialInput, search, setSearch);
     const raw = useDeferredValue(search.trim());
     const query = raw.toLowerCase();
     const [group, setGroup] = useState('all');

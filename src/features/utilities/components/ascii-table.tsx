@@ -2,6 +2,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import type { AsciiCategory, AsciiEntry } from '@legacy/ascii-table/utils/ascii-data';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -31,6 +32,7 @@ const TILE: Record<AsciiCategory, string> = {
  */
 export function AsciiReference({ operation }: { operation: Operation }) {
     const [search, setSearch] = useState('');
+    useHandedInput(operation.initialInput, search, setSearch);
     const raw = useDeferredValue(search.trim());
     const query = raw.toLowerCase();
     const [category, setCategory] = useState('all');

@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { CodeView } from '@/features/json/components/result/code-view';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import type { Operation } from '@/features/security/components/security-workspace';
 import {
@@ -25,6 +26,7 @@ const NO_FLAGS: JqFlag[] = [];
 /** jq: JSON on the left with the filter above it, jq's output on the right as you type. */
 export default function JqPage({ operation }: { operation: Operation }) {
     const [input, setInput] = useState('');
+    useHandedInput(operation.initialInput, input, setInput);
     const [filter, setFilter] = usePreference('jq.filter', '.');
     const [flags, setFlags] = usePreference<JqFlag[]>('jq.flags', NO_FLAGS);
     const { run, clear, result, error } = operation;
