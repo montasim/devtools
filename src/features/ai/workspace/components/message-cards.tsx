@@ -19,12 +19,14 @@ import { toolActionByName } from '@/features/ai/tool-commands/tool-actions';
 import { sizeLabel } from '@/features/image/image';
 import { useImageUrl } from '@/features/image/image-viewer';
 import { DownloadButton } from '@/features/json/components/download-button';
+import type { DownloadFormat } from '@/features/json/download/formats';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
 import { useDownload } from '@/features/json/download/use-download';
 import { PdfPreview } from '@/features/pdf/pdf-preview';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { BarSelect, SecretBox } from '@/features/security/components/security-ui';
+import { textFormats } from '@/features/security/components/text-formats';
 import { cn } from '@/lib/utils';
 
 import { useExampleIndex } from '@/features/ai/semantic-search';
@@ -418,9 +420,27 @@ export function ResultCard({
     from?: Plan;
     onOpen: (option: Option) => void;
 }) {
+    const [first] = message.files;
+    const files: DownloadFormat[] = message.files.map((file, index) => ({
+        ...downloadFile(file),
+        id: `${file.name}-${index}`,
+        isDefault: index === 0,
+        label: message.files.length > 1 ? file.name : downloadFile(file).label,
+    }));
+    // A text result also offers what the tools' Download menu does: documents and images of it
+    const formats =
+        message.text && message.text !== HIDDEN && !message.secret
+            ? [
+                  ...files,
+                  ...textFormats({
+                      text: message.text,
+                      file: first?.name ?? 'result.txt',
+                      title: message.summary,
+                  }).filter((format) => !files.length || format.id !== 'main'),
+              ]
+            : files;
     const opens = from && canOpen(from) ? optionOf(from.steps[0], from.steps[0].chosen) : null;
     const download = useDownload();
-    const [first] = message.files;
     const labels = message.ran.map((name) => {
         const action = ACTION_BY_NAME.get(name) ?? toolActionByName(name);
         return action ? labelOf({ action, settings: {} }) : name;
@@ -442,19 +462,12 @@ export function ResultCard({
                         <CopyChip
                             text={message.text}
                             what={message.language ? 'the result' : 'the report'}
-                            iconOnly={false}
                             variant="ghost"
                         />
                     )}
-                    {message.files.length > 0 && (
+                    {formats.length > 0 && (
                         <DownloadButton
-                            formats={message.files.map((file, index) => ({
-                                ...downloadFile(file),
-                                id: `${file.name}-${index}`,
-                                isDefault: index === 0,
-                                label:
-                                    message.files.length > 1 ? file.name : downloadFile(file).label,
-                            }))}
+                            formats={formats}
                             disabled={false}
                             onPick={download.start}
                         />
