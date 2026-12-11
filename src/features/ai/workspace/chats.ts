@@ -118,13 +118,24 @@ export const HIDDEN = '[hidden]';
  * The chat as it may be saved: secret results emptied, and every secret value (a password in a
  * request, a key setting, a password checked) replaced wherever it appears. The page keeps the
  * real values in memory only, so they are shown once and never stored (AGENTS.md: no secrets in a
- * save).
+ * save). secretKeys names an option's password settings, hidden whatever they hold (one being
+ * typed in the card is saved at every key).
  */
-export function withoutSecrets(chat: Chat, secrets: ReadonlySet<string>): Chat {
+export function withoutSecrets(
+    chat: Chat,
+    secrets: ReadonlySet<string>,
+    secretKeys: (name: string) => readonly string[] = () => [],
+): Chat {
     const values = [...secrets].filter((v) => v.length >= 3).sort((a, b) => b.length - a.length);
     if (
         !values.length &&
-        !chat.messages.some((m) => m.role === 'assistant' && m.kind === 'result' && m.secret)
+        !chat.messages.some(
+            (m) =>
+                m.role === 'assistant' &&
+                ((m.kind === 'result' && m.secret) ||
+                    (m.kind === 'plan' &&
+                        m.steps.some((s) => s.options.some((o) => secretKeys(o.name).length)))),
+        )
     )
         return chat;
     const hide = (text: string) => values.reduce((out, v) => out.split(v).join(HIDDEN), text);
@@ -147,7 +158,11 @@ export function withoutSecrets(chat: Chat, secrets: ReadonlySet<string>): Chat {
                             settings: Object.fromEntries(
                                 Object.entries(o.settings).map(([k, v]) => [
                                     k,
-                                    typeof v === 'string' ? hide(v) : v,
+                                    typeof v !== 'string'
+                                        ? v
+                                        : v && secretKeys(o.name).includes(k)
+                                          ? HIDDEN
+                                          : hide(v),
                                 ]),
                             ),
                         })),

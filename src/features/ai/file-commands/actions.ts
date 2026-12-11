@@ -46,6 +46,10 @@ export interface Action {
     label?: string;
     /** A tool task run through its REST endpoint (tool-commands/tool-actions.ts). */
     tool?: ToolMeta;
+    /** Settings holding a password: kept in memory only, saved as "[hidden]". */
+    secretKeys?: readonly string[];
+    /** Settings it can't run without: the card asks for them before Run. */
+    required?: readonly string[];
 }
 
 const param = (f: Field): Param =>
@@ -147,7 +151,78 @@ const pdfPageActions: Action[] = [
     },
 ];
 
-export const ACTIONS: readonly Action[] = [...imageActions, ...pdfActions, ...pdfPageActions];
+/** The PDF password tasks (the page's Local file engine): every password is a secret. */
+const secret = (description: string): Param => ({ type: 'string', description });
+const allow = (what: string): Param => ({
+    type: 'string',
+    description: 'Allow ' + what,
+    enum: ['On', 'Off'],
+});
+const PERMISSIONS = { copy: allow('copying'), edit: allow('editing'), print: allow('printing') };
+const CURRENT = { currentPassword: secret('Current PDF password') };
+const passwordAction = (
+    slug: string,
+    description: string,
+    properties: Record<string, Param>,
+    required: string[],
+    off = false,
+): Action => ({
+    name: 'pdf_' + slug.replaceAll('-', '_'),
+    task: `pdf-${slug}` as TaskId,
+    accept: '.pdf,application/pdf',
+    description,
+    parameters: { type: 'object', properties, required },
+    defaults: Object.fromEntries(
+        Object.keys(properties).map((k) => [k, k in PERMISSIONS ? (off ? 'Off' : 'On') : '']),
+    ),
+    secretKeys: Object.keys(properties).filter((k) => /password/i.test(k)),
+    required,
+});
+const passwordActions: Action[] = [
+    passwordAction(
+        'protect',
+        'Protect PDF: add a password that is asked for when the PDF is opened',
+        {
+            newPassword: secret('New open password'),
+            ownerPassword: secret('Owner password (optional)'),
+            ...PERMISSIONS,
+            ...CURRENT,
+        },
+        ['newPassword'],
+    ),
+    passwordAction(
+        'unlock',
+        'Unlock PDF: remove the password, encryption and printing or copying restrictions',
+        CURRENT,
+        [],
+    ),
+    passwordAction(
+        'change-password',
+        'Change PDF password: replace the open password with a new one',
+        {
+            ...CURRENT,
+            newPassword: secret('New open password'),
+            ownerPassword: secret('Owner password (optional)'),
+            ...PERMISSIONS,
+        },
+        ['currentPassword', 'newPassword'],
+    ),
+    passwordAction(
+        'restrict',
+        'Restrict PDF permissions: stop printing, copying or editing, with an owner password',
+        { ownerPassword: secret('Owner password'), ...PERMISSIONS, ...CURRENT },
+        ['ownerPassword'],
+        true,
+    ),
+];
+
+export const ACTIONS: readonly Action[] = [
+    ...imageActions,
+    ...pdfActions,
+    ...pdfPageActions,
+    ...passwordActions,
+];
+export const secretKeysOf = (action: Action) => action.tool?.secretKeys ?? action.secretKeys ?? [];
 export const ACTION_BY_NAME = new Map(ACTIONS.map((a) => [a.name, a]));
 
 /** Does the action take this file? Same rule as a file input's accept list. */

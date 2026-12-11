@@ -553,26 +553,26 @@
     },
     {
         "request": "remove the password from this pdf",
-        "answer": "page",
-        "ids": ["page:pdf-unlock"],
+        "answer": "match",
+        "ids": ["pdf_unlock"],
         "file": "pdf"
     },
     {
         "request": "put a password on this pdf",
-        "answer": "page",
-        "ids": ["page:pdf-protect"],
+        "answer": "match",
+        "ids": ["pdf_protect"],
         "file": "pdf"
     },
     {
         "request": "change the password on my pdf",
-        "answer": "page",
-        "ids": ["page:pdf-change-password"],
+        "answer": "match",
+        "ids": ["pdf_change_password"],
         "file": "pdf"
     },
     {
         "request": "stop people from printing or copying my pdf",
-        "answer": "page",
-        "ids": ["page:pdf-restrict"],
+        "answer": "match",
+        "ids": ["pdf_restrict"],
         "file": "pdf"
     },
     {

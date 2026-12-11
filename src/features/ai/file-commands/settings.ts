@@ -160,18 +160,116 @@ const CAPS_SKIP = new Set([
     'CMYK',
 ]);
 
+// Words that follow "password" without being one ("a password to open it", "a new one")
+const FILLER =
+    'on|for|this|that|these|the|a|an|it|its|my|our|your|to|from|and|or|but|so|of|in|at|by|with|when|then|if|which|before|after|now|here|again|too|also|please|pls|pdf|pdfs|file|document|password|passwords|is|be|one|open|opening|access|view|anyone|people|everyone|nobody|i|me|you|we|they|can|will|should|using|use|protection|protected|required|needed|prompt|first|instead|set|added|removed|only|protect|lock|encrypt|secure|it';
+// A password: quoted, or one token that isn't a filler word ("password on this pdf")
+const PASSWORD_VALUE = String.raw`(?:"([^"]+)"|'([^']+)'|“([^”]+)”|(?!(?:${FILLER})\b)([^\s"'“”,;]+?))(?=[.!?]?(?:\s|$|[,;]))`;
+const PASSWORD_WORD = String.raw`(?:pdf\s+)?(?:password|passcode|passphrase|pwd|pw)`;
+const LINK = String.raw`\s*(?:\s(?:is|to|as|of)\s+|[:=]\s*|\s+)`;
+const PASSWORD_RULES: [string, RegExp][] = [
+    [
+        'ownerPassword',
+        new RegExp(String.raw`\bowner(?:\s+${PASSWORD_WORD})?${LINK}${PASSWORD_VALUE}`, 'gi'),
+    ],
+    [
+        'currentPassword',
+        new RegExp(
+            String.raw`\b(?:current|old|existing)(?:\s+${PASSWORD_WORD})?${LINK}${PASSWORD_VALUE}`,
+            'gi',
+        ),
+    ],
+    [
+        'newPassword',
+        new RegExp(
+            String.raw`\bnew(?:\s+(?:open\s+)?${PASSWORD_WORD})?${LINK}${PASSWORD_VALUE}`,
+            'gi',
+        ),
+    ],
+    ['currentPassword', new RegExp(String.raw`\bfrom\s+${PASSWORD_VALUE}(?=\s+to\s)`, 'gi')],
+    ['newPassword', new RegExp(String.raw`\bto\s+${PASSWORD_VALUE}`, 'gi')],
+    ['', new RegExp(String.raw`\b${PASSWORD_WORD}${LINK}${PASSWORD_VALUE}`, 'gi')],
+];
+const PERMISSION_WORDS: [string, RegExp][] = [
+    ['copy', /\b(cop(?:y|ying|ied)|extract\w*|select\w*)\b/g],
+    ['edit', /\b(edit\w*|modif\w*|chang\w*)\b/g],
+    ['print', /\b(print\w*)\b/g],
+];
+const DENY =
+    /\b(no|not|don'?t|stop|prevent|block|disable|lock|restrict|disallow|without|nobody|no one|never|can'?t|cannot|forbid)\b/;
+const PERMIT = /\b(allow|let|permit|enable|keep|can)\b/;
+
+/**
+ * The passwords and permissions of a PDF password action (pdf_protect…): "with password
+ * hunter2", "owner password: x", "from old1 to new2", "stop printing". A bare password goes to
+ * the action's first required one. Spans read are handed to take(), so nothing reads them again.
+ */
+function readPasswords(
+    text: string,
+    action: Action,
+    take: (start: number, end: number) => void,
+): Args {
+    const keys = action.secretKeys ?? [];
+    const args: Args = {};
+    let rest = text;
+    for (const [rule, re] of PASSWORD_RULES) {
+        // A bare "password x" is the new one when the action sets one, else the one it needs
+        const key =
+            rule ||
+            (keys.includes('newPassword') && !('newPassword' in args) ? 'newPassword' : '') ||
+            action.required?.find((k) => !(k in args)) ||
+            keys.find((k) => !(k in args));
+        if (!key || !keys.includes(key) || key in args) continue;
+        // "to" names the new password only after "from …", and only when changing it
+        if (re.source.startsWith(String.raw`\bto`) && !('currentPassword' in args)) continue;
+        for (const m of rest.matchAll(re)) {
+            const value = m.slice(1).find((v) => v !== undefined);
+            if (!value) continue;
+            args[key] = value;
+            take(m.index, m.index + m[0].length);
+            rest =
+                rest.slice(0, m.index) +
+                ' '.repeat(m[0].length) +
+                rest.slice(m.index + m[0].length);
+            break;
+        }
+    }
+    const lower = rest.toLowerCase();
+    for (const [key, re] of PERMISSION_WORDS) {
+        if (!(key in action.parameters.properties)) continue;
+        const hit = re.exec(lower);
+        re.lastIndex = 0;
+        if (!hit) continue;
+        // The words before it in the same clause: "stop people from printing or copying"
+        const before = lower
+            .slice(Math.max(0, hit.index - 40), hit.index)
+            .split(/[,;.]|\bbut\b/)
+            .pop()!;
+        const denied = DENY.exec(before);
+        const permitted = PERMIT.exec(before);
+        if (denied && (!permitted || denied.index > permitted.index)) args[key] = 'Off';
+        else if (permitted) args[key] = 'On';
+        else if (action.name === 'pdf_restrict') args[key] = 'Off';
+    }
+    return args;
+}
+
 /**
  * The settings a request states for one action. Only what the text says is set; every other
  * setting keeps the action's default. Each piece of text fills at most one setting.
  */
 export function fillSettings(text: string, action: Action): Args {
-    const props = Object.entries(action.parameters.properties);
+    // Passwords are read only where a password is named (readPasswords), never guessed
+    const props = Object.entries(action.parameters.properties).filter(
+        ([k]) => !action.secretKeys?.includes(k),
+    );
     const args: Args = {};
     const lower = text.toLowerCase();
     // Consumed spans become spaces, so a number inside a quote or a range isn't read twice
     let free = lower;
     const take = (start: number, end: number) =>
         (free = free.slice(0, start) + ' '.repeat(end - start) + free.slice(end));
+    if (action.secretKeys) Object.assign(args, readPasswords(text, action, take));
     const open = (keep: (p: Param) => boolean) => props.filter(([k, p]) => !(k in args) && keep(p));
     /** Is any of the setting's words within a few words before (or after) index i? */
     const near = (key: string, p: Param, start: number, end: number) => {

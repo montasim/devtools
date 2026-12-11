@@ -12,10 +12,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ACTION_BY_NAME } from '@/features/ai/file-commands/actions';
-import { labelOf, settingsText, type Option } from '@/features/ai/file-commands/plan';
+import { ACTION_BY_NAME, secretKeysOf } from '@/features/ai/file-commands/actions';
+import { labelOf, missingOf, settingsText, type Option } from '@/features/ai/file-commands/plan';
 import type { Args } from '@/features/ai/file-commands/settings';
-import { missingRequired, settingLabel } from '@/features/ai/tool-commands/params';
+import { settingLabel } from '@/features/ai/tool-commands/params';
 import { toolActionByName } from '@/features/ai/tool-commands/tool-actions';
 import { sizeLabel } from '@/features/image/image';
 import { useImageUrl } from '@/features/image/image-viewer';
@@ -98,15 +98,13 @@ export function PlanCard({
 }) {
     const open = message.state === 'proposed';
     const chosen = message.steps.map((step) => optionOf(step, step.chosen));
-    // Required settings the request didn't give (a JWT key, a UTM source): asked for before Run
-    const missing = chosen.flatMap((option) =>
-        option?.action.tool
-            ? missingRequired(
-                  option.settings,
-                  option.action.tool.required,
-                  option.action.tool.schema,
-              )
-            : [],
+    // Required settings the request didn't give (a JWT key, a PDF password): asked for before Run
+    const missing = chosen.flatMap((option) => (option ? missingOf(option) : []));
+    // Unlocking needs the PDF's password only when it has one
+    const unlock = chosen.some(
+        (option) =>
+            option?.action.name === 'pdf_unlock' &&
+            [undefined, '', HIDDEN].includes(option.settings.currentPassword as string),
     );
     // A web lookup or short link: its input is an address, asked for until it is one
     const address = Boolean(chosen[0]?.action.tool?.server);
@@ -161,7 +159,7 @@ export function PlanCard({
                                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                                     {settingsText(pick)}
                                 </p>
-                                {pick.action.tool && open && (
+                                {(pick.action.tool || pick.action.secretKeys) && open && (
                                     <ToolSettings
                                         option={pick}
                                         disabled={busy}
@@ -265,6 +263,12 @@ export function PlanCard({
                             Fill in {missing.join(', ')} under Change settings to run it.
                         </span>
                     )}
+                    {unlock && ready && elsewhere < 0 && (
+                        <span className="text-xs text-slate-600 dark:text-slate-400">
+                            Enter the PDF’s password under Change settings, or leave it empty if it
+                            opens without one.
+                        </span>
+                    )}
                     {!ready && !missing.length && elsewhere < 0 && (
                         <span className="text-xs text-slate-600 dark:text-slate-400">
                             {!chosen.every(Boolean)
@@ -312,12 +316,16 @@ function ToolSettings({
     onChange: (settings: Args) => void;
 }) {
     const { action, settings } = option;
-    const { required = [], schema = {} } = action.tool ?? {};
-    // Open from the start when a required value is missing; typing it in doesn't close it
-    const [startOpen] = useState(() => missingRequired(settings, required, schema).length > 0);
+    const secret = new Set(secretKeysOf(action));
+    // Open from the start when a required value or a file's password is missing; typing it in
+    // doesn't close it
+    const [startOpen] = useState(
+        () =>
+            missingOf(option).length > 0 ||
+            (!action.tool && [...secret].some((k) => !settings[k] || settings[k] === HIDDEN)),
+    );
     const params = Object.entries(action.parameters.properties);
     if (!params.length) return null;
-    const secret = new Set(action.tool?.secretKeys);
     const set = (key: string, value: string | number) => onChange({ ...settings, [key]: value });
     return (
         <details className="group mt-1.5" open={startOpen || undefined}>
@@ -344,8 +352,9 @@ function ToolSettings({
                             <SecretBox
                                 key={key}
                                 label={label}
-                                value={String(value)}
+                                value={value === HIDDEN ? '' : String(value)}
                                 placeholder={label}
+                                className="sm:col-span-2"
                                 onChange={(next) => set(key, next)}
                             />
                         );

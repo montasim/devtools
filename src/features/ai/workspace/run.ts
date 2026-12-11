@@ -14,6 +14,7 @@ import {
 import { inspectPdf } from '@/features/pdf/pdf-inspection';
 import { pdfToMarkdown } from '@/features/pdf/pdf-markdown';
 import { processPdfPages } from '@/features/pdf/pdf-page-operations';
+import { PDF_PRIVACY_TASKS, type PdfPrivacyTask } from '@/features/pdf/pdf-privacy';
 import {
     defaultsForPdf,
     EDIT_PDF,
@@ -24,6 +25,7 @@ import {
     sanitizeSettings,
     type PdfWorkflow,
 } from '@/features/pdf/pdf-workflows';
+import { runPdfPrivacy } from '@/features/security/components/local-file-page';
 
 /** What a step leaves behind: files to pass on or download, and any text it reports. */
 export interface Output {
@@ -57,10 +59,22 @@ const PAGE_ONLY_PDF: readonly PdfWorkflow[] = [
     'word-to-markdown',
 ];
 
+type PdfPasswordTask = Exclude<PdfPrivacyTask, 'pdf-metadata'>;
+/** The password tasks; Remove metadata (also a privacy task) has its own step below. */
+const isPdfPassword = (task: string): task is PdfPasswordTask =>
+    task !== 'pdf-metadata' && (PDF_PRIVACY_TASKS as readonly string[]).includes(task);
+const PASSWORD_DONE: Record<PdfPasswordTask, string> = {
+    'pdf-protect': 'Protected: the PDF asks for its password when opened',
+    'pdf-unlock': 'Unlocked: no password or restrictions',
+    'pdf-change-password': 'Password changed',
+    'pdf-restrict': 'Permissions restricted',
+};
+
 /** Can the chat run this action itself? */
 export function runsInChat(action: Action) {
     const { task } = action;
     if (action.tool) return !action.tool.pageOnly;
+    if (isPdfPassword(task)) return true;
     if (isImageWorkflow(task)) return !PAGE_ONLY_IMAGE.includes(imageWorkflowSlug(task));
     if (isPdfWorkflow(task)) return !PAGE_ONLY_PDF.includes(pdfWorkflowSlug(task));
     return task === 'pdf-metadata';
@@ -91,6 +105,23 @@ export async function runAction(
                 (job.details && job.details.length > 1 ? job.details.join('\n') : undefined),
             empty: Boolean(job.empty),
         };
+    }
+    if (isPdfPassword(task)) {
+        const value = (key: string) => String(settings[key] ?? action.defaults[key] ?? '');
+        const file = await runPdfPrivacy(
+            task,
+            files[0],
+            {
+                currentPassword: value('currentPassword'),
+                newPassword: value('newPassword'),
+                ownerPassword: value('ownerPassword'),
+                copy: value('copy') !== 'Off',
+                edit: value('edit') !== 'Off',
+                print: value('print') !== 'Off',
+            },
+            signal,
+        );
+        return { summary: PASSWORD_DONE[task], files: [file] };
     }
     if (isPdfWorkflow(task)) {
         const slug = pdfWorkflowSlug(task);
