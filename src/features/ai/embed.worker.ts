@@ -96,11 +96,13 @@ self.onmessage = async ({ data }: MessageEvent<WorkerIn>) => {
             post({ type: 'examples-ready' });
         } else if (data.type === 'match') {
             const q = await embed([data.text]);
+            const tokens = (await load()).tokenizer(data.text).input_ids.dims.at(-1) ?? 0;
             const scores = new Float32Array(examples.length / DIM);
             for (let row = 0; row < scores.length; row++) scores[row] = dot(q, examples, row * DIM);
-            self.postMessage({ type: 'scores', seq: data.seq, scores } satisfies WorkerOut, [
-                scores.buffer,
-            ]);
+            self.postMessage(
+                { type: 'scores', seq: data.seq, scores, tokens } satisfies WorkerOut,
+                [scores.buffer],
+            );
         } else if (data.type === 'embed') {
             const rows = await vectorsOf(data.texts);
             const flat = new Float32Array(rows.length * DIM);

@@ -285,3 +285,72 @@
         }
     }
 }
+
+/* AI Workspace waiting cards: a lens passes over tool cards, the request's words light in turn */
+.think-art rect {
+    fill: var(--color-slate-100);
+    stroke: var(--color-slate-300);
+    stroke-width: 1;
+}
+.think-art .think-lens {
+    fill: none;
+    stroke: var(--color-brand-600);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+:where(.dark) .think-art rect {
+    fill: color-mix(in oklch, white 6%, transparent);
+    stroke: color-mix(in oklch, white 18%, transparent);
+}
+:where(.dark) .think-art .think-lens {
+    stroke: var(--color-brand-300);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .think-lens {
+        animation: think-lens 2.4s ease-in-out infinite;
+    }
+    .think-card {
+        animation: think-card 2.4s ease-in-out infinite;
+    }
+    .think-words span {
+        animation: think-word var(--think-total, 3s) ease-in-out infinite;
+    }
+    .think-swap {
+        animation: ws-fade 0.35s ease-out;
+    }
+    .think-bar {
+        animation: think-bar 1.2s ease-in-out infinite;
+    }
+    @keyframes think-lens {
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+        50% {
+            transform: translateX(28px);
+        }
+    }
+    @keyframes think-card {
+        0%,
+        100% {
+            fill: var(--color-slate-100);
+        }
+        30% {
+            fill: color-mix(in oklch, var(--color-brand-500) 25%, transparent);
+        }
+    }
+    @keyframes think-word {
+        0%,
+        100% {
+            color: inherit;
+        }
+        8% {
+            color: var(--color-brand-600);
+        }
+    }
+    @keyframes think-bar {
+        50% {
+            opacity: 0.4;
+        }
+    }
+}
