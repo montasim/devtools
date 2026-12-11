@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ArrowRight01Icon,
     Cancel01Icon,
@@ -26,7 +26,9 @@ import { downloadFile } from '@/features/security/components/local-file-page';
 import { BarSelect, SecretBox } from '@/features/security/components/security-ui';
 import { cn } from '@/lib/utils';
 
-import { HIDDEN, type Message, type PlannedStep } from '../chats';
+import { useExampleIndex } from '@/features/ai/semantic-search';
+
+import { HIDDEN, type Message, type PlannedStep, type ReplyStats } from '../chats';
 import { isTextFile } from '../route';
 import { runsInChat } from '../run';
 
@@ -505,5 +507,181 @@ export function AttachmentTile({ file, onRemove }: { file: File; onRemove: () =>
                 <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2.5} />
             </button>
         </span>
+    );
+}
+
+/** "2:41:07 PM" today, "Dec 10, 2:41:07 PM" before. */
+function timeLabel(at: number) {
+    const date = new Date(at);
+    const today = date.toDateString() === new Date().toDateString();
+    return date.toLocaleString(undefined, {
+        ...(today ? {} : { month: 'short', day: 'numeric' }),
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+    });
+}
+
+/** Under each message: when it came, and Copy for words (results have their own). */
+const seconds = (ms: number) =>
+    ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+
+export function MessageMeta({
+    at,
+    stats,
+    copy,
+}: {
+    at?: number;
+    stats?: ReplyStats;
+    copy?: string;
+}) {
+    if (!at && !copy) return null;
+    return (
+        <div className="-mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+            {at && (
+                <time dateTime={new Date(at).toISOString()} title={new Date(at).toLocaleString()}>
+                    {timeLabel(at)}
+                </time>
+            )}
+            {stats && (
+                <span
+                    className="tabular-nums"
+                    title={
+                        stats.tokens
+                            ? `Took ${seconds(stats.ms)}. The on-device model read ${stats.tokens} tokens of your request; nothing was sent anywhere.`
+                            : `Took ${seconds(stats.ms)}, on this device.`
+                    }
+                >
+                    · {seconds(stats.ms)}
+                    {stats.tokens ? ` · ${stats.tokens} tokens` : ''}
+                </span>
+            )}
+            {copy && <CopyChip text={copy} what="the message" variant="ghost" className="-my-1" />}
+        </div>
+    );
+}
+
+/** What the chat does while it reads a request, in the order it does it. */
+const READING = [
+    'Reading your request',
+    'Comparing it with how people ask for each tool',
+    'Picking the closest tools',
+    'Reading the settings you gave',
+];
+const TIPS = [
+    'Tip: join steps with “then”: rotate it, then compress it.',
+    'Tip: give settings in your words: “resize to 800 wide”.',
+    'Tip: a pick you correct twice is proposed first next time.',
+    'Tip: paste the text right after what to do with it.',
+];
+
+/** A changing value every `ms`, from 0 (for the waiting cards). */
+function useTick(ms: number) {
+    const [tick, setTick] = useState(0);
+    useEffect(() => {
+        const timer = setInterval(() => setTick((t) => t + 1), ms);
+        return () => clearInterval(timer);
+    }, [ms]);
+    return tick;
+}
+
+/** Tool cards with a lens passing over them: the chat looking for the right one. */
+function SearchArt() {
+    return (
+        <svg viewBox="0 0 48 32" className="think-art h-8 w-12 shrink-0" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+                <rect
+                    key={i}
+                    className="think-card"
+                    style={{ animationDelay: `${i * 0.4}s` }}
+                    x={4 + i * 14}
+                    y={10}
+                    width={11}
+                    height={14}
+                    rx={2.5}
+                />
+            ))}
+            <g className="think-lens">
+                <circle cx={10} cy={14} r={6} />
+                <path d="M14.5 18.5 19 23" />
+            </g>
+        </svg>
+    );
+}
+
+/** While the request is read: what it is doing now, the request's words lit in turn, and a tip. */
+export function ThinkingCard({ request }: { request: string }) {
+    const tick = useTick(1400);
+    const examples = useExampleIndex();
+    const words = request.split(/\s+/).filter(Boolean).slice(0, 30);
+    const doing =
+        examples.status === 'building'
+            ? `Learning how people ask for each tool, the first time only · ${Math.round(examples.progress * 100)}%`
+            : READING[Math.min(tick, READING.length - 1)];
+    return (
+        <li className={CARD_BOX} aria-busy="true">
+            <div className="flex items-center gap-3">
+                <SearchArt />
+                <p
+                    key={doing}
+                    className="think-swap text-sm text-slate-700 dark:text-slate-200"
+                    role="status"
+                >
+                    {doing}…
+                </p>
+            </div>
+            {words.length > 0 && (
+                <p
+                    className="think-words line-clamp-2 text-xs text-slate-500 dark:text-slate-400"
+                    style={
+                        { '--think-total': `${words.length * 0.15 + 0.6}s` } as React.CSSProperties
+                    }
+                >
+                    {words.map((word, index) => (
+                        <span key={index} style={{ animationDelay: `${index * 0.15}s` }}>
+                            {word}{' '}
+                        </span>
+                    ))}
+                </p>
+            )}
+            <p key={tick >> 2} className="think-swap text-xs text-slate-500 dark:text-slate-400">
+                {TIPS[(tick >> 2) % TIPS.length]}
+            </p>
+        </li>
+    );
+}
+
+/** While an action runs: which one, which step, how long so far. */
+export function WorkingCard({ step, of, label }: { step: number; of: number; label: string }) {
+    const seconds = useTick(1000);
+    return (
+        <div className={CARD_BOX} aria-busy="true">
+            <div className="flex items-center gap-3">
+                <SearchArt />
+                <div className="min-w-0">
+                    <p className="text-sm text-slate-700 dark:text-slate-200" role="status">
+                        {of > 1 ? `Step ${step + 1} of ${of}: ` : ''}
+                        {label}…
+                    </p>
+                    <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                        {seconds < 2 ? 'Starting' : `${seconds} s, on this device`}
+                    </p>
+                </div>
+            </div>
+            {of > 1 && (
+                <div className="flex gap-1" aria-hidden="true">
+                    {Array.from({ length: of }, (_, i) => (
+                        <span
+                            key={i}
+                            className={cn(
+                                'h-1 flex-1 rounded-full bg-slate-200 dark:bg-white/10',
+                                i < step && 'bg-brand-500 dark:bg-brand-400',
+                                i === step && 'think-bar bg-brand-300 dark:bg-brand-500/60',
+                            )}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }
