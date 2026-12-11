@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ModelProgress, useModelAction } from '@/features/ai/model-download';
+import { SearchSelect } from '@/components/ui/search-select';
+import { useModelAction } from '@/features/ai/model-download';
 import { useModel } from '@/features/ai/models';
 import {
     browserCan,
@@ -12,6 +13,7 @@ import {
     LANGUAGES,
     translate,
     translateIssue,
+    translationSummary,
 } from '@/features/ai/translate';
 import {
     ResultActions,
@@ -72,11 +74,10 @@ export default function TranslateText({ operation }: { operation: Operation }) {
     const go = () =>
         run(async (): Promise<Report> => {
             const done = await translate(text, { from, to, engine });
-            const by = done.by === 'browser' ? 'the browser’s translator' : 'M2M100 on this device';
             return {
                 title: 'Translation',
                 text: done.text,
-                summary: `${LANGUAGES[done.from]} → ${LANGUAGES[done.to]}, by ${by}`,
+                summary: translationSummary(done),
                 cards: [{ label: LANGUAGES[done.to], text: done.text }],
             };
         });
@@ -94,13 +95,22 @@ export default function TranslateText({ operation }: { operation: Operation }) {
                         data-guide="translate-settings"
                         className="flex min-w-0 flex-wrap items-center gap-2"
                     >
-                        <BarSelect
+                        <SearchSelect
                             label="From"
                             value={from}
                             onChange={change(setFrom)}
-                            options={[{ value: 'auto', label: 'Detect' }, ...NAMES]}
+                            options={[{ value: 'auto' as const, label: 'Detect' }, ...NAMES]}
+                            placeholder="Search languages…"
+                            empty="No such language"
                         />
-                        <BarSelect label="To" value={to} onChange={change(setTo)} options={NAMES} />
+                        <SearchSelect
+                            label="To"
+                            value={to}
+                            onChange={change(setTo)}
+                            options={NAMES}
+                            placeholder="Search languages…"
+                            empty="No such language"
+                        />
                         <BarSelect
                             label="Engine"
                             value={engine}
@@ -145,11 +155,6 @@ export default function TranslateText({ operation }: { operation: Operation }) {
                         </div>
                     ) : busy ? (
                         <div className="flex min-h-0 flex-1 flex-col">
-                            {model.downloading && (
-                                <div className="px-4 pt-3">
-                                    <ModelProgress id="translate" name="translation" />
-                                </div>
-                            )}
                             <WorkSkeleton
                                 kind="report"
                                 label={

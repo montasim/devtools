@@ -3,7 +3,7 @@
  * else the downloaded M2M100 model (models.ts `translate`). The page and the AI Workspace both run
  * this. Nothing is sent anywhere.
  */
-import { onDevice, runModel, useModels } from './models';
+import { checkModel, onDevice, runModel, useModels } from './models';
 
 /** Languages both engines know (BCP 47 for the browser, the same codes for M2M100). */
 export const LANGUAGES = {
@@ -115,7 +115,15 @@ export interface Translation {
     to: Language;
     /** Which engine translated it. */
     by: 'browser' | 'model';
+    /** From was Detect, the browser couldn't detect, and English was taken. */
+    assumed?: boolean;
 }
+
+/** "English → German, by M2M100", for the page and the chat. */
+export const translationSummary = (done: Translation) =>
+    `${LANGUAGES[done.from]}${done.assumed ? ' (assumed)' : ''} → ${LANGUAGES[done.to]}, by ${
+        done.by === 'browser' ? 'the browser’s translator' : 'M2M100 on this device'
+    }`;
 
 /** Why the text can't be translated as it is ('' when it can). */
 export function translateIssue(text: string, from: Language | 'auto', to: Language) {
@@ -136,7 +144,10 @@ export async function translate(
 ): Promise<Translation> {
     const issue = translateIssue(text, from, to);
     if (issue) throw new Error(issue);
-    const source = from === 'auto' ? await detectLanguage(text) : from;
+    const detected = from === 'auto' ? await detectLanguage(text) : from;
+    // Without a detector, Latin-script text going into another language is most often English
+    const assumed = !detected && to !== 'en' && /^[\p{Script=Latin}\P{L}]*$/u.test(text);
+    const source = detected ?? (assumed ? 'en' : null);
     if (!source)
         throw new Error(
             'This browser can’t tell which language the text is in: pick it under From.',
@@ -152,7 +163,7 @@ export async function translate(
             const lines = await Promise.all(
                 text.split('\n').map((line) => (line.trim() ? translator.translate(line) : line)),
             );
-            return { text: lines.join('\n'), from: source, to, by: 'browser' };
+            return { text: lines.join('\n'), from: source, to, by: 'browser', assumed };
         } finally {
             translator.destroy?.();
         }
@@ -161,6 +172,7 @@ export async function translate(
         throw new Error(
             `This browser can’t translate ${LANGUAGES[source]} to ${LANGUAGES[to]} on the device. Set Engine to Automatic or Downloaded model.`,
         );
+    if (!allowDownload) await checkModel('translate'); // a fresh page hasn't looked in the cache yet
     if (!allowDownload && !onDevice(useModels.getState().models.translate.status))
         throw new Error(
             'This needs the translation model (M2M100), which isn’t on this device yet. Download it with Open in tool, or in Settings → On-device AI models.',
@@ -181,5 +193,5 @@ export async function translate(
         }
         out.push(line);
     }
-    return { text: out.join('\n'), from: source, to, by: 'model' };
+    return { text: out.join('\n'), from: source, to, by: 'model', assumed };
 }

@@ -15,6 +15,7 @@ import {
     LANGUAGE_CODES,
     LANGUAGES,
     translate,
+    translationSummary,
 } from '@/features/ai/translate';
 import type { Endpoint } from '@/features/api/endpoint';
 import { deviceInfo, deviceText } from '@/features/developer/device-info';
@@ -118,12 +119,7 @@ const translateEndpoint: Endpoint = {
             },
             { allowDownload: false },
         );
-        const by = done.by === 'browser' ? 'the browser’s translator' : 'M2M100';
-        return textResult(
-            done.text,
-            'translation.txt',
-            `${LANGUAGES[done.from]} → ${LANGUAGES[done.to]}, by ${by}`,
-        );
+        return textResult(done.text, 'translation.txt', translationSummary(done));
     },
     shape: () => ({}),
     example: {
