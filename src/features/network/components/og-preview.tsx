@@ -229,7 +229,7 @@ export function OgChatView({ data }: ChatViewProps<Result>) {
 }
 
 function reportText(r: Result) {
-    const checks = metaChecks(result.meta, result.image ?? undefined);
+    const checks = metaChecks(r.meta, r.image ?? undefined);
     return [
         r.meta.url,
         '',
