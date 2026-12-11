@@ -13,6 +13,7 @@ import { useCopy } from '@/hooks/use-copy';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { useHandedInput } from '@/features/library/paste-input';
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
@@ -74,6 +75,8 @@ export default function ColorPalette({ operation }: { operation: Operation }) {
             }),
         [palette],
     );
+
+    useHandedInput(operation.initialInput, hex, (value) => setHex(value.trim()));
 
     const { publish } = operation;
     useEffect(() => {
