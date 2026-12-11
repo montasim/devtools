@@ -159,6 +159,12 @@ export function SettingsPage() {
 
 const noop = () => () => {};
 
+/** Where a model works outside the tool pages (AI_USES lists those): search and the chat. */
+const APP_USES: Partial<Record<StatsModel, string[]>> = {
+    search: ['Search (⌘K)', 'AI Workspace'],
+    voice: ['Search (⌘K)', 'AI Workspace'],
+};
+
 /** The AI Workspace learning from this browser's own picks: the switch, and Clear with the count. */
 function LearntPicks() {
     // Read from localStorage on each render (bump re-renders); the server render shows skeletons
@@ -369,9 +375,26 @@ function ModelRow({
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                     Used in{' '}
+                    {APP_USES[stats]?.map((place, i) => (
+                        <Fragment key={place}>
+                            {i > 0 && ', '}
+                            {place === 'AI Workspace' ? (
+                                <Link
+                                    to="/ai-workspace"
+                                    className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                                >
+                                    {place}
+                                </Link>
+                            ) : (
+                                <span className="font-medium text-slate-800 dark:text-slate-100">
+                                    {place}
+                                </span>
+                            )}
+                        </Fragment>
+                    ))}
                     {uses.map((task, i) => (
                         <Fragment key={task}>
-                            {i > 0 && ', '}
+                            {(i > 0 || !!APP_USES[stats]) && ', '}
                             <Link
                                 {...taskLink(task)}
                                 className="font-medium text-brand-700 hover:underline dark:text-brand-300"
