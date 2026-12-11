@@ -1,4 +1,5 @@
 import type { Args } from '@/features/ai/file-commands/settings';
+import type { ResultView } from '@/features/json/tasks/run-task';
 
 /** One proposed step: its request text, MiniLM's closest actions by name, and the one picked. */
 export interface PlannedStep {
@@ -50,6 +51,8 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           language?: string;
           /** It held a secret: shown once, never saved. */
           secret?: boolean;
+          /** Tool results: the tool page's own view of it (compare, table, tree, report…). */
+          view?: ResultView;
       }
     | {
           id: string;
@@ -149,8 +152,15 @@ export function withoutSecrets(chat: Chat, secrets: ReadonlySet<string>): Chat {
                     })),
                 };
             return m.secret
-                ? { ...m, text: HIDDEN, files: [] }
-                : { ...m, text: m.text && hide(m.text) };
+                ? { ...m, text: HIDDEN, files: [], view: undefined }
+                : {
+                      ...m,
+                      text: m.text && hide(m.text),
+                      // A view can't be partly hidden: one showing a secret isn't kept
+                      view: values.some((v) => JSON.stringify(m.view ?? '').includes(v))
+                          ? undefined
+                          : m.view,
+                  };
         }),
     };
 }

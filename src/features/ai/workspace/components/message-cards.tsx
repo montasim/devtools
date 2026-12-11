@@ -19,6 +19,8 @@ import { toolActionByName } from '@/features/ai/tool-commands/tool-actions';
 import { sizeLabel } from '@/features/image/image';
 import { useImageUrl } from '@/features/image/image-viewer';
 import { DownloadButton } from '@/features/json/components/download-button';
+import { ResultContent } from '@/features/json/components/result/result-content';
+import { DEFAULT_OPTIONS } from '@/features/json/tasks/options';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
@@ -485,6 +487,10 @@ export function ResultCard({
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                     Hidden: secrets aren’t kept in the chat history. Ask again for a new one.
                 </p>
+            ) : message.view ? (
+                <div className="chat-view max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
+                    <ResultContent view={message.view} options={DEFAULT_OPTIONS} wrap />
+                </div>
             ) : (
                 message.text && (
                     <pre

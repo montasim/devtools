@@ -453,6 +453,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     text: output.text,
                     language: output.language,
                     secret: output.secret,
+                    view: output.view,
                     stats: took(),
                 });
             }

@@ -6,6 +6,7 @@
  * 93.0% (tool bench, kind bonus).
  */
 import type { Action } from '@/features/ai/file-commands/actions';
+import type { ResultView } from '@/features/json/tasks/run-task';
 import { decide, type Cutoffs } from '@/features/ai/answers';
 import {
     answerFields,
@@ -109,6 +110,8 @@ export interface ToolOutput {
     language?: string;
     /** It holds a secret: shown once, never saved. */
     secret?: boolean;
+    /** The tool page's own view of the result, shown the same way in the chat. */
+    view?: ResultView;
 }
 
 /** Label: value lines for a result that has no text of its own (calculators, analyses). */
@@ -193,5 +196,6 @@ export async function runToolAction(
         files: [file],
         text: file.type.startsWith('image/') ? undefined : text,
         language,
+        view: file.type.startsWith('image/') ? undefined : result.view,
     };
 }
