@@ -4,6 +4,7 @@ import { textFile, type PdfOutput } from './pdf-workflow-io';
 
 export interface TextLine {
     text: string;
+    /** Type size in points; 0 when unknown (text read from a scan), which reads as body text. */
     size: number;
     /** Distance from the previous line on the same page, in points (0 for a page's first line). */
     gap: number;
@@ -19,6 +20,7 @@ const NUMBERED = /^\d{1,3}[.)]\s/;
 export function linesToMarkdown(pages: TextLine[][]) {
     const weights = new Map<number, number>();
     for (const line of pages.flat()) {
+        if (!line.size) continue;
         const size = Math.round(line.size);
         weights.set(size, (weights.get(size) ?? 0) + line.text.length);
     }
@@ -34,7 +36,7 @@ export function linesToMarkdown(pages: TextLine[][]) {
         for (const { text, size, gap } of page) {
             const line = text.trim();
             if (!line) continue;
-            const ratio = size / body;
+            const ratio = size ? size / body : 1;
             const level =
                 line.length <= 120
                     ? ratio >= 1.6
@@ -71,10 +73,22 @@ export function linesToMarkdown(pages: TextLine[][]) {
         .trim();
 }
 
+/** Text of scanned pages by index (0-based), or undefined when they can't be read here. */
+export type ReadScans = (indexes: number[]) => Promise<Map<number, string> | undefined>;
+
+/** Lines of text read from a scan: blank lines start new paragraphs. */
+const scanLines = (text: string): TextLine[] =>
+    text.split('\n').map((line, i, all) => ({
+        text: line,
+        size: 0,
+        gap: i && !all[i - 1].trim() ? 1 : 0,
+    }));
+
 export async function pdfToMarkdown(
     file: File,
     password: string,
     signal: AbortSignal,
+    readScans?: ReadScans,
 ): Promise<PdfOutput> {
     const doc = await openPdf(new Uint8Array(await file.arrayBuffer()), password || undefined);
     try {
@@ -112,15 +126,31 @@ export async function pdfToMarkdown(
             pages.push(lines);
             page.cleanup();
         }
+        const scanned = pages.flatMap((lines, index) =>
+            lines.some((line) => line.text.trim()) ? [] : [index],
+        );
+        const read = scanned.length ? await readScans?.(scanned) : undefined;
+        for (const [index, text] of read ?? []) pages[index] = scanLines(text);
         const markdown = linesToMarkdown(pages);
+        const scans = read ? 0 : scanned.length;
         if (!markdown)
             return {
                 summary: 'No text layer found. Scanned pages need OCR first.',
                 empty: true,
+                scans,
             };
         const stem = file.name.replace(/\.[^.]+$/, '') || 'document';
+        const plural = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? one : many);
         return {
-            summary: doc.numPages + (doc.numPages === 1 ? ' page' : ' pages') + ' converted',
+            scans,
+            summary:
+                plural(doc.numPages, 'page', 'pages') +
+                ' converted' +
+                (read
+                    ? `; ${plural(scanned.length, 'scan', 'scans')} read on this device`
+                    : scans
+                      ? `; ${plural(scans, 'scanned page has', 'scanned pages have')} no text yet`
+                      : ''),
             text: markdown,
             files: [textFile(markdown + '\n', stem + '.md', 'text/markdown')],
         };

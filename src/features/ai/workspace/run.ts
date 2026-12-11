@@ -88,29 +88,6 @@ const PASSWORD_DONE: Record<PdfPasswordTask, string> = {
     'pdf-restrict': 'Permissions restricted',
 };
 
-/**
- * A PDF's scanned pages (no text layer). With the OCR model on this device the chat reads them,
- * and returns every page as text; without it, it only counts them: the download is the person's
- * choice on PDF to text, where its size and license are shown.
- */
-async function readScans(pdf: File, signal: AbortSignal) {
-    const { extractPdfTextPages, readScannedPages } =
-        await import('@/features/text-files/file-text');
-    const pages = await extractPdfTextPages(pdf, undefined, signal);
-    const scans = pages.filter((page) => !page).length;
-    await checkModel('ocria');
-    if (!scans || !onDevice(useModels.getState().models.ocria.status)) return { scans };
-    const all = await readScannedPages(pdf, pages, () => {}, signal);
-    const text = all.filter(Boolean).join('\n\n');
-    const stem = pdf.name.replace(/\.[^.]+$/, '') || 'document';
-    return {
-        scans: 0,
-        summary: `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}: ${scans} read from scans on this device`,
-        text,
-        files: [new File([text + '\n'], stem + '.txt', { type: 'text/plain' })],
-    };
-}
-
 /** Can the chat run this action itself? */
 export function runsInChat(action: Action) {
     const { task } = action;
@@ -173,18 +150,21 @@ export async function runAction(
         if (slug === 'watermark' && input.kind === 'Image' && !stamp)
             throw new Error('Attach the image to stamp together with the PDF, then ask again.');
         if (slug === 'to-markdown') {
-            const read = await readScans(pdfs[0], signal);
-            if (read.text !== undefined) return { ...read, text: read.text };
-            const output = await pdfToMarkdown(pdfs[0], '', signal);
+            // Scanned pages are read here only when the OCR model is already on this device: its
+            // download (size, license) is the person's choice on PDF to text.
+            const output = await pdfToMarkdown(pdfs[0], '', signal, async (indexes) => {
+                await checkModel('ocria');
+                if (!onDevice(useModels.getState().models.ocria.status)) return undefined;
+                const { readPdfPages } = await import('@/features/ai/ocria');
+                const bytes = new Uint8Array(await pdfs[0].arrayBuffer());
+                return readPdfPages(bytes, indexes, () => {}, signal);
+            });
             return {
-                summary:
-                    read.scans && !output.empty
-                        ? `${output.summary}; ${read.scans} scanned ${read.scans === 1 ? 'page has' : 'pages have'} no text yet`
-                        : output.summary,
+                summary: output.summary,
                 files: output.files ?? [],
                 text: output.text,
                 empty: output.empty,
-                scans: read.scans,
+                scans: output.scans,
             };
         }
         const output =
