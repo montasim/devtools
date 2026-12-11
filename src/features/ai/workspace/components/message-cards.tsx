@@ -102,23 +102,29 @@ export function PlanCard({
     );
     // A web lookup or short link: its input is an address, asked for until it is one
     const address = Boolean(chosen[0]?.action.tool?.server);
+    // A text-by-meaning task asked for without its text: the lines, asked for until given
+    const asksText = Boolean(chosen[0]?.action.tool?.asksText) && !message.files.length;
+    const first = message.inputs?.[0]?.trim() ?? '';
     const ready =
         chosen.every(Boolean) &&
         !missing.length &&
-        (!address || ADDRESS.test(message.inputs?.[0]?.trim() ?? ''));
+        (!address || ADDRESS.test(first)) &&
+        (!asksText || Boolean(first));
     const elsewhere = chosen.findIndex((option) => option && !runsInChat(option.action));
     return (
         <div className={cn(CARD_BOX, !open && 'opacity-80')}>
-            {(message.inputTyped || address) &&
+            {(message.inputTyped || address || asksText) &&
                 chosen[0]?.action.tool?.endpoint.input !== 'none' &&
                 (message.inputs?.length ? message.inputs : ['']).map((input, index) => (
                     <label key={index} className="grid gap-1">
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                             {address
                                 ? 'Address to look up'
-                                : message.guessed
-                                  ? 'Input (guessed from your message: check it)'
-                                  : 'Input, from your message'}
+                                : asksText && !message.inputTyped
+                                  ? 'Text to work on'
+                                  : message.guessed
+                                    ? 'Input (guessed from your message: check it)'
+                                    : 'Input, from your message'}
                         </span>
                         <textarea
                             value={input}

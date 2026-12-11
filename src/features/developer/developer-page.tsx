@@ -16,7 +16,6 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import { useIncomingFile } from '@/features/library/file-handoff';
-import { readUserAgent } from '@/features/network/ua';
 import { EVEN_SPLIT } from '@/features/security/components/layout';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
@@ -32,6 +31,7 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows, type ValueRow } from '@/features/utilities/components/kit';
 
+import { deviceInfo, deviceText } from './device-info';
 import { needsWorker, runDeveloper, type DeveloperOptions, type DeveloperResult } from './engine';
 import {
     fieldsFor,
@@ -348,45 +348,6 @@ function ReferencePage({ task, operation }: { task: DeveloperTask; operation: Op
     );
 }
 
-function deviceInfo(): ValueRow[] {
-    const agent = readUserAgent(navigator.userAgent);
-    const rows: Record<string, string | number> = {
-        Browser: [agent.browser, agent.version].filter(Boolean).join(' '),
-        Engine: agent.engine,
-        'Operating system': [agent.os, agent.osVersion].filter(Boolean).join(' '),
-        Device: agent.device,
-        'User agent': navigator.userAgent,
-        Language: navigator.language,
-        Platform: navigator.platform,
-        'Logical processors': navigator.hardwareConcurrency,
-        Display: screen.width + ' × ' + screen.height,
-        'Available display': screen.availWidth + ' × ' + screen.availHeight,
-        Viewport: innerWidth + ' × ' + innerHeight,
-        'Pixel ratio': devicePixelRatio,
-        'Color depth': screen.colorDepth + ' bits',
-        'Time zone': Intl.DateTimeFormat().resolvedOptions().timeZone,
-        Connection: navigator.onLine ? 'Online' : 'Offline',
-        'Secure context': isSecureContext ? 'Yes' : 'No',
-        'Cookies enabled': navigator.cookieEnabled ? 'Yes' : 'No',
-        'Touch points': navigator.maxTouchPoints,
-        'Web Workers': typeof Worker === 'function' ? 'Available' : 'Unavailable',
-        WebAssembly: typeof WebAssembly === 'object' ? 'Available' : 'Unavailable',
-        'Web Crypto': crypto.subtle ? 'Available' : 'Unavailable',
-        'Clipboard API': navigator.clipboard ? 'Available' : 'Unavailable',
-        'Camera / microphone API':
-            typeof navigator.mediaDevices?.getUserMedia === 'function'
-                ? 'Available'
-                : 'Unavailable',
-        'Preferred theme': matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark' : 'Light',
-        'Reduced motion': matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Yes' : 'No',
-    };
-    return Object.entries(rows).map(([label, value]) => ({
-        label,
-        value: String(value),
-        plain: true,
-    }));
-}
-
 function OneCard({
     title,
     children,
@@ -407,7 +368,7 @@ function OneCard({
 
 function BrowserInfo() {
     const [rows, setRows] = useState(deviceInfo);
-    const output = rows.map(({ label, value }) => label + ': ' + value).join('\n');
+    const output = deviceText(rows);
     useEffect(() => {
         const refresh = () => setRows(deviceInfo());
         for (const event of ['resize', 'online', 'offline'])

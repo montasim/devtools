@@ -12,6 +12,7 @@ import type { Action } from '@/features/ai/file-commands/actions';
 import type { Endpoint } from '@/features/api/endpoint';
 import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
 
+import { CHAT_ENDPOINTS } from './chat-actions';
 import { detect, type Kind } from './detect';
 import { paramOf, shownDefault, type SchemaOption } from './params';
 
@@ -31,6 +32,8 @@ export interface ToolMeta {
     pageOnly: boolean;
     /** Sends its input to the DevTools server, which looks it up on the web. */
     server: boolean;
+    /** Chat-only text task (chat-actions.ts): asked for without its text, the card asks for it. */
+    asksText?: boolean;
 }
 
 export const TOOL_PREFIX = 'tool:';
@@ -74,7 +77,7 @@ function kindsOf(e: Endpoint): Set<Kind> {
     return new Set(['url', 'html', 'code'].includes(kind) ? [kind, 'text'] : [kind]);
 }
 
-function actionOf(toolId: ToolId, e: Endpoint): Action {
+function actionOf(toolId: ToolId, e: Endpoint, chatOnly = false): Action {
     const id = `${toolId}/${e.slug}`;
     const schema = (z.toJSONSchema(e.options, { unrepresentable: 'any' }).properties ??
         {}) as Record<string, SchemaOption>;
@@ -128,6 +131,7 @@ function actionOf(toolId: ToolId, e: Endpoint): Action {
                 needed.some((k) => !(k in properties) || schema[k]?.type === 'object') ||
                 FILE_INPUT.test(e.inputAbout ?? ''),
             server: Boolean(e.example.live),
+            asksText: chatOnly && e.input !== 'none',
         },
     };
 }
@@ -143,6 +147,8 @@ export function loadToolActions(): Promise<readonly Action[]> {
                 .filter((e) => !e.example.live || LIVE_IN_CHAT.has(`${toolId}/${e.slug}`))
                 .map((e) => actionOf(toolId as ToolId, e)),
         );
+        for (const [toolId, list] of Object.entries(CHAT_ENDPOINTS))
+            for (const e of list ?? []) actions.push(actionOf(toolId as ToolId, e, true));
         for (const a of actions) byName.set(a.name, a);
         return actions;
     });
@@ -170,7 +176,7 @@ export function toolPool(
         if (inputs.length >= 2) return Boolean(t.endpoint.pair);
         if (t.endpoint.pair) return false;
         // A web lookup named without its address ("when does my ssl cert expire"): the card asks
-        if (kind === null) return takesNone || t.server;
+        if (kind === null) return takesNone || t.server || Boolean(t.asksText);
         const fits =
             t.endpoint.input !== 'none' && (anyKind || t.kinds.has(kind) || t.kinds.has('text'));
         // A guessed input may be part of the request ("what is 2+2*3"): every task stays, as measured
