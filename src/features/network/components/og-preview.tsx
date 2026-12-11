@@ -15,6 +15,9 @@ import { urlError } from '@/lib/validate';
 
 import { previewLink } from '../network.functions';
 import { metaChecks, type PageMeta } from '../og';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Band, Fact, Muted } from './facts';
 import { useHandedInput } from '@/features/library/paste-input';
 
@@ -76,7 +79,7 @@ function Mock({ app, children }: { app: string; children: ReactNode }) {
     );
 }
 
-function Previews({ m, onSize }: { m: PageMeta; onSize: (w: number, h: number) => void }) {
+export function Previews({ m, onSize }: { m: PageMeta; onSize: (w: number, h: number) => void }) {
     const host = hostOf(m.url);
     const box =
         'overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900';
@@ -172,8 +175,61 @@ function Previews({ m, onSize }: { m: PageMeta; onSize: (w: number, h: number) =
     );
 }
 
+/** The tags checked (with the image's real size once it loads), then every tag found. */
+export function Checklist({ r: result, size }: { r: Result; size: [number, number] | null }) {
+    const checks = metaChecks(result.meta, result.image ?? undefined);
+    return (
+        <>
+            <Band>Checklist</Band>
+            <div className="sec-cascade">
+                {checks.map((c) => (
+                    <Fact key={c.label} label={c.label} level={c.level}>
+                        <p className="text-sm break-words">{c.message}</p>
+                        {c.label === 'Image' && size && (
+                            <Muted>
+                                {size[0]} × {size[1]} px
+                                {size[0] < 600
+                                    ? ': under 600 px wide, so most apps show a small card.'
+                                    : ''}
+                            </Muted>
+                        )}
+                    </Fact>
+                ))}
+            </div>
+            <Band>Tags · {result.meta.tags.length}</Band>
+            {result.meta.tags.length ? (
+                <dl className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+                    {result.meta.tags.map((t, i) => (
+                        <div key={i} className="sec-row px-4 py-2">
+                            <dt className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                {t.key}
+                            </dt>
+                            <dd className="text-xs break-all">{t.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            ) : (
+                <p className="px-4 py-3 text-xs text-slate-500">No meta tags in the page’s head.</p>
+            )}
+        </>
+    );
+}
+
+/** The preview in the AI Workspace chat: the apps' previews, then the checklist and tags. */
+export function OgChatView({ data }: ChatViewProps<Result>) {
+    const [size, setSize] = useState<[number, number] | null>(null);
+    return (
+        <ChatFrame>
+            <div className="border-b border-slate-200 dark:border-white/10">
+                <Previews m={data.meta} onSize={(w, h) => setSize([w, h])} />
+            </div>
+            <Checklist r={data} size={size} />
+        </ChatFrame>
+    );
+}
+
 function reportText(r: Result) {
-    const checks = metaChecks(r.meta, r.image ?? undefined);
+    const checks = metaChecks(result.meta, result.image ?? undefined);
     return [
         r.meta.url,
         '',
@@ -226,7 +282,6 @@ export default function OgPreview({ operation }: { operation: Operation }) {
         );
     }, [publish, result]);
 
-    const checks = result ? metaChecks(result.meta, result.image ?? undefined) : [];
     return (
         <Card label="Link preview">
             <Bar
@@ -306,39 +361,7 @@ export default function OgPreview({ operation }: { operation: Operation }) {
                             aria-label="Tags"
                             className="min-w-0 border-slate-200 lg:overflow-y-auto lg:border-l dark:border-white/10"
                         >
-                            <Band>Checklist</Band>
-                            <div className="sec-cascade">
-                                {checks.map((c) => (
-                                    <Fact key={c.label} label={c.label} level={c.level}>
-                                        <p className="text-sm break-words">{c.message}</p>
-                                        {c.label === 'Image' && size && (
-                                            <Muted>
-                                                {size[0]} × {size[1]} px
-                                                {size[0] < 600
-                                                    ? ': under 600 px wide, so most apps show a small card.'
-                                                    : ''}
-                                            </Muted>
-                                        )}
-                                    </Fact>
-                                ))}
-                            </div>
-                            <Band>Tags · {result.meta.tags.length}</Band>
-                            {result.meta.tags.length ? (
-                                <dl className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
-                                    {result.meta.tags.map((t, i) => (
-                                        <div key={i} className="sec-row px-4 py-2">
-                                            <dt className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                                {t.key}
-                                            </dt>
-                                            <dd className="text-xs break-all">{t.value}</dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                            ) : (
-                                <p className="px-4 py-3 text-xs text-slate-500">
-                                    No meta tags in the page’s head.
-                                </p>
-                            )}
+                            <Checklist r={result} size={size} />
                         </aside>
                     </div>
                 )}

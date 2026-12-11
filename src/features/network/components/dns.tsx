@@ -15,6 +15,9 @@ import { cn } from '@/lib/utils';
 
 import { dnsQuery, type DnsInsights, readDns } from '../dns-insights';
 import { DNS_TYPES, type DnsType, lookupDns } from '../network.functions';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Fact, Muted, Tag } from './facts';
 import { hostError } from '@/lib/validate';
 import { useHandedInput } from '@/features/library/paste-input';
@@ -48,7 +51,7 @@ const ttl = (s?: number) =>
 
 type Result = Awaited<ReturnType<typeof lookupDns>>;
 /** The records read for a person: providers, mail policy, verifications, certificate rules. */
-function Summary({ info }: { info: DnsInsights }) {
+export function Summary({ info }: { info: DnsInsights }) {
     const { spf } = info;
     return (
         <div className="sec-cascade">
@@ -160,7 +163,7 @@ function Summary({ info }: { info: DnsInsights }) {
 }
 
 /** Every record, one dense row each; filter by type. */
-function Records({ result }: { result: Result }) {
+export function Records({ result }: { result: Result }) {
     const found = result.results.filter((r) => r.records.length);
     const missing = result.results.filter((r) => !r.records.length);
     const [filter, setFilter] = useState<'all' | DnsType>('all');
@@ -247,6 +250,41 @@ function Records({ result }: { result: Result }) {
                 )}
             </div>
         </>
+    );
+}
+
+/** A name no resolver knows, or one without the records asked for. */
+function NoRecords({ result }: { result: Result }) {
+    return !result.exists ? (
+        <div className="p-4">
+            <ToolError
+                message={`${result.name} doesn’t exist (NXDOMAIN): no resolver knows this name.`}
+            />
+        </div>
+    ) : (
+        <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            {result.name} exists, but has no {result.results.map((r) => r.type).join(', ')} records.
+        </p>
+    );
+}
+
+/** The lookup in the AI Workspace chat: what the records say, then every record. */
+export function DnsChatView({ data }: ChatViewProps<Result & { insights: DnsInsights | null }>) {
+    return (
+        <ChatFrame>
+            {!data.results.some((r) => r.records.length) ? (
+                <NoRecords result={data} />
+            ) : (
+                <>
+                    {data.insights && data.results.length > 1 && (
+                        <div className="border-b border-slate-200 dark:border-white/10">
+                            <Summary info={data.insights} />
+                        </div>
+                    )}
+                    <Records result={data} />
+                </>
+            )}
+        </ChatFrame>
     );
 }
 
@@ -375,17 +413,8 @@ export default function DnsLookup({ operation }: { operation: Operation }) {
                         Type a domain and press Look up. Records come from public resolvers
                         (Cloudflare 1.1.1.1, then Google 8.8.8.8), not from your network.
                     </Empty>
-                ) : !result.exists ? (
-                    <div className="p-4">
-                        <ToolError
-                            message={`${result.name} doesn’t exist (NXDOMAIN): no resolver knows this name.`}
-                        />
-                    </div>
                 ) : !anyFound ? (
-                    <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                        {result.name} exists, but has no{' '}
-                        {result.results.map((r) => r.type).join(', ')} records.
-                    </p>
+                    <NoRecords result={result} />
                 ) : (
                     <div
                         className={cn(

@@ -16,6 +16,9 @@ import { hostError } from '@/lib/validate';
 
 import { checkTls } from '../network.functions';
 import { expiryLevel, expiryWords, OLD_TLS, tlsLabel, trustWords } from '../tls';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Band, Fact, Muted, Tag } from './facts';
 import { useHandedInput } from '@/features/library/paste-input';
 
@@ -52,7 +55,21 @@ function reportText(r: Result, chain: DecodedCert[]) {
     return lines.join('\n');
 }
 
-function Summary({ r }: { r: Result }) {
+type Facts = Pick<
+    Result,
+    | 'host'
+    | 'daysLeft'
+    | 'validTo'
+    | 'trusted'
+    | 'trustError'
+    | 'hostnameMatch'
+    | 'hostnameError'
+    | 'protocol'
+    | 'cipher'
+    | 'versions'
+>;
+
+export function Summary({ r }: { r: Facts }) {
     const old = OLD_TLS.filter((v) => r.versions[v as keyof Result['versions']]);
     return (
         <div className="sec-cascade">
@@ -105,7 +122,15 @@ const key = (c: DecodedCert) =>
         .filter(Boolean)
         .join(' ');
 
-function Chain({ chain, pems, names }: { chain: DecodedCert[]; pems: string[]; names: string[] }) {
+export function Chain({
+    chain,
+    pems,
+    names,
+}: {
+    chain: DecodedCert[];
+    pems: string[];
+    names: string[];
+}) {
     return (
         <div className="sec-cascade">
             {chain.map((c, i) => {
@@ -133,6 +158,34 @@ function Chain({ chain, pems, names }: { chain: DecodedCert[]; pems: string[]; n
                 );
             })}
         </div>
+    );
+}
+
+/** The check in the AI Workspace chat: the facts, then the chain decoded as the page decodes it. */
+export function SslChatView({
+    data,
+}: ChatViewProps<Facts & { names: string[]; chain: { pem: string }[] }>) {
+    const [chain, setChain] = useState<DecodedCert[] | null>(null);
+    useEffect(() => {
+        let live = true;
+        void Promise.all(data.chain.map((c) => decodeCertificate(c.pem))).then(
+            (c) => live && setChain(c),
+        );
+        return () => {
+            live = false;
+        };
+    }, [data.chain]);
+    return (
+        <ChatFrame>
+            <div className="border-b border-slate-200 dark:border-white/10">
+                <Summary r={data} />
+            </div>
+            {chain ? (
+                <Chain chain={chain} pems={data.chain.map((c) => c.pem)} names={data.names} />
+            ) : (
+                <span className="sk m-4 block h-24 rounded-lg" />
+            )}
+        </ChatFrame>
     );
 }
 
