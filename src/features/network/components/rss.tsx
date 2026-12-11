@@ -323,6 +323,7 @@ function read(xml: string): { feed: Feed | null; error: string } {
 
 function Analyze({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('rss.text', '');
+    useHandedInput(operation.initialInput, text, setText);
     const input = useDeferredValue(text);
     const parsed = useMemo(() => (input.trim() ? read(input) : null), [input]);
     useReport(parsed?.feed ?? null, operation);

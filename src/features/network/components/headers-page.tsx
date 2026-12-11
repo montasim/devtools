@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { auditResponse, type HeaderGroup, KNOWN_COUNT, parseHeaders } from '../headers';
 import { statusTone } from './response-view';
 import { Scorecard } from './scorecard';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const ORDER: HeaderGroup[] = [
     'General',
@@ -28,6 +29,7 @@ const ORDER: HeaderGroup[] = [
 /** Paste raw headers (a request or a response): each explained; responses get a security scorecard. */
 export default function HeadersPage({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('headers.text', '');
+    useHandedInput(operation.initialInput, text, setText);
     const [group, setGroup] = useState<'all' | HeaderGroup>('all');
     const input = useDeferredValue(text);
     const parsed = useMemo(() => (input.trim() ? parseHeaders(input) : null), [input]);

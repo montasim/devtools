@@ -24,6 +24,7 @@ import {
     RANGE_COUNT,
 } from '../ip';
 import { myAddress } from '../network.functions';
+import { useHandedInput } from '@/features/library/paste-input';
 
 /** Fetches this visit's public address (the server sees it; the browser can't). */
 function MyIpButton({ onIp }: { onIp: (ip: string) => void }) {
@@ -65,6 +66,7 @@ const KIND_TONE = (pub: boolean) =>
 
 function Analyze({ operation }: { operation: Operation }) {
     const [input, setInput] = usePreference('ip.analyze', '');
+    useHandedInput(operation.initialInput, input, setInput);
     const ip = useMemo(() => (input.trim() ? parseIp(input) : null), [input]);
     const kind = ip ? kindOf(ip) : null;
     const rows = useMemo<ValueRow[]>(() => {
@@ -163,6 +165,7 @@ function Analyze({ operation }: { operation: Operation }) {
 
 function Cidr({ operation }: { operation: Operation }) {
     const [input, setInput] = usePreference('ip.cidr', '');
+    useHandedInput(operation.initialInput, input, setInput);
     const subnet = useMemo(() => (input.trim() ? parseSubnet(input) : null), [input]);
     const ok = subnet && !('error' in subnet) ? subnet : null;
     const rows = useMemo<ValueRow[]>(() => {

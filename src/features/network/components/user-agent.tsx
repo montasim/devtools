@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 
 import { readUserAgent, type TokenKind, uaTokens, type UserAgent } from '../ua';
 import { type Sample, SAMPLE_GROUPS, sampleMatches, SAMPLES } from '../ua-samples';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const DEVICE_ICON: Record<UserAgent['device'], IconSvgElement> = {
     Desktop: ComputerIcon,
@@ -248,6 +249,7 @@ function HintsCompare({ info, hints }: { info: UserAgent; hints: Hints }) {
 
 function Analyze({ operation }: { operation: Operation }) {
     const [ua, setUa] = usePreference('ua.text', '');
+    useHandedInput(operation.initialInput, ua, setUa);
     const mine = typeof navigator !== 'undefined' && ua.trim() === navigator.userAgent;
     const info = useMemo(() => (ua.trim() ? readUserAgent(ua.trim()) : null), [ua]);
     const hints = useClientHints(mine);
@@ -405,6 +407,7 @@ function Samples({ operation }: { operation: Operation }) {
             operation={operation}
             filename="user-agents.txt"
             card={card}
+            initialSearch={operation.initialInput}
         >
             {(items) => (
                 <div role="table" aria-label="User agents" className="text-xs">
