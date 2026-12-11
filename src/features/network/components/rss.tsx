@@ -31,6 +31,9 @@ import { cn } from '@/lib/utils';
 import { activity, cadence, type Feed, feedChecks, parseFeed } from '../feed';
 import { sendRequest } from '../network.functions';
 import { urlError } from '@/lib/validate';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { useHandedInput } from '@/features/library/paste-input';
 
 /** Feeds carry any URL: only web links become links. */
@@ -313,6 +316,28 @@ function FeedView({ feed }: { feed: Feed }) {
     );
 }
 
+type FeedData = Omit<Feed, 'updated' | 'items'> & {
+    updated: string | null;
+    items: (Omit<Feed['items'][number], 'date'> & { date: string | null })[];
+};
+
+/** The feed in the AI Workspace chat: the page's view of it, its dates read back from ISO. */
+export function RssChatView({ data }: ChatViewProps<FeedData>) {
+    const feed = useMemo<Feed>(
+        () => ({
+            ...data,
+            updated: data.updated ? new Date(data.updated) : null,
+            items: data.items.map((i) => ({ ...i, date: i.date ? new Date(i.date) : null })),
+        }),
+        [data],
+    );
+    return (
+        <ChatFrame>
+            <FeedView feed={feed} />
+        </ChatFrame>
+    );
+}
+
 function read(xml: string): { feed: Feed | null; error: string } {
     try {
         return { feed: parseFeed(xml), error: '' };
@@ -323,6 +348,7 @@ function read(xml: string): { feed: Feed | null; error: string } {
 
 function Analyze({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('rss.text', '');
+    useHandedInput(operation.initialInput, text, setText);
     const input = useDeferredValue(text);
     const parsed = useMemo(() => (input.trim() ? read(input) : null), [input]);
     useReport(parsed?.feed ?? null, operation);

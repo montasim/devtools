@@ -28,6 +28,10 @@ import { cn } from '@/lib/utils';
 
 import { readUserAgent, type TokenKind, uaTokens, type UserAgent } from '../ua';
 import { type Sample, SAMPLE_GROUPS, sampleMatches, SAMPLES } from '../ua-samples';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const DEVICE_ICON: Record<UserAgent['device'], IconSvgElement> = {
     Desktop: ComputerIcon,
@@ -246,8 +250,65 @@ function HintsCompare({ info, hints }: { info: UserAgent; hints: Hints }) {
     );
 }
 
+/** What the string names in tiles, what can't be trusted in it, then each part explained. */
+function UaReport({ ua, info, hints }: { ua: string; info: UserAgent; hints?: Hints | null }) {
+    const tiles = [
+        ['Browser', `${info.browser}`, info.version || '—', BrowserIcon],
+        ['Engine', info.engine, info.device === 'Bot' ? 'crawler' : 'renders the page', CpuIcon],
+        ['System', info.os || 'Unknown', info.osVersion || '—', ComputerIcon],
+        [
+            'Device',
+            info.device,
+            [info.brand, info.model].filter(Boolean).join(' ') || '—',
+            DEVICE_ICON[info.device],
+        ],
+    ] as const;
+    return (
+        <div className="@container">
+            <div className="sec-cascade grid grid-cols-2 gap-3 p-4 @2xl:grid-cols-4">
+                {tiles.map(([label, value, sub, icon]) => (
+                    <div
+                        key={label}
+                        className="sec-tile rounded-xl border border-slate-200 p-4 dark:border-white/10"
+                    >
+                        <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                            <HugeiconsIcon icon={icon} size={14} />
+                            {label}
+                        </p>
+                        <p className="mt-1.5 truncate text-lg font-semibold text-slate-900 dark:text-white">
+                            {value}
+                        </p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{sub}</p>
+                    </div>
+                ))}
+            </div>
+            {info.osNote && (
+                <p className="mx-4 -mt-1 mb-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+                    <HugeiconsIcon icon={AlertCircleIcon} size={14} className="mt-px shrink-0" />
+                    {info.osNote}
+                </p>
+            )}
+            {hints && <HintsCompare info={info} hints={hints} />}
+            <Anatomy ua={ua.trim()} />
+        </div>
+    );
+}
+
+/** The analysis in the AI Workspace chat, as the page shows it (client hints are this browser's own). */
+export function UaChatView({
+    data,
+    input,
+}: ChatViewProps<UserAgent & { tokens: { text: string }[] }>) {
+    return (
+        <ChatFrame>
+            <UaReport ua={input?.trim() || data.tokens.map((t) => t.text).join(' ')} info={data} />
+        </ChatFrame>
+    );
+}
+
 function Analyze({ operation }: { operation: Operation }) {
     const [ua, setUa] = usePreference('ua.text', '');
+    useHandedInput(operation.initialInput, ua, setUa);
     const mine = typeof navigator !== 'undefined' && ua.trim() === navigator.userAgent;
     const info = useMemo(() => (ua.trim() ? readUserAgent(ua.trim()) : null), [ua]);
     const hints = useClientHints(mine);
@@ -289,24 +350,6 @@ function Analyze({ operation }: { operation: Operation }) {
         publish(rows.length ? rowsReport([...rows, ...hintRows], ua.trim()) : undefined);
     }, [hints, publish, rows, ua]);
 
-    const tiles = info
-        ? ([
-              ['Browser', `${info.browser}`, info.version || '—', BrowserIcon],
-              [
-                  'Engine',
-                  info.engine,
-                  info.device === 'Bot' ? 'crawler' : 'renders the page',
-                  CpuIcon,
-              ],
-              ['System', info.os || 'Unknown', info.osVersion || '—', ComputerIcon],
-              [
-                  'Device',
-                  info.device,
-                  [info.brand, info.model].filter(Boolean).join(' ') || '—',
-                  DEVICE_ICON[info.device],
-              ],
-          ] as const)
-        : [];
     return (
         <Card label="User agent analyzer">
             <Bar
@@ -345,39 +388,7 @@ function Analyze({ operation }: { operation: Operation }) {
                         common browsers and bots to try.
                     </Empty>
                 ) : (
-                    <>
-                        <div className="sec-cascade grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
-                            {tiles.map(([label, value, sub, icon]) => (
-                                <div
-                                    key={label}
-                                    className="sec-tile rounded-xl border border-slate-200 p-4 dark:border-white/10"
-                                >
-                                    <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                        <HugeiconsIcon icon={icon} size={14} />
-                                        {label}
-                                    </p>
-                                    <p className="mt-1.5 truncate text-lg font-semibold text-slate-900 dark:text-white">
-                                        {value}
-                                    </p>
-                                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                                        {sub}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                        {info.osNote && (
-                            <p className="mx-4 -mt-1 mb-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-                                <HugeiconsIcon
-                                    icon={AlertCircleIcon}
-                                    size={14}
-                                    className="mt-px shrink-0"
-                                />
-                                {info.osNote}
-                            </p>
-                        )}
-                        {hints && <HintsCompare info={info} hints={hints} />}
-                        <Anatomy ua={ua.trim()} />
-                    </>
+                    <UaReport ua={ua.trim()} info={info} hints={hints} />
                 )}
             </Motion>
         </Card>
@@ -405,6 +416,7 @@ function Samples({ operation }: { operation: Operation }) {
             operation={operation}
             filename="user-agents.txt"
             card={card}
+            initialSearch={operation.initialInput}
         >
             {(items) => (
                 <div role="table" aria-label="User agents" className="text-xs">

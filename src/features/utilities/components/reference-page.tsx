@@ -79,6 +79,7 @@ export function GroupedReference<T>({
     operation,
     filename,
     card,
+    initialSearch,
     children,
 }: {
     label: string;
@@ -94,9 +95,11 @@ export function GroupedReference<T>({
     filename: string;
     /** The item in a save, share or download. */
     card: (item: T) => Omit<ReportCard, 'group'>;
+    /** A search handed in (the AI Workspace's Open in tool). */
+    initialSearch?: string;
     children: (items: T[], group: RefGroup) => ReactNode;
 }) {
-    const [search, setSearch] = useState('');
+    const [search, setSearch] = useState(initialSearch ?? '');
     const raw = useDeferredValue(search.trim());
     const query = raw.toLowerCase();
     const [group, setGroup] = useState('all');

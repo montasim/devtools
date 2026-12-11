@@ -24,6 +24,9 @@ import { cn } from '@/lib/utils';
 
 import { type CorsAsk, type CorsRow, judgeCors } from '../cors';
 import { checkCors, METHODS } from '../network.functions';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { statusTone } from './response-view';
 import { urlError } from '@/lib/validate';
 import { useHandedInput } from '@/features/library/paste-input';
@@ -169,6 +172,110 @@ function RawHeaders({ sides }: { sides: { title: string; side: Side }[] }) {
                 ))}
             </div>
         </section>
+    );
+}
+
+type Verdict = ReturnType<typeof judgeCors>;
+
+/** The verdict, what was asked against what was allowed, and the headers it was read from. */
+export function CorsReport({
+    ask,
+    verdict,
+    preflight,
+    actual,
+}: {
+    ask: CorsAsk;
+    verdict: Verdict;
+    preflight: Side | null;
+    actual: Side;
+}) {
+    if (verdict.failure)
+        return (
+            <div className="p-4">
+                <ToolError
+                    message={
+                        !actual.ok
+                            ? actual.error
+                            : preflight && !preflight.ok
+                              ? `The preflight failed: ${preflight.error}`
+                              : verdict.failure
+                    }
+                />
+            </div>
+        );
+    return (
+        <>
+            <div
+                className={cn(
+                    'flex items-center gap-3 px-4 py-3',
+                    verdict.allowed
+                        ? 'bg-brand-50 dark:bg-brand-500/10'
+                        : 'bg-rose-50 dark:bg-rose-500/10',
+                )}
+            >
+                <HugeiconsIcon
+                    icon={verdict.allowed ? CheckmarkCircle02Icon : CancelCircleIcon}
+                    size={22}
+                    className={
+                        verdict.allowed
+                            ? 'text-brand-600 dark:text-brand-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                    }
+                />
+                <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 dark:text-white">
+                        {verdict.allowed ? 'Allowed' : 'Blocked'}: {ask.method} from{' '}
+                        <span className="font-mono">{ask.origin}</span>
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                        {verdict.allowed
+                            ? 'A page on that origin can read the response.'
+                            : `${verdict.rows.filter((r) => r.level === 'bad').length} rule${verdict.rows.filter((r) => r.level === 'bad').length === 1 ? '' : 's'} below stop the browser from handing it over.`}{' '}
+                        {verdict.preflighted
+                            ? 'It sends a preflight first.'
+                            : 'A simple request: no preflight.'}
+                    </p>
+                </div>
+                {actual.ok && (
+                    <span
+                        className={cn(
+                            'ml-auto rounded-md px-2 py-0.5 font-mono text-xs ring-1 ring-inset',
+                            statusTone(actual.status),
+                        )}
+                    >
+                        {actual.status}
+                    </span>
+                )}
+            </div>
+            <Comparison rows={verdict.rows} />
+            <RawHeaders
+                sides={[
+                    ...(verdict.preflighted
+                        ? [{ title: 'Preflight (OPTIONS)', side: preflight! }]
+                        : []),
+                    {
+                        title: `Response (${ask.method === 'HEAD' ? 'HEAD' : 'GET'})`,
+                        side: actual,
+                    },
+                ]}
+            />
+        </>
+    );
+}
+
+/** The check in the AI Workspace chat, as the page shows it. */
+export function CorsChatView({
+    data,
+}: ChatViewProps<Verdict & { ask: CorsAsk; preflight: Side | null; actual: Side }>) {
+    return (
+        <ChatFrame>
+            <CorsReport
+                ask={data.ask}
+                verdict={data}
+                preflight={data.preflight}
+                actual={data.actual}
+            />
+        </ChatFrame>
     );
 }
 
@@ -357,18 +464,9 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                 >
                     {busy ? (
                         <WorkSkeleton kind="cors" label="Sending the preflight and the request…" />
-                    ) : error || verdict?.failure ? (
+                    ) : error ? (
                         <div className="p-4">
-                            <ToolError
-                                message={
-                                    error ||
-                                    (result && !result.data.actual.ok
-                                        ? result.data.actual.error
-                                        : result && !result.data.preflight.ok
-                                          ? `The preflight failed: ${result.data.preflight.error}`
-                                          : (verdict?.failure ?? ''))
-                                }
-                            />
+                            <ToolError message={error} />
                         </div>
                     ) : !result || !verdict ? (
                         <Empty
@@ -380,70 +478,12 @@ export default function CorsChecker({ operation }: { operation: Operation }) {
                             browser would.
                         </Empty>
                     ) : (
-                        <>
-                            <div
-                                className={cn(
-                                    'flex items-center gap-3 px-4 py-3',
-                                    verdict.allowed
-                                        ? 'bg-brand-50 dark:bg-brand-500/10'
-                                        : 'bg-rose-50 dark:bg-rose-500/10',
-                                )}
-                            >
-                                <HugeiconsIcon
-                                    icon={
-                                        verdict.allowed ? CheckmarkCircle02Icon : CancelCircleIcon
-                                    }
-                                    size={22}
-                                    className={
-                                        verdict.allowed
-                                            ? 'text-brand-600 dark:text-brand-400'
-                                            : 'text-rose-600 dark:text-rose-400'
-                                    }
-                                />
-                                <div className="min-w-0">
-                                    <p className="font-semibold text-slate-900 dark:text-white">
-                                        {verdict.allowed ? 'Allowed' : 'Blocked'}:{' '}
-                                        {result.ask.method} from{' '}
-                                        <span className="font-mono">{result.ask.origin}</span>
-                                    </p>
-                                    <p className="text-xs text-slate-600 dark:text-slate-300">
-                                        {verdict.allowed
-                                            ? 'A page on that origin can read the response.'
-                                            : `${verdict.rows.filter((r) => r.level === 'bad').length} rule${verdict.rows.filter((r) => r.level === 'bad').length === 1 ? '' : 's'} below stop the browser from handing it over.`}{' '}
-                                        {verdict.preflighted
-                                            ? 'It sends a preflight first.'
-                                            : 'A simple request: no preflight.'}
-                                    </p>
-                                </div>
-                                {result.data.actual.ok && (
-                                    <span
-                                        className={cn(
-                                            'ml-auto rounded-md px-2 py-0.5 font-mono text-xs ring-1 ring-inset',
-                                            statusTone(result.data.actual.status),
-                                        )}
-                                    >
-                                        {result.data.actual.status}
-                                    </span>
-                                )}
-                            </div>
-                            <Comparison rows={verdict.rows} />
-                            <RawHeaders
-                                sides={[
-                                    ...(verdict.preflighted
-                                        ? [
-                                              {
-                                                  title: 'Preflight (OPTIONS)',
-                                                  side: result.data.preflight,
-                                              },
-                                          ]
-                                        : []),
-                                    {
-                                        title: `Response (${result.ask.method === 'HEAD' ? 'HEAD' : 'GET'})`,
-                                        side: result.data.actual,
-                                    },
-                                ]}
-                            />
-                        </>
+                        <CorsReport
+                            ask={result.ask}
+                            verdict={verdict}
+                            preflight={result.data.preflight}
+                            actual={result.data.actual}
+                        />
                     )}
                 </Motion>
             </div>
