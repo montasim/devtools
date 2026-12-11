@@ -23,6 +23,15 @@
             "port": 3101
         },
         {
+            "name": "chat-regex",
+            "runtimeExecutable": "cmd.exe",
+            "runtimeArgs": [
+                "/c",
+                "infisical run -- node node_modules\\vite\\bin\\vite.js dev --port 3106 --strictPort --bypass-lock"
+            ],
+            "port": 3106
+        },
+        {
             "name": "model-bench",
             "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v26.13.0\\node.exe",
             "runtimeArgs": [

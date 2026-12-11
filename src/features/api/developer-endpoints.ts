@@ -13,7 +13,7 @@ import {
     type DeveloperSlug,
     type DeveloperSpec,
 } from '@/features/developer/specs';
-import { limited, readyRegex } from './code-endpoints';
+import { guarded, readyRegex } from './code-endpoints';
 import type { Endpoint } from './endpoint';
 import { carrying, dataOf } from './generators-endpoints';
 
@@ -177,14 +177,17 @@ export const developerEndpoints = (tool: DeveloperSpec[0]): Endpoint[] =>
                 ),
                 ...(regex && { ready: readyRegex }),
                 run: (options, text) => {
-                    const run = () => runDeveloper(slug, text, options as DeveloperOptions);
-                    const result = regex ? limited(run) : run();
-                    return carrying(
-                        result.output,
-                        slug + '.' + result.format,
-                        { output: result.output },
-                        mime,
-                    );
+                    const done = (result: DeveloperResult) =>
+                        carrying(
+                            result.output,
+                            slug + '.' + result.format,
+                            { output: result.output },
+                            mime,
+                        );
+                    const o = options as DeveloperOptions;
+                    return regex
+                        ? guarded('developer', slug, text, o).then(done)
+                        : done(runDeveloper(slug, text, o));
                 },
                 shape: (result) => dataOf<{ output: string }>(result),
                 example: {
