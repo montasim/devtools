@@ -4,10 +4,11 @@ import { textFile, type PdfOutput } from './pdf-workflow-io';
 
 export interface TextLine {
     text: string;
-    /** Type size in points; 0 when unknown (text read from a scan), which reads as body text. */
     size: number;
     /** Distance from the previous line on the same page, in points (0 for a page's first line). */
     gap: number;
+    /** Size against the body text, when known apart from the document's (lines read from a scan). */
+    ratio?: number;
 }
 
 const BULLET = /^[•◦▪▫‣●○■□–-]\s*/;
@@ -20,7 +21,7 @@ const NUMBERED = /^\d{1,3}[.)]\s/;
 export function linesToMarkdown(pages: TextLine[][]) {
     const weights = new Map<number, number>();
     for (const line of pages.flat()) {
-        if (!line.size) continue;
+        if (line.ratio !== undefined) continue;
         const size = Math.round(line.size);
         weights.set(size, (weights.get(size) ?? 0) + line.text.length);
     }
@@ -33,10 +34,10 @@ export function linesToMarkdown(pages: TextLine[][]) {
     };
     for (const page of pages) {
         flush();
-        for (const { text, size, gap } of page) {
+        for (const { text, size, gap, ratio: known } of page) {
             const line = text.trim();
             if (!line) continue;
-            const ratio = size ? size / body : 1;
+            const ratio = known ?? size / body;
             const level =
                 line.length <= 120
                     ? ratio >= 1.6
@@ -73,16 +74,66 @@ export function linesToMarkdown(pages: TextLine[][]) {
         .trim();
 }
 
-/** Text of scanned pages by index (0-based), or undefined when they can't be read here. */
-export type ReadScans = (indexes: number[]) => Promise<Map<number, string> | undefined>;
+/** A line or word read from a scan, with its box in page units (y grows downwards). */
+export interface ScanItem {
+    text: string;
+    x: number;
+    y: number;
+    height: number;
+}
+/** Scanned pages read by index (0-based), or undefined when they can't be read here. */
+export type ReadScans = (
+    indexes: number[],
+) => Promise<Map<number, { items: ScanItem[] }> | undefined>;
 
-/** Lines of text read from a scan: blank lines start new paragraphs. */
-const scanLines = (text: string): TextLine[] =>
-    text.split('\n').map((line, i, all) => ({
-        text: line,
-        size: 0,
-        gap: i && !all[i - 1].trim() ? 1 : 0,
+/**
+ * Lines of a scanned page. A box height is not a font size, so each line's size is measured
+ * against this page's median line: larger lines become headings as on typed pages.
+ */
+export function scanLines(items: readonly ScanItem[]): TextLine[] {
+    const rows: { parts: ScanItem[]; y: number; height: number }[] = [];
+    const sorted = items.filter((i) => i.text.trim()).sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const item of sorted) {
+        const row = rows.at(-1);
+        if (row && Math.abs(item.y - row.y) < Math.min(item.height, row.height) / 2) {
+            row.parts.push(item);
+            row.height = Math.max(row.height, item.height);
+        } else rows.push({ parts: [item], y: item.y, height: item.height });
+    }
+    const heights = rows.map((r) => r.height).sort((a, b) => a - b);
+    const mid = heights.length / 2;
+    const body = (heights[Math.floor(mid)] + heights[Math.ceil(mid) - 1]) / 2 || 1;
+    return rows.map((row, i) => ({
+        text: row.parts
+            .sort((a, b) => a.x - b.x)
+            .map((p) => p.text.trim())
+            .join(' '),
+        size: row.height,
+        gap: i ? row.y - rows[i - 1].y : 0,
+        ratio: row.height / body,
     }));
+}
+
+if (import.meta.env.DEV) {
+    // Heights as OCRia reads a title, body lines and a subheading
+    const md = linesToMarkdown([
+        scanLines([
+            { text: 'Lease Agreement', x: 83, y: 100, height: 65.8 },
+            { text: 'The tenant pays rent', x: 89, y: 220, height: 41.1 },
+            { text: 'by transfer.', x: 88, y: 262, height: 37 },
+            { text: 'The deposit is two months.', x: 90, y: 346, height: 37 },
+            { text: 'Signatures', x: 83, y: 439, height: 53.4 },
+            { text: 'both parties.', x: 200, y: 511, height: 40.5 },
+            { text: 'Signed by', x: 89, y: 512, height: 40 },
+        ]),
+    ]);
+    console.assert(
+        md ===
+            '# Lease Agreement\n\nThe tenant pays rent by transfer.\n\nThe deposit is two months.\n\n## Signatures\n\nSigned by both parties.',
+        'scanLines',
+        md,
+    );
+}
 
 export async function pdfToMarkdown(
     file: File,
@@ -130,7 +181,7 @@ export async function pdfToMarkdown(
             lines.some((line) => line.text.trim()) ? [] : [index],
         );
         const read = scanned.length ? await readScans?.(scanned) : undefined;
-        for (const [index, text] of read ?? []) pages[index] = scanLines(text);
+        for (const [index, page] of read ?? []) pages[index] = scanLines(page.items);
         const markdown = linesToMarkdown(pages);
         const scans = read ? 0 : scanned.length;
         if (!markdown)

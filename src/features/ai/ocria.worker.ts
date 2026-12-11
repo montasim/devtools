@@ -44,7 +44,11 @@ self.onmessage = async ({ data }: MessageEvent<OcriaIn>) => {
             const result = await parser.parse(data.pdf);
             post({
                 type: 'done',
-                pages: result.pages.map((p) => ({ page: p.pageNum, text: p.text.trim() })),
+                pages: result.pages.map((p) => ({
+                    page: p.pageNum,
+                    text: p.text.trim(),
+                    items: p.textItems.map(({ text, x, y, height }) => ({ text, x, y, height })),
+                })),
             });
         } finally {
             parser.free();

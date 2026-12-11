@@ -18,7 +18,11 @@ export const OCRIA_FILES = [
 export const OCRIA_CACHE = 'devtools-ocria-model';
 
 export type OcriaIn = { pdf: Uint8Array; pages: string };
+/** A piece of text read from a scan, with its box in page units (y grows downwards). */
+export type ScanItem = { text: string; x: number; y: number; height: number };
+/** A scanned page as read: its text, and the pieces with their boxes (for type size). */
+export type ScanPage = { text: string; items: ScanItem[] };
 export type OcriaOut =
     | { type: 'page'; done: number }
-    | { type: 'done'; pages: { page: number; text: string }[] }
+    | { type: 'done'; pages: ({ page: number } & ScanPage)[] }
     | { type: 'error'; message: string };

@@ -107,5 +107,5 @@ export async function readScannedPages(
         (done) => onPage(Math.min(done, empty.length), empty.length),
         signal,
     );
-    return pages.map((text, index) => read.get(index) ?? text);
+    return pages.map((text, index) => read.get(index)?.text ?? text);
 }
