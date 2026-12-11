@@ -1,4 +1,5 @@
 import type { Args } from '@/features/ai/file-commands/settings';
+import type { TaskId } from '@/features/json/tasks/registry';
 import type { ResultView } from '@/features/json/tasks/run-task';
 
 /** One proposed step: its request text, MiniLM's closest actions by name, and the one picked. */
@@ -53,6 +54,9 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           secret?: boolean;
           /** Tool results: the tool page's own view of it (compare, table, tree, report…). */
           view?: ResultView;
+          /** Tool results: the task and its structured result, for its own chat view. */
+          task?: TaskId;
+          data?: unknown;
           /** A page to print as PDF, as Markdown and Text to PDF print it. */
           print?: string;
       }
@@ -169,7 +173,7 @@ export function withoutSecrets(
                     })),
                 };
             return m.secret
-                ? { ...m, text: HIDDEN, files: [], view: undefined }
+                ? { ...m, text: HIDDEN, files: [], view: undefined, data: undefined }
                 : {
                       ...m,
                       text: m.text && hide(m.text),
@@ -177,6 +181,9 @@ export function withoutSecrets(
                       view: values.some((v) => JSON.stringify(m.view ?? '').includes(v))
                           ? undefined
                           : m.view,
+                      data: values.some((v) => JSON.stringify(m.data ?? '').includes(v))
+                          ? undefined
+                          : m.data,
                   };
         }),
     };

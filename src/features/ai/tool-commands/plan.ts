@@ -6,6 +6,7 @@
  * 93.0% (tool bench, kind bonus).
  */
 import type { Action } from '@/features/ai/file-commands/actions';
+import type { TaskId } from '@/features/json/tasks/registry';
 import type { ResultView } from '@/features/json/tasks/run-task';
 import { decide, type Cutoffs } from '@/features/ai/answers';
 import {
@@ -120,6 +121,9 @@ export interface ToolOutput {
     secret?: boolean;
     /** The tool page's own view of the result, shown the same way in the chat. */
     view?: ResultView;
+    /** The task and its structured result, for the task's own chat view (chat-views/). */
+    task?: TaskId;
+    data?: unknown;
     /** A page to print as PDF (Markdown and Text to PDF, as their pages print it). */
     print?: string;
 }
@@ -179,6 +183,15 @@ const runRegexInWorker: RegexRunner = (name, args) =>
             worker.postMessage({ name, args });
         };
     });
+
+/** The data, if the chat can save it (IndexedDB stores only what structuredClone copies). */
+function keepable(data: unknown) {
+    try {
+        return structuredClone(data);
+    } catch {
+        return undefined;
+    }
+}
 
 /** Run a tool action on its input(s) with the settings read or chosen. */
 export async function runToolAction(
@@ -255,5 +268,7 @@ export async function runToolAction(
         text: file.type.startsWith('image/') ? undefined : text,
         language,
         view: file.type.startsWith('image/') ? undefined : result.view,
+        task: e.task,
+        data: keepable((result as { data?: unknown }).data ?? outcome.result),
     };
 }

@@ -480,6 +480,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     language: output.language,
                     secret: output.secret,
                     view: output.view,
+                    task: output.task,
+                    data: output.secret ? undefined : output.data,
                     print: output.print,
                     stats: took(),
                 });

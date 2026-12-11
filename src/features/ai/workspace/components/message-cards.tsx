@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 
 import { useExampleIndex } from '@/features/ai/semantic-search';
 
+import { hasChatView, TaskChatView } from '../chat-views';
 import { HIDDEN, type Message, type PlannedStep, type ReplyStats } from '../chats';
 import { isTextFile } from '../route';
 import { runsInChat } from '../run';
@@ -480,6 +481,8 @@ export function ResultCard({
                   ),
               ]
             : files;
+    // The task's own view (its page's display part), else the page engine's view, else text
+    const ownView = !message.secret && message.data !== undefined && hasChatView(message.task);
     const opens = from && canOpen(from) ? optionOf(from.steps[0], from.steps[0].chosen) : null;
     const download = useDownload();
     const labels = message.ran.map((name) => {
@@ -534,6 +537,12 @@ export function ResultCard({
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                     Hidden: secrets aren’t kept in the chat history. Ask again for a new one.
                 </p>
+            ) : ownView ? (
+                <TaskChatView
+                    task={message.task!}
+                    data={message.data}
+                    input={from?.inputs?.[0] === HIDDEN ? undefined : from?.inputs?.[0]}
+                />
             ) : message.view ? (
                 <div className="chat-view max-h-96 overflow-auto rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
                     <ResultContent view={message.view} options={DEFAULT_OPTIONS} wrap />
