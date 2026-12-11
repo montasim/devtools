@@ -378,6 +378,30 @@
         "file": null
     },
     {
+        "request": "check whether my pattern ^\\d{5}$ matches these zip codes",
+        "answer": "match",
+        "ids": ["tool:regex/test"],
+        "file": null
+    },
+    {
+        "request": "swap every date in this log for [date] using a regex",
+        "answer": "match",
+        "ids": ["tool:regex/test"],
+        "file": null
+    },
+    {
+        "request": "break this into pieces wherever there's a pipe or a tab",
+        "answer": "match",
+        "ids": ["tool:regex/split"],
+        "file": null
+    },
+    {
+        "request": "grab every hashtag from this post with a pattern",
+        "answer": "match",
+        "ids": ["tool:regex/extract", "tool:regex/test"],
+        "file": null
+    },
+    {
         "request": "whats inside this zip without unpacking it",
         "answer": "page",
         "ids": ["page:zip-browse"],

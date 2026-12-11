@@ -129,8 +129,8 @@ small model or a field-specific rule each.
 408 of 412 examples give their documented result in the browser. The four that don't:
 
 - `regex/test`, `regex/split`, `regex/extract`: the server runs patterns in Node's `vm` with a
-  timeout (`vm.runInNewContext is not a function` here). The page has its own runner; the
-  workspace should use that one.
+  timeout (`vm.runInNewContext is not a function` here). Fixed since: the workspace runs them in
+  a worker (`tool-commands/regex.worker.ts`) that it stops after the same 1 s limit.
 - `color/convert`: the result differs from the documented one. Not looked into yet.
 
 ## What this means for the workspace

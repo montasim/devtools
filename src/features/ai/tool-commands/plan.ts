@@ -18,6 +18,12 @@ import { exampleScores } from '@/features/ai/request-examples';
 import { rerank, type Args } from '@/features/ai/file-commands/settings';
 import { rankByMeaning } from '@/features/ai/semantic-search';
 import { runEndpoint } from '@/features/api/endpoint';
+import {
+    REGEX_TIMEOUT_MESSAGE,
+    REGEX_TIMEOUT_MS,
+    type RegexRunner,
+    setRegexRunner,
+} from '@/features/utilities/regex';
 
 import { detect } from './detect';
 import { humanize, missingRequired, toOptions } from './params';
@@ -132,6 +138,41 @@ const extensionOf = (mime: string) =>
             ? 'json'
             : 'txt';
 
+/**
+ * The Regex tester's pattern work in a worker, ended after the API's time limit (counted once the
+ * worker has loaded), so a pattern that backtracks forever never runs on the main thread.
+ */
+const runRegexInWorker: RegexRunner = (name, args) =>
+    new Promise((resolve, reject) => {
+        const worker = new Worker(new URL('./regex.worker.ts', import.meta.url), {
+            type: 'module',
+        });
+        let timer: number | undefined;
+        const end = () => {
+            window.clearTimeout(timer);
+            worker.terminate();
+        };
+        worker.onerror = () => {
+            end();
+            reject(new Error('The pattern couldn’t run here; try again.'));
+        };
+        worker.onmessage = ({
+            data,
+        }: MessageEvent<'ready' | { value: unknown } | { error: string }>) => {
+            if (data !== 'ready') {
+                end();
+                if ('error' in data) reject(new Error(data.error));
+                else resolve(data.value);
+                return;
+            }
+            timer = window.setTimeout(() => {
+                end();
+                reject(new Error(REGEX_TIMEOUT_MESSAGE));
+            }, REGEX_TIMEOUT_MS);
+            worker.postMessage({ name, args });
+        };
+    });
+
 /** Run a tool action on its input(s) with the settings read or chosen. */
 export async function runToolAction(
     action: Action,
@@ -142,6 +183,7 @@ export async function runToolAction(
     const missing = missingRequired(settings, required, schema);
     if (missing.length)
         throw new Error(`Fill in ${missing.join(', ')} under Change settings, then run it.`);
+    setRegexRunner(runRegexInWorker); // set here, never on the server: it runs patterns with vm
     await e.ready?.();
     const options = toOptions(settings, schema);
     const body = e.pair

@@ -36,11 +36,8 @@ export interface ToolMeta {
 export const TOOL_PREFIX = 'tool:';
 export const isToolName = (name: string) => name.startsWith(TOOL_PREFIX);
 
-/**
- * Engines that only the server or the page runs: regex in Node's vm with a timeout (the page has
- * its own runner), and color convert, whose browser result differs from its documented one.
- */
-const PAGE_ONLY = new Set(['regex/test', 'regex/split', 'regex/extract', 'color/convert']);
+/** Color convert runs only in its page: its browser result differs from its documented one. */
+const PAGE_ONLY = new Set(['color/convert']);
 /**
  * Live tasks the chat runs: they only read public facts about an address, or (the shortener)
  * make a link whose owner token is shown once. Requests the user writes (API builder, cURL,
