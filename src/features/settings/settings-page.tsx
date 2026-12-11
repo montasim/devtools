@@ -61,6 +61,8 @@ import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features
 import { Section } from '@/features/api/components/api-keys-page';
 import { EmptyArt, PageHero } from '@/features/api/components/page-art';
 import { ago } from '@/features/library/format';
+import { transferText, useTransferRate } from '@/hooks/use-transfer';
+import { cn } from '@/lib/utils';
 
 const mb = (bytes: number) =>
     bytes >= 1e9
@@ -309,6 +311,12 @@ function ModelsTotal({ sizes }: { sizes?: Sizes }) {
 }
 
 /** One model: what it does, its status and size, Download or Remove, and anything it reports (children). */
+const USE_LINK = 'font-medium text-brand-700 hover:underline dark:text-brand-300';
+const TAG =
+    'rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300';
+/** Pages named before "+N more". */
+const USES_SHOWN = 3;
+
 function ModelRow({
     name,
     about,
@@ -343,6 +351,8 @@ function ModelRow({
 }) {
     const here = onDevice(status);
     const busy = status === 'downloading' || status === 'preparing';
+    const [allUses, setAllUses] = useState(false);
+    const rate = useTransferRate(status === 'downloading' ? progress : undefined, sizeMb * 1e6);
     const pct = Math.round(progress * 100);
     const badge = BADGE[status];
     const remove = async () => {
@@ -356,118 +366,146 @@ function ModelRow({
               ? mb(bytes)
               : `${sizeMb} MB`;
 
+    const places = [
+        ...(APP_USES[stats] ?? []).map((place) =>
+            place === 'AI Workspace' ? (
+                <Link key={place} to="/ai-workspace" className={USE_LINK}>
+                    {place}
+                </Link>
+            ) : (
+                <span key={place} className="font-medium text-slate-800 dark:text-slate-100">
+                    {place}
+                </span>
+            ),
+        ),
+        ...uses.map((task) => (
+            <Link key={task} {...taskLink(task)} className={USE_LINK}>
+                {AI_USES[task].name}
+            </Link>
+        )),
+    ];
+    const shown = allUses ? places : places.slice(0, USES_SHOWN);
+
     return (
-        <li className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 p-3 dark:border-white/10">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
-                <HugeiconsIcon icon={icon} size={18} className="nudge" />
-            </span>
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{name}</h3>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{model}</span>
-                    {badge ? (
-                        <Badge tone={badge.tone} outlined dot className="sec-swap" key={status}>
-                            {badge.label}
-                        </Badge>
-                    ) : (
-                        status === 'unknown' && <span className="sk h-5 w-24 rounded-full" />
+        <li className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4 dark:border-white/10">
+            <div className="flex min-w-0 items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                    <HugeiconsIcon icon={icon} size={18} className="nudge" />
+                </span>
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {name}
+                        </h3>
+                        {badge ? (
+                            <Badge tone={badge.tone} outlined dot className="sec-swap" key={status}>
+                                {badge.label}
+                            </Badge>
+                        ) : (
+                            status === 'unknown' && <span className="sk h-5 w-24 rounded-full" />
+                        )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{about}</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                        <span className={TAG}>{size}</span>
+                        <span className={cn(TAG, 'font-mono')}>{model}</span>
+                    </div>
+                </div>
+                {/* Phones keep the buttons beside the text, as icons */}
+                <div className="flex shrink-0 gap-2">
+                    <Button asChild variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+                        <Link
+                            to="/settings/models/$model"
+                            params={{ model: stats }}
+                            aria-label={`${name} stats`}
+                        >
+                            <HugeiconsIcon icon={ChartBarLineIcon} />
+                            <span className="max-sm:hidden">Stats</span>
+                        </Link>
+                    </Button>
+                    {status === 'unknown' ? (
+                        <span className="sk size-8 shrink-0 rounded-lg sm:w-24" />
+                    ) : here || (busy && cancellable) ? (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="shrink-0 max-sm:w-8 max-sm:px-0"
+                            aria-label={busy ? 'Cancel download' : `Remove ${name.toLowerCase()}`}
+                            onClick={() => void remove()}
+                        >
+                            <HugeiconsIcon icon={Delete02Icon} />
+                            <span className="max-sm:hidden">{busy ? 'Cancel' : 'Remove'}</span>
+                        </Button>
+                    ) : status === 'unsupported' || busy ? null : (
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            className="shrink-0 max-sm:w-8 max-sm:px-0"
+                            aria-label={
+                                status === 'error'
+                                    ? 'Try the download again'
+                                    : `Download ${name.toLowerCase()}`
+                            }
+                            onClick={onDownload}
+                        >
+                            <HugeiconsIcon icon={Download04Icon} />
+                            <span className="max-sm:hidden">
+                                {status === 'error' ? 'Try again' : 'Download'}
+                            </span>
+                        </Button>
                     )}
                 </div>
-                <p className="mt-0.5 text-xs text-slate-600 sm:truncate dark:text-slate-300">
-                    {about} · {size}
-                </p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                    Used in{' '}
-                    {APP_USES[stats]?.map((place, i) => (
-                        <Fragment key={place}>
-                            {i > 0 && ', '}
-                            {place === 'AI Workspace' ? (
-                                <Link
-                                    to="/ai-workspace"
-                                    className="font-medium text-brand-700 hover:underline dark:text-brand-300"
-                                >
-                                    {place}
-                                </Link>
-                            ) : (
-                                <span className="font-medium text-slate-800 dark:text-slate-100">
-                                    {place}
-                                </span>
-                            )}
-                        </Fragment>
-                    ))}
-                    {uses.map((task, i) => (
-                        <Fragment key={task}>
-                            {(i > 0 || !!APP_USES[stats]) && ', '}
-                            <Link
-                                {...taskLink(task)}
-                                className="font-medium text-brand-700 hover:underline dark:text-brand-300"
-                            >
-                                {AI_USES[task].name}
-                            </Link>
-                        </Fragment>
-                    ))}
-                </p>
-                {here && children}
-                <UseLine model={stats} />
-                {busy && (
+            </div>
+            {busy && (
+                <div className="mt-3 grid gap-1.5">
                     <span
                         role="progressbar"
                         aria-label={name}
                         aria-valuenow={pct}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
+                        className="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
                     >
                         <span
                             className="block h-full rounded-full bg-brand-500 transition-[width] duration-300"
                             style={{ width: `${pct}%` }}
                         />
                     </span>
-                )}
-            </div>
-            {/* Phones keep the buttons beside the text, as icons */}
-            <div className="flex shrink-0 gap-2">
-                <Button asChild variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
-                    <Link
-                        to="/settings/models/$model"
-                        params={{ model: stats }}
-                        aria-label={`${name} stats`}
-                    >
-                        <HugeiconsIcon icon={ChartBarLineIcon} />
-                        <span className="max-sm:hidden">Stats</span>
-                    </Link>
-                </Button>
-                {status === 'unknown' ? (
-                    <span className="sk size-8 shrink-0 rounded-lg sm:w-24" />
-                ) : here || (busy && cancellable) ? (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="shrink-0 max-sm:w-8 max-sm:px-0"
-                        aria-label={busy ? 'Cancel download' : `Remove ${name.toLowerCase()}`}
-                        onClick={() => void remove()}
-                    >
-                        <HugeiconsIcon icon={Delete02Icon} />
-                        <span className="max-sm:hidden">{busy ? 'Cancel' : 'Remove'}</span>
-                    </Button>
-                ) : status === 'unsupported' || busy ? null : (
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className="shrink-0 max-sm:w-8 max-sm:px-0"
-                        aria-label={
-                            status === 'error'
-                                ? 'Try the download again'
-                                : `Download ${name.toLowerCase()}`
-                        }
-                        onClick={onDownload}
-                    >
-                        <HugeiconsIcon icon={Download04Icon} />
-                        <span className="max-sm:hidden">
-                            {status === 'error' ? 'Try again' : 'Download'}
-                        </span>
-                    </Button>
-                )}
+                    {status === 'downloading' && (
+                        <p className="flex flex-wrap justify-between gap-x-3 text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                            <span>Downloading · {pct}%</span>
+                            <span>{transferText(progress, sizeMb * 1e6, rate)}</span>
+                        </p>
+                    )}
+                </div>
+            )}
+            <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-white/5 dark:text-slate-400">
+                <p className="min-w-0 flex-1 basis-64">
+                    Used in{' '}
+                    {shown.map((place, i) => (
+                        <Fragment key={i}>
+                            {i > 0 && ', '}
+                            {place}
+                        </Fragment>
+                    ))}
+                    {places.length > USES_SHOWN && (
+                        <>
+                            {' '}
+                            <button
+                                type="button"
+                                className="font-medium text-slate-700 underline-offset-2 hover:underline dark:text-slate-200"
+                                aria-expanded={allUses}
+                                onClick={() => setAllUses(!allUses)}
+                            >
+                                {allUses ? 'Show less' : `+${places.length - USES_SHOWN} more`}
+                            </button>
+                        </>
+                    )}
+                </p>
+                <div className="grid justify-items-start gap-1 sm:justify-items-end">
+                    {here && children}
+                    <UseLine model={stats} />
+                </div>
             </div>
         </li>
     );
@@ -527,21 +565,26 @@ function UsageStats() {
 }
 
 /** Runs and tokens so far, from the model's stats. */
+const compact = (n: number) =>
+    n < 10_000
+        ? n.toLocaleString()
+        : Intl.NumberFormat(undefined, { notation: 'compact' }).format(n);
+
 function UseLine({ model }: { model: StatsModel }) {
     const stats = useModelStats((s) => s.models[model]);
-    if (!stats) return null;
+    if (!stats) return <p>Not used yet</p>;
     const t = totals(stats);
     return (
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        <p title={`${t.runs.toLocaleString()} runs, ${t.tokens.toLocaleString()} tokens`}>
             <b className="font-semibold text-slate-900 tabular-nums dark:text-white">
-                {t.runs.toLocaleString()}
+                {compact(t.runs)}
             </b>{' '}
             run{t.runs === 1 ? '' : 's'}
             {TOKEN_MODELS.includes(model) && (
                 <>
                     {' · '}
                     <b className="font-semibold text-slate-900 tabular-nums dark:text-white">
-                        {t.tokens.toLocaleString()}
+                        {compact(t.tokens)}
                     </b>{' '}
                     tokens
                 </>

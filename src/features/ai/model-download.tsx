@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { transferText, useTransferRate } from '@/hooks/use-transfer';
 import { useEffect } from 'react';
 
 import { checkModel, downloadMb, type ModelId, onDevice, useModel, useModels } from './models';
@@ -18,6 +19,8 @@ export function useModelAction(id: ModelId, label: string) {
         here: onDevice(status),
         downloading: status === 'downloading',
         unsupported: status === 'unsupported',
+        /** What the download moves, for its speed. */
+        bytes: downloadMb(id, runtime) * 1e6,
         label:
             onDevice(status) || status === 'unknown' || status === 'downloading'
                 ? label
@@ -27,11 +30,20 @@ export function useModelAction(id: ModelId, label: string) {
 
 export function ModelProgress({ id, name }: { id: ModelId; name: string }) {
     const { status, progress } = useModel(id);
-    if (status !== 'downloading') return null;
+    const runtime = useModels((s) => s.runtime);
+    const downloading = status === 'downloading';
+    const bytes = downloadMb(id, runtime) * 1e6;
+    const rate = useTransferRate(downloading ? progress : undefined, bytes);
+    if (!downloading) return null;
     const pct = Math.round(progress * 100);
     return (
         <div className="grid gap-1 text-xs text-slate-600 dark:text-slate-300">
-            Downloading the {name} model… {pct}%
+            <span className="flex flex-wrap justify-between gap-x-3">
+                <span>
+                    Downloading the {name} model… {pct}%
+                </span>
+                <span className="tabular-nums">{transferText(progress, bytes, rate)}</span>
+            </span>
             <span
                 role="progressbar"
                 aria-label={`${name} model`}

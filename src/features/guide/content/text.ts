@@ -1123,12 +1123,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             { title: 'Paste a text', body: 'Paste or type the text to translate.' },
             {
                 title: 'Pick the languages',
-                body: 'Choose the language under To. Leave From on Detect, or pick the language the text is in.',
+                body: 'Pick the language the text is in under From and the one to translate into under To.',
                 target: 'translate-settings',
             },
             {
                 title: 'Translate',
-                body: 'Select Translate. If the browser can’t translate the pair, the button names the model’s download size first.',
+                body: 'Pick the Engine, then select Translate. With Downloaded model, the button names the model’s download size until it is on this device.',
                 target: 'translate-run',
             },
             {
@@ -1140,12 +1140,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         settings: [
             {
                 name: 'From',
-                about: 'The language the text is in. Detect asks the browser; when it can’t tell, pick the language yourself.',
+                about: 'The language the text is in. Type in the list to find it.',
             },
             { name: 'To', about: 'The language to translate into.' },
             {
                 name: 'Engine',
-                about: 'Automatic uses the browser’s built-in translator when it has the pair, else the downloaded model. Browser never downloads our model; Downloaded model always uses M2M100.',
+                about: 'Browser uses the browser’s built-in translator (Chrome 138 and later; it may fetch a language pack first). Downloaded model uses M2M100 on this device, after a one-time download.',
             },
         ],
         tips: [

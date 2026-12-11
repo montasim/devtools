@@ -161,6 +161,11 @@ export default function MeaningText({
                                     : copy.working
                             }
                             done={preparing && downloading ? progress : undefined}
+                            bytes={
+                                preparing && downloading
+                                    ? searchDownloadMb(runtime) * 1e6
+                                    : undefined
+                            }
                         />
                     ) : result && !result.cards.length ? (
                         <NoMatches

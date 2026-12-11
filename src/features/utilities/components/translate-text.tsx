@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { SearchSelect } from '@/components/ui/search-select';
 import { useModelAction } from '@/features/ai/model-download';
 import { useModel } from '@/features/ai/models';
 import {
-    browserCan,
     type Engine,
     ENGINES,
     type Language,
@@ -38,29 +37,13 @@ const NAMES = LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES[value] })
 /** Text → Translate: the browser's built-in translator, else the M2M100 model on this device. */
 export default function TranslateText({ operation }: { operation: Operation }) {
     const [text, setText] = useState(operation.initialInput ?? '');
-    const [from, setFrom] = useState<Language | 'auto'>('auto');
+    const [from, setFrom] = useState<Language>('en');
     const [to, setTo] = useState<Language>('es');
-    const [engine, setEngine] = useState<Engine>('Automatic');
+    const [engine, setEngine] = useState<Engine>('Browser');
     const { clear, run, busy, error, result } = operation;
     const model = useModelAction('translate', 'Translate');
     const { progress } = useModel('translate');
-    // Can the browser do this pair? (undefined while asking, and with From on Detect)
-    const [answer, setAnswer] = useState<{ pair: string; can: boolean }>();
-    const pair = `${from}>${to}`;
-    useEffect(() => {
-        let live = true;
-        if (from !== 'auto')
-            void browserCan(from, to).then(
-                (can) => live && setAnswer({ pair: `${from}>${to}`, can }),
-            );
-        return () => {
-            live = false;
-        };
-    }, [from, to]);
-    const browser = answer?.pair === pair ? answer.can : undefined;
-
-    const usesModel =
-        engine === 'Downloaded model' || (engine === 'Automatic' && browser === false);
+    const usesModel = engine === 'Downloaded model';
     const issue = error || translateIssue(text, from, to);
     const label = usesModel ? model.label : 'Translate';
 
@@ -99,7 +82,7 @@ export default function TranslateText({ operation }: { operation: Operation }) {
                             label="From"
                             value={from}
                             onChange={change(setFrom)}
-                            options={[{ value: 'auto' as const, label: 'Detect' }, ...NAMES]}
+                            options={NAMES}
                             placeholder="Search languages…"
                             empty="No such language"
                         />
@@ -163,6 +146,7 @@ export default function TranslateText({ operation }: { operation: Operation }) {
                                         : 'Translating'
                                 }
                                 done={model.downloading ? progress : undefined}
+                                bytes={model.downloading ? model.bytes : undefined}
                             />
                         </div>
                     ) : result ? (
@@ -178,12 +162,15 @@ export default function TranslateText({ operation }: { operation: Operation }) {
                         </div>
                     ) : (
                         <Empty task="text-translate" title="The translation will appear here">
-                            Paste a text, pick the language to translate it to, then select
-                            Translate. Your browser’s built-in translator does it when it can;
-                            otherwise the M2M100 model runs on this device
-                            {usesModel && !model.here
-                                ? `, after a one-time ${model.label.match(/\d+ MB/)?.[0] ?? ''} download`
-                                : ''}
+                            Paste a text, pick its language and the one to translate into, then
+                            select Translate.{' '}
+                            {usesModel
+                                ? `The M2M100 model runs on this device${
+                                      model.here
+                                          ? ''
+                                          : `, after a one-time ${model.label.match(/\d+ MB/)?.[0] ?? ''} download`
+                                  }`
+                                : 'Your browser’s built-in translator runs on this device'}
                             . The text never leaves this device.
                         </Empty>
                     )}

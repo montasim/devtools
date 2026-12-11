@@ -3895,9 +3895,9 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         action={<Btn w={73} />}
                         settings={
                             <>
-                                <Select label={29} w={87} />
+                                <Select label={29} w={91} />
                                 <Select label={14} w={95} />
-                                <Select label={39} w={107} />
+                                <Select label={39} w={97} />
                             </>
                         }
                     />
@@ -4499,6 +4499,7 @@ export function WorkSkeleton({
     image,
     done,
     note,
+    bytes,
 }: {
     kind: WorkKind;
     label: string;
@@ -4506,6 +4507,8 @@ export function WorkSkeleton({
     /** 0–1 when the share of work done is known. */
     done?: number;
     note?: string;
+    /** A download's size, for its speed and time left. */
+    bytes?: number;
 }) {
     let shape: ReactNode;
     switch (kind) {
@@ -4624,6 +4627,7 @@ export function WorkSkeleton({
                 label={label}
                 done={done}
                 note={note}
+                bytes={bytes}
                 place={NETWORK_WORK.has(kind) ? 'network' : 'device'}
             />
             <div aria-hidden className="flex min-h-0 flex-1 flex-col">

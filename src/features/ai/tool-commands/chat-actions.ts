@@ -103,17 +103,14 @@ const translateEndpoint: Endpoint = {
     inputAbout: 'The text to translate',
     options: z.object({
         to: z.enum(NAMES).default('English').describe('To'),
-        from: z
-            .enum(['Detect', ...NAMES])
-            .default('Detect')
-            .describe('From'),
-        engine: z.enum(ENGINES).default('Automatic').describe('Engine'),
+        from: z.enum(NAMES).default('English').describe('From'),
+        engine: z.enum(ENGINES).default('Browser').describe('Engine'),
     }),
     run: async (o, text) => {
         const done = await translate(
             text,
             {
-                from: (codeOf(String(o.from)) ?? 'auto') as Language | 'auto',
+                from: (codeOf(String(o.from)) ?? 'en') as Language,
                 to: (codeOf(String(o.to)) ?? 'en') as Language,
                 engine: o.engine as Engine,
             },
