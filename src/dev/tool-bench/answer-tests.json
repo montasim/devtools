@@ -1,8 +1,8 @@
 [
     {
         "request": "make a short link for my landing page",
-        "answer": "page",
-        "ids": ["page:url-shorten"],
+        "answer": "match",
+        "ids": ["tool:url-shortener/shorten"],
         "file": null
     },
     {
@@ -67,44 +67,44 @@
     },
     {
         "request": "why is my fetch blocked by cors, can you check the api",
-        "answer": "page",
-        "ids": ["page:cors-check"],
+        "answer": "match",
+        "ids": ["tool:cors/check"],
         "file": null
     },
     {
         "request": "what are the mx records for my domain",
-        "answer": "page",
-        "ids": ["page:dns-lookup"],
+        "answer": "match",
+        "ids": ["tool:dns/lookup"],
         "file": null
     },
     {
         "request": "when does my ssl cert expire",
-        "answer": "page",
-        "ids": ["page:ssl-check"],
+        "answer": "match",
+        "ids": ["tool:ssl/check"],
         "file": null
     },
     {
         "request": "who is the domain registered with and when does it expire",
-        "answer": "page",
-        "ids": ["page:whois-lookup"],
+        "answer": "match",
+        "ids": ["tool:whois/lookup"],
         "file": null
     },
     {
         "request": "how will my page look when i paste it on twitter",
-        "answer": "page",
-        "ids": ["page:og-preview"],
+        "answer": "match",
+        "ids": ["tool:og/preview"],
         "file": null
     },
     {
         "request": "is googlebot allowed to crawl my blog according to robots.txt",
-        "answer": "page",
-        "ids": ["page:robots-check"],
+        "answer": "match",
+        "ids": ["tool:robots/fetch"],
         "file": null
     },
     {
         "request": "list all the urls in my sitemap and find broken ones",
-        "answer": "page",
-        "ids": ["page:sitemap-check"],
+        "answer": "match",
+        "ids": ["tool:robots/sitemap"],
         "file": null
     },
     {
@@ -121,14 +121,14 @@
     },
     {
         "request": "grade my website security headers",
-        "answer": "page",
-        "ids": ["page:headers-security"],
+        "answer": "match",
+        "ids": ["tool:http-headers/security"],
         "file": null
     },
     {
         "request": "read the rss feed from a news site",
-        "answer": "page",
-        "ids": ["page:rss-url"],
+        "answer": "match",
+        "ids": ["tool:rss/url"],
         "file": null
     },
     {
@@ -691,8 +691,8 @@
     },
     {
         "request": "can u shorten a link for me",
-        "answer": "page",
-        "ids": ["page:url-shorten"],
+        "answer": "match",
+        "ids": ["tool:url-shortener/shorten"],
         "file": null
     },
     {
@@ -739,44 +739,44 @@
     },
     {
         "request": "test if my frontend origin can call this api cross origin",
-        "answer": "page",
-        "ids": ["page:cors-check"],
+        "answer": "match",
+        "ids": ["tool:cors/check"],
         "file": null
     },
     {
         "request": "dns lookup on example domain",
-        "answer": "page",
-        "ids": ["page:dns-lookup"],
+        "answer": "match",
+        "ids": ["tool:dns/lookup"],
         "file": null
     },
     {
         "request": "check if my site supports tls 1.3",
-        "answer": "page",
-        "ids": ["page:ssl-check"],
+        "answer": "match",
+        "ids": ["tool:ssl/check"],
         "file": null
     },
     {
         "request": "whois for a domain i want to buy",
-        "answer": "page",
-        "ids": ["page:whois-lookup"],
+        "answer": "match",
+        "ids": ["tool:whois/lookup"],
         "file": null
     },
     {
         "request": "check my og tags",
-        "answer": "page",
-        "ids": ["page:og-preview"],
+        "answer": "match",
+        "ids": ["tool:og/preview"],
         "file": null
     },
     {
         "request": "fetch robots.txt from my site",
-        "answer": "page",
-        "ids": ["page:robots-check"],
+        "answer": "match",
+        "ids": ["tool:robots/fetch"],
         "file": null
     },
     {
         "request": "check my sitemap.xml for duplicates",
-        "answer": "page",
-        "ids": ["page:sitemap-check"],
+        "answer": "match",
+        "ids": ["tool:robots/sitemap"],
         "file": null
     },
     {
@@ -793,14 +793,14 @@
     },
     {
         "request": "does my site have hsts and csp set up",
-        "answer": "page",
-        "ids": ["page:headers-security"],
+        "answer": "match",
+        "ids": ["tool:http-headers/security"],
         "file": null
     },
     {
         "request": "fetch this podcast feed and list the episodes",
-        "answer": "page",
-        "ids": ["page:rss-url"],
+        "answer": "match",
+        "ids": ["tool:rss/url"],
         "file": null
     },
     {

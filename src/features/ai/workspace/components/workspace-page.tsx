@@ -785,11 +785,10 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                                 m.kind === 'plan'
                                                                     ? {
                                                                           ...m,
-                                                                          inputs: m.inputs?.map(
-                                                                              (input, i) =>
-                                                                                  i === index
-                                                                                      ? value
-                                                                                      : input,
+                                                                          // The address a web lookup asked for may be the first input
+                                                                          inputs: Object.assign(
+                                                                              [...(m.inputs ?? [])],
+                                                                              { [index]: value },
                                                                           ),
                                                                       }
                                                                     : m,
@@ -970,7 +969,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                         : model.status === 'error'
                                           ? 'The download stopped. Try again.'
                                           : ready
-                                            ? 'Runs on this device. You check each action and its settings before it runs.'
+                                            ? 'Runs on this device, except web lookups. You check each action and its settings before it runs.'
                                             : 'A small search model runs on this device to find the action. Your files and words stay here.')}
                         </p>
                     </form>

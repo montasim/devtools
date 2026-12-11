@@ -97,18 +97,25 @@ export function PlanCard({
               )
             : [],
     );
-    const ready = chosen.every(Boolean) && !missing.length;
+    // A web lookup asked for without its address: the card asks for it
+    const address = Boolean(chosen[0]?.action.tool?.server) && !message.inputTyped;
+    const ready =
+        chosen.every(Boolean) &&
+        !missing.length &&
+        (!address || Boolean(message.inputs?.[0]?.trim()));
     const elsewhere = chosen.findIndex((option) => option && !runsInChat(option.action));
     return (
         <div className={cn(CARD_BOX, !open && 'opacity-80')}>
-            {message.inputTyped &&
+            {(message.inputTyped || address) &&
                 chosen[0]?.action.tool?.endpoint.input !== 'none' &&
-                message.inputs?.map((input, index) => (
+                (message.inputs?.length ? message.inputs : ['']).map((input, index) => (
                     <label key={index} className="grid gap-1">
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                            {message.guessed
-                                ? 'Input (guessed from your message: check it)'
-                                : 'Input, from your message'}
+                            {address
+                                ? 'Address to look up'
+                                : message.guessed
+                                  ? 'Input (guessed from your message: check it)'
+                                  : 'Input, from your message'}
                         </span>
                         <textarea
                             value={input}
@@ -227,6 +234,15 @@ export function PlanCard({
                             {message.steps.length > 1 ? '; run the other steps from there.' : '.'}
                         </span>
                     )}
+                    {elsewhere < 0 && chosen.some((option) => option?.action.tool?.server) && (
+                        <span className="text-xs text-slate-600 dark:text-slate-400">
+                            {chosen.some(
+                                (option) => option?.action.tool?.endpoint.task === 'url-shorten',
+                            )
+                                ? 'Sends the address to the DevTools server, which makes a public short link to it.'
+                                : 'Sends the address to the DevTools server, which looks it up on the web.'}
+                        </span>
+                    )}
                     {missing.length > 0 && elsewhere < 0 && (
                         <span className="text-xs text-amber-700 dark:text-amber-300">
                             Fill in {missing.join(', ')} under Change settings to run it.
@@ -234,7 +250,9 @@ export function PlanCard({
                     )}
                     {!ready && !missing.length && elsewhere < 0 && (
                         <span className="text-xs text-slate-600 dark:text-slate-400">
-                            Pick an action for every step.
+                            {chosen.every(Boolean)
+                                ? 'Type the address to look up.'
+                                : 'Pick an action for every step.'}
                         </span>
                     )}
                 </div>

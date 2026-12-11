@@ -243,6 +243,12 @@ Stages 1 and 4 are merged; stage 2 is kept as a bench only (`src/dev/reranker-be
 - With 300 picks stored, 148 more of 1,641 requests get the right task proposed and 3 lose it.
 - Nothing is stored for secret tasks, for words holding the input, or with learning off; Clear empties the store.
 
+## Web lookups and the URL shortener in the chat (2026-12-11)
+
+The chat now runs ten live tasks itself instead of only opening their pages: link preview, DNS, WHOIS, SSL/TLS, HTTP security headers, CORS, robots.txt, sitemap, RSS from a URL, and the URL shortener (`LIVE_IN_CHAT` in `tool-actions.ts`). The card says before Run that the address goes to the DevTools server. A request that names no address ("when does my ssl cert expire") gets the task and an address field, and Run waits for it. The short link's owner token is shown once with it and never saved. Requests the user writes (API builder, cURL, GraphQL), the webhook inbox, Share, the load test and link stats or revoke stay on their pages.
+
+The examples for these ten tasks now point at the chat actions, and the held-out tests expect a match. Of the 47 bench requests for them, 43 get the right task, against 26 before the address fix. The rest of the bench is unchanged.
+
 ## Order and decisions
 
 1. **Stage 1 first.** It gives the five answers, which every later stage builds on, and it needs no decisions from you.

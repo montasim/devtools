@@ -103,13 +103,18 @@ export async function collectAnswers(log: (s: string) => void = console.log) {
         });
     }
     log(`image/PDF: ${cases.length}`);
-    for (const t of noneTestSet as { request: string; input: string | null; why: string }[])
+    for (const t of noneTestSet as {
+        request: string;
+        input: string | null;
+        why: string;
+        chat?: string;
+    }[])
         cases.push({
             set: 'text none (old)',
             request: t.request,
-            // The network lookups exist as tools that work on their own page
-            expect: t.why === 'network' ? 'page' : 'not-offered',
-            ok: [],
+            // The web lookups the chat runs; the other network tools work on their own page
+            expect: t.chat ? 'match' : t.why === 'network' ? 'page' : 'not-offered',
+            ok: t.chat ? [t.chat] : [],
             steps: await route(t.request, t.input ? [textFile(t.input)] : []),
         });
     for (const t of answerTestSet as {

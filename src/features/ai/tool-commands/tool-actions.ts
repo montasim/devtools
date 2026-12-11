@@ -3,7 +3,8 @@
  * device, through the endpoint's own engine (the page and the API run the same one). The list is
  * loaded with import() on the first text request: it holds every tool's engine (about 850 KB
  * gzipped, docs/ai-workspace-tools-plan.md). Tasks that need the network or the server are left
- * out: the workspace stays on the device.
+ * out, except the read-only web lookups and the URL shortener (LIVE_IN_CHAT): the card says the
+ * address goes to the DevTools server before they run.
  */
 import { z } from 'zod';
 
@@ -28,6 +29,8 @@ export interface ToolMeta {
     required: readonly string[];
     /** Runs only in its page (the browser can't run its engine here). */
     pageOnly: boolean;
+    /** Sends its input to the DevTools server, which looks it up on the web. */
+    server: boolean;
 }
 
 export const TOOL_PREFIX = 'tool:';
@@ -38,6 +41,23 @@ export const isToolName = (name: string) => name.startsWith(TOOL_PREFIX);
  * its own runner), and color convert, whose browser result differs from its documented one.
  */
 const PAGE_ONLY = new Set(['regex/test', 'regex/split', 'regex/extract', 'color/convert']);
+/**
+ * Live tasks the chat runs: they only read public facts about an address, or (the shortener)
+ * make a link whose owner token is shown once. Requests the user writes (API builder, cURL,
+ * GraphQL), inboxes and shares stay on their pages.
+ */
+const LIVE_IN_CHAT = new Set([
+    'og/preview',
+    'dns/lookup',
+    'whois/lookup',
+    'ssl/check',
+    'http-headers/security',
+    'cors/check',
+    'robots/fetch',
+    'robots/sitemap',
+    'rss/url',
+    'url-shortener/shorten',
+]);
 /** Inputs that are files, not text: the chat takes text files only. */
 const FILE_INPUT = /\b(xlsx|xls|ods|spreadsheet file|binary file)\b/i;
 const SECRET_KEY = /password|passphrase|secret|^key$|token|^pin$/i;
@@ -107,6 +127,7 @@ function actionOf(toolId: ToolId, e: Endpoint): Action {
                 PAGE_ONLY.has(id) ||
                 needed.some((k) => !(k in properties) || schema[k]?.type === 'object') ||
                 FILE_INPUT.test(e.inputAbout ?? ''),
+            server: Boolean(e.example.live),
         },
     };
 }
@@ -118,7 +139,9 @@ const byName = new Map<string, Action>();
 export function loadToolActions(): Promise<readonly Action[]> {
     loading ??= import('@/features/api/endpoints').then(({ API_ENDPOINTS }) => {
         const actions = Object.entries(API_ENDPOINTS).flatMap(([toolId, list]) =>
-            (list ?? []).filter((e) => !e.example.live).map((e) => actionOf(toolId as ToolId, e)),
+            (list ?? [])
+                .filter((e) => !e.example.live || LIVE_IN_CHAT.has(`${toolId}/${e.slug}`))
+                .map((e) => actionOf(toolId as ToolId, e)),
         );
         for (const a of actions) byName.set(a.name, a);
         return actions;
@@ -146,7 +169,8 @@ export function toolPool(
         const takesNone = t.endpoint.input === 'none' || Boolean(t.endpoint.optionalInput);
         if (inputs.length >= 2) return Boolean(t.endpoint.pair);
         if (t.endpoint.pair) return false;
-        if (kind === null) return takesNone;
+        // A web lookup named without its address ("when does my ssl cert expire"): the card asks
+        if (kind === null) return takesNone || t.server;
         const fits =
             t.endpoint.input !== 'none' && (anyKind || t.kinds.has(kind) || t.kinds.has('text'));
         // A guessed input may be part of the request ("what is 2+2*3"): every task stays, as measured

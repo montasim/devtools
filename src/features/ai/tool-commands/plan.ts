@@ -167,7 +167,15 @@ export async function runToolAction(
     const language = result.view.kind === 'code' ? result.view.language : undefined;
     const text = result.copy ?? rowsOf(outcome.result);
     const summary = result.meta ? `${label} · ${result.meta}` : label;
-    if (secret) return { summary, files: [], text, language, secret };
+    // A short link's owner token is its only way to be revoked: shown with it, once
+    if (secret)
+        return {
+            summary,
+            files: [],
+            text: 'ownerToken' in outcome.result ? rowsOf(outcome.result) : text,
+            language,
+            secret,
+        };
     const raw = e.raw?.(outcome.ran);
     const file = result.file
         ? new File([await (await fetch(result.file.dataUrl)).blob()], result.filename, {

@@ -29,7 +29,10 @@ import testSet from './tests.json';
 
 const tests = testSet as Test[];
 const imageTests = imageTestSet as ImageTest[];
-const nones = noneTests as { request: string; input: string | null }[];
+// The web lookups the chat runs (chat: their action) are measured with the text tools' requests
+const nones = (noneTests as { request: string; input: string | null; chat?: string }[]).filter(
+    (n) => !n.chat,
+);
 
 // Runs on the bench page, or inside the app (import it from /src/dev/tool-bench/e2e.ts there):
 // without the bench's elements it logs to the console and window.e2eStatus
