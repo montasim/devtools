@@ -22,7 +22,7 @@ import {
     type Action,
 } from '@/features/ai/file-commands/actions';
 import type { Args } from '@/features/ai/file-commands/settings';
-import { takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
+import { labelOf, takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
 import { runToolAction } from '@/features/ai/tool-commands/plan';
 import {
@@ -37,7 +37,6 @@ import {
     searchDownloadMb,
     useSearchModel,
 } from '@/features/ai/semantic-search';
-import { CopyChip } from '@/features/json/components/result/cards-view';
 import { Centered } from '@/features/json/components/result/states';
 import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
@@ -65,17 +64,21 @@ import {
     withoutSecrets,
     type Chat,
     type Message,
+    type ReplyStats,
 } from '../chats';
 import { runSteps } from '../run';
 import {
     AttachmentTile,
-    CARD_BOX,
     FileChip,
     isTextFile,
+    MessageMeta,
     optionOf,
     PlanCard,
     ResultCard,
+    ThinkingCard,
+    WorkingCard,
 } from './message-cards';
+import { measureReply } from '@/features/ai/semantic-search';
 import { useVoiceInput } from '@/features/ai/voice-input';
 
 export const WORKSPACE_CARD =
@@ -149,6 +152,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [attached, setAttached] = useState<File[]>([]);
     const [problem, setProblem] = useState('');
     const [thinking, setThinking] = useState(false);
+    /** While a request's answer is added: how long it took to understand it. */
+    const answerStats = useRef<ReplyStats>(undefined);
     const [running, setRunning] = useState<{ id: string; step: number; of: number }>();
     const [showHistory, setShowHistory] = useState(false);
     const [dragging, setDragging] = useState(false);
@@ -211,7 +216,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const get = (id: string) => store.current.find((c) => c.id === id);
     function append(id: string, ...added: Message[]) {
         const current = get(id);
-        if (current) commit(withMessages(current, added));
+        const stats = answerStats.current;
+        if (current)
+            commit(
+                withMessages(
+                    current,
+                    stats
+                        ? added.map((m) => (m.role === 'assistant' ? { stats, ...m } : m))
+                        : added,
+                ),
+            );
     }
     /** Shown now, saved with the answer: its secrets are known only once it is planned. */
     function appendUnsaved(id: string, ...added: Message[]) {
@@ -307,13 +321,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 ),
             );
         setThinking(true);
+        const measured = measureReply();
         try {
             const routed = await routeMessage(request, attached, earlier);
+            answerStats.current = measured();
             if (routed.kind === 'files') return planFiles(id, routed.files, routed.steps);
             planTools(id, routed.request, routed.step, words || undefined);
         } catch (cause) {
             append(id, note((cause as Error).message, true));
         } finally {
+            answerStats.current = undefined;
             setThinking(false);
         }
     }
@@ -442,6 +459,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         const controller = new AbortController();
         work.current = controller;
         setRunning({ id: plan.id, step: 0, of: steps.length });
+        const took = measureReply();
         try {
             const [first] = steps;
             if (first?.action.tool) {
@@ -461,6 +479,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     text: output.text,
                     language: output.language,
                     secret: output.secret,
+                    stats: took(),
                 });
             }
             const output = await runSteps(steps, plan.files, controller.signal, (step) =>
@@ -476,6 +495,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 files: output.files,
                 text: output.text,
                 empty: output.empty,
+                stats: took(),
             });
         } catch (cause) {
             if (controller.signal.aborted) return;
@@ -671,9 +691,6 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             {message.text}
                                                         </p>
                                                     )}
-                                                    {message.text && (
-                                                        <MessageCopy text={message.text} />
-                                                    )}
                                                     {message.files.length > 0 && (
                                                         <div className="flex max-w-[85%] flex-wrap justify-end gap-2">
                                                             {message.files.map((file, index) => (
@@ -728,7 +745,6 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             )}
                                                         </div>
                                                     )}
-                                                    <MessageCopy text={message.text} />
                                                 </div>
                                             ) : message.kind === 'plan' ? (
                                                 <>
@@ -827,30 +843,41 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                         }
                                                     />
                                                     {running?.id === message.id && (
-                                                        <div className={CARD_BOX} aria-busy="true">
-                                                            <p
-                                                                className="text-xs text-slate-600 dark:text-slate-400"
-                                                                role="status"
-                                                            >
-                                                                {running.of > 1
-                                                                    ? `Working on step ${running.step + 1} of ${running.of}`
-                                                                    : 'Working on it'}
-                                                            </p>
-                                                            <span className="sk block h-4 w-1/2 rounded-full" />
-                                                            <span className="sk block h-40 w-full max-w-sm rounded-lg" />
-                                                        </div>
+                                                        <WorkingCard
+                                                            step={running.step}
+                                                            of={running.of}
+                                                            label={labelOf(
+                                                                optionOf(
+                                                                    message.steps[running.step],
+                                                                    message.steps[running.step]
+                                                                        .chosen,
+                                                                )!,
+                                                            )}
+                                                        />
                                                     )}
                                                 </>
                                             ) : (
                                                 <ResultCard message={message} />
                                             )}
+                                            <MessageMeta
+                                                at={message.at}
+                                                stats={message.stats}
+                                                copy={
+                                                    message.role === 'user' ||
+                                                    message.kind === 'note'
+                                                        ? message.text
+                                                        : undefined
+                                                }
+                                            />
                                         </li>
                                     ))}
                                     {thinking && (
-                                        <li className={CARD_BOX} aria-busy="true">
-                                            <span className="sk block h-4 w-40 rounded-full" />
-                                            <span className="sk block h-3 w-64 max-w-full rounded-full" />
-                                        </li>
+                                        <ThinkingCard
+                                            request={
+                                                messages.findLast((m) => m.role === 'user')?.text ??
+                                                ''
+                                            }
+                                        />
                                     )}
                                 </ol>
                             )}
@@ -1027,13 +1054,3 @@ const NOT_OFFERED: Record<string, string> = {
 const isTaskId = (id: string): id is TaskId => id in TASKS;
 /** "Trim Video (Media tools)". */
 const pageName = (task: TaskId) => `${TASKS[task].label} (${TOOLS[TASKS[task].tool].name})`;
-
-/** Copy a message's words, shown on hover (always on touch screens), as in Claude. */
-const MessageCopy = ({ text }: { text: string }) => (
-    <CopyChip
-        text={text}
-        what="the message"
-        variant="ghost"
-        className="-my-1 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-    />
-);

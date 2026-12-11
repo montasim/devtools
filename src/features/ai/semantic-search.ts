@@ -42,6 +42,19 @@ let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, { kind: WorkerIn['type']; resolve: (hits: Hit[]) => void }>();
 
+/** Tokens the model has read from AI Workspace requests. */
+const requestUsage = { tokens: 0 };
+
+/** Starts measuring one reply: call the result when it is ready, for its time and tokens read. */
+export function measureReply() {
+    const started = performance.now();
+    const tokens = requestUsage.tokens;
+    return () => ({
+        ms: performance.now() - started,
+        tokens: requestUsage.tokens - tokens || undefined,
+    });
+}
+
 const scoreWaits = new Map<number, (scores: Float32Array | null) => void>();
 /** The AI Workspace's examples: idle, being embedded (0–1), or ready to match against. */
 export const useExampleIndex = create<{
@@ -103,6 +116,7 @@ function start(downloading: boolean) {
                 useExampleIndex.setState({ status: 'ready', progress: 1 });
                 break;
             case 'scores':
+                requestUsage.tokens += data.tokens;
                 scoreWaits.get(data.seq)?.(data.scores);
                 scoreWaits.delete(data.seq);
                 break;
