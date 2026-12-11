@@ -59,3 +59,9 @@ export type ApiKey = typeof apiKeys.$inferSelect;
 
 export type SharedLink = typeof sharedLinks.$inferSelect;
 export type NewSharedLink = typeof sharedLinks.$inferInsert;
+
+/** How many times each game on /games has been opened. Only the count is kept, nothing about who. */
+export const gamePlays = jsonTools.table('game_plays', {
+    game: text('game').primaryKey(),
+    plays: integer('plays').notNull().default(0),
+});
