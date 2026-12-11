@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
 import { rememberPick } from '@/features/ai/learnt-picks';
 import { acceptsFile } from '@/features/ai/file-commands/actions';
-import { takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
+import { labelOf, takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
 import { runToolAction } from '@/features/ai/tool-commands/plan';
 import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
@@ -27,7 +27,6 @@ import {
     searchDownloadMb,
     useSearchModel,
 } from '@/features/ai/semantic-search';
-import { CopyChip } from '@/features/json/components/result/cards-view';
 import { Centered } from '@/features/json/components/result/states';
 import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
@@ -58,12 +57,14 @@ import {
 import { runSteps } from '../run';
 import {
     AttachmentTile,
-    CARD_BOX,
     FileChip,
     isTextFile,
+    MessageMeta,
     optionOf,
     PlanCard,
     ResultCard,
+    ThinkingCard,
+    WorkingCard,
 } from './message-cards';
 import { useVoiceInput } from '@/features/ai/voice-input';
 
@@ -645,9 +646,6 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             {message.text}
                                                         </p>
                                                     )}
-                                                    {message.text && (
-                                                        <MessageCopy text={message.text} />
-                                                    )}
                                                     {message.files.length > 0 && (
                                                         <div className="flex max-w-[85%] flex-wrap justify-end gap-2">
                                                             {message.files.map((file, index) => (
@@ -702,7 +700,6 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             )}
                                                         </div>
                                                     )}
-                                                    <MessageCopy text={message.text} />
                                                 </div>
                                             ) : message.kind === 'plan' ? (
                                                 <>
@@ -801,30 +798,40 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                         }
                                                     />
                                                     {running?.id === message.id && (
-                                                        <div className={CARD_BOX} aria-busy="true">
-                                                            <p
-                                                                className="text-xs text-slate-600 dark:text-slate-400"
-                                                                role="status"
-                                                            >
-                                                                {running.of > 1
-                                                                    ? `Working on step ${running.step + 1} of ${running.of}`
-                                                                    : 'Working on it'}
-                                                            </p>
-                                                            <span className="sk block h-4 w-1/2 rounded-full" />
-                                                            <span className="sk block h-40 w-full max-w-sm rounded-lg" />
-                                                        </div>
+                                                        <WorkingCard
+                                                            step={running.step}
+                                                            of={running.of}
+                                                            label={labelOf(
+                                                                optionOf(
+                                                                    message.steps[running.step],
+                                                                    message.steps[running.step]
+                                                                        .chosen,
+                                                                )!,
+                                                            )}
+                                                        />
                                                     )}
                                                 </>
                                             ) : (
                                                 <ResultCard message={message} />
                                             )}
+                                            <MessageMeta
+                                                at={message.at}
+                                                copy={
+                                                    message.role === 'user' ||
+                                                    message.kind === 'note'
+                                                        ? message.text
+                                                        : undefined
+                                                }
+                                            />
                                         </li>
                                     ))}
                                     {thinking && (
-                                        <li className={CARD_BOX} aria-busy="true">
-                                            <span className="sk block h-4 w-40 rounded-full" />
-                                            <span className="sk block h-3 w-64 max-w-full rounded-full" />
-                                        </li>
+                                        <ThinkingCard
+                                            request={
+                                                messages.findLast((m) => m.role === 'user')?.text ??
+                                                ''
+                                            }
+                                        />
                                     )}
                                 </ol>
                             )}
@@ -1001,13 +1008,3 @@ const NOT_OFFERED: Record<string, string> = {
 const isTaskId = (id: string): id is TaskId => id in TASKS;
 /** "Trim Video (Media tools)". */
 const pageName = (task: TaskId) => `${TASKS[task].label} (${TOOLS[TASKS[task].tool].name})`;
-
-/** Copy a message's words, shown on hover (always on touch screens), as in Claude. */
-const MessageCopy = ({ text }: { text: string }) => (
-    <CopyChip
-        text={text}
-        what="the message"
-        variant="ghost"
-        className="-my-1 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-    />
-);

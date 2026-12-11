@@ -11,7 +11,8 @@ export interface PlannedStep {
     choose?: boolean;
 }
 
-export type Message =
+/** Every message: when it was added (older chats have none). */
+export type Message = { at?: number } & (
     | { id: string; role: 'user'; text: string; files: File[] }
     | {
           id: string;
@@ -56,7 +57,8 @@ export type Message =
           pages?: string[];
           /** Offer to browse the tools. */
           browse?: boolean;
-      };
+      }
+);
 
 export interface Chat {
     id: string;
@@ -160,5 +162,5 @@ export function newChat(title: string): Chat {
 export const withMessages = (chat: Chat, added: Message[]): Chat => ({
     ...chat,
     updated: Date.now(),
-    messages: [...chat.messages, ...added],
+    messages: [...chat.messages, ...added.map((m) => ({ at: Date.now(), ...m }))],
 });
