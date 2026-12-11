@@ -64,6 +64,9 @@ export function FileChip({ file }: { file: File }) {
 }
 
 /** What the request seems to ask, with the other close matches, before anything runs. */
+/** A web address or a domain: https://example.com/page, example.com. */
+const ADDRESS = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i;
+
 export function PlanCard({
     message,
     busy,
@@ -97,12 +100,12 @@ export function PlanCard({
               )
             : [],
     );
-    // A web lookup asked for without its address: the card asks for it
-    const address = Boolean(chosen[0]?.action.tool?.server) && !message.inputTyped;
+    // A web lookup or short link: its input is an address, asked for until it is one
+    const address = Boolean(chosen[0]?.action.tool?.server);
     const ready =
         chosen.every(Boolean) &&
         !missing.length &&
-        (!address || Boolean(message.inputs?.[0]?.trim()));
+        (!address || ADDRESS.test(message.inputs?.[0]?.trim() ?? ''));
     const elsewhere = chosen.findIndex((option) => option && !runsInChat(option.action));
     return (
         <div className={cn(CARD_BOX, !open && 'opacity-80')}>
@@ -251,7 +254,7 @@ export function PlanCard({
                     {!ready && !missing.length && elsewhere < 0 && (
                         <span className="text-xs text-slate-600 dark:text-slate-400">
                             {chosen.every(Boolean)
-                                ? 'Type the address to look up.'
+                                ? 'Type a web address, like example.com.'
                                 : 'Pick an action for every step.'}
                         </span>
                     )}

@@ -27,6 +27,7 @@ import {
     searchDownloadMb,
     useSearchModel,
 } from '@/features/ai/semantic-search';
+import { CopyChip } from '@/features/json/components/result/cards-view';
 import { Centered } from '@/features/json/components/result/states';
 import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
@@ -633,7 +634,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                         <li
                                             key={message.id}
                                             className={cn(
-                                                'sec-swap grid gap-2',
+                                                'group sec-swap grid gap-2',
                                                 message.role === 'user' && 'justify-items-end',
                                             )}
                                         >
@@ -643,6 +644,9 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                         <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm whitespace-pre-wrap text-white dark:bg-brand-500">
                                                             {message.text}
                                                         </p>
+                                                    )}
+                                                    {message.text && (
+                                                        <MessageCopy text={message.text} />
                                                     )}
                                                     {message.files.length > 0 && (
                                                         <div className="flex max-w-[85%] flex-wrap justify-end gap-2">
@@ -698,6 +702,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                             )}
                                                         </div>
                                                     )}
+                                                    <MessageCopy text={message.text} />
                                                 </div>
                                             ) : message.kind === 'plan' ? (
                                                 <>
@@ -996,3 +1001,13 @@ const NOT_OFFERED: Record<string, string> = {
 const isTaskId = (id: string): id is TaskId => id in TASKS;
 /** "Trim Video (Media tools)". */
 const pageName = (task: TaskId) => `${TASKS[task].label} (${TOOLS[TASKS[task].tool].name})`;
+
+/** Copy a message's words, shown on hover (always on touch screens), as in Claude. */
+const MessageCopy = ({ text }: { text: string }) => (
+    <CopyChip
+        text={text}
+        what="the message"
+        variant="ghost"
+        className="-my-1 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+    />
+);
