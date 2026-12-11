@@ -10,6 +10,7 @@ import {
     type PasswordAlgorithm,
 } from '@legacy/password-hash/utils/password-hash';
 import { checkBcryptLength, detectHashType, verifiableHash } from '@/features/security/checks';
+import { useHandedInput } from '@/features/library/paste-input';
 import { PaneButton } from '@/features/json/components/editor-panel';
 import { SuccessBanner } from '@/features/json/components/result/stat-card';
 import { ResultActions, ResultValue, ToolError } from './security-results';
@@ -85,6 +86,8 @@ export default function PasswordHashTool({
                 ],
             };
         });
+    // Open in tool (AI Workspace) hands the password over in memory; Verify still needs the hash
+    useHandedInput(operation.initialInput, password, setPassword, verify ? undefined : () => run());
     const { result, error } = operation;
     return (
         <div data-enter-group className={SPLIT}>

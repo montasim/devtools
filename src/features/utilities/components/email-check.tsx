@@ -9,6 +9,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -157,6 +158,7 @@ export default function EmailChecker({
     const copy = COPY[list];
     const task = list === 'temp' ? 'temp-email-check' : 'free-email-check';
     const [text, setText] = usePreference(`email.${list}.text`, '');
+    useHandedInput(operation.initialInput, text, setText);
     const [filter, setFilter] = useState<Filter>('all');
     const [domains, setDomains] = useState<Set<string> | null>(null);
     const [failed, setFailed] = useState(false);

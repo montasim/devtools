@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useHandedInput } from '@/features/library/paste-input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { PaneDivider } from '@/features/json/components/editor-panel';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -100,6 +101,8 @@ function Ring({ remaining, period }: { remaining: number; period: number }) {
 function TotpCode({ operation }: { operation: Operation }) {
     // A secret read from a QR code arrives here once (never through the address or storage)
     const [secret, setSecret] = useState(takeSecret);
+    // Open in tool (AI Workspace) hands the secret over in memory, as the QR reader does
+    useHandedInput(operation.initialInput, secret, setSecret);
     const { options, selects } = useSettings();
     const now = useNow();
     const [got, setCodes] = useState<TotpCodes | null>(null);
