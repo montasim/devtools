@@ -1,6 +1,7 @@
 import { settingLabel } from '@/features/ai/tool-commands/params';
 import { TASKS } from '@/features/json/tasks/registry';
 
+import { withLearnt } from '../learnt-picks';
 import { rankByMeaning } from '../semantic-search';
 import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from './actions';
 import { type Args, rerank, splitSteps } from './settings';
@@ -45,7 +46,9 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
     }));
     if (!items.length) return [];
     const rank = async (part: string) =>
-        (await rankByMeaning(part, items)).sort((a, b) => b.score - a.score).slice(0, CANDIDATES);
+        (await withLearnt(part, await rankByMeaning(part, items)))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, CANDIDATES);
     // One query at a time: the worker answers only the latest of a kind
     const rankAll = async (parts: string[]) => {
         const out = [];

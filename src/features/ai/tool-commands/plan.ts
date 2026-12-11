@@ -8,6 +8,7 @@
 import type { Action } from '@/features/ai/file-commands/actions';
 import type { Step } from '@/features/ai/file-commands/plan';
 import { rerank, type Args } from '@/features/ai/file-commands/settings';
+import { withLearnt } from '@/features/ai/learnt-picks';
 import { rankByMeaning } from '@/features/ai/semantic-search';
 import { runEndpoint } from '@/features/api/endpoint';
 
@@ -50,16 +51,16 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
     const byName = new Map(pool.map((a) => [a.name, a]));
     const detected = request.inputs[0] ? detect(request.inputs[0].trim()) : null;
     const kind = detected && detected !== 'text' ? detected : null;
-    const ranked = (
+    const scored = (
         await rankByMeaning(
             request.text,
             pool.map((a) => ({ id: a.name, text: a.description })),
         )
-    )
-        .map((hit) => ({
-            ...hit,
-            score: hit.score + (kind && byName.get(hit.id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0),
-        }))
+    ).map((hit) => ({
+        ...hit,
+        score: hit.score + (kind && byName.get(hit.id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0),
+    }));
+    const ranked = (await withLearnt(request.text, scored))
         .sort((a, b) => b.score - a.score)
         .slice(0, CANDIDATES);
     if (!ranked.length) return null;

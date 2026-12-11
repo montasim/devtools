@@ -1,6 +1,7 @@
 import { AI_USES, aiUsesOf, type AiTask } from '@/features/ai/ai-tasks';
 import {
     AiBrain01Icon,
+    AiChat02Icon,
     Delete02Icon,
     Download04Icon,
     BackgroundIcon,
@@ -14,7 +15,14 @@ import {
     SpeechToTextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { Fragment, type ReactNode, useEffect, useState } from 'react';
+import {
+    Fragment,
+    type ReactNode,
+    useEffect,
+    useReducer,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 import { Link } from '@tanstack/react-router';
 
 import { taskLink } from '@/features/json/tasks/registry';
@@ -23,6 +31,7 @@ import { toast } from 'sonner';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { clearLearnt, learningOn, learntCount, setLearning } from '@/features/ai/learnt-picks';
 import { runtimeBytes } from '@/features/ai/model-cache';
 import {
     checkModel,
@@ -136,9 +145,83 @@ export function SettingsPage() {
                         </p>
                     )}
                 </Section>
+                <LearntPicks />
             </div>
             <SiteFooter withinPage className="pt-6" />
         </main>
+    );
+}
+
+const noop = () => () => {};
+
+/** The AI Workspace learning from this browser's own picks: the switch, and Clear with the count. */
+function LearntPicks() {
+    // Read from localStorage on each render (bump re-renders); the server render shows skeletons
+    const [, bump] = useReducer((n: number) => n + 1, 0);
+    const read = useSyncExternalStore(
+        noop,
+        () => `${learningOn() ? 1 : 0}:${learntCount()}`,
+        () => '',
+    );
+    const state = read ? { on: read[0] === '1', count: Number(read.slice(2)) } : undefined;
+    const toggle = () => {
+        setLearning(!state?.on);
+        bump();
+    };
+    const clear = () => {
+        clearLearnt();
+        bump();
+        toast.success('Cleared what the AI Workspace learnt');
+    };
+    return (
+        <Section title="AI Workspace" icon={AiChat02Icon}>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={state?.on ?? true}
+                    disabled={!state}
+                    onClick={toggle}
+                    className="group flex min-w-0 flex-1 basis-64 cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-default"
+                >
+                    <span
+                        aria-hidden="true"
+                        className="relative h-5 w-9 shrink-0 rounded-full bg-slate-300 transition-colors group-aria-checked:bg-brand-600 dark:bg-white/15 dark:group-aria-checked:bg-brand-500"
+                    >
+                        <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-xs transition-transform group-aria-checked:translate-x-4" />
+                    </span>
+                    <span className="min-w-0">
+                        <span className="block text-sm font-medium text-slate-900 dark:text-white">
+                            Learn from my choices in the AI Workspace
+                        </span>
+                        <span className="block text-xs text-slate-600 dark:text-slate-300">
+                            When you pick another tool than the one proposed, a similar request puts
+                            it first next time. Only the request words are kept, on this device.
+                        </span>
+                    </span>
+                </button>
+                {state ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        disabled={!state.count}
+                        onClick={clear}
+                    >
+                        <HugeiconsIcon icon={Delete02Icon} />
+                        Clear what the AI Workspace learnt
+                        <span
+                            key={state.count}
+                            className="sec-swap tabular-nums text-slate-500 dark:text-slate-400"
+                        >
+                            ({state.count})
+                        </span>
+                    </Button>
+                ) : (
+                    <span className="sk h-8 w-64 shrink-0 rounded-lg" />
+                )}
+            </div>
+        </Section>
     );
 }
 
