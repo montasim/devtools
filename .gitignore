@@ -48,3 +48,6 @@ Thumbs.db
 # Vercel
 .vercel/
 src/dev/voice-bench/public/clips/
+
+# Spec check output
+/test-results/

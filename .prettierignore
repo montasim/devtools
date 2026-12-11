@@ -19,3 +19,7 @@ drizzle/meta/
 
 # Lock files
 pnpm-lock.yaml
+
+# The approved design spec, kept as published
+design/spec/index.html
+design/spec/tool-ui-manifest.json
