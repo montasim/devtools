@@ -38,6 +38,8 @@ import {
     useSearchModel,
 } from '@/features/ai/semantic-search';
 import { Centered } from '@/features/json/components/result/states';
+
+import { Capabilities, ChatWelcome } from './chat-welcome';
 import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
 import {
@@ -664,20 +666,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     </p>
                                 </Centered>
                             ) : !messages.length ? (
-                                <Centered
-                                    icon={AiChat02Icon}
-                                    tone="brand"
-                                    art
-                                    title="Say what to do, with a file or text to work on"
-                                >
-                                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                        For example “rotate it 90 degrees” with an image, “keep
-                                        pages 2 to 4 then compress” with a PDF, “format this JSON”
-                                        with pasted text, or “a loan of 20000 at 5% for 5 years”.
-                                        You check the action and its settings before it runs, and
-                                        everything stays on this device.
-                                    </p>
-                                </Centered>
+                                <ChatWelcome
+                                    onExample={(example) => {
+                                        setText(example);
+                                        field.current?.focus();
+                                    }}
+                                />
                             ) : (
                                 <ol className="mx-auto grid w-full max-w-3xl gap-4">
                                     {messages.map((message) => (
@@ -1033,17 +1027,23 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         >
                             {voice.status ||
                                 problem ||
-                                (model.status === 'unsupported'
-                                    ? 'This browser can’t run the on-device search model. The tools still work from the menu.'
-                                    : model.status === 'downloading'
-                                      ? `Downloading the search model… ${Math.round(model.progress * 100)}%`
-                                      : model.status === 'preparing'
-                                        ? 'Reading the tool list…'
-                                        : model.status === 'error'
-                                          ? 'The download stopped. Try again.'
-                                          : ready
-                                            ? 'Runs on this device, except web lookups. You check each action and its settings before it runs.'
-                                            : 'A small search model runs on this device to find the action. Your files and words stay here.')}
+                                (model.status === 'unsupported' ? (
+                                    'This browser can’t run the on-device search model. The tools still work from the menu.'
+                                ) : model.status === 'downloading' ? (
+                                    `Downloading the search model… ${Math.round(model.progress * 100)}%`
+                                ) : model.status === 'preparing' ? (
+                                    'Reading the tool list…'
+                                ) : model.status === 'error' ? (
+                                    'The download stopped. Try again.'
+                                ) : ready ? (
+                                    <>
+                                        Runs on this device, except web lookups. You check each
+                                        action and its settings before it runs.{' '}
+                                        <Capabilities link />
+                                    </>
+                                ) : (
+                                    'A small search model runs on this device to find the action. Your files and words stay here.'
+                                ))}
                         </p>
                     </form>
                     {voice.dialog}

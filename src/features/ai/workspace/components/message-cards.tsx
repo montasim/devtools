@@ -35,6 +35,7 @@ import { cn } from '@/lib/utils';
 import { useExampleIndex } from '@/features/ai/semantic-search';
 
 import { hasChatView, TaskChatView } from '../chat-views';
+import { TIPS } from '../tips';
 import { HIDDEN, type Message, type PlannedStep, type ReplyStats } from '../chats';
 import { isTextFile } from '../route';
 import { runsInChat } from '../run';
@@ -678,12 +679,6 @@ const READING = [
     'Comparing it with how people ask for each tool',
     'Picking the closest tools',
     'Reading the settings you gave',
-];
-const TIPS = [
-    'Tip: join steps with “then”: rotate it, then compress it.',
-    'Tip: give settings in your words: “resize to 800 wide”.',
-    'Tip: a pick you correct twice is proposed first next time.',
-    'Tip: paste the text right after what to do with it.',
 ];
 
 /** A changing value every `ms`, from 0 (for the waiting cards). */
