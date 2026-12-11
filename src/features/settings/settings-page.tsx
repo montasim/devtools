@@ -179,7 +179,7 @@ function LearntPicks() {
         toast.success('Cleared what the AI Workspace learnt');
     };
     return (
-        <Section title="AI Workspace" icon={AiChat02Icon}>
+        <Section title="AI Workspace" icon={AiChat02Icon} className="mt-3">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                 <button
                     type="button"
