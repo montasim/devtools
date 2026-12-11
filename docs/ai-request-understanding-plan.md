@@ -220,6 +220,29 @@ No download, and nothing leaves the device.
     - the switch and Clear work, at 32px with no overflow at 375 and 1440px;
     - the network log showed no request carrying the picks.
 
+## All stages merged (2026-12-11)
+
+Stages 1 and 4 are merged; stage 2 is kept as a bench only (`src/dev/reranker-bench`, see [reranker-bench.md](reranker-bench.md)). Learnt picks are added after the example scores and before the answer is decided, so a pick made twice is proposed directly.
+
+**With nothing learnt** (a new user), the merged code gives the same answer as stage 1 for all 2,105 bench requests:
+
+|                                                  | Before (description only) | Merged          |
+| ------------------------------------------------ | ------------------------- | --------------- |
+| Text: right task proposed                        | 55.1%                     | 81.4%           |
+| Text: wrong task proposed                        | 6.0%                      | 7.7%            |
+| Text: out of scope proposed a task               | 8.3%                      | 2.7%            |
+| Text: real request wrongly declined              | –                         | 1.3%            |
+| Images and PDFs: right action proposed           | 69.1%                     | 76.6%           |
+| Images and PDFs: wrong action proposed           | 3.6%                      | 14.0%           |
+| Images and PDFs: out of scope proposed an action | 9.1%                      | 9.0%            |
+| Chains proposed                                  | 70%                       | 100% (34 of 34) |
+
+**With learnt picks** (`runLearntReplay` on the merged code):
+
+- After two picks, the same or a near wording is proposed first 96% of the time (text) and 97% (images and PDFs). After one pick it moves into the options.
+- With 300 picks stored, 148 more of 1,641 requests get the right task proposed and 3 lose it.
+- Nothing is stored for secret tasks, for words holding the input, or with learning off; Clear empties the store.
+
 ## Order and decisions
 
 1. **Stage 1 first.** It gives the five answers, which every later stage builds on, and it needs no decisions from you.
