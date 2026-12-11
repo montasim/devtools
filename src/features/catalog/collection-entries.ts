@@ -382,6 +382,7 @@ export const COLLECTION_ENTRIES = {
         ['text-meaning-group', 'Group Lines by Meaning', 'Cluster text'],
         ['text-meaning-similar', 'Find Similar Lines', 'Near-duplicate lines'],
         ['text-meaning-phrases', 'Key Phrase Extractor', 'Keyword extraction'],
+        ['text-translate', 'Translator', 'Translate text'],
         ['text-word-count', 'Word Counter'],
         ['text-character-count', 'Character Counter'],
         ['text-reading-time', 'Reading Time'],

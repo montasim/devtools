@@ -47,12 +47,12 @@ export const CSV_TASKS = {
     'csv-from-tsv': {
         slug: 'from-tsv',
         label: 'TSV to CSV',
-        description: 'Convert tab-separated text to comma-separated CSV',
+        description: 'Turn tab-separated (TSV) text into comma-separated CSV',
     },
     'csv-to-tsv': {
         slug: 'to-tsv',
         label: 'CSV to TSV',
-        description: 'Convert CSV to tab-separated text',
+        description: 'Turn comma-separated CSV into tab-separated (TSV) text',
     },
     'csv-to-sql': {
         slug: 'to-sql',

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { useHandedInput } from '@/features/library/paste-input';
 import { CodeView } from '@/features/json/components/result/code-view';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
@@ -75,6 +76,8 @@ function encryptedReport(cipher: string, format: AesFormat, use: Use): Report {
 function AesEncrypt({ operation }: { operation: Operation }) {
     const [text, setText] = useState('');
     const [secret, setSecret] = useState('');
+    // Open in tool (AI Workspace): the text only, never the password or key
+    useHandedInput(operation.initialInput, text, setText);
     const [format, setFormat] = usePreference<AesFormat>('aes.format', 'gcm');
     const [chosenUse, setUse] = usePreference<Use>('aes.use', 'password');
     const use: Use = format === 'openssl' ? 'password' : chosenUse;
@@ -199,6 +202,8 @@ function AesEncrypt({ operation }: { operation: Operation }) {
 function AesDecrypt({ operation }: { operation: Operation }) {
     const [text, setText] = useState('');
     const [secret, setSecret] = useState('');
+    // Open in tool (AI Workspace): the text only, never the password or key
+    useHandedInput(operation.initialInput, text, setText);
     const found = useMemo(() => {
         if (!text.trim()) return null;
         try {

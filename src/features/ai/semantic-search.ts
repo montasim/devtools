@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { catalogueSearchItems } from './catalogue-items';
 import { cacheBytes, dropModelFiles } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { MODEL_CACHE, RUNTIME_MB } from './runtime';
 import {
     type Hit,
@@ -42,6 +43,26 @@ let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, { kind: WorkerIn['type']; resolve: (hits: Hit[]) => void }>();
 
+/** Tokens the model has read from AI Workspace requests. */
+const requestUsage = { tokens: 0 };
+
+/** Starts measuring one reply: call the result when it is ready, for its time and tokens read. */
+export function measureReply() {
+    const started = performance.now();
+    const tokens = requestUsage.tokens;
+    return () => ({
+        ms: performance.now() - started,
+        tokens: requestUsage.tokens - tokens || undefined,
+    });
+}
+
+const scoreWaits = new Map<number, (scores: Float32Array | null) => void>();
+/** The AI Workspace's examples: idle, being embedded (0–1), or ready to match against. */
+export const useExampleIndex = create<{
+    status: 'idle' | 'building' | 'ready';
+    progress: number;
+}>()(() => ({ status: 'idle', progress: 0 }));
+
 const vectorWaits = new Map<
     number,
     { resolve: (v: Float32Array) => void; reject: (e: Error) => void }
@@ -54,6 +75,9 @@ function stop() {
     vectorWaits.clear();
     pending.forEach((p) => p.resolve([]));
     pending.clear();
+    scoreWaits.forEach((resolve) => resolve(null));
+    scoreWaits.clear();
+    useExampleIndex.setState({ status: 'idle', progress: 0 });
 }
 
 function start(downloading: boolean) {
@@ -86,9 +110,27 @@ function start(downloading: boolean) {
                 pending.get(data.seq)?.resolve(data.hits);
                 pending.delete(data.seq);
                 break;
+            case 'examples-progress':
+                useExampleIndex.setState({ progress: data.done / data.total });
+                break;
+            case 'examples-ready':
+                useExampleIndex.setState({ status: 'ready', progress: 1 });
+                break;
+            case 'scores':
+                requestUsage.tokens += data.tokens;
+                scoreWaits.get(data.seq)?.(data.scores);
+                scoreWaits.delete(data.seq);
+                break;
             case 'vectors':
                 vectorWaits.get(data.seq)?.resolve(data.vectors);
                 vectorWaits.delete(data.seq);
+                break;
+            case 'usage':
+                recordModelUse('search', {
+                    tokens: data.tokens,
+                    ms: data.ms,
+                    where: data.prep ? 'Preparing search' : undefined,
+                });
                 break;
             case 'error':
                 fail(data.message);
@@ -178,6 +220,33 @@ export function embedTexts(texts: string[]): Promise<Float32Array> {
     return new Promise((resolve, reject) => {
         vectorWaits.set(id, { resolve, reject });
         worker?.postMessage({ type: 'embed', seq: id, texts } satisfies WorkerIn);
+    });
+}
+
+/** Embeds the AI Workspace's example requests (cached after the first time); once per worker. */
+export function indexExamples(items: SearchItem[]) {
+    if (!worker || useSearchModel.getState().status !== 'ready') return;
+    if (useExampleIndex.getState().status !== 'idle') return;
+    useExampleIndex.setState({ status: 'building', progress: 0 });
+    worker.postMessage({ type: 'examples', items } satisfies WorkerIn);
+}
+
+/** The text's closeness to each example, in indexExamples' order; null until they are ready. */
+export async function matchExamples(text: string): Promise<Float32Array | null> {
+    // While they're being learnt (the first request), wait: answering without them is often wrong
+    if (useExampleIndex.getState().status === 'building')
+        await new Promise<void>((resolve) => {
+            const off = useExampleIndex.subscribe(({ status }) => {
+                if (status === 'building') return;
+                off();
+                resolve();
+            });
+        });
+    if (!worker || useExampleIndex.getState().status !== 'ready') return null;
+    const id = ++seq;
+    return new Promise((resolve) => {
+        scoreWaits.set(id, resolve);
+        worker?.postMessage({ type: 'match', seq: id, text } satisfies WorkerIn);
     });
 }
 

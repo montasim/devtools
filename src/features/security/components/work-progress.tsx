@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { transferText, useTransferRate } from '@/hooks/use-transfer';
 import { clock, cn } from '@/lib/utils';
 
 /** Waiting on a server rather than working on this device. */
@@ -19,10 +20,13 @@ export function WorkProgress({
     done,
     place = 'device',
     note,
+    bytes,
     className,
 }: {
     label: string;
     done?: number;
+    /** A download's size: then the right side shows bytes, speed and time left. */
+    bytes?: number;
     place?: WorkPlace;
     /** Replaces the default note under the bar. */
     note?: string;
@@ -30,6 +34,7 @@ export function WorkProgress({
 }) {
     const [started] = useState(() => Date.now());
     const [now, setNow] = useState(started);
+    const rate = useTransferRate(done, bytes);
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 250);
         return () => clearInterval(timer);
@@ -53,7 +58,7 @@ export function WorkProgress({
                     {pct != null && !/%/.test(text) && ` · ${pct}%`}
                 </p>
                 <span className="shrink-0 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                    {clock(seconds)}
+                    {done != null && bytes ? transferText(done, bytes, rate) : clock(seconds)}
                 </span>
             </div>
             <span
@@ -75,13 +80,15 @@ export function WorkProgress({
             </span>
             <p className="text-xs text-slate-500 dark:text-slate-400">
                 {note ??
-                    (place === 'network'
-                        ? slow
-                            ? 'The server is slow to answer. It can still reply; you can also try again later.'
-                            : 'Waiting for the reply.'
-                        : slow
-                          ? 'Still working: large inputs take longer. Keep this tab open.'
-                          : 'Working on this device. Keep this tab open.')}
+                    (bytes
+                        ? 'Downloading once; it stays on this device. Keep this tab open.'
+                        : place === 'network'
+                          ? slow
+                              ? 'The server is slow to answer. It can still reply; you can also try again later.'
+                              : 'Waiting for the reply.'
+                          : slow
+                            ? 'Still working: large inputs take longer. Keep this tab open.'
+                            : 'Working on this device. Keep this tab open.')}
             </p>
         </div>
     );

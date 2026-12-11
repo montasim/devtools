@@ -2,7 +2,9 @@ import { AlertCircleIcon, CheckmarkCircle02Icon } from '@hugeicons/core-free-ico
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useMemo, useState } from 'react';
 
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views';
 import { CodeView } from '@/features/json/components/result/code-view';
+import { useHandedInput } from '@/features/library/paste-input';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { BarSelect } from '@/features/security/components/security-ui';
 import { FieldError } from '@/features/utilities/components/kit';
@@ -23,6 +25,7 @@ import {
     type JwtAlg,
     type Verdict,
 } from '../jwt';
+import { ChatFrame } from './chat-frame';
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
@@ -105,10 +108,10 @@ function Pill({ tone, children }: { tone: 'good' | 'bad' | 'muted'; children: st
     );
 }
 
-/** The decoded token: signature verdict, header, payload, time claims and warnings. */
-function Decoded({ d, verdict }: { d: DecodedJwt; verdict?: Verdict | null }) {
-    const claims = timeClaims(d.payload);
-    const warnings = jwtWarnings(d);
+/** The decoded token: signature verdict, header, payload, time claims and warnings (page and chat). */
+function Decoded({ d, verdict }: { d: DecodedJwt | null; verdict?: Verdict | null }) {
+    const claims = d ? timeClaims(d.payload) : [];
+    const warnings = d ? jwtWarnings(d) : [];
     return (
         <div aria-live="polite" className="sec-cascade">
             {verdict && (
@@ -135,8 +138,8 @@ function Decoded({ d, verdict }: { d: DecodedJwt; verdict?: Verdict | null }) {
                     ))}
                 </ul>
             )}
-            <CodeBlock title="Header" text={pretty(d.header)} language="json" />
-            <CodeBlock title="Payload" text={pretty(d.payload)} language="json" />
+            {d && <CodeBlock title="Header" text={pretty(d.header)} language="json" />}
+            {d && <CodeBlock title="Payload" text={pretty(d.payload)} language="json" />}
             {claims.length > 0 && (
                 <section>
                     <h3 className="bg-slate-50 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:bg-zinc-800 dark:text-slate-300">
@@ -320,6 +323,8 @@ function signedReport(token: string, alg: JwtAlg): Report {
  */
 function JwtSign({ operation }: { operation: Operation }) {
     const [payload, setPayload] = useState('');
+    // Open in tool (AI Workspace): the payload only, never the signing key
+    useHandedInput(operation.initialInput, payload, setPayload);
     const [header, setHeader] = useState('');
     const [alg, setAlg] = usePreference<JwtAlg>('jwt.alg', 'HS256');
     const [expires, setExpires] = usePreference<Expires>('jwt.expires', '0');
@@ -490,5 +495,42 @@ export default function JwtTool({ task, operation }: { task: TaskId; operation: 
         <JwtSign operation={operation} />
     ) : (
         <JwtDecode operation={operation} />
+    );
+}
+
+type DecodeData = Pick<DecodedJwt, 'header' | 'payload' | 'signature'> & { status: string };
+type VerifyData = Verdict & { status: string };
+
+/** Chat: what the decode endpoint read, or the verify endpoint's verdict on the token it was given. */
+export function JwtChatView({ data, input }: ChatViewProps<DecodeData | VerifyData>) {
+    const verdict = 'reason' in data ? data : null;
+    let d: DecodedJwt | null = 'header' in data ? { ...data, signed: '' } : null;
+    try {
+        d ??= input ? decodeJwt(input) : null;
+    } catch {
+        // The verdict alone still says what matters
+    }
+    return (
+        <ChatFrame>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2 dark:border-white/10">
+                {data.status === 'expired' ? (
+                    <Pill tone="bad">Expired</Pill>
+                ) : data.status === 'not-yet-valid' ? (
+                    <Pill tone="bad">Not valid yet</Pill>
+                ) : verdict ? (
+                    <Pill tone={verdict.valid ? 'good' : 'bad'}>
+                        {verdict.valid ? 'Verified' : 'Not verified'}
+                    </Pill>
+                ) : (
+                    <Pill tone="muted">Not checked</Pill>
+                )}
+                {d && (
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {String(d.header.alg ?? 'no alg')}
+                    </span>
+                )}
+            </div>
+            <Decoded d={d} verdict={verdict} />
+        </ChatFrame>
     );
 }

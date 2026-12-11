@@ -17,7 +17,11 @@ import { hostError } from '@/lib/validate';
 
 import { lookupWhois } from '../network.functions';
 import { fromNow, type RdapInfo } from '../rdap';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Band, Fact, type Level, Muted } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Result = Awaited<ReturnType<typeof lookupWhois>>;
 
@@ -50,10 +54,133 @@ function reportText(domain: string, i: RdapInfo, server: string) {
         .join('\n');
 }
 
+/** Not found, or a registry without RDAP: what that means and what to try. */
+export function WhoisMissing({
+    status,
+    domain,
+}: {
+    status: 'no-rdap' | 'not-found';
+    domain: string;
+}) {
+    return status === 'no-rdap' ? (
+        <Centered icon={GlobalSearchIcon} tone="slate" title="This registry has no RDAP">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                The registry for .{domain.split('.').pop()} doesn’t offer RDAP, so its records can’t
+                be read here. Its own website usually has a WHOIS search.
+            </p>
+        </Centered>
+    ) : (
+        <Centered icon={GlobalSearchIcon} tone="slate" title={`${domain} isn’t registered`}>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                The registry has no record of it, so it may be free to register. Check the spelling,
+                or try the domain without a subdomain.
+            </p>
+        </Centered>
+    );
+}
+
+/** Registrar, dates and DNSSEC. */
+export function WhoisRegistration({ info: i }: { info: RdapInfo }) {
+    return (
+        <>
+            <Fact label="Registrar">
+                <p className="text-sm font-medium">{i.registrar?.name || 'Not given'}</p>
+                {i.registrar?.ianaId && <Muted>IANA ID {i.registrar.ianaId}</Muted>}
+                {i.registrar?.abuse && <Muted>Abuse: {i.registrar.abuse}</Muted>}
+            </Fact>
+            <Fact label="Expires" level={expiryLevel(i.expires)}>
+                <p className="text-sm font-medium">
+                    {i.expires ? `${date(i.expires)} · ${fromNow(i.expires)}` : 'Not given'}
+                </p>
+            </Fact>
+            <Fact label="Created">
+                <p className="text-sm">
+                    {i.created ? `${date(i.created)} · ${fromNow(i.created)}` : 'Not given'}
+                </p>
+            </Fact>
+            {i.updated && (
+                <Fact label="Updated">
+                    <p className="text-sm">
+                        {date(i.updated)} · {fromNow(i.updated)}
+                    </p>
+                </Fact>
+            )}
+            <Fact
+                label="DNSSEC"
+                level={i.dnssec ? 'good' : i.dnssec === false ? 'warn' : undefined}
+            >
+                <p className="text-sm">
+                    {i.dnssec === null
+                        ? 'The registry doesn’t say.'
+                        : i.dnssec
+                          ? 'Signed: answers about it can be verified.'
+                          : 'Not signed.'}
+                </p>
+            </Fact>
+        </>
+    );
+}
+
+/** Status codes in words and the name servers, each a link to the DNS tool. */
+export function WhoisDetails({ info: i }: { info: RdapInfo }) {
+    const setPref = useUtilityPreferences((s) => s.set);
+    return (
+        <>
+            <Band>Status · {i.status.length}</Band>
+            <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+                {i.status.map((s) => (
+                    <li key={s.code} className="sec-row px-4 py-2">
+                        <p className="font-mono text-xs font-semibold">{s.code}</p>
+                        {s.meaning && <Muted>{s.meaning}</Muted>}
+                    </li>
+                ))}
+            </ul>
+            <Band>Name servers · {i.nameservers.length}</Band>
+            <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+                {i.nameservers.length ? (
+                    i.nameservers.map((n) => (
+                        <li key={n} className="sec-row px-4 py-2">
+                            <Link
+                                {...taskLink('dns-lookup')}
+                                onClick={() => setPref('dns.name', n)}
+                                title={`Look up ${n} in the DNS tool`}
+                                className="font-mono text-xs text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                                {n}
+                            </Link>
+                        </li>
+                    ))
+                ) : (
+                    <li className="px-4 py-2 text-xs text-slate-500">
+                        None: the domain doesn’t resolve.
+                    </li>
+                )}
+            </ul>
+        </>
+    );
+}
+
+/** The lookup in the AI Workspace chat: the page's own parts, stacked. */
+export function WhoisChatView({ data }: ChatViewProps<Result>) {
+    return (
+        <ChatFrame>
+            {data.status !== 'found' ? (
+                <WhoisMissing status={data.status} domain={data.domain} />
+            ) : (
+                <>
+                    <div className="sec-cascade border-b border-slate-200 dark:border-white/10">
+                        <WhoisRegistration info={data.info} />
+                    </div>
+                    <WhoisDetails info={data.info} />
+                </>
+            )}
+        </ChatFrame>
+    );
+}
+
 /** A domain's registration from its registry over RDAP: who holds it, until when, and how it is locked. */
 export default function WhoisLookup({ operation }: { operation: Operation }) {
     const lookup = useServerFn(lookupWhois);
-    const setPref = useUtilityPreferences((s) => s.set);
     const [domain, setDomain] = usePreference('whois.domain', '');
     const [result, setResult] = useState<Result | null>(null);
     const [error, setError] = useState('');
@@ -73,6 +200,8 @@ export default function WhoisLookup({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, domain, setDomain, () => void run());
 
     const { publish } = operation;
     useEffect(() => {
@@ -150,29 +279,8 @@ export default function WhoisLookup({ operation }: { operation: Operation }) {
                         Type a domain and press Look up. The answer comes from its registry over
                         RDAP, the modern WHOIS.
                     </Empty>
-                ) : result.status === 'no-rdap' ? (
-                    <Centered
-                        icon={GlobalSearchIcon}
-                        tone="slate"
-                        title="This registry has no RDAP"
-                    >
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                            The registry for .{result.domain.split('.').pop()} doesn’t offer RDAP,
-                            so its records can’t be read here. Its own website usually has a WHOIS
-                            search.
-                        </p>
-                    </Centered>
-                ) : result.status === 'not-found' ? (
-                    <Centered
-                        icon={GlobalSearchIcon}
-                        tone="slate"
-                        title={`${result.domain} isn’t registered`}
-                    >
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                            The registry has no record of it, so it may be free to register. Check
-                            the spelling, or try the domain without a subdomain.
-                        </p>
-                    </Centered>
+                ) : result.status !== 'found' ? (
+                    <WhoisMissing status={result.status} domain={result.domain} />
                 ) : (
                     i && (
                         <div className="grid lg:min-h-0 lg:flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -180,86 +288,10 @@ export default function WhoisLookup({ operation }: { operation: Operation }) {
                                 aria-label="Registration"
                                 className="sec-cascade border-b border-slate-200 lg:overflow-y-auto lg:border-r lg:border-b-0 dark:border-white/10"
                             >
-                                <Fact label="Registrar">
-                                    <p className="text-sm font-medium">
-                                        {i.registrar?.name || 'Not given'}
-                                    </p>
-                                    {i.registrar?.ianaId && (
-                                        <Muted>IANA ID {i.registrar.ianaId}</Muted>
-                                    )}
-                                    {i.registrar?.abuse && (
-                                        <Muted>Abuse: {i.registrar.abuse}</Muted>
-                                    )}
-                                </Fact>
-                                <Fact label="Expires" level={expiryLevel(i.expires)}>
-                                    <p className="text-sm font-medium">
-                                        {i.expires
-                                            ? `${date(i.expires)} · ${fromNow(i.expires)}`
-                                            : 'Not given'}
-                                    </p>
-                                </Fact>
-                                <Fact label="Created">
-                                    <p className="text-sm">
-                                        {i.created
-                                            ? `${date(i.created)} · ${fromNow(i.created)}`
-                                            : 'Not given'}
-                                    </p>
-                                </Fact>
-                                {i.updated && (
-                                    <Fact label="Updated">
-                                        <p className="text-sm">
-                                            {date(i.updated)} · {fromNow(i.updated)}
-                                        </p>
-                                    </Fact>
-                                )}
-                                <Fact
-                                    label="DNSSEC"
-                                    level={
-                                        i.dnssec ? 'good' : i.dnssec === false ? 'warn' : undefined
-                                    }
-                                >
-                                    <p className="text-sm">
-                                        {i.dnssec === null
-                                            ? 'The registry doesn’t say.'
-                                            : i.dnssec
-                                              ? 'Signed: answers about it can be verified.'
-                                              : 'Not signed.'}
-                                    </p>
-                                </Fact>
+                                <WhoisRegistration info={i} />
                             </aside>
                             <div className="min-w-0 lg:overflow-y-auto">
-                                <Band>Status · {i.status.length}</Band>
-                                <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
-                                    {i.status.map((s) => (
-                                        <li key={s.code} className="sec-row px-4 py-2">
-                                            <p className="font-mono text-xs font-semibold">
-                                                {s.code}
-                                            </p>
-                                            {s.meaning && <Muted>{s.meaning}</Muted>}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <Band>Name servers · {i.nameservers.length}</Band>
-                                <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
-                                    {i.nameservers.length ? (
-                                        i.nameservers.map((n) => (
-                                            <li key={n} className="sec-row px-4 py-2">
-                                                <Link
-                                                    {...taskLink('dns-lookup')}
-                                                    onClick={() => setPref('dns.name', n)}
-                                                    title={`Look up ${n} in the DNS tool`}
-                                                    className="font-mono text-xs text-brand-700 hover:underline dark:text-brand-300"
-                                                >
-                                                    {n}
-                                                </Link>
-                                            </li>
-                                        ))
-                                    ) : (
-                                        <li className="px-4 py-2 text-xs text-slate-500">
-                                            None: the domain doesn’t resolve.
-                                        </li>
-                                    )}
-                                </ul>
+                                <WhoisDetails info={i} />
                             </div>
                         </div>
                     )

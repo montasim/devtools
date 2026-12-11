@@ -14,13 +14,76 @@ import { urlError } from '@/lib/validate';
 
 import { securityCheck } from '../headers';
 import { fetchHeaders } from '../network.functions';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Band, Fact, Muted } from './facts';
 import { Scorecard } from './scorecard';
+import { useHandedInput } from '@/features/library/paste-input';
 
 type Fetched = Awaited<ReturnType<typeof fetchHeaders>>;
 
 const withScheme = (s: string) =>
     /^[a-z]+:\/\//i.test(s.trim()) ? s.trim() : `https://${s.trim()}`;
+
+/** The grade and tiles, what each check means, and the headers it read. */
+export function SecurityReport({
+    url,
+    redirects,
+    check,
+}: {
+    url: string;
+    redirects: unknown[];
+    check: ReturnType<typeof securityCheck>;
+}) {
+    return (
+        <div aria-live="polite">
+            {redirects.length > 0 && (
+                <p className="border-b border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    Checked <span className="font-mono">{url}</span>, where the address led.
+                </p>
+            )}
+            <Scorecard findings={check.findings} />
+            <Band>What each check means</Band>
+            <div className="sec-cascade">
+                {check.findings.map((f) => (
+                    <Fact key={f.title} label={f.tile ?? f.title} level={f.level}>
+                        <p className="text-sm font-medium">{f.title}</p>
+                        <Muted>{f.detail}</Muted>
+                    </Fact>
+                ))}
+            </div>
+            <Band>Response headers · {check.headers.length}</Band>
+            <ul className="divide-y divide-slate-100 dark:divide-white/5">
+                {check.headers.map((h) => (
+                    <li
+                        key={`${h.name}${h.line}`}
+                        className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 px-4 py-2 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
+                    >
+                        <span className="truncate font-mono text-xs font-medium" title={h.name}>
+                            {h.name}
+                        </span>
+                        <span className="font-mono text-xs break-all text-slate-700 dark:text-slate-200">
+                            {h.value}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
+/** The check in the AI Workspace chat: graded by the same engine from the headers fetched. */
+export function SecurityHeadersChatView({
+    data,
+}: ChatViewProps<{ url: string; redirects: unknown[]; headers: [string, string][] }>) {
+    const check = useMemo(() => securityCheck(data.headers, data.url), [data]);
+    return (
+        <ChatFrame>
+            <SecurityReport url={data.url} redirects={data.redirects} check={check} />
+        </ChatFrame>
+    );
+}
 
 /** Fetch a page's response headers on the server and grade its security headers. */
 export default function SecurityHeaders({ operation }: { operation: Operation }) {
@@ -45,6 +108,8 @@ export default function SecurityHeaders({ operation }: { operation: Operation })
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {
@@ -135,43 +200,7 @@ export default function SecurityHeaders({ operation }: { operation: Operation })
                         line to add for each one missing.
                     </Empty>
                 ) : (
-                    <div aria-live="polite">
-                        {got.redirects.length > 0 && (
-                            <p className="border-b border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                                Checked <span className="font-mono">{got.url}</span>, where the
-                                address led.
-                            </p>
-                        )}
-                        <Scorecard findings={check.findings} />
-                        <Band>What each check means</Band>
-                        <div className="sec-cascade">
-                            {check.findings.map((f) => (
-                                <Fact key={f.title} label={f.tile ?? f.title} level={f.level}>
-                                    <p className="text-sm font-medium">{f.title}</p>
-                                    <Muted>{f.detail}</Muted>
-                                </Fact>
-                            ))}
-                        </div>
-                        <Band>Response headers · {check.headers.length}</Band>
-                        <ul className="divide-y divide-slate-100 dark:divide-white/5">
-                            {check.headers.map((h) => (
-                                <li
-                                    key={`${h.name}${h.line}`}
-                                    className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 px-4 py-2 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
-                                >
-                                    <span
-                                        className="truncate font-mono text-xs font-medium"
-                                        title={h.name}
-                                    >
-                                        {h.name}
-                                    </span>
-                                    <span className="font-mono text-xs break-all text-slate-700 dark:text-slate-200">
-                                        {h.value}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    <SecurityReport url={got.url} redirects={got.redirects} check={check} />
                 )}
             </Motion>
         </Card>

@@ -69,6 +69,8 @@ export const DESIGN_ENDPOINTS: Endpoint[] = DESIGN_SLUGS.flatMap((slug) => {
                               ? 'text/css'
                               : 'text/plain',
                     ...(result.svg && { svg: result.svg }),
+                    // The page's whole result, for the AI Workspace's chat view
+                    data: result,
                 };
             },
             shape: ({ result }) => ({ output: result.copy ?? '' }),

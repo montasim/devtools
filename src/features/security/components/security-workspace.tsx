@@ -58,6 +58,8 @@ export interface Report {
 export interface Operation {
     busy: boolean;
     initialInput?: string;
+    /** Settings handed with the input (Open in tool from the AI Workspace). */
+    initialSettings?: Record<string, unknown>;
     /** "Tool · Task": the heading of downloaded documents. */
     title: string;
     result?: Report;
@@ -115,9 +117,11 @@ function reportText(report: Report) {
 }
 
 function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: number }) {
-    const [initialInput] = useState(() => {
+    const [[initialInput, initialSettings]] = useState(() => {
         const paste = usePastedInput.getState();
-        return paste.task === task ? paste.content : undefined;
+        return paste.task === task
+            ? ([paste.content, paste.settings] as const)
+            : ([undefined, undefined] as const);
     });
     useEffect(() => {
         if (initialInput !== undefined) usePastedInput.getState().release(pasteRevision);
@@ -214,6 +218,7 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
     const operation: Operation = {
         busy,
         initialInput,
+        initialSettings,
         title: `${tool.name} · ${def.label}`,
         run,
         publish,

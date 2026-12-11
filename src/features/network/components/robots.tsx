@@ -30,8 +30,12 @@ import { cn } from '@/lib/utils';
 import { urlError } from '@/lib/validate';
 
 import { checkSitemap, fetchRobots } from '../network.functions';
-import { parseRobots, robotsStatusMeaning, testRobots } from '../robots';
+import { parseRobots, type RobotsFile, robotsStatusMeaning, testRobots } from '../robots';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { Band, Fact, Muted, Tag } from './facts';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const CRAWLERS = [
     '*',
@@ -44,6 +48,115 @@ const CRAWLERS = [
     'ClaudeBot',
     'CCBot',
 ];
+
+const crawlerName = (agent: string) => CRAWLERS.find((c) => c.toLowerCase() === agent) ?? agent;
+
+/** May the crawler fetch the path, by which line; then the file's groups, sitemaps and problems. */
+function RobotsReport({
+    file,
+    verdict,
+}: {
+    file: RobotsFile;
+    verdict: ReturnType<typeof testRobots>;
+}) {
+    return (
+        <div className="sec-cascade">
+            <Fact label="Result" level={verdict.allowed ? 'good' : 'bad'}>
+                <p className="text-sm font-medium break-all">
+                    {verdict.allowed ? 'Allowed' : 'Blocked'}: {verdict.path} for{' '}
+                    {crawlerName(verdict.agent)}
+                </p>
+                <Muted>
+                    {verdict.rule
+                        ? `Line ${verdict.rule.line}: ${verdict.rule.allow ? 'Allow' : 'Disallow'}: ${verdict.rule.path} (the longest matching rule wins)`
+                        : verdict.path === '/robots.txt'
+                          ? 'robots.txt itself may always be fetched.'
+                          : verdict.groups.length
+                            ? 'No rule matches this path, so it may be crawled.'
+                            : 'No group applies to this crawler, so everything may be crawled.'}
+                </Muted>
+                {verdict.groups.length > 0 && (
+                    <Muted>
+                        Rules from the group{verdict.groups.length === 1 ? '' : 's'} for{' '}
+                        {verdict.groups.flatMap((g) => g.agents).join(', ')} (line{' '}
+                        {verdict.groups.map((g) => g.line).join(', ')})
+                    </Muted>
+                )}
+            </Fact>
+            <Band>Groups · {file.groups.length}</Band>
+            {file.groups.map((g) => (
+                <div
+                    key={g.line}
+                    className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
+                >
+                    <div className="flex flex-wrap gap-1.5">
+                        {g.agents.map((a) => (
+                            <Tag key={a}>{a}</Tag>
+                        ))}
+                    </div>
+                    <Muted>
+                        Line {g.line} · {g.rules.filter((r) => !r.allow).length} Disallow ·{' '}
+                        {g.rules.filter((r) => r.allow).length} Allow
+                    </Muted>
+                </div>
+            ))}
+            {file.sitemaps.length > 0 && (
+                <>
+                    <Band>Sitemaps · {file.sitemaps.length}</Band>
+                    {file.sitemaps.map((s) => (
+                        <p
+                            key={s}
+                            className="sec-row border-b border-slate-100 px-4 py-2 font-mono text-xs break-all dark:border-white/5"
+                        >
+                            {s}
+                        </p>
+                    ))}
+                </>
+            )}
+            {file.problems.length > 0 && (
+                <>
+                    <Band>Problems · {file.problems.length}</Band>
+                    {file.problems.map((p) => (
+                        <p
+                            key={p.line}
+                            className="sec-row border-b border-slate-100 px-4 py-2 text-xs text-amber-800 dark:border-white/5 dark:text-amber-200"
+                        >
+                            Line {p.line}: {p.message}
+                        </p>
+                    ))}
+                </>
+            )}
+        </div>
+    );
+}
+
+type RobotsData = RobotsFile & {
+    path: string;
+    agent: string;
+    /** Fetched from a site: where, its status in words, and the text. */
+    robotsUrl?: string;
+    statusMeaning?: string;
+};
+
+/** The test in the AI Workspace chat: the page's result, re-read by the same engine from the rules sent. */
+export function RobotsChatView({ data }: ChatViewProps<RobotsData>) {
+    const verdict = testRobots(data, data.agent, data.path);
+    return (
+        <ChatFrame>
+            {data.robotsUrl && (
+                <p className="border-b border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <span className="font-mono break-all">{data.robotsUrl}</span>
+                    {data.statusMeaning && (
+                        <span className="mt-0.5 block text-amber-700 dark:text-amber-300">
+                            {data.statusMeaning}
+                        </span>
+                    )}
+                </p>
+            )}
+            <RobotsReport file={data} verdict={verdict} />
+        </ChatFrame>
+    );
+}
 
 /** Paste or fetch robots.txt on the left; test a URL for a crawler on the right. */
 function RobotsCheck({ operation }: { operation: Operation }) {
@@ -85,6 +198,8 @@ function RobotsCheck({ operation }: { operation: Operation }) {
     }));
     const crawler = agent.toLowerCase();
     const verdict = text.trim() ? testRobots(file, crawler, path) : null;
+
+    useHandedInput(operation.initialInput, site, setSite, () => void fetchFromSite());
 
     const { publish } = operation;
     useEffect(() => {
@@ -207,73 +322,7 @@ function RobotsCheck({ operation }: { operation: Operation }) {
                             a path and pick a crawler.
                         </Empty>
                     ) : (
-                        <div className="sec-cascade">
-                            <Fact label="Result" level={verdict.allowed ? 'good' : 'bad'}>
-                                <p className="text-sm font-medium break-all">
-                                    {verdict.allowed ? 'Allowed' : 'Blocked'}: {verdict.path} for{' '}
-                                    {options.find((o) => o.value === crawler)?.label ?? crawler}
-                                </p>
-                                <Muted>
-                                    {verdict.rule
-                                        ? `Line ${verdict.rule.line}: ${verdict.rule.allow ? 'Allow' : 'Disallow'}: ${verdict.rule.path} (the longest matching rule wins)`
-                                        : verdict.path === '/robots.txt'
-                                          ? 'robots.txt itself may always be fetched.'
-                                          : verdict.groups.length
-                                            ? 'No rule matches this path, so it may be crawled.'
-                                            : 'No group applies to this crawler, so everything may be crawled.'}
-                                </Muted>
-                                {verdict.groups.length > 0 && (
-                                    <Muted>
-                                        Rules from the group{verdict.groups.length === 1 ? '' : 's'}{' '}
-                                        for {verdict.groups.flatMap((g) => g.agents).join(', ')}{' '}
-                                        (line {verdict.groups.map((g) => g.line).join(', ')})
-                                    </Muted>
-                                )}
-                            </Fact>
-                            <Band>Groups · {file.groups.length}</Band>
-                            {file.groups.map((g) => (
-                                <div
-                                    key={g.line}
-                                    className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
-                                >
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {g.agents.map((a) => (
-                                            <Tag key={a}>{a}</Tag>
-                                        ))}
-                                    </div>
-                                    <Muted>
-                                        Line {g.line} · {g.rules.filter((r) => !r.allow).length}{' '}
-                                        Disallow · {g.rules.filter((r) => r.allow).length} Allow
-                                    </Muted>
-                                </div>
-                            ))}
-                            {file.sitemaps.length > 0 && (
-                                <>
-                                    <Band>Sitemaps · {file.sitemaps.length}</Band>
-                                    {file.sitemaps.map((s) => (
-                                        <p
-                                            key={s}
-                                            className="sec-row border-b border-slate-100 px-4 py-2 font-mono text-xs break-all dark:border-white/5"
-                                        >
-                                            {s}
-                                        </p>
-                                    ))}
-                                </>
-                            )}
-                            {file.problems.length > 0 && (
-                                <>
-                                    <Band>Problems · {file.problems.length}</Band>
-                                    {file.problems.map((p) => (
-                                        <p
-                                            key={p.line}
-                                            className="sec-row border-b border-slate-100 px-4 py-2 text-xs text-amber-800 dark:border-white/5 dark:text-amber-200"
-                                        >
-                                            Line {p.line}: {p.message}
-                                        </p>
-                                    ))}
-                                </>
-                            )}
-                        </div>
+                        <RobotsReport file={file} verdict={verdict} />
                     )}
                 </Motion>
             </Panel>
@@ -283,11 +332,140 @@ function RobotsCheck({ operation }: { operation: Operation }) {
 
 type Crawl = Awaited<ReturnType<typeof checkSitemap>>;
 
+/** How many URLs in how many files, each file, and the issues found. */
+function SitemapSummary({ result }: { result: Crawl }) {
+    const failed = result.files.filter((f) => f.kind === 'error');
+    return (
+        <>
+            <Fact label="Summary" level={result.issues.length || failed.length ? 'warn' : 'good'}>
+                <p className="text-sm font-medium">
+                    {result.urls.length.toLocaleString('en')} URL
+                    {result.urls.length === 1 ? '' : 's'} in {result.files.length} file
+                    {result.files.length === 1 ? '' : 's'}
+                </p>
+                <Muted>
+                    {failed.length > 0 &&
+                        `${failed.length} file${failed.length === 1 ? '' : 's'} could not be read`}
+                    {failed.length > 0 && result.issues.length > 0 && ' · '}
+                    {result.issues.length > 0 &&
+                        `${result.issues.length} issue${result.issues.length === 1 ? '' : 's'}`}
+                    {!result.issues.length && !failed.length && 'No issues found'}
+                    {result.skipped ? ` · ${result.skipped} more sitemaps not read` : ''}
+                </Muted>
+            </Fact>
+            <Band>Files · {result.files.length}</Band>
+            {result.files.map((f) => (
+                <div
+                    key={f.url}
+                    className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
+                >
+                    <p className="font-mono text-xs break-all">{f.url}</p>
+                    <Muted>
+                        {f.kind === 'error'
+                            ? f.error
+                            : `${f.kind === 'index' ? 'Index of' : ''} ${f.count.toLocaleString('en')} ${f.kind === 'index' ? 'sitemaps' : 'URLs'} · ${(f.bytes / 1024).toFixed(1)} KB`}
+                    </Muted>
+                </div>
+            ))}
+            {result.issues.length > 0 && (
+                <>
+                    <Band>Issues · {result.issues.length}</Band>
+                    {result.issues.slice(0, 200).map((i, n) => (
+                        <div
+                            key={n}
+                            className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
+                        >
+                            <p className="font-mono text-xs break-all">{i.at}</p>
+                            <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-200">
+                                {i.message}
+                            </p>
+                        </div>
+                    ))}
+                </>
+            )}
+        </>
+    );
+}
+
+/** Every URL with its lastmod, filtered as typed. */
+function SitemapUrls({ result }: { result: Crawl }) {
+    const [filter, setFilter] = useState('');
+    const q = filter.trim().toLowerCase();
+    const shown = (
+        q ? result.urls.filter((u) => u.loc.toLowerCase().includes(q)) : result.urls
+    ).slice(0, 500);
+    const matching = q
+        ? result.urls.filter((u) => u.loc.toLowerCase().includes(q)).length
+        : result.urls.length;
+    const failed = result.files.filter((f) => f.kind === 'error');
+
+    return (
+        <>
+            {result.urls.length > 0 && (
+                <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-2 dark:border-white/10">
+                    <TextBox
+                        label="Filter"
+                        icon={Search01Icon}
+                        value={filter}
+                        onChange={setFilter}
+                        placeholder="Filter the URLs"
+                        className="sm:max-w-sm"
+                    />
+                    <span className="ml-auto text-xs text-slate-500 tabular-nums">
+                        {matching > shown.length
+                            ? `First ${shown.length} of ${matching.toLocaleString('en')}`
+                            : matching.toLocaleString('en')}
+                    </span>
+                </div>
+            )}
+            {!result.urls.length ? (
+                <p className="grid flex-1 place-items-center p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                    {failed.length
+                        ? 'Check the file errors and try a reachable sitemap address.'
+                        : 'The sitemap lists no URLs.'}
+                </p>
+            ) : !shown.length ? (
+                <NoMatches title={`No URLs contain “${filter.trim()}”`}>
+                    Try part of a path, like /blog.
+                </NoMatches>
+            ) : (
+                <ul
+                    key={q}
+                    className="sec-cascade min-h-0 flex-1 divide-y divide-slate-100 lg:overflow-y-auto dark:divide-white/5"
+                >
+                    {shown.map((u, i) => (
+                        <li
+                            key={i}
+                            className="sec-row grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-1.5"
+                        >
+                            <span className="font-mono text-xs break-all">{u.loc}</span>
+                            <span className="text-xs text-slate-400 tabular-nums">
+                                {u.lastmod.slice(0, 10)}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </>
+    );
+}
+
+/** The check in the AI Workspace chat: the summary, then the URLs. */
+export function SitemapChatView({ data }: ChatViewProps<Crawl>) {
+    return (
+        <ChatFrame>
+            <div className="sec-cascade border-b border-slate-200 dark:border-white/10">
+                <SitemapSummary result={data} />
+            </div>
+            <SitemapUrls key={data.url} result={data} />
+        </ChatFrame>
+    );
+}
+
 /** Fetch a sitemap (following an index one level down), list its URLs and what's wrong with them. */
 function SitemapCheck({ operation }: { operation: Operation }) {
     const check = useServerFn(checkSitemap);
     const [url, setUrl] = usePreference('sitemap.url', '');
-    const [filter, setFilter] = useState('');
     const [result, setResult] = useState<Crawl | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -299,7 +477,6 @@ function SitemapCheck({ operation }: { operation: Operation }) {
         setError('');
         try {
             setResult(await check({ data: { url: url.trim() } }));
-            setFilter('');
         } catch (e) {
             setResult(null);
             setError((e as Error).message || 'The sitemap couldn’t be read');
@@ -307,6 +484,8 @@ function SitemapCheck({ operation }: { operation: Operation }) {
             setBusy(false);
         }
     };
+
+    useHandedInput(operation.initialInput, url, setUrl, () => void run());
 
     const { publish } = operation;
     useEffect(() => {
@@ -330,20 +509,6 @@ function SitemapCheck({ operation }: { operation: Operation }) {
                 : undefined,
         );
     }, [publish, result]);
-
-    const q = filter.trim().toLowerCase();
-    const shown = result
-        ? (q ? result.urls.filter((u) => u.loc.toLowerCase().includes(q)) : result.urls).slice(
-              0,
-              500,
-          )
-        : [];
-    const matching = result
-        ? q
-            ? result.urls.filter((u) => u.loc.toLowerCase().includes(q)).length
-            : result.urls.length
-        : 0;
-    const failed = result?.files.filter((f) => f.kind === 'error') ?? [];
 
     return (
         <Card label="Sitemap check">
@@ -413,107 +578,13 @@ function SitemapCheck({ operation }: { operation: Operation }) {
                             aria-label="Files and issues"
                             className="sec-cascade border-b border-slate-200 lg:overflow-y-auto lg:border-r lg:border-b-0 dark:border-white/10"
                         >
-                            <Fact
-                                label="Summary"
-                                level={result.issues.length || failed.length ? 'warn' : 'good'}
-                            >
-                                <p className="text-sm font-medium">
-                                    {result.urls.length.toLocaleString('en')} URL
-                                    {result.urls.length === 1 ? '' : 's'} in {result.files.length}{' '}
-                                    file
-                                    {result.files.length === 1 ? '' : 's'}
-                                </p>
-                                <Muted>
-                                    {failed.length > 0 &&
-                                        `${failed.length} file${failed.length === 1 ? '' : 's'} could not be read`}
-                                    {failed.length > 0 && result.issues.length > 0 && ' · '}
-                                    {result.issues.length > 0 &&
-                                        `${result.issues.length} issue${result.issues.length === 1 ? '' : 's'}`}
-                                    {!result.issues.length && !failed.length && 'No issues found'}
-                                    {result.skipped
-                                        ? ` · ${result.skipped} more sitemaps not read`
-                                        : ''}
-                                </Muted>
-                            </Fact>
-                            <Band>Files · {result.files.length}</Band>
-                            {result.files.map((f) => (
-                                <div
-                                    key={f.url}
-                                    className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
-                                >
-                                    <p className="font-mono text-xs break-all">{f.url}</p>
-                                    <Muted>
-                                        {f.kind === 'error'
-                                            ? f.error
-                                            : `${f.kind === 'index' ? 'Index of' : ''} ${f.count.toLocaleString('en')} ${f.kind === 'index' ? 'sitemaps' : 'URLs'} · ${(f.bytes / 1024).toFixed(1)} KB`}
-                                    </Muted>
-                                </div>
-                            ))}
-                            {result.issues.length > 0 && (
-                                <>
-                                    <Band>Issues · {result.issues.length}</Band>
-                                    {result.issues.slice(0, 200).map((i, n) => (
-                                        <div
-                                            key={n}
-                                            className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
-                                        >
-                                            <p className="font-mono text-xs break-all">{i.at}</p>
-                                            <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-200">
-                                                {i.message}
-                                            </p>
-                                        </div>
-                                    ))}
-                                </>
-                            )}
+                            <SitemapSummary result={result} />
                         </aside>
                         <div className="flex min-w-0 flex-col lg:min-h-0">
-                            {result.urls.length > 0 && (
-                                <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-2 dark:border-white/10">
-                                    <TextBox
-                                        label="Filter"
-                                        icon={Search01Icon}
-                                        value={filter}
-                                        onChange={setFilter}
-                                        placeholder="Filter the URLs"
-                                        className="sm:max-w-sm"
-                                    />
-                                    <span className="ml-auto text-xs text-slate-500 tabular-nums">
-                                        {matching > shown.length
-                                            ? `First ${shown.length} of ${matching.toLocaleString('en')}`
-                                            : matching.toLocaleString('en')}
-                                    </span>
-                                </div>
-                            )}
-                            {!result.urls.length ? (
-                                <p className="grid flex-1 place-items-center p-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                                    {failed.length
-                                        ? 'Check the file errors and try a reachable sitemap address.'
-                                        : 'The sitemap lists no URLs.'}
-                                </p>
-                            ) : !shown.length ? (
-                                <NoMatches title={`No URLs contain “${filter.trim()}”`}>
-                                    Try part of a path, like /blog.
-                                </NoMatches>
-                            ) : (
-                                <ul
-                                    key={q}
-                                    className="sec-cascade min-h-0 flex-1 divide-y divide-slate-100 lg:overflow-y-auto dark:divide-white/5"
-                                >
-                                    {shown.map((u, i) => (
-                                        <li
-                                            key={i}
-                                            className="sec-row grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-1.5"
-                                        >
-                                            <span className="font-mono text-xs break-all">
-                                                {u.loc}
-                                            </span>
-                                            <span className="text-xs text-slate-400 tabular-nums">
-                                                {u.lastmod.slice(0, 10)}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
+                            <SitemapUrls
+                                key={`${result.url}${result.urls.length}`}
+                                result={result}
+                            />
                         </div>
                     </div>
                 )}

@@ -9,7 +9,9 @@ setupRuntime(env);
 const post = (message: ModelWorkerOut, transfer: Transferable[] = []) =>
     self.postMessage(message, transfer);
 
-type Run = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>;
+type Run = ((input: unknown, options?: Record<string, unknown>) => Promise<unknown>) & {
+    tokenizer?: (text: string) => { input_ids: { dims: number[] } };
+};
 const pipes = new Map<string, Promise<Run>>();
 function load(repo: string, task: string, dtype: string) {
     let pipe = pipes.get(repo);
@@ -51,10 +53,18 @@ self.onmessage = async ({ data }: MessageEvent<ModelWorkerIn>) => {
         if (data.type === 'load') return post({ type: 'done', seq, result: null });
         const input = data.input instanceof Blob ? await RawImage.fromBlob(data.input) : data.input;
         const result = plain(await run(input, data.options));
+        // Speech and translation models write text: count its tokens (image models have none)
+        const text =
+            (result as { text?: unknown } | null)?.text ??
+            (result as { translation_text?: unknown }[] | null)?.[0]?.translation_text;
+        const tokens =
+            typeof text === 'string' && run.tokenizer
+                ? (run.tokenizer(text).input_ids.dims.at(-1) ?? 0)
+                : undefined;
         const transfer = [result, ...(Array.isArray(result) ? result : [])]
             .map((r) => (r as RawPixels | null)?.data?.buffer)
             .filter((b): b is ArrayBuffer => b instanceof ArrayBuffer);
-        post({ type: 'done', seq, result }, transfer);
+        post({ type: 'done', seq, result, tokens }, transfer);
     } catch (e) {
         post({ type: 'error', seq, message: e instanceof Error ? e.message : String(e) });
     }

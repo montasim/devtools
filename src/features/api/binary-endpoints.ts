@@ -13,7 +13,7 @@ import {
 } from '@/features/utilities/binary';
 
 import type { Endpoint } from './endpoint';
-import { asData, carrying, dataOf } from './generators-endpoints';
+import { carrying, dataOf } from './generators-endpoints';
 
 const readAs = z
     .enum(['auto', 'hex', 'base64'])
@@ -44,9 +44,19 @@ function decoder(format: BinaryFormat, example: Endpoint['example']): Endpoint {
                 notes: d.notes,
                 bytes: d.bytes,
                 read_as: read.as,
+                // For the chat's byte map, like the page's
+                spans: d.spans,
+                hex: toHex(read.bytes),
             });
         },
-        shape: asData,
+        shape: (r) => {
+            const {
+                spans: _spans,
+                hex: _hex,
+                ...result
+            } = dataOf<{ spans: unknown; hex: string }>(r);
+            return result;
+        },
         example,
     };
 }
@@ -76,9 +86,14 @@ function encoder(format: 'msgpack' | 'cbor', example: Endpoint['example']): Endp
                 hex,
                 base64,
                 bytes: bytes.length,
+                // For the chat's byte map, like the page's
+                spans: DECODERS[format](bytes).spans,
             });
         },
-        shape: asData,
+        shape: (r) => {
+            const { spans: _spans, ...result } = dataOf<{ spans: unknown }>(r);
+            return result;
+        },
         raw: (r) => {
             const { hex } = dataOf<{ hex: string }>(r);
             return {

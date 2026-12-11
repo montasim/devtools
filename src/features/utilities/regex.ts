@@ -1,4 +1,5 @@
 import type { ValueRow } from './components/kit';
+import type { RegexWorkName } from './regex-work';
 
 /*
  * What the Regex tester page computes: the page and its REST API (src/features/api/code-endpoints.ts)
@@ -10,6 +11,19 @@ export interface RegexMatch {
     index: number;
     groups: { name: string; value: string | undefined }[];
 }
+
+/** Longest a pattern may run on one call (API and AI workspace): one that backtracks forever is stopped. */
+export const REGEX_TIMEOUT_MS = 1000;
+export const REGEX_TIMEOUT_MESSAGE = `The pattern took longer than ${REGEX_TIMEOUT_MS / 1000} s on this text (it may backtrack too much); simplify it.`;
+
+/** Runs one REGEX_WORK function by name off the main thread, under REGEX_TIMEOUT_MS. */
+export type RegexRunner = (name: RegexWorkName, args: unknown[]) => Promise<unknown>;
+let runner: RegexRunner | undefined;
+/** The AI workspace's worker (ai/tool-commands/plan.ts); unset on the server, which uses vm. */
+export const setRegexRunner = (r: RegexRunner) => {
+    runner = r;
+};
+export const regexRunner = () => runner;
 
 /** Most matches listed; past this the search stops. */
 export const MATCH_LIMIT = 10_000;

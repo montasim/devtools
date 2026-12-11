@@ -10,7 +10,6 @@ import {
 } from '@/features/security/components/file-source';
 import { Setting } from '@/features/design/setting';
 import type { DesignValues } from '@/features/design/specs';
-import { useImageUrl } from '@/features/image/image-viewer';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
@@ -25,9 +24,9 @@ import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-do
 import { useModel } from '@/features/ai/models';
 import { ValueRows } from '@/features/utilities/components/kit';
 import { synthesizeAudio } from './audio-generators';
-import { durationOf } from './audio-pcm';
 import { processAudio, wavFile } from './audio-processing';
 import { mediaStamp, type MediaDimensions, type MediaOutput, type MediaStep } from './media-output';
+import { audioSummary, Preview } from './media-preview';
 import {
     VIDEO_AUDIO,
     isMediaGenerator,
@@ -47,40 +46,6 @@ import { processVideo } from './video-media';
 
 const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
 const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
-
-function Preview({ file, video, loop }: { file?: File; video?: boolean; loop?: boolean }) {
-    const url = useImageUrl(file);
-    if (!url) return null;
-    if (file?.type.startsWith('image/'))
-        return (
-            <img
-                alt="Media result"
-                src={url}
-                className="max-h-[50vh] w-full rounded-lg object-contain"
-            />
-        );
-    if (video || file?.type.startsWith('video/'))
-        return (
-            <video
-                aria-label="Video preview"
-                controls
-                playsInline
-                preload="metadata"
-                src={url}
-                className="max-h-[48vh] w-full rounded-lg bg-slate-950"
-            />
-        );
-    return (
-        <audio
-            aria-label="Audio preview"
-            controls
-            loop={loop}
-            preload="metadata"
-            src={url}
-            className="w-full"
-        />
-    );
-}
 
 function Result({
     task,
@@ -590,13 +555,7 @@ function Generator({
             const sound = wavFile(audio, slug);
             const text = JSON.stringify(settings, null, 2);
             const json = new File([text], slug + '-preset.json', { type: 'application/json' });
-            const summary =
-                mediaStamp(durationOf(audio)) +
-                ' · ' +
-                audio.sampleRate +
-                ' Hz · ' +
-                audio.channels.length +
-                ' ch';
+            const summary = audioSummary(audio);
             setValues(settings);
             setResult({ summary, files: [sound, json], preview: sound });
             operation.publish({

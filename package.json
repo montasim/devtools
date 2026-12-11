@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "infisical run -- vite dev --port 3100",
-        "build": "vite build",
+        "build": "node scripts/build-search-vectors.mjs && vite build",
         "start": "node .output/server/index.mjs",
         "typecheck": "tsc --noEmit",
         "lint": "eslint .",
@@ -22,7 +22,17 @@
         "check:speech": "node scripts/check-speech.mjs",
         "check:errors": "node scripts/check-errors.mjs",
         "check:upscale": "node scripts/check-upscale.mjs",
-        "prepare": "husky"
+        "check:model-bench": "node scripts/check-model-bench.mjs",
+        "bench:models": "vite --config src/dev/model-bench/vite.config.ts",
+        "bench:tests": "node scripts/model-bench-tests.mjs",
+        "prepare": "husky",
+        "bench:voice": "vite --config src/dev/voice-bench/vite.config.ts",
+        "bench:tools": "vite --config src/dev/tool-bench/vite.config.ts",
+        "bench:catalogue": "node scripts/tool-bench-catalogue.mjs",
+        "check:tool-settings": "node scripts/check-tool-settings.mjs",
+        "check:tool-narrowing": "node scripts/check-tool-narrowing.mjs",
+        "check:tool-mixed": "node scripts/check-tool-mixed.mjs",
+        "ai:vectors": "node scripts/build-search-vectors.mjs"
     },
     "packageManager": "pnpm@10.34.9",
     "dependencies": {
@@ -37,6 +47,7 @@
         "@huggingface/transformers": "4.3.2",
         "@jsquash/avif": "2.1.1",
         "@kenjiuno/msgreader": "1.29.0",
+        "@llamaindex/liteparse-wasm": "2.23.3",
         "@mediapipe/tasks-vision": "1.3.0",
         "@peculiar/x509": "3.1.0",
         "@siglum/engine": "0.2.2",

@@ -9,6 +9,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo } from 'react';
 
 import type { TaskId } from '@/features/json/tasks/registry';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import {
     Bar,
@@ -25,6 +26,7 @@ import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
 import { check, rangeOf, sortVersions } from '../semver';
+import { semverRows } from './semver-view';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 
 type Props = { operation: Operation; task: TaskId };
@@ -54,34 +56,7 @@ function CheckVersion({ operation }: Props) {
 
     const rows = useMemo<ValueRow[]>(() => {
         if (!outcome || 'error' in outcome) return [];
-        const c = outcome;
-        return [
-            ...(c.range !== null
-                ? [
-                      {
-                          label: 'In the range',
-                          value: c.satisfies
-                              ? `Yes: ${c.version} is in ${c.range}`
-                              : `No: ${c.version} is outside ${c.range}`,
-                          plain: true,
-                          current: true,
-                      },
-                      { label: 'The range means', value: c.rangeMeans!, detail: 'As npm reads it' },
-                  ]
-                : []),
-            { label: 'Version', value: c.version, current: c.range === null },
-            { label: 'Major', value: String(c.major) },
-            { label: 'Minor', value: String(c.minor) },
-            { label: 'Patch', value: String(c.patch) },
-            ...(c.prerelease ? [{ label: 'Pre-release', value: c.prerelease }] : []),
-            ...(c.build
-                ? [{ label: 'Build', value: c.build, detail: 'Ignored when comparing' }]
-                : []),
-            { label: 'Next patch', value: c.next.patch },
-            { label: 'Next minor', value: c.next.minor },
-            { label: 'Next major', value: c.next.major },
-            { label: 'Next pre-release', value: c.next.prerelease },
-        ];
+        return semverRows(outcome);
     }, [outcome]);
 
     const { publish } = operation;
@@ -146,6 +121,7 @@ const ORDERS = [
 /** A list of versions in semver order, and the highest a range takes. */
 function SortVersions({ operation }: Props) {
     const [text, setText] = usePreference('semver.list', '');
+    useHandedInput(operation.initialInput, text, setText);
     const [order, setOrder] = usePreference<'asc' | 'desc'>('semver.order', 'desc');
     const [rangeText, setRangeText] = usePreference('semver.listRange', '');
     const deferred = useDeferredValue(text);

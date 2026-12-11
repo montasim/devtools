@@ -66,7 +66,7 @@ export const AI_USES = {
     'pdf-to-text': {
         name: 'Scanned PDF to Text',
         use: 'Read scanned pages that have no text layer.',
-        model: 'ocr',
+        model: 'ocria',
     },
     'image-redact': {
         name: 'Blur Faces in a Photo',
@@ -97,6 +97,11 @@ export const AI_USES = {
         name: 'Key Phrases',
         use: 'Pick the phrases that best say what a text is about.',
         model: 'search',
+    },
+    'text-translate': {
+        name: 'Translate',
+        use: 'Translate text with the browser’s built-in translator, or this model when it can’t.',
+        model: 'translate',
     },
 } satisfies Partial<Record<TaskId, AiUse>>;
 

@@ -196,6 +196,35 @@ function workPdf(
     });
 }
 
+/** A PDF password task in its worker, as the page and the AI Workspace chat run it. */
+export async function runPdfPrivacy(
+    task: PdfPrivacyTask,
+    file: File,
+    options: PdfPrivacyOptions,
+    signal: AbortSignal,
+    bytes?: ArrayBuffer,
+) {
+    const worker = new Worker(new URL('../../pdf/pdf-privacy.worker.ts', import.meta.url), {
+        type: 'module',
+    });
+    try {
+        const data = await workPdf(
+            worker,
+            task,
+            bytes ?? (await file.arrayBuffer()),
+            options,
+            signal,
+        );
+        return new File(
+            [data],
+            file.name.replace(/\.pdf$/i, '') + '-' + PRIVACY_TASKS[task].slug + '.pdf',
+            { type: 'application/pdf' },
+        );
+    } finally {
+        worker.terminate();
+    }
+}
+
 export default function LocalFilePage({ task }: { task: FileTask }) {
     const pdf = task.startsWith('pdf-');
     const encrypt = task === 'aes-file-encrypt' || task === 'aes-file-decrypt';
@@ -248,7 +277,6 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
         runningWork.current?.abort();
         const work = new AbortController();
         runningWork.current = work;
-        let worker: Worker | undefined;
         try {
             let result: Result;
             if (task === 'inspect-file') {
@@ -311,23 +339,11 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
                         ],
                     };
                 } else {
-                    worker = new Worker(
-                        new URL('../../pdf/pdf-privacy.worker.ts', import.meta.url),
-                        { type: 'module' },
-                    );
-                    const data = await workPdf(worker, task, bytes, options, work.signal);
                     result = {
                         rows: [
                             { label: 'Status', text: 'Your processed PDF is ready to download.' },
                         ],
-                        file: new File(
-                            [data],
-                            file.name.replace(/\.pdf$/i, '') +
-                                '-' +
-                                PRIVACY_TASKS[task].slug +
-                                '.pdf',
-                            { type: 'application/pdf' },
-                        ),
+                        file: await runPdfPrivacy(task, file, options, work.signal, bytes),
                     };
                 }
             }
@@ -336,7 +352,6 @@ export default function LocalFilePage({ task }: { task: FileTask }) {
             if (current === revision.current)
                 setState({ phase: 'error', error: (error as Error).message });
         } finally {
-            worker?.terminate();
             if (runningWork.current === work) runningWork.current = null;
         }
     }

@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo } from 'react';
 
 import type { TaskId } from '@/features/json/tasks/registry';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -48,6 +49,7 @@ const RISK: Record<SpamRisk, { title: string; body: string; tone: string }> = {
 /** Check: paste copy, see the triggers highlighted in place and listed by category. */
 function SpamCheck({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('spam.text', '');
+    useHandedInput(operation.initialInput, text, setText);
     const deferred = useDeferredValue(text);
     const hits = useMemo(() => findSpam(deferred), [deferred]);
     const risk = deferred.trim() ? spamRisk(hits, deferred) : null;

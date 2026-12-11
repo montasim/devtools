@@ -20,6 +20,7 @@ import {
 } from '../csp';
 import { Band, Fact, Muted } from './facts';
 import { Scorecard } from './scorecard';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const CHIP =
     'inline-flex h-7 items-center gap-1 rounded-md border px-2 font-mono text-xs transition-colors';
@@ -111,6 +112,7 @@ function DirectiveRow({
 /** Build a Content-Security-Policy directive by directive, or paste one to check and edit it. */
 export default function CspBuilder({ operation }: { operation: Operation }) {
     const [policy, setPolicy] = usePreference('csp.policy', '');
+    useHandedInput(operation.initialInput, policy, setPolicy);
     const directives = useMemo(() => parseCsp(policy), [policy]);
     const built = buildCsp(directives);
     const findings = useMemo(() => (directives.length ? cspIssues(directives) : []), [directives]);

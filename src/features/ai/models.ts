@@ -7,6 +7,7 @@ import {
     inCache,
     runtimeOnDevice,
 } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { MODEL_CACHE, RUNTIME_MB } from './runtime';
 import type { ModelStatus } from './semantic-search';
 
@@ -53,6 +54,15 @@ export const MODELS = {
         cache: 'devtools-ocr-model',
         files: async () => (await import('./ocr')).OCR_FILES,
     },
+    ocria: {
+        kind: 'files',
+        name: 'Document reader',
+        about: 'Read scanned PDF pages in Latin, CJK, Arabic, Hebrew and 17 more scripts',
+        credit: 'OCRia-nano-1.5 by LlamaIndex',
+        mb: 52,
+        cache: 'devtools-ocria-model',
+        files: async () => (await import('./ocria-files')).OCRIA_FILES,
+    },
     cutout: {
         kind: 'transformers',
         name: 'Background remover',
@@ -89,6 +99,26 @@ export const MODELS = {
         mb: 41,
         repo: 'onnx-community/whisper-tiny',
         task: 'automatic-speech-recognition',
+    },
+    // Spoken requests: English, short. Measured in src/dev/voice-bench (docs/voice-bench.md): 10× faster than Whisper base at about its accuracy
+    voice: {
+        kind: 'transformers',
+        name: 'Voice typing',
+        about: 'Speak requests and searches (English)',
+        credit: 'Moonshine base (English)',
+        mb: 63,
+        repo: 'onnx-community/moonshine-base-ONNX',
+        task: 'automatic-speech-recognition',
+    },
+    // Used only when the browser's own Translator API can't do the language pair (translate.ts)
+    translate: {
+        kind: 'transformers',
+        name: 'Translator',
+        about: 'Translate text between 34 languages when the browser can’t',
+        credit: 'M2M100 418M',
+        mb: 632,
+        repo: 'Xenova/m2m100_418M',
+        task: 'translation',
     },
 } satisfies Record<string, ModelInfo>;
 export type ModelId = keyof typeof MODELS;
@@ -171,12 +201,13 @@ export type ModelWorkerIn =
           repo: string;
           task: string;
           dtype: string;
-          input: Blob | Float32Array;
+          input: Blob | Float32Array | string;
           options?: Record<string, unknown>;
       };
 export type ModelWorkerOut =
     | { type: 'progress'; repo: string; loaded: number; total: number }
-    | { type: 'done'; seq: number; result: unknown }
+    /** `tokens`: the text tokens a speech model wrote. */
+    | { type: 'done'; seq: number; result: unknown; tokens?: number }
     | { type: 'error'; seq: number; message: string };
 
 function modelWorker() {
@@ -197,7 +228,7 @@ function modelWorker() {
         }
         const wait = waits.get(data.seq);
         waits.delete(data.seq);
-        if (data.type === 'done') wait?.resolve(data.result);
+        if (data.type === 'done') wait?.resolve(data);
         else wait?.reject(new Error(data.message));
     };
     return (worker = w);
@@ -256,23 +287,26 @@ export function ensureModel(id: ModelId): Promise<void> {
     return job;
 }
 
-/** Runs a Transformers.js model on an image (Blob) or 16 kHz audio; downloads it first if needed. */
+/** Runs a Transformers.js model on an image (Blob), 16 kHz audio or text; downloads it first if needed. */
 export async function runModel<T>(
     id: ModelId,
-    input: Blob | Float32Array,
+    input: Blob | Float32Array | string,
     options?: Record<string, unknown>,
 ): Promise<T> {
     const m = info(id);
     if (m.kind !== 'transformers') throw new Error(m.name + ' runs on its own');
     await ensureModel(id);
-    return (await ask({
+    const started = performance.now();
+    const done = (await ask({
         type: 'run',
         repo: m.repo,
         task: m.task,
         dtype: m.dtype ?? 'q8',
         input,
         options,
-    })) as T;
+    })) as { result: T; tokens?: number };
+    recordModelUse(id, { tokens: done.tokens, ms: Math.round(performance.now() - started) });
+    return done.result;
 }
 
 /** Bytes the model takes on this device (the shared runtime is counted apart). */

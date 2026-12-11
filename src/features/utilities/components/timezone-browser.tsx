@@ -13,6 +13,7 @@ import countries from '@legacy/timezones/data/countries.json';
 import { Button } from '@/components/ui/button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -94,6 +95,7 @@ function useMinute() {
  */
 export default function TimezoneBrowser({ operation }: { operation: Operation }) {
     const [search, setSearch] = useState('');
+    useHandedInput(operation.initialInput, search, setSearch);
     const query = useDeferredValue(search.trim().toLowerCase());
     const [region, setRegion] = useState('all');
     const [view, setView] = usePreference<View>('tz.browse.view', 'region');

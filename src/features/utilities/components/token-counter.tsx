@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
@@ -9,6 +10,7 @@ import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { countTokens, DEFAULT_TOKEN_CONTEXT, TOKEN_INPUT_LIMIT } from '../token-count';
 import { ValueRows } from './kit';
+import { tokenCards } from './token-view';
 
 export default function TokenCounter({ operation }: { operation: Operation }) {
     const [text, setText] = useState('');
@@ -32,19 +34,12 @@ export default function TokenCounter({ operation }: { operation: Operation }) {
             });
             return {
                 title: 'Token count',
-                cards: [
-                    { label: 'Input tokens · o200k_base', text: data.inputTokens.toLocaleString() },
-                    { label: 'Expected output tokens', text: data.expectedOutput.toLocaleString() },
-                    {
-                        label: 'Context used',
-                        text: data.contextUsedPercent + '% of ' + data.context.toLocaleString(),
-                    },
-                    { label: 'Claude · estimate', text: data.estimates.claude.toLocaleString() },
-                    { label: 'Gemini · estimate', text: data.estimates.gemini.toLocaleString() },
-                    { label: 'Llama · estimate', text: data.estimates.llama.toLocaleString() },
-                ],
+                cards: tokenCards(data),
             };
         });
+    useHandedInput(operation.initialInput, text, setText, () => {
+        if (text && !tooLong) void count();
+    });
     const issue =
         error ||
         (tooLong

@@ -9,7 +9,6 @@ import { SUPPORT_URL } from './support-link';
 const PAGE_LINKS = [
     { label: 'Privacy', to: '/privacy' },
     { label: 'Terms', to: '/terms' },
-    { label: 'MCP', to: '/mcp' },
 ] as const;
 
 const PROJECT_LINKS = [

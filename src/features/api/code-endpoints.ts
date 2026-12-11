@@ -5,7 +5,14 @@ import { AI_CLEAN_STEPS, DEFAULT_AI_STEPS } from '@/features/json/engine/ai-text
 import { CLEAN_STEPS, TEXT_CASES } from '@/features/json/engine/text';
 import type { TaskOptions } from '@/features/json/tasks/options';
 import type { TaskResult } from '@/features/json/tasks/run-task';
-import { escapeRegex, escapeRows, matchRegex, replaceRegex } from '@/features/utilities/regex';
+import {
+    escapeRegex,
+    escapeRows,
+    REGEX_TIMEOUT_MESSAGE,
+    REGEX_TIMEOUT_MS,
+    regexRunner,
+} from '@/features/utilities/regex';
+import { REGEX_WORK, type RegexWork, type RegexWorkName } from '@/features/utilities/regex-work';
 import { TEXT_OPERATION_ENDPOINTS } from './text-operations-endpoints';
 
 import {
@@ -381,25 +388,32 @@ const carrying = <T>(copy: string, filename: string, data: T) =>
     }) as TaskResult & { data: T };
 const asData = (r: Ran) => (r.result as TaskResult & { data: object }).data;
 
-/** Longest a pattern may run on one call: a pattern that backtracks forever is stopped. */
-const REGEX_TIMEOUT_MS = 1000;
 type Vm = typeof import('node:vm');
 let vm: Vm | undefined;
 /** Run on the server with a time limit (a catastrophic pattern would block every other call). */
 export async function readyRegex() {
     vm ??= await import('node:vm');
 }
-export function limited<T>(work: () => T): T {
+function limited<T>(work: () => T): T {
     if (!vm) throw new Error('Still starting; try again.');
     try {
         return vm.runInNewContext('work()', { work }, { timeout: REGEX_TIMEOUT_MS }) as T;
     } catch (e) {
         if ((e as { code?: string }).code === 'ERR_SCRIPT_EXECUTION_TIMEOUT')
-            throw new Error(
-                `The pattern took longer than ${REGEX_TIMEOUT_MS / 1000} s on this text (it may backtrack too much); simplify it.`,
-            );
+            throw new Error(REGEX_TIMEOUT_MESSAGE);
         throw e;
     }
+}
+/** A pattern's work under the time limit: in the AI workspace's worker when set, else Node's vm. */
+export async function guarded<K extends RegexWorkName>(
+    name: K,
+    ...args: Parameters<RegexWork[K]>
+): Promise<ReturnType<RegexWork[K]>> {
+    const work = REGEX_WORK[name] as (...a: unknown[]) => ReturnType<RegexWork[K]>;
+    const runner = regexRunner();
+    return runner
+        ? ((await runner(name, args)) as ReturnType<RegexWork[K]>)
+        : limited(() => work(...args));
 }
 
 export const REGEX_ENDPOINTS: Endpoint[] = [
@@ -431,16 +445,16 @@ export const REGEX_ENDPOINTS: Endpoint[] = [
                 ),
         }),
         ready: readyRegex,
-        run: (o, text) => {
+        run: async (o, text) => {
             const literal = o.literal === true;
             const pattern = literal ? escapeRegex(o.pattern as string) : (o.pattern as string);
             const flags = o.flags as string;
             const by = o.deleteMatches ? '' : (o.replace as string);
-            const { matches, error } = limited(() => matchRegex(pattern, flags, text));
+            const { matches, error } = await guarded('match', pattern, flags, text);
             if (error) throw new Error(`This pattern doesn’t compile: ${error}`);
             const replaced =
                 by || o.deleteMatches
-                    ? limited(() => replaceRegex(pattern, flags, text, by, literal))
+                    ? await guarded('replace', pattern, flags, text, by, literal)
                     : null;
             return carrying(
                 [

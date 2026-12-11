@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
+import { takesRequests } from '@/features/ai/file-commands/plan';
 import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
 import { FileDropZone } from '@/features/library/file-drop-zone';
 import { detectFileFormat } from '@/features/library/file-format';
@@ -12,6 +13,8 @@ import { fileDestinationName, useOpenFileInTool } from '@/features/library/file-
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { suggestPastedTask, usePastedInput } from '@/features/library/paste-input';
 import { cn } from '@/lib/utils';
+
+import { FileRequest } from './file-request';
 
 type DetectedFormat = NonNullable<Awaited<ReturnType<typeof detectFileFormat>>>;
 const TEXT_FILE: DetectedFormat = { name: 'Plain text', task: 'text-clean', extensions: /\.txt$/i };
@@ -181,6 +184,12 @@ export function ToolIntake() {
                     disabled={busy}
                     prompt="Drop a file here"
                     hint="PDFs, images, data, and text."
+                />
+            )}
+            {selectedFile && takesRequests(selectedFile.file) && (
+                <FileRequest
+                    key={`${selectedFile.file.name}:${selectedFile.file.size}:${selectedFile.file.lastModified}`}
+                    file={selectedFile.file}
                 />
             )}
             {error && (

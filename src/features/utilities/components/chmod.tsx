@@ -2,6 +2,7 @@ import { SquareLock01Icon, TextIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, Card, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -20,12 +21,11 @@ import {
     WHO,
     type Mode,
     type Right,
-    type Who,
 } from '../chmod';
 import { usePreference } from '../preferences';
+import { chmodRows, WHO_LABEL } from './chmod-view';
 import { Chips, rowsReport, Section, TextBox, ValueRows, type ValueRow } from './kit';
 
-const WHO_LABEL: Record<Who, string> = { owner: 'Owner', group: 'Group', others: 'Others' };
 const RIGHT_LABEL: Record<Right, string> = { read: 'Read', write: 'Write', execute: 'Execute' };
 const SPECIAL = [
     { key: 'setuid', label: 'Setuid' },
@@ -53,23 +53,16 @@ export default function Chmod({ operation }: { operation: Operation }) {
         const m = fromSymbolic(v);
         if (m) setText(toOctal(m));
     };
+    useHandedInput(operation.initialInput, letters ?? text, (v) =>
+        /^\s*\d+\s*$/.test(v) ? setOctal(v) : setSymbolic(v),
+    );
     // Ticking a box writes the new mode back as digits
     const toggle = (change: (m: Mode) => Mode) =>
         setOctal(toOctal(change(structuredClone(mode ?? emptyMode()))));
 
     const rows = useMemo<ValueRow[]>(() => {
         if (!mode) return [];
-        const e = explain(mode);
-        return [
-            { label: 'Octal', value: e.octal, current: true },
-            { label: 'Symbolic', value: e.symbolic },
-            { label: 'Command', value: e.command },
-            { label: 'With letters', value: e.commandSymbolic },
-            ...WHO.map((w) => ({ label: WHO_LABEL[w], value: `Can ${e.meaning[w]}`, plain: true })),
-            ...(e.warnings.length
-                ? [{ label: 'Watch out', value: e.warnings.join(' '), plain: true }]
-                : []),
-        ];
+        return chmodRows(explain(mode));
     }, [mode]);
 
     const { publish } = operation;

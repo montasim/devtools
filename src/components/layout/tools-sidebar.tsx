@@ -1,6 +1,7 @@
 import { AiBadge } from '@/features/ai/ai-badge';
 import {
-    AiComputerIcon,
+    McpServerIcon,
+    AiChat02Icon,
     ArrowRight01Icon,
     BookOpen01Icon,
     GameController03Icon,
@@ -45,7 +46,6 @@ import { openShortcuts } from '@/stores/ui-store';
 
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
-import { SupportLink } from './support-link';
 import { SettingsButton } from './settings-button';
 import { ThemeToggle } from './theme';
 import { useModKey } from './use-mod-key';
@@ -60,6 +60,7 @@ const GROUP_ACTIVE = cn(
     'bg-brand-100/75 ring-1 ring-inset ring-brand-200/70 dark:ring-brand-500/25',
 );
 const PRIMARY_LINKS = [
+    { link: { to: '/ai-workspace' }, label: 'AI Workspace', icon: AiChat02Icon },
     { link: { to: '/library' }, label: 'Library', icon: BookOpen01Icon },
     { link: taskLink(TOOLS.share.defaultTask), label: TOOLS.share.name, icon: TOOLS.share.icon },
     {
@@ -67,7 +68,6 @@ const PRIMARY_LINKS = [
         label: TOOLS['url-shortener'].name,
         icon: TOOLS['url-shortener'].icon,
     },
-    { link: { to: '/mcp' }, label: 'MCP', icon: AiComputerIcon },
     { link: { to: '/games' }, label: 'Games', icon: GameController03Icon },
 ] as const;
 const COLLECTION_BY_TOOL = new Map<string, CollectionId>([
@@ -184,7 +184,14 @@ function ToolsNavigation({
                                         on && ACTIVE,
                                     )}
                                 >
-                                    <HugeiconsIcon icon={icon} size={17} className="shrink-0" />
+                                    <HugeiconsIcon
+                                        icon={icon}
+                                        size={17}
+                                        className={cn(
+                                            'shrink-0',
+                                            label === 'AI Workspace' && 'ai-sparkle',
+                                        )}
+                                    />
                                     <span className={cn(collapsed && 'sr-only')}>{label}</span>
                                 </Link>
                             </li>
@@ -435,12 +442,24 @@ export function ToolsSidebar({ onSearch }: { onSearch: () => void }) {
                     collapsed && 'flex-col',
                 )}
             >
-                <SupportLink iconOnly={collapsed} />
+                <McpLink iconOnly={collapsed} />
                 <ShortcutsButton className={collapsed ? undefined : 'ml-auto'} />
                 <ThemeToggle />
                 <SettingsButton />
             </div>
         </aside>
+    );
+}
+
+/** The MCP page, left of the shortcuts, theme and settings buttons: icon and name, or the icon when collapsed. */
+function McpLink({ iconOnly = false, onClick }: { iconOnly?: boolean; onClick?: () => void }) {
+    return (
+        <Button asChild variant="ghost" size={iconOnly ? 'icon' : 'default'}>
+            <Link to="/mcp" title="MCP: use DevTools from an AI assistant" onClick={onClick}>
+                <HugeiconsIcon icon={McpServerIcon} size={iconOnly ? 18 : 16} />
+                <span className={iconOnly ? 'sr-only' : undefined}>MCP</span>
+            </Link>
+        </Button>
     );
 }
 
@@ -500,7 +519,7 @@ export function ToolsDrawer({ onSearch }: { onSearch: () => void }) {
                         }}
                     />
                     <div className="flex shrink-0 items-center gap-1 border-t border-slate-200 p-2 dark:border-white/10">
-                        <SupportLink />
+                        <McpLink onClick={() => setOpen(false)} />
                         <ShortcutsButton
                             className="ml-auto"
                             onClick={() => {

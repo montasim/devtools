@@ -16,12 +16,14 @@ import {
     type CronFieldConfig,
     type FieldMode,
 } from '@legacy/cron/utils/cron-operations';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { BarSelect, Panel, PICKER_SPLIT } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
+import { CronParts, runRows, useNow } from './cron-view';
 import { Chips, NumberField, rowsReport, Section, TextBox, ValueRows, type ValueRow } from './kit';
 
 const MODES = [
@@ -38,17 +40,6 @@ const valueName = (field: CronField, v: number) =>
         : field.key === 'dayOfWeek'
           ? DAY_SHORT[v]
           : String(v);
-
-/** "in 3 h 20 min" for the next runs. */
-function countdown(at: Date, now: number): string {
-    const m = Math.round((+at - now) / 60000);
-    if (m < 1) return 'now';
-    if (m < 60) return `in ${m} min`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `in ${h} h ${m % 60 ? `${m % 60} min` : ''}`.trim();
-    const d = Math.floor(h / 24);
-    return `in ${d} d ${h % 24 ? `${h % 24} h` : ''}`.trim();
-}
 
 /** One field's editor: its mode, then what that mode needs. */
 function FieldEditor({
@@ -177,31 +168,15 @@ export default function Cron({ operation }: { operation: Operation }) {
     const check = isValidCronExpression(expr);
     const typed = draft ?? expr;
     const typedCheck = isValidCronExpression(typed);
+    useHandedInput(operation.initialInput, typed, (v) => {
+        setDraft(v);
+        if (isValidCronExpression(v).valid) setExpr(v.trim().replace(/\s+/g, ' '));
+    });
 
-    // Countdowns stay current
-    const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const id = window.setInterval(() => setNow(Date.now()), 30_000);
-        return () => window.clearInterval(id);
-    }, []);
+    const now = useNow();
 
     const runs = useMemo<ValueRow[]>(
-        () =>
-            check.valid
-                ? getNextRuns(expr, 6).map((d, i) => ({
-                      label: i ? `Run ${i + 1}` : 'Next run',
-                      value: d.toLocaleString(undefined, {
-                          weekday: 'short',
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                      }),
-                      detail: countdown(d, now),
-                      plain: true,
-                      current: i === 0,
-                  }))
-                : [],
+        () => (check.valid ? runRows(getNextRuns(expr, 6), now) : []),
         [check.valid, expr, now],
     );
     const description = check.valid ? describeExpression(config) : '';
@@ -270,27 +245,7 @@ export default function Cron({ operation }: { operation: Operation }) {
                 }
             >
                 <div data-guide="cron-expression" className="grid gap-3 p-4">
-                    <div className="flex flex-wrap gap-2" aria-label="Expression by field">
-                        {expr
-                            .trim()
-                            .split(/\s+/)
-                            .map((part, i) => (
-                                <span
-                                    key={i}
-                                    className="grid min-w-16 rounded-lg border border-slate-200 px-3 py-2 text-center dark:border-white/10"
-                                >
-                                    <span
-                                        key={part}
-                                        className="sec-swap font-mono text-lg font-semibold text-slate-900 dark:text-white"
-                                    >
-                                        {part}
-                                    </span>
-                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                        {CRON_FIELDS[i]?.label ?? 'extra'}
-                                    </span>
-                                </span>
-                            ))}
-                    </div>
+                    <CronParts expr={expr} />
                     {check.valid ? (
                         <p
                             key={description}

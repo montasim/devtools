@@ -1,11 +1,14 @@
 import { AiBadge } from '@/features/ai/ai-badge';
 import { isAiTask } from '@/features/ai/ai-tasks';
+import { useVoiceInput } from '@/features/ai/voice-input';
+import { cn } from '@/lib/utils';
 import { collectionLink } from '@/features/catalog/collections';
 import {
     ApiIcon,
     ArrowRight02Icon,
     Clock01Icon,
     FolderLibraryIcon,
+    AiChat02Icon,
     GameController03Icon,
     KeyboardIcon,
     Link01Icon,
@@ -32,13 +35,12 @@ import {
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
     checkSearchModel,
-    downloadSearchModel,
     type Hit,
-    searchDownloadMb,
     searchByMeaning,
     useSearchModel,
 } from '@/features/ai/semantic-search';
-import { checkRuntime, useModels } from '@/features/ai/models';
+import { taskScores } from '@/features/ai/request-examples';
+import { checkRuntime } from '@/features/ai/models';
 import { useModelUsage } from '@/features/ai/model-usage';
 import { WorkflowArt, workflowPalettes } from '@/features/catalog/collection-art';
 import { ALL_TOOLS, notBuiltMessage } from '@/features/catalog/tools';
@@ -140,21 +142,18 @@ function score(e: Entry, words: string[]) {
     return s;
 }
 
-/** Highlights the first match of each typed word (2+ letters). */
+/** Highlights the first match of each typed word (2+ letters), from the start of a word ("for" not in "platform"). */
 function Marked({ text, words }: { text: string; words: string[] }) {
     const ranges: [number, number][] = [];
     const lower = text.toLowerCase();
     for (const w of words) {
         if (w.length < 2) continue;
-        let from = 0;
-        for (;;) {
-            const i = lower.indexOf(w, from);
-            if (i < 0) break;
+        for (const m of lower.matchAll(new RegExp(`(?<![a-z0-9])${reEsc(w)}`, 'g'))) {
+            const i = m.index;
             if (!ranges.some(([a, b]) => i < b && i + w.length > a)) {
                 ranges.push([i, i + w.length]);
                 break;
             }
-            from = i + 1;
         }
     }
     if (!ranges.length) return <>{text}</>;
@@ -321,6 +320,15 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 run: openItem(x),
             })),
             {
+                id: 'page-ai-workspace',
+                group: 'Pages & actions',
+                title: 'AI Workspace',
+                sub: 'Attach an image or PDF and say what to do — runs on this device',
+                icon: AiChat02Icon,
+                kw: 'ai chat assistant workspace ask files image pdf',
+                run: go(() => navigate({ to: '/ai-workspace' })),
+            },
+            {
                 id: 'page-library',
                 group: 'Pages & actions',
                 title: 'Library',
@@ -432,7 +440,18 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
         if (model.status !== 'ready' || !text) return;
         let live = true;
         const t = setTimeout(() => {
-            void searchByMeaning(text).then((h) => live && setHits(h));
+            void Promise.all([searchByMeaning(text), taskScores(text)]).then(([found, tasks]) => {
+                if (!live) return;
+                // A task one of its example requests matches closely comes up too, at that score
+                const score = new Map(found.map((h) => [h.id, h.score]));
+                for (const [task, s] of tasks ?? [])
+                    if (s > (score.get(`tab-${task}`) ?? -1)) score.set(`tab-${task}`, s);
+                setHits(
+                    [...score]
+                        .map(([id, s]) => ({ id, score: s }))
+                        .sort((a, b) => b.score - a.score),
+                );
+            });
         }, 150);
         return () => {
             live = false;
@@ -558,6 +577,12 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
         }
     }, [typed, onlyMeaning, record]);
 
+    // Speaking replaces the query (a search is said again, not added to), without the closing full stop
+    const voice = useVoiceInput(
+        { onText: (said) => said && setQ(said.replace(/[.!?]+$/, '')), withSearch: true },
+        'search',
+    );
+
     const offerMeaning =
         words.length >= 2 &&
         (model.status === 'absent' ||
@@ -567,6 +592,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            {voice.dialog}
             <DialogContent
                 showClose={false}
                 data-parts="custom"
@@ -582,7 +608,25 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                         placeholder="Search tools and saved items, or describe what you want to do…"
                         aria-label="Search everything"
                         autoFocus
+                        action={
+                            <>
+                                {voice.meter('max-sm:hidden')}
+                                {voice.button}
+                            </>
+                        }
+                        readOnly={voice.listening}
                     />
+                    {voice.status && (
+                        <p
+                            role="status"
+                            className={cn(
+                                'shrink-0 border-b border-slate-200 px-4 py-2 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300',
+                                voice.problem && 'text-rose-700 dark:text-rose-300',
+                            )}
+                        >
+                            {voice.status}
+                        </p>
+                    )}
                     <CommandList aria-label="Results">
                         <CommandEmpty>
                             <HugeiconsIcon
@@ -663,7 +707,8 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                                 <MeaningOffer
                                     status={model.status}
                                     progress={model.progress}
-                                    onDownload={downloadSearchModel}
+                                    onDownload={voice.offerSearch}
+                                    mb={voice.searchOfferMb}
                                 />
                             </CommandGroup>
                         )}
@@ -700,12 +745,14 @@ function MeaningOffer({
     status,
     progress,
     onDownload,
+    mb,
 }: {
     status: string;
     progress: number;
     onDownload: () => void;
+    /** The download it offers: the search model, plus voice typing when that isn't here yet. */
+    mb: number;
 }) {
-    const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
     const busy = status === 'downloading' || status === 'preparing';
     const pct = Math.round(progress * 100);
     return (
@@ -739,8 +786,8 @@ function MeaningOffer({
                     </span>
                 ) : (
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Downloads a {downloadMb} MB model once. It runs on this device; what you
-                        type never leaves it.
+                        Downloads {mb} MB once, with voice search. It runs on this device; what you
+                        type or say never leaves it.
                     </span>
                 )}
             </span>

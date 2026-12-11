@@ -9,9 +9,20 @@ import { Chips } from '@/features/utilities/components/kit';
 import { GroupBand } from '@/features/utilities/components/reference-page';
 import { cn } from '@/lib/utils';
 
-import { auditResponse, type HeaderGroup, KNOWN_COUNT, parseHeaders } from '../headers';
+import {
+    auditResponse,
+    type Finding,
+    type HeaderGroup,
+    KNOWN_COUNT,
+    type ParsedHeaders,
+    parseHeaders,
+} from '../headers';
+import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
+
+import { ChatFrame } from './chat-frame';
 import { statusTone } from './response-view';
 import { Scorecard } from './scorecard';
+import { useHandedInput } from '@/features/library/paste-input';
 
 const ORDER: HeaderGroup[] = [
     'General',
@@ -25,28 +36,142 @@ const ORDER: HeaderGroup[] = [
     'Other',
 ];
 
+/** The request or status line, the security check of a response, then each header explained. */
+export function HeadersReport({
+    parsed,
+    findings,
+}: {
+    parsed: ParsedHeaders;
+    findings: Finding[];
+}) {
+    const [group, setGroup] = useState<'all' | HeaderGroup>('all');
+    const groups = useMemo(
+        () =>
+            ORDER.map((g) => ({
+                g,
+                n: parsed.headers.filter((h) => h.group === g).length,
+            })).filter((x) => x.n),
+        [parsed],
+    );
+    const shownGroup = groups.some((x) => x.g === group) ? group : 'all';
+    const shown = parsed.headers
+        .filter((h) => shownGroup === 'all' || h.group === shownGroup)
+        .sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
+
+    return (
+        <>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2.5 text-sm dark:border-white/10">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                    {parsed.kind}
+                </span>
+                {parsed.method && <span className="font-mono font-semibold">{parsed.method}</span>}
+                {parsed.path && (
+                    <span className="truncate font-mono text-slate-600 dark:text-slate-300">
+                        {parsed.path}
+                    </span>
+                )}
+                {parsed.status !== undefined && (
+                    <span
+                        className={cn(
+                            'rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset',
+                            statusTone(parsed.status),
+                        )}
+                    >
+                        {parsed.status} {parsed.reason}
+                    </span>
+                )}
+                {parsed.version && <span className="text-xs text-slate-500">{parsed.version}</span>}
+            </div>
+            {findings.length > 0 && <Scorecard findings={findings} />}
+            <section aria-label="Headers">
+                <GroupBand title="Headers" count={String(parsed.headers.length)} />
+                {groups.length > 1 && (
+                    <div className="border-b border-slate-100 px-4 py-2 dark:border-white/5">
+                        <Chips
+                            label="Header group"
+                            value={shownGroup}
+                            onChange={setGroup}
+                            items={[
+                                {
+                                    value: 'all' as const,
+                                    label: `All · ${parsed.headers.length}`,
+                                },
+                                ...groups.map(({ g, n }) => ({
+                                    value: g,
+                                    label: `${g} · ${n}`,
+                                })),
+                            ]}
+                        />
+                    </div>
+                )}
+                <ul
+                    key={shownGroup}
+                    className="sec-cascade divide-y divide-slate-100 dark:divide-white/5"
+                >
+                    {shown.map((h) => (
+                        <li
+                            key={`${h.name}${h.line}`}
+                            className="sec-row group relative grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 px-4 py-2 hover:bg-slate-50 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] dark:hover:bg-white/5"
+                        >
+                            <span
+                                className="truncate font-mono text-xs font-medium text-slate-900 dark:text-white"
+                                title={h.name}
+                            >
+                                {h.name}
+                            </span>
+                            <span className="min-w-0 pr-8">
+                                <span className="block font-mono text-xs break-all text-slate-700 dark:text-slate-200">
+                                    {h.value}
+                                </span>
+                                {h.about && (
+                                    <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">
+                                        {h.about}
+                                    </span>
+                                )}
+                            </span>
+                            <span className="absolute top-1.5 right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:hidden">
+                                <CopyChip text={`${h.name}: ${h.value}`} what={h.name} iconOnly />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+            {parsed.skipped.length > 0 && (
+                <p className="px-4 py-3 text-xs text-slate-500">
+                    Not read as headers: line
+                    {parsed.skipped.length === 1 ? '' : 's'} {parsed.skipped.join(', ')}.
+                </p>
+            )}
+        </>
+    );
+}
+
+/** Parsed headers in the AI Workspace chat, as the page shows them. */
+export function HeadersChatView({
+    data,
+}: ChatViewProps<
+    Omit<ParsedHeaders, 'skipped'> & { skippedLines: number[]; findings: Finding[] }
+>) {
+    return (
+        <ChatFrame>
+            <HeadersReport
+                parsed={{ ...data, skipped: data.skippedLines }}
+                findings={data.findings}
+            />
+        </ChatFrame>
+    );
+}
+
 /** Paste raw headers (a request or a response): each explained; responses get a security scorecard. */
 export default function HeadersPage({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('headers.text', '');
-    const [group, setGroup] = useState<'all' | HeaderGroup>('all');
+    useHandedInput(operation.initialInput, text, setText);
     const input = useDeferredValue(text);
     const parsed = useMemo(() => (input.trim() ? parseHeaders(input) : null), [input]);
     const findings = useMemo(
         () => (parsed?.kind === 'response' ? auditResponse(parsed.headers) : []),
         [parsed],
     );
-    const groups = useMemo(
-        () =>
-            ORDER.map((g) => ({
-                g,
-                n: parsed?.headers.filter((h) => h.group === g).length ?? 0,
-            })).filter((x) => x.n),
-        [parsed],
-    );
-    const shownGroup = groups.some((x) => x.g === group) ? group : 'all';
-    const shown = (parsed?.headers ?? [])
-        .filter((h) => shownGroup === 'all' || h.group === shownGroup)
-        .sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
 
     const { publish } = operation;
     useEffect(() => {
@@ -107,99 +232,7 @@ export default function HeadersPage({ operation }: { operation: Operation }) {
                             No headers found. Each line should look like <code>Name: value</code>.
                         </p>
                     ) : (
-                        <>
-                            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2.5 text-sm dark:border-white/10">
-                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                                    {parsed.kind}
-                                </span>
-                                {parsed.method && (
-                                    <span className="font-mono font-semibold">{parsed.method}</span>
-                                )}
-                                {parsed.path && (
-                                    <span className="truncate font-mono text-slate-600 dark:text-slate-300">
-                                        {parsed.path}
-                                    </span>
-                                )}
-                                {parsed.status !== undefined && (
-                                    <span
-                                        className={cn(
-                                            'rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset',
-                                            statusTone(parsed.status),
-                                        )}
-                                    >
-                                        {parsed.status} {parsed.reason}
-                                    </span>
-                                )}
-                                {parsed.version && (
-                                    <span className="text-xs text-slate-500">{parsed.version}</span>
-                                )}
-                            </div>
-                            {findings.length > 0 && <Scorecard findings={findings} />}
-                            <section aria-label="Headers">
-                                <GroupBand title="Headers" count={String(parsed.headers.length)} />
-                                {groups.length > 1 && (
-                                    <div className="border-b border-slate-100 px-4 py-2 dark:border-white/5">
-                                        <Chips
-                                            label="Header group"
-                                            value={shownGroup}
-                                            onChange={setGroup}
-                                            items={[
-                                                {
-                                                    value: 'all' as const,
-                                                    label: `All · ${parsed.headers.length}`,
-                                                },
-                                                ...groups.map(({ g, n }) => ({
-                                                    value: g,
-                                                    label: `${g} · ${n}`,
-                                                })),
-                                            ]}
-                                        />
-                                    </div>
-                                )}
-                                <ul
-                                    key={shownGroup}
-                                    className="sec-cascade divide-y divide-slate-100 dark:divide-white/5"
-                                >
-                                    {shown.map((h) => (
-                                        <li
-                                            key={`${h.name}${h.line}`}
-                                            className="sec-row group relative grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 px-4 py-2 hover:bg-slate-50 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] dark:hover:bg-white/5"
-                                        >
-                                            <span
-                                                className="truncate font-mono text-xs font-medium text-slate-900 dark:text-white"
-                                                title={h.name}
-                                            >
-                                                {h.name}
-                                            </span>
-                                            <span className="min-w-0 pr-8">
-                                                <span className="block font-mono text-xs break-all text-slate-700 dark:text-slate-200">
-                                                    {h.value}
-                                                </span>
-                                                {h.about && (
-                                                    <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">
-                                                        {h.about}
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="absolute top-1.5 right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:hidden">
-                                                <CopyChip
-                                                    text={`${h.name}: ${h.value}`}
-                                                    what={h.name}
-                                                    iconOnly
-                                                />
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                            {parsed.skipped.length > 0 && (
-                                <p className="px-4 py-3 text-xs text-slate-500">
-                                    Not read as headers: line
-                                    {parsed.skipped.length === 1 ? '' : 's'}{' '}
-                                    {parsed.skipped.join(', ')}.
-                                </p>
-                            )}
-                        </>
+                        <HeadersReport parsed={parsed} findings={findings} />
                     )}
                 </Motion>
             </Panel>

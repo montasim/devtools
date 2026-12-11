@@ -6,6 +6,7 @@ import {
     FILTER_TYPES,
     NORMALIZATIONS,
     csvDefaults,
+    csvPreview,
     runCsvStudio,
     type CsvStudioOptions,
 } from '@/features/data-tools/csv-studio';
@@ -23,6 +24,7 @@ import { runStatistics } from '@/features/data-tools/statistics';
 import { CSV_DELIMITERS } from '@/features/json/engine/csv';
 import type { Language } from '@/features/json/engine';
 import type { TaskOptions } from '@/features/json/tasks/options';
+import { TASKS } from '@/features/json/tasks/registry';
 
 import { indent, type Endpoint } from './endpoint';
 
@@ -128,6 +130,8 @@ function csvResponse(task: CsvDataTask, input: string, options: CsvStudioOptions
     const file = json ? 'report.json' : sql ? 'inserts.sql' : tsv ? 'table.tsv' : 'table.csv';
     return {
         response,
+        // The chat shows the page's result from this (its first rows, not the whole text)
+        data: { task, ...csvPreview(result, 200), output: '', sourceHeaders: [] },
         ...emit(
             text,
             json ? 'json' : sql ? 'sql' : 'csv',
@@ -260,7 +264,7 @@ export const JSON_DATA_ENDPOINTS: Endpoint[] = [
         task,
         slug,
         summary,
-        description: summary + ' JSON object keys',
+        description: TASKS[task].description, // the page's own words: flatten vs unflatten tell apart
         input: 'json' as const,
         output: 'json' as const,
         options: z.strictObject({ indent }),

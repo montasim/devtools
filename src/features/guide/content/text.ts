@@ -824,10 +824,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         settings: [
             {
                 name: 'Read scanned pages',
-                about: 'Shown when pages are images of text. Reads them with the on-device text reader (a 7 MB download the first time) and adds their text in page order.',
+                about: 'Shown when pages are images of text. Reads them with the on-device document reader, OCRia-nano-1.5 (a 52 MB download the first time), and adds their text in page order.',
             },
         ],
-        tips: ['The text reader reads English. Manage or remove it in Settings → AI models.'],
+        tips: [
+            'The document reader reads Latin, CJK, Arabic, Hebrew and about 17 more scripts. Manage or remove it in Settings → AI models.',
+            'OCRia-nano is free for personal use and research. A company with over $2M in yearly revenue or funding, or a product that competes with LlamaParse, needs a license from LlamaIndex.',
+        ],
     },
     'image-to-ascii': {
         intro: 'Make ASCII, Unicode or colored text art from an image.',
@@ -1115,6 +1118,43 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         tips: [
             'The first run downloads the search model once (the same one ⌘K uses for search by meaning); your text stays on this device.',
             'Works best on English prose of a paragraph or more.',
+        ],
+    },
+    'text-translate': {
+        intro: 'Translate text between 34 languages without sending it anywhere.',
+        steps: [
+            { title: 'Paste a text', body: 'Paste or type the text to translate.' },
+            {
+                title: 'Pick the languages',
+                body: 'Pick the language the text is in under From and the one to translate into under To.',
+                target: 'translate-settings',
+            },
+            {
+                title: 'Translate',
+                body: 'Pick the Engine, then select Translate. With Downloaded model, the button names the model’s download size until it is on this device.',
+                target: 'translate-run',
+            },
+            {
+                title: 'Use the translation',
+                body: 'The result says which languages and which engine translated it. Copy or download it.',
+                target: 'translate-result',
+            },
+        ],
+        settings: [
+            {
+                name: 'From',
+                about: 'The language the text is in. Type in the list to find it.',
+            },
+            { name: 'To', about: 'The language to translate into.' },
+            {
+                name: 'Engine',
+                about: 'Browser uses the browser’s built-in translator (Chrome 138 and later; it may fetch a language pack first). Downloaded model uses M2M100 on this device, after a one-time download.',
+            },
+        ],
+        tips: [
+            'The model (M2M100, 632 MB) downloads once, only when you press a button that names its size, and stays until you remove it in Settings.',
+            'Chrome’s built-in translator may fetch a language pack the first time; it also runs on this device.',
+            'Up to 20,000 characters a run. Blank lines and line breaks are kept.',
         ],
     },
     'image-edit': {

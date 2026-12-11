@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ToolError } from '@/features/security/components/security-results';
 import {
     Bar,
@@ -64,6 +65,7 @@ function ColorSwatch({
 /** QR code: content on the left, with settings and downloads above the preview. */
 export default function QrCodePage({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('qr.text', '');
+    useHandedInput(operation.initialInput, text, setText);
     const [type, setType] = useState<QrContentType>('text');
     const [address, setAddress] = useState('');
     const [detail, setDetail] = useState('');

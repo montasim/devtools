@@ -18,8 +18,9 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 /** Search row of the ⌘K dialog: 18px search icon, 56px tall field, Esc hint. */
 function CommandInput({
     className,
+    action,
     ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & { action?: React.ReactNode }) {
     return (
         <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 dark:border-white/10 dark:bg-zinc-950/40">
             <HugeiconsIcon
@@ -35,6 +36,7 @@ function CommandInput({
                 )}
                 {...props}
             />
+            {action}
             <kbd className="rounded-sm border border-slate-300 bg-white px-1.5 text-[11px] text-slate-700 dark:border-white/15 dark:bg-zinc-900 dark:text-slate-300">
                 Esc
             </kbd>

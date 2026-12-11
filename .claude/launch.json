@@ -21,6 +21,45 @@
                 "infisical run -- node node_modules\\vite\\bin\\vite.js dev --port 3101 --strictPort --bypass-lock"
             ],
             "port": 3101
+        },
+        {
+            "name": "chat-regex",
+            "runtimeExecutable": "cmd.exe",
+            "runtimeArgs": [
+                "/c",
+                "infisical run -- node node_modules\\vite\\bin\\vite.js dev --port 3106 --strictPort --bypass-lock"
+            ],
+            "port": 3106
+        },
+        {
+            "name": "model-bench",
+            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v26.13.0\\node.exe",
+            "runtimeArgs": [
+                "node_modules/vite/bin/vite.js",
+                "--config",
+                "src/dev/model-bench/vite.config.ts"
+            ],
+            "port": 3199
+        },
+        {
+            "name": "voice-bench",
+            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v26.13.0\\node.exe",
+            "runtimeArgs": [
+                "node_modules/vite/bin/vite.js",
+                "--config",
+                "src/dev/voice-bench/vite.config.ts"
+            ],
+            "port": 3198
+        },
+        {
+            "name": "tool-bench",
+            "runtimeExecutable": "C:\\Users\\monta\\AppData\\Local\\Author Software\\nvm\\installs\\v26.13.0\\node.exe",
+            "runtimeArgs": [
+                "node_modules/vite/bin/vite.js",
+                "--config",
+                "src/dev/tool-bench/vite.config.ts"
+            ],
+            "port": 3199
         }
     ]
 }

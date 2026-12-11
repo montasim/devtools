@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { sizeLabel } from '@/features/image/image';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
-import { useIncomingFile } from '@/features/library/file-handoff';
+import { type IncomingSettings, useIncomingFile } from '@/features/library/file-handoff';
 import {
     RemoveSourceFile,
     SourceFileList,
@@ -33,7 +33,8 @@ export function PdfWorkspace({
 }: Omit<ComponentProps<typeof Panel>, 'guide' | 'fill'> & {
     task: PdfWorkflowTask;
     files: File[];
-    pick: (files: File[]) => void;
+    /** settings: chosen before the page opened (file chat), by setting key. */
+    pick: (files: File[], settings?: IncomingSettings) => void;
     remove: (index: number) => void;
     move?: (index: number, step: number) => void;
     needsUpload?: boolean;
@@ -44,7 +45,7 @@ export function PdfWorkspace({
     const multiple = acceptsManyPdfs(slug);
     const [importOpen, setImportOpen] = useState(false);
     const headerFile = !fullScreen && compactSource && files.length === 1 ? files[0] : undefined;
-    useIncomingFile(task, (file) => pick([file]));
+    useIncomingFile(task, (file, settings) => pick([file], settings));
     return (
         <div
             className={FILE_WORKSPACE}

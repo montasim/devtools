@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Setting } from '@/features/design/setting';
-import type { DesignValues } from '@/features/design/specs';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
+import type { IncomingSettings } from '@/features/library/file-handoff';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -33,7 +33,7 @@ import type { PdfOutput } from './pdf-workflow-io';
 import {
     EDIT_PDF,
     INSPECT_PDF,
-    PDF_FIELDS,
+    sanitizeSettings,
     READ_PDF,
     acceptsManyPdfs,
     defaultsForPdf,
@@ -54,18 +54,6 @@ const toMarkdown = ['to-markdown', 'word-to-markdown'];
 const multiRequired = ['compare', 'interleave', 'merge'];
 const minFiles = (slug: PdfWorkflow) => (multiRequired.includes(slug) ? 2 : 1);
 const hasPassword = (slug: PdfWorkflow) => !office.includes(slug) && slug !== 'images-to-pdf';
-function sanitizeSettings(slug: PdfWorkflow, values: DesignValues) {
-    return Object.fromEntries(
-        (PDF_FIELDS[slug] ?? []).map((field) => {
-            const value = values[field.key];
-            if (field.kind !== 'number') return [field.key, value ?? field.initial];
-            const current =
-                typeof value === 'number' && Number.isFinite(value) ? value : field.initial;
-            return [field.key, Math.max(field.min, Math.min(field.max, Math.round(current)))];
-        }),
-    );
-}
-
 function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow }) {
     const [files, setFiles] = useState<File[]>([]);
     const [values, setValues] = useState(() => defaultsForPdf(slug));
@@ -87,8 +75,9 @@ function PdfProcessor({ task, slug }: { task: PdfWorkflowTask; slug: PdfWorkflow
         setQuery('');
         setError('');
     }
-    function pick(incoming: File[]) {
+    function pick(incoming: File[], settings?: IncomingSettings) {
         if (!incoming.length) return;
+        if (settings) setValues((old) => ({ ...old, ...settings }));
         const next = acceptsManyPdfs(slug) ? [...files, ...incoming] : incoming.slice(0, 1);
         if (next.length > (slug === 'interleave' ? 2 : 100)) {
             setError(slug === 'interleave' ? 'Choose two PDF scans.' : 'Choose up to 100 files.');

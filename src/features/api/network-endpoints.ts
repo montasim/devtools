@@ -412,7 +412,7 @@ export const CORS_ENDPOINTS: Endpoint[] = [
                     )
                     .join('\n'),
                 'cors.txt',
-                { ...verdict, preflight: verdict.preflighted ? preflight : null, actual },
+                { ...verdict, ask, preflight: verdict.preflighted ? preflight : null, actual },
             );
         },
         shape: asData,
@@ -434,6 +434,12 @@ export const CORS_ENDPOINTS: Endpoint[] = [
                         note: '',
                     },
                 ],
+                ask: {
+                    origin: 'https://app.example.com',
+                    method: 'GET',
+                    headers: [],
+                    credentials: false,
+                },
                 preflight: null,
                 actual: {
                     ok: true,

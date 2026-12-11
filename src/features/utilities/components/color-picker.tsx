@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Panel, SPLIT } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { useHandedInput } from '@/features/library/paste-input';
 
 import { usePreference } from '../preferences';
 import { contrast, formatHsv, formats, parseColor } from './color-model';
@@ -73,6 +74,12 @@ export default function ColorPicker({ operation }: { operation: Operation }) {
         setHex(c.hex);
         setAlpha(c.alpha);
     };
+    // Open in tool: a color in any format; one that does not parse stays typed, with its message
+    useHandedInput(operation.initialInput, typed, (value) => {
+        const handed = parseColor(value);
+        if (handed) apply(handed);
+        else setTyped(value);
+    });
     const rows = useMemo<ValueRow[]>(
         () => [
             { label: 'HEX', value: f.hex, current: true },

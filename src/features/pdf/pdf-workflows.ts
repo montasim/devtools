@@ -333,3 +333,16 @@ export const pdfAccept = (slug: PdfWorkflow) =>
                 : slug === 'html-to-pdf'
                   ? '.html,.htm,text/html'
                   : '.pdf,application/pdf';
+
+/** The settings a job may run with: every field present, numbers clamped and whole. */
+export function sanitizeSettings(slug: PdfWorkflow, values: DesignValues) {
+    return Object.fromEntries(
+        (PDF_FIELDS[slug] ?? []).map((field) => {
+            const value = values[field.key];
+            if (field.kind !== 'number') return [field.key, value ?? field.initial];
+            const current =
+                typeof value === 'number' && Number.isFinite(value) ? value : field.initial;
+            return [field.key, Math.max(field.min, Math.min(field.max, Math.round(current)))];
+        }),
+    );
+}

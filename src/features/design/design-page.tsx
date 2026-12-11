@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CopyChip } from '@/features/json/components/result/cards-view';
-import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { SOCIAL_WRITING_LAYOUT } from '@/features/social/editor-layout';
 import { FileDropZone } from '@/features/library/file-drop-zone';
@@ -24,7 +23,6 @@ import {
 } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
-import { ValueRows } from '@/features/utilities/components/kit';
 
 import {
     faviconZip,
@@ -36,6 +34,7 @@ import {
     svgUrl,
     type SpriteAtlas,
 } from './browser';
+import { DesignResultView } from './design-result';
 import { readDesignValues, runDesign, type DesignResult } from './engine';
 import { Setting } from './setting';
 import {
@@ -174,6 +173,14 @@ export default function DesignPage({
     const controls = spec.fields.filter((field) => field.kind !== 'multiline');
     const [settings, setSettings] = useState(() => ({
         ...defaultsFor(slug),
+        // Settings chosen in the AI Workspace (Open in tool): only this page's own fields
+        ...Object.fromEntries(
+            Object.entries(operation.initialSettings ?? {}).filter(
+                (entry): entry is [string, string | number] =>
+                    (typeof entry[1] === 'string' || typeof entry[1] === 'number') &&
+                    spec.fields.some((field) => field.key === entry[0]),
+            ),
+        ),
         ...(sourceField && operation.initialInput
             ? { [sourceField.key]: operation.initialInput }
             : {}),
@@ -516,103 +523,20 @@ export default function DesignPage({
                                 {files.map(({ name }) => name).join(', ')}
                             </p>
                         )}
-                        {previewUrl && (
-                            <div className="grid min-h-40 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-zinc-950">
-                                <img
-                                    alt={spec.label + ' preview'}
-                                    src={previewUrl}
-                                    className={
-                                        slug === 'code-image'
-                                            ? 'max-h-[58vh] max-w-full object-contain'
-                                            : 'max-h-80 max-w-full object-contain'
-                                    }
-                                />
-                            </div>
-                        )}
-                        {result.swatches && (
-                            <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2">
-                                {result.swatches.map(({ original, simulated }, index) => (
-                                    <div
-                                        key={index}
-                                        className="overflow-hidden rounded-lg border border-slate-200 dark:border-white/10"
-                                    >
-                                        <div className="flex h-12">
-                                            <span
-                                                className="w-1/2"
-                                                style={{ background: original }}
-                                            />
-                                            <span
-                                                className="w-1/2"
-                                                style={{ background: simulated }}
-                                            />
-                                        </div>
-                                        <p className="px-2 py-1 font-mono text-xs">
-                                            {original} → {simulated}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                        {!previewUrl && result.style && (
-                            <div
-                                className="grid min-h-44 place-items-center rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-zinc-950"
-                                style={result.stage}
-                            >
-                                {result.button ? (
-                                    <button
-                                        type="button"
-                                        className="max-w-full break-words hover:brightness-95 active:translate-y-px focus-visible:outline focus-visible:outline-offset-4"
-                                        style={result.style}
-                                    >
-                                        {result.text}
-                                    </button>
-                                ) : (
-                                    <div
-                                        className={
-                                            result.text || result.heading
-                                                ? 'max-w-full rounded-lg p-4 text-center break-words'
-                                                : 'h-28 w-48 max-w-full'
-                                        }
-                                        style={{
-                                            ...result.style,
-                                            ...(displayed?.font && { fontFamily: displayed.font }),
-                                        }}
-                                    >
-                                        {result.heading && (
-                                            <p style={result.headingStyle}>{result.heading}</p>
-                                        )}
-                                        {result.text}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {result.rows && slug !== 'sprite-sheet' && slug !== 'font-preview' && (
-                            <ValueRows
-                                rows={result.rows.map(([label, value]) => ({ label, value }))}
-                            />
-                        )}
-                        {output &&
-                            slug !== 'font-preview' &&
-                            (result.language !== 'text' || displayed?.atlas) && (
-                                <details
-                                    open={result.language === 'css' && !previewUrl}
-                                    className="rounded-lg border border-slate-200 dark:border-white/10"
-                                >
-                                    <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
-                                        {displayed?.atlas
-                                            ? 'Sprite CSS'
-                                            : result.language === 'xml'
-                                              ? 'SVG source'
-                                              : 'CSS'}
-                                    </summary>
-                                    <CodeView
-                                        text={output}
-                                        language={displayed?.atlas ? 'css' : result.language}
-                                        wrap
-                                        numbers={false}
-                                    />
-                                </details>
-                            )}
+                        <DesignResultView
+                            result={result}
+                            previewUrl={previewUrl}
+                            label={spec.label}
+                            font={displayed?.font}
+                            css={displayed?.atlas?.css}
+                            imageClass={
+                                slug === 'code-image'
+                                    ? 'max-h-[58vh] max-w-full object-contain'
+                                    : undefined
+                            }
+                            showRows={slug !== 'sprite-sheet' && slug !== 'font-preview'}
+                            showSource={slug !== 'font-preview'}
+                        />
                     </div>
                 )}
             </div>

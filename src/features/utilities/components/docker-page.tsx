@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useMemo } from 'react';
 
 import { CodeView } from '@/features/json/components/result/code-view';
 import type { TaskId } from '@/features/json/tasks/registry';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SPLIT, TextPane } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -17,6 +18,7 @@ type Props = { operation: Operation; task: TaskId };
 export default function DockerPage({ operation, task }: Props) {
     const toCompose = task === 'docker-to-compose';
     const [text, setText] = usePreference(toCompose ? 'docker.run' : 'docker.compose', '');
+    useHandedInput(operation.initialInput, text, setText);
     const input = useDeferredValue(text);
     const outcome = useMemo(() => {
         if (!input.trim()) return null;
