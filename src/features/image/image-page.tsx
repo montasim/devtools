@@ -20,7 +20,8 @@ import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import type { TaskId } from '@/features/json/tasks/registry';
 import { ToolError } from '@/features/security/components/security-results';
-import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import { KeyValue } from '@/components/workspace/mode';
 import { BarSelect, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
@@ -516,29 +517,28 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                 <PaneImportButton onClick={() => setImportOpen(true)} />
             </>
         ),
-        details: (
+        details: (error || (pic && !camera && !cameraResult)) && (
             <>
-                {error && (
-                    <div className="p-4 pb-0">
-                        <ToolError message={error} />
-                    </div>
-                )}
+                {error && <ToolError message={error} />}
                 {pic && !camera && !cameraResult && (
-                    <figure className="flex min-w-0 items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/10">
+                    <figure className="grid gap-2">
                         <img
                             src={pic.url}
                             alt=""
-                            className="size-12 shrink-0 rounded-md border border-slate-200 bg-slate-50 object-contain dark:border-white/10 dark:bg-zinc-800"
+                            className="max-h-40 w-full rounded-md bg-surface-2 object-contain"
                         />
-                        <figcaption className="min-w-0">
-                            <p className="truncate text-sm font-medium" title={pic.name}>
-                                {pic.name}
-                            </p>
-                            <p className="text-xs text-slate-600 tabular-nums dark:text-slate-300">
-                                {pic.width} × {pic.height} px ·{' '}
-                                {pic.type.replace('image/', '').toUpperCase()} ·{' '}
-                                {sizeLabel(pic.bytes)}
-                            </p>
+                        <figcaption className="grid gap-2">
+                            <KeyValue name="File">
+                                <span className="truncate" title={pic.name}>
+                                    {pic.name}
+                                </span>
+                            </KeyValue>
+                            <KeyValue name="Original">
+                                {pic.width} × {pic.height} · {sizeLabel(pic.bytes)}
+                            </KeyValue>
+                            <KeyValue name="Format">
+                                {pic.type.replace('image/', '').toUpperCase()}
+                            </KeyValue>
                         </figcaption>
                     </figure>
                 )}
@@ -585,9 +585,8 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
             }}
             onDrop={onDrop}
             className={cn(
-                FILE_WORKSPACE,
-                over &&
-                    '[&>[data-workspace-panel]]:bg-brand-50/60 dark:[&>[data-workspace-panel]]:bg-brand-500/10',
+                'flex h-full min-h-[420px] flex-col',
+                over && '[&_[data-slot=canvas]]:bg-brand-soft',
             )}
         >
             <ImportDialog

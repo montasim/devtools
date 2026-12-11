@@ -81,7 +81,7 @@ const setup: Partial<Record<PdfWorkflow, string>> = {
         'Open two PDFs, select a comparison view, and check the current score or score all pages.',
     screenshot: 'Open the PDF, navigate to the page, and draw an area or capture the whole page.',
     'images-to-pdf':
-        'In the toolbar, choose Paper size, Orientation, and Margin (pt). Orientation applies to fixed paper sizes. Select Process PDF to build the document.',
+        'In the strip above the pages, choose Paper size, Orientation, and Margin (pt). Orientation applies to fixed paper sizes. Select Process PDF to build the document.',
     'html-to-pdf': 'Paste HTML source or choose a local HTML file and select Prepare PDF.',
     'word-to-pdf': 'Open a DOCX and select Prepare PDF to preview its text, tables and images.',
     'powerpoint-to-pdf': 'Open a PPTX and select Prepare PDF to preview supported slide content.',
@@ -213,13 +213,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         setup[slug] ??
                         (INSPECT_PDF.includes(slug)
                             ? 'Choose a PDF. Its details are read right away.'
-                            : 'After importing, set any output options and select Process PDF in the workspace header.'),
+                            : 'After importing, set any output options in the strip above the pages and select Process PDF.'),
                     target: tour ? 'pdf-result' : undefined,
                 },
                 {
                     title: 'Review the result',
                     body: markdown.includes(slug)
-                        ? 'Read the Markdown in the result panel. Use Copy, or Download to save a .md file.'
+                        ? 'Read the Markdown on the canvas. Use Copy, or Download to save a .md file.'
                         : office.includes(slug)
                           ? 'Choose Print to PDF and select Save as PDF in the browser print dialog.'
                           : editor

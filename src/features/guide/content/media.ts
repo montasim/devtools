@@ -127,8 +127,8 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 body: recorder
                     ? 'Choose the format and which audio sources to request before starting.'
                     : generator
-                      ? 'Adjust the sound settings in the Result toolbar, then select Generate.'
-                      : 'Import your media, review its preview and settings, then select the highlighted action in the workspace header.',
+                      ? 'Adjust the sound settings in the strip at the top, then select Generate.'
+                      : 'Import your media, review its preview and settings, then select the highlighted action at the right of the strip at the top.',
                 target: needsTour
                     ? recorder || generator
                         ? 'media-settings'

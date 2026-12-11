@@ -24,6 +24,12 @@ components` compares them with the spec's own CSS; keep it passing when you chan
 - The shell (sidebar, app bar, task bar, menus, dialogs, toasts, Not found and crash pages) is shared:
   pages never draw their own. Right-click on an input or result is `PaneMenu`; every item runs an
   action that also has a key or a button. `pnpm check:spec --project shell` measures the shell.
+- File workspaces (images, PDF, media) are built from the mode regions in
+  `src/components/workspace/mode.tsx`: `ModeLayout` (tool rail, options strip, canvas, inspector,
+  status bar; a bottom rail and a sheet on phones), `DropArea` before a file, `WorkCard` over the
+  canvas for slow work, `Banner` for errors and warnings, `InspectorSection` / `KeyValue` /
+  `History` in the inspector. Single-image tools share the Photo editor's rail (`EDITOR_RAIL`),
+  which carries the picture and its History to the next tool.
 - Single-key shortcuts (D download, L share link, H guide, [ sidebar) find the page's controls by
   their labels (`runShortcut` in `shortcuts.ts`): keep Download labelled "Download" and the task
   bar's Guide and Share buttons in `TaskToolbar`. They never fire while typing and can be turned off.

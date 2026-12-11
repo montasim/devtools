@@ -15,9 +15,16 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { downloadFile } from '@/features/security/components/local-file-page';
-import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
-import { ToolError } from '@/features/security/components/security-results';
-import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
+import { WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import {
+    Banner,
+    Canvas,
+    InspectorSection,
+    KeyValue,
+    ModeLayout,
+    WorkCard,
+} from '@/components/workspace/mode';
+import { Empty, Motion, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
@@ -55,7 +62,6 @@ function Result({
     label,
     loop,
     copy,
-    dimensions,
     controls,
     settings,
     actions,
@@ -99,77 +105,109 @@ function Result({
         })) ?? [];
     const report = result?.rows?.map(({ label, value }) => label + ': ' + value).join('\n');
     return (
-        <Panel
-            fill
-            title={title}
-            guide="media-result"
-            settings={settings}
-            actions={
+        <ModeLayout
+            sheet={typeof title === 'string' ? title : 'Settings'}
+            options={
                 <>
-                    {actions}
-                    {result && (
-                        <>
-                            {(copy || result.text || report) && (
-                                <CopyChip
-                                    text={copy || result.text || report || ''}
-                                    what={copy ? 'preset' : result.text ? 'transcript' : 'report'}
-                                />
-                            )}
-                            {!!formats.length && <SplitDownload formats={formats} />}
-                        </>
-                    )}
+                    {settings}
+                    <span className="ml-auto flex flex-wrap items-center gap-2">
+                        {actions}
+                        {result && (copy || result.text || report) && (
+                            <CopyChip
+                                text={copy || result.text || report || ''}
+                                what={copy ? 'preset' : result.text ? 'transcript' : 'report'}
+                            />
+                        )}
+                        {result && !!formats.length && <SplitDownload formats={formats} />}
+                    </span>
                 </>
             }
+            inspector={
+                !!result?.rows?.length && (
+                    <InspectorSection title="Details">
+                        {result.rows.map(({ label, value }) => (
+                            <KeyValue key={label} name={label}>
+                                {value}
+                            </KeyValue>
+                        ))}
+                    </InspectorSection>
+                )
+            }
+            status={<span className="truncate">{result?.summary ?? label}</span>}
         >
-            {controls}
-            {!working && !result && empty !== undefined ? (
-                <>
-                    {error && <ToolError message={error} onRetry={onRetry} />}
-                    {empty}
-                </>
-            ) : (
-                <Motion
-                    className="flex min-w-0 flex-1 flex-col"
-                    motionKey={
-                        result?.summary +
-                        '|' +
-                        Boolean(working) +
-                        '|' +
-                        error +
-                        '|' +
-                        (result?.preview?.lastModified ?? '')
-                    }
-                >
-                    {working ? (
-                        <WorkSkeleton
-                            kind="media"
-                            label={step?.label ?? label}
-                            done={step?.done}
-                            image={visual ? (dimensions ?? { width: 16, height: 9 }) : undefined}
-                        />
-                    ) : error ? (
-                        <ToolError message={error} onRetry={onRetry} />
-                    ) : result ? (
-                        <div className="grid gap-4 p-4">
-                            <p role="status" className="text-sm font-medium">
-                                {result.summary}
-                            </p>
-                            <Preview file={result.preview} loop={loop} />
-                            {result.text && (
-                                <p className="max-h-[50vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-sm whitespace-pre-wrap dark:border-white/10 dark:bg-white/5">
-                                    {result.text}
-                                </p>
+            {controls && <div className="shrink-0 bg-surface empty:hidden">{controls}</div>}
+            <Canvas className="flex-col items-stretch justify-start">
+                <div data-guide="media-result" className="flex min-h-0 flex-1 flex-col">
+                    {!working && !result && empty !== undefined ? (
+                        <>
+                            {error && (
+                                <Banner
+                                    tone="error"
+                                    title="That didn’t work"
+                                    action={
+                                        onRetry && (
+                                            <Button size="sm" onClick={onRetry}>
+                                                Try again
+                                            </Button>
+                                        )
+                                    }
+                                >
+                                    {error}
+                                </Banner>
                             )}
-                            {!!result.rows?.length && <ValueRows rows={result.rows} />}
-                        </div>
+                            {empty}
+                        </>
                     ) : (
-                        <Empty task={task} title="The result will appear here">
-                            {label}
-                        </Empty>
+                        <Motion
+                            className="relative flex min-w-0 flex-1 flex-col"
+                            motionKey={
+                                result?.summary +
+                                '|' +
+                                Boolean(working) +
+                                '|' +
+                                error +
+                                '|' +
+                                (result?.preview?.lastModified ?? '')
+                            }
+                        >
+                            {working ? (
+                                <WorkCard title={step?.label ?? label} done={step?.done} />
+                            ) : error ? (
+                                <Banner
+                                    tone="error"
+                                    title="That didn’t work"
+                                    action={
+                                        onRetry && (
+                                            <Button size="sm" onClick={onRetry}>
+                                                Try again
+                                            </Button>
+                                        )
+                                    }
+                                >
+                                    {error}
+                                </Banner>
+                            ) : result ? (
+                                <div className="m-auto grid w-[min(640px,100%)] gap-4 p-4">
+                                    <Preview file={result.preview} loop={loop} />
+                                    {result.text && (
+                                        <p className="max-h-[50vh] overflow-auto rounded-lg border border-line bg-surface p-3 text-sm whitespace-pre-wrap">
+                                            {result.text}
+                                        </p>
+                                    )}
+                                    {!!result.rows?.length && !visual && (
+                                        <ValueRows rows={result.rows} />
+                                    )}
+                                </div>
+                            ) : (
+                                <Empty task={task} title="The result will appear here">
+                                    {label}
+                                </Empty>
+                            )}
+                        </Motion>
                     )}
-                </Motion>
-            )}
-        </Panel>
+                </div>
+            </Canvas>
+        </ModeLayout>
     );
 }
 
@@ -350,7 +388,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     );
     return (
         <div
-            className={FILE_WORKSPACE}
+            className="flex h-full min-h-[420px] flex-col"
             data-enter-group
             onDragOver={(event) => {
                 if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -394,7 +432,25 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                         {(working || (ready && !(inspector && result))) && action}
                     </>
                 }
-                empty={ready ? null : upload}
+                empty={
+                    !ready ? (
+                        upload
+                    ) : multi ? (
+                        <Empty
+                            task={task}
+                            title={files.length > 1 ? 'Ready when you are' : 'Add another file'}
+                        >
+                            {files.length > 1
+                                ? 'Put the files in order above, then select ' + verb + '.'
+                                : 'Joining needs two or more files.'}
+                        </Empty>
+                    ) : (
+                        <div className="m-auto grid w-[min(640px,100%)] gap-2 p-4">
+                            <span className="text-xs text-subtle">Source</span>
+                            <Preview file={files[0]} video={videoSource} />
+                        </div>
+                    )
+                }
                 settings={
                     ready &&
                     hasSettings && (
@@ -482,19 +538,6 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                 </ul>
                             </SourceFileList>
                         )}
-                        {!multi && !!files.length && (
-                            <details
-                                open={!result && !working}
-                                className="border-b border-slate-100 px-4 py-2 text-sm dark:border-white/10"
-                            >
-                                <summary className="w-fit cursor-pointer font-medium">
-                                    Preview source
-                                </summary>
-                                <div className="pt-2">
-                                    <Preview file={files[0]} video={videoSource} />
-                                </div>
-                            </details>
-                        )}
                     </>
                 }
                 task={task}
@@ -573,7 +616,7 @@ function Generator({
         }
     }
     return (
-        <div className={FILE_WORKSPACE} data-enter-group>
+        <div className="flex h-full min-h-[420px] flex-col" data-enter-group>
             <Result
                 actions={
                     <Button size="sm" variant="primary" onClick={generate}>
@@ -626,7 +669,7 @@ function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) 
               ? 'camera'
               : 'microphone';
     return (
-        <div className={FILE_WORKSPACE} data-enter-group>
+        <div className="flex h-full min-h-[420px] flex-col" data-enter-group>
             <Result
                 title="Recording"
                 actions={
