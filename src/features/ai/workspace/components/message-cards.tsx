@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 
 import { useExampleIndex } from '@/features/ai/semantic-search';
 
-import { HIDDEN, type Message, type PlannedStep } from '../chats';
+import { HIDDEN, type Message, type PlannedStep, type ReplyStats } from '../chats';
 import { isTextFile } from '../route';
 import { runsInChat } from '../run';
 
@@ -502,7 +502,7 @@ export function AttachmentTile({ file, onRemove }: { file: File; onRemove: () =>
     );
 }
 
-/** "2:41 PM" today, "Dec 10, 2:41 PM" before. */
+/** "2:41:07 PM" today, "Dec 10, 2:41:07 PM" before. */
 function timeLabel(at: number) {
     const date = new Date(at);
     const today = date.toDateString() === new Date().toDateString();
@@ -510,11 +510,23 @@ function timeLabel(at: number) {
         ...(today ? {} : { month: 'short', day: 'numeric' }),
         hour: 'numeric',
         minute: '2-digit',
+        second: '2-digit',
     });
 }
 
 /** Under each message: when it came, and Copy for words (results have their own). */
-export function MessageMeta({ at, copy }: { at?: number; copy?: string }) {
+const seconds = (ms: number) =>
+    ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+
+export function MessageMeta({
+    at,
+    stats,
+    copy,
+}: {
+    at?: number;
+    stats?: ReplyStats;
+    copy?: string;
+}) {
     if (!at && !copy) return null;
     return (
         <div className="-mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -522,6 +534,19 @@ export function MessageMeta({ at, copy }: { at?: number; copy?: string }) {
                 <time dateTime={new Date(at).toISOString()} title={new Date(at).toLocaleString()}>
                     {timeLabel(at)}
                 </time>
+            )}
+            {stats && (
+                <span
+                    className="tabular-nums"
+                    title={
+                        stats.tokens
+                            ? `Took ${seconds(stats.ms)}. The on-device model read ${stats.tokens} tokens of your request; nothing was sent anywhere.`
+                            : `Took ${seconds(stats.ms)}, on this device.`
+                    }
+                >
+                    · {seconds(stats.ms)}
+                    {stats.tokens ? ` · ${stats.tokens} tokens` : ''}
+                </span>
             )}
             {copy && <CopyChip text={copy} what="the message" variant="ghost" className="-my-1" />}
         </div>

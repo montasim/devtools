@@ -11,8 +11,14 @@ export interface PlannedStep {
     choose?: boolean;
 }
 
-/** Every message: when it was added (older chats have none). */
-export type Message = { at?: number } & (
+/** How long a reply took, and the tokens the on-device model read for it. */
+export interface ReplyStats {
+    ms: number;
+    tokens?: number;
+}
+
+/** Every message: when it was added (older chats have none); replies: what they took. */
+export type Message = { at?: number; stats?: ReplyStats } & (
     | { id: string; role: 'user'; text: string; files: File[] }
     | {
           id: string;

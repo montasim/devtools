@@ -53,6 +53,7 @@ import {
     withoutSecrets,
     type Chat,
     type Message,
+    type ReplyStats,
 } from '../chats';
 import { runSteps } from '../run';
 import {
@@ -66,6 +67,7 @@ import {
     ThinkingCard,
     WorkingCard,
 } from './message-cards';
+import { measureReply } from '@/features/ai/semantic-search';
 import { useVoiceInput } from '@/features/ai/voice-input';
 
 export const WORKSPACE_CARD =
@@ -134,6 +136,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [attached, setAttached] = useState<File[]>([]);
     const [problem, setProblem] = useState('');
     const [thinking, setThinking] = useState(false);
+    /** While a request's answer is added: how long it took to understand it. */
+    const answerStats = useRef<ReplyStats>(undefined);
     const [running, setRunning] = useState<{ id: string; step: number; of: number }>();
     const [showHistory, setShowHistory] = useState(false);
     const [dragging, setDragging] = useState(false);
@@ -196,7 +200,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const get = (id: string) => store.current.find((c) => c.id === id);
     function append(id: string, ...added: Message[]) {
         const current = get(id);
-        if (current) commit(withMessages(current, added));
+        const stats = answerStats.current;
+        if (current)
+            commit(
+                withMessages(
+                    current,
+                    stats
+                        ? added.map((m) => (m.role === 'assistant' ? { stats, ...m } : m))
+                        : added,
+                ),
+            );
     }
     /** Shown now, saved with the answer: its secrets are known only once it is planned. */
     function appendUnsaved(id: string, ...added: Message[]) {
@@ -292,13 +305,16 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 ),
             );
         setThinking(true);
+        const measured = measureReply();
         try {
             const routed = await routeMessage(request, attached, earlier);
+            answerStats.current = measured();
             if (routed.kind === 'files') return planFiles(id, routed.files, routed.steps);
             planTools(id, routed.request, routed.step, words || undefined);
         } catch (cause) {
             append(id, note((cause as Error).message, true));
         } finally {
+            answerStats.current = undefined;
             setThinking(false);
         }
     }
@@ -417,6 +433,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         const controller = new AbortController();
         work.current = controller;
         setRunning({ id: plan.id, step: 0, of: steps.length });
+        const took = measureReply();
         try {
             const [first] = steps;
             if (first?.action.tool) {
@@ -436,6 +453,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     text: output.text,
                     language: output.language,
                     secret: output.secret,
+                    stats: took(),
                 });
             }
             const output = await runSteps(steps, plan.files, controller.signal, (step) =>
@@ -451,6 +469,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 files: output.files,
                 text: output.text,
                 empty: output.empty,
+                stats: took(),
             });
         } catch (cause) {
             if (controller.signal.aborted) return;
@@ -816,6 +835,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                             )}
                                             <MessageMeta
                                                 at={message.at}
+                                                stats={message.stats}
                                                 copy={
                                                     message.role === 'user' ||
                                                     message.kind === 'note'
