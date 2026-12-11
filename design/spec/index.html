@@ -2069,6 +2069,6 @@ render();
 <script>(function(){const q=new URLSearchParams(location.search).get('shot');if(!q)return;const [p,sz,st,th]=q.split(',');
 document.querySelector('#theme-c button[data-th='+(th||'light')+']').click();const {PS,prender}=window.SPEC;PS.p=p;PS.s=sz||'d';PS.st=st||window.SPEC.PAGES[p].states[0];prender();
 const mk=document.querySelector('#pstage .mk');mk.style.transform='none';mk.style.position='fixed';mk.style.left='0';mk.style.top='0';mk.style.zIndex='99999';mk.setAttribute('data-shot','');
-const css=document.createElement('style');css.textContent='html,body{margin:0;overflow:hidden}body>*:not(:has([data-shot])){visibility:hidden}';document.head.appendChild(css);document.documentElement.dataset.ready='1'})()</script>
+const css=document.createElement('style');css.textContent='[data-shot]{transform:none!important;position:fixed!important;left:0!important;top:0!important;z-index:99999!important}html,body{margin:0;overflow:hidden}body>*:not(:has([data-shot])){visibility:hidden}';document.head.appendChild(css);document.documentElement.dataset.ready='1'})()</script>
 </body>
 </html>
