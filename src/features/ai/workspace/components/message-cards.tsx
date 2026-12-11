@@ -147,7 +147,7 @@ export function PlanCard({
                                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                                     {settingsText(pick)}
                                 </p>
-                                {pick.action.tool && open && (
+                                {(pick.action.tool || pick.action.editable) && open && (
                                     <ToolSettings
                                         option={pick}
                                         disabled={busy}

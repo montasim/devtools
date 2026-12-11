@@ -1699,6 +1699,20 @@
             "make a 1200x627 post graphic"
         ]
     },
+    "image_social_linkedin_post": {
+        "task": "social-linkedin-post",
+        "examples": [
+            "linkedin post",
+            "linkedin image",
+            "linkdin post image",
+            "make this photo a linkedin post image",
+            "resize this picture for linkedin",
+            "turn this image into a linkedin post",
+            "crop this photo for a linkedin article cover",
+            "fit my pic to linkedin post size",
+            "make this image linkedin sized"
+        ]
+    },
     "page:social-meme": {
         "task": "social-meme",
         "examples": [
@@ -3450,7 +3464,7 @@
             "extarct zip fiels"
         ]
     },
-    "page:social-image-resizer": {
+    "image_social_image_resizer": {
         "task": "social-image-resizer",
         "examples": [
             "resize an image for social media",
@@ -3482,6 +3496,21 @@
             "how do i make a banner for linkedin?",
             "banner with an avatar guide",
             "linkdin baner"
+        ]
+    },
+    "image_social_linkedin_banner": {
+        "task": "social-linkedin-banner",
+        "examples": [
+            "linkedin banner",
+            "linkedin cover",
+            "linkedin header image",
+            "linkdin baner",
+            "make this photo my linkedin banner",
+            "turn this picture into a linkedin cover",
+            "resize this image to a linkedin header",
+            "crop my photo for the linkedin background",
+            "use this pic as my linkedin banner",
+            "fit this image to linkedin banner size"
         ]
     },
     "page:pdf-metadata": {
@@ -5269,6 +5298,20 @@
             "build a square social post with my photo and caption"
         ]
     },
+    "image_social_instagram_post": {
+        "task": "social-instagram-post",
+        "examples": [
+            "instagram post pls",
+            "insta post",
+            "square post",
+            "instgram post",
+            "make this photo an instagram post",
+            "turn this into an instagram post",
+            "resize this image for my instagram feed",
+            "fit this pic to an insta post",
+            "make my photo instagram post size"
+        ]
+    },
     "page:social-youtube-thumbnail": {
         "task": "social-youtube-thumbnail",
         "examples": [
@@ -5284,6 +5327,21 @@
             "how do i create a thumbnail with readable text?",
             "youtbe thumbnail",
             "build a 16:9 video thumbnail with a title"
+        ]
+    },
+    "image_social_youtube_thumbnail": {
+        "task": "social-youtube-thumbnail",
+        "examples": [
+            "yt thumbnail pls",
+            "thumbnail",
+            "video thumbnail",
+            "youtbe thumbnail",
+            "make this a youtube thumbnail",
+            "turn this photo into a video thumbnail",
+            "resize this image to thumbnail size",
+            "crop this frame for a youtube thumbnail",
+            "use this pic as my yt thumbnail",
+            "fit my picture to a youtube thumbnail"
         ]
     },
     "page:hash-file": {
@@ -7105,6 +7163,18 @@
             "make a story size image with text"
         ]
     },
+    "image_social_instagram_story": {
+        "task": "social-instagram-story",
+        "examples": [
+            "instagram story",
+            "make this photo an instagram story",
+            "turn this picture into a story",
+            "resize this for an instagram story",
+            "make this image vertical for my story",
+            "fit this pic to reel cover size",
+            "crop my photo to story size"
+        ]
+    },
     "page:social-youtube-banner": {
         "task": "social-youtube-banner",
         "examples": [
@@ -7120,6 +7190,19 @@
             "show crop guides for desktop and phone banner",
             "youtub banner maker",
             "build a channel cover image with safe area guides"
+        ]
+    },
+    "image_social_youtube_banner": {
+        "task": "social-youtube-banner",
+        "examples": [
+            "youtube banner",
+            "channel art",
+            "make this photo my youtube banner",
+            "turn this picture into channel art",
+            "resize this image for a youtube banner",
+            "use this pic as my channel banner",
+            "crop my photo to youtube channel art size",
+            "fit this image to the youtube banner"
         ]
     },
     "page:aes-file-encrypt": {
@@ -8924,6 +9007,20 @@
             "twiter post image"
         ]
     },
+    "image_social_x_post": {
+        "task": "social-x-post",
+        "examples": [
+            "x post image",
+            "twitter post image",
+            "twiter post image",
+            "make this photo fit a tweet",
+            "resize this image for an x post",
+            "turn this pic into a twitter post image",
+            "crop this photo for the x feed",
+            "make my picture twitter post size",
+            "fit this image to a tweet"
+        ]
+    },
     "page:social-open-graph": {
         "task": "social-open-graph",
         "examples": [
@@ -8939,6 +9036,21 @@
             "design a 1200 by 630 share preview",
             "need a social card image for meta tags",
             "open grpah image"
+        ]
+    },
+    "image_social_open_graph": {
+        "task": "social-open-graph",
+        "examples": [
+            "open graph image",
+            "og image",
+            "link preview image",
+            "open grpah image",
+            "make this photo an og image",
+            "turn this picture into a link preview image",
+            "resize this image for open graph",
+            "use this pic as my og:image",
+            "crop my photo to a share preview",
+            "fit this image to open graph size"
         ]
     },
     "page:aes-file-decrypt": {
@@ -10724,6 +10836,19 @@
             "design a banner that fits the x profile layout",
             "create a profile cover with the avatar overlap guide",
             "my twitter banner keeps getting cropped wrong"
+        ]
+    },
+    "image_social_x_header": {
+        "task": "social-x-header",
+        "examples": [
+            "x profile banner",
+            "twitter cover photo",
+            "make this photo my twitter header",
+            "turn this picture into an x header",
+            "resize this image to a twitter banner",
+            "crop this photo for my x profile header",
+            "use this pic as a twitter cover",
+            "fit my photo to the x header size"
         ]
     },
     "page:inspect-file": {

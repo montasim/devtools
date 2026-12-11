@@ -439,8 +439,8 @@
     },
     {
         "request": "make an instagram post 1080x1080",
-        "answer": "page",
-        "ids": ["page:social-instagram-post"],
+        "answer": "match",
+        "ids": ["image_social_instagram_post", "image_social_image_resizer"],
         "file": "image"
     },
     {
@@ -451,26 +451,26 @@
     },
     {
         "request": "make an image for a tweet",
-        "answer": "page",
-        "ids": ["page:social-x-post"],
+        "answer": "match",
+        "ids": ["image_social_x_post", "image_social_image_resizer"],
         "file": "image"
     },
     {
         "request": "twitter header banner",
-        "answer": "page",
-        "ids": ["page:social-x-header"],
+        "answer": "match",
+        "ids": ["image_social_x_header", "image_social_image_resizer"],
         "file": "image"
     },
     {
         "request": "linkedin post image",
-        "answer": "page",
-        "ids": ["page:social-linkedin-post"],
+        "answer": "match",
+        "ids": ["image_social_linkedin_post", "image_social_image_resizer"],
         "file": "image"
     },
     {
         "request": "i need a linkedin cover banner",
-        "answer": "page",
-        "ids": ["page:social-linkedin-banner"],
+        "answer": "match",
+        "ids": ["image_social_linkedin_banner", "image_social_image_resizer"],
         "file": "image"
     },
     {
@@ -481,14 +481,80 @@
     },
     {
         "request": "youtube channel art",
-        "answer": "page",
-        "ids": ["page:social-youtube-banner"],
+        "answer": "match",
+        "ids": ["image_social_youtube_banner", "image_social_image_resizer"],
         "file": "image"
     },
     {
         "request": "create an og image for my blog post",
         "answer": "page",
         "ids": ["page:social-open-graph"],
+        "file": null
+    },
+    {
+        "request": "can you turn my photo into an insta post",
+        "answer": "match",
+        "ids": ["image_social_instagram_post", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "fit this whole picture into a youtube thumbnail without cutting anything",
+        "answer": "match",
+        "ids": ["image_social_youtube_thumbnail", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "set this as my linkedin profile background",
+        "answer": "match",
+        "ids": ["image_social_linkedin_banner", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "size this shot for a story on insta",
+        "answer": "match",
+        "ids": ["image_social_instagram_story", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "i want this pic as the preview image when my link is shared",
+        "answer": "match",
+        "ids": ["image_social_open_graph", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "get this photo ready for posting on twitter",
+        "answer": "match",
+        "ids": ["image_social_x_post", "image_social_image_resizer"],
+        "file": "image"
+    },
+    {
+        "request": "resize this to 1080x1080",
+        "answer": "match",
+        "ids": ["image_batch_resize"],
+        "file": "image"
+    },
+    {
+        "request": "make it 1280 by 720 pixels",
+        "answer": "match",
+        "ids": ["image_batch_resize"],
+        "file": "image"
+    },
+    {
+        "request": "crop this to a square",
+        "answer": "match",
+        "ids": ["image_crop"],
+        "file": "image"
+    },
+    {
+        "request": "make an instagram post",
+        "answer": "page",
+        "ids": ["page:social-instagram-post"],
+        "file": null
+    },
+    {
+        "request": "i need a youtube thumbnail",
+        "answer": "page",
+        "ids": ["page:social-youtube-thumbnail"],
         "file": null
     },
     {

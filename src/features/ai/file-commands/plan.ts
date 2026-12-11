@@ -114,13 +114,17 @@ export const takesRequests = (file: Pick<File, 'name' | 'type'>) =>
  * read from the text. [] while the search model isn't ready.
  */
 export async function planRequest(text: string, file: Pick<File, 'name' | 'type'>) {
-    const items = ACTIONS.filter((a) => acceptsFile(a, file)).map((a) => ({
+    const offered = ACTIONS.filter((a) => acceptsFile(a, file));
+    const ownTasks = new Set(offered.map((a) => a.task));
+    const items = offered.map((a) => ({
         id: a.name,
         text: shortlistText(a),
     }));
     const rank = async (part: string) => {
         const hits = await rankByMeaning(part, items);
         const examples = await exampleScores(part);
+        // A page task one of the file's own actions does (social sizes) is that action, not its page
+        for (const task of ownTasks) examples?.delete(`page:${task}`);
         const { ranked, evidence } = await withLearntRanking(part, combine(hits, examples));
         return Object.assign(ranked.slice(0, CANDIDATES), { evidence, examples });
     };
