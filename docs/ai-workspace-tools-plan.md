@@ -30,14 +30,14 @@ works.
 
 ## How the workspace works today
 
-| Piece    | Where                       | What it does                                                                                                                                                                                                   |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions  | `file-commands/actions.ts`  | 1 list of image and PDF actions, built from the pages' own field definitions (`imageFields`, `PDF_FIELDS`). Each has `accept` (file types), parameters, defaults.                                              |
-| Plan     | `file-commands/plan.ts`     | `planRequest(text, file)`: keeps the actions that accept the file, splits the request into steps, ranks them with MiniLM (8), re-ranks by settings (`rerank`), keeps 3, and sets `fits` from the 0.35 cut-off. |
-| Settings | `file-commands/settings.ts` | `fillSettings`, now shared with the tool bench.                                                                                                                                                                |
-| Run      | `workspace/run.ts`          | `runAction` calls `runImageJob` or the PDF engines. `runSteps` chains steps on files. `runsInChat` sends pages that need drawing, a camera or a model download to their page instead.                          |
-| Chat     | `workspace/chats.ts`        | Messages: user (text + files), plan, result (`summary`, `files`, `text`), note. All in IndexedDB on the device.                                                                                                |
-| Page     | `workspace-page.tsx`        | Accepts `image/*,.pdf` only; a request with no file waits for one ("Attach an image or a PDF"). "Open" hands the file and settings to the page through `stageFileImport`.                                      |
+| Piece    | Where                       | What it does                                                                                                                                                                                                                                                |
+| -------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions  | `file-commands/actions.ts`  | 1 list of image and PDF actions, built from the pages' own field definitions (`imageFields`, `PDF_FIELDS`). Each has `accept` (file types), parameters, defaults.                                                                                           |
+| Plan     | `file-commands/plan.ts`     | `planRequest(text, file)`: keeps the actions that accept the file, splits the request into steps, ranks them with MiniLM (8), re-ranks by settings (`rerank`), keeps 3, and sets `fits` from a 0.5 cut-off (0.45 for text tools; docs/ai-workspace-e2e.md). |
+| Settings | `file-commands/settings.ts` | `fillSettings`, now shared with the tool bench.                                                                                                                                                                                                             |
+| Run      | `workspace/run.ts`          | `runAction` calls `runImageJob` or the PDF engines. `runSteps` chains steps on files. `runsInChat` sends pages that need drawing, a camera or a model download to their page instead.                                                                       |
+| Chat     | `workspace/chats.ts`        | Messages: user (text + files), plan, result (`summary`, `files`, `text`), note. All in IndexedDB on the device.                                                                                                                                             |
+| Page     | `workspace-page.tsx`        | Accepts `image/*,.pdf` only; a request with no file waits for one ("Attach an image or a PDF"). "Open" hands the file and settings to the page through `stageFileImport`.                                                                                   |
 
 Everything is file-shaped: no file, no plan.
 

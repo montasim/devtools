@@ -6,7 +6,7 @@
  * 93.0% (tool bench, kind bonus).
  */
 import type { Action } from '@/features/ai/file-commands/actions';
-import { FITS, type Step } from '@/features/ai/file-commands/plan';
+import type { Step } from '@/features/ai/file-commands/plan';
 import { rerank, type Args } from '@/features/ai/file-commands/settings';
 import { rankByMeaning } from '@/features/ai/semantic-search';
 import { runEndpoint } from '@/features/api/endpoint';
@@ -22,6 +22,12 @@ const CANDIDATES = 8;
  * pasted data 80.8% → 84.5% first, nothing else changed (tool bench, kind bonus).
  */
 const KIND_BONUS = 0.06;
+/**
+ * The best score a request needs for its top task to be proposed; below it the three closest are
+ * shown to pick from. 0.35 proposed 47.2% of the out-of-scope requests; 0.45 proposes 8.3%, and
+ * 67.2% of the rest right first instead of 75.0% (docs/ai-workspace-e2e.md).
+ */
+const FITS = 0.45;
 
 export interface ToolRequest {
     /** What MiniLM ranks: the request words, or the whole message when the split is a guess. */

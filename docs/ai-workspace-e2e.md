@@ -23,6 +23,8 @@ To run it, open the app, then in the console: `(await import('/src/dev/tool-benc
 
 ## Every request, from every angle
 
+The tables in this section were measured with the first cut-off (MiniLM ≥ 0.35). The next section shows what changed when it was raised.
+
 There are 1,236 text requests: 412 tasks × plain, casual, and with settings. Each request with an input was tried 7 ways: pasted as a chip, as a follow-up on an earlier result, and typed below, above, after a colon, in quotes, and appended. Compare tasks got two files. That makes 5,025 cases. The image/PDF set is 448 requests (418 single, 30 chains) on generated files.
 
 Outcomes:
@@ -78,6 +80,51 @@ Another 7.2% of text requests (3.8% for images and PDFs) reach the right tool an
 
 **The page matches the harness.** 36 cases across the angles were driven through the real chat UI (typing, attaching, reading the card, clicking Run). All 36 proposed the same task, or nothing, as the harness recorded, and ran the same way.
 
+## Raising the cut-off (second run, same day)
+
+Below the cut-off the chat proposes nothing. It still lists the three closest tasks to pick from, so a right task under the cut-off costs one click; it isn't lost.
+
+The scores show a clear separation:
+
+| Group                                        | Median best score |
+| -------------------------------------------- | ----------------- |
+| Out-of-scope text requests                   | 0.34              |
+| Text requests whose top task is right        | 0.62              |
+| Out-of-scope image/PDF requests              | 0.37              |
+| Image/PDF requests whose top action is right | 0.65              |
+
+How the cut-off was picked:
+
+- Each value was scored as: right proposals − wrong proposals − out-of-scope proposals.
+- It was picked on the even- and odd-numbered halves separately. Both halves agree on about 0.45 for text and 0.5–0.55 for images and PDFs. The lower end was taken.
+- A second rule on the margin over the next task was tried. It saved fewer wrong proposals than the right ones it cost, and its best value flipped between the halves, so it was dropped.
+
+The new values are `FITS = 0.45` in `tool-commands/plan.ts` and `FITS = 0.5` in `file-commands/plan.ts`. Measured again with the same end-to-end test:
+
+|                                                                    | Before (0.35) | After                                     |
+| ------------------------------------------------------------------ | ------------- | ----------------------------------------- |
+| Text: out-of-scope requests proposed                               | 47.2%         | **8.3%** (3 of 36)                        |
+| Images and PDFs: out-of-scope requests proposed                    | 54.5%         | **9.1%** (5 of 55)                        |
+| Text: wrong task proposed                                          | 9.3%          | **6.0%**                                  |
+| Text: right, as proposed                                           | 58.4%         | 55.1%                                     |
+| Text: right, after picking                                         | 10.8%         | 13.9%                                     |
+| Text: not found (nothing proposed, right task not among the three) | 3.9%          | 7.1%                                      |
+| Images and PDFs, single: right, as proposed                        | 75.8%         | 68.7%                                     |
+| Images and PDFs, single: right, after picking                      | 11.0%         | 17.7%                                     |
+| Images and PDFs, single: wrong task proposed                       | 4.8%          | **3.1%**                                  |
+| Images and PDFs, chains: right, as proposed                        | 70.0%         | 50.0% (every step must clear the cut-off) |
+| Images and PDFs, chains: right, after picking                      | 6.7%          | 26.7%                                     |
+
+A miss is a wrong task proposed or the right one not found. The miss rate stays about the same (text 13.2% → 13.1%). What changed is the kind of miss: more often the chat proposes nothing, and less often it confidently proposes the wrong thing.
+
+Still proposed out of scope:
+
+- "make this csv into a pie chart image and email it to my boss" → CSV charts. This is half doable.
+- "what security headers does this website send" → header parser.
+- "send a GET request to this API" → the cURL fetch tool.
+- "remove the watermark from this PDF" → add a watermark.
+- PDF to Excel or Word → images to PDF.
+
 ## Fixed in the chat because of this test
 
 - List and object settings (jq flags, CSV merge columns, cron fields, text-clean steps) were sent as text. 20 tools failed outright. `toOptions` now reads JSON, or `a, b, c` for a list.
@@ -87,7 +134,7 @@ Another 7.2% of text requests (3.8% for images and PDFs) reach the right tool an
 
 ## What the misses are
 
-- **Proposing out-of-scope requests** is the largest problem: about half of them get a confident proposal. The fits cut-off (MiniLM ≥ 0.35) was tuned on the image/PDF bench, and it's too low for 412 text tasks.
+- **Proposing out-of-scope requests** was the largest problem: at the 0.35 cut-off, about half of them got a confident proposal. Fixed by the higher cut-offs above (now 8–9%).
 - **Appended input** ("encode hello world"): the guessed split routes the whole message, which halves accuracy. The plan card shows the guessed input to correct, but the task is often wrong already.
 - **Settings stated but not read** (189 of the wrong results):
     - lists ("3, 7, 10 and 20", "london and tokyo");

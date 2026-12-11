@@ -118,6 +118,7 @@ The same 503 requests and scoring, with no LLM. Choose **Run without a model** i
   "convert to Word") high scores, because they talk about PDFs and images too. The best cut-off
   still acts on 34 of the 55, while wrongly dropping 10 of 448 real requests. A confirmation step
   with "none of these" is needed either way.
+  The app has used 0.5 since the end-to-end test (2026-12-11): that cut-off weighs a wrong proposal as heavily as a right one it no longer makes. It proposes 9.1% of the 55 out-of-scope requests, and the closest actions are still listed to pick from (docs/ai-workspace-e2e.md).
 - **What the code misses, with the right action given (27 of 448):**
     - settings implied by others: `mode: "Every N pages"` when a step count is given,
       `metadataAction: "Write"` when a title is set, `mode: "Smaller images"` from a quality;

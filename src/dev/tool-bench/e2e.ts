@@ -523,7 +523,8 @@ async function fileActions(s: Samples) {
 }
 
 async function imageRequests(s: Samples) {
-    for (const t of imageTests) {
+    for (const [n, t] of imageTests.entries()) {
+        if (n % 50 === 49) log(`  ${n + 1} requests`);
         const answer = t.answers[0];
         const first = answer[0] ? ACTION_BY_NAME.get(answer[0].name)! : undefined;
         const files = first ? filesFor(first, s) : [s.png];
@@ -589,7 +590,13 @@ async function imageRequests(s: Samples) {
             )
             .join('\n');
         const settingsRight = score(t, reply, 'qwen', ACTION_BY_NAME).settings;
-        const skipped = picks.find((p) => renderWhileHidden(p.action, p.settings));
+        const skipped = [
+            ...picks,
+            ...answer.map((c) => ({
+                action: ACTION_BY_NAME.get(c.name)!,
+                settings: c.args as Args,
+            })),
+        ].find((p) => renderWhileHidden(p.action, p.settings));
         if (skipped)
             cases.push({
                 ...base,
@@ -623,20 +630,23 @@ async function imageRequests(s: Samples) {
             continue;
         }
         const want = await settle(
-            runSteps(
-                answer.map((c) => ({
-                    action: ACTION_BY_NAME.get(c.name)!,
-                    settings: c.args as Args,
-                })),
-                files,
-                signal(),
+            timed(
+                runSteps(
+                    answer.map((c) => ({
+                        action: ACTION_BY_NAME.get(c.name)!,
+                        settings: c.args as Args,
+                    })),
+                    files,
+                    signal(),
+                ),
+                90_000,
             ),
         );
         if (!want.ok) {
             cases.push({ ...base, top, outcome: 'expected run failed', detail: want.error });
             continue;
         }
-        const got = await settle(runSteps(picks, files, signal()));
+        const got = await settle(timed(runSteps(picks, files, signal()), 90_000));
         const right = same(got, want, false);
         cases.push({
             ...base,

@@ -6,10 +6,12 @@ import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from
 import { type Args, rerank, splitSteps } from './settings';
 
 /**
- * Below this MiniLM score a request is likely something no action does ("translate this PDF").
- * From docs/model-bench.md: the best act-or-not split on the bench's tuning half.
+ * Below this MiniLM score a request is likely something no action does ("translate this PDF"):
+ * the closest actions are shown to pick from, none is proposed. 0.35 proposed 54.5% of the
+ * out-of-scope requests; 0.5 proposes 9.1%, and 67.0% of the rest right first instead of 76.1%
+ * (docs/ai-workspace-e2e.md, chosen on both halves of the bench).
  */
-export const FITS = 0.35;
+const FITS = 0.5;
 const OPTIONS = 3;
 /** MiniLM matches the settings re-ranking looks at, as in the bench. */
 const CANDIDATES = 8;
