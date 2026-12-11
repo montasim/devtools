@@ -1,6 +1,7 @@
 import type { Action } from '@/features/ai/file-commands/actions';
 import { acceptsFile } from '@/features/ai/file-commands/actions';
 import type { Args } from '@/features/ai/file-commands/settings';
+import { readPicture } from '@/features/image/image';
 import { runImageJob } from '@/features/image/image-jobs';
 import {
     AI_ACTIONS,
@@ -26,6 +27,20 @@ import {
     type PdfWorkflow,
 } from '@/features/pdf/pdf-workflows';
 import { runPdfPrivacy } from '@/features/security/components/local-file-page';
+import {
+    exportSocialImage,
+    imageDefaults as socialDefaults,
+    SOCIAL_FITS,
+    type SocialImageOptions,
+    socialImageLayout,
+} from '@/features/social/image';
+import {
+    isSocialTask,
+    PRESET_IDS,
+    SOCIAL_PRESETS,
+    socialSlug,
+    type SocialImageSlug,
+} from '@/features/social/specs';
 
 /** What a step leaves behind: files to pass on or download, and any text it reports. */
 export interface Output {
@@ -75,6 +90,7 @@ export function runsInChat(action: Action) {
     const { task } = action;
     if (action.tool) return !action.tool.pageOnly;
     if (isPdfPassword(task)) return true;
+    if (isSocialTask(task)) return true;
     if (isImageWorkflow(task)) return !PAGE_ONLY_IMAGE.includes(imageWorkflowSlug(task));
     if (isPdfWorkflow(task)) return !PAGE_ONLY_PDF.includes(pdfWorkflowSlug(task));
     return task === 'pdf-metadata';
@@ -174,7 +190,45 @@ export async function runAction(
             files: [new File([Uint8Array.from(bytes)], name, { type: 'application/pdf' })],
         };
     }
+    if (isSocialTask(task))
+        return socialSize(socialSlug(task) as SocialImageSlug, files[0], settings);
     throw new Error('This action runs in its own tool.');
+}
+
+/**
+ * A photo at a platform's size, as the social page exports it with its defaults: the resizer's
+ * drawing (photo on the page's background, no headline or darkening overlay, no guides).
+ */
+async function socialSize(slug: SocialImageSlug, file: File, settings: Args): Promise<Output> {
+    const defaults = socialDefaults(slug);
+    const options: SocialImageOptions = {
+        ...defaults,
+        preset:
+            PRESET_IDS.find((id) => SOCIAL_PRESETS[id].label === settings.preset) ??
+            defaults.preset,
+        fit: SOCIAL_FITS.find((fit) => fit === String(settings.fit).toLowerCase()) ?? defaults.fit,
+    };
+    const picture = await readPicture(file);
+    try {
+        const layout = socialImageLayout('image-resizer', options, picture);
+        const blob = await exportSocialImage(
+            'image-resizer',
+            layout,
+            options,
+            picture,
+            'image/png',
+        );
+        const preset = SOCIAL_PRESETS[options.preset];
+        return {
+            summary: `${preset.label} · ${layout.width} × ${layout.height}`,
+            files: [
+                new File([blob], `${picture.name}-${options.preset}.png`, { type: 'image/png' }),
+            ],
+        };
+    } finally {
+        picture.bitmap.close();
+        URL.revokeObjectURL(picture.url);
+    }
 }
 
 /**

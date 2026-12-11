@@ -27,6 +27,9 @@ const CHOICE_SYNONYMS: Record<string, string[]> = {
     '1:1': ['square'],
     'black & white': ['black and white', 'b&w', 'b/w'],
     grayscale: ['greyscale', 'gray scale', 'grey scale'],
+    // The social sizes' Fit
+    contain: ['fit inside', 'without cropping', 'no crop', 'letterbox', 'padding'],
+    cover: ['crop to fill', 'fill the frame'],
 };
 const UNITS: [RegExp, string][] = [
     [/^(%|percent)/, '%'],

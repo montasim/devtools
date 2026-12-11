@@ -270,3 +270,27 @@ Each stage ends with a measured before-and-after report in this folder, and noth
 - Stage 2: the reranker download (about 23 MB).
 - Stage 3: where to host a trained model.
 - Stage 4: whether to offer it at all, and whether it's on by default.
+
+## Social image sizes in the chat (2026-12-11)
+
+With an image attached, the chat now runs the social image resizer and the nine platform sizes itself: Instagram post and story, X post and header, LinkedIn post and banner, YouTube thumbnail and banner, and Open Graph. These are the `image_social_*` actions in `file-commands/actions.ts`. They draw with the page's own canvas code, `exportSocialImage`, at the page's default size and Cover fit. The output is a PNG with the photo on the page's default background, without a headline, guides or darkening overlay. On the card, Change settings sets the Fit (Cover, Contain or Stretch) and, for the resizer, the Size preset. The request can also name them: "without cropping" or "padding" gives Contain, and "stretch" gives Stretch.
+
+The examples:
+
+- Each size now has photo-worded examples (`image_social_*`). Its `page:social-*` examples are unchanged, so a request without a photo still opens the page.
+- With a file attached, the page examples of a task the file's own action does don't count (`planRequest`). Only these nine tasks have both kinds of entry.
+
+Bench, measured on the same metric in the same browser session:
+
+|                                        | Before | After |
+| -------------------------------------- | ------ | ----- |
+| Text: right task proposed              | 81.4%  | 81.6% |
+| Images and PDFs: right action proposed | 75.9%  | 76.3% |
+
+Most of the text difference is run-to-run noise: unrelated tasks change between identical runs. The image and PDF requests whose answer changed are out-of-scope ones. Each was still declined correctly, with a social size as the closest action.
+
+The held-out tests have 11 new cases. "resize this to 1080x1080" and "make it 1280 by 720 pixels" still go to resize, and "crop this to a square" still goes to crop. Five misses are known:
+
+- Three ask for text or guides with a photo attached and now get the size: "make a youtube thumbnail with big text", "instagram story image with safe zones", and "design a social media post with my photo and a headline".
+- "make an instagram post" without a photo is declined as not offered. This was already the case before the change.
+- "make a meme with this pic" is declined as not offered. This was already the case before the change.

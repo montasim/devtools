@@ -159,15 +159,18 @@ export function PlanCard({
                                 <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                                     {settingsText(pick)}
                                 </p>
-                                {(pick.action.tool || pick.action.secretKeys) && open && (
-                                    <ToolSettings
-                                        option={pick}
-                                        disabled={busy}
-                                        onChange={(settings) =>
-                                            onSettings(index, step.chosen, settings)
-                                        }
-                                    />
-                                )}
+                                {(pick.action.tool ||
+                                    pick.action.secretKeys ||
+                                    pick.action.editable) &&
+                                    open && (
+                                        <ToolSettings
+                                            option={pick}
+                                            disabled={busy}
+                                            onChange={(settings) =>
+                                                onSettings(index, step.chosen, settings)
+                                            }
+                                        />
+                                    )}
                             </div>
                         ) : (
                             <p className="text-sm text-slate-700 dark:text-slate-200">

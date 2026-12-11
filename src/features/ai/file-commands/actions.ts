@@ -24,6 +24,8 @@ import {
     PDF_WORKFLOW_TASKS,
     pdfWorkflowSlug,
 } from '@/features/pdf/pdf-workflows';
+import { SOCIAL_FITS } from '@/features/social/image';
+import { PRESET_IDS, SOCIAL_PRESETS, type PresetId } from '@/features/social/specs';
 
 export interface Param {
     type: 'number' | 'string';
@@ -50,6 +52,8 @@ export interface Action {
     secretKeys?: readonly string[];
     /** Settings it can't run without: the card asks for them before Run. */
     required?: readonly string[];
+    /** Its settings can be changed on the chat's card (tool tasks always can). */
+    editable?: boolean;
 }
 
 const param = (f: Field): Param =>
@@ -216,13 +220,57 @@ const passwordActions: Action[] = [
     ),
 ];
 
+export const secretKeysOf = (action: Action) => action.tool?.secretKeys ?? action.secretKeys ?? [];
+// The social size tasks: the page's preset at its default fit, run with the page's canvas code
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const PRESET_LABELS = PRESET_IDS.map((id) => SOCIAL_PRESETS[id].label);
+const fitParam: Param = { type: 'string', description: 'Fit', enum: SOCIAL_FITS.map(capital) };
+const SOCIAL_SIZES = [
+    'instagram-post',
+    'instagram-story',
+    'x-post',
+    'x-header',
+    'linkedin-post',
+    'linkedin-banner',
+    'youtube-thumbnail',
+    'youtube-banner',
+    'open-graph',
+] as const satisfies readonly PresetId[];
+const socialActions: Action[] = [
+    {
+        name: 'image_social_image_resizer',
+        task: 'social-image-resizer',
+        accept: 'image/*,.svg',
+        description: 'Social image resizer: Fit a photo to a social platform size preset',
+        parameters: {
+            type: 'object',
+            properties: {
+                preset: { type: 'string', description: 'Size preset', enum: PRESET_LABELS },
+                fit: fitParam,
+            },
+            required: [],
+        },
+        defaults: { preset: SOCIAL_PRESETS['instagram-post'].label, fit: 'Cover' },
+        editable: true,
+    },
+    ...SOCIAL_SIZES.map((id) => ({
+        name: 'image_social_' + id.replaceAll('-', '_'),
+        task: `social-${id}` as const,
+        accept: 'image/*,.svg',
+        description: `${SOCIAL_PRESETS[id].label}: Fit a photo to the ${SOCIAL_PRESETS[id].label} size`,
+        parameters: { type: 'object' as const, properties: { fit: fitParam }, required: [] },
+        defaults: { fit: 'Cover' },
+        editable: true,
+    })),
+];
+
 export const ACTIONS: readonly Action[] = [
     ...imageActions,
     ...pdfActions,
     ...pdfPageActions,
     ...passwordActions,
+    ...socialActions,
 ];
-export const secretKeysOf = (action: Action) => action.tool?.secretKeys ?? action.secretKeys ?? [];
 export const ACTION_BY_NAME = new Map(ACTIONS.map((a) => [a.name, a]));
 
 /** Does the action take this file? Same rule as a file input's accept list. */
