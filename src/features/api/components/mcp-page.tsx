@@ -4,9 +4,16 @@ import {
     Key01Icon,
     PlugSocketIcon,
     Search01Icon,
+    Download04Icon,
+    CheckmarkCircle02Icon,
+    AlertCircleIcon,
 } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { saveFile } from '@/lib/download';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { useHost } from '@/hooks/use-host';
@@ -18,7 +25,7 @@ import { Chips, TextBox } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 
 import { API_ENDPOINTS } from '../endpoints';
-import { mcpToolName } from '../openapi';
+import { mcpToolDefinitions, mcpToolName } from '../openapi';
 import { CARD, Section } from './api-keys-page';
 import { IconTile, McpArt, PageHero } from './page-art';
 
@@ -83,6 +90,34 @@ const GROUPS = (Object.keys(API_ENDPOINTS) as ToolId[]).map((tool) => ({
     })),
 }));
 const COUNT = GROUPS.reduce((n, g) => n + g.names.length, 0);
+/** Ask the server for its tool list with the key, the way an assistant would first. */
+async function testConnection(url: string, key: string) {
+    const started = performance.now();
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+        });
+        const body = (await response.json().catch(() => ({}))) as {
+            result?: { tools?: unknown[] };
+            error?: { message?: string };
+        };
+        if (!response.ok || !body.result)
+            return {
+                ok: false,
+                text: body.error?.message ?? `The server answered ${response.status}.`,
+            };
+        const ms = Math.round(performance.now() - started);
+        return {
+            ok: true,
+            text: `Connected · ${body.result.tools?.length ?? 0} tools · ${ms} ms`,
+        };
+    } catch {
+        return { ok: false, text: 'Couldn’t reach the server. Check your connection.' };
+    }
+}
+
 const searchWords = (value: string) =>
     value
         .toLowerCase()
@@ -98,6 +133,7 @@ export function McpPage() {
     const [key, setKey] = useState('');
     const [client, setClient] = useState<Client>('claude-code');
     const [search, setSearch] = useState('');
+    const [test, setTest] = useState<{ ok: boolean; text: string } | 'busy'>();
     const { where, code } = setup(client, url, key.trim() || 'dtk_YOUR_KEY');
     const words = searchWords(search);
     const groups = words.length
@@ -146,8 +182,8 @@ export function McpPage() {
                             placeholder="dtk_… (fills in the setup; not saved)"
                         />
                         <p className={muted}>
-                            The key stays on this page: it only fills in the setup, and is never
-                            saved or sent.
+                            The key stays on this page: it fills in the setup and is never saved.
+                            Test the connection sends it to this site’s MCP server only.
                         </p>
                     </Section>
                     <Section title="2. Connect your assistant" icon={PlugSocketIcon}>
@@ -167,6 +203,39 @@ export function McpPage() {
                             <p className={muted}>
                                 Server address: <code className="font-mono break-all">{url}</code>
                             </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    size="sm"
+                                    disabled={!key.trim() || test === 'busy'}
+                                    onClick={() => {
+                                        setTest('busy');
+                                        void testConnection(url, key.trim()).then(setTest);
+                                    }}
+                                >
+                                    Test the connection
+                                </Button>
+                                {test === 'busy' ? (
+                                    <span className={muted}>Asking the server for its tools…</span>
+                                ) : test ? (
+                                    <span
+                                        role="status"
+                                        className={cn(
+                                            'flex items-center gap-1.5 text-xs',
+                                            test.ok ? 'text-brand-ink' : 'text-danger',
+                                        )}
+                                    >
+                                        <HugeiconsIcon
+                                            icon={test.ok ? CheckmarkCircle02Icon : AlertCircleIcon}
+                                            size={14}
+                                        />
+                                        {test.text}
+                                    </span>
+                                ) : (
+                                    !key.trim() && (
+                                        <span className={muted}>Enter your key to test it.</span>
+                                    )
+                                )}
+                            </div>
                         </div>
                     </Section>
                 </div>
@@ -190,6 +259,23 @@ export function McpPage() {
                             placeholder="Search MCP tools"
                             className="ml-auto max-w-64 basis-36 sm:w-64 sm:flex-none"
                         />
+                        <Button
+                            size="sm"
+                            onClick={() =>
+                                saveFile(
+                                    JSON.stringify(
+                                        { tools: mcpToolDefinitions().map((t) => t.definition) },
+                                        null,
+                                        2,
+                                    ),
+                                    'tools.json',
+                                    'application/json',
+                                )
+                            }
+                        >
+                            <HugeiconsIcon icon={Download04Icon} />
+                            tools.json
+                        </Button>
                     </header>
                     {groups.length ? (
                         <div className="gap-8 p-4 @2xl/workspace:columns-2 @6xl/workspace:columns-3">

@@ -1,7 +1,5 @@
 import { runEndpoint, type Endpoint } from '@/features/api/endpoint';
-import { API_ENDPOINTS } from '@/features/api/endpoints';
-import { mcpToolName, requestSchema } from '@/features/api/openapi';
-import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
+import { mcpToolDefinitions } from '@/features/api/openapi';
 
 /**
  * The MCP server (Streamable HTTP, stateless JSON replies): every REST endpoint as an MCP tool,
@@ -16,21 +14,11 @@ interface McpTool {
     definition: object;
 }
 
-export const MCP_TOOLS: McpTool[] = (Object.keys(API_ENDPOINTS) as ToolId[]).flatMap((tool) =>
-    (API_ENDPOINTS[tool] ?? []).map((endpoint) => {
-        const name = mcpToolName(tool, endpoint.slug);
-        return {
-            name,
-            endpoint,
-            definition: {
-                name,
-                title: `${TOOLS[tool].name}: ${endpoint.summary}`,
-                description: `${endpoint.summary}. ${endpoint.description}`,
-                inputSchema: requestSchema(endpoint),
-            },
-        };
-    }),
-);
+export const MCP_TOOLS: McpTool[] = mcpToolDefinitions().map(({ endpoint, definition }) => ({
+    name: definition.name,
+    endpoint,
+    definition,
+}));
 const BY_NAME = new Map(MCP_TOOLS.map((t) => [t.name, t]));
 
 type Id = string | number | null;
