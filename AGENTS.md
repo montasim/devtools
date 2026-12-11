@@ -51,7 +51,8 @@ components` compares them with the spec's own CSS; keep it passing when you chan
 
 - Pick one of the two layouts, by what the page does:
     - **Input | result** (`SPLIT` in `src/features/security/components/layout.tsx`, or the JSON
-      `Workspace`): something is pasted or typed and a result is derived from it;
+      `Workspace`): something is pasted or typed and a result is derived from it. The two panes sit
+      flush, split by one line (the spec's look); put `Panel`s straight inside `SPLIT` and it does this;
     - **One card with a settings bar** (`Card` + `Bar`): generators, lists, lookups — settings in
       the bar, results filling the card.
 - Think from the user's side: only what this page's job needs, nothing borrowed from another page

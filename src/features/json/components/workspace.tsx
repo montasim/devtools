@@ -254,7 +254,7 @@ export function Workspace({ task }: { task: TaskId }) {
                             id="panes"
                             data-enter-group
                             className={cn(
-                                pdfDocument ? DOCUMENT_SPLIT : 'grid gap-3',
+                                pdfDocument ? DOCUMENT_SPLIT : 'grid',
                                 !pdfDocument &&
                                     !ws.isCompare &&
                                     'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
@@ -271,16 +271,16 @@ export function Workspace({ task }: { task: TaskId }) {
                                 }
                                 aria-labelledby="input-heading"
                                 className={cn(
-                                    'flex flex-col overflow-hidden border-slate-200 bg-white @min-[70rem]/workspace:flex dark:border-white/10 dark:bg-zinc-900',
+                                    'flex flex-col overflow-hidden border-line bg-surface @min-[70rem]/workspace:flex',
                                     // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
                                     inputsFull
                                         ? 'fixed inset-0 z-40 md:flex-row'
-                                        : cn(
-                                              'rounded-xl border shadow-soft',
-                                              ws.isCompare
-                                                  ? cn(COMPARE_INPUT_HEIGHT, 'md:flex-row')
-                                                  : 'min-h-0',
-                                          ),
+                                        : ws.isCompare
+                                          ? cn(COMPARE_INPUT_HEIGHT, 'border-b md:flex-row')
+                                          : cn(
+                                                'min-h-0',
+                                                !pdfDocument && '@min-[70rem]/workspace:border-r',
+                                            ),
                                     !pdfDocument && pane === 'output' && !inputsFull && 'hidden',
                                 )}
                             >
