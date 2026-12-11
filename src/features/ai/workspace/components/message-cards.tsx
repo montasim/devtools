@@ -503,7 +503,7 @@ export function ResultCard({
                 </div>
                 <div className="flex shrink-0 gap-2">
                     {/* A scan has no text layer: its OCR (and model download) is on PDF to text */}
-                    {message.empty && opens?.action.task === 'pdf-workflow-to-markdown' && (
+                    {!!message.scans && opens?.action.task === 'pdf-workflow-to-markdown' && (
                         <Button
                             size="sm"
                             variant="primary"

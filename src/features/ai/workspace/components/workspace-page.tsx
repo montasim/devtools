@@ -496,6 +496,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 files: output.files,
                 text: output.text,
                 empty: output.empty,
+                scans: output.scans,
                 stats: took(),
             });
         } catch (cause) {

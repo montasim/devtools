@@ -13,6 +13,7 @@ import {
     type ImageWorkflow,
 } from '@/features/image/image-workflows';
 import { inspectPdf } from '@/features/pdf/pdf-inspection';
+import { checkModel, onDevice, useModels } from '@/features/ai/models';
 import { pdfToMarkdown } from '@/features/pdf/pdf-markdown';
 import { processPdfPages } from '@/features/pdf/pdf-page-operations';
 import { PDF_PRIVACY_TASKS, type PdfPrivacyTask } from '@/features/pdf/pdf-privacy';
@@ -49,6 +50,8 @@ export interface Output {
     text?: string;
     /** Ran fine but found nothing to work on (e.g. no embedded images). */
     empty?: boolean;
+    /** PDF pages that are scans without text, left unread (the OCR model isn't here). */
+    scans?: number;
 }
 
 /**
@@ -84,6 +87,29 @@ const PASSWORD_DONE: Record<PdfPasswordTask, string> = {
     'pdf-change-password': 'Password changed',
     'pdf-restrict': 'Permissions restricted',
 };
+
+/**
+ * A PDF's scanned pages (no text layer). With the OCR model on this device the chat reads them,
+ * and returns every page as text; without it, it only counts them: the download is the person's
+ * choice on PDF to text, where its size and license are shown.
+ */
+async function readScans(pdf: File, signal: AbortSignal) {
+    const { extractPdfTextPages, readScannedPages } =
+        await import('@/features/text-files/file-text');
+    const pages = await extractPdfTextPages(pdf, undefined, signal);
+    const scans = pages.filter((page) => !page).length;
+    await checkModel('ocria');
+    if (!scans || !onDevice(useModels.getState().models.ocria.status)) return { scans };
+    const all = await readScannedPages(pdf, pages, () => {}, signal);
+    const text = all.filter(Boolean).join('\n\n');
+    const stem = pdf.name.replace(/\.[^.]+$/, '') || 'document';
+    return {
+        scans: 0,
+        summary: `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}: ${scans} read from scans on this device`,
+        text,
+        files: [new File([text + '\n'], stem + '.txt', { type: 'text/plain' })],
+    };
+}
 
 /** Can the chat run this action itself? */
 export function runsInChat(action: Action) {
@@ -146,19 +172,32 @@ export async function runAction(
         const pdfs = files.filter((file) => file !== stamp);
         if (slug === 'watermark' && input.kind === 'Image' && !stamp)
             throw new Error('Attach the image to stamp together with the PDF, then ask again.');
+        if (slug === 'to-markdown') {
+            const read = await readScans(pdfs[0], signal);
+            if (read.text !== undefined) return { ...read, text: read.text };
+            const output = await pdfToMarkdown(pdfs[0], '', signal);
+            return {
+                summary:
+                    read.scans && !output.empty
+                        ? `${output.summary}; ${read.scans} scanned ${read.scans === 1 ? 'page has' : 'pages have'} no text yet`
+                        : output.summary,
+                files: output.files ?? [],
+                text: output.text,
+                empty: output.empty,
+                scans: read.scans,
+            };
+        }
         const output =
-            slug === 'to-markdown'
-                ? await pdfToMarkdown(pdfs[0], '', signal)
-                : INSPECT_PDF.includes(slug) || slug === 'to-html'
-                  ? await inspectPdf(slug, pdfs[0], '', signal)
-                  : await processPdfPages(
-                        slug,
-                        slug === 'images-to-pdf' ? files : pdfs,
-                        input,
-                        '',
-                        signal,
-                        stamp,
-                    );
+            INSPECT_PDF.includes(slug) || slug === 'to-html'
+                ? await inspectPdf(slug, pdfs[0], '', signal)
+                : await processPdfPages(
+                      slug,
+                      slug === 'images-to-pdf' ? files : pdfs,
+                      input,
+                      '',
+                      signal,
+                      stamp,
+                  );
         return {
             summary: output.summary,
             files: output.files ?? [],

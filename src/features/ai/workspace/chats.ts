@@ -48,6 +48,8 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           files: File[];
           text?: string;
           empty?: boolean;
+          /** Scanned PDF pages left unread (the OCR model isn't on this device). */
+          scans?: number;
           /** The text's code language (tool results). */
           language?: string;
           /** It holds a secret (a password, a key). */
