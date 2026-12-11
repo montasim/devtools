@@ -2,6 +2,7 @@ import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
+import { useHandedInput } from '@/features/library/paste-input';
 import { Download01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type DragEvent, useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -267,6 +268,7 @@ function FromExcel({ operation, task }: Props) {
 /** CSV in, an .xlsx download out (plain numbers become numbers). */
 function ToExcel({ operation, task }: Props) {
     const [csv, setCsv] = usePreference('excel.csv', '');
+    useHandedInput(operation.initialInput, csv, setCsv);
     const [name, setName] = useState('');
     const text = useDeferredValue(csv);
     const parsed = useMemo(() => (text.trim() ? parseCsv(text) : null), [text]);

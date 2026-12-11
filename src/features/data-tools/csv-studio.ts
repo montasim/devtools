@@ -466,3 +466,13 @@ export function runCsvStudio(task: CsvDataTask, input: string, o: CsvStudioOptio
     };
 }
 export type CsvStudioResult = ReturnType<typeof runCsvStudio>;
+
+/** What the page and the chat show: the first rows and duplicates, with their full counts. */
+export const csvPreview = (result: CsvStudioResult, shown = 500) => ({
+    ...result,
+    rowCount: result.rows.length,
+    rows: result.rows.slice(0, shown),
+    duplicateCount: result.duplicates?.length ?? 0,
+    duplicates: result.duplicates?.slice(0, 100),
+});
+export type CsvPreview = ReturnType<typeof csvPreview>;

@@ -7,6 +7,7 @@ import {
     type NumberBaseState,
 } from '@legacy/number-base/utils/number-base-operations';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -18,6 +19,7 @@ import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 /** Number base: a number in the bar, read in a base you pick, shown in every base below. */
 export default function NumberBase({ operation }: { operation: Operation }) {
     const [input, setInput] = usePreference('number-base.input', '');
+    useHandedInput(operation.initialInput, input, setInput);
     const [radix, setRadix] = usePreference('number-base.radix', '10');
     const [bits, setBits] = usePreference<'8' | '16' | '32' | '64'>('number-base.bits', '32');
     const [signed, setSigned] = usePreference('number-base.signed', false);

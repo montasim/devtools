@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CSV_DELIMITERS, type CsvDelimiter, type CsvDelimiterOption } from '@/features/json/engine';
+import { parseCsv } from '@/features/json/engine/csv';
 import type { TaskOptions } from '@/features/json/tasks/options';
 
 import {
@@ -290,9 +291,26 @@ export const CSV_ENDPOINTS: Endpoint[] = [
             let bin = '';
             for (const b of bytes) bin += String.fromCharCode(b);
             const base64 = btoa(bin);
-            return carrying(base64, 'sheet.xlsx', { bytes: bytes.length, base64 }, XLSX_MIME);
+            const parsed = parseCsv(input);
+            return {
+                // The chat gets the file and the page's table preview, not base64 text
+                ...carrying('', 'sheet.xlsx', {
+                    bytes: bytes.length,
+                    base64,
+                    ...(parsed.ok && {
+                        preview: {
+                            cols: parsed.table.headers,
+                            rows: (parsed.value as Record<string, string>[]).slice(0, 100),
+                        },
+                    }),
+                }),
+                file: { dataUrl: `data:${XLSX_MIME};base64,${base64}`, mime: XLSX_MIME },
+            };
         },
-        shape: asData,
+        shape: (r) => {
+            const { bytes, base64 } = dataOf<{ bytes: number; base64: string }>(r);
+            return { bytes, base64 };
+        },
         raw: (r) => ({
             body: Uint8Array.from(atob(dataOf<{ base64: string }>(r).base64), (c) =>
                 c.charCodeAt(0),

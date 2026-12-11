@@ -1,7 +1,6 @@
 import { useDeferredValue, useEffect, useMemo } from 'react';
 
 import { CopyChip } from '@/features/json/components/result/cards-view';
-import { TableView } from '@/features/json/components/result/table-view';
 import { CSV_DELIMITERS, DELIMITER_NAMES } from '@/features/json/engine/csv';
 import {
     BarSelect,
@@ -18,51 +17,12 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { NumberField } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
 
+import { MockTable, StatsReport } from './simple-data-result';
 import { mockCsv, MOCK_CSV_DEFAULTS, MOCK_COLUMN_TYPES } from './mock-csv';
 import { runStatistics } from './statistics';
 import { DATA_INPUT_LIMIT, STATS_TASKS, type StatsTask } from './specs';
 
 const delimiters = CSV_DELIMITERS.map((value) => ({ value, label: DELIMITER_NAMES[value] }));
-const displayNumber = new Intl.NumberFormat('en', { maximumSignificantDigits: 10 });
-const labels: Record<string, string> = {
-    count: 'Count',
-    sum: 'Sum',
-    mean: 'Mean',
-    median: 'Median',
-    modes: 'Mode',
-    min: 'Minimum',
-    max: 'Maximum',
-    range: 'Range',
-    populationVariance: 'Population variance',
-    populationDeviation: 'Population standard deviation',
-    sampleVariance: 'Sample variance',
-    sampleDeviation: 'Sample standard deviation',
-    q1: 'First quartile (Q1)',
-    q3: 'Third quartile (Q3)',
-    iqr: 'Interquartile range',
-    lowerFence: 'Lower outlier fence',
-    upperFence: 'Upper outlier fence',
-    outliers: 'Outliers',
-    percentile: 'Requested percentile',
-    value: 'Percentile value',
-    percentiles: 'Common percentiles',
-};
-function readable(value: number | number[] | Record<string, number> | null) {
-    if (value === null) return 'Requires at least two values';
-    if (Array.isArray(value))
-        return value.length
-            ? value
-                  .slice(0, 100)
-                  .map((n) => displayNumber.format(n))
-                  .join(', ') + (value.length > 100 ? ' … (' + value.length + ' values)' : '')
-            : 'None';
-    if (typeof value === 'object')
-        return Object.entries(value)
-            .map(([key, val]) => key + ' · ' + displayNumber.format(val))
-            .join('\n');
-    return displayNumber.format(value);
-}
-
 export default function SimpleDataPage({
     task,
     operation,
@@ -199,30 +159,9 @@ export default function SimpleDataPage({
                             <ToolError message={result.error} />
                         </div>
                     ) : result.table ? (
-                        <TableView
-                            cols={result.table.headers}
-                            rows={result.table.rows.map((row) =>
-                                Object.fromEntries(
-                                    result.table!.headers.map((header, i) => [header, row[i]]),
-                                ),
-                            )}
-                            numbered
-                            note=""
-                        />
+                        <MockTable table={result.table} />
                     ) : result.report ? (
-                        <dl className="sec-cascade grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-2 p-4">
-                            {Object.entries(result.report).map(([key, value]) => (
-                                <div
-                                    key={key}
-                                    className="rounded-lg border border-slate-200 p-3 dark:border-white/10"
-                                >
-                                    <dt className="text-xs text-slate-500">{labels[key] ?? key}</dt>
-                                    <dd className="mt-1 font-mono text-sm break-all whitespace-pre-line">
-                                        {readable(value)}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
+                        <StatsReport report={result.report} />
                     ) : (
                         <Empty task={task} title="Your result will appear here">
                             {mock

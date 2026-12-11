@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { NANO_ALPHABET_PRESETS, NANO_SIZE_OPTIONS } from '@legacy/id/utils/id-operations';
 import { Button } from '@/components/ui/button';
 import { PaneDivider } from '@/features/json/components/editor-panel';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -40,6 +41,7 @@ export default function Ids({ task, operation }: { task: TaskId; operation: Oper
         NANO_ALPHABET_PRESETS[0].alphabet;
     const [round, setRound] = useState(0);
     const [check, setCheck] = useState('');
+    useHandedInput(operation.initialInput, check, setCheck);
 
     // The IDs: new on arrival, on Generate, and whenever a setting changes
     const ids = useMemo(() => {

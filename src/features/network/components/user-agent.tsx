@@ -416,7 +416,6 @@ function Samples({ operation }: { operation: Operation }) {
             operation={operation}
             filename="user-agents.txt"
             card={card}
-            initialSearch={operation.initialInput}
         >
             {(items) => (
                 <div role="table" aria-label="User agents" className="text-xs">

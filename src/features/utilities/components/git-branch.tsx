@@ -1,6 +1,7 @@
 import { GitBranchIcon, Ticket01Icon } from '@hugeicons/core-free-icons';
 import { useEffect, useMemo, useState } from 'react';
 
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { Bar, BarSelect, Card, Empty, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
@@ -13,6 +14,7 @@ import {
     type BranchType,
 } from '../branch';
 import { usePreference } from '../preferences';
+import { branchRows } from './git-branch-view';
 import { rowsReport, TextBox, ValueRows, type ValueRow } from './kit';
 
 /** Git branch name: a ticket title (and type, ticket ID) in the bar, the name and its commands below. */
@@ -20,21 +22,14 @@ export default function GitBranch({ operation }: { operation: Operation }) {
     const [type, setType] = usePreference<BranchType>('git-branch.type', 'feature');
     const [ticket, setTicket] = useState('');
     const [title, setTitle] = useState('');
+    useHandedInput(operation.initialInput, title, setTitle);
     const slug = slugify(title);
     const name = branchName(type, ticket, title);
     const commands = branchCommands(name);
     const unusable = title.trim() !== '' && !slug;
 
     const rows = useMemo<ValueRow[]>(
-        () =>
-            slug
-                ? [
-                      { label: 'Branch name', value: name, current: true },
-                      { label: 'Create and switch', value: commands.switch },
-                      { label: 'Older Git', value: commands.checkout },
-                      { label: 'Publish', value: commands.push },
-                  ]
-                : [],
+        () => (slug ? branchRows(name, commands) : []),
         [commands, name, slug],
     );
     const { publish } = operation;

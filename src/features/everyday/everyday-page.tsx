@@ -13,7 +13,8 @@ import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows } from '@/features/utilities/components/kit';
 import { ClockPage } from './clock-page';
 import { runBarcode, runUtility, utilityCsv, utilityFields, utilityText } from './engine';
-import type { UtilityResult, UtilityTable } from './result';
+import type { UtilityResult } from './result';
+import { UtilityOutput } from './utility-output';
 import {
     everydaySpec,
     isBarcode,
@@ -58,51 +59,6 @@ function Control({
                 />
             )}
         </label>
-    );
-}
-
-function Table({ table }: { table: UtilityTable }) {
-    return (
-        <div
-            className="overflow-x-auto border-t border-slate-200 dark:border-white/10"
-            tabIndex={0}
-            role="region"
-            aria-label="Result details"
-        >
-            <table className="w-full text-start text-sm whitespace-nowrap">
-                <thead className="bg-slate-50 dark:bg-white/5">
-                    <tr>
-                        {table.columns.map((label) => (
-                            <th
-                                className="px-4 py-2 text-start font-medium"
-                                scope="col"
-                                key={label}
-                            >
-                                {label}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/10">
-                    {table.rows.map((row, index) => (
-                        <tr key={index}>
-                            {row.map((value, column) => (
-                                <td className="px-4 py-2 font-mono text-xs" key={column}>
-                                    {table.columns[column] === 'HEX' && (
-                                        <span
-                                            aria-hidden="true"
-                                            className="mr-2 inline-block size-3 rounded border border-slate-300 align-middle"
-                                            style={{ backgroundColor: String(value) }}
-                                        />
-                                    )}
-                                    {value}
-                                </td>
-                            ))}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
     );
 }
 
@@ -343,8 +299,7 @@ function Calculator({
                 <ToolError message={outcome.error} />
             ) : output ? (
                 <Motion motionKey={text + csv}>
-                    <ValueRows rows={output.rows} narrow />
-                    {output.table && <Table table={output.table} />}
+                    <UtilityOutput output={output} />
                 </Motion>
             ) : (
                 <Empty task={task} title="The result will appear here">
