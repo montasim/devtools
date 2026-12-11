@@ -34,6 +34,7 @@ import { Route as ApiSpamWordsCheckRouteImport } from './routes/api/spam-words/c
 import { Route as ApiTempEmailCheckRouteImport } from './routes/api/temp-email/check'
 import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api/v1/openapi[.]json'
 import { Route as ApiWebhookIdRouteImport } from './routes/api/webhook/$id'
+import { Route as SettingsModelsModelRouteImport } from './routes/settings_.models.$model'
 import { Route as ToolsToolIndexRouteImport } from './routes/tools/$tool/index'
 import { Route as ToolsToolTaskRouteImport } from './routes/tools/$tool/$task'
 import { Route as ToolsPasswordApiRefRouteImport } from './routes/tools/password/api-ref'
@@ -167,6 +168,11 @@ const ApiWebhookIdRoute = ApiWebhookIdRouteImport.update({
   path: '/api/webhook/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsModelsModelRoute = SettingsModelsModelRouteImport.update({
+  id: '/settings_/models/$model',
+  path: '/settings/models/$model',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsToolIndexRoute = ToolsToolIndexRouteImport.update({
   id: '/tools/$tool/',
   path: '/tools/$tool/',
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
+  '/settings/models/$model': typeof SettingsModelsModelRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
+  '/settings/models/$model': typeof SettingsModelsModelRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool': typeof ToolsToolIndexRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/api/temp-email/check': typeof ApiTempEmailCheckRoute
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhook/$id': typeof ApiWebhookIdRoute
+  '/settings_/models/$model': typeof SettingsModelsModelRoute
   '/tools/$tool/$task': typeof ToolsToolTaskRoute
   '/tools/password/api-ref': typeof ToolsPasswordApiRefRoute
   '/tools/$tool/': typeof ToolsToolIndexRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/api/temp-email/check'
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
+    | '/settings/models/$model'
     | '/tools/$tool/$task'
     | '/tools/password/api-ref'
     | '/tools/$tool/'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/api/temp-email/check'
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
+    | '/settings/models/$model'
     | '/tools/$tool/$task'
     | '/tools/password/api-ref'
     | '/tools/$tool'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/api/temp-email/check'
     | '/api/v1/openapi.json'
     | '/api/webhook/$id'
+    | '/settings_/models/$model'
     | '/tools/$tool/$task'
     | '/tools/password/api-ref'
     | '/tools/$tool/'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   ApiTempEmailCheckRoute: typeof ApiTempEmailCheckRoute
   ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
   ApiWebhookIdRoute: typeof ApiWebhookIdRoute
+  SettingsModelsModelRoute: typeof SettingsModelsModelRoute
   ToolsToolTaskRoute: typeof ToolsToolTaskRoute
   ToolsPasswordApiRefRoute: typeof ToolsPasswordApiRefRoute
   ToolsToolIndexRoute: typeof ToolsToolIndexRoute
@@ -623,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings_/models/$model': {
+      id: '/settings_/models/$model'
+      path: '/settings/models/$model'
+      fullPath: '/settings/models/$model'
+      preLoaderRoute: typeof SettingsModelsModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/$tool/': {
       id: '/tools/$tool/'
       path: '/tools/$tool'
@@ -701,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTempEmailCheckRoute: ApiTempEmailCheckRoute,
   ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
   ApiWebhookIdRoute: ApiWebhookIdRoute,
+  SettingsModelsModelRoute: SettingsModelsModelRoute,
   ToolsToolTaskRoute: ToolsToolTaskRoute,
   ToolsPasswordApiRefRoute: ToolsPasswordApiRefRoute,
   ToolsToolIndexRoute: ToolsToolIndexRoute,

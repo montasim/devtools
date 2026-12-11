@@ -38,4 +38,6 @@ export type WorkerOut =
     | { type: 'examples-ready' }
     /** `tokens`: how many the model read from the text. */
     | { type: 'scores'; seq: number; scores: Float32Array; tokens: number }
+    /** The model read `tokens` in `ms`; `prep` when it was preparing a list, not answering. */
+    | { type: 'usage'; tokens: number; ms: number; prep: boolean }
     | { type: 'error'; message: string };

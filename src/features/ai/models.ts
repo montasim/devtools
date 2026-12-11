@@ -7,6 +7,7 @@ import {
     inCache,
     runtimeOnDevice,
 } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { MODEL_CACHE, RUNTIME_MB } from './runtime';
 import type { ModelStatus } from './semantic-search';
 
@@ -186,7 +187,8 @@ export type ModelWorkerIn =
       };
 export type ModelWorkerOut =
     | { type: 'progress'; repo: string; loaded: number; total: number }
-    | { type: 'done'; seq: number; result: unknown }
+    /** `tokens`: the text tokens a speech model wrote. */
+    | { type: 'done'; seq: number; result: unknown; tokens?: number }
     | { type: 'error'; seq: number; message: string };
 
 function modelWorker() {
@@ -207,7 +209,7 @@ function modelWorker() {
         }
         const wait = waits.get(data.seq);
         waits.delete(data.seq);
-        if (data.type === 'done') wait?.resolve(data.result);
+        if (data.type === 'done') wait?.resolve(data);
         else wait?.reject(new Error(data.message));
     };
     return (worker = w);
@@ -275,14 +277,17 @@ export async function runModel<T>(
     const m = info(id);
     if (m.kind !== 'transformers') throw new Error(m.name + ' runs on its own');
     await ensureModel(id);
-    return (await ask({
+    const started = performance.now();
+    const done = (await ask({
         type: 'run',
         repo: m.repo,
         task: m.task,
         dtype: m.dtype ?? 'q8',
         input,
         options,
-    })) as T;
+    })) as { result: T; tokens?: number };
+    recordModelUse(id, { tokens: done.tokens, ms: Math.round(performance.now() - started) });
+    return done.result;
 }
 
 /** Bytes the model takes on this device (the shared runtime is counted apart). */

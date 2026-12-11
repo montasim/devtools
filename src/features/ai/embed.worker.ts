@@ -20,14 +20,23 @@ const load = () =>
         },
     }));
 
-async function embed(texts: string[]) {
-    const out = await (await load())(texts, { pooling: 'mean', normalize: true });
+async function embed(texts: string[], prep = false) {
+    const started = performance.now();
+    const model = await load();
+    const out = await model(texts, { pooling: 'mean', normalize: true });
+    // Tokens read: the real ones, not the padding
+    const mask = model.tokenizer(texts, { padding: true }).attention_mask.data as ArrayLike<
+        number | bigint
+    >;
+    let tokens = 0;
+    for (let i = 0; i < mask.length; i++) tokens += Number(mask[i]);
+    post({ type: 'usage', tokens, ms: Math.round(performance.now() - started), prep });
     return out.data as Float32Array;
 }
 
 /**
- * Vectors for a list: read from this device's cache, or embedded once and cached (the catalogue
- * ~20 s, the AI Workspace's examples longer). Each list keeps only its latest copy.
+ * Vectors for a list: read from this device's cache, else shipped with the app, else embedded once
+ * here and cached (the catalogue ~20 s, the AI Workspace's examples longer).
  */
 async function indexFor(
     items: SearchItem[],
@@ -43,15 +52,19 @@ async function indexFor(
     const cache = await caches.open('devtools-search-index');
     const hit = await cache.match(key);
     if (hit) return new Float32Array(await hit.arrayBuffer());
-    if (name === 'examples-index') {
-        const shipped = await shippedVectors(hex, items.length);
-        if (shipped) return shipped;
-    }
+    const shipped = await shippedVectors(name, hex, items.length);
+    if (shipped) return shipped;
 
     const out = new Float32Array(items.length * DIM);
     const BATCH = 32;
     for (let i = 0; i < items.length; i += BATCH) {
-        out.set(await embed(items.slice(i, i + BATCH).map((x) => x.text)), i * DIM);
+        out.set(
+            await embed(
+                items.slice(i, i + BATCH).map((x) => x.text),
+                true,
+            ),
+            i * DIM,
+        );
         progress(Math.min(i + BATCH, items.length), items.length);
     }
     for (const old of await cache.keys())
@@ -61,12 +74,12 @@ async function indexFor(
 }
 
 /**
- * The examples' vectors as embedded at build time (scripts/build-example-vectors.mjs), when they
- * are for this exact list; null otherwise, and the examples are embedded here instead.
+ * The list's vectors as embedded at build time (scripts/build-search-vectors.mjs), when they are
+ * for this exact list; null otherwise, and the list is embedded here instead.
  */
-async function shippedVectors(hex: string, rows: number) {
+async function shippedVectors(name: string, hex: string, rows: number) {
     try {
-        const response = await fetch('/ai/example-vectors.bin');
+        const response = await fetch(`/ai/${name}.bin`);
         if (!response.ok) return null;
         const bytes = await response.arrayBuffer();
         const head = new DataView(bytes, 0, 40);

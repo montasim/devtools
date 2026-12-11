@@ -3,6 +3,7 @@ import workerUrl from 'tesseract.js/dist/worker.min.js?url';
 import { createWorker, type Worker as Tesseract } from 'tesseract.js';
 
 import { cachedBlobs } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { ensureModel, MODELS } from './models';
 
 /**
@@ -59,7 +60,10 @@ function loadReader() {
 
 /** The text in the image and Tesseract's mean confidence (0–100); downloads the model if needed. */
 export async function readText(image: Blob) {
-    const { data } = await (await loadReader()).recognize(image);
+    const ocr = await loadReader();
+    const started = performance.now();
+    const { data } = await ocr.recognize(image);
+    recordModelUse('ocr', { ms: Math.round(performance.now() - started) });
     return { text: data.text.trim(), confidence: Math.round(data.confidence) };
 }
 

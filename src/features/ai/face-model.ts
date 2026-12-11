@@ -3,6 +3,7 @@ import wasmLoaderUrl from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinaryUrl from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 
 import { cachedBlobs } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { ensureModel, MODELS } from './models';
 
 /**
@@ -50,7 +51,10 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Faces in the image; downloads the model first if needed (the person agreed). */
 export async function findFaces(image: ImageBitmap): Promise<FaceBox[]> {
-    const found = (await loadDetector()).detect(image).detections;
+    const detector = await loadDetector();
+    const started = performance.now();
+    const found = detector.detect(image).detections;
+    recordModelUse('face', { ms: Math.round(performance.now() - started) });
     return found.flatMap(({ boundingBox: b }) => {
         if (!b) return [];
         const x = clamp((b.originX - b.width * GROW) / image.width);

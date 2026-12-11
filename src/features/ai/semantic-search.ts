@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { catalogueSearchItems } from './catalogue-items';
 import { cacheBytes, dropModelFiles } from './model-cache';
+import { recordModelUse } from './model-stats';
 import { MODEL_CACHE, RUNTIME_MB } from './runtime';
 import {
     type Hit,
@@ -123,6 +124,13 @@ function start(downloading: boolean) {
             case 'vectors':
                 vectorWaits.get(data.seq)?.resolve(data.vectors);
                 vectorWaits.delete(data.seq);
+                break;
+            case 'usage':
+                recordModelUse('search', {
+                    tokens: data.tokens,
+                    ms: data.ms,
+                    where: data.prep ? 'Preparing search' : undefined,
+                });
                 break;
             case 'error':
                 fail(data.message);

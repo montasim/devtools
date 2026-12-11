@@ -13,6 +13,7 @@ import {
     Settings02Icon,
     SparklesIcon,
     SpeechToTextIcon,
+    ChartBarLineIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -55,6 +56,7 @@ import {
     useSearchModel,
 } from '@/features/ai/semantic-search';
 import { useModelUsage } from '@/features/ai/model-usage';
+import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features/ai/model-stats';
 import { Section } from '@/features/api/components/api-keys-page';
 import { EmptyArt, PageHero } from '@/features/api/components/page-art';
 import { ago } from '@/features/library/format';
@@ -74,7 +76,8 @@ const BADGE: Partial<
     unsupported: { tone: 'neutral', label: 'Not available' },
 };
 
-const ICONS: Record<ModelId, IconSvgElement> = {
+export const MODEL_ICONS: Record<StatsModel, IconSvgElement> = {
+    search: SparklesIcon,
     face: FaceIdIcon,
     ocr: ScanImageIcon,
     cutout: BackgroundIcon,
@@ -108,6 +111,7 @@ export function SettingsPage() {
                             about="Find tools and Library items, and group text, by meaning"
                             model={SEARCH_MODEL.split('/').pop()!}
                             icon={SparklesIcon}
+                            stats="search"
                             state={search}
                             bytes={sizes?.search}
                             sizeMb={SEARCH_MODEL_MB}
@@ -127,7 +131,8 @@ export function SettingsPage() {
                                 name={MODELS[id].name}
                                 about={MODELS[id].about}
                                 model={MODELS[id].credit}
-                                icon={ICONS[id]}
+                                icon={MODEL_ICONS[id]}
+                                stats={id}
                                 state={models[id]}
                                 bytes={sizes?.[id]}
                                 sizeMb={MODELS[id].mb}
@@ -307,8 +312,11 @@ function ModelRow({
     onDownload,
     onRemove,
     cancellable = false,
+    stats,
     children,
 }: {
+    /** Its usage page and counts. */
+    stats: StatsModel;
     name: string;
     about: string;
     model: string;
@@ -374,6 +382,7 @@ function ModelRow({
                     ))}
                 </p>
                 {here && children}
+                <UseLine model={stats} />
                 {busy && (
                     <span
                         role="progressbar"
@@ -390,38 +399,50 @@ function ModelRow({
                     </span>
                 )}
             </div>
-            {/* Phones keep the button beside the text, as an icon */}
-            {status === 'unknown' ? (
-                <span className="sk size-8 shrink-0 rounded-lg sm:w-24" />
-            ) : here || (busy && cancellable) ? (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="shrink-0 max-sm:w-8 max-sm:px-0"
-                    aria-label={busy ? 'Cancel download' : `Remove ${name.toLowerCase()}`}
-                    onClick={() => void remove()}
-                >
-                    <HugeiconsIcon icon={Delete02Icon} />
-                    <span className="max-sm:hidden">{busy ? 'Cancel' : 'Remove'}</span>
+            {/* Phones keep the buttons beside the text, as icons */}
+            <div className="flex shrink-0 gap-2">
+                <Button asChild variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+                    <Link
+                        to="/settings/models/$model"
+                        params={{ model: stats }}
+                        aria-label={`${name} stats`}
+                    >
+                        <HugeiconsIcon icon={ChartBarLineIcon} />
+                        <span className="max-sm:hidden">Stats</span>
+                    </Link>
                 </Button>
-            ) : status === 'unsupported' || busy ? null : (
-                <Button
-                    variant="primary"
-                    size="sm"
-                    className="shrink-0 max-sm:w-8 max-sm:px-0"
-                    aria-label={
-                        status === 'error'
-                            ? 'Try the download again'
-                            : `Download ${name.toLowerCase()}`
-                    }
-                    onClick={onDownload}
-                >
-                    <HugeiconsIcon icon={Download04Icon} />
-                    <span className="max-sm:hidden">
-                        {status === 'error' ? 'Try again' : 'Download'}
-                    </span>
-                </Button>
-            )}
+                {status === 'unknown' ? (
+                    <span className="sk size-8 shrink-0 rounded-lg sm:w-24" />
+                ) : here || (busy && cancellable) ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 max-sm:w-8 max-sm:px-0"
+                        aria-label={busy ? 'Cancel download' : `Remove ${name.toLowerCase()}`}
+                        onClick={() => void remove()}
+                    >
+                        <HugeiconsIcon icon={Delete02Icon} />
+                        <span className="max-sm:hidden">{busy ? 'Cancel' : 'Remove'}</span>
+                    </Button>
+                ) : status === 'unsupported' || busy ? null : (
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="shrink-0 max-sm:w-8 max-sm:px-0"
+                        aria-label={
+                            status === 'error'
+                                ? 'Try the download again'
+                                : `Download ${name.toLowerCase()}`
+                        }
+                        onClick={onDownload}
+                    >
+                        <HugeiconsIcon icon={Download04Icon} />
+                        <span className="max-sm:hidden">
+                            {status === 'error' ? 'Try again' : 'Download'}
+                        </span>
+                    </Button>
+                )}
+            </div>
         </li>
     );
 }
@@ -476,5 +497,30 @@ function UsageStats() {
                 opened · used {ago(lastUsed)}
             </span>
         </div>
+    );
+}
+
+/** Runs and tokens so far, from the model's stats. */
+function UseLine({ model }: { model: StatsModel }) {
+    const stats = useModelStats((s) => s.models[model]);
+    if (!stats) return null;
+    const t = totals(stats);
+    return (
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <b className="font-semibold text-slate-900 tabular-nums dark:text-white">
+                {t.runs.toLocaleString()}
+            </b>{' '}
+            run{t.runs === 1 ? '' : 's'}
+            {TOKEN_MODELS.includes(model) && (
+                <>
+                    {' · '}
+                    <b className="font-semibold text-slate-900 tabular-nums dark:text-white">
+                        {t.tokens.toLocaleString()}
+                    </b>{' '}
+                    tokens
+                </>
+            )}{' '}
+            · used {ago(stats.last)}
+        </p>
     );
 }
