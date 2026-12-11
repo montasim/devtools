@@ -225,4 +225,64 @@ const order = (text, weight) =>
 assert.deepEqual(order('blur it by 10 px', 0), ['sepia', 'blur']);
 assert.deepEqual(order('blur it by 10 px', 0.06), ['blur', 'sepia']);
 assert.deepEqual(order('make it old-looking', 0.06), ['sepia', 'blur']);
+
+// PDF password actions: passwords only where one is named, permissions by what is denied
+const pw = (description) => ({ type: 'string', description });
+const allowed = (what) => ({ type: 'string', description: 'Allow ' + what, enum: ['On', 'Off'] });
+const passwords = (name, keys, required) => ({
+    name,
+    secretKeys: keys,
+    required,
+    parameters: {
+        properties: {
+            ...Object.fromEntries(keys.map((k) => [k, pw(k)])),
+            copy: allowed('copying'),
+            edit: allowed('editing'),
+            print: allowed('printing'),
+        },
+    },
+});
+const protect = passwords(
+    'pdf_protect',
+    ['newPassword', 'ownerPassword', 'currentPassword'],
+    ['newPassword'],
+);
+const change = passwords(
+    'pdf_change_password',
+    ['currentPassword', 'newPassword', 'ownerPassword'],
+    ['currentPassword', 'newPassword'],
+);
+const restrict = passwords('pdf_restrict', ['ownerPassword', 'currentPassword'], ['ownerPassword']);
+assert.deepEqual(fillSettings('password protect this pdf with password hunter2', protect), {
+    newPassword: 'hunter2',
+});
+assert.deepEqual(
+    fillSettings('i want only people with a password to open this document', protect),
+    {},
+);
+assert.deepEqual(fillSettings('encrypt this pdf, password: S3cret!.', protect), {
+    newPassword: 'S3cret!',
+});
+assert.deepEqual(
+    fillSettings(
+        'protect it with the password "my secret 1" and owner password boss99, no printing',
+        protect,
+    ),
+    { ownerPassword: 'boss99', newPassword: 'my secret 1', print: 'Off' },
+);
+assert.deepEqual(fillSettings('change the password from old111 to new222', change), {
+    currentPassword: 'old111',
+    newPassword: 'new222',
+});
+assert.deepEqual(fillSettings('swap the old pdf password for a new one', change), {});
+assert.deepEqual(fillSettings('block printing and copying, owner password Admin1', restrict), {
+    ownerPassword: 'Admin1',
+    copy: 'Off',
+    print: 'Off',
+});
+assert.deepEqual(fillSettings('restrict this pdf but allow printing, owner pw q1w2', restrict), {
+    ownerPassword: 'q1w2',
+    print: 'On',
+});
+assert.deepEqual(fillSettings('set an owner password on a pdf', restrict), {});
 console.log('model bench scoring and settings rules: ok');

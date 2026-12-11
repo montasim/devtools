@@ -15,11 +15,21 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
 import { rememberPick } from '@/features/ai/learnt-picks';
-import { acceptsFile } from '@/features/ai/file-commands/actions';
+import {
+    ACTION_BY_NAME,
+    acceptsFile,
+    secretKeysOf,
+    type Action,
+} from '@/features/ai/file-commands/actions';
+import type { Args } from '@/features/ai/file-commands/settings';
 import { takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
 import { runToolAction } from '@/features/ai/tool-commands/plan';
-import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
+import {
+    isToolName,
+    loadToolActions,
+    toolActionByName,
+} from '@/features/ai/tool-commands/tool-actions';
 import { checkRuntime, useModels } from '@/features/ai/models';
 import {
     checkSearchModel,
@@ -45,6 +55,7 @@ import { PDF_MAX_BYTES } from '@/features/pdf/limits';
 import { cn } from '@/lib/utils';
 
 import {
+    HIDDEN,
     listChats,
     newChat,
     newId,
@@ -101,6 +112,11 @@ function pastedFile(text: string) {
     return new File([text], `Pasted ${name}.${ext}`, { type: 'text/plain' });
 }
 /** An image, a PDF, or text for the tool tasks. */
+/** An option's password settings, by its action's name. */
+const secretKeysByName = (name: string) => {
+    const action = ACTION_BY_NAME.get(name) ?? toolActionByName(name);
+    return action ? secretKeysOf(action) : [];
+};
 const usable = (file: File) => takesRequests(file) || isTextFile(file);
 const when = (time: number) =>
     new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -190,7 +206,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     function commit(next: Chat, save = true) {
         store.current = [next, ...store.current.filter((c) => c.id !== next.id)];
         setChats(store.current);
-        if (save) void saveChat(withoutSecrets(next, secrets.current));
+        if (save) void saveChat(withoutSecrets(next, secrets.current, secretKeysByName));
     }
     const get = (id: string) => store.current.find((c) => c.id === id);
     function append(id: string, ...added: Message[]) {
@@ -326,9 +342,18 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         return null;
     }
 
+    /** The passwords a plan holds stay in memory only. */
+    function keepSecrets(options: { action: Action; settings: Args }[]) {
+        for (const { action, settings } of options)
+            for (const key of secretKeysOf(action))
+                if (typeof settings[key] === 'string' && settings[key] !== HIDDEN)
+                    secrets.current.add(settings[key] as string);
+    }
+
     function planFiles(id: string, files: File[], steps: Step[]) {
         const answered = steps.length === 1 ? answerNote(steps[0]) : null;
         if (answered) return append(id, answered);
+        keepSecrets(steps.flatMap((step) => step.options));
         if (!steps.length)
             return append(
                 id,
@@ -412,6 +437,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
 
     async function run(id: string, plan: Extract<Message, { kind: 'plan' }>) {
         const steps = plan.steps.map((step) => optionOf(step, step.chosen)!);
+        keepSecrets(steps);
         learn(plan);
         const controller = new AbortController();
         work.current = controller;

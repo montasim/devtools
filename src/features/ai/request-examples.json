@@ -1716,7 +1716,7 @@
             "caption my picture meme style"
         ]
     },
-    "page:pdf-restrict": {
+    "pdf_restrict": {
         "task": "pdf-restrict",
         "examples": [
             "restrict pdf permissions",
@@ -1730,7 +1730,9 @@
             "set an owner password on a pdf",
             "protect a pdf from changes",
             "restirct pdf",
-            "block printing and copying in a pdf document"
+            "block printing and copying in a pdf document",
+            "only allow printing",
+            "let people print it but not copy or edit"
         ]
     },
     "page:text-to-pdf": {
@@ -7139,7 +7141,7 @@
             "make an encrypted version of my document"
         ]
     },
-    "page:pdf-unlock": {
+    "pdf_unlock": {
         "task": "pdf-unlock",
         "examples": [
             "unlock this pdf",
@@ -7153,7 +7155,9 @@
             "how do i remove encryption from a pdf i can open?",
             "strip permissions from a pdf",
             "unlcok pdf",
-            "make a pdf without a password"
+            "make a pdf without a password",
+            "unlock it with my password",
+            "open this locked pdf with its password and save it without one"
         ]
     },
     "page:b64-from-file": {
@@ -8958,7 +8962,7 @@
             "decrpyt file"
         ]
     },
-    "page:pdf-protect": {
+    "pdf_protect": {
         "task": "pdf-protect",
         "examples": [
             "password protect a pdf",
@@ -8972,7 +8976,10 @@
             "how do i set an open password on a pdf?",
             "secure a pdf with a password",
             "need my pdf to ask for a password when opened",
-            "protct pdf"
+            "protct pdf",
+            "protect this pdf with the password hunter2",
+            "password protect it and turn off printing",
+            "add an open password and block copying"
         ]
     },
     "page:password-cost": {
@@ -10743,7 +10750,7 @@
             "see the hex header of a file"
         ]
     },
-    "page:pdf-change-password": {
+    "pdf_change_password": {
         "task": "pdf-change-password",
         "examples": [
             "change the password of a pdf",
@@ -10757,7 +10764,10 @@
             "chnage pdf password",
             "swap the old pdf password for a new one",
             "modify pdf security settings",
-            "restrict printing and copying on my pdf with a new password"
+            "restrict printing and copying on my pdf with a new password",
+            "change the password",
+            "change the password from the old one to a new one",
+            "set a different password on it"
         ]
     },
     "page:qr-read": {

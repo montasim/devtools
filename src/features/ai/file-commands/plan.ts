@@ -1,12 +1,20 @@
-import { settingLabel } from '@/features/ai/tool-commands/params';
+import { missingRequired, settingLabel } from '@/features/ai/tool-commands/params';
 import { TASKS } from '@/features/json/tasks/registry';
 
 import { type Answer, type Cutoffs, decide, type Evidence } from '../answers';
 import { exampleScores, notOffered, pageTasks } from '../request-examples';
 import { withLearnt } from '../learnt-picks';
 import { rankByMeaning } from '../semantic-search';
-import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from './actions';
-import { type Args, rerank, splitSteps } from './settings';
+import {
+    ACTION_BY_NAME,
+    ACTIONS,
+    acceptsFile,
+    secretKeysOf,
+    shortlistText,
+    type Action,
+} from './actions';
+import { HIDDEN } from '../workspace/chats';
+import { type Args, fillSettings, rerank, splitSteps } from './settings';
 
 /**
  * Below this MiniLM score a request is likely something no action does ("translate this PDF"):
@@ -105,6 +113,18 @@ export function answerFields(answer: Answer, examples: Map<string, number> | nul
     return {};
 }
 
+/**
+ * The request without the passwords it names ("protect it with password Zq7vault"): a password is
+ * noise to MiniLM. The settings are still read from the request itself.
+ */
+export function withoutPasswords(text: string) {
+    const values = ACTIONS.filter((a) => a.secretKeys).flatMap((a) => {
+        const settings = fillSettings(text, a);
+        return a.secretKeys!.map((k) => settings[k]).filter((v) => typeof v === 'string');
+    });
+    return values.reduce<string>((out, v) => out.split(v).join(' '), text).replace(/\s+/g, ' ');
+}
+
 /** Can a request be described for this file (an image or a PDF)? */
 export const takesRequests = (file: Pick<File, 'name' | 'type'>) =>
     ACTIONS.some((a) => acceptsFile(a, file));
@@ -119,9 +139,10 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         text: shortlistText(a),
     }));
     const rank = async (part: string) => {
-        const hits = await rankByMeaning(part, items);
-        const examples = await exampleScores(part);
-        const { ranked, evidence } = await withLearntRanking(part, combine(hits, examples));
+        const query = withoutPasswords(part);
+        const hits = await rankByMeaning(query, items);
+        const examples = await exampleScores(query);
+        const { ranked, evidence } = await withLearntRanking(query, combine(hits, examples));
         return Object.assign(ranked.slice(0, CANDIDATES), { evidence, examples });
     };
     // One query at a time: the worker answers only the latest of a kind
@@ -186,13 +207,23 @@ function stepOf(
 /** The action as its page is named. */
 export const labelOf = (option: Option) => option.action.label ?? TASKS[option.action.task].label;
 
-/** "Rotation (°): -90 · Flip: On", in the page's own labels. */
+/** The required settings a run would go without (a hidden one too): their labels, to ask for. */
+export function missingOf({ action, settings }: Option) {
+    if (action.tool) return missingRequired(settings, action.tool.required, action.tool.schema);
+    return (action.required ?? [])
+        .filter((k) => !String(settings[k] ?? '').trim() || settings[k] === HIDDEN)
+        .map((k) => settingLabel(k, action.parameters.properties[k].description));
+}
+
+/** "Rotation (°): -90 · Flip: On", in the page's own labels; a password as dots. */
 export function settingsText({ action, settings }: Option) {
+    const secret = secretKeysOf(action);
     const shown = Object.entries(settings).map(([key, value]) => {
+        if (secret.includes(key) && value !== '' && value !== HIDDEN) value = '••••••';
         const { description } = action.parameters.properties[key];
         const label = action.tool
             ? settingLabel(key, description)
-            : description.replace(/ \((hex|e\.g\.[^)]*)\)/, '');
+            : description.replace(/ \((hex|optional|e\.g\.[^)]*)\)/, '');
         return `${label}: ${value}`;
     });
     return shown.length ? shown.join(' · ') : 'Default settings';
