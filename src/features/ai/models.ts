@@ -54,6 +54,15 @@ export const MODELS = {
         cache: 'devtools-ocr-model',
         files: async () => (await import('./ocr')).OCR_FILES,
     },
+    ocria: {
+        kind: 'files',
+        name: 'Document reader',
+        about: 'Read scanned PDF pages in Latin, CJK, Arabic, Hebrew and 17 more scripts',
+        credit: 'OCRia-nano-1.5 by LlamaIndex',
+        mb: 52,
+        cache: 'devtools-ocria-model',
+        files: async () => (await import('./ocria-files')).OCRIA_FILES,
+    },
     cutout: {
         kind: 'transformers',
         name: 'Background remover',

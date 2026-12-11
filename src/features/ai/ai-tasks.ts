@@ -66,7 +66,7 @@ export const AI_USES = {
     'pdf-to-text': {
         name: 'Scanned PDF to Text',
         use: 'Read scanned pages that have no text layer.',
-        model: 'ocr',
+        model: 'ocria',
     },
     'image-redact': {
         name: 'Blur Faces in a Photo',

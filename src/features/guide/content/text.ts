@@ -824,10 +824,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
         settings: [
             {
                 name: 'Read scanned pages',
-                about: 'Shown when pages are images of text. Reads them with the on-device text reader (a 7 MB download the first time) and adds their text in page order.',
+                about: 'Shown when pages are images of text. Reads them with the on-device document reader, OCRia-nano-1.5 (a 52 MB download the first time), and adds their text in page order.',
             },
         ],
-        tips: ['The text reader reads English. Manage or remove it in Settings → AI models.'],
+        tips: [
+            'The document reader reads Latin, CJK, Arabic, Hebrew and about 17 more scripts. Manage or remove it in Settings → AI models.',
+            'OCRia-nano is free for personal use and research. A company with over $2M in yearly revenue or funding, or a product that competes with LlamaParse, needs a license from LlamaIndex.',
+        ],
     },
     'image-to-ascii': {
         intro: 'Make ASCII, Unicode or colored text art from an image.',

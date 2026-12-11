@@ -11,6 +11,7 @@ import {
     Mic01Icon,
     TranslateIcon,
     ScanImageIcon,
+    DocumentValidationIcon,
     Settings02Icon,
     SparklesIcon,
     SpeechToTextIcon,
@@ -56,6 +57,7 @@ import {
     searchModelBytes,
     useSearchModel,
 } from '@/features/ai/semantic-search';
+import { LicenseWarning } from '@/features/ai/model-download';
 import { useModelUsage } from '@/features/ai/model-usage';
 import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features/ai/model-stats';
 import { Section } from '@/features/api/components/api-keys-page';
@@ -83,6 +85,7 @@ export const MODEL_ICONS: Record<StatsModel, IconSvgElement> = {
     search: SparklesIcon,
     face: FaceIdIcon,
     ocr: ScanImageIcon,
+    ocria: DocumentValidationIcon,
     cutout: BackgroundIcon,
     depth: BlurIcon,
     upscale: ImageUpscaleIcon,
@@ -456,6 +459,7 @@ function ModelRow({
                     )}
                 </div>
             </div>
+            {stats !== 'search' && <LicenseWarning id={stats} className="mt-3" />}
             {busy && (
                 <div className="mt-3 grid gap-1.5">
                     <span

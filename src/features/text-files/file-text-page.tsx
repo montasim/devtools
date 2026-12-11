@@ -23,7 +23,12 @@ import { BarSelect, Motion, Panel } from '@/features/security/components/securit
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 
 import { Button } from '@/components/ui/button';
-import { ModelNote, ModelProgress, useModelAction } from '@/features/ai/model-download';
+import {
+    LicenseWarning,
+    ModelNote,
+    ModelProgress,
+    useModelAction,
+} from '@/features/ai/model-download';
 
 import {
     extractPdfTextPages,
@@ -68,7 +73,7 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
     const [columns, setColumns] = useState('80');
     const [invert, setInvert] = useState(false);
     const download = useDownload();
-    const reader = useModelAction('ocr', 'Read scanned pages');
+    const reader = useModelAction('ocria', 'Read scanned pages');
     const [scan, setScan] = useState<{ done: number; total: number } | { error: string }>();
     useEffect(
         () => () => {
@@ -150,8 +155,9 @@ export default function FileTextPage({ task }: { task: 'pdf-to-text' | 'image-to
                     {reader.label}
                 </Button>
             </div>
-            <ModelProgress id="ocr" name="text reader" />
-            {!reading && <ModelNote id="ocr" />}
+            <ModelProgress id="ocria" name="document reader" />
+            {!reading && <ModelNote id="ocria" />}
+            <LicenseWarning id="ocria" />
             {scan && 'error' in scan && <ToolError message={scan.error} />}
         </div>
     );
