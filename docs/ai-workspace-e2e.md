@@ -101,19 +101,21 @@ How the cut-off was picked:
 
 The new values are `FITS = 0.45` in `tool-commands/plan.ts` and `FITS = 0.5` in `file-commands/plan.ts`. Measured again with the same end-to-end test:
 
-|                                                                    | Before (0.35) | After                                     |
-| ------------------------------------------------------------------ | ------------- | ----------------------------------------- |
-| Text: out-of-scope requests proposed                               | 47.2%         | **8.3%** (3 of 36)                        |
-| Images and PDFs: out-of-scope requests proposed                    | 54.5%         | **9.1%** (5 of 55)                        |
-| Text: wrong task proposed                                          | 9.3%          | **6.0%**                                  |
-| Text: right, as proposed                                           | 58.4%         | 55.1%                                     |
-| Text: right, after picking                                         | 10.8%         | 13.9%                                     |
-| Text: not found (nothing proposed, right task not among the three) | 3.9%          | 7.1%                                      |
-| Images and PDFs, single: right, as proposed                        | 75.8%         | 68.7%                                     |
-| Images and PDFs, single: right, after picking                      | 11.0%         | 17.7%                                     |
-| Images and PDFs, single: wrong task proposed                       | 4.8%          | **3.1%**                                  |
-| Images and PDFs, chains: right, as proposed                        | 70.0%         | 50.0% (every step must clear the cut-off) |
-| Images and PDFs, chains: right, after picking                      | 6.7%          | 26.7%                                     |
+|                                                                    | Before (0.35) | After                                          |
+| ------------------------------------------------------------------ | ------------- | ---------------------------------------------- |
+| Text: out-of-scope requests proposed                               | 47.2%         | **8.3%** (3 of 36)                             |
+| Images and PDFs: out-of-scope requests proposed                    | 54.5%         | **9.1%** (5 of 55)                             |
+| Text: wrong task proposed                                          | 9.3%          | **6.0%**                                       |
+| Text: right, as proposed                                           | 58.4%         | 55.1%                                          |
+| Text: right, after picking                                         | 10.8%         | 13.9%                                          |
+| Text: not found (nothing proposed, right task not among the three) | 3.9%          | 7.1%                                           |
+| Images and PDFs, single: right, as proposed                        | 75.8%         | 69.1%                                          |
+| Images and PDFs, single: right, after picking                      | 11.0%         | 17.7%                                          |
+| Images and PDFs, single: wrong task proposed                       | 4.8%          | **3.6%**                                       |
+| Images and PDFs, chains: right, as proposed                        | 70.0%         | 70.0% (50.0% while every step had to clear it) |
+| Images and PDFs, chains: right, after picking                      | 6.7%          | 6.7%                                           |
+
+A chain is proposed when its steps clear the cut-off on average and none scores below 0.35, the old cut-off. At first every step had to clear 0.5, which dropped chains to 50% with no gain on out-of-scope requests.
 
 A miss is a wrong task proposed or the right one not found. The miss rate stays about the same (text 13.2% → 13.1%). What changed is the kind of miss: more often the chat proposes nothing, and less often it confidently proposes the wrong thing.
 

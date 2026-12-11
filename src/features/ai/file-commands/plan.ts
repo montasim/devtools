@@ -12,6 +12,8 @@ import { type Args, rerank, splitSteps } from './settings';
  * (docs/ai-workspace-e2e.md, chosen on both halves of the bench).
  */
 const FITS = 0.5;
+/** A chain fits when its steps do on average and none is below this: the old cut-off. */
+const STEP_FLOOR = 0.35;
 const OPTIONS = 3;
 /** MiniLM matches the settings re-ranking looks at, as in the bench. */
 const CANDIDATES = 8;
@@ -58,6 +60,10 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         ranked = await rankAll(parts);
     }
     if (ranked.some((r) => !r.length)) return [];
+    // MiniLM's own best scores: re-ranking reorders, it doesn't make a request fit
+    const best = ranked.map((r) => r[0].score);
+    const chainFits =
+        best.reduce((a, b) => a + b, 0) / best.length >= FITS && Math.min(...best) >= STEP_FLOOR;
     return parts.map((part, i): Step => ({
         text: part,
         options: rerank(
@@ -66,8 +72,7 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         )
             .slice(0, OPTIONS)
             .map(({ action, settings }) => ({ action, settings })),
-        // MiniLM's own best score: re-ranking reorders, it doesn't make a request fit
-        fits: ranked[i][0].score >= FITS,
+        fits: best[i] >= FITS || chainFits,
     }));
 }
 
