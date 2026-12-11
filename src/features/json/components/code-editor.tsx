@@ -13,7 +13,20 @@ import {
 import { useFileRouting } from '@/features/library/file-routing';
 import { cn } from '@/lib/utils';
 
+import { readSetting } from '@/features/settings/app-settings';
+
 import { highlight } from '../engine';
+
+/** What Close brackets and quotes adds after each opening character. */
+const PAIRS: Record<string, string> = {
+    '(': ')',
+    '[': ']',
+    '{': '}',
+    '"': '"',
+    "'": "'",
+    '`': '`',
+};
+const CLOSERS = new Set(Object.values(PAIRS));
 import type { InputKind } from '../tasks/registry';
 
 export type EditorColour =
@@ -183,7 +196,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                 <div
                     ref={gutter}
                     aria-hidden
-                    className="w-11 shrink-0 overflow-hidden border-r border-slate-100 bg-slate-50 py-3 pr-2 text-right font-mono text-xs leading-6 whitespace-pre text-slate-400 select-none dark:border-white/5 dark:bg-white/[0.02] dark:text-slate-500"
+                    className="w-11 shrink-0 overflow-hidden border-r border-slate-100 bg-slate-50 py-3 pr-2 text-right [font-family:var(--editor-font,var(--font-mono))] text-xs leading-(--editor-lh,1.5rem) whitespace-pre text-slate-400 select-none dark:border-white/5 dark:bg-white/[0.02] dark:text-slate-500"
                 >
                     {Array.from({ length: lineCount }, (_, i) => {
                         const mark = marks?.get(i + 1);
@@ -220,12 +233,53 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                     onChange={(e) => onChange(e.target.value)}
                     onScroll={syncScroll}
                     onKeyDown={(e) => {
+                        const el = e.currentTarget;
                         if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
                             e.preventDefault();
-                            const el = e.currentTarget;
-                            el.setRangeText('  ', el.selectionStart, el.selectionEnd, 'end');
+                            const indent = readSetting('editor-indent') === 'tabs' ? '\t' : '  ';
+                            el.setRangeText(indent, el.selectionStart, el.selectionEnd, 'end');
                             onChange(el.value);
+                            return;
                         }
+                        if (
+                            e.metaKey ||
+                            e.ctrlKey ||
+                            e.altKey ||
+                            !readSetting('editor-close-brackets')
+                        )
+                            return;
+                        const { selectionStart: from, selectionEnd: to } = el;
+                        const next = el.value[to];
+                        // Typing the closing character that's already there steps over it
+                        if (from === to && next === e.key && CLOSERS.has(e.key)) {
+                            e.preventDefault();
+                            el.setSelectionRange(to + 1, to + 1);
+                            return;
+                        }
+                        const close = PAIRS[e.key];
+                        // Quotes pair only between words, not inside one (it's, don't)
+                        const quote = e.key === close;
+                        if (!close || (quote && /\w/.test(el.value[from - 1] ?? ''))) return;
+                        if (from === to && next && /\w/.test(next)) return;
+                        e.preventDefault();
+                        const inner = el.value.slice(from, to);
+                        el.setRangeText(e.key + inner + close, from, to, 'end');
+                        el.setSelectionRange(from + 1, from + 1 + inner.length);
+                        onChange(el.value);
+                    }}
+                    onPaste={(e) => {
+                        if (colour !== 'json' || !readSetting('editor-format-json')) return;
+                        const text = e.clipboardData.getData('text/plain');
+                        let pretty: string;
+                        try {
+                            pretty = JSON.stringify(JSON.parse(text), null, 2);
+                        } catch {
+                            return; // not JSON on its own: paste it as it is
+                        }
+                        e.preventDefault();
+                        const el = e.currentTarget;
+                        el.setRangeText(pretty, el.selectionStart, el.selectionEnd, 'end');
+                        onChange(el.value);
                     }}
                     spellCheck={false}
                     autoComplete="off"
@@ -233,7 +287,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                     aria-describedby={ariaDescribedBy}
                     placeholder={placeholder}
                     className={cn(
-                        'editor-area absolute inset-0 h-full w-full overflow-auto bg-transparent px-3 py-3 font-mono text-[13px] leading-6 text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100',
+                        'editor-area absolute inset-0 h-full w-full overflow-auto bg-transparent px-3 py-3 [font-family:var(--editor-font,var(--font-mono))] text-[13px] leading-(--editor-lh,1.5rem) [font-variant-ligatures:var(--editor-liga,none)] text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100',
                         wrap && 'wrap',
                         !heavy && 'has-hl',
                     )}
@@ -243,7 +297,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                         ref={layer}
                         aria-hidden
                         className={cn(
-                            'editor-hl pointer-events-none absolute inset-0 z-[1] m-0 overflow-hidden bg-transparent px-3 py-3 font-mono text-[13px] leading-6',
+                            'editor-hl pointer-events-none absolute inset-0 z-[1] m-0 overflow-hidden bg-transparent px-3 py-3 [font-family:var(--editor-font,var(--font-mono))] text-[13px] leading-(--editor-lh,1.5rem) [font-variant-ligatures:var(--editor-liga,none)]',
                             wrap && 'wrap',
                         )}
                         // Escaped by highlight / escapeHtml above

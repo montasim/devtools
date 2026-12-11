@@ -1,6 +1,8 @@
 import { ArrowRight01Icon, Clock01Icon, Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { useEffect } from 'react';
+import { startDestination } from '@/features/settings/app-settings';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { useModKey } from '@/components/layout/use-mod-key';
@@ -170,6 +172,11 @@ function HomeActivity() {
 }
 
 export function HomePage() {
+    const navigate = useNavigate();
+    useEffect(() => {
+        const to = startDestination();
+        if (to) void navigate({ to, replace: true });
+    }, [navigate]);
     const mod = useModKey();
 
     return (

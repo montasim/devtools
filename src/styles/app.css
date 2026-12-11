@@ -52,6 +52,13 @@
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Settings → Appearance → Contrast: More. Stronger lines and secondary text. */
+:root[data-contrast-more] {
+    --ln: light-dark(#94a3b8, #4b5a52);
+    --ln2: light-dark(#64748b, #6b7d73);
+    --mut: light-dark(#1e293b, #cbd8d0);
+}
+
 /* Radii stay on Tailwind's default scale (rounded-md 6px, -lg 8px, -xl 12px, -2xl 16px) like the prototype. */
 @theme inline {
     --font-sans: 'Inter', system-ui, sans-serif;

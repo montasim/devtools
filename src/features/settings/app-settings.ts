@@ -1,0 +1,204 @@
+import { useEffect } from 'react';
+
+import { usePreference, useUtilityPreferences } from '@/features/utilities/preferences';
+
+/*
+ * The app-wide settings on /settings that are plain values: their labels, choices and defaults, and
+ * where each one takes effect. Settings with their own UI (the models, the shortcuts switch, the AI
+ * workspace's learning) stay with that UI.
+ */
+
+export type SettingCategory =
+    | 'general'
+    | 'appearance'
+    | 'editors'
+    | 'ai-models'
+    | 'ai-workspace'
+    | 'data'
+    | 'keyboard'
+    | 'api'
+    | 'about';
+
+interface Choice {
+    value: string;
+    label: string;
+}
+
+export interface SettingDef {
+    id: string;
+    cat: SettingCategory;
+    name: string;
+    about: string;
+    /** Choices for a segmented control; none means an on/off switch. */
+    choices?: Choice[];
+    fallback: string | boolean;
+}
+
+const choices = (...pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
+
+export const SETTINGS = [
+    {
+        id: 'start',
+        cat: 'general',
+        name: 'Start page',
+        about: 'What opens when you come back to DevTools.',
+        choices: choices(['home', 'Home'], ['last', 'Last tool'], ['ai', 'AI workspace']),
+        fallback: 'home',
+    },
+    {
+        id: 'notices-longer',
+        cat: 'general',
+        name: 'Keep notices longer',
+        about: 'Undo and error notices stay 10 s instead of 5 s.',
+        fallback: false,
+    },
+    {
+        id: 'ui-size',
+        cat: 'appearance',
+        name: 'Interface size',
+        about: 'Text and controls everywhere, without the browser’s zoom.',
+        choices: choices(['90', '90%'], ['100', '100%'], ['110', '110%'], ['125', '125%']),
+        fallback: '100',
+    },
+    {
+        id: 'contrast',
+        cat: 'appearance',
+        name: 'Contrast',
+        about: 'Stronger borders and text for low-contrast screens.',
+        choices: choices(['standard', 'Standard'], ['more', 'More']),
+        fallback: 'standard',
+    },
+    {
+        id: 'editor-font',
+        cat: 'editors',
+        name: 'Font',
+        about: 'Code and text editors.',
+        choices: choices(['jetbrains', 'JetBrains Mono'], ['system', 'System monospace']),
+        fallback: 'jetbrains',
+    },
+    {
+        id: 'editor-line-height',
+        cat: 'editors',
+        name: 'Line height',
+        about: 'Space between lines in the editors.',
+        choices: choices(['tight', 'Tight'], ['normal', 'Normal'], ['roomy', 'Roomy']),
+        fallback: 'normal',
+    },
+    {
+        id: 'editor-ligatures',
+        cat: 'editors',
+        name: 'Ligatures',
+        about: 'Join characters like => and != into one glyph.',
+        fallback: false,
+    },
+    {
+        id: 'editor-indent',
+        cat: 'editors',
+        name: 'Indent with',
+        about: 'What the Tab key types in an editor.',
+        choices: choices(['spaces', 'Spaces'], ['tabs', 'Tabs']),
+        fallback: 'spaces',
+    },
+    {
+        id: 'editor-close-brackets',
+        cat: 'editors',
+        name: 'Close brackets and quotes',
+        about: 'Typing ( [ { or " adds the closing one.',
+        fallback: true,
+    },
+    {
+        id: 'editor-format-json',
+        cat: 'editors',
+        name: 'Format JSON on paste',
+        about: 'Pasting JSON into a JSON input pretty-prints it.',
+        fallback: false,
+    },
+] as const satisfies readonly SettingDef[];
+
+export type SettingId = (typeof SETTINGS)[number]['id'];
+type ValueOf<I extends SettingId> = Extract<
+    (typeof SETTINGS)[number],
+    { id: I }
+>['fallback'] extends boolean
+    ? boolean
+    : string;
+
+const key = (id: SettingId) => 'settings.' + id;
+const def = (id: SettingId) => SETTINGS.find((s) => s.id === id)!;
+
+/** A setting's value and setter, for React. */
+export function useSetting<I extends SettingId>(id: I) {
+    return usePreference<ValueOf<I>>(key(id), def(id).fallback as ValueOf<I>);
+}
+
+/** A setting's value outside React (event handlers, timers). */
+export function readSetting<I extends SettingId>(id: I): ValueOf<I> {
+    return (useUtilityPreferences.getState().values[key(id)] ?? def(id).fallback) as ValueOf<I>;
+}
+
+const LINE_HEIGHT = { tight: '1.25rem', normal: '1.5rem', roomy: '1.75rem' } as const;
+const LAST_TOOL = 'devtools:last-tool';
+const STARTED = 'devtools:started';
+
+/** Applies the appearance and editor settings to the page; mounted once in the shell. */
+export function useApplySettings(pathname: string) {
+    const [size] = useSetting('ui-size');
+    const [contrast] = useSetting('contrast');
+    const [font] = useSetting('editor-font');
+    const [lineHeight] = useSetting('editor-line-height');
+    const [ligatures] = useSetting('editor-ligatures');
+    useEffect(() => {
+        const root = document.documentElement;
+        root.style.fontSize = size === '100' ? '' : `${size}%`;
+        root.toggleAttribute('data-contrast-more', contrast === 'more');
+        root.style.setProperty(
+            '--editor-font',
+            font === 'system' ? 'ui-monospace, monospace' : 'var(--font-mono)',
+        );
+        root.style.setProperty(
+            '--editor-lh',
+            LINE_HEIGHT[lineHeight as keyof typeof LINE_HEIGHT] ?? LINE_HEIGHT.normal,
+        );
+        root.style.setProperty('--editor-liga', ligatures ? 'normal' : 'none');
+    }, [size, contrast, font, lineHeight, ligatures]);
+    // A visit that starts anywhere but Home never redirects later (Home's own check runs first)
+    useEffect(() => {
+        if (pathname !== '/') markStarted();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only the first page counts
+    }, []);
+    // Remember the last tool page, for Start page → Last tool
+    useEffect(() => {
+        if (!pathname.startsWith('/tools/')) return;
+        try {
+            localStorage.setItem(LAST_TOOL, pathname);
+        } catch {
+            /* storage unavailable */
+        }
+    }, [pathname]);
+}
+
+/**
+ * Where Start page sends a visit that begins on Home: undefined to stay. Only the first page of a
+ * browser session moves, so Home stays reachable afterwards.
+ */
+export function startDestination(): string | undefined {
+    try {
+        if (sessionStorage.getItem(STARTED)) return undefined;
+        sessionStorage.setItem(STARTED, '1');
+        const start = readSetting('start');
+        if (start === 'ai') return '/ai-workspace';
+        if (start === 'last') return localStorage.getItem(LAST_TOOL) ?? undefined;
+    } catch {
+        /* storage unavailable */
+    }
+    return undefined;
+}
+
+/** Marks the session as started from any page, so opening Home later never redirects. */
+export function markStarted() {
+    try {
+        sessionStorage.setItem(STARTED, '1');
+    } catch {
+        /* storage unavailable */
+    }
+}

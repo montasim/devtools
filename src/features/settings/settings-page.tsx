@@ -17,6 +17,12 @@ import {
     SpeechToTextIcon,
     ChartBarLineIcon,
     KeyboardIcon,
+    Sun03Icon,
+    SourceCodeIcon,
+    DatabaseIcon,
+    Key01Icon,
+    InformationCircleIcon,
+    Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -63,11 +69,17 @@ import {
 import { LicenseWarning } from '@/features/ai/model-download';
 import { useModelUsage } from '@/features/ai/model-usage';
 import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features/ai/model-stats';
-import { Section } from '@/features/api/components/api-keys-page';
-import { EmptyArt, PageHero } from '@/features/api/components/page-art';
 import { ago } from '@/features/library/format';
 import { transferText, useTransferRate } from '@/hooks/use-transfer';
 import { cn } from '@/lib/utils';
+import { Segmented } from '@/components/ui/segmented';
+import { NoMatches } from '@/features/json/components/result/states';
+import { TextBox } from '@/features/utilities/components/kit';
+import { usePreference, useUtilityPreferences } from '@/features/utilities/preferences';
+import { useThemeStore } from '@/stores/theme-store';
+import { type SettingCategory, type SettingDef, SETTINGS } from './app-settings';
+
+const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.1.0';
 
 const mb = (bytes: number) =>
     bytes >= 1e9
@@ -97,93 +109,447 @@ export const MODEL_ICONS: Record<StatsModel, IconSvgElement> = {
     translate: TranslateIcon,
 };
 
-/** /settings: choices that belong to this browser. For now, the on-device AI models. */
+const CATEGORIES: { id: SettingCategory; label: string; icon: IconSvgElement }[] = [
+    { id: 'general', label: 'General', icon: Settings02Icon },
+    { id: 'appearance', label: 'Appearance', icon: Sun03Icon },
+    { id: 'editors', label: 'Editors', icon: SourceCodeIcon },
+    { id: 'ai-models', label: 'AI models', icon: AiBrain01Icon },
+    { id: 'ai-workspace', label: 'AI workspace', icon: AiChat02Icon },
+    { id: 'data', label: 'Data and privacy', icon: DatabaseIcon },
+    { id: 'keyboard', label: 'Keyboard shortcuts', icon: KeyboardIcon },
+    { id: 'api', label: 'API and MCP', icon: Key01Icon },
+    { id: 'about', label: 'About', icon: InformationCircleIcon },
+];
+const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<
+    SettingCategory,
+    string
+>;
+
+/** A row of its own UI (not a plain value): where it lives, and the words search finds it by. */
+interface Extra {
+    id: string;
+    cat: SettingCategory;
+    name: string;
+    about: string;
+    render: () => ReactNode;
+}
+const EXTRAS: Extra[] = [
+    {
+        id: 'theme',
+        cat: 'appearance',
+        name: 'Theme',
+        about: 'Light or dark. ⌘⇧L switches it anywhere.',
+        render: () => <ThemeChoice />,
+    },
+    {
+        id: 'models',
+        cat: 'ai-models',
+        name: 'On-device models',
+        about: 'Download, remove and see the use of each model. What you type never leaves this device.',
+        render: () => <ModelList />,
+    },
+    {
+        id: 'learning',
+        cat: 'ai-workspace',
+        name: 'Learn from my choices',
+        about: 'The AI workspace puts the tool you picked first next time a similar request comes.',
+        render: () => <LearntPicks />,
+    },
+    {
+        id: 'keep-data',
+        cat: 'data',
+        name: 'Keep this data when space runs low',
+        about: 'Asks the browser not to clear your Library and models on its own.',
+        render: () => <KeepData />,
+    },
+    {
+        id: 'shared-links',
+        cat: 'data',
+        name: 'Your shared links',
+        about: 'See who opened them, and stop or remove them, in your Library.',
+        render: () => (
+            <Button size="sm" asChild>
+                <Link to="/library">Open Library</Link>
+            </Button>
+        ),
+    },
+    {
+        id: 'single-keys',
+        cat: 'keyboard',
+        name: 'Single-key shortcuts',
+        about: 'D, L, H and [ work when you’re not typing. Turn off if you use speech input or press keys by accident.',
+        render: () => <SingleKeys />,
+    },
+    {
+        id: 'api-keys',
+        cat: 'api',
+        name: 'API keys',
+        about: 'Get a free key for the REST API and the MCP server.',
+        render: () => (
+            <Button size="sm" asChild>
+                <Link to="/api-keys">Open API keys</Link>
+            </Button>
+        ),
+    },
+    {
+        id: 'mcp',
+        cat: 'api',
+        name: 'MCP server',
+        about: 'Connect an AI assistant to every tool, and test the connection.',
+        render: () => (
+            <Button size="sm" asChild>
+                <Link to="/mcp">Open MCP</Link>
+            </Button>
+        ),
+    },
+    {
+        id: 'about',
+        cat: 'about',
+        name: 'DevTools',
+        about: `Version ${APP_VERSION}. Tools run in your browser; files stay on your device.`,
+        render: () => (
+            <span className="flex flex-wrap gap-2">
+                <Button size="sm" asChild>
+                    <Link to="/privacy">Privacy</Link>
+                </Button>
+                <Button size="sm" asChild>
+                    <Link to="/terms">Terms</Link>
+                </Button>
+            </span>
+        ),
+    },
+];
+
+const words = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
+const matches = (query: string[], ...texts: string[]) => {
+    const hay = texts.join(' ').toLowerCase();
+    return query.every((word) => hay.includes(word));
+};
+
+/** /settings: every choice for this browser, by category, with search and Modified marks (as VS Code's settings). */
 export function SettingsPage() {
-    const search = useSearchModel();
-    const models = useModels((s) => s.models);
-    const sizes = useSizes();
-    return (
-        <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
-            <div data-enter-group>
-                <PageHero
-                    title="Settings"
-                    lede="Choices for this browser. AI models run on this device; what you type never leaves it."
-                    art={<EmptyArt icon={Settings02Icon} />}
-                />
-                <Section
-                    title="On-device AI models"
-                    icon={AiBrain01Icon}
-                    aside={<ModelsTotal sizes={sizes} />}
+    const [cat, setCat] = useState<SettingCategory>('general');
+    const [query, setQuery] = useState('');
+    const [modifiedOnly, setModifiedOnly] = useState(false);
+    const values = useUtilityPreferences((s) => s.values);
+    const [singleKeys] = useSingleKeys();
+    const isModified = (def: SettingDef) => {
+        const value = values['settings.' + def.id];
+        return value !== undefined && value !== def.fallback;
+    };
+    const modifiedCount = SETTINGS.filter(isModified).length + (singleKeys ? 0 : 1);
+    const q = words(query);
+    const searching = q.length > 0 || modifiedOnly;
+    const plain = SETTINGS.filter((def: SettingDef) =>
+        searching
+            ? matches(q, LABEL[def.cat], def.name, def.about) && (!modifiedOnly || isModified(def))
+            : def.cat === cat,
+    );
+    const extras = EXTRAS.filter((extra) =>
+        searching
+            ? matches(q, LABEL[extra.cat], extra.name, extra.about) &&
+              (!modifiedOnly || (extra.id === 'single-keys' && !singleKeys))
+            : extra.cat === cat,
+    );
+    const rows = [
+        ...plain.map((def) => ({
+            id: def.id,
+            cat: def.cat,
+            node: <ValueRow key={def.id} def={def} />,
+        })),
+        ...extras.map((extra) => ({
+            id: extra.id,
+            cat: extra.cat,
+            node: (
+                <SettingRow
+                    key={extra.id}
+                    cat={LABEL[extra.cat]}
+                    name={extra.name}
+                    about={extra.about}
                 >
-                    <ul className="sec-cascade grid min-w-0 gap-3">
-                        <ModelRow
-                            name="Search by meaning"
-                            about="Find tools and Library items, and group text, by meaning"
-                            model={SEARCH_MODEL.split('/').pop()!}
-                            icon={SparklesIcon}
-                            stats="search"
-                            state={search}
-                            bytes={sizes?.search}
-                            sizeMb={SEARCH_MODEL_MB}
-                            uses={aiUsesOf('search')}
-                            onDownload={downloadSearchModel}
-                            onRemove={async () => {
-                                await removeSearchModel();
-                                useModelUsage.getState().reset();
-                            }}
-                            cancellable
+                    {extra.render()}
+                </SettingRow>
+            ),
+        })),
+    ].sort(
+        (x, y) =>
+            CATEGORIES.findIndex((c) => c.id === x.cat) -
+            CATEGORIES.findIndex((c) => c.id === y.cat),
+    );
+
+    return (
+        <main id="main" className="flex min-h-0 flex-1 overflow-hidden bg-surface">
+            <nav
+                aria-label="Settings categories"
+                className="hidden w-[210px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line p-2 md:flex"
+            >
+                {CATEGORIES.map((c) => (
+                    <button
+                        key={c.id}
+                        type="button"
+                        aria-current={!searching && c.id === cat ? 'page' : undefined}
+                        onClick={() => {
+                            setCat(c.id);
+                            setQuery('');
+                            setModifiedOnly(false);
+                        }}
+                        className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-ink hover:bg-surface-2 aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand-ink"
+                    >
+                        <HugeiconsIcon icon={c.icon} size={16} />
+                        {c.label}
+                    </button>
+                ))}
+            </nav>
+            <div data-enter-group className="flex min-w-0 flex-1 flex-col">
+                <div className="flex shrink-0 items-center gap-2 border-b border-line px-5 py-3">
+                    <TextBox
+                        label="Search settings"
+                        icon={Search01Icon}
+                        type="search"
+                        value={query}
+                        onChange={setQuery}
+                        placeholder="Search settings"
+                        className="flex-1"
+                    />
+                    {modifiedCount > 0 && (
+                        <Button
+                            size="sm"
+                            variant={modifiedOnly ? 'selected' : 'outline'}
+                            aria-pressed={modifiedOnly}
+                            onClick={() => setModifiedOnly(!modifiedOnly)}
                         >
-                            <UsageStats />
-                        </ModelRow>
-                        {MODEL_IDS.map((id) => (
-                            <ModelRow
-                                key={id}
-                                name={MODELS[id].name}
-                                about={MODELS[id].about}
-                                model={MODELS[id].credit}
-                                icon={MODEL_ICONS[id]}
-                                stats={id}
-                                state={models[id]}
-                                bytes={sizes?.[id]}
-                                sizeMb={MODELS[id].mb}
-                                uses={aiUsesOf(id)}
-                                onDownload={() => void ensureModel(id).catch(() => {})}
-                                onRemove={() => removeModel(id)}
-                                cancellable={MODELS[id].kind === 'transformers'}
-                            />
-                        ))}
-                    </ul>
-                    {!!sizes?.runtime && (
-                        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                            The total also counts {mb(sizes.runtime)} of engine files most models
-                            share. They download with the first model and are removed with the last.
-                        </p>
+                            Modified · {modifiedCount}
+                        </Button>
                     )}
-                </Section>
-                <LearntPicks />
-                <KeyboardSettings />
+                </div>
+                <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-line px-3 py-2 md:hidden">
+                    {CATEGORIES.map((c) => (
+                        <button
+                            key={c.id}
+                            type="button"
+                            aria-current={!searching && c.id === cat ? 'page' : undefined}
+                            onClick={() => {
+                                setCat(c.id);
+                                setQuery('');
+                                setModifiedOnly(false);
+                            }}
+                            className="h-7 shrink-0 rounded-full border border-line px-3 text-xs text-ink aria-[current=page]:border-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand-ink"
+                        >
+                            {c.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="page-scroll min-h-0 flex-1 overflow-y-auto">
+                    <div className="grid max-w-[820px] content-start gap-0.5 px-2 pb-5 md:px-4">
+                        <h1 className="px-3.5 pt-3 pb-1.5 text-xl font-bold">
+                            {searching ? 'Search results' : LABEL[cat]}
+                        </h1>
+                        {rows.length ? (
+                            rows.map((row) => row.node)
+                        ) : (
+                            <NoMatches
+                                title={
+                                    query ? `No settings match “${query}”` : 'Nothing changed yet'
+                                }
+                            >
+                                {query
+                                    ? 'Try “theme”, “model” or “shortcut”.'
+                                    : 'Settings you change show here.'}
+                            </NoMatches>
+                        )}
+                    </div>
+                    <SiteFooter withinPage className="px-5 pt-6" />
+                </div>
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }
 
-/** Keyboard shortcuts: the single keys (D, L, H, [) can be turned off. */
-function KeyboardSettings() {
-    const [on, setOn] = useSingleKeys();
+/** One setting as the spec draws it: "Category: Name", Modified and Reset, what it does, the control. */
+function SettingRow({
+    cat,
+    name,
+    about,
+    modified,
+    onReset,
+    children,
+}: {
+    cat: string;
+    name: string;
+    about: string;
+    modified?: boolean;
+    onReset?: () => void;
+    children: ReactNode;
+}) {
     return (
-        <Section title="Keyboard shortcuts" icon={KeyboardIcon}>
-            <label className="flex items-start gap-3">
-                <span className="grid flex-1 gap-0.5">
-                    <b className="text-[13px] font-semibold">Single-key shortcuts</b>
-                    <span className="text-[12.5px] text-subtle">
-                        D, L, H and [ work when you’re not typing. Turn off if you use speech input
-                        or press keys by accident.
-                    </span>
+        <div
+            className={cn(
+                'grid min-w-0 gap-1 rounded-lg border-l-2 border-transparent px-3.5 py-3 text-[13px] hover:bg-surface-2/60',
+                modified && 'border-brand',
+            )}
+        >
+            <span className="flex flex-wrap items-center gap-2">
+                <span>
+                    <span className="text-subtle">{cat}: </span>
+                    <b className="font-semibold">{name}</b>
                 </span>
-                <Switch checked={on} onCheckedChange={setOn} aria-label="Single-key shortcuts" />
-            </label>
-        </Section>
+                {modified && <Badge tone="neutral">Modified</Badge>}
+                {modified && onReset && (
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        className="text-xs text-brand-ink underline-offset-2 hover:underline"
+                    >
+                        Reset
+                    </button>
+                )}
+            </span>
+            <span className="text-subtle">{about}</span>
+            <div className="mt-1">{children}</div>
+        </div>
+    );
+}
+
+/** A plain-value setting: a segmented choice or a switch. */
+function ValueRow({ def }: { def: SettingDef }) {
+    const [value, setValue] = usePreference<string | boolean>('settings.' + def.id, def.fallback);
+    const modified = value !== def.fallback;
+    return (
+        <SettingRow
+            cat={LABEL[def.cat]}
+            name={def.name}
+            about={def.about}
+            modified={modified}
+            onReset={() => setValue(def.fallback)}
+        >
+            {def.choices ? (
+                <Segmented
+                    variant="spec"
+                    ariaLabel={def.name}
+                    items={def.choices.map((c) => ({ value: c.value, label: c.label }))}
+                    value={String(value)}
+                    onChange={(next) => setValue(next)}
+                />
+            ) : (
+                <Switch
+                    checked={value === true}
+                    onCheckedChange={(on) => setValue(on)}
+                    aria-label={def.name}
+                />
+            )}
+        </SettingRow>
+    );
+}
+
+function ThemeChoice() {
+    const theme = useThemeStore((s) => s.theme);
+    const toggle = useThemeStore((s) => s.toggle);
+    return (
+        <Segmented
+            variant="spec"
+            ariaLabel="Theme"
+            items={[
+                { value: 'light', label: 'Light' },
+                { value: 'dark', label: 'Dark' },
+            ]}
+            value={theme}
+            onChange={(next) => {
+                if (next !== theme) toggle();
+            }}
+        />
+    );
+}
+
+function SingleKeys() {
+    const [on, setOn] = useSingleKeys();
+    return <Switch checked={on} onCheckedChange={setOn} aria-label="Single-key shortcuts" />;
+}
+
+/** The browser's persistent storage: asked for once; browsers don't offer to give it back. */
+function KeepData() {
+    const [kept, setKept] = useState<boolean>();
+    useEffect(() => {
+        void navigator.storage?.persisted?.().then(setKept);
+    }, []);
+    if (kept === undefined) return <span className="sk block h-5 w-9 rounded-full" />;
+    return (
+        <span className="flex flex-wrap items-center gap-3">
+            <Switch
+                checked={kept}
+                disabled={kept}
+                aria-label="Keep this data when space runs low"
+                onCheckedChange={() =>
+                    void navigator.storage.persist().then((granted) => {
+                        setKept(granted);
+                        if (!granted)
+                            toast.error(
+                                'The browser said no. Bookmarking DevTools or installing it as an app usually lets it keep your data.',
+                            );
+                    })
+                }
+            />
+            {kept && (
+                <span className="text-xs text-subtle">
+                    On. Clearing site data in the browser still removes it.
+                </span>
+            )}
+        </span>
+    );
+}
+
+/** The on-device models, with the space they use. */
+function ModelList() {
+    const search = useSearchModel();
+    const models = useModels((s) => s.models);
+    const sizes = useSizes();
+    return (
+        <div className="grid gap-3">
+            <ModelsTotal sizes={sizes} />
+            <ul className="sec-cascade grid min-w-0 gap-3">
+                <ModelRow
+                    name="Search by meaning"
+                    about="Find tools and Library items, and group text, by meaning"
+                    model={SEARCH_MODEL.split('/').pop()!}
+                    icon={SparklesIcon}
+                    stats="search"
+                    state={search}
+                    bytes={sizes?.search}
+                    sizeMb={SEARCH_MODEL_MB}
+                    uses={aiUsesOf('search')}
+                    onDownload={downloadSearchModel}
+                    onRemove={async () => {
+                        await removeSearchModel();
+                        useModelUsage.getState().reset();
+                    }}
+                    cancellable
+                >
+                    <UsageStats />
+                </ModelRow>
+                {MODEL_IDS.map((id) => (
+                    <ModelRow
+                        key={id}
+                        name={MODELS[id].name}
+                        about={MODELS[id].about}
+                        model={MODELS[id].credit}
+                        icon={MODEL_ICONS[id]}
+                        stats={id}
+                        state={models[id]}
+                        bytes={sizes?.[id]}
+                        sizeMb={MODELS[id].mb}
+                        uses={aiUsesOf(id)}
+                        onDownload={() => void ensureModel(id).catch(() => {})}
+                        onRemove={() => removeModel(id)}
+                        cancellable={MODELS[id].kind === 'transformers'}
+                    />
+                ))}
+            </ul>
+            {!!sizes?.runtime && (
+                <p className="text-xs text-subtle">
+                    The total also counts {mb(sizes.runtime)} of engine files most models share.
+                    They download with the first model and are removed with the last.
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -216,7 +582,7 @@ function LearntPicks() {
         toast.success('Cleared what the AI Workspace learnt');
     };
     return (
-        <Section title="AI Workspace" icon={AiChat02Icon} className="mt-3">
+        <div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                 <button
                     type="button"
@@ -263,7 +629,7 @@ function LearntPicks() {
                     <span className="sk h-8 w-64 shrink-0 rounded-lg" />
                 )}
             </div>
-        </Section>
+        </div>
     );
 }
 

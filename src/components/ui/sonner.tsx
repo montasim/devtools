@@ -7,6 +7,8 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Action, type ToastT, toast, useSonner } from 'sonner';
 
+import { readSetting } from '@/features/settings/app-settings';
+
 /**
  * Toasts as the spec draws them (`.toast`: dark, 320px, a green action), stacked as before: bottom right (top on phones),
  * newest in front, older ones peeking out behind it slightly smaller (max 3 visible). Hover the stack —
@@ -88,7 +90,15 @@ function follow(prev: Item[], toasts: ToastT[]): Item[] {
     return next;
 }
 
-const lifetime = (i: Item) => i.duration ?? (i.action || i.tone === 'info' ? 5000 : 3200);
+const lifetime = (i: Item) =>
+    i.duration ??
+    (i.action || i.tone === 'error'
+        ? readSetting('notices-longer')
+            ? 10_000
+            : 5000
+        : i.tone === 'info'
+          ? 5000
+          : 3200);
 
 function Toaster() {
     const { toasts } = useSonner();
