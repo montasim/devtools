@@ -28,7 +28,7 @@ const cardsText = (report: Report) =>
         .map((c) =>
             [[c.label, c.detail].filter(Boolean).join(' · '), c.text].filter(Boolean).join('\n'),
         )
-        .join('\n\n');
+        .join(report.cards.some((c) => c.text) ? '\n\n' : '\n');
 
 const NOTHING: Record<MeaningTask, string> = {
     'text-meaning-group': 'No lines to group.',

@@ -259,9 +259,11 @@ export function PlanCard({
                     )}
                     {!ready && !missing.length && elsewhere < 0 && (
                         <span className="text-xs text-slate-600 dark:text-slate-400">
-                            {chosen.every(Boolean)
-                                ? 'Type a web address, like example.com.'
-                                : 'Pick an action for every step.'}
+                            {!chosen.every(Boolean)
+                                ? 'Pick an action for every step.'
+                                : address
+                                  ? 'Type a web address, like example.com.'
+                                  : 'Paste the text to work on.'}
                         </span>
                     )}
                 </div>
