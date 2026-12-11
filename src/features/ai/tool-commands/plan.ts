@@ -11,6 +11,7 @@ import {
     answerFields,
     combine,
     type Step,
+    withLearntRanking,
     withoutExamples,
 } from '@/features/ai/file-commands/plan';
 import { exampleScores } from '@/features/ai/request-examples';
@@ -75,8 +76,11 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
         pool.map((a) => ({ id: a.name, text: a.description })),
     );
     const examples = await exampleScores(request.text);
-    const { ranked: all, evidence } = combine(hits, examples, (id) =>
-        kind && byName.get(id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0,
+    const { ranked: all, evidence } = await withLearntRanking(
+        request.text,
+        combine(hits, examples, (id) =>
+            kind && byName.get(id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0,
+        ),
     );
     const ranked = all.slice(0, CANDIDATES);
     if (!ranked.length) return null;

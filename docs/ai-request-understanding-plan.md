@@ -1,6 +1,6 @@
 # Understanding requests: the plan for the AI Workspace and search
 
-Written 2026-12-11. Status: plan, nothing built yet.
+Written 2026-12-11. Status: plan; stage 4 built (below).
 
 ## Goal
 
@@ -166,6 +166,59 @@ No download, and nothing leaves the device.
 **Done when:** a corrected wording is right the next time, at least 90% of the time, and Clear really clears.
 
 **Risk:** a wrong pick teaches the wrong thing. A learnt choice needs two picks before it outranks the model, and the user can always see the other options.
+
+### Built (2026-12-11)
+
+- **Remembering:** `src/features/ai/learnt-picks.ts`. When a plan card runs or opens an option that wasn't the proposed first one (or any option when nothing was proposed), each step's request words (`ToolRoute.text` or the step text) are stored with the action name. That covers text tool tasks and image/PDF actions.
+    - It never stores the input, files or results.
+    - It stores nothing for actions with `secretKeys` or a secret input, or when the words contain an input or a secret value.
+    - The picks live in localStorage (`devtools-ai-learnt-picks`), up to 300, oldest dropped first. Save, Share, Library, email and the network never see them.
+- **Using them:** `withLearnt(text, hits)` runs once per ranking, before the cut-off: one line in `planToolRequest` and one in `planRequest`. A stored wording with MiniLM similarity of at least 0.8 counts as one pick of its action.
+    - From 2 picks, the action outranks the model: 0.2 above the best other candidate and at least 0.75, so it clears both cut-offs and the settings re-rank.
+    - With 1 pick, it moves to just under the first, so it is shown but not proposed.
+    - When nothing learnt applies, there is no extra model call and the scores are untouched.
+- **Settings:** an "AI Workspace" section with the switch "Learn from my choices in the AI Workspace" (on by default) and "Clear what the AI Workspace learnt (n)". Clear removes the storage key.
+
+**Measured** with the replay `src/dev/tool-bench/learnt-replay.ts` (in the app console: `(await import('/src/dev/tool-bench/learnt-replay.ts')).runLearntReplay()`, about 1 minute). Each case starts from an empty store, and the store already in the browser is put back afterwards.
+
+- **Requests:** 1,641 (1,236 text, 405 single image/PDF).
+    - 367 have the right task shown but not proposed: these are the ones a user can correct.
+    - 133 never have the right task among the options, so the card can't teach them.
+- **Near wording:** "please …" and "can you …" versions of the request.
+
+| After the user picks the right task | Text: proposed | Text: shown | Files: proposed | Files: shown |
+| ----------------------------------- | -------------- | ----------- | --------------- | ------------ |
+| Same wording, 1 pick                | 3.5%           | 96.5%       | 2.4%            | 97.6%        |
+| Near wording, 1 pick                | 8.3%           | 91.2%       | 7.2%            | 90.4%        |
+| **Same wording, 2 picks**           | **97.5%**      | 2.5%        | **97.6%**       | 2.4%         |
+| **Near wording, 2 picks**           | **97.2%**      | 2.5%        | **95.8%**       | 1.8%         |
+| Another test wording, 2 picks       | 1.8%           | 83.2%       | 20.5%           | 72.0%        |
+
+- **Two picks:** a corrected wording is proposed right 97–98% of the time, which meets the target of 90%.
+    - The 2.5% of text cases that stay "shown" are password, JWT and encryption tasks. They are never learnt, by design.
+    - A clearly different wording of the same task is mostly not reached at a similarity of 0.8, which is intended.
+- **Everything learnt at once:** each correction picked twice, capped at the newest 300 picks. Then 149 more requests are proposed right and 7 that were right are lost (of 1,141).
+- **Self-checks:** they all pass:
+    - nothing is stored for a secret task, for words that contain the input, or while the switch is off;
+    - Clear empties the store.
+- **Existing checks:** `check-tool-mixed`, `check-tool-narrowing`, `check-tool-settings` and `check-model-bench` don't load the changed files, and their numbers are unchanged (the image/PDF guard is still 94.0%). The routing numbers are unchanged too: with nothing learnt, the planners skip the extra step.
+- **End-to-end bench, before and after** (`runE2E`, 5,564 cases, each run from a fresh page, since the order of earlier queries can flip near-ties):
+
+    | Proposed right                 | Before (bbe5680) | Branch, nothing learnt | Branch, 300 picks learnt |
+    | ------------------------------ | ---------------- | ---------------------- | ------------------------ |
+    | Text (5,025)                   | 2,788 (55.5%)    | 2,788 (55.5%)          | 2,871 (57.1%)            |
+    | Image/PDF single (418)         | 285 (68.2%)      | 289 (69.1%)            | 357 (85.4%)              |
+    | Image/PDF chain (30)           | 21               | 21                     | 22                       |
+    | Out of scope, nothing proposed | 33 + 50          | 33 + 50                | 33 + 50                  |
+    - **Nothing learnt:** the proposed task is the same for all 5,564 cases. The 5 outcomes that differ are image/PDF runs whose result differed (the chosen task was the same).
+    - **300 picks learnt:** 324 corrected requests were each picked twice, and the cap kept the newest 150 (all 80 image ones, about 70 text ones). That fixed 73 of 73 image cases and 94 text cases. 18 cases that were proposed right are now shown under "Or:" instead: 13 text, 5 image. Wrong tasks proposed: 295 text and 15 image, the same as before.
+    - **Speed:** routing a request it hasn't seen takes 10.2 ms median (p90 12.4) with nothing learnt and 11.6 ms (p90 14.9) with 300 picks. The whole bench took 695 s and 985 s in a hidden tab, where the timers are throttled.
+
+- **In the browser:**
+    - the pick was still stored after a reload;
+    - one pick put the task under "Or:", and a second pick made a third, reworded request propose it;
+    - the switch and Clear work, at 32px with no overflow at 375 and 1440px;
+    - the network log showed no request carrying the picks.
 
 ## Order and decisions
 

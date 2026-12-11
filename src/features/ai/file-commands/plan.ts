@@ -3,6 +3,7 @@ import { TASKS } from '@/features/json/tasks/registry';
 
 import { type Answer, type Cutoffs, decide, type Evidence } from '../answers';
 import { exampleScores, notOffered, pageTasks } from '../request-examples';
+import { withLearnt } from '../learnt-picks';
 import { rankByMeaning } from '../semantic-search';
 import { ACTION_BY_NAME, ACTIONS, acceptsFile, shortlistText, type Action } from './actions';
 import { type Args, rerank, splitSteps } from './settings';
@@ -65,6 +66,18 @@ export interface Step {
  * Each candidate's score: its description's, or its closest example request's when higher, and
  * the evidence for the answer.
  */
+/** The user's own picks (stage 4) on top of a combined ranking, and the evidence they change. */
+export async function withLearntRanking(
+    text: string,
+    { ranked, evidence }: ReturnType<typeof combine>,
+) {
+    const learnt = (await withLearnt(text, ranked)).sort((a, b) => b.score - a.score);
+    return {
+        ranked: learnt,
+        evidence: { ...evidence, tool: learnt[0]?.score ?? 0, second: learnt[1]?.score ?? 0 },
+    };
+}
+
 export function combine(
     hits: { id: string; score: number }[],
     examples: Map<string, number> | null,
@@ -108,7 +121,7 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
     const rank = async (part: string) => {
         const hits = await rankByMeaning(part, items);
         const examples = await exampleScores(part);
-        const { ranked, evidence } = combine(hits, examples);
+        const { ranked, evidence } = await withLearntRanking(part, combine(hits, examples));
         return Object.assign(ranked.slice(0, CANDIDATES), { evidence, examples });
     };
     // One query at a time: the worker answers only the latest of a kind

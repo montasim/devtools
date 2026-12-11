@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
+import { rememberPick } from '@/features/ai/learnt-picks';
 import { acceptsFile } from '@/features/ai/file-commands/actions';
 import { takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
@@ -398,8 +399,19 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         });
     }
 
+    /** A pick other than the proposed first teaches the chat these words (request words only). */
+    function learn(plan: Extract<Message, { kind: 'plan' }>) {
+        for (const step of plan.steps)
+            if (step.chosen > 0 || (step.chosen === 0 && !step.fits))
+                rememberPick(step.text, optionOf(step, step.chosen)!.action, [
+                    ...(plan.inputs ?? []),
+                    ...secrets.current,
+                ]);
+    }
+
     async function run(id: string, plan: Extract<Message, { kind: 'plan' }>) {
         const steps = plan.steps.map((step) => optionOf(step, step.chosen)!);
+        learn(plan);
         const controller = new AbortController();
         work.current = controller;
         setRunning({ id: plan.id, step: 0, of: steps.length });
@@ -448,6 +460,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     }
 
     async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
+        learn(plan);
         const { task } = option.action;
         if (option.action.tool) {
             // The input goes with it; its page keeps its own settings
