@@ -133,8 +133,8 @@
     },
     {
         "request": "whats my screen resolution and pixel ratio",
-        "answer": "page",
-        "ids": ["page:developer-browser"],
+        "answer": "match",
+        "ids": ["tool:developer-reference/browser"],
         "file": null
     },
     {
@@ -577,20 +577,20 @@
     },
     {
         "request": "group these customer comments by what theyre about",
-        "answer": "page",
-        "ids": ["page:text-meaning-group"],
+        "answer": "match",
+        "ids": ["tool:text/group-by-meaning"],
         "file": "text"
     },
     {
         "request": "find lines that mean the same thing",
-        "answer": "page",
-        "ids": ["page:text-meaning-similar"],
+        "answer": "match",
+        "ids": ["tool:text/similar-lines"],
         "file": "text"
     },
     {
         "request": "pull the key phrases from this article",
-        "answer": "page",
-        "ids": ["page:text-meaning-phrases"],
+        "answer": "match",
+        "ids": ["tool:text/key-phrases"],
         "file": "text"
     },
     {
@@ -805,8 +805,8 @@
     },
     {
         "request": "what does my browser support",
-        "answer": "page",
-        "ids": ["page:developer-browser"],
+        "answer": "match",
+        "ids": ["tool:developer-reference/browser"],
         "file": null
     },
     {

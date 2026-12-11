@@ -1,24 +1,10 @@
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import {
-    CLOSENESS,
-    type Closeness,
-    groupByMeaning,
-    keyPhrases,
-    MEANING_MAX_LINES,
-    meaningLines,
-    phraseCandidates,
-    similarPairs,
-    textChunks,
-} from '@/features/ai/meaning-text';
+import { meaningIssue, meaningReport, type MeaningTask } from '@/features/ai/meaning-run';
+import { CLOSENESS, type Closeness, meaningLines } from '@/features/ai/meaning-text';
 import { checkRuntime, useModels } from '@/features/ai/models';
-import {
-    checkSearchModel,
-    embedTexts,
-    searchDownloadMb,
-    useSearchModel,
-} from '@/features/ai/semantic-search';
+import { checkSearchModel, searchDownloadMb, useSearchModel } from '@/features/ai/semantic-search';
 import { NoMatches } from '@/features/json/components/result/states';
 import {
     ResultActions,
@@ -26,7 +12,7 @@ import {
     resultDividers,
     ToolError,
 } from '@/features/security/components/security-results';
-import type { Operation, Report } from '@/features/security/components/security-workspace';
+import type { Operation } from '@/features/security/components/security-workspace';
 import {
     BarSelect,
     Empty,
@@ -36,8 +22,6 @@ import {
     TextPane,
 } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
-
-export type MeaningTask = 'text-meaning-group' | 'text-meaning-similar' | 'text-meaning-phrases';
 
 const COPY = {
     'text-meaning-group': {
@@ -86,13 +70,7 @@ export default function MeaningText({
 
     const lines = meaningLines(text);
     const phrases = task === 'text-meaning-phrases';
-    const issue =
-        error ||
-        (!phrases && lines.length > MEANING_MAX_LINES
-            ? `Use at most ${MEANING_MAX_LINES.toLocaleString()} lines (this text has ${lines.length.toLocaleString()}).`
-            : phrases && text.length > 100_000
-              ? 'Use at most 100,000 characters.'
-              : '');
+    const issue = error || meaningIssue(task, text);
     const tooFew = phrases ? !text.trim() : lines.length < 2;
     const needsDownload = status === 'absent' || status === 'error';
     const downloading = status === 'downloading';
@@ -107,55 +85,7 @@ export default function MeaningText({
             clear();
         };
 
-    const go = () =>
-        run(async (): Promise<Report> => {
-            if (task === 'text-meaning-phrases') {
-                const candidates = phraseCandidates(text);
-                const chunks = textChunks(text);
-                if (!candidates.length) return { title: copy.title, cards: [] };
-                const vectors = await embedTexts([...chunks, ...candidates]);
-                const split = chunks.length * 384;
-                const found = keyPhrases(
-                    candidates,
-                    vectors.subarray(split),
-                    vectors.subarray(0, split),
-                    chunks.length,
-                    Number(count),
-                );
-                return {
-                    title: copy.title,
-                    text: found.map((k) => k.phrase).join('\n'),
-                    cards: found.map((k) => ({
-                        label: k.phrase,
-                        text: '',
-                        detail: `${k.score}% match with the text`,
-                    })),
-                };
-            }
-            const vectors = await embedTexts(lines);
-            if (task === 'text-meaning-group') {
-                const groups = groupByMeaning(lines, vectors, closeness);
-                return {
-                    title: copy.title,
-                    summary: `${groups.length} groups from ${lines.length} lines`,
-                    text: groups.map((g) => g.lines.join('\n')).join('\n\n'),
-                    cards: groups.map((g, i) => ({
-                        label: `Group ${i + 1} · ${g.lines.length} ${g.lines.length === 1 ? 'line' : 'lines'}`,
-                        detail: `Like “${g.label}”`,
-                        text: g.lines.join('\n'),
-                    })),
-                };
-            }
-            const pairs = similarPairs(lines, vectors, closeness);
-            return {
-                title: copy.title,
-                text: pairs.map((p) => `${p.score}%\t${p.a}\t${p.b}`).join('\n'),
-                cards: pairs.slice(0, 200).map((p) => ({
-                    label: `${p.score}% alike`,
-                    text: `${p.a}\n${p.b}`,
-                })),
-            };
-        });
+    const go = () => run(() => meaningReport(task, text, { closeness, count: Number(count) }));
 
     const preparing = busy && (downloading || status === 'preparing');
     return (

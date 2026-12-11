@@ -249,6 +249,12 @@ The chat now runs ten live tasks itself instead of only opening their pages: lin
 
 The examples for these ten tasks now point at the chat actions, and the held-out tests expect a match. Of the 47 bench requests for them, 43 get the right task, against 26 before the address fix. The rest of the bench is unchanged.
 
+## Text by meaning and Browser Info in the chat (2026-12-11)
+
+Group lines by meaning, Find similar lines, Key phrases and Browser Info now run in the chat. They have no REST endpoint, so they are chat-only actions (`tool-commands/chat-actions.ts`) that run the pages' own code: `ai/meaning-run.ts` (shared with the meaning page) and `developer/device-info.ts` (shared with Browser Info). A meaning request without its text ("group these customer comments") is proposed, and the card asks for the text before Run.
+
+The examples for these four tasks now point at the chat actions, and the 5 held-out tests for them expect a match: all 5 get it, against 0 before. Against the base commit in the same browser: text right task 81.4% → 81.6%, images and PDFs 77.0% → 77.7%, out of scope proposed 4.2% → 3.9%. Two requests that were not answered right before now get the wrong task proposed ("show the differences between two texts" → Find similar lines, "a 3840 by 2160 screen with a 32 inch diagonal" → Browser Info).
+
 ## Order and decisions
 
 1. **Stage 1 first.** It gives the five answers, which every later stage builds on, and it needs no decisions from you.

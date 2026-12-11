@@ -3518,7 +3518,7 @@
             "markdwon to pdf"
         ]
     },
-    "page:text-meaning-group": {
+    "tool:text/group-by-meaning": {
         "task": "text-meaning-group",
         "examples": [
             "group lines by meaning",
@@ -3532,7 +3532,10 @@
             "i have hundreds of survey answers and want them grouped by theme",
             "how do i cluster similar sentences together?",
             "bucket customer feedback into topics",
-            "grup lines by meening"
+            "grup lines by meening",
+            "sort these reviews into themes",
+            "categorize the comments by subject",
+            "put these complaints into groups by what they talk about"
         ]
     },
     "page:svg-preview": {
@@ -5337,7 +5340,7 @@
             "create a formatted word document from markdown text"
         ]
     },
-    "page:text-meaning-similar": {
+    "tool:text/similar-lines": {
         "task": "text-meaning-similar",
         "examples": [
             "find similar lines",
@@ -6935,7 +6938,7 @@
             "weave the front scan and the back scan together"
         ]
     },
-    "page:developer-browser": {
+    "tool:developer-reference/browser": {
         "task": "developer-browser",
         "examples": [
             "show my browser info",
@@ -7173,7 +7176,7 @@
             "get the base64 text of a pdf"
         ]
     },
-    "page:text-meaning-phrases": {
+    "tool:text/key-phrases": {
         "task": "text-meaning-phrases",
         "examples": [
             "extract key phrases from my text",
