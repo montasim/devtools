@@ -63,7 +63,7 @@ export function runsInChat(action: Action) {
     if (action.tool) return !action.tool.pageOnly;
     if (isImageWorkflow(task)) return !PAGE_ONLY_IMAGE.includes(imageWorkflowSlug(task));
     if (isPdfWorkflow(task)) return !PAGE_ONLY_PDF.includes(pdfWorkflowSlug(task));
-    return false;
+    return task === 'pdf-metadata';
 }
 
 /** Run one action on files with the settings read from the request, through the page's own engine. */
@@ -117,6 +117,30 @@ export async function runAction(
             files: output.files ?? [],
             text: output.text ?? output.rows?.map((row) => `${row.label}: ${row.value}`).join('\n'),
             empty: output.empty,
+        };
+    }
+    if (task === 'pdf-metadata') {
+        const [pdf] = files;
+        const { processPdfPrivacy } = await import('@/features/pdf/pdf-privacy');
+        const options = {
+            currentPassword: '',
+            newPassword: '',
+            ownerPassword: '',
+            copy: true,
+            edit: true,
+            print: true,
+        };
+        const bytes = await processPdfPrivacy(
+            task,
+            new Uint8Array(await pdf.arrayBuffer()),
+            options,
+        );
+        signal.throwIfAborted();
+        // The page's own file name: <name>-remove-metadata.pdf
+        const name = pdf.name.replace(/\.pdf$/i, '') + '-remove-metadata.pdf';
+        return {
+            summary: 'Metadata removed',
+            files: [new File([Uint8Array.from(bytes)], name, { type: 'application/pdf' })],
         };
     }
     throw new Error('This action runs in its own tool.');

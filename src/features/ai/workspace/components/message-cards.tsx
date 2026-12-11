@@ -4,6 +4,7 @@ import {
     Cancel01Icon,
     File01Icon,
     Image01Icon,
+    Pdf01Icon,
     TextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -400,15 +401,33 @@ export function ResultCard({ message }: { message: Result }) {
                             variant="ghost"
                         />
                     )}
-                    {message.files.length > 0 && (
+                    {(message.files.length > 0 || message.print) && (
                         <DownloadButton
-                            formats={message.files.map((file, index) => ({
-                                ...downloadFile(file),
-                                id: `${file.name}-${index}`,
-                                isDefault: index === 0,
-                                label:
-                                    message.files.length > 1 ? file.name : downloadFile(file).label,
-                            }))}
+                            formats={[
+                                ...message.files.map((file, index) => ({
+                                    ...downloadFile(file),
+                                    id: `${file.name}-${index}`,
+                                    isDefault: index === 0,
+                                    label:
+                                        message.files.length > 1
+                                            ? file.name
+                                            : downloadFile(file).label,
+                                })),
+                                ...(message.print
+                                    ? [
+                                          {
+                                              id: 'print-pdf',
+                                              group: 'Documents' as const,
+                                              label: 'Print / Save as PDF',
+                                              hint: 'Open your browser’s print dialog',
+                                              icon: Pdf01Icon,
+                                              file: 'document.pdf',
+                                              isDefault: !message.files.length,
+                                              print: () => message.print!,
+                                          },
+                                      ]
+                                    : []),
+                            ]}
                             disabled={false}
                             onPick={download.start}
                         />
@@ -417,6 +436,14 @@ export function ResultCard({ message }: { message: Result }) {
             </div>
             {first?.type.startsWith('image/') && <ImagePreview file={first} />}
             {first && isPdf(first) && <PdfPreview file={first} title="Result preview" />}
+            {!first && message.print && (
+                <iframe
+                    title="Print preview"
+                    sandbox=""
+                    srcDoc={message.print}
+                    className="h-72 w-full rounded-lg border border-slate-200 bg-white dark:border-white/10"
+                />
+            )}
             {message.secret && message.text !== HIDDEN && (
                 <p className="text-xs text-amber-700 dark:text-amber-300">
                     Shown once: secrets aren’t saved in the chat. Copy it now.

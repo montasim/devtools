@@ -43,6 +43,8 @@ export type Message =
           language?: string;
           /** It held a secret: shown once, never saved. */
           secret?: boolean;
+          /** A page to print as PDF, as Markdown and Text to PDF print it. */
+          print?: string;
       }
     | {
           id: string;

@@ -435,6 +435,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     text: output.text,
                     language: output.language,
                     secret: output.secret,
+                    print: output.print,
                 });
             }
             const output = await runSteps(steps, plan.files, controller.signal, (step) =>

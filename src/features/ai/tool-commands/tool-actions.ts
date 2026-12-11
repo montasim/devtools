@@ -9,8 +9,8 @@
 import { z } from 'zod';
 
 import type { Action } from '@/features/ai/file-commands/actions';
-import type { Endpoint } from '@/features/api/endpoint';
-import { TOOLS, type ToolId } from '@/features/json/tasks/registry';
+import { noOptions, type Endpoint } from '@/features/api/endpoint';
+import { TASKS, TOOLS, type ToolId } from '@/features/json/tasks/registry';
 
 import { detect, type Kind } from './detect';
 import { paramOf, shownDefault, type SchemaOption } from './params';
@@ -57,6 +57,29 @@ const LIVE_IN_CHAT = new Set([
     'robots/sitemap',
     'rss/url',
     'url-shortener/shorten',
+]);
+/**
+ * Tasks with no REST endpoint (their PDF is made in the browser, AGENTS.md) that the chat runs
+ * through the page's own runTask: written as endpoints for the chat only, not the API.
+ */
+const CHAT_ONLY: [ToolId, Endpoint][] = (
+    [
+        ['markdown', 'md-to-pdf', 'Markdown text', '# Notes\n\nSome **bold** text.'],
+        ['text', 'text-to-pdf', 'text', 'Some plain text.'],
+    ] as const
+).map(([toolId, task, about, input]) => [
+    toolId,
+    {
+        slug: 'to-pdf',
+        task,
+        summary: 'To PDF',
+        description: `${TASKS[task].description}.`,
+        input: 'text',
+        inputAbout: about,
+        options: noOptions,
+        shape: () => ({}),
+        example: { body: { input }, result: {} },
+    },
 ]);
 /** Inputs that are files, not text: the chat takes text files only. */
 const FILE_INPUT = /\b(xlsx|xls|ods|spreadsheet file|binary file)\b/i;
@@ -138,11 +161,14 @@ const byName = new Map<string, Action>();
 /** The tool actions, loaded once. */
 export function loadToolActions(): Promise<readonly Action[]> {
     loading ??= import('@/features/api/endpoints').then(({ API_ENDPOINTS }) => {
-        const actions = Object.entries(API_ENDPOINTS).flatMap(([toolId, list]) =>
-            (list ?? [])
-                .filter((e) => !e.example.live || LIVE_IN_CHAT.has(`${toolId}/${e.slug}`))
-                .map((e) => actionOf(toolId as ToolId, e)),
-        );
+        const actions = [
+            ...Object.entries(API_ENDPOINTS).flatMap(([toolId, list]) =>
+                (list ?? [])
+                    .filter((e) => !e.example.live || LIVE_IN_CHAT.has(`${toolId}/${e.slug}`))
+                    .map((e) => actionOf(toolId as ToolId, e)),
+            ),
+            ...CHAT_ONLY.map(([toolId, e]) => actionOf(toolId, e)),
+        ];
         for (const a of actions) byName.set(a.name, a);
         return actions;
     });
