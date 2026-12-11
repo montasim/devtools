@@ -502,6 +502,22 @@ export function ResultCard({
                     </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
+                    {/* A scan has no text layer: its OCR (and model download) is on PDF to text */}
+                    {message.empty && opens?.action.task === 'pdf-workflow-to-markdown' && (
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() =>
+                                onOpen({
+                                    ...opens,
+                                    action: { ...opens.action, task: 'pdf-to-text' },
+                                })
+                            }
+                        >
+                            <HugeiconsIcon icon={LinkSquare02Icon} />
+                            Read scanned pages
+                        </Button>
+                    )}
                     {opens && <OpenInTool option={opens} onOpen={onOpen} />}
                     {message.text && message.text !== HIDDEN && (
                         <CopyChip
