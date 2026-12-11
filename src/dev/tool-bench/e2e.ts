@@ -22,6 +22,7 @@ import { runEndpoint } from '@/features/api/endpoint';
 import { score, type Test as ImageTest } from '../model-bench/score';
 import imageTestSet from '../model-bench/tests.json';
 import { mixedMessages } from './mixed';
+import { readyExamples } from './answers';
 import noneTests from './none.json';
 import type { Test } from './task-actions';
 import testSet from './tests.json';
@@ -696,6 +697,8 @@ export async function runE2E(parts: Part[] = PARTS) {
     const { status } = useSearchModel.getState();
     if (status !== 'downloaded' && status !== 'ready')
         return log(`MiniLM is not on this origin (${status}): stopped, nothing downloaded.`);
+    // Routing as the chat has it once its example requests are ready
+    await readyExamples(log);
     const out: Record<string, unknown> = {};
     const t0 = performance.now();
     if (parts.includes('examples')) {

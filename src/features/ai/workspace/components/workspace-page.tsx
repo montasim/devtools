@@ -1,5 +1,6 @@
 import {
     AiChat02Icon,
+    ArrowRight01Icon,
     ArrowUp02Icon,
     BubbleChatIcon,
     Delete02Icon,
@@ -26,8 +27,15 @@ import {
     useSearchModel,
 } from '@/features/ai/semantic-search';
 import { Centered } from '@/features/json/components/result/states';
+import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
-import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
+import {
+    isSecurityTask,
+    TASKS,
+    TOOLS,
+    taskLink,
+    type TaskId,
+} from '@/features/json/tasks/registry';
 import { stageFileImport } from '@/features/library/file-handoff';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { usePastedInput } from '@/features/library/paste-input';
@@ -171,6 +179,10 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const ready = model.status === 'ready';
     const preparing = model.status === 'downloading' || model.status === 'preparing';
     const busy = thinking || Boolean(running);
+    // The example requests sharpen what each request asks; embedded once, in the background
+    useEffect(() => {
+        if (ready) prepareExamples();
+    }, [ready]);
 
     /** Keep the chat in memory and, unless told not to yet, save it without its secrets. */
     function commit(next: Chat, save = true) {
@@ -288,7 +300,33 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
+    /** "Works on its own page", "not offered" and "can't tell" are notes, not plans. */
+    function answerNote(step: Step) {
+        if (step.answer === 'page' && step.pages?.length)
+            return {
+                ...note('That works in its own tool, not here in the chat:'),
+                pages: step.pages.slice(0, 2),
+            };
+        if (step.answer === 'not-offered' && step.group !== 'vague')
+            return {
+                ...note(
+                    `That’s outside what DevTools does: we don’t offer ${NOT_OFFERED[step.group ?? ''] ?? 'that'} yet.`,
+                ),
+                browse: true,
+            };
+        if (step.answer === 'unknown' || step.answer === 'not-offered')
+            return {
+                ...note(
+                    'I couldn’t find a tool for that. Say it another way, or browse the tools.',
+                ),
+                browse: true,
+            };
+        return null;
+    }
+
     function planFiles(id: string, files: File[], steps: Step[]) {
+        const answered = steps.length === 1 ? answerNote(steps[0]) : null;
+        if (answered) return append(id, answered);
         if (!steps.length)
             return append(
                 id,
@@ -306,6 +344,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 text: step.text,
                 fits: step.fits,
                 chosen: step.fits ? 0 : -1,
+                choose: step.answer === 'choose',
                 options: step.options.map(({ action, settings }) => ({
                     name: action.name,
                     settings,
@@ -317,7 +356,10 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     /** @param awaiting the words to run once a file comes, if no tool task fits */
     function planTools(id: string, request: ToolRoute, step: Step | null, awaiting?: string) {
         if (!step) return append(id, note('The search model isn’t ready. Try again in a moment.'));
-        if (!request.inputs.length && !step.fits)
+        const answered = answerNote(step);
+        if (answered)
+            return append(id, { ...answered, awaiting: answered.pages ? undefined : awaiting });
+        if (!request.inputs.length && !step.fits && step.answer !== 'choose')
             return append(id, {
                 ...note(
                     'I didn’t find a tool for that. Attach an image, a PDF or a text file, or paste text, and say what to do with it.',
@@ -346,6 +388,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     text: step.text,
                     fits: step.fits,
                     chosen: step.fits ? 0 : -1,
+                    choose: step.answer === 'choose',
                     options: step.options.map(({ action, settings }) => ({
                         name: action.name,
                         settings,
@@ -597,16 +640,52 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                     )}
                                                 </>
                                             ) : message.kind === 'note' ? (
-                                                <p
-                                                    className={cn(
-                                                        'text-sm text-slate-700 dark:text-slate-200',
-                                                        message.error &&
-                                                            'text-rose-700 dark:text-rose-300',
+                                                <div className="grid gap-2">
+                                                    <p
+                                                        className={cn(
+                                                            'text-sm text-slate-700 dark:text-slate-200',
+                                                            message.error &&
+                                                                'text-rose-700 dark:text-rose-300',
+                                                        )}
+                                                        role={message.error ? 'alert' : undefined}
+                                                    >
+                                                        {message.text}
+                                                    </p>
+                                                    {(message.pages?.length || message.browse) && (
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {message.pages?.map((task) =>
+                                                                isTaskId(task) ? (
+                                                                    <Button
+                                                                        key={task}
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        onClick={() =>
+                                                                            void navigate(
+                                                                                taskLink(task),
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        Open {pageName(task)}
+                                                                        <HugeiconsIcon
+                                                                            icon={ArrowRight01Icon}
+                                                                        />
+                                                                    </Button>
+                                                                ) : null,
+                                                            )}
+                                                            {message.browse && (
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    onClick={() =>
+                                                                        void navigate({ to: '/' })
+                                                                    }
+                                                                >
+                                                                    Browse the tools
+                                                                </Button>
+                                                            )}
+                                                        </div>
                                                     )}
-                                                    role={message.error ? 'alert' : undefined}
-                                                >
-                                                    {message.text}
-                                                </p>
+                                                </div>
                                             ) : message.kind === 'plan' ? (
                                                 <>
                                                     <PlanCard
@@ -888,3 +967,20 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         </main>
     );
 }
+
+/** What "not offered" names, by the kind of request (the examples' groups). */
+const NOT_OFFERED: Record<string, string> = {
+    translate: 'translation',
+    write: 'writing or rewriting text',
+    'code-ai': 'explaining or writing code',
+    knowledge: 'answers to general questions',
+    chat: 'chatting',
+    'real-world': 'bookings, shopping or the weather',
+    'other-services': 'acting on other apps and accounts',
+    'media-ai': 'generating or recognizing photos, video and voices',
+    computer: 'acting on your computer',
+};
+
+const isTaskId = (id: string): id is TaskId => id in TASKS;
+/** "Trim Video (Media tools)". */
+const pageName = (task: TaskId) => `${TASKS[task].label} (${TOOLS[TASKS[task].tool].name})`;

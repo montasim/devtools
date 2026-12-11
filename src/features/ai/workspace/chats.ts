@@ -7,6 +7,8 @@ export interface PlannedStep {
     fits: boolean;
     /** Index into options, or -1 for none of these. */
     chosen: number;
+    /** "choose": the closest ones, none of them clearly it. */
+    choose?: boolean;
 }
 
 export type Message =
@@ -50,6 +52,10 @@ export type Message =
           error?: boolean;
           /** A request that came before any file: it runs once one is attached. */
           awaiting?: string;
+          /** Tasks that do it on their own page, to open. */
+          pages?: string[];
+          /** Offer to browse the tools. */
+          browse?: boolean;
       };
 
 export interface Chat {

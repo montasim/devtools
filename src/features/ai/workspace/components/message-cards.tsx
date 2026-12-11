@@ -151,7 +151,9 @@ export function PlanCard({
                             <p className="text-sm text-slate-700 dark:text-slate-200">
                                 {step.fits
                                     ? 'Pick one of these, or describe it differently.'
-                                    : 'No action seems to do that. The closest ones:'}
+                                    : step.choose
+                                      ? 'Did you mean one of these?'
+                                      : 'No action seems to do that. The closest ones:'}
                             </p>
                         )}
                         {open && (

@@ -75,6 +75,44 @@ No new model, no download.
 
 **Done when:** every number above is reported before and after, on the test set. The wrong-decline rate is at most 2%, and out-of-scope requests are proposed a task at most 5% of the time.
 
+### Stage 1 results (built)
+
+**What was built:**
+
+- `src/features/ai/request-examples.json`: 8,231 example requests over 661 targets (text tools, image and PDF actions, page-only tasks, and 10 groups of "not offered"). The live network tools (WHOIS, DNS, SSL, short links…) count as page-only, and page tasks that a chat action already does (image resize, convert, edit…) are left out.
+- The search model embeds them once (about 100 s here) and caches the vectors on the device (Cache Storage). The AI Workspace starts this when the model is ready; until then it ranks by the descriptions with the old cut-offs.
+- `src/features/ai/answers.ts` decides the answer from the evidence; the cut-offs are `TOOL_CUTOFFS` and `FILE_CUTOFFS`.
+- Chat: "not offered" and "can't tell" say so and offer Browse the tools; "works in its own tool" offers to open the two best pages; "did you mean" uses the plan card. "Missing something" is the required-settings prompt, as before.
+- ⌘K "By meaning" also scores tasks by their examples.
+- Bench: `src/dev/tool-bench/answers.ts` (`collectAnswers`). `answer-tests.json` is a held-out set written apart from the examples: 150 page-only, 150 not-offered and 30 vague requests.
+
+**Measured** (all 2,105 bench requests; cut-offs chosen on the even half, the odd half alone gives figures within about 2 points):
+
+| Text requests                       | Before | Stage 1 |
+| ----------------------------------- | ------ | ------- |
+| Right task proposed                 | 55.1%  | 81.4%   |
+| Did you mean (the right one listed) | –      | 5.9%    |
+| Wrong task proposed                 | 6.0%   | 7.7%    |
+| Real request wrongly declined       | –      | 1.3%    |
+| Out of scope correctly declined     | –      | 81.9%   |
+| Out of scope proposed a task        | 8.3%   | 2.7%    |
+| Page-only request sent to its page  | –      | 89.6%   |
+| Vague request: "can't tell"         | –      | 90%     |
+
+| Image and PDF requests              | Before | Stage 1        |
+| ----------------------------------- | ------ | -------------- |
+| Right action proposed               | 69.1%  | 76.6%          |
+| Did you mean (the right one listed) | –      | 6.3%           |
+| Wrong action proposed               | 3.6%   | 14.0%          |
+| Real request wrongly declined       | –      | 2.2%           |
+| Out of scope correctly declined     | –      | 73.1%          |
+| Out of scope proposed an action     | 9.1%   | 9.0%           |
+| Page-only request sent to its page  | –      | 92% (23 of 25) |
+
+Chains: all 34 proposed (70% before).
+
+**Against "done when":** text meets both limits (1.3% wrong declines, 2.7% out of scope proposed). Images and PDFs miss both: 2.2% wrong declines and 9.0% out of scope proposed. Their wrong proposals rose because more requests are now proposed instead of asked. These near-twin actions are what stage 2's reranker is for.
+
 ## Stage 2: a reranker for near-twins
 
 **Download:** about 23 MB, and asked first, like MiniLM.

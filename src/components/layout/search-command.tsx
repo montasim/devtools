@@ -39,6 +39,7 @@ import {
     searchByMeaning,
     useSearchModel,
 } from '@/features/ai/semantic-search';
+import { taskScores } from '@/features/ai/request-examples';
 import { checkRuntime } from '@/features/ai/models';
 import { useModelUsage } from '@/features/ai/model-usage';
 import { WorkflowArt, workflowPalettes } from '@/features/catalog/collection-art';
@@ -442,7 +443,18 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
         if (model.status !== 'ready' || !text) return;
         let live = true;
         const t = setTimeout(() => {
-            void searchByMeaning(text).then((h) => live && setHits(h));
+            void Promise.all([searchByMeaning(text), taskScores(text)]).then(([found, tasks]) => {
+                if (!live) return;
+                // A task one of its example requests matches closely comes up too, at that score
+                const score = new Map(found.map((h) => [h.id, h.score]));
+                for (const [task, s] of tasks ?? [])
+                    if (s > (score.get(`tab-${task}`) ?? -1)) score.set(`tab-${task}`, s);
+                setHits(
+                    [...score]
+                        .map(([id, s]) => ({ id, score: s }))
+                        .sort((a, b) => b.score - a.score),
+                );
+            });
         }, 150);
         return () => {
             live = false;

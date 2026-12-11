@@ -1,0 +1,1982 @@
+[
+    {
+        "request": "make a short link for my landing page",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "how many clicks did my short link get",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "kill the short link i made yesterday",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "give me a link so my coworker can read this snippet",
+        "answer": "page",
+        "ids": ["page:text-share"],
+        "file": "text"
+    },
+    {
+        "request": "has anyone opened the text i shared",
+        "answer": "page",
+        "ids": ["page:text-share"],
+        "file": null
+    },
+    {
+        "request": "delete the share link for my notes",
+        "answer": "page",
+        "ids": ["page:text-share"],
+        "file": null
+    },
+    {
+        "request": "send a POST request to my api and show me what comes back",
+        "answer": "page",
+        "ids": ["page:api-request"],
+        "file": null
+    },
+    {
+        "request": "run this curl command and show the response",
+        "answer": "page",
+        "ids": ["page:curl-run"],
+        "file": "text"
+    },
+    {
+        "request": "i need a temporary url to catch webhooks from stripe",
+        "answer": "page",
+        "ids": ["page:webhook-inbox"],
+        "file": null
+    },
+    {
+        "request": "did my webhook inbox get anything yet",
+        "answer": "page",
+        "ids": ["page:webhook-inbox"],
+        "file": null
+    },
+    {
+        "request": "wipe my webhook inbox",
+        "answer": "page",
+        "ids": ["page:webhook-inbox"],
+        "file": null
+    },
+    {
+        "request": "why is my fetch blocked by cors, can you check the api",
+        "answer": "page",
+        "ids": ["page:cors-check"],
+        "file": null
+    },
+    {
+        "request": "what are the mx records for my domain",
+        "answer": "page",
+        "ids": ["page:dns-lookup"],
+        "file": null
+    },
+    {
+        "request": "when does my ssl cert expire",
+        "answer": "page",
+        "ids": ["page:ssl-check"],
+        "file": null
+    },
+    {
+        "request": "who is the domain registered with and when does it expire",
+        "answer": "page",
+        "ids": ["page:whois-lookup"],
+        "file": null
+    },
+    {
+        "request": "how will my page look when i paste it on twitter",
+        "answer": "page",
+        "ids": ["page:og-preview"],
+        "file": null
+    },
+    {
+        "request": "is googlebot allowed to crawl my blog according to robots.txt",
+        "answer": "page",
+        "ids": ["page:robots-check"],
+        "file": null
+    },
+    {
+        "request": "list all the urls in my sitemap and find broken ones",
+        "answer": "page",
+        "ids": ["page:sitemap-check"],
+        "file": null
+    },
+    {
+        "request": "run this graphql query against our endpoint",
+        "answer": "page",
+        "ids": ["page:graphql-request"],
+        "file": "text"
+    },
+    {
+        "request": "get the schema from a graphql server",
+        "answer": "page",
+        "ids": ["page:graphql-request"],
+        "file": null
+    },
+    {
+        "request": "grade my website security headers",
+        "answer": "page",
+        "ids": ["page:headers-security"],
+        "file": null
+    },
+    {
+        "request": "read the rss feed from a news site",
+        "answer": "page",
+        "ids": ["page:rss-url"],
+        "file": null
+    },
+    {
+        "request": "whats my screen resolution and pixel ratio",
+        "answer": "page",
+        "ids": ["page:developer-browser"],
+        "file": null
+    },
+    {
+        "request": "what keycode does the key i press send",
+        "answer": "page",
+        "ids": ["page:developer-keyboard"],
+        "file": null
+    },
+    {
+        "request": "countdown to new years",
+        "answer": "page",
+        "ids": ["page:utility-countdown"],
+        "file": null
+    },
+    {
+        "request": "start a pomodoro",
+        "answer": "page",
+        "ids": ["page:utility-pomodoro"],
+        "file": null
+    },
+    {
+        "request": "what bitrate and sample rate is this mp3",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-inspector"],
+        "file": "audio"
+    },
+    {
+        "request": "transcribe this recording",
+        "answer": "page",
+        "ids": ["page:media-workflow-transcribe"],
+        "file": "audio"
+    },
+    {
+        "request": "draw the waveform of this audio as svg",
+        "answer": "page",
+        "ids": ["page:media-workflow-waveform"],
+        "file": "audio"
+    },
+    {
+        "request": "cut the first 10 seconds off this audio",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-trim"],
+        "file": "audio"
+    },
+    {
+        "request": "how long is this video and what resolution",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-metadata"],
+        "file": "video"
+    },
+    {
+        "request": "grab a frame from the video at 00:42",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-frames"],
+        "file": "video"
+    },
+    {
+        "request": "make a thumbnail grid of my video",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-thumbnails"],
+        "file": "video"
+    },
+    {
+        "request": "turn this clip into a gif",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-to-gif"],
+        "file": "video"
+    },
+    {
+        "request": "show a spectrogram of this sound",
+        "answer": "page",
+        "ids": ["page:media-workflow-spectrogram"],
+        "file": "audio"
+    },
+    {
+        "request": "rip the audio out of this video",
+        "answer": "page",
+        "ids": ["page:media-workflow-extract-audio"],
+        "file": "video"
+    },
+    {
+        "request": "this audio is way too quiet, make it louder",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-volume"],
+        "file": "audio"
+    },
+    {
+        "request": "add a fade out to the end of the song",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-fade"],
+        "file": "audio"
+    },
+    {
+        "request": "trim the video to just the middle part",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-trim"],
+        "file": "video"
+    },
+    {
+        "request": "crop this video to vertical 9:16",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-crop"],
+        "file": "video"
+    },
+    {
+        "request": "video is 200mb, make it smaller so i can email it",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-compress"],
+        "file": "video"
+    },
+    {
+        "request": "resize video to 720p",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-resize"],
+        "file": "video"
+    },
+    {
+        "request": "remove sound from video",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-mute"],
+        "file": "video"
+    },
+    {
+        "request": "record my screen",
+        "answer": "page",
+        "ids": ["page:media-workflow-screen-recorder"],
+        "file": null
+    },
+    {
+        "request": "record a video of myself with my webcam",
+        "answer": "page",
+        "ids": ["page:media-workflow-webcam-recorder"],
+        "file": null
+    },
+    {
+        "request": "record a voice memo",
+        "answer": "page",
+        "ids": ["page:media-workflow-voice-recorder"],
+        "file": null
+    },
+    {
+        "request": "speed up this audio 1.5x",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-speed"],
+        "file": "audio"
+    },
+    {
+        "request": "change the bpm of this track but keep the pitch the same",
+        "answer": "page",
+        "ids": ["page:media-workflow-tempo"],
+        "file": "audio"
+    },
+    {
+        "request": "pitch this song up 2 semitones",
+        "answer": "page",
+        "ids": ["page:media-workflow-pitch"],
+        "file": "audio"
+    },
+    {
+        "request": "play this audio backwards",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-reverse"],
+        "file": "audio"
+    },
+    {
+        "request": "normalize the levels on this recording",
+        "answer": "page",
+        "ids": ["page:media-workflow-normalize"],
+        "file": "audio"
+    },
+    {
+        "request": "cut out the silent parts of my lecture recording",
+        "answer": "page",
+        "ids": ["page:media-workflow-remove-silence"],
+        "file": "audio"
+    },
+    {
+        "request": "convert stereo to mono",
+        "answer": "page",
+        "ids": ["page:media-workflow-channels"],
+        "file": "audio"
+    },
+    {
+        "request": "convert this m4a to wav",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-to-wav"],
+        "file": "audio"
+    },
+    {
+        "request": "join these audio clips into one",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-join"],
+        "file": "audio"
+    },
+    {
+        "request": "my phone video is sideways, rotate it",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-rotate"],
+        "file": "video"
+    },
+    {
+        "request": "make this video play 2x faster",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-speed"],
+        "file": "video"
+    },
+    {
+        "request": "convert webm to mp4",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-convert"],
+        "file": "video"
+    },
+    {
+        "request": "what kind of file is this really, extension is missing",
+        "answer": "page",
+        "ids": ["page:file-type"],
+        "file": null
+    },
+    {
+        "request": "open this in a hex viewer",
+        "answer": "page",
+        "ids": ["page:file-hex"],
+        "file": null
+    },
+    {
+        "request": "are these two files exactly the same byte for byte",
+        "answer": "page",
+        "ids": ["page:file-compare"],
+        "file": null
+    },
+    {
+        "request": "zip these files up",
+        "answer": "page",
+        "ids": ["page:zip-create"],
+        "file": null
+    },
+    {
+        "request": "unzip this",
+        "answer": "page",
+        "ids": ["page:zip-extract"],
+        "file": null
+    },
+    {
+        "request": "whats inside this zip without unpacking it",
+        "answer": "page",
+        "ids": ["page:zip-browse"],
+        "file": null
+    },
+    {
+        "request": "which folders are taking up the most space",
+        "answer": "page",
+        "ids": ["page:file-sizes"],
+        "file": null
+    },
+    {
+        "request": "give me a breakdown of the file types in this folder",
+        "answer": "page",
+        "ids": ["page:file-folder"],
+        "file": null
+    },
+    {
+        "request": "find duplicate files in my photos folder",
+        "answer": "page",
+        "ids": ["page:file-duplicates"],
+        "file": null
+    },
+    {
+        "request": "rename all these files to photo_001, photo_002 etc",
+        "answer": "page",
+        "ids": ["page:file-rename"],
+        "file": null
+    },
+    {
+        "request": "make a contact sheet of all these photos with filenames",
+        "answer": "page",
+        "ids": ["page:image-contact-sheet"],
+        "file": "image"
+    },
+    {
+        "request": "preview this ttf font",
+        "answer": "page",
+        "ids": ["page:design-font-preview"],
+        "file": null
+    },
+    {
+        "request": "convert svg to png at 512px",
+        "answer": "page",
+        "ids": ["page:design-svg-to-png"],
+        "file": "image"
+    },
+    {
+        "request": "pack these icons into a sprite sheet with css",
+        "answer": "page",
+        "ids": ["page:design-sprite-sheet"],
+        "file": "image"
+    },
+    {
+        "request": "design a social media post with my photo and a headline",
+        "answer": "page",
+        "ids": ["page:social-image-maker"],
+        "file": "image"
+    },
+    {
+        "request": "make an instagram post 1080x1080",
+        "answer": "page",
+        "ids": ["page:social-instagram-post"],
+        "file": "image"
+    },
+    {
+        "request": "instagram story image with safe zones",
+        "answer": "page",
+        "ids": ["page:social-instagram-story"],
+        "file": "image"
+    },
+    {
+        "request": "make an image for a tweet",
+        "answer": "page",
+        "ids": ["page:social-x-post"],
+        "file": "image"
+    },
+    {
+        "request": "twitter header banner",
+        "answer": "page",
+        "ids": ["page:social-x-header"],
+        "file": "image"
+    },
+    {
+        "request": "linkedin post image",
+        "answer": "page",
+        "ids": ["page:social-linkedin-post"],
+        "file": "image"
+    },
+    {
+        "request": "i need a linkedin cover banner",
+        "answer": "page",
+        "ids": ["page:social-linkedin-banner"],
+        "file": "image"
+    },
+    {
+        "request": "make a youtube thumbnail with big text",
+        "answer": "page",
+        "ids": ["page:social-youtube-thumbnail"],
+        "file": "image"
+    },
+    {
+        "request": "youtube channel art",
+        "answer": "page",
+        "ids": ["page:social-youtube-banner"],
+        "file": "image"
+    },
+    {
+        "request": "create an og image for my blog post",
+        "answer": "page",
+        "ids": ["page:social-open-graph"],
+        "file": null
+    },
+    {
+        "request": "make a meme with this pic",
+        "answer": "page",
+        "ids": ["page:social-meme"],
+        "file": "image"
+    },
+    {
+        "request": "sha256 checksum of this iso",
+        "answer": "page",
+        "ids": ["page:hash-file"],
+        "file": null
+    },
+    {
+        "request": "password protect this file",
+        "answer": "page",
+        "ids": ["page:aes-file-encrypt"],
+        "file": null
+    },
+    {
+        "request": "decrypt the file i encrypted here earlier",
+        "answer": "page",
+        "ids": ["page:aes-file-decrypt"],
+        "file": null
+    },
+    {
+        "request": "remove author and metadata from this pdf",
+        "answer": "page",
+        "ids": ["page:pdf-metadata"],
+        "file": "pdf"
+    },
+    {
+        "request": "black out some names in this pdf",
+        "answer": "page",
+        "ids": ["page:pdf-redact"],
+        "file": "pdf"
+    },
+    {
+        "request": "remove the password from this pdf",
+        "answer": "page",
+        "ids": ["page:pdf-unlock"],
+        "file": "pdf"
+    },
+    {
+        "request": "put a password on this pdf",
+        "answer": "page",
+        "ids": ["page:pdf-protect"],
+        "file": "pdf"
+    },
+    {
+        "request": "change the password on my pdf",
+        "answer": "page",
+        "ids": ["page:pdf-change-password"],
+        "file": "pdf"
+    },
+    {
+        "request": "stop people from printing or copying my pdf",
+        "answer": "page",
+        "ids": ["page:pdf-restrict"],
+        "file": "pdf"
+    },
+    {
+        "request": "markdown to word doc",
+        "answer": "page",
+        "ids": ["page:md-to-word"],
+        "file": "text"
+    },
+    {
+        "request": "convert this image to base64",
+        "answer": "page",
+        "ids": ["page:b64-from-file"],
+        "file": "image"
+    },
+    {
+        "request": "how many bcrypt rounds should i use, test the speed here",
+        "answer": "page",
+        "ids": ["page:password-cost"],
+        "file": null
+    },
+    {
+        "request": "scan this qr code",
+        "answer": "page",
+        "ids": ["page:qr-read"],
+        "file": "image"
+    },
+    {
+        "request": "group these customer comments by what theyre about",
+        "answer": "page",
+        "ids": ["page:text-meaning-group"],
+        "file": "text"
+    },
+    {
+        "request": "find lines that mean the same thing",
+        "answer": "page",
+        "ids": ["page:text-meaning-similar"],
+        "file": "text"
+    },
+    {
+        "request": "pull the key phrases from this article",
+        "answer": "page",
+        "ids": ["page:text-meaning-phrases"],
+        "file": "text"
+    },
+    {
+        "request": "html playground to test a snippet",
+        "answer": "page",
+        "ids": ["page:web-playground"],
+        "file": null
+    },
+    {
+        "request": "open a live editor with html css and js",
+        "answer": "page",
+        "ids": ["page:web-live"],
+        "file": null
+    },
+    {
+        "request": "optimize this svg",
+        "answer": "page",
+        "ids": ["page:svg-optimize"],
+        "file": "image"
+    },
+    {
+        "request": "show my svg on a dark background",
+        "answer": "page",
+        "ids": ["page:svg-preview"],
+        "file": "image"
+    },
+    {
+        "request": "load test my api with 1000 requests",
+        "answer": "page",
+        "ids": ["page:api-load"],
+        "file": null
+    },
+    {
+        "request": "connect to a websocket and send a message",
+        "answer": "page",
+        "ids": ["page:ws-test"],
+        "file": null
+    },
+    {
+        "request": "is my stun server working",
+        "answer": "page",
+        "ids": ["page:stun-check"],
+        "file": null
+    },
+    {
+        "request": "check my turn server credentials",
+        "answer": "page",
+        "ids": ["page:turn-check"],
+        "file": null
+    },
+    {
+        "request": "strip metadata from a bunch of photos",
+        "answer": "page",
+        "ids": ["page:image-metadata-clean"],
+        "file": "image"
+    },
+    {
+        "request": "remove metadata from video without reencoding",
+        "answer": "page",
+        "ids": ["page:video-clean"],
+        "file": "video"
+    },
+    {
+        "request": "run some javascript and show console output",
+        "answer": "page",
+        "ids": ["page:web-run-js"],
+        "file": "text"
+    },
+    {
+        "request": "stopwatch",
+        "answer": "page",
+        "ids": ["page:time-stopwatch"],
+        "file": null
+    },
+    {
+        "request": "open this .eml file",
+        "answer": "page",
+        "ids": ["page:mail-read"],
+        "file": null
+    },
+    {
+        "request": "turn this picture into ascii art",
+        "answer": "page",
+        "ids": ["page:image-to-ascii"],
+        "file": "image"
+    },
+    {
+        "request": "compile my latex to pdf",
+        "answer": "page",
+        "ids": ["page:latex-compile"],
+        "file": "text"
+    },
+    {
+        "request": "open a har file",
+        "answer": "page",
+        "ids": ["page:har-view"],
+        "file": null
+    },
+    {
+        "request": "can u shorten a link for me",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "is my shortened url still working or did it expire",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "revoke my short url, i have the owner token",
+        "answer": "page",
+        "ids": ["page:url-shorten"],
+        "file": null
+    },
+    {
+        "request": "share this log as a link that expires tomorrow with a password",
+        "answer": "page",
+        "ids": ["page:text-share"],
+        "file": "text"
+    },
+    {
+        "request": "hit this endpoint with a GET and tell me the status code",
+        "answer": "page",
+        "ids": ["page:api-request"],
+        "file": null
+    },
+    {
+        "request": "execute my curl for me pls",
+        "answer": "page",
+        "ids": ["page:curl-run"],
+        "file": "text"
+    },
+    {
+        "request": "give me a request bin",
+        "answer": "page",
+        "ids": ["page:webhook-inbox"],
+        "file": null
+    },
+    {
+        "request": "show me the requests that hit my test endpoint",
+        "answer": "page",
+        "ids": ["page:webhook-inbox"],
+        "file": null
+    },
+    {
+        "request": "test if my frontend origin can call this api cross origin",
+        "answer": "page",
+        "ids": ["page:cors-check"],
+        "file": null
+    },
+    {
+        "request": "dns lookup on example domain",
+        "answer": "page",
+        "ids": ["page:dns-lookup"],
+        "file": null
+    },
+    {
+        "request": "check if my site supports tls 1.3",
+        "answer": "page",
+        "ids": ["page:ssl-check"],
+        "file": null
+    },
+    {
+        "request": "whois for a domain i want to buy",
+        "answer": "page",
+        "ids": ["page:whois-lookup"],
+        "file": null
+    },
+    {
+        "request": "check my og tags",
+        "answer": "page",
+        "ids": ["page:og-preview"],
+        "file": null
+    },
+    {
+        "request": "fetch robots.txt from my site",
+        "answer": "page",
+        "ids": ["page:robots-check"],
+        "file": null
+    },
+    {
+        "request": "check my sitemap.xml for duplicates",
+        "answer": "page",
+        "ids": ["page:sitemap-check"],
+        "file": null
+    },
+    {
+        "request": "send a graphql query to the countries api",
+        "answer": "page",
+        "ids": ["page:graphql-request"],
+        "file": null
+    },
+    {
+        "request": "introspect this graphql api and give me the types",
+        "answer": "page",
+        "ids": ["page:graphql-request"],
+        "file": null
+    },
+    {
+        "request": "does my site have hsts and csp set up",
+        "answer": "page",
+        "ids": ["page:headers-security"],
+        "file": null
+    },
+    {
+        "request": "fetch this podcast feed and list the episodes",
+        "answer": "page",
+        "ids": ["page:rss-url"],
+        "file": null
+    },
+    {
+        "request": "what does my browser support",
+        "answer": "page",
+        "ids": ["page:developer-browser"],
+        "file": null
+    },
+    {
+        "request": "show me event.key and event.code when i type",
+        "answer": "page",
+        "ids": ["page:developer-keyboard"],
+        "file": null
+    },
+    {
+        "request": "how long until my birthday, live countdown please",
+        "answer": "page",
+        "ids": ["page:utility-countdown"],
+        "file": null
+    },
+    {
+        "request": "25 min focus timer with breaks",
+        "answer": "page",
+        "ids": ["page:utility-pomodoro"],
+        "file": null
+    },
+    {
+        "request": "show me the tags on this song",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-inspector"],
+        "file": "audio"
+    },
+    {
+        "request": "make subtitles for my video",
+        "answer": "page",
+        "ids": ["page:media-workflow-transcribe"],
+        "file": "video"
+    },
+    {
+        "request": "waveform png for my podcast episode",
+        "answer": "page",
+        "ids": ["page:media-workflow-waveform"],
+        "file": "audio"
+    },
+    {
+        "request": "trim this mp3 from 1:20 to 2:00",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-trim"],
+        "file": "audio"
+    },
+    {
+        "request": "video info please",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-metadata"],
+        "file": "video"
+    },
+    {
+        "request": "export every 5th second of this clip as images",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-frames"],
+        "file": "video"
+    },
+    {
+        "request": "contact sheet of frames from this mp4",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-thumbnails"],
+        "file": "video"
+    },
+    {
+        "request": "video to gif",
+        "answer": "page",
+        "ids": ["page:media-workflow-video-to-gif"],
+        "file": "video"
+    },
+    {
+        "request": "what frequency is that annoying hum in my recording",
+        "answer": "page",
+        "ids": ["page:media-workflow-spectrogram"],
+        "file": "audio"
+    },
+    {
+        "request": "i just want the soundtrack from this mp4 as wav",
+        "answer": "page",
+        "ids": ["page:media-workflow-extract-audio"],
+        "file": "video"
+    },
+    {
+        "request": "turn down the volume on this file",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-volume"],
+        "file": "audio"
+    },
+    {
+        "request": "fade in the first 3 secs",
+        "answer": "page",
+        "ids": ["page:media-workflow-audio-fade"],
+        "file": "audio"
+    },
+    {
+        "request": "translate this to spanish",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "how do you say good morning in japanese",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "translate this pdf into french",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "can you translate my resume to german",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "what does \"gracias\" mean",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "translate the text in this screenshot to english",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "english to hindi pls",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "translate subtitles of this video to portuguese",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "video"
+    },
+    {
+        "request": "write a cover letter for a junior dev job",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "rewrite this paragraph so it sounds more professional",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "make my email sound less rude",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "fix the grammar in this",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "write a poem about coffee",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "write a blog post about react hooks",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "help me write a linkedin bio",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "paraphrase this so it doesnt get flagged for plagiarism",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "write a tweet announcing our launch",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "draft a resignation letter",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "can you write me a short story about a robot",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "make this text funnier",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "write product descriptions for my shop",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "shorten this paragraph to 2 sentences, keep the meaning",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "proofread my essay",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "summarize this",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "tldr of this pdf please",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "give me the key points of this meeting transcript",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "summarise this article in 3 bullets",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "what is this document about",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "summarize this video",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "video"
+    },
+    {
+        "request": "sum up this podcast episode",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "audio"
+    },
+    {
+        "request": "can you read this report and tell me the conclusions",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "explain what this code does",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "write a python function to reverse a linked list",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "why does my react component render twice",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "fix this bug",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "convert this python code to javascript",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "write a sql query to get top 5 customers by revenue",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how do i center a div",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "review my pull request",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what is the difference between let and const",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "write unit tests for this function",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "refactor this class",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "build me a todo app in vue",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats a closure in js",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "explain big o notation",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "write a bash script to back up my home folder",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how do i undo my last git commit",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "who was the first president of the usa",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what is the capital of australia",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how far is the moon",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "when did ww2 end",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "why is the sky blue",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "if a train leaves at 3pm going 60mph and another leaves at 4pm going 80mph when does the second catch up",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "prove that root 2 is irrational",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what is the derivative of x^3 sin x",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "integrate e^x cos x dx",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "john is twice as old as mary was when john was as old as mary is now, how old are they",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how many bones are in the human body",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what is quantum computing",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "who won the world cup in 2022",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what is the meaning of life",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "explain photosynthesis simply",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how does a car engine work",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "a farmer has chickens and cows, 30 heads and 74 legs, how many cows",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what year was python created",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats the population of brazil",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "hi",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "hey there",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats up",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "can we just chat for a bit",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "hello how are you",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "thanks!",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats your name",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "tell me a joke",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "are you chatgpt",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "good morning",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "i am bored",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "do you like music",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "you are awesome",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "lol",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how is your day going?",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "how old are you",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "goodnight",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "book me a flight to london next friday",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats the weather tomorrow",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "will it rain in berlin this weekend",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "find me a cheap hotel in paris",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "order a pizza",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "buy a new keyboard on amazon for me",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "reserve a table for 2 at 8pm",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats the cheapest iphone 15 right now",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "book an uber to the airport",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "find concert tickets for taylor swift",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "is it hot in dubai right now",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "track my package",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "which of these laptops should i buy",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "whats the forecast for the week",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "send this to my boss by email",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "post this on my instagram",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "tweet this for me",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "upload this file to google drive",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "deploy my app to vercel",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "send this pdf to my printer",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "push my code to github",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "send a slack message to the team saying im late",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "upload this video to youtube",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "video"
+    },
+    {
+        "request": "add a meeting to my calendar for tomorrow at 10",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "email this invoice to my client",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "post this on linkedin",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "send a whatsapp message to my mom",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "publish my website",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "share this on facebook",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "upload this to my s3 bucket",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "create a jira ticket for this bug",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "fax this document",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "pdf"
+    },
+    {
+        "request": "add this song to my spotify playlist",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "audio"
+    },
+    {
+        "request": "generate an image of a cat in space",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "make me a logo for my startup",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "swap my face with this celebrity",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "who is this person",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "clone my voice",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "audio"
+    },
+    {
+        "request": "what song is this",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "audio"
+    },
+    {
+        "request": "make this photo look like a van gogh painting",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "what breed is this dog",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "generate a video of a sunset",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "read this text out loud",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "make an ai avatar of me",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "describe whats in this picture",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "compose background music for my video",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "animate this photo",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "who is speaking in this recording",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "audio"
+    },
+    {
+        "request": "identify this plant",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "dub this video into spanish",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "video"
+    },
+    {
+        "request": "make me look younger in this photo",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "add a person into this photo",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "open notepad",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "delete my downloads folder",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "shut down my pc",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "install node on my laptop",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "change my desktop wallpaper to this",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "image"
+    },
+    {
+        "request": "turn on dark mode on my computer",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "empty the recycle bin",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what apps are running on my computer",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "restart my wifi",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "take a screenshot of my desktop",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "move these files to my documents folder",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "update my drivers",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "set an alarm for 7am",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "increase my laptop brightness",
+        "answer": "not-offered",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "umm so my manager wants the quarterly report in plain english for the board and i have no idea how to word it, can you just write the whole thing for me",
+        "answer": "not-offered",
+        "ids": [],
+        "file": "text"
+    },
+    {
+        "request": "do it",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "hmm",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "asdf",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "make it better",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "fix it",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "help",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "?",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "ok",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "again",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "yes",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "this",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "idk",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "go",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "can you do the thing",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "same as before",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "qwerty",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "...",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "do the other one",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "what about this",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "try again",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "improve this",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "change it",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "hm ok so",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "continue",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "more",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "jkl;",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "do something",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "that one",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "redo",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    },
+    {
+        "request": "k",
+        "answer": "unknown",
+        "ids": [],
+        "file": null
+    }
+]

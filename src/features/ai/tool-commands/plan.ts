@@ -6,7 +6,14 @@
  * 93.0% (tool bench, kind bonus).
  */
 import type { Action } from '@/features/ai/file-commands/actions';
-import type { Step } from '@/features/ai/file-commands/plan';
+import { decide, type Cutoffs } from '@/features/ai/answers';
+import {
+    answerFields,
+    combine,
+    type Step,
+    withoutExamples,
+} from '@/features/ai/file-commands/plan';
+import { exampleScores } from '@/features/ai/request-examples';
 import { rerank, type Args } from '@/features/ai/file-commands/settings';
 import { rankByMeaning } from '@/features/ai/semantic-search';
 import { runEndpoint } from '@/features/api/endpoint';
@@ -28,6 +35,19 @@ const KIND_BONUS = 0.06;
  * 67.2% of the rest right first instead of 75.0% (docs/ai-workspace-e2e.md).
  */
 const FITS = 0.45;
+/**
+ * The answer kinds' cut-offs for text tools, with the example requests: chosen on the even half
+ * of the benches, checked on the odd half (docs/ai-request-understanding-plan.md, stage 1). Without
+ * the examples (their first minute or two) the scores are the descriptions' and FITS applies.
+ */
+export const TOOL_CUTOFFS: Cutoffs = {
+    fits: 0.6,
+    gap: 0,
+    low: 0.4,
+    pageGap: 0.05,
+    noneGap: 0.05,
+    none: 0.6,
+};
 
 export interface ToolRequest {
     /** What MiniLM ranks: the request words, or the whole message when the split is a guess. */
@@ -50,19 +70,17 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
     const byName = new Map(pool.map((a) => [a.name, a]));
     const detected = request.inputs[0] ? detect(request.inputs[0].trim()) : null;
     const kind = detected && detected !== 'text' ? detected : null;
-    const ranked = (
-        await rankByMeaning(
-            request.text,
-            pool.map((a) => ({ id: a.name, text: a.description })),
-        )
-    )
-        .map((hit) => ({
-            ...hit,
-            score: hit.score + (kind && byName.get(hit.id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0),
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, CANDIDATES);
+    const hits = await rankByMeaning(
+        request.text,
+        pool.map((a) => ({ id: a.name, text: a.description })),
+    );
+    const examples = await exampleScores(request.text);
+    const { ranked: all, evidence } = combine(hits, examples, (id) =>
+        kind && byName.get(id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0,
+    );
+    const ranked = all.slice(0, CANDIDATES);
     if (!ranked.length) return null;
+    const answer = decide(evidence, examples ? TOOL_CUTOFFS : withoutExamples(FITS));
     return {
         text: request.text,
         options: rerank(
@@ -71,7 +89,10 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
         )
             .slice(0, OPTIONS)
             .map(({ action, settings }) => ({ action, settings })),
-        fits: ranked[0].score >= FITS,
+        fits: answer === 'match',
+        answer,
+        evidence,
+        ...answerFields(answer, examples),
     };
 }
 

@@ -25,14 +25,21 @@ async function embed(texts: string[]) {
     return out.data as Float32Array;
 }
 
-/** The catalogue's vectors: read from this device's cache, or embedded once (~20 s) and cached. */
-async function indexFor(items: SearchItem[]) {
+/**
+ * Vectors for a list: read from this device's cache, or embedded once and cached (the catalogue
+ * ~20 s, the AI Workspace's examples longer). Each list keeps only its latest copy.
+ */
+async function indexFor(
+    items: SearchItem[],
+    name: 'search-index' | 'examples-index',
+    progress: (done: number, total: number) => void,
+) {
     const digest = await crypto.subtle.digest(
         'SHA-256',
         new TextEncoder().encode(SEARCH_MODEL + JSON.stringify(items)),
     );
     const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    const key = `/search-index/${hex}`; // a changed catalogue gets a new key
+    const key = `/${name}/${hex}`; // a changed list gets a new key
     const cache = await caches.open('devtools-search-index');
     const hit = await cache.match(key);
     if (hit) return new Float32Array(await hit.arrayBuffer());
@@ -41,9 +48,10 @@ async function indexFor(items: SearchItem[]) {
     const BATCH = 32;
     for (let i = 0; i < items.length; i += BATCH) {
         out.set(await embed(items.slice(i, i + BATCH).map((x) => x.text)), i * DIM);
-        post({ type: 'indexing', done: Math.min(i + BATCH, items.length), total: items.length });
+        progress(Math.min(i + BATCH, items.length), items.length);
     }
-    for (const old of await cache.keys()) await cache.delete(old);
+    for (const old of await cache.keys())
+        if (new URL(old.url).pathname.startsWith(`/${name}/`)) await cache.delete(old);
     await cache.put(key, new Response(out.buffer));
     return out;
 }
@@ -68,6 +76,7 @@ const dot = (a: Float32Array, b: Float32Array, offset = 0) => {
 
 let ids: string[] = [];
 let vectors = new Float32Array(0);
+let examples = new Float32Array(0);
 
 self.onmessage = async ({ data }: MessageEvent<WorkerIn>) => {
     try {
@@ -76,8 +85,22 @@ self.onmessage = async ({ data }: MessageEvent<WorkerIn>) => {
             post({ type: 'loaded' });
         } else if (data.type === 'index') {
             ids = data.items.map((x) => x.id);
-            vectors = await indexFor(data.items);
+            vectors = await indexFor(data.items, 'search-index', (done, total) =>
+                post({ type: 'indexing', done, total }),
+            );
             post({ type: 'indexed' });
+        } else if (data.type === 'examples') {
+            examples = await indexFor(data.items, 'examples-index', (done, total) =>
+                post({ type: 'examples-progress', done, total }),
+            );
+            post({ type: 'examples-ready' });
+        } else if (data.type === 'match') {
+            const q = await embed([data.text]);
+            const scores = new Float32Array(examples.length / DIM);
+            for (let row = 0; row < scores.length; row++) scores[row] = dot(q, examples, row * DIM);
+            self.postMessage({ type: 'scores', seq: data.seq, scores } satisfies WorkerOut, [
+                scores.buffer,
+            ]);
         } else if (data.type === 'embed') {
             const rows = await vectorsOf(data.texts);
             const flat = new Float32Array(rows.length * DIM);
