@@ -31,7 +31,8 @@
         "bench:catalogue": "node scripts/tool-bench-catalogue.mjs",
         "check:tool-settings": "node scripts/check-tool-settings.mjs",
         "check:tool-narrowing": "node scripts/check-tool-narrowing.mjs",
-        "check:tool-mixed": "node scripts/check-tool-mixed.mjs"
+        "check:tool-mixed": "node scripts/check-tool-mixed.mjs",
+        "ai:example-vectors": "node scripts/build-example-vectors.mjs"
     },
     "packageManager": "pnpm@10.34.9",
     "dependencies": {

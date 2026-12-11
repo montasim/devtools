@@ -468,7 +468,7 @@ export function ResultCard({
     }
     // A text result also offers what the tools' Download menu does: documents and images of it
     const formats =
-        message.text && message.text !== HIDDEN && !message.secret
+        message.text && message.text !== HIDDEN
             ? [
                   ...files,
                   ...textFormats({
@@ -483,7 +483,7 @@ export function ResultCard({
               ]
             : files;
     // The task's own view (its page's display part), else the page engine's view, else text
-    const ownView = !message.secret && message.data !== undefined && hasChatView(message.task);
+    const ownView = message.data !== undefined && hasChatView(message.task);
     const opens = from && canOpen(from) ? optionOf(from.steps[0], from.steps[0].chosen) : null;
     const download = useDownload();
     const labels = message.ran.map((name) => {
@@ -529,14 +529,9 @@ export function ResultCard({
                     className="h-72 w-full rounded-lg border border-slate-200 bg-white dark:border-white/10"
                 />
             )}
-            {message.secret && message.text !== HIDDEN && (
-                <p className="text-xs text-amber-700 dark:text-amber-300">
-                    Shown once: secrets aren’t saved in the chat. Copy it now.
-                </p>
-            )}
             {message.text === HIDDEN ? (
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Hidden: secrets aren’t kept in the chat history. Ask again for a new one.
+                    Hidden by an earlier version of the chat. Ask again to see it.
                 </p>
             ) : ownView ? (
                 <TaskChatView

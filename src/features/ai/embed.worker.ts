@@ -43,6 +43,10 @@ async function indexFor(
     const cache = await caches.open('devtools-search-index');
     const hit = await cache.match(key);
     if (hit) return new Float32Array(await hit.arrayBuffer());
+    if (name === 'examples-index') {
+        const shipped = await shippedVectors(hex, items.length);
+        if (shipped) return shipped;
+    }
 
     const out = new Float32Array(items.length * DIM);
     const BATCH = 32;
@@ -54,6 +58,27 @@ async function indexFor(
         if (new URL(old.url).pathname.startsWith(`/${name}/`)) await cache.delete(old);
     await cache.put(key, new Response(out.buffer));
     return out;
+}
+
+/**
+ * The examples' vectors as embedded at build time (scripts/build-example-vectors.mjs), when they
+ * are for this exact list; null otherwise, and the examples are embedded here instead.
+ */
+async function shippedVectors(hex: string, rows: number) {
+    try {
+        const response = await fetch('/ai/example-vectors.bin');
+        if (!response.ok) return null;
+        const bytes = await response.arrayBuffer();
+        const head = new DataView(bytes, 0, 40);
+        const digest = [...new Uint8Array(bytes, 0, 32)]
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        if (digest !== hex || head.getUint32(36, true) !== rows) return null;
+        const scale = head.getFloat32(32, true);
+        return Float32Array.from(new Int8Array(bytes, 40, rows * DIM), (v) => v * scale);
+    } catch {
+        return null;
+    }
 }
 
 /** Vectors of texts ranked on the fly (Library items), kept while the worker lives. */

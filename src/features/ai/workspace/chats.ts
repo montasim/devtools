@@ -50,7 +50,7 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           empty?: boolean;
           /** The text's code language (tool results). */
           language?: string;
-          /** It held a secret: shown once, never saved. */
+          /** It holds a secret (a password, a key). */
           secret?: boolean;
           /** Tool results: the tool page's own view of it (compare, table, tree, report…). */
           view?: ResultView;
@@ -117,77 +117,6 @@ export const listChats = async (): Promise<Chat[]> =>
 export const saveChat = (chat: Chat) => chatRequest('readwrite', (store) => store.put(chat));
 
 export const HIDDEN = '[hidden]';
-
-/**
- * The chat as it may be saved: secret results emptied, and every secret value (a password in a
- * request, a key setting, a password checked) replaced wherever it appears. The page keeps the
- * real values in memory only, so they are shown once and never stored (AGENTS.md: no secrets in a
- * save). secretKeys names an option's password settings, hidden whatever they hold (one being
- * typed in the card is saved at every key).
- */
-export function withoutSecrets(
-    chat: Chat,
-    secrets: ReadonlySet<string>,
-    secretKeys: (name: string) => readonly string[] = () => [],
-): Chat {
-    const values = [...secrets].filter((v) => v.length >= 3).sort((a, b) => b.length - a.length);
-    if (
-        !values.length &&
-        !chat.messages.some(
-            (m) =>
-                m.role === 'assistant' &&
-                ((m.kind === 'result' && m.secret) ||
-                    (m.kind === 'plan' &&
-                        m.steps.some((s) => s.options.some((o) => secretKeys(o.name).length)))),
-        )
-    )
-        return chat;
-    const hide = (text: string) => values.reduce((out, v) => out.split(v).join(HIDDEN), text);
-    return {
-        ...chat,
-        title: hide(chat.title),
-        messages: chat.messages.map((m): Message => {
-            if (m.role === 'user') return { ...m, text: hide(m.text) };
-            if (m.kind === 'note')
-                return { ...m, text: hide(m.text), awaiting: m.awaiting && hide(m.awaiting) };
-            if (m.kind === 'plan')
-                return {
-                    ...m,
-                    inputs: m.inputs?.map(hide),
-                    steps: m.steps.map((step) => ({
-                        ...step,
-                        text: hide(step.text),
-                        options: step.options.map((o) => ({
-                            ...o,
-                            settings: Object.fromEntries(
-                                Object.entries(o.settings).map(([k, v]) => [
-                                    k,
-                                    typeof v !== 'string'
-                                        ? v
-                                        : v && secretKeys(o.name).includes(k)
-                                          ? HIDDEN
-                                          : hide(v),
-                                ]),
-                            ),
-                        })),
-                    })),
-                };
-            return m.secret
-                ? { ...m, text: HIDDEN, files: [], view: undefined, data: undefined }
-                : {
-                      ...m,
-                      text: m.text && hide(m.text),
-                      // A view can't be partly hidden: one showing a secret isn't kept
-                      view: values.some((v) => JSON.stringify(m.view ?? '').includes(v))
-                          ? undefined
-                          : m.view,
-                      data: values.some((v) => JSON.stringify(m.data ?? '').includes(v))
-                          ? undefined
-                          : m.data,
-                  };
-        }),
-    };
-}
 
 export const removeChat = (id: string) => chatRequest('readwrite', (store) => store.delete(id));
 

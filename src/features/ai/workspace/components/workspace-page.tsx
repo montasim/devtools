@@ -15,21 +15,12 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
 import { rememberPick } from '@/features/ai/learnt-picks';
-import {
-    ACTION_BY_NAME,
-    acceptsFile,
-    secretKeysOf,
-    type Action,
-} from '@/features/ai/file-commands/actions';
+import { acceptsFile, secretKeysOf, type Action } from '@/features/ai/file-commands/actions';
 import type { Args } from '@/features/ai/file-commands/settings';
 import { labelOf, takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
 import { detect } from '@/features/ai/tool-commands/detect';
 import { runToolAction } from '@/features/ai/tool-commands/plan';
-import {
-    isToolName,
-    loadToolActions,
-    toolActionByName,
-} from '@/features/ai/tool-commands/tool-actions';
+import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
 import { checkRuntime, useModels } from '@/features/ai/models';
 import {
     checkSearchModel,
@@ -64,7 +55,6 @@ import {
     removeChat,
     saveChat,
     withMessages,
-    withoutSecrets,
     type Chat,
     type Message,
     type ReplyStats,
@@ -119,10 +109,6 @@ function pastedFile(text: string) {
 }
 /** An image, a PDF, or text for the tool tasks. */
 /** An option's password settings, by its action's name. */
-const secretKeysByName = (name: string) => {
-    const action = ACTION_BY_NAME.get(name) ?? toolActionByName(name);
-    return action ? secretKeysOf(action) : [];
-};
 const usable = (file: File) => takesRequests(file) || isTextFile(file);
 const when = (time: number) =>
     new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -215,11 +201,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         if (ready) prepareExamples();
     }, [ready]);
 
-    /** Keep the chat in memory and, unless told not to yet, save it without its secrets. */
+    /** Keep the chat in memory and, unless told not to yet, save it. */
     function commit(next: Chat, save = true) {
         store.current = [next, ...store.current.filter((c) => c.id !== next.id)];
         setChats(store.current);
-        if (save) void saveChat(withoutSecrets(next, secrets.current, secretKeysByName));
+        // Chats stay in this browser's storage, so they're kept whole, secrets included
+        if (save) void saveChat(next);
     }
     const get = (id: string) => store.current.find((c) => c.id === id);
     function append(id: string, ...added: Message[]) {
@@ -491,7 +478,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     secret: output.secret,
                     view: output.view,
                     task: output.task,
-                    data: output.secret ? undefined : output.data,
+                    data: output.data,
                     print: output.print,
                     stats: took(),
                 });
