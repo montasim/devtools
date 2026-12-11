@@ -164,6 +164,18 @@ No download, and nothing leaves the device.
     - nothing is stored for a secret task, for words that contain the input, or while the switch is off;
     - Clear empties the store.
 - **Existing checks:** `check-tool-mixed`, `check-tool-narrowing`, `check-tool-settings` and `check-model-bench` don't load the changed files, and their numbers are unchanged (the image/PDF guard is still 94.0%). The routing numbers are unchanged too: with nothing learnt, the planners skip the extra step.
+- **End-to-end bench, before and after** (`runE2E`, 5,564 cases, each run from a fresh page, since the order of earlier queries can flip near-ties):
+
+    | Proposed right                 | Before (bbe5680) | Branch, nothing learnt | Branch, 300 picks learnt |
+    | ------------------------------ | ---------------- | ---------------------- | ------------------------ |
+    | Text (5,025)                   | 2,788 (55.5%)    | 2,788 (55.5%)          | 2,871 (57.1%)            |
+    | Image/PDF single (418)         | 285 (68.2%)      | 289 (69.1%)            | 357 (85.4%)              |
+    | Image/PDF chain (30)           | 21               | 21                     | 22                       |
+    | Out of scope, nothing proposed | 33 + 50          | 33 + 50                | 33 + 50                  |
+    - **Nothing learnt:** the proposed task is the same for all 5,564 cases. The 5 outcomes that differ are image/PDF runs whose result differed (the chosen task was the same).
+    - **300 picks learnt:** 324 corrected requests were each picked twice, and the cap kept the newest 150 (all 80 image ones, about 70 text ones). That fixed 73 of 73 image cases and 94 text cases. 18 cases that were proposed right are now shown under "Or:" instead: 13 text, 5 image. Wrong tasks proposed: 295 text and 15 image, the same as before.
+    - **Speed:** routing a request it hasn't seen takes 10.2 ms median (p90 12.4) with nothing learnt and 11.6 ms (p90 14.9) with 300 picks. The whole bench took 695 s and 985 s in a hidden tab, where the timers are throttled.
+
 - **In the browser:**
     - the pick was still stored after a reload;
     - one pick put the task under "Or:", and a second pick made a third, reworded request propose it;
