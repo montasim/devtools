@@ -135,7 +135,19 @@ const pdfActions: Action[] = PDF_WORKFLOW_TASKS.map((task) => {
     };
 });
 
-export const ACTIONS: readonly Action[] = [...imageActions, ...pdfActions];
+// PDF tasks with a page of their own (not a pdf-workflow), run through the same engine
+const pdfPageActions: Action[] = [
+    {
+        name: 'pdf_remove_metadata',
+        task: 'pdf-metadata',
+        accept: '.pdf,application/pdf',
+        description: 'Remove PDF metadata: delete the author, title, software and XMP properties',
+        parameters: { type: 'object', properties: {}, required: [] },
+        defaults: {},
+    },
+];
+
+export const ACTIONS: readonly Action[] = [...imageActions, ...pdfActions, ...pdfPageActions];
 export const ACTION_BY_NAME = new Map(ACTIONS.map((a) => [a.name, a]));
 
 /** Does the action take this file? Same rule as a file input's accept list. */

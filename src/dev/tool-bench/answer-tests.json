@@ -541,8 +541,8 @@
     },
     {
         "request": "remove author and metadata from this pdf",
-        "answer": "page",
-        "ids": ["page:pdf-metadata"],
+        "answer": "match",
+        "ids": ["pdf_remove_metadata"],
         "file": "pdf"
     },
     {

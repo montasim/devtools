@@ -1733,7 +1733,7 @@
             "block printing and copying in a pdf document"
         ]
     },
-    "page:text-to-pdf": {
+    "tool:text/to-pdf": {
         "task": "text-to-pdf",
         "examples": [
             "convert text to pdf",
@@ -3488,7 +3488,7 @@
             "linkdin baner"
         ]
     },
-    "page:pdf-metadata": {
+    "pdf_remove_metadata": {
         "task": "pdf-metadata",
         "examples": [
             "remove metadata from pdf",
@@ -3505,7 +3505,7 @@
             "remvoe pdf metdata"
         ]
     },
-    "page:md-to-pdf": {
+    "tool:markdown/to-pdf": {
         "task": "md-to-pdf",
         "examples": [
             "convert markdown to pdf",

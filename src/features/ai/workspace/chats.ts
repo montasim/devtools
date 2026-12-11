@@ -53,6 +53,8 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           secret?: boolean;
           /** Tool results: the tool page's own view of it (compare, table, tree, report…). */
           view?: ResultView;
+          /** A page to print as PDF, as Markdown and Text to PDF print it. */
+          print?: string;
       }
     | {
           id: string;

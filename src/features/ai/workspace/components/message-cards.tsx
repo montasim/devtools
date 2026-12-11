@@ -5,6 +5,7 @@ import {
     File01Icon,
     Image01Icon,
     LinkSquare02Icon,
+    Pdf01Icon,
     TextIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -437,6 +438,20 @@ export function ResultCard({
         isDefault: index === 0,
         label: message.files.length > 1 ? file.name : downloadFile(file).label,
     }));
+    // Markdown and Text to PDF: the page they print, as their pages print it
+    if (message.print) {
+        const page = message.print;
+        files.push({
+            id: 'print-pdf',
+            group: 'Documents',
+            label: 'Print / Save as PDF',
+            hint: 'Open your browser’s print dialog',
+            icon: Pdf01Icon,
+            file: 'document.pdf',
+            isDefault: !files.length,
+            print: () => page,
+        });
+    }
     // A text result also offers what the tools' Download menu does: documents and images of it
     const formats =
         message.text && message.text !== HIDDEN && !message.secret
@@ -446,7 +461,11 @@ export function ResultCard({
                       text: message.text,
                       file: first?.name ?? 'result.txt',
                       title: message.summary,
-                  }).filter((format) => !files.length || format.id !== 'main'),
+                  }).filter(
+                      (format) =>
+                          (!files.length || format.id !== 'main') &&
+                          (!message.print || format.id !== 'pdf'),
+                  ),
               ]
             : files;
     const opens = from && canOpen(from) ? optionOf(from.steps[0], from.steps[0].chosen) : null;
@@ -486,6 +505,14 @@ export function ResultCard({
             </div>
             {first?.type.startsWith('image/') && <ImagePreview file={first} />}
             {first && isPdf(first) && <PdfPreview file={first} title="Result preview" />}
+            {!first && message.print && (
+                <iframe
+                    title="Print preview"
+                    sandbox=""
+                    srcDoc={message.print}
+                    className="h-72 w-full rounded-lg border border-slate-200 bg-white dark:border-white/10"
+                />
+            )}
             {message.secret && message.text !== HIDDEN && (
                 <p className="text-xs text-amber-700 dark:text-amber-300">
                     Shown once: secrets aren’t saved in the chat. Copy it now.

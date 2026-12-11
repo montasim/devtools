@@ -25,6 +25,8 @@ import {
     type RegexRunner,
     setRegexRunner,
 } from '@/features/utilities/regex';
+import { markdownPage } from '@/features/json/engine';
+import { makePlainPdf, supportsPlainPdf } from '@/features/pdf/plain-text-pdf';
 
 import { detect } from './detect';
 import { humanize, missingRequired, toOptions } from './params';
@@ -118,6 +120,8 @@ export interface ToolOutput {
     secret?: boolean;
     /** The tool page's own view of the result, shown the same way in the chat. */
     view?: ResultView;
+    /** A page to print as PDF (Markdown and Text to PDF, as their pages print it). */
+    print?: string;
 }
 
 /** Label: value lines for a result that has no text of its own (calculators, analyses). */
@@ -221,6 +225,18 @@ export async function runToolAction(
             language,
             secret,
         };
+    // Text and Markdown to PDF: the page's PDF file when its fonts cover the text, else its print page
+    if (result.printHtml !== undefined) {
+        const print = markdownPage(result.printHtml, { title: 'document' });
+        if (!result.plainPdf || !supportsPlainPdf(text))
+            return { summary: `${label} · ready to print`, files: [], print };
+        const pdf = await makePlainPdf(text);
+        return {
+            summary,
+            files: [new File([pdf], result.filename, { type: 'application/pdf' })],
+            print,
+        };
+    }
     const raw = e.raw?.(outcome.ran);
     const file = result.file
         ? new File([await (await fetch(result.file.dataUrl)).blob()], result.filename, {
