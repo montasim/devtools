@@ -224,8 +224,17 @@ export function indexExamples(items: SearchItem[]) {
 }
 
 /** The text's closeness to each example, in indexExamples' order; null until they are ready. */
-export function matchExamples(text: string): Promise<Float32Array | null> {
-    if (!worker || useExampleIndex.getState().status !== 'ready') return Promise.resolve(null);
+export async function matchExamples(text: string): Promise<Float32Array | null> {
+    // While they're being learnt (the first request), wait: answering without them is often wrong
+    if (useExampleIndex.getState().status === 'building')
+        await new Promise<void>((resolve) => {
+            const off = useExampleIndex.subscribe(({ status }) => {
+                if (status === 'building') return;
+                off();
+                resolve();
+            });
+        });
+    if (!worker || useExampleIndex.getState().status !== 'ready') return null;
     const id = ++seq;
     return new Promise((resolve) => {
         scoreWaits.set(id, resolve);

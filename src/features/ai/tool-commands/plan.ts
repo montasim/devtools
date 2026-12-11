@@ -97,8 +97,11 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
     const answer = decide(evidence, examples ? TOOL_CUTOFFS : withoutExamples(FITS));
     return {
         text: request.text,
+        // Settings come from the words, not the input inside them (a cron's "0" isn't a count)
         options: rerank(
-            request.text,
+            request.inputs[0] && request.text.includes(request.inputs[0])
+                ? request.text.replace(request.inputs[0], ' ')
+                : request.text,
             ranked.map((hit) => ({ action: byName.get(hit.id)!, score: hit.score })),
         )
             .slice(0, OPTIONS)

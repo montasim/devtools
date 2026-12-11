@@ -22,7 +22,7 @@ function wordy(s: string) {
 }
 /** A token that is data, not a word of the request. */
 const DATA_TOKEN =
-    /^(["'`[{(<#$@]|https?:|[\w.+-]+@\w|-?\d|[A-Z0-9_]{4,}$|[0-9a-f]{6,}$|.*[=;{}<>\\|/]|.*\.\w{2,}$|U\+)/;
+    /^(\*|["'`[{(<#$@]|https?:|[\w.+-]+@\w|-?\d|[A-Z0-9_]{4,}$|[0-9a-f]{6,}$|.*[=;{}<>\\|/]|.*\.\w{2,}$|U\+)/;
 
 const SETTING_VALUE =
     /^(-?\d[\d.,:x/-]*(px|em|rem|%|am|pm|ms|s|kb|mb|gb|t|z|[a-z]{0,3})?|#[0-9a-f]{3,8}|[\w.+-]+@[\w.-]+|[<>=^~]+\d.*)[?.!]?$/i;
@@ -81,6 +81,7 @@ for (const [message, want] of [
     ['what is a good name for a cat', ''],
     ['noise with seed 7', ''],
     ['add 6 months to 2025-08-31', ''],
+    ['next runs of the cron 0 9 * * 1-5', '0 9 * * 1-5'],
     ['check my json syntax for errors {"list": [1, 2,]}', '{"list": [1, 2,]}'],
 ] as const)
     console.assert(splitMessage(message).input === want, 'splitMessage', message);

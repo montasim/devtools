@@ -41,7 +41,11 @@ const UNITS: [RegExp, string][] = [
     [/^(s|secs?|seconds?)\b/, 's'],
     [/^(wide|width)\b/, 'width'],
     [/^(tall|high|height)\b/, 'height'],
+    [/^(years?|yrs?)\b/, 'year'],
+    [/^(months?|mos?)\b/, 'month'],
 ];
+/** Time units a number may carry into a setting that names none ("add 6 months"). */
+const SPANS = new Set(['year', 'month']);
 const paramUnit = (p: Param) => {
     const d = p.description;
     if (d.includes('(%)')) return '%';
@@ -51,6 +55,8 @@ const paramUnit = (p: Param) => {
     if (d.includes('DPI')) return 'dpi';
     if (d.includes('(ms)')) return 'ms';
     if (d.includes('seconds')) return 's';
+    if (/\(years?\b|^years\b/i.test(d)) return 'year';
+    if (/\(months?\)|^months?\b|\bmonths$/i.test(d)) return 'month';
     return '';
 };
 const STOP = new Set(
@@ -112,7 +118,12 @@ const words = (s: string) => s.toLowerCase().match(/[a-z]+/g) ?? [];
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const norm = (s: string) => s.toLowerCase().replace(/[-_]/g, ' ');
 
-const isHex = (p: Param) => p.description.includes('(hex)');
+const isHex = (p: Param) =>
+    p.type === 'string' &&
+    !p.enum &&
+    (p.description.includes('(hex)') ||
+        p.description.includes('#rrggbb') ||
+        /^(?:[\w ]+ )?(?:colou?r|background|fill)$/i.test(p.description));
 const isRange = (p: Param) => p.type === 'string' && !p.enum && p.description.startsWith('Pages');
 const isDate = (p: Param) => p.description.includes('YYYY-MM-DD');
 const isToggle = (p: Param) => !!p.enum && p.enum.length === 2 && p.enum.includes('On');
@@ -327,9 +338,18 @@ export function fillSettings(text: string, action: Action): Args {
         if (open(isHex).some(([k, p]) => near(k, p, m.index, end)))
             colors.push({ value: COLOR_HEX[m[1]], start: m.index, end });
     }
+    const isBackground = ([k, p]: [string, Param]) =>
+        /background|\bbg\b/i.test(`${k} ${p.description}`);
     for (const c of colors) {
         const fields = open(isHex);
-        const hit = fields.find(([k, p]) => near(k, p, c.start, c.end)) ?? fields[0];
+        // "#777 on #fff", "white text against black": the colour after "on" is the background
+        const behind = /\b(on|against|over|behind)\s+(?:an?\s+|the\s+)?$/.test(
+            free.slice(0, c.start),
+        );
+        const hit =
+            fields.find(([k, p]) => near(k, p, c.start, c.end)) ??
+            fields.find((f) => isBackground(f) === behind) ??
+            fields[0];
         if (!hit) break;
         args[hit[0]] = c.value;
         take(c.start, c.end);
@@ -607,15 +627,19 @@ export function fillSettings(text: string, action: Action): Args {
         open((p) => p.type === 'number').flatMap(([k, p]) => {
             let value = n.value;
             if (n.unit === 'deg' && counter && value > 0) value = -value;
-            if (value < (p.minimum ?? -Infinity) || value > (p.maximum ?? Infinity)) return [];
             const unit = paramUnit(p);
+            if (n.unit === 'year' && unit === 'month') value *= 12;
+            if (n.unit === 'month' && unit === 'year') value /= 12;
+            if (!Number.isInteger(value) && Number.isInteger(n.value)) return [];
+            if (value < (p.minimum ?? -Infinity) || value > (p.maximum ?? Infinity)) return [];
             const dimension = n.unit === 'width' || n.unit === 'height';
-            if (dimension ? k !== n.unit : n.unit && unit && n.unit !== unit) return [];
-            if (n.unit && !unit && !dimension) return [];
+            const span = SPANS.has(n.unit) && SPANS.has(unit);
+            if (dimension ? k !== n.unit : n.unit && unit && n.unit !== unit && !span) return [];
+            if (n.unit && !unit && !dimension && !SPANS.has(n.unit)) return [];
             const score =
                 2 * nextTo(k, p, n.start, n.end) +
                 (near(k, p, n.start, n.end) ? 2 : 0) +
-                (n.unit && n.unit === unit ? 1 : 0) +
+                (n.unit && (n.unit === unit || span) ? 1 : 0) +
                 (dimension ? 3 : 0);
             // A number nothing points at only fills the action's main setting (or, below, the next open one)
             return score > 0 || k === first ? [{ n, k, value, score }] : [];
