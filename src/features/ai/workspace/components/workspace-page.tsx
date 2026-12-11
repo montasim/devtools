@@ -683,19 +683,19 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     }}
                                 />
                             ) : (
-                                <ol className="mx-auto grid w-full max-w-3xl gap-4">
+                                <ol className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-4">
                                     {messages.map((message) => (
                                         <li
                                             key={message.id}
                                             className={cn(
-                                                'group sec-swap grid gap-2',
+                                                'group sec-swap grid min-w-0 grid-cols-1 gap-2',
                                                 message.role === 'user' && 'justify-items-end',
                                             )}
                                         >
                                             {message.role === 'user' ? (
                                                 <>
                                                     {message.text && (
-                                                        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm whitespace-pre-wrap text-white dark:bg-brand-500">
+                                                        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm whitespace-pre-wrap text-white [overflow-wrap:anywhere] dark:bg-brand-500">
                                                             {message.text}
                                                         </p>
                                                     )}
