@@ -15,6 +15,7 @@ export default defineConfig({
         { name: 'app', testMatch: 'check.spec.ts' },
         { name: 'self', testMatch: 'self.spec.ts' },
         { name: 'components', testMatch: 'components.spec.ts' },
+        { name: 'shell', testMatch: 'shell.spec.ts' },
     ],
     webServer: {
         command: 'pnpm exec vite dev --port 3199 --strictPort',

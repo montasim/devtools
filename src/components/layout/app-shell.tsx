@@ -10,10 +10,11 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { startClock } from '@/stores/clock-store';
-import { connectTheme } from '@/stores/theme-store';
+import { connectTheme, useThemeStore } from '@/stores/theme-store';
 import { openSearch, openShortcuts, useUiStore } from '@/stores/ui-store';
 
 import { SearchCommand } from './search-command';
+import { runShortcut, singleKeyAction, useSingleKeys } from './shortcuts';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { SiteHeader } from './site-header';
 import { ToolsSidebar } from './tools-sidebar';
@@ -24,7 +25,9 @@ const isTyping = (el: Element | null) =>
 /** Header, global dialogs (⌘K search, shortcuts), toasts and app-wide keyboard shortcuts. */
 export function AppShell({ children }: { children: ReactNode }) {
     const toolsNavigation = useRouterState({
-        select: ({ location }) => {
+        select: ({ location, matches }) => {
+            // Not found keeps the sidebar, so nobody is thrown out of the app
+            if (matches.some((m) => m.status === 'notFound')) return true;
             const path = location.pathname.replace(/\/$/, '');
             const [, section, tool] = path.split('/');
             return (
@@ -33,6 +36,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 path === '/ai-workspace' ||
                 path === '/mcp' ||
                 path === '/settings' ||
+                path.startsWith('/settings/') ||
+                path === '/api-keys' ||
                 section === 'games' ||
                 (section === 'browse' && isCollectionId(tool ?? '')) ||
                 (section === 'tools' && isToolId(tool ?? ''))
@@ -83,12 +88,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         };
     }, []);
 
+    const [singleKeys] = useSingleKeys();
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             const typing = isTyping(document.activeElement);
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            const mod = e.metaKey || e.ctrlKey;
+            const single = singleKeyAction(e);
+            if (mod && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 openSearch();
+            } else if (mod && e.shiftKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                useThemeStore.getState().toggle();
+            } else if (
+                single &&
+                singleKeys &&
+                !typing &&
+                !e.repeat &&
+                !document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]') &&
+                runShortcut(single)
+            ) {
+                e.preventDefault();
             } else if (!typing && e.key === '/') {
                 e.preventDefault();
                 openSearch();
@@ -99,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [singleKeys]);
 
     useEffect(() => {
         const onPaste = (event: ClipboardEvent) => {
@@ -125,14 +145,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex h-dvh overflow-hidden">
                 <a
                     href="#main"
-                    className="sr-only z-50 rounded-md bg-brand-600 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+                    className="sr-only z-50 rounded-md bg-brand px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
                 >
                     Skip to content
                 </a>
                 {toolsNavigation && <ToolsSidebar onSearch={openSearch} />}
                 <div
                     className={cn(
-                        '@container/workspace flex min-w-0 flex-1 flex-col',
+                        '@container/workspace flex min-w-0 flex-1 flex-col [--site-header-height:52px]',
                         toolsNavigation && 'lg:[--site-header-height:0px]',
                     )}
                 >

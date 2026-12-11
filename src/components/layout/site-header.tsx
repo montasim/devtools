@@ -1,77 +1,90 @@
-import { CAPPED_WIDTH } from './page-width';
-import { Search01Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, BookOpen01Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { Link } from '@tanstack/react-router';
 
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
 import { cn } from '@/lib/utils';
 
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
 import { SettingsButton } from './settings-button';
 import { ThemeToggle } from './theme';
-import { ToolsDrawer } from './tools-sidebar';
+import { ToolsDrawer, usePlace } from './tools-sidebar';
 import { useModKey } from './use-mod-key';
 
 interface SiteHeaderProps {
     onSearch: () => void;
+    /** Pages with the tools sidebar: on desktop the sidebar replaces this bar. */
     toolsNavigation?: boolean;
-    /** The page's content is capped; the header keeps the same width. */
+    /** Kept for callers; the bar is full width everywhere in the spec. */
     capped?: boolean;
 }
 
-/** The global header holds the logo and search, with the tools drawer on small workspace screens. */
-export function SiteHeader({ onSearch, toolsNavigation = false, capped = false }: SiteHeaderProps) {
+/**
+ * The spec's app bar (`.ab`, 52px). With the tools navigation (tablet and phone): the menu (left on
+ * tablets, right on phones), the logo, the trail, search, and Library on tools. Elsewhere: the
+ * logo and name, search, shortcuts, theme and settings.
+ */
+export function SiteHeader({ onSearch, toolsNavigation = false }: SiteHeaderProps) {
     const mod = useModKey();
-
+    const place = usePlace();
     return (
         <header
             className={cn(
-                'relative z-40 shrink-0 px-(--page-gutter) pt-(--page-gutter)',
+                'relative z-40 flex h-[52px] shrink-0 items-center gap-2 border-b border-line bg-surface px-3.5 text-[13px]',
                 toolsNavigation && 'lg:hidden',
             )}
         >
-            <div
-                className={cn(
-                    'relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-zinc-900',
-                    !toolsNavigation && 'md:h-14 md:py-0',
-                    capped && CAPPED_WIDTH,
-                )}
-            >
-                <span className="flex items-center gap-1">
-                    <Logo />
-                </span>
-
-                <div className="flex min-w-0 items-center justify-end gap-3">
-                    <button
-                        type="button"
-                        data-action="open-search"
-                        data-guide="app-search"
-                        onClick={onSearch}
-                        className="flex h-9 w-full max-w-xs min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
-                    >
-                        <HugeiconsIcon
-                            icon={Search01Icon}
-                            size={14}
-                            className="hint-scale shrink-0"
-                        />
-                        <span className="flex-1 truncate text-left">Search everything…</span>
-                        <kbd className="hidden rounded-sm border border-slate-200 bg-white px-1.5 text-[11px] font-medium sm:inline dark:border-white/10 dark:bg-zinc-900">
-                            {mod} K
-                        </kbd>
-                    </button>
-                    {toolsNavigation && <ToolsDrawer onSearch={onSearch} />}
-                    {!toolsNavigation && (
-                        <div className="flex shrink-0 items-center gap-1">
-                            <ShortcutsButton className="hidden sm:inline-flex" />
-                            <ThemeToggle />
-                            <SettingsButton />
-                        </div>
+            {toolsNavigation && <ToolsDrawer onSearch={onSearch} className="max-sm:order-last" />}
+            <Logo markOnly={toolsNavigation} />
+            {toolsNavigation && place.tool && (
+                <span className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-subtle sm:flex [&>svg]:size-[17px]">
+                    {place.group && (
+                        <>
+                            <span className="truncate">{place.group}</span>
+                            <HugeiconsIcon icon={ArrowRight01Icon} />
+                        </>
                     )}
+                    <b className="truncate font-semibold text-ink">{place.tool}</b>
+                </span>
+            )}
+            <button
+                type="button"
+                data-action="open-search"
+                data-guide="app-search"
+                onClick={onSearch}
+                className="ml-auto flex h-[34px] max-w-[420px] min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 text-subtle hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand [&>svg]:size-[17px] [&>svg]:shrink-0"
+            >
+                <HugeiconsIcon icon={Search01Icon} />
+                <span className="truncate">
+                    Search<span className="max-sm:hidden"> tools and files</span>
+                </span>
+                <Kbd className="ml-auto border-line-strong px-[5px] py-px">
+                    {mod.length > 1 ? `${mod} K` : `${mod}K`}
+                </Kbd>
+            </button>
+            {toolsNavigation ? (
+                // Library sits in the bar on tool workspaces only (tablets)
+                place.group && (
+                    <Button asChild variant="ghost" className="max-sm:hidden">
+                        <Link to="/library">
+                            <HugeiconsIcon icon={BookOpen01Icon} />
+                            Library
+                        </Link>
+                    </Button>
+                )
+            ) : (
+                <div className="flex shrink-0 items-center gap-1">
+                    <ShortcutsButton className="max-sm:hidden" />
+                    <ThemeToggle />
+                    <SettingsButton />
                 </div>
-                <div
-                    data-reading-progress
-                    className="pointer-events-none absolute -inset-px overflow-hidden rounded-xl"
-                />
-            </div>
+            )}
+            <div
+                data-reading-progress
+                className="pointer-events-none absolute inset-x-0 -bottom-px h-px overflow-hidden"
+            />
         </header>
     );
 }

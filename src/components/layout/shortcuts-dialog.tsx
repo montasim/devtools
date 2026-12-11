@@ -1,12 +1,16 @@
-import { Cancel01Icon, KeyboardIcon } from '@hugeicons/core-free-icons';
+import { KeyboardIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/ui/feedback';
+import { Kbd } from '@/components/ui/kbd';
+import { SectionLabel } from '@/components/ui/surface';
 import { openShortcuts } from '@/stores/ui-store';
 
-import { Keys } from './search-command';
-import { SHORTCUTS } from './shortcuts';
+import { SHORTCUT_GROUPS, useSingleKeys } from './shortcuts';
 import { useModKey } from './use-mod-key';
 
 export function ShortcutsButton({
@@ -25,11 +29,17 @@ export function ShortcutsButton({
             title="Keyboard shortcuts (?)"
             className={className}
         >
-            <HugeiconsIcon icon={KeyboardIcon} size={18} className="hint-scale" />
+            <HugeiconsIcon icon={KeyboardIcon} className="hint-scale" />
         </Button>
     );
 }
 
+/** A shortcut's keys as one key cap, the way the spec writes them (⌘ ⇧ C, Alt ↓ / ↑). */
+function keyText(keys: string[], mod: string) {
+    return keys.map((k) => (k === 'mod' ? mod : k === 'Shift' && mod === '⌘' ? '⇧' : k)).join(' ');
+}
+
+/** The spec's shortcut sheet: searchable, grouped by where the keys work. */
 export function ShortcutsDialog({
     open,
     onOpenChange,
@@ -38,33 +48,82 @@ export function ShortcutsDialog({
     onOpenChange: (o: boolean) => void;
 }) {
     const mod = useModKey();
+    const [singleKeys] = useSingleKeys();
+    const [query, setQuery] = useState('');
+    const q = query.trim().toLowerCase();
+    const groups = SHORTCUT_GROUPS.map(
+        ([group, list]) =>
+            [
+                group,
+                list.filter(
+                    (s) =>
+                        (singleKeys || !s.single) &&
+                        (!q ||
+                            s.label.toLowerCase().includes(q) ||
+                            keyText(s.keys, mod).toLowerCase().includes(q)),
+                ),
+            ] as const,
+    ).filter(([, list]) => list.length);
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog
+            open={open}
+            onOpenChange={(o) => {
+                if (!o) setQuery('');
+                onOpenChange(o);
+            }}
+        >
             <DialogContent
-                showClose={false}
                 data-shortcuts=""
                 aria-describedby={undefined}
-                className="w-[min(92vw,484px)] p-0"
+                className="grid gap-3 sm:w-[min(92vw,560px)]"
             >
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10">
-                    <DialogTitle>Keyboard shortcuts</DialogTitle>
-                    <DialogClose
-                        className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5"
-                        aria-label="Close"
+                <div className="flex items-center gap-2 pr-10">
+                    <DialogTitle className="text-base font-semibold">
+                        Keyboard shortcuts
+                    </DialogTitle>
+                    <Link
+                        to="/settings"
+                        onClick={() => onOpenChange(false)}
+                        className="ml-auto text-xs text-brand-ink hover:underline"
                     >
-                        <HugeiconsIcon icon={Cancel01Icon} size={16} />
-                    </DialogClose>
+                        Change in Settings
+                    </Link>
                 </div>
-                <dl className="divide-y divide-slate-100 px-5 py-2 text-sm dark:divide-white/5">
-                    {SHORTCUTS.map(([label, keys]) => (
-                        <div key={label} className="flex items-center justify-between py-2.5">
-                            <dt>{label}</dt>
-                            <dd>
-                                <Keys keys={keys.map((k) => (k === 'mod' ? mod : k))} />
-                            </dd>
-                        </div>
+                <label className="flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-[9px] text-[12.5px] focus-within:border-brand [&>svg]:size-[17px] [&>svg]:text-subtle">
+                    <HugeiconsIcon icon={Search01Icon} />
+                    <input
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search shortcuts"
+                        aria-label="Search shortcuts"
+                        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
+                    />
+                </label>
+                <div className="grid">
+                    {groups.map(([group, list]) => (
+                        <section key={group}>
+                            <SectionLabel className="px-0 pt-2 pb-0.5">{group}</SectionLabel>
+                            <dl>
+                                {list.map((s) => (
+                                    <div
+                                        key={s.label}
+                                        className="flex justify-between gap-2.5 py-1"
+                                    >
+                                        <dt>{s.label}</dt>
+                                        <dd>
+                                            <Kbd>{keyText(s.keys, mod)}</Kbd>
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
                     ))}
-                </dl>
+                    {!groups.length && (
+                        <EmptyState icon={<HugeiconsIcon icon={Search01Icon} />} title="No matches">
+                            No shortcut matches “{query.trim()}”. Try a word like copy or theme.
+                        </EmptyState>
+                    )}
+                </div>
             </DialogContent>
         </Dialog>
     );

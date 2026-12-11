@@ -5,6 +5,10 @@ import { cn } from '@/lib/utils';
 import { collectionLink } from '@/features/catalog/collections';
 import {
     ApiIcon,
+    Download01Icon,
+    HelpCircleIcon,
+    PanelLeftCloseIcon,
+    Share08Icon,
     ArrowRight02Icon,
     Clock01Icon,
     FolderLibraryIcon,
@@ -61,6 +65,9 @@ import { useLibrary } from '@/features/library/use-library';
 
 import { GAMES } from '@/features/games/games';
 import { useThemeStore } from '@/stores/theme-store';
+import { useUiStore } from '@/stores/ui-store';
+
+import { runShortcut } from './shortcuts';
 
 interface SearchCommandProps {
     open: boolean;
@@ -189,7 +196,7 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
     if (open !== wasOpen) {
         setWasOpen(open);
         if (open) {
-            setQ('');
+            setQ(useUiStore.getState().searchQuery);
             setJustOpened(true);
         }
     }
@@ -419,6 +426,29 @@ export function SearchCommand({ open, pasted, onOpenChange, onShowShortcuts }: S
                 kw: 'keys hotkeys help',
                 run: go(onShowShortcuts),
             },
+            // The single-key shortcuts as commands too: they press the page's own buttons once ⌘K closes
+            ...(
+                [
+                    ['download', 'Download the result', 'D', Download01Icon, 'save export file'],
+                    ['share', 'Copy a share link', 'L', Share08Icon, 'link send'],
+                    ['guide', 'Open the guide', 'H', HelpCircleIcon, 'help how tour'],
+                    [
+                        'toggle-sidebar',
+                        'Show or hide the sidebar',
+                        '[',
+                        PanelLeftCloseIcon,
+                        'menu navigation collapse',
+                    ],
+                ] as const
+            ).map(([action, title, key, icon, kw]): Entry => ({
+                id: `action-${action}`,
+                group: 'Pages & actions',
+                title,
+                sub: `Shortcut: ${key}`,
+                icon,
+                kw,
+                run: go(() => setTimeout(() => runShortcut(action), 0)),
+            })),
         ];
         return out.map((entry, index) => ({
             ...entry,

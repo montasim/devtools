@@ -495,7 +495,7 @@ export function GuideButton({ task, className }: { task: TaskId; className?: str
                 aria-label="Guide"
                 className={className}
             >
-                <HugeiconsIcon icon={HelpCircleIcon} size={14} className="nudge" />
+                <HugeiconsIcon icon={HelpCircleIcon} className="nudge" />
                 <span className="hidden sm:inline">Guide</span>
             </Button>
             <Panel

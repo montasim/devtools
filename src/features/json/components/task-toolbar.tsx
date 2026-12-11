@@ -1,14 +1,23 @@
 import {
+    ArrowDown01Icon,
     Bookmark01Icon,
     GitCompareIcon,
     Share08Icon,
+    Tick02Icon,
     Wrench01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { VDivider } from '@/components/ui/surface';
 import { Segmented } from '@/components/ui/segmented';
 import { AppTour, GuideButton } from '@/features/guide/guide';
 import { guideFor } from '@/features/guide/guides';
@@ -38,7 +47,10 @@ interface TaskToolbarProps {
 /** Per tool, the task its API tab was last opened from (pages remount the bar on each task). */
 const cameFrom = new Map<string, TaskId>();
 
-/** Guide and API on the left, session actions (Save / Share) and the Workspace · Compare switch on the right. */
+/**
+ * The spec's task bar (`.wh`): the tool's name opens its tasks; Guide, API, Save, Share and the
+ * Workspace · Compare switch on the right.
+ */
 export function TaskToolbar({
     task,
     lastTask,
@@ -86,110 +98,105 @@ export function TaskToolbar({
             {/* Nothing to offer (no guide, nothing to save, no Compare): no toolbar at all */}
             {(library || compareTask || guideFor(task)) && (
                 <section
-                    className={cn(
-                        'relative z-30 mx-(--page-gutter) mt-(--page-gutter) shrink-0 rounded-xl border border-slate-200 bg-white motion-safe:animate-[ws-fade_.4s_ease-out_both] dark:border-white/10 dark:bg-zinc-900',
-                    )}
+                    aria-label="Task bar"
+                    className="relative z-30 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 whitespace-nowrap"
                 >
-                    <div className="flex h-12 items-center gap-2 px-3 sm:px-4">
-                        {showHeading && <h1 className="sr-only">{tool.name} workspace</h1>}
-
-                        {/* How the page works (pages with a guide), and the tool's API */}
-                        {guideFor(task) && (
-                            <>
-                                <span data-guide="app-guide" className="shrink-0">
-                                    <GuideButton task={task} className="max-sm:w-8 max-sm:px-0" />
-                                </span>
-                                {apiTask && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        aria-pressed={task === apiTask}
-                                        onClick={() => onPick(backFromApi ?? apiTask)}
-                                        title={
-                                            backFromApi
-                                                ? `Back to ${TASKS[backFromApi].label}`
-                                                : TASKS[apiTask].description
-                                        }
-                                        className="shrink-0 max-sm:w-8 max-sm:px-0 aria-pressed:bg-brand-50 aria-pressed:font-semibold aria-pressed:text-brand-700 dark:aria-pressed:bg-brand-500/10 dark:aria-pressed:text-brand-300"
-                                    >
-                                        <HugeiconsIcon
-                                            icon={TASKS[apiTask].icon}
-                                            size={14}
-                                            className="nudge"
-                                        />
-                                        <span className="hidden sm:inline">
-                                            {TASKS[apiTask].label}
-                                        </span>
-                                    </Button>
-                                )}
-                            </>
-                        )}
-
-                        {/* Session actions: they act on the whole session (input + task + options), not just the result */}
-                        {library && (
-                            <div
-                                data-guide="app-save"
-                                className="ml-auto flex shrink-0 items-center gap-2"
+                    {showHeading && <h1 className="sr-only">{tool.name} workspace</h1>}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                type="button"
+                                title="Switch task"
+                                className="flex min-w-0 items-center gap-1 rounded-md text-sm font-semibold focus-visible:outline-2 focus-visible:outline-brand [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-subtle"
                             >
+                                <span className="truncate">{TASKS[task].label}</span>
+                                <HugeiconsIcon icon={ArrowDown01Icon} />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start">
+                            <DropdownMenuLabel>{tool.name}</DropdownMenuLabel>
+                            {toolOrder(tool.id).map((id) => (
+                                <DropdownMenuItem key={id} onSelect={() => onPick(id)}>
+                                    <HugeiconsIcon icon={TASKS[id].icon} />
+                                    <span className="flex-1">{TASKS[id].label}</span>
+                                    {id === task && (
+                                        <HugeiconsIcon icon={Tick02Icon} className="text-brand" />
+                                    )}
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <span className="flex-1" aria-hidden />
+
+                    {/* How the page works (pages with a guide), and the tool's API */}
+                    {guideFor(task) && (
+                        <>
+                            <span data-guide="app-guide" className="shrink-0">
+                                <GuideButton task={task} className="max-sm:w-8 max-sm:px-0" />
+                            </span>
+                            {apiTask && (
                                 <Button
-                                    size="sm"
-                                    onClick={onSave}
-                                    disabled={!canSave}
-                                    title={saveTitle}
-                                    aria-label="Save"
+                                    variant={task === apiTask ? 'selected' : 'ghost'}
+                                    aria-pressed={task === apiTask}
+                                    onClick={() => onPick(backFromApi ?? apiTask)}
+                                    title={
+                                        backFromApi
+                                            ? `Back to ${TASKS[backFromApi].label}`
+                                            : TASKS[apiTask].description
+                                    }
+                                    className="max-sm:w-8 max-sm:px-0"
+                                >
+                                    <HugeiconsIcon icon={TASKS[apiTask].icon} className="nudge" />
+                                    <span className="hidden sm:inline">{TASKS[apiTask].label}</span>
+                                </Button>
+                            )}
+                        </>
+                    )}
+
+                    {/* Session actions: they act on the whole session (input + task + options), not just the result */}
+                    {library && (
+                        <div data-guide="app-save" className="flex shrink-0 items-center gap-2">
+                            <Button
+                                onClick={onSave}
+                                disabled={!canSave}
+                                title={saveTitle}
+                                aria-label="Save"
+                                className="max-sm:w-8 max-sm:px-0"
+                            >
+                                <HugeiconsIcon icon={Bookmark01Icon} className="nudge nudge-lift" />
+                                <span className="hidden sm:inline">Save</span>
+                            </Button>
+                            {task !== 'text-share' && (
+                                <Button
+                                    onClick={onShare}
+                                    disabled={!canShare}
+                                    title={shareTitle}
+                                    aria-label="Share"
                                     className="max-sm:w-8 max-sm:px-0"
                                 >
                                     <HugeiconsIcon
-                                        icon={Bookmark01Icon}
-                                        size={14}
-                                        className="nudge nudge-lift"
+                                        icon={Share08Icon}
+                                        className="nudge nudge-share"
                                     />
-                                    <span className="hidden sm:inline">Save</span>
+                                    <span className="hidden sm:inline">Share</span>
                                 </Button>
-                                {task !== 'text-share' && (
-                                    <Button
-                                        size="sm"
-                                        onClick={onShare}
-                                        disabled={!canShare}
-                                        title={shareTitle}
-                                        aria-label="Share"
-                                        className="max-sm:w-8 max-sm:px-0"
-                                    >
-                                        <HugeiconsIcon
-                                            icon={Share08Icon}
-                                            size={14}
-                                            className="nudge nudge-share"
-                                        />
-                                        <span className="hidden sm:inline">Share</span>
-                                    </Button>
-                                )}
-                            </div>
-                        )}
-                        {/* Without Save / Share, the switch still sits at the right end */}
-                        {!library && <span className="ml-auto" aria-hidden />}
-                        {/* Divides Save / Share from the Workspace · Compare switch (none without Compare) */}
-                        {library && compareTask && (
-                            <span
-                                className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10"
-                                aria-hidden
-                            />
-                        )}
+                            )}
+                        </div>
+                    )}
 
-                        {/* Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences).
-                    Tools without Compare (Encode & decode) have no switch. */}
-                        {compareTask && (
+                    {/* Mode switch: Workspace (one input, many tasks) or Compare (two inputs, differences) */}
+                    {compareTask && (
+                        <>
+                            <VDivider />
                             <Segmented
                                 ariaLabel="Mode"
-                                variant="mode"
-                                // 32px with a border, like the buttons beside it
-                                className="h-8 border border-slate-200 dark:border-white/10"
-                                itemClassName="py-0"
+                                variant="spec"
                                 items={[
                                     {
                                         value: 'workspace',
                                         label: <span className="hidden md:inline">Workspace</span>,
                                         title: 'Workspace — one input, many tasks',
-                                        icon: <HugeiconsIcon icon={Wrench01Icon} size={14} />,
+                                        icon: <HugeiconsIcon icon={Wrench01Icon} />,
                                     },
                                     {
                                         value: 'compare',
@@ -198,7 +205,6 @@ export function TaskToolbar({
                                         icon: (
                                             <HugeiconsIcon
                                                 icon={GitCompareIcon}
-                                                size={14}
                                                 className="nudge nudge-spin"
                                             />
                                         ),
@@ -207,8 +213,8 @@ export function TaskToolbar({
                                 value={isCompare ? 'compare' : 'workspace'}
                                 onChange={(m) => onPick(m === 'compare' ? compareTask : lastTask)}
                             />
-                        )}
-                    </div>
+                        </>
+                    )}
                 </section>
             )}
         </>

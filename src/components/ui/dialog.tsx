@@ -23,10 +23,7 @@ function DialogOverlay({
     return (
         <DialogPrimitive.Overlay
             data-slot="dialog-overlay"
-            className={cn(
-                'fixed inset-0 z-50 bg-[rgb(2_6_23/0.55)] backdrop-blur-[2px]',
-                className,
-            )}
+            className={cn('fixed inset-0 z-50 bg-[rgb(15_23_42/.45)]', className)}
             {...props}
         />
     );
@@ -38,7 +35,7 @@ function DialogCloseX({ className }: { className?: string }) {
         <DialogPrimitive.Close
             data-slot="dialog-x"
             className={cn(
-                'absolute top-6 right-6 grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-white/5',
+                'absolute top-4 right-4 grid size-8 place-items-center rounded-lg text-subtle hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand [&_svg]:size-[17px]',
                 className,
             )}
             aria-label="Close"
@@ -49,7 +46,7 @@ function DialogCloseX({ className }: { className?: string }) {
 }
 
 /**
- * The prototype's <dialog>: rounded-2xl panel with p-6, springs up from slightly below and smaller,
+ * The spec's dialog (`.dlg`): 14px radius, p-4, 12% from the top; a bottom sheet on phones. It springs up from slightly below and smaller,
  * unblurring as it lands; its parts cascade in (app.css). `showClose={false}` when the dialog draws its
  * own ✕ (e.g. a header with a border, like Keyboard shortcuts).
  */
@@ -65,7 +62,7 @@ function DialogContent({
             <DialogPrimitive.Content
                 data-slot="dialog-content"
                 className={cn(
-                    'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2em-6px)] w-[min(92vw,506px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100',
+                    'fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-60px)] overflow-y-auto rounded-t-2xl border border-line-strong bg-surface p-4 text-[13px] text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/.45)] outline-none sm:inset-x-auto sm:top-[12%] sm:bottom-auto sm:left-1/2 sm:max-h-[84dvh] sm:w-[min(92vw,506px)] sm:-translate-x-1/2 sm:rounded-[14px]',
                     className,
                 )}
                 {...props}
