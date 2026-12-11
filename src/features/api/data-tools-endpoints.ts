@@ -6,6 +6,7 @@ import {
     FILTER_TYPES,
     NORMALIZATIONS,
     csvDefaults,
+    csvPreview,
     runCsvStudio,
     type CsvStudioOptions,
 } from '@/features/data-tools/csv-studio';
@@ -129,6 +130,8 @@ function csvResponse(task: CsvDataTask, input: string, options: CsvStudioOptions
     const file = json ? 'report.json' : sql ? 'inserts.sql' : tsv ? 'table.tsv' : 'table.csv';
     return {
         response,
+        // The chat shows the page's result from this (its first rows, not the whole text)
+        data: { task, ...csvPreview(result, 200), output: '', sourceHeaders: [] },
         ...emit(
             text,
             json ? 'json' : sql ? 'sql' : 'csv',

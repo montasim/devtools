@@ -116,7 +116,11 @@ export function everydayEndpoints(tool: EverydaySpec[0]): Endpoint[] {
                 run: (options) => {
                     const calculated = runUtility(slug, options as UtilityValues);
                     const output = utilityText(calculated);
-                    return carrying(output, slug + '.txt', { output, csv: utilityCsv(calculated) });
+                    return carrying(output, slug + '.txt', {
+                        output,
+                        csv: utilityCsv(calculated),
+                        result: calculated,
+                    });
                 },
                 shape: (ran) => ({ output: dataOf<Calculation>(ran).output }),
                 example: {

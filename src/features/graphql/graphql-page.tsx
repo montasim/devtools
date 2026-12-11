@@ -8,13 +8,15 @@ import { Button } from '@/components/ui/button';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { TaskId } from '@/features/json/tasks/registry';
+import { useHandedInput } from '@/features/library/paste-input';
 import {
     activePairs,
     emptyPair,
     type Pair,
     PairEditor,
 } from '@/features/network/components/kv-editor';
-import { Band, Fact, Muted } from '@/features/network/components/facts';
+import { Band } from '@/features/network/components/facts';
+import { Problems } from './graphql-problems';
 import { sendRequest } from '@/features/network/network.functions';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import {
@@ -51,6 +53,7 @@ const dropFile = (set: (v: string) => void) => (file: File) => {
 /** Format or Minify: the query on the left, the result on the right as you type. */
 function Rewrite({ minify, operation }: { minify: boolean; operation: Operation }) {
     const [query, setQuery] = usePreference('graphql.query', '');
+    useHandedInput(operation.initialInput, query, setQuery);
     const { run, clear, result, error } = operation;
     useEffect(() => {
         if (!query.trim()) return clear();
@@ -130,50 +133,11 @@ function Rewrite({ minify, operation }: { minify: boolean; operation: Operation 
     );
 }
 
-function Problems({ v }: { v: GqlValidation }) {
-    return (
-        <div className="sec-cascade">
-            <Fact
-                label={v.against === 'schema' ? 'Against the schema' : 'Syntax'}
-                level={v.valid ? 'good' : 'bad'}
-            >
-                <p className="text-sm font-medium">
-                    {v.valid
-                        ? v.against === 'schema'
-                            ? 'Valid: every field, argument and variable checks out.'
-                            : 'The syntax is right. Add a schema to check the fields too.'
-                        : `${v.problems.length} problem${v.problems.length === 1 ? '' : 's'}`}
-                </p>
-                {v.summary && (
-                    <Muted>
-                        {[
-                            ...v.summary.operations.map((o) => `${o.kind} ${o.name}`),
-                            ...v.summary.fragments.map((f) => `fragment ${f}`),
-                        ].join(' · ')}
-                    </Muted>
-                )}
-            </Fact>
-            {v.problems.map((p, i) => (
-                <div
-                    key={i}
-                    className="sec-row border-b border-slate-100 px-4 py-2 dark:border-white/5"
-                >
-                    {p.line && (
-                        <p className="font-mono text-xs text-slate-500">
-                            Line {p.line}, column {p.col}
-                        </p>
-                    )}
-                    <p className="text-sm text-rose-800 dark:text-rose-200">{p.message}</p>
-                </div>
-            ))}
-        </div>
-    );
-}
-
 /** Validate: the query and, under it, an optional schema; what's wrong on the right. */
 function Validate({ operation }: { operation: Operation }) {
     const [query, setQuery] = usePreference('graphql.query', '');
     const [schema, setSchema] = usePreference('graphql.schema', '');
+    useHandedInput(operation.initialInput, query, setQuery);
     const [checked, setChecked] = useState<{ v: GqlValidation | null; error: string }>({
         v: null,
         error: '',
