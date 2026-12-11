@@ -6,7 +6,7 @@
 import type { Step } from '@/features/ai/file-commands/plan';
 import { planRequest } from '@/features/ai/file-commands/plan';
 import { planToolRequest, type ToolRequest } from '@/features/ai/tool-commands/plan';
-import { splitMessage } from '@/features/ai/tool-commands/split';
+import { splitMessage, splitPair } from '@/features/ai/tool-commands/split';
 
 /** Text the tool tasks take: a pasted input, a text file, or a tool's result. */
 export const isTextFile = (file: Pick<File, 'name' | 'type'>) =>
@@ -42,20 +42,24 @@ export async function routeMessage(
         return { kind: 'files', files: media, steps: await planRequest(request, media[0]) };
     // Text typed in this message, else attached or pasted as a file, else the last result
     const split = attached.length ? undefined : splitMessage(request);
-    const tools: ToolRoute = split?.input
-        ? {
-              // A guessed split routes on the whole message (docs/ai-workspace-tools-plan.md)
-              text: split.how === 'trailing' ? request : split.request,
-              inputs: [split.input],
-              typed: true,
-              guessed: split.how === 'trailing',
-          }
-        : files.length
+    // "compare A with B": both typed in the message, for a compare task
+    const pair = attached.length ? null : splitPair(request);
+    const tools: ToolRoute = pair
+        ? { text: pair.request, inputs: pair.inputs, typed: true }
+        : split?.input
           ? {
-                text: request,
-                inputs: await Promise.all(files.map((file) => file.text())),
-                inherited: !attached.length,
+                // A guessed split routes on the whole message (docs/ai-workspace-tools-plan.md)
+                text: split.how === 'trailing' ? request : split.request,
+                inputs: [split.input],
+                typed: true,
+                guessed: split.how === 'trailing',
             }
-          : { text: request, inputs: [] };
+          : files.length
+            ? {
+                  text: request,
+                  inputs: await Promise.all(files.map((file) => file.text())),
+                  inherited: !attached.length,
+              }
+            : { text: request, inputs: [] };
     return { kind: 'tools', request: tools, step: await planToolRequest(tools) };
 }

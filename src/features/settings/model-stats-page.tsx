@@ -51,6 +51,25 @@ const seconds = (ms: number) =>
           ? `${(ms / 1000).toFixed(1)} s`
           : `${(ms / 60_000).toFixed(1)} min`;
 
+function Hero({ model }: { model: StatsModel }) {
+    return (
+        <PageHero
+            eyebrow={
+                <Link
+                    to="/settings"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
+                >
+                    <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
+                    On-device AI models
+                </Link>
+            }
+            title={statsModelName(model)}
+            lede={`${credit(model)} · how often it runs, for how long and where. Tokens are the pieces of text a text model reads or writes. Counted on this device only; what you typed is never kept.`}
+            art={<EmptyArt icon={MODEL_ICONS[model]} />}
+        />
+    );
+}
+
 /** /settings/models/<model>: what one on-device model did on this device, counts only. */
 export function ModelStatsPage({ model }: { model: StatsModel }) {
     const stats = useModelStats((s) => s.models[model]);
@@ -65,20 +84,7 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-x-clip overflow-y-auto">
             <div data-enter-group className="space-y-3">
-                <PageHero
-                    eyebrow={
-                        <Link
-                            to="/settings"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
-                        >
-                            <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
-                            On-device AI models
-                        </Link>
-                    }
-                    title={statsModelName(model)}
-                    lede={`${credit(model)} · everything here is counted on this device, and what you typed is never kept.`}
-                    art={<EmptyArt icon={MODEL_ICONS[model]} />}
-                />
+                <Hero model={model} />
                 <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="At a glance">
                     <Stat
                         icon={PlayIcon}
@@ -323,5 +329,40 @@ function HourHeatMap({ hours, unit }: { hours: (readonly [number, number])[]; un
                 </table>
             </div>
         </figure>
+    );
+}
+
+/** The page while its code loads: the real header, then boxes at the page's sizes. */
+export function ModelStatsSkeleton({ model }: { model: StatsModel }) {
+    const [now] = useState(() => Date.now());
+    const box = cn(CARD, 'grid content-start gap-3');
+    return (
+        <main id="main" className="page-scroll min-h-0 flex-1 overflow-x-clip overflow-y-auto">
+            <div className="space-y-3">
+                <Hero model={model} />
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className={cn(box, 'h-[108px]')}>
+                            <span className="sk h-3 w-20 rounded-full" />
+                            <span className="sk h-7 w-16 rounded-md" />
+                            <span className="sk h-3 w-28 max-w-full rounded-full" />
+                        </div>
+                    ))}
+                </div>
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+                    <div className={cn(box, 'h-[205px]')}>
+                        <span className="sk h-3.5 w-24 rounded-full" />
+                        <span className="sk h-28 w-full rounded-lg" />
+                    </div>
+                    <div className={cn(box, 'h-[194px] lg:h-[205px]')}>
+                        <span className="sk h-3.5 w-28 rounded-full" />
+                        <span className="sk size-32 rounded-full" />
+                    </div>
+                </div>
+                {/* The heat maps size their cells to the width: the empty grids hold their place */}
+                <HourHeatMap hours={[]} unit="run" />
+                <DayHeatMap counts={new Map()} now={now} unit="run" title="All-time use" />
+            </div>
+        </main>
     );
 }

@@ -1220,7 +1220,11 @@
             "change image to shades of gray",
             "b&w filter for a picture",
             "greyscal image",
-            "strip the colour out of this photo"
+            "strip the colour out of this photo",
+            "convert image to black and white",
+            "make it black and white",
+            "make this black and white",
+            "a black and white version of this photo"
         ]
     },
     "image_emboss": {
@@ -3348,7 +3352,12 @@
             "i have a pdf article and want it as editable markdown notes",
             "how do i convert a pdf to markdown?",
             "get markdown out of a pdf with headings",
-            "pdf to markdwon"
+            "pdf to markdwon",
+            "extract the text from this pdf",
+            "get the text out of a pdf",
+            "pdf to text",
+            "copy all the text in my pdf",
+            "read the words in this pdf"
         ]
     },
     "page:media-workflow-audio-inspector": {
@@ -10385,7 +10394,6 @@
     "image_threshold": {
         "task": "image-workflow-threshold",
         "examples": [
-            "convert image to black and white",
             "black and white threshold",
             "make my image pure black and white",
             "can u threshold this picture",

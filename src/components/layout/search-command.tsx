@@ -142,21 +142,18 @@ function score(e: Entry, words: string[]) {
     return s;
 }
 
-/** Highlights the first match of each typed word (2+ letters). */
+/** Highlights the first match of each typed word (2+ letters), from the start of a word ("for" not in "platform"). */
 function Marked({ text, words }: { text: string; words: string[] }) {
     const ranges: [number, number][] = [];
     const lower = text.toLowerCase();
     for (const w of words) {
         if (w.length < 2) continue;
-        let from = 0;
-        for (;;) {
-            const i = lower.indexOf(w, from);
-            if (i < 0) break;
+        for (const m of lower.matchAll(new RegExp(`(?<![a-z0-9])${reEsc(w)}`, 'g'))) {
+            const i = m.index;
             if (!ranges.some(([a, b]) => i < b && i + w.length > a)) {
                 ranges.push([i, i + w.length]);
                 break;
             }
-            from = i + 1;
         }
     }
     if (!ranges.length) return <>{text}</>;

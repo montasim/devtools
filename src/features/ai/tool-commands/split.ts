@@ -71,7 +71,35 @@ export function splitMessage(message: string): Split {
     };
 }
 
+const unquote = (s: string) => {
+    const m = /^(["“'`])([\s\S]*)(["”'`])$/.exec(s.trim());
+    return m ? m[2] : s.trim();
+};
+/** A side of a comparison that is data: quoted, or JSON, XML, a URL… (not "last year"). */
+const dataSide = (s: string) =>
+    /^["“'`][\s\S]*["”'`]$/.test(s.trim()) || detect(s.trim()) !== 'text';
+
+/**
+ * "compare A with B", "diff A and B", "what changed between A and B": the two inputs a compare
+ * task takes, when both sides are data. null otherwise.
+ */
+export function splitPair(message: string): { request: string; inputs: [string, string] } | null {
+    const m =
+        /^(.*?\b(?:compare|diff|differences?|changed|different)\b(?:\s+between)?)\s+([\s\S]+?)\s+(?:with|and|to|against|vs\.?|versus)\s+([\s\S]+?)[\s?.!]*$/i.exec(
+            message.trim(),
+        );
+    if (!m || !dataSide(m[2]) || !dataSide(m[3])) return null;
+    return { request: m[1].trim(), inputs: [unquote(m[2]), unquote(m[3])] };
+}
+
 // Self-check
+for (const [message, want] of [
+    ['compare {"a":1} with {"a":2}', '{"a":1}|{"a":2}'],
+    ['diff "hello world" and "hello there"', 'hello world|hello there'],
+    ['what changed between <a>1</a> and <a>2</a>?', '<a>1</a>|<a>2</a>'],
+    ['compare prices with last year', ''],
+] as const)
+    console.assert((splitPair(message)?.inputs.join('|') ?? '') === want, 'splitPair', message);
 for (const [message, want] of [
     ['format this json\n\n{"a": 1}', '{"a": 1}'],
     ['{"a": 1}\n\nformat this json', '{"a": 1}'],

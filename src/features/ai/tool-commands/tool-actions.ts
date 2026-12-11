@@ -193,10 +193,15 @@ export function toolPool(
     { inherited = false, anyKind = false } = {},
 ) {
     const kind = inputs.length ? detect(inputs[0]) : null;
+    // Two texts: the compare tasks for their kind (two JSON documents → JSON compare), else all
+    if (inputs.length >= 2) {
+        const pairs = actions.filter(({ tool }) => tool!.endpoint.pair);
+        const own = pairs.filter(({ tool }) => kind !== null && tool!.kinds.has(kind));
+        return own.length ? own : pairs;
+    }
     return actions.filter(({ tool }) => {
         const t = tool!;
         const takesNone = t.endpoint.input === 'none' || Boolean(t.endpoint.optionalInput);
-        if (inputs.length >= 2) return Boolean(t.endpoint.pair);
         if (t.endpoint.pair) return false;
         // A web lookup named without its address ("when does my ssl cert expire"): the card asks
         if (kind === null) return takesNone || t.server || Boolean(t.asksText);

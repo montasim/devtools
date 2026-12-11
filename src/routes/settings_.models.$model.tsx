@@ -2,7 +2,11 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import type { StatsModel } from '@/features/ai/model-stats';
 import { MODEL_IDS } from '@/features/ai/models';
-import { ModelStatsPage, statsModelName } from '@/features/settings/model-stats-page';
+import {
+    ModelStatsPage,
+    ModelStatsSkeleton,
+    statsModelName,
+} from '@/features/settings/model-stats-page';
 
 const isModel = (id: string): id is StatsModel =>
     id === 'search' || (MODEL_IDS as string[]).includes(id);
@@ -21,6 +25,9 @@ export const Route = createFileRoute('/settings_/models/$model')({
             { name: 'robots', content: 'noindex' },
         ],
     }),
+    pendingComponent: function Pending() {
+        return <ModelStatsSkeleton model={Route.useParams().model as StatsModel} />;
+    },
     component: function Stats() {
         const { model } = Route.useParams();
         return <ModelStatsPage model={model as StatsModel} />;

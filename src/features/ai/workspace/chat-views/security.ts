@@ -9,6 +9,8 @@ const strength = lazy(() => import('@/features/security/components/strength-resu
 const samples = lazy(() => import('@/features/security/components/sample-tiles'));
 const document = lazy(() => import('@/features/business/document-preview'));
 const audio = lazy(() => import('@/features/media/media-preview'));
+const secretView = (name: 'TotpSetupView' | 'ShortLinkView' | 'AsnView') =>
+    lazy(() => import('./secret-views').then((m) => ({ default: m[name] })));
 
 /** Chat result views for the security tools: `task: lazy(() => import(…))`, a component that the page uses too. */
 export const VIEWS: ChatViews = {
@@ -23,6 +25,9 @@ export const VIEWS: ChatViews = {
             default: m.CertificateChatView,
         })),
     ),
+    'totp-setup': secretView('TotpSetupView'),
+    'url-shorten': secretView('ShortLinkView'),
+    'asn-inspect': secretView('AsnView'),
     // Business documents: the page's printable preview
     ...Object.fromEntries(DOCUMENT_TASKS.map((task) => [task, document])),
     // Audio generators: the page's player

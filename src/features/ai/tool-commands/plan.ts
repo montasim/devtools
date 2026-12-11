@@ -143,14 +143,28 @@ function rowsOf(result: object, depth = 0): string {
         .join('\n');
 }
 
-const extensionOf = (mime: string) =>
-    mime.includes('svg')
-        ? 'svg'
-        : mime.includes('png')
-          ? 'png'
-          : mime.includes('json')
-            ? 'json'
-            : 'txt';
+/** A file extension for a MIME type: "audio/wav" → wav, "audio/mpeg" → mp3, "text/plain" → txt. */
+export function extensionOf(mime: string) {
+    const sub = mime.split(';')[0].split('/')[1]?.toLowerCase() ?? '';
+    if (sub.includes('svg')) return 'svg';
+    if (sub.includes('json')) return 'json';
+    const known: Record<string, string> = {
+        mpeg: 'mp3',
+        'x-wav': 'wav',
+        wave: 'wav',
+        plain: 'txt',
+        jpeg: 'jpg',
+    };
+    return known[sub] ?? (/^[a-z0-9]+$/.test(sub) ? sub : 'txt');
+}
+console.assert(
+    extensionOf('audio/wav') === 'wav' &&
+        extensionOf('audio/mpeg') === 'mp3' &&
+        extensionOf('image/svg+xml') === 'svg' &&
+        extensionOf('text/plain;charset=utf-8') === 'txt' &&
+        extensionOf('application/x-thing') === 'txt',
+    'extensionOf',
+);
 
 /**
  * The Regex tester's pattern work in a worker, ended after the API's time limit (counted once the
@@ -230,17 +244,12 @@ export async function runToolAction(
     }
     const result = outcome.ran.result;
     const language = result.view.kind === 'code' ? result.view.language : undefined;
-    const text = result.copy ?? rowsOf(outcome.result);
+    // A short link's owner token is its only way to be revoked: shown with the link
+    const text =
+        secret && 'ownerToken' in outcome.result
+            ? rowsOf(outcome.result)
+            : (result.copy ?? rowsOf(outcome.result));
     const summary = result.meta ? `${label} · ${result.meta}` : label;
-    // A short link's owner token is its only way to be revoked: shown with it, once
-    if (secret)
-        return {
-            summary,
-            files: [],
-            text: 'ownerToken' in outcome.result ? rowsOf(outcome.result) : text,
-            language,
-            secret,
-        };
     // Text and Markdown to PDF: the page's PDF file when its fonts cover the text, else its print page
     if (result.printHtml !== undefined) {
         const print = markdownPage(result.printHtml, { title: 'document' });
@@ -271,6 +280,7 @@ export async function runToolAction(
         text: file.type.startsWith('image/') ? undefined : text,
         language,
         view: file.type.startsWith('image/') ? undefined : result.view,
+        secret,
         task: e.task,
         data: keepable((result as { data?: unknown }).data ?? outcome.result),
     };

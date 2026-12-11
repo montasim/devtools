@@ -14,7 +14,7 @@ import type { Operation } from '@/features/security/components/security-workspac
 
 import ConversionWorkspace from './conversion-workspace';
 
-function AsnTree({ nodes }: { nodes: AsnNode[] }) {
+export function AsnTree({ nodes }: { nodes: AsnNode[] }) {
     return (
         <ul className="space-y-1 pl-3">
             {nodes.map((node) => (
