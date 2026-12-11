@@ -42,7 +42,7 @@ export function Card({ label, children }: { label: string; children: ReactNode }
         <section
             aria-label={label}
             data-enter
-            className="relative flex h-full min-h-[360px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900"
+            className="relative flex h-full min-h-[360px] min-w-0 flex-col overflow-hidden bg-surface"
         >
             {children}
         </section>
@@ -215,10 +215,8 @@ export function Panel({
             data-workspace-panel
             data-guide={guide}
             className={cn(
-                'flex min-w-0 flex-col overflow-hidden bg-white dark:bg-zinc-900',
-                fullScreen
-                    ? 'fixed inset-0 z-40'
-                    : 'rounded-xl border border-slate-200 shadow-soft dark:border-white/10',
+                'flex min-w-0 flex-col overflow-hidden bg-surface',
+                fullScreen ? 'fixed inset-0 z-40' : 'border border-line',
                 fill && 'min-h-0 flex-1',
             )}
         >
@@ -416,7 +414,7 @@ export function TextPane({
     return (
         <div
             className={cn(
-                'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900',
+                'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface',
                 className,
             )}
         >
