@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Copy01Icon, DatabaseIcon, Search01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { DatabaseIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import wordList from '@legacy/passphrase/utils/wordlist.json';
@@ -19,12 +19,13 @@ import { PaneDivider } from '@/features/json/components/editor-panel';
 import { BOX, FIELD } from '@/features/json/components/quick-input';
 import { StatCard } from '@/features/json/components/result/stat-card';
 import { useVirtualRows } from '@/features/json/components/result/use-virtual-rows';
-import { useCopy } from '@/hooks/use-copy';
+import { useHandedInput } from '@/features/library/paste-input';
 import { cn } from '@/lib/utils';
 
 import { PASSWORD_LENGTHS, passwordCategory, sampleMatches, WORD_LENGTHS } from '../checks';
 import type { Operation, Report } from './security-workspace';
 import { Bar, BarSelect, Card, DownloadAction, Empty } from './security-ui';
+import { Distribution, Tile } from './sample-tiles';
 
 const letterChoices = [
     { value: 'all', label: 'All letters' },
@@ -32,72 +33,6 @@ const letterChoices = [
 ];
 /** Every tile row is this tall (tile + gap), so the list can be virtualized without measuring. */
 const ROW = 64;
-
-function Distribution({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-    const max = Math.max(1, ...data.map(({ value }) => value));
-    return (
-        <section className="min-w-0 space-y-2">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            {data.map(({ name, value }) => (
-                <div
-                    key={name}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(40px,1fr)_auto] items-center gap-2 text-xs"
-                >
-                    <span>{name}</span>
-                    <meter aria-label={name} min={0} max={max} value={value} className="w-full" />
-                    <span className="text-right font-mono tabular-nums">
-                        {value.toLocaleString('en-US')}
-                    </span>
-                </div>
-            ))}
-        </section>
-    );
-}
-
-/** One entry: the whole tile copies it, with a tick for a moment. Common passwords show their rank. */
-function Tile({ value, rank, meta }: { value: string; rank?: number; meta: string }) {
-    const { copy, copied } = useCopy();
-    return (
-        <button
-            type="button"
-            title={`Copy “${value}” · ${meta}`}
-            onClick={() => void copy(value, `Copied “${value}”`)}
-            className={cn(
-                'sec-tile group flex h-[52px] min-w-0 items-center gap-2.5 rounded-lg border px-3 text-left',
-                copied
-                    ? 'border-brand-300 bg-brand-50 dark:border-brand-500/40 dark:bg-brand-500/10'
-                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-white/20',
-            )}
-        >
-            <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-sm text-slate-900 dark:text-slate-100">
-                    {value}
-                </span>
-                <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
-                    {copied ? 'Copied' : meta}
-                </span>
-            </span>
-            {/* The corner shows the rank; hovering swaps it for the copy icon, copying for a tick */}
-            <span className="grid shrink-0 place-items-end self-start pt-0.5 *:col-start-1 *:row-start-1">
-                {rank !== undefined && !copied && (
-                    <span className="font-mono text-[10px] text-slate-400 tabular-nums transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0">
-                        #{rank.toLocaleString('en-US')}
-                    </span>
-                )}
-                <HugeiconsIcon
-                    icon={copied ? Tick02Icon : Copy01Icon}
-                    size={14}
-                    className={cn(
-                        'transition-opacity',
-                        copied
-                            ? 'sec-pop text-brand-600 dark:text-brand-400'
-                            : 'text-slate-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
-                    )}
-                />
-            </span>
-        </button>
-    );
-}
 
 /** The matches as tiles, 2–6 to a row by width; only the rows in view are on the page. */
 function TileGrid({
@@ -202,6 +137,7 @@ function listReport(
 
 export default function SampleData({ words, operation }: { words: boolean; operation: Operation }) {
     const [search, setSearch] = useState('');
+    useHandedInput(operation.initialInput, search, setSearch);
     const query = useDeferredValue(search.trim().toLowerCase());
     const [length, setLength] = useState('all');
     const [letter, setLetter] = useState('all');

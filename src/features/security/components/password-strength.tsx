@@ -1,19 +1,11 @@
-import {
-    AlertCircleIcon,
-    Cancel01Icon,
-    CheckmarkCircle02Icon,
-    Shield01Icon,
-    Tick02Icon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState } from 'react';
 
-import { StatCard, SuccessBanner } from '@/features/json/components/result/stat-card';
-import { cn } from '@/lib/utils';
+import { useHandedInput } from '@/features/library/paste-input';
 
 import { analysePassword as analyse } from '../checks';
 import type { Operation, Report } from './security-workspace';
 import { Bar, Card, Empty, Motion, SecretBox } from './security-ui';
+import { StrengthResult } from './strength-result';
 
 /**
  * What Save / Share keep: the verdict, the numbers and every check — never the password itself,
@@ -49,7 +41,8 @@ function strengthReport(password: string): Report {
 /** Strength checker: type in the bar, the score and every check update below. Nothing is sent anywhere. */
 export default function PasswordStrength({ operation }: { operation: Operation }) {
     const [password, setPassword] = useState('');
-    const { strength, unique, checks, passed, entropy, weak } = analyse(password);
+    // Open in tool (AI Workspace) hands the password over in memory
+    useHandedInput(operation.initialInput, password, setPassword);
     const { publish } = operation;
     // Save / Share follow the report as you type (nothing to keep while the box is empty)
     useEffect(() => {
@@ -75,70 +68,7 @@ export default function PasswordStrength({ operation }: { operation: Operation }
                         sent anywhere.
                     </Empty>
                 ) : (
-                    <div
-                        aria-live="polite"
-                        className="grid items-start gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-                    >
-                        <div className="sec-cascade grid gap-4">
-                            {/* A new verdict settles in */}
-                            <div key={strength.label} className="sec-swap">
-                                <SuccessBanner
-                                    title={strength.label}
-                                    body={`${strength.score + 1} of 5 · ${passed} of ${checks.length} checks passed${weak ? ' · try a longer password with more kinds of characters' : ''}`}
-                                    icon={weak ? AlertCircleIcon : CheckmarkCircle02Icon}
-                                    tone={weak ? 'rose' : 'brand'}
-                                />
-                            </div>
-                            <div className="grid grid-cols-5 gap-1.5" aria-hidden>
-                                {[0, 1, 2, 3, 4].map((step) => (
-                                    <span
-                                        key={step}
-                                        className={cn(
-                                            'sec-seg h-2 rounded-full',
-                                            step > strength.score
-                                                ? 'bg-slate-200 dark:bg-white/10'
-                                                : weak
-                                                  ? 'bg-rose-500'
-                                                  : strength.score === 2
-                                                    ? 'bg-amber-500'
-                                                    : 'bg-brand-500',
-                                        )}
-                                    />
-                                ))}
-                            </div>
-                            <div className="grid grid-cols-3 gap-3">
-                                <StatCard
-                                    label="Length"
-                                    value={password.length}
-                                    icon={Shield01Icon}
-                                />
-                                <StatCard label="Unique" value={unique} icon={Shield01Icon} />
-                                <StatCard
-                                    label="Entropy"
-                                    value={`${entropy} bits`}
-                                    icon={Shield01Icon}
-                                />
-                            </div>
-                        </div>
-                        <ul className="sec-cascade divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm dark:divide-white/10 dark:border-white/10">
-                            {checks.map(([label, ok]) => (
-                                <li key={label} className="flex items-center gap-3 px-4 py-2.5">
-                                    <HugeiconsIcon
-                                        key={String(ok)}
-                                        icon={ok ? Tick02Icon : Cancel01Icon}
-                                        size={16}
-                                        className={
-                                            ok
-                                                ? 'sec-pop text-brand-600 dark:text-brand-400'
-                                                : 'sec-pop text-rose-500 dark:text-rose-400'
-                                        }
-                                    />
-                                    <span className="flex-1">{label}</span>
-                                    <span className="sr-only">{ok ? 'Pass' : 'Fail'}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    <StrengthResult analysis={analyse(password)} length={password.length} />
                 )}
             </Motion>
         </Card>

@@ -28,6 +28,7 @@ import {
     type Item,
 } from './document';
 import { documentHtml, documentPdf, supportsBusinessPdf } from './document-format';
+import { DocumentPreview } from './document-preview';
 import {
     documentKind,
     documentSpec,
@@ -408,11 +409,10 @@ export default function BusinessDocumentPage({
                         motionKey={text}
                         className="flex min-h-0 flex-1 flex-col bg-slate-50 p-3 sm:p-4 dark:bg-zinc-950"
                     >
-                        <iframe
+                        <DocumentPreview
                             title={spec.title + ' preview'}
-                            sandbox=""
-                            srcDoc={html}
-                            className="min-h-80 w-full flex-1 rounded-lg border border-slate-200 bg-white dark:border-white/10"
+                            html={html}
+                            className="min-h-80 flex-1"
                         />
                     </Motion>
                 ) : (

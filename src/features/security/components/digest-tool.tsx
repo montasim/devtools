@@ -7,6 +7,7 @@ import {
     HMAC_ALGORITHMS,
 } from '@legacy/hash/utils/hash-operations';
 import { ImportDialog, readUtf8File } from '@/features/json/components/import-dialog';
+import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ResultValue, resultDividers, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
 import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
@@ -50,6 +51,8 @@ export default function DigestTool({ hmac, operation }: { hmac: boolean; operati
         set(value);
     };
     const changeText = change(setText);
+    // Open in tool (AI Workspace): the message only, never the HMAC key
+    useHandedInput(operation.initialInput, text, changeText);
     return (
         <div data-enter-group className={SPLIT}>
             <TextPane
