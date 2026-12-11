@@ -36,5 +36,6 @@ export type WorkerOut =
     | { type: 'vectors'; seq: number; vectors: Float32Array }
     | { type: 'examples-progress'; done: number; total: number }
     | { type: 'examples-ready' }
-    | { type: 'scores'; seq: number; scores: Float32Array }
+    /** `tokens`: how many the model read from the text. */
+    | { type: 'scores'; seq: number; scores: Float32Array; tokens: number }
     | { type: 'error'; message: string };
