@@ -120,7 +120,7 @@ A new page that only works on local files can be exempt in the same way: say so 
 
 **Exception: Email reader** opens EML and Outlook MSG files locally. It has no REST API or Library entry for messages and attachments.
 
-**Exception: on-device AI tasks.** Background removal, upscaling, portrait blur, image OCR, speech to text and the text-by-meaning tasks run models in the browser and keep files and text on the device. They have no REST API; the image and media ones have no Library or Share payload, and the text ones save their result like other text tools.
+**Exception: on-device AI tasks.** Background removal, upscaling, portrait blur, image OCR, speech to text, translation and the text-by-meaning tasks run models in the browser and keep files and text on the device. They have no REST API; the image and media ones have no Library or Share payload, and the text ones save their result like other text tools.
 
 **Exception: the HAR viewer** works with HAR files opened on the user's device. Raw captures can
 contain credentials, bodies and private URLs. It exports a timing-only copy locally and has no API.

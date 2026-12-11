@@ -53,8 +53,10 @@ self.onmessage = async ({ data }: MessageEvent<ModelWorkerIn>) => {
         if (data.type === 'load') return post({ type: 'done', seq, result: null });
         const input = data.input instanceof Blob ? await RawImage.fromBlob(data.input) : data.input;
         const result = plain(await run(input, data.options));
-        // Speech models write text: count its tokens (image models have none)
-        const text = (result as { text?: unknown } | null)?.text;
+        // Speech and translation models write text: count its tokens (image models have none)
+        const text =
+            (result as { text?: unknown } | null)?.text ??
+            (result as { translation_text?: unknown }[] | null)?.[0]?.translation_text;
         const tokens =
             typeof text === 'string' && run.tokenizer
                 ? (run.tokenizer(text).input_ids.dims.at(-1) ?? 0)

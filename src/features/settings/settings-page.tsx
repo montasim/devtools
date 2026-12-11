@@ -9,6 +9,7 @@ import {
     FaceIdIcon,
     ImageUpscaleIcon,
     Mic01Icon,
+    TranslateIcon,
     ScanImageIcon,
     Settings02Icon,
     SparklesIcon,
@@ -85,6 +86,7 @@ export const MODEL_ICONS: Record<StatsModel, IconSvgElement> = {
     upscale: ImageUpscaleIcon,
     speech: SpeechToTextIcon,
     voice: Mic01Icon,
+    translate: TranslateIcon,
 };
 
 /** /settings: choices that belong to this browser. For now, the on-device AI models. */
@@ -163,6 +165,7 @@ const noop = () => () => {};
 const APP_USES: Partial<Record<StatsModel, string[]>> = {
     search: ['Search (⌘K)', 'AI Workspace'],
     voice: ['Search (⌘K)', 'AI Workspace'],
+    translate: ['AI Workspace'],
 };
 
 /** The AI Workspace learning from this browser's own picks: the switch, and Clear with the count. */

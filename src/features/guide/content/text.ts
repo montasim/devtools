@@ -1117,6 +1117,43 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             'Works best on English prose of a paragraph or more.',
         ],
     },
+    'text-translate': {
+        intro: 'Translate text between 34 languages without sending it anywhere.',
+        steps: [
+            { title: 'Paste a text', body: 'Paste or type the text to translate.' },
+            {
+                title: 'Pick the languages',
+                body: 'Choose the language under To. Leave From on Detect, or pick the language the text is in.',
+                target: 'translate-settings',
+            },
+            {
+                title: 'Translate',
+                body: 'Select Translate. If the browser can’t translate the pair, the button names the model’s download size first.',
+                target: 'translate-run',
+            },
+            {
+                title: 'Use the translation',
+                body: 'The result says which languages and which engine translated it. Copy or download it.',
+                target: 'translate-result',
+            },
+        ],
+        settings: [
+            {
+                name: 'From',
+                about: 'The language the text is in. Detect asks the browser; when it can’t tell, pick the language yourself.',
+            },
+            { name: 'To', about: 'The language to translate into.' },
+            {
+                name: 'Engine',
+                about: 'Automatic uses the browser’s built-in translator when it has the pair, else the downloaded model. Browser never downloads our model; Downloaded model always uses M2M100.',
+            },
+        ],
+        tips: [
+            'The model (M2M100, 632 MB) downloads once, only when you press a button that names its size, and stays until you remove it in Settings.',
+            'Chrome’s built-in translator may fetch a language pack the first time; it also runs on this device.',
+            'Up to 20,000 characters a run. Blank lines and line breaks are kept.',
+        ],
+    },
     'image-edit': {
         intro: 'Crop, rotate or flip an image locally.',
         steps: [

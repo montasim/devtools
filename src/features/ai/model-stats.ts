@@ -12,7 +12,7 @@ import type { ModelId } from './models';
 export type StatsModel = ModelId | 'search';
 
 /** Models with a tokenizer; the others work on pixels or sound frames and count runs only. */
-export const TOKEN_MODELS: readonly StatsModel[] = ['search', 'speech', 'voice'];
+export const TOKEN_MODELS: readonly StatsModel[] = ['search', 'speech', 'voice', 'translate'];
 
 export interface Bucket {
     runs: number;

@@ -102,6 +102,7 @@ const DbPage = lazy(() => import('@/features/diagrams/db-page'));
 const MediaPage = lazy(() => import('@/features/media-metadata/media-page'));
 const TokenCounter = lazy(() => import('./token-counter'));
 const MeaningText = lazy(() => import('./meaning-text'));
+const TranslateText = lazy(() => import('./translate-text'));
 const PdfPage = lazy(() => import('@/features/pdf/pdf-page'));
 const PdfWorkflowPage = lazy(() => import('@/features/pdf/pdf-workflow-page'));
 const MediaWorkflowPage = lazy(() => import('@/features/media/media-workflow-page'));
@@ -380,6 +381,8 @@ export function UtilityContent({ task, operation }: Props) {
         case 'text-meaning-similar':
         case 'text-meaning-phrases':
             return <MeaningText key={task} task={task} operation={operation} />;
+        case 'text-translate':
+            return <TranslateText operation={operation} />;
         case 'pdf-pages':
             return <PdfPage />;
         case 'pdf-to-text':

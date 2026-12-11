@@ -8,6 +8,14 @@ import { z } from 'zod';
 
 import { meaningIssue, meaningReport, type MeaningTask } from '@/features/ai/meaning-run';
 import { CLOSENESS, type Closeness, meaningLines } from '@/features/ai/meaning-text';
+import {
+    type Engine,
+    ENGINES,
+    type Language,
+    LANGUAGE_CODES,
+    LANGUAGES,
+    translate,
+} from '@/features/ai/translate';
 import type { Endpoint } from '@/features/api/endpoint';
 import { deviceInfo, deviceText } from '@/features/developer/device-info';
 import type { TaskResult } from '@/features/json/tasks/run-task';
@@ -47,7 +55,7 @@ const LINES = [
 ].join('\n');
 
 /** The page's own name and description: what the chat shows and the search model reads. */
-const named = (task: MeaningTask | 'developer-browser') => ({
+const named = (task: MeaningTask | 'developer-browser' | 'text-translate') => ({
     task,
     slug: TASKS[task].slug,
     summary: TASKS[task].label,
@@ -83,8 +91,51 @@ function meaning(task: MeaningTask, options: z.ZodObject, input: string): Endpoi
     };
 }
 
+// Language names, so "into Spanish" reads as a setting
+const NAMES = LANGUAGE_CODES.map((code) => LANGUAGES[code]) as [string, ...string[]];
+const codeOf = (name: string) => LANGUAGE_CODES.find((code) => LANGUAGES[code] === name);
+
+/** Text → Translate. The chat never starts the model's download: the page's button names its size. */
+const translateEndpoint: Endpoint = {
+    ...named('text-translate'),
+    input: 'text',
+    inputAbout: 'The text to translate',
+    options: z.object({
+        to: z.enum(NAMES).default('English').describe('To'),
+        from: z
+            .enum(['Detect', ...NAMES])
+            .default('Detect')
+            .describe('From'),
+        engine: z.enum(ENGINES).default('Automatic').describe('Engine'),
+    }),
+    run: async (o, text) => {
+        const done = await translate(
+            text,
+            {
+                from: (codeOf(String(o.from)) ?? 'auto') as Language | 'auto',
+                to: (codeOf(String(o.to)) ?? 'en') as Language,
+                engine: o.engine as Engine,
+            },
+            { allowDownload: false },
+        );
+        const by = done.by === 'browser' ? 'the browser’s translator' : 'M2M100';
+        return textResult(
+            done.text,
+            'translation.txt',
+            `${LANGUAGES[done.from]} → ${LANGUAGES[done.to]}, by ${by}`,
+        );
+    },
+    shape: () => ({}),
+    example: {
+        body: { input: 'Good morning', options: { to: 'Spanish' } },
+        result: {},
+        varies: true,
+    },
+};
+
 export const CHAT_ENDPOINTS: Partial<Record<ToolId, Endpoint[]>> = {
     text: [
+        translateEndpoint,
         meaning('text-meaning-group', z.object({ closeness }), LINES),
         meaning('text-meaning-similar', z.object({ closeness }), LINES),
         meaning(

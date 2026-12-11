@@ -101,6 +101,16 @@ export const MODELS = {
         repo: 'onnx-community/moonshine-base-ONNX',
         task: 'automatic-speech-recognition',
     },
+    // Used only when the browser's own Translator API can't do the language pair (translate.ts)
+    translate: {
+        kind: 'transformers',
+        name: 'Translator',
+        about: 'Translate text between 34 languages when the browser can’t',
+        credit: 'M2M100 418M',
+        mb: 632,
+        repo: 'Xenova/m2m100_418M',
+        task: 'translation',
+    },
 } satisfies Record<string, ModelInfo>;
 export type ModelId = keyof typeof MODELS;
 export const MODEL_IDS = Object.keys(MODELS) as ModelId[];
@@ -182,7 +192,7 @@ export type ModelWorkerIn =
           repo: string;
           task: string;
           dtype: string;
-          input: Blob | Float32Array;
+          input: Blob | Float32Array | string;
           options?: Record<string, unknown>;
       };
 export type ModelWorkerOut =
@@ -268,10 +278,10 @@ export function ensureModel(id: ModelId): Promise<void> {
     return job;
 }
 
-/** Runs a Transformers.js model on an image (Blob) or 16 kHz audio; downloads it first if needed. */
+/** Runs a Transformers.js model on an image (Blob), 16 kHz audio or text; downloads it first if needed. */
 export async function runModel<T>(
     id: ModelId,
-    input: Blob | Float32Array,
+    input: Blob | Float32Array | string,
     options?: Record<string, unknown>,
 ): Promise<T> {
     const m = info(id);

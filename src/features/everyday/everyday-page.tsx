@@ -106,7 +106,8 @@ function Calculator({
             return { date: now.slice(0, 16), reference: now.slice(0, 16) };
         if (slug === 'age') return { asOf: now.slice(0, 10) };
         if (slug === 'week-number') return { date: now.slice(0, 10) };
-        return {};
+        // Settings chosen in the AI Workspace (Open in tool); the API reads the same keys
+        return (operation.initialSettings ?? {}) as UtilityValues;
     });
     const [submitted, setSubmitted] = useState<UtilityValues>();
     const [history, setHistory] = useState<{ expression: string; value: string }[]>([]);

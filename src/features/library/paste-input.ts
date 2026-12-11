@@ -40,16 +40,20 @@ export function suggestPastedTask(raw: string): TaskId | undefined {
 interface PasteHandoff {
     task?: TaskId;
     content?: string;
+    /** Settings chosen in the AI Workspace, for pages that start from them (design pages). */
+    settings?: Record<string, unknown>;
     revision: number;
-    open: (task: TaskId, content: string) => void;
+    open: (task: TaskId, content: string, settings?: Record<string, unknown>) => void;
     release: (revision: number) => void;
 }
 
 /** Sensitive tool inputs travel to the active component in memory. */
 export const usePastedInput = create<PasteHandoff>((set) => ({
     revision: 0,
-    open: (task, content) => set((s) => ({ task, content, revision: s.revision + 1 })),
-    release: (revision) => set((s) => (s.revision === revision ? { content: undefined } : s)),
+    open: (task, content, settings) =>
+        set((s) => ({ task, content, settings, revision: s.revision + 1 })),
+    release: (revision) =>
+        set((s) => (s.revision === revision ? { content: undefined, settings: undefined } : s)),
 }));
 
 /**

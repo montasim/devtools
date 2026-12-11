@@ -98,6 +98,11 @@ export const AI_USES = {
         use: 'Pick the phrases that best say what a text is about.',
         model: 'search',
     },
+    'text-translate': {
+        name: 'Translate',
+        use: 'Translate text with the browser’s built-in translator, or this model when it can’t.',
+        model: 'translate',
+    },
 } satisfies Partial<Record<TaskId, AiUse>>;
 
 export type AiTask = keyof typeof AI_USES;

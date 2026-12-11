@@ -173,6 +173,14 @@ export default function DesignPage({
     const controls = spec.fields.filter((field) => field.kind !== 'multiline');
     const [settings, setSettings] = useState(() => ({
         ...defaultsFor(slug),
+        // Settings chosen in the AI Workspace (Open in tool): only this page's own fields
+        ...Object.fromEntries(
+            Object.entries(operation.initialSettings ?? {}).filter(
+                (entry): entry is [string, string | number] =>
+                    (typeof entry[1] === 'string' || typeof entry[1] === 'number') &&
+                    spec.fields.some((field) => field.key === entry[0]),
+            ),
+        ),
         ...(sourceField && operation.initialInput
             ? { [sourceField.key]: operation.initialInput }
             : {}),

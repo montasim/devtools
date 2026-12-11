@@ -511,9 +511,10 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
         const { task } = option.action;
         if (option.action.tool) {
-            // The input goes with it; its page keeps its own settings
+            // The input goes with it, and the settings for pages that start from them (design)
             const [content = '', contentB] = plan.inputs ?? [];
-            if (isSecurityTask(task)) usePastedInput.getState().open(task, content);
+            if (isSecurityTask(task))
+                usePastedInput.getState().open(task, content, option.settings);
             else loadIntoWorkspace({ task, content, contentB });
         } else {
             const file = plan.files.find((f) => acceptsFile(option.action, f)) ?? plan.files[0];

@@ -3886,6 +3886,27 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 </div>
             );
             break;
+        case 'text-translate':
+            page = (
+                <div className={SPLIT}>
+                    <Editor
+                        titleW={23}
+                        lines={[62]}
+                        action={<Btn w={73} />}
+                        settings={
+                            <>
+                                <Select label={29} w={87} />
+                                <Select label={14} w={95} />
+                                <Select label={39} w={107} />
+                            </>
+                        }
+                    />
+                    <PanelShell titleW={80}>
+                        <EmptyState lines={4} />
+                    </PanelShell>
+                </div>
+            );
+            break;
         case 'token-count':
             page = (
                 <div className={SPLIT}>

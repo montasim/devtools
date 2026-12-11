@@ -11114,31 +11114,14 @@
     },
     "none:translate": {
         "examples": [
-            "translate this into spanish",
-            "how do you say good morning in japanese",
-            "translate my letter to french",
-            "can you translate english to german for me",
-            "translate this paragraph to arabic",
-            "what is 'thank you' in korean",
-            "translate this document into portuguese",
             "translate the text in this picture to english",
-            "english to hindi translation please",
-            "translate to chinese",
-            "how would i say where is the train station in italian",
             "translate this menu from thai",
-            "convert this sentence to russian",
-            "i need a turkish translation of my resume",
             "translate this pdf into dutch",
-            "what does 'carpe diem' mean in english",
-            "translate my message to bengali",
-            "spanish to english pls",
-            "translate this tweet into swedish",
             "can you translate a screenshot of a sign in polish",
             "translate this subtitle file to french",
             "say happy birthday in 5 languages",
             "translte this to urdu",
-            "translate this website to german",
-            "translate my essay from french to english"
+            "translate this website to german"
         ]
     },
     "none:write": {
@@ -11684,6 +11667,32 @@
             "how do i turn off a short url using the owner token?",
             "revoek short link",
             "take down a shortened link"
+        ]
+    },
+    "tool:text/translate": {
+        "task": "text-translate",
+        "examples": [
+            "translate this into spanish",
+            "how do you say good morning in japanese",
+            "translate my letter to french",
+            "can you translate english to german for me",
+            "translate this paragraph to arabic",
+            "what is 'thank you' in korean",
+            "translate this document into portuguese",
+            "english to hindi translation please",
+            "translate to chinese",
+            "how would i say where is the train station in italian",
+            "convert this sentence to russian",
+            "i need a turkish translation of my resume",
+            "what does 'carpe diem' mean in english",
+            "translate my message to bengali",
+            "spanish to english pls",
+            "translate this tweet into swedish",
+            "translate my essay from french to english",
+            "translate this text to spanish",
+            "translate to english",
+            "text translator",
+            "translate from german to english"
         ]
     }
 }
