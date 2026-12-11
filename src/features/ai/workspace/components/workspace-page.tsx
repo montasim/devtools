@@ -40,6 +40,7 @@ import {
 import { Centered } from '@/features/json/components/result/states';
 
 import { Capabilities, ChatWelcome } from './chat-welcome';
+import { NewRepliesPill, useNewReplies } from './new-replies';
 import { prepareExamples } from '@/features/ai/request-examples';
 import { routeMessage, type ToolRoute } from '@/features/ai/workspace/route';
 import {
@@ -189,6 +190,11 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
 
     const chat = chats?.find((c) => c.id === chatId);
     const messages = chat?.messages ?? [];
+    const scroller = useRef<HTMLDivElement>(null);
+    const newReplies = useNewReplies(
+        scroller,
+        messages.filter((m) => m.role === 'assistant').length,
+    );
     // A chat with tool tasks in it needs their list to show them
     const hasTools = messages.some(
         (m) =>
@@ -294,6 +300,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             setProblem('Turn on the search model first: it finds the action for your request.');
             return;
         }
+        // Your own message, and what answers it, are shown where you're reading
+        newReplies.jump();
         // "make it smaller" sent before any file runs once a file is attached
         const last = messages.at(-1);
         const request =
@@ -652,6 +660,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     ) : (
                         <div
                             // Reversed column: the view stays at the latest message as previews load
+                            ref={scroller}
+                            onScroll={newReplies.onScroll}
                             className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-3 py-4 sm:px-5"
                         >
                             {chatId && chats && !chat ? (
@@ -892,6 +902,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                             )}
                         </div>
                     )}
+                    {!showHistory && <NewRepliesPill {...newReplies} />}
                     <form
                         className="shrink-0 px-3 pt-1 pb-2 sm:px-5"
                         onSubmit={(event) => {
