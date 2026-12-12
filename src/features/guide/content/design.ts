@@ -76,6 +76,22 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                                   name: 'Layers (inspector)',
                                   about: 'Lists each generated layer with its CSS. Add layer adds one; × on the last layer removes it. Every layer follows the same settings, each a step deeper.',
                               },
+                              {
+                                  name: 'Preview background',
+                                  about: 'The sun and moon at the right of the bar show the preview on a light or dark stage; the code doesn’t change.',
+                              },
+                              {
+                                  name: 'CSS · Tailwind · SwiftUI',
+                                  about: 'Under the preview: the shadow as CSS, a Tailwind arbitrary-value class, or SwiftUI .shadow modifiers (SwiftUI has no inset or spread; those are left out). Copy copies the one shown.',
+                              },
+                              ...(slug === 'shadow'
+                                  ? [
+                                        {
+                                            name: 'Presets',
+                                            about: 'Soft, Lifted, Sharp, Inner and Glow in the bar set the settings for that look; the one in use is marked.',
+                                        },
+                                    ]
+                                  : []),
                           ]
                         : []),
                 ],

@@ -1,5 +1,6 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { File01Icon } from '@hugeicons/core-free-icons';
+import { File01Icon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -21,6 +22,9 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { StatusNote } from '@/features/security/components/split-mode';
 import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { toSwiftUI, toTailwind } from './shadow-code';
+import { CodeView } from '@/features/json/components/result/code-view';
+import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 
 import {
@@ -189,6 +193,9 @@ export default function DesignPage({
     const [media, setMedia] = useState<Media>();
     const [fileRevision, setFileRevision] = useState(0);
     const [importOpen, setImportOpen] = useState(false);
+    // Shadow pages: the preview's stage, light or dark (the page's own theme is left alone)
+    const [previewDark, setPreviewDark] = useState(false);
+    const shadowSlug = slug === 'shadow' || slug === 'text-shadow';
     const selection = useRef(0);
     const deferred = useDeferredValue(settings);
     const source = sourceField ? String(settings[sourceField.key]) : '';
@@ -416,9 +423,32 @@ export default function DesignPage({
             <SplitDownload formats={formats} disabled={busy || !!error || !!displayed?.error} />
         </>
     );
+    const activePreset = SHADOW_PRESETS.find(({ values }) =>
+        Object.entries(values).every(([key, value]) => settings[key] === value),
+    )?.name;
     const stripTools = (
         <>
             {fileControl}
+            {slug === 'shadow' && (
+                <span className="flex items-center gap-2">
+                    <span className="text-subtle">Presets</span>
+                    {SHADOW_PRESETS.map((preset) => (
+                        <Button
+                            key={preset.name}
+                            variant="outline"
+                            size="sm"
+                            aria-pressed={activePreset === preset.name}
+                            className={cn(
+                                activePreset === preset.name &&
+                                    'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
+                            )}
+                            onClick={() => setSettings((old) => ({ ...old, ...preset.values }))}
+                        >
+                            {preset.name}
+                        </Button>
+                    ))}
+                </span>
+            )}
             {slug === 'contrast' && (
                 <Button
                     variant="outline"
@@ -487,7 +517,7 @@ export default function DesignPage({
                             : 'Choose a local file to get started.'}
                     </Empty>
                 ) : (
-                    <div className="flex min-w-0 flex-col gap-3 p-4">
+                    <div className={cn('flex min-w-0 flex-col gap-3 p-4', shadowSlug && 'flex-1')}>
                         {!!files.length && (
                             <p
                                 className="truncate text-xs text-slate-500"
@@ -508,7 +538,13 @@ export default function DesignPage({
                                     : undefined
                             }
                             showRows={slug !== 'sprite-sheet' && slug !== 'font-preview'}
-                            showSource={slug !== 'font-preview'}
+                            showSource={slug !== 'font-preview' && !shadowSlug}
+                            fill={shadowSlug}
+                            stageStyle={
+                                shadowSlug
+                                    ? { background: previewDark ? '#0f172a' : '#e2e8f0' }
+                                    : undefined
+                            }
                         />
                     </div>
                 )}
@@ -530,7 +566,30 @@ export default function DesignPage({
             options={
                 <>
                     {stripTools}
-                    <span className="ml-auto flex items-center gap-2">{resultActions}</span>
+                    <span className="ml-auto flex items-center gap-2">
+                        {shadowSlug && (
+                            <Segmented
+                                variant="spec"
+                                ariaLabel="Preview background"
+                                className="shrink-0"
+                                value={previewDark ? 'dark' : 'light'}
+                                onChange={(value) => setPreviewDark(value === 'dark')}
+                                items={[
+                                    {
+                                        value: 'light',
+                                        label: <HugeiconsIcon icon={Sun03Icon} size={15} />,
+                                        title: 'Preview on light',
+                                    },
+                                    {
+                                        value: 'dark',
+                                        label: <HugeiconsIcon icon={Moon02Icon} size={15} />,
+                                        title: 'Preview on dark',
+                                    },
+                                ]}
+                            />
+                        )}
+                        {resultActions}
+                    </span>
                 </>
             }
             inspector={
@@ -601,13 +660,25 @@ export default function DesignPage({
                             {sourceField ? 'Paste the source on the left' : 'Choose a file'}
                         </StatusNote>
                     )}
-                    {controls.length > 0 && (
+                    {shadowSlug && layerList ? (
                         <span>
-                            {controls.length} {controls.length === 1 ? 'setting' : 'settings'}
+                            {layerList.length} {layerList.length === 1 ? 'layer' : 'layers'}
                         </span>
+                    ) : (
+                        controls.length > 0 && (
+                            <span>
+                                {controls.length} {controls.length === 1 ? 'setting' : 'settings'}
+                            </span>
+                        )
                     )}
                     <StatusSpacer />
-                    <span>Updates as you change it</span>
+                    <span>
+                        {shadowSlug
+                            ? previewDark
+                                ? 'Preview on dark'
+                                : 'Preview on light'
+                            : 'Updates as you change it'}
+                    </span>
                 </>
             }
         >
@@ -650,7 +721,12 @@ export default function DesignPage({
                     </section>
                 </div>
             ) : (
-                body
+                <>
+                    {body}
+                    {shadowSlug && result?.output && !busy && !problem && (
+                        <ShadowCode css={result.output} text={slug === 'text-shadow'} />
+                    )}
+                </>
             )}
         </ModeLayout>
     );
@@ -658,5 +734,69 @@ export default function DesignPage({
         <div data-enter-group className="flex h-full min-h-[420px] flex-col">
             {page}
         </div>
+    );
+}
+
+/** The shadow generator's presets: each sets the page's own settings. */
+const SHADOW_PRESETS: { name: string; values: Record<string, string | number> }[] = [
+    {
+        name: 'Soft',
+        values: { x: 0, y: 4, blur: 16, spread: 0, opacity: 15, layers: 2, placement: 'outside' },
+    },
+    {
+        name: 'Lifted',
+        values: { x: 0, y: 14, blur: 28, spread: 0, opacity: 25, layers: 2, placement: 'outside' },
+    },
+    {
+        name: 'Sharp',
+        values: { x: 6, y: 6, blur: 0, spread: 0, opacity: 35, layers: 1, placement: 'outside' },
+    },
+    {
+        name: 'Inner',
+        values: { x: 0, y: 4, blur: 12, spread: 0, opacity: 30, layers: 1, placement: 'inset' },
+    },
+    {
+        name: 'Glow',
+        values: {
+            x: 0,
+            y: 0,
+            blur: 32,
+            spread: 4,
+            opacity: 45,
+            layers: 2,
+            placement: 'outside',
+            ink: '#16a34a',
+        },
+    },
+];
+
+/** The shadow as CSS, Tailwind or SwiftUI, docked under the preview with Copy. */
+function ShadowCode({ css, text }: { css: string; text: boolean }) {
+    const [lang, setLang] = useState<'css' | 'tailwind' | 'swiftui'>('css');
+    const value = css.match(/(?:box|text)-shadow:\s*([^;]+);/)?.[1] ?? '';
+    const code =
+        lang === 'css' ? css : lang === 'tailwind' ? toTailwind(value, text) : toSwiftUI(value);
+    return (
+        <section aria-label="Code" className="shrink-0 border-t border-line bg-surface">
+            <div className="flex h-11 items-center gap-2 px-3">
+                <Segmented
+                    variant="spec"
+                    ariaLabel="Code language"
+                    value={lang}
+                    onChange={setLang}
+                    items={[
+                        { value: 'css', label: 'CSS' },
+                        { value: 'tailwind', label: 'Tailwind' },
+                        { value: 'swiftui', label: 'SwiftUI' },
+                    ]}
+                />
+                <span className="ml-auto">
+                    <CopyChip text={code} what="code" />
+                </span>
+            </div>
+            <div className="max-h-40 overflow-auto border-t border-line">
+                <CodeView text={code} language={lang === 'css' ? 'css' : 'text'} wrap />
+            </div>
+        </section>
     );
 }
