@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { InspectorSection, ModeLayout } from '@/components/workspace/mode';
 import { GeneratedValue, SessionList } from './generators';
 
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { NumberField } from '@/features/utilities/components/kit';
 import { generateKeyPair, type KeyPair } from '../key-pair';
@@ -20,7 +18,7 @@ import {
     type RandomEncoding,
 } from '../random-values';
 import { KEY_PAIR_TYPES, type SshType } from '../ssh';
-import { BarSelect, Empty, Motion, Panel, SplitDownload } from './security-ui';
+import { BarSelect, Empty, Motion, SplitDownload } from './security-ui';
 import { ResultValue, ToolError } from './security-results';
 import { WorkSkeleton } from './skeletons';
 
@@ -179,36 +177,31 @@ function RandomGenerator({ task }: { task: RandomTask }) {
 }
 
 export default function RandomValuesPage({ task }: { task: RandomTask | 'keys-generate' }) {
-    return isRandomTask(task) ? <RandomGenerator task={task} /> : <KeyPairPage task={task} />;
+    return isRandomTask(task) ? (
+        <RandomGenerator task={task} />
+    ) : (
+        <KeyPairPage task="keys-generate" />
+    );
 }
 
-function KeyPairPage({ task }: { task: RandomTask | 'keys-generate' }) {
-    const random = isRandomTask(task);
-    const [size, setSize] = useState(random ? randomSize(task) : 16);
-    const [charset, setCharset] = useState(RANDOM_ALPHABET);
-    const [encoding, setEncoding] = useState<RandomEncoding>('base64url');
+/**
+ * Key pairs, as the spec's generator: the public key large with Copy, New and every file in
+ * Download, the fingerprint under it, the other formats folded below, the algorithm in the inspector.
+ */
+function KeyPairPage({ task }: { task: 'keys-generate' }) {
     const [algorithm, setAlgorithm] = useState<SshType>('ed25519');
-    const [result, setResult] = useState<string | KeyPair>();
-    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState<KeyPair>();
+    const [busy, setBusy] = useState(true);
     const [error, setError] = useState('');
     const revision = useRef(0);
 
-    function reset() {
-        revision.current++;
-        setError('');
-        setBusy(false);
-        setResult(undefined);
-    }
-
-    async function run() {
+    async function run(type: SshType) {
         const current = ++revision.current;
         setError('');
-        setBusy(!random);
+        setBusy(true);
         try {
-            const output = random
-                ? randomValue(task, size, charset, encoding)
-                : await generateKeyPair(algorithm);
-            if (current === revision.current) setResult(output);
+            const pair = await generateKeyPair(type);
+            if (current === revision.current) setResult(pair);
         } catch (failure) {
             if (current === revision.current) {
                 setResult(undefined);
@@ -218,97 +211,49 @@ function KeyPairPage({ task }: { task: RandomTask | 'keys-generate' }) {
             if (current === revision.current) setBusy(false);
         }
     }
+    // A new pair on arrival and when the algorithm changes
+    useEffect(() => {
+        const timer = window.setTimeout(() => void run(algorithm), 0);
+        return () => window.clearTimeout(timer);
+    }, [algorithm]);
 
-    const text = typeof result === 'string' ? result : result?.publicPem;
-    const formats = !result
-        ? []
-        : typeof result === 'string'
-          ? [format('Text', 'random-value.txt', result, true)]
-          : pairFiles.map(([key, label, file], index) =>
-                format(label, file, result[key], index === 0),
-            );
+    const formats = result
+        ? pairFiles.map(([key, label, file], index) =>
+              format(label, file, result[key], index === 0),
+          )
+        : [];
     return (
-        <div className="flex h-full min-h-[360px] flex-col" data-enter-group>
-            <Panel
-                fill
-                title={random ? 'Result' : 'Key pair'}
-                guide="privacy-result"
-                settings={
-                    <div
-                        data-guide="privacy-options"
-                        className="flex min-w-0 flex-wrap items-center gap-2"
-                    >
-                        {' '}
-                        {random ? (
-                            <>
-                                <NumberField
-                                    label={
-                                        task === 'random-hex' || task === 'random-key'
-                                            ? 'Bytes'
-                                            : 'Length'
-                                    }
-                                    min={1}
-                                    max={1024}
-                                    value={size}
-                                    onChange={(value) => {
-                                        reset();
-                                        setSize(value);
-                                    }}
-                                />
-                                {task === 'random-key' && (
-                                    <BarSelect
-                                        label="Encoding"
-                                        options={encodings}
-                                        value={encoding}
-                                        onChange={(value) => {
-                                            reset();
-                                            setEncoding(value);
-                                        }}
-                                    />
-                                )}
-                                {task === 'random-string' && (
-                                    <label className="flex items-center gap-2 text-xs">
-                                        Character set
-                                        <Input
-                                            className="h-8 min-w-0 font-mono"
-                                            maxLength={8192}
-                                            value={charset}
-                                            onChange={(event) => {
-                                                reset();
-                                                setCharset(event.target.value);
-                                            }}
-                                        />
-                                    </label>
-                                )}
-                            </>
-                        ) : (
+        <div data-enter-group className="flex h-full min-h-[360px] flex-col">
+            <ModeLayout
+                sheet="Options"
+                options={
+                    <span className="inline-flex items-center gap-1.5">
+                        <HugeiconsIcon icon={LockIcon} className="size-4" />
+                        Never saved or shared
+                    </span>
+                }
+                inspector={
+                    <InspectorSection title="Options">
+                        <div data-guide="privacy-options" className="grid gap-2.5">
                             <BarSelect
                                 label="Algorithm"
                                 options={KEY_PAIR_TYPES}
                                 value={algorithm}
-                                onChange={(value) => {
-                                    reset();
-                                    setAlgorithm(value);
-                                }}
+                                onChange={setAlgorithm}
                             />
-                        )}
-                    </div>
+                            <p className="m-0 text-subtle">
+                                The private key is only in Download and under All formats. It stays
+                                on this device.
+                            </p>
+                        </div>
+                    </InspectorSection>
                 }
-                actions={
-                    <>
-                        <Button size="sm" onClick={() => void run()} disabled={busy}>
-                            Generate
-                        </Button>
-                        {text && !busy && (
-                            <CopyChip text={text} what={random ? 'value' : 'public PEM'} />
-                        )}
-                        <SplitDownload formats={formats} disabled={!result || busy} />
-                    </>
-                }
+                status="Generated on this device with the browser’s Web Crypto"
             >
                 <Motion
-                    motionKey={busy ? 'busy' : error || text || 'empty'}
-                    className="flex min-h-0 flex-1 flex-col"
+                    motionKey={busy ? 'busy' : error || result?.publicSsh || 'empty'}
+                    className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+                    data-guide="privacy-result"
                 >
                     {busy ? (
                         <WorkSkeleton kind="keys" label="Generating keys" />
@@ -316,29 +261,42 @@ function KeyPairPage({ task }: { task: RandomTask | 'keys-generate' }) {
                         <div className="p-4">
                             <ToolError message={error} />
                         </div>
-                    ) : typeof result === 'string' ? (
-                        <ResultValue card={{ label: 'Generated value', text: result }} code />
                     ) : result ? (
-                        <div className="sec-cascade divide-y divide-slate-200 dark:divide-white/10">
-                            <ResultValue
-                                card={{ label: 'SSH fingerprint', text: result.fingerprint }}
-                                code
-                            />
-                            {pairFiles.map(([key, label, file]) => (
-                                <ResultValue
-                                    key={key}
-                                    card={{ label, text: result[key], file }}
-                                    code
-                                />
-                            ))}
-                        </div>
+                        <>
+                            <GeneratedValue
+                                text={result.publicSsh}
+                                noun="public key"
+                                long
+                                busy={busy}
+                                onNew={() => void run(algorithm)}
+                                actions={<SplitDownload formats={formats} />}
+                            >
+                                <p className="m-0 font-mono text-xs break-all text-subtle">
+                                    {result.fingerprint}
+                                </p>
+                                <details className="w-full text-left">
+                                    <summary className="cursor-pointer text-center text-[12.5px] text-subtle">
+                                        All formats
+                                    </summary>
+                                    <div className="sec-cascade mt-2 divide-y divide-line rounded-[10px] border border-line">
+                                        {pairFiles.map(([key, label, file]) => (
+                                            <ResultValue
+                                                key={key}
+                                                card={{ label, text: result[key], file }}
+                                                code
+                                            />
+                                        ))}
+                                    </div>
+                                </details>
+                            </GeneratedValue>
+                        </>
                     ) : (
-                        <Empty task={task} title="The result will appear here">
-                            Choose settings, then select Generate.
+                        <Empty task={task} title="The key pair will appear here">
+                            Choose an algorithm in Options.
                         </Empty>
                     )}
                 </Motion>
-            </Panel>
+            </ModeLayout>
         </div>
     );
 }

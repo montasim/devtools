@@ -3345,22 +3345,7 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 />
             );
         if (task === 'keys-generate')
-            return (
-                <div className="sec-skeleton flex h-full min-h-[360px] flex-col" aria-label={label}>
-                    <PanelShell
-                        titleW={54}
-                        actions={<Btn w={84} />}
-                        settings={
-                            <>
-                                {' '}
-                                <Select label={62} w={155} />
-                            </>
-                        }
-                    >
-                        <EmptyState lines={1} />
-                    </PanelShell>
-                </div>
-            );
+            return <GeneratorSkeleton phrase phraseOnly fields={<Select label={62} w={155} />} />;
         const redact = task === 'image-redact' || task === 'pdf-redact';
         if (redact || task.startsWith('pdf-')) {
             return <FileIntakeSkeleton titleW={redact ? 49 : 40} label={label} />;

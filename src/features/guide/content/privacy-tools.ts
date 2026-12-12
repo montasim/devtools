@@ -124,7 +124,7 @@ function guide(task: PrivacyTask): Guide {
                                 : 'Set the options',
                           body: generator
                               ? task === 'keys-generate'
-                                  ? 'Choose the settings and select Generate.'
+                                  ? 'A key pair is made at once. Choose another Algorithm in Options on the right and a new pair follows; New makes another.'
                                   : 'A value appears at once. Change the settings in Options on the right and a new one follows; New makes another.'
                               : task === 'pdf-redact'
                                 ? 'Open the PDF. Find text, select Find faces, or draw rectangles over the areas to cover.'
@@ -148,7 +148,7 @@ function guide(task: PrivacyTask): Guide {
                     ? 'Review the marked regions before downloading the flattened file.'
                     : generator
                       ? task === 'keys-generate'
-                          ? 'Copy the result or choose a format in Download.'
+                          ? 'The OpenSSH public key and its fingerprint are shown. Copy copies the public key; Download saves any of the six files, and All formats shows each of them, the private keys included.'
                           : 'Copy the value or download it as text. The meter shows its bits of randomness; This session keeps the last 5 until you close the tab.'
                       : 'Read the result and download the processed file or report.',
             },

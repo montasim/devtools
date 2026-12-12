@@ -354,6 +354,8 @@ export function GeneratedValue({
     onNew,
     strength,
     actions,
+    long,
+    children,
 }: {
     text?: string;
     noun: string;
@@ -362,6 +364,9 @@ export function GeneratedValue({
     onNew: () => void;
     strength?: { label: string; bits: number } | false;
     actions?: React.ReactNode;
+    /** Long values (keys) in a smaller size. */
+    long?: boolean;
+    children?: React.ReactNode;
 }) {
     return (
         <div
@@ -371,7 +376,8 @@ export function GeneratedValue({
             <p
                 aria-live="polite"
                 className={cn(
-                    'm-0 max-h-[50vh] overflow-y-auto text-[28px] leading-tight break-all text-ink',
+                    'm-0 max-h-[50vh] overflow-y-auto leading-tight break-all text-ink',
+                    long ? 'text-[15px]' : 'text-[28px]',
                     mono ? 'font-mono tracking-wide' : 'font-medium',
                 )}
             >
@@ -415,6 +421,7 @@ export function GeneratedValue({
                     </div>
                 </div>
             )}
+            {children}
         </div>
     );
 }
