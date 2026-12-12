@@ -713,7 +713,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Arrange the output',
                 target: 'pdf-arrange',
-                body: 'Select which pages to include. Drag a page to reorder it or use the arrow buttons. Rotate or remove pages with the row controls.',
+                body: 'Every page goes into the download, in this order. Drag a page or use its arrow buttons to move it; rotate or delete one from its buttons. Tick pages (or Select all) to rotate or delete them together from the bar.',
             },
             {
                 title: 'Save the result',
