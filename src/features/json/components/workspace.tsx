@@ -10,6 +10,7 @@ import { withoutValues } from '@/features/json/engine/env';
 import { DOCUMENT_SPLIT } from '@/features/security/components/layout';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
+import { useSetting } from '@/features/settings/app-settings';
 import { useLibraryStore } from '@/stores/library-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { cn } from '@/lib/utils';
@@ -92,6 +93,18 @@ export function Workspace({ task }: { task: TaskId }) {
         ws.read.status === 'ok' &&
         (task !== 'sql-diagram' || (keptInput !== undefined && ws.read.text === ws.text));
     const canSave = canShare;
+
+    // Settings → Ask before leaving unsaved work: closing the tab asks while the input isn't saved
+    const [warnUnsaved] = useSetting('unsaved-warning');
+    const savedHere = useLibraryStore((s) =>
+        s.saved.some((i) => i.task === task && i.content === libraryInput),
+    );
+    useEffect(() => {
+        if (!warnUnsaved || !canSave || savedHere) return;
+        const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', ask);
+        return () => window.removeEventListener('beforeunload', ask);
+    }, [warnUnsaved, canSave, savedHere]);
     const resultStatus = ws.outcome.status;
     const resultHint =
         resultStatus === 'ok'
@@ -113,6 +126,9 @@ export function Workspace({ task }: { task: TaskId }) {
                         document.getElementById(SAVE_FORM_ID) as HTMLFormElement | null
                     )?.requestSubmit();
                 else if (canSave) setSaveOpen(true);
+            } else if (mod && e.key === 'Enter' && ws.stale) {
+                e.preventDefault();
+                ws.run();
             } else if (mod && e.key.toLowerCase() === 'o') {
                 e.preventDefault();
                 setImportTarget('a');

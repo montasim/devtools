@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { usePastedInput } from '@/features/library/paste-input';
 
+import { useModKey } from '@/components/layout/use-mod-key';
 import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
 import { FullScreenButton } from '@/components/ui/full-screen-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCopy } from '@/hooks/use-copy';
@@ -82,6 +84,7 @@ function useResultMotion(task: TaskId, o: TaskOptions) {
 
 export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps) {
     const { task, def, outcome, options, setOption } = ws;
+    const mod = useModKey();
     const wrap = useWorkspaceStore((s) => s.outWrap);
     const setWrap = useWorkspaceStore((s) => s.setOutWrap);
     // The emoji grid is copied one emoji at a time: no Copy / Download for the whole result
@@ -210,6 +213,16 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     full ? 'fixed inset-0 z-40' : 'relative',
                 )}
             >
+                {ws.stale && (
+                    // Settings → Update results → On Run: the result waits for Run
+                    <div className="absolute right-3 bottom-3 z-[3] flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5 pl-3 text-xs text-subtle shadow-soft">
+                        The input changed
+                        <Button variant="primary" size="sm" className="btn-accent" onClick={ws.run}>
+                            Run
+                            <Kbd>{mod}↵</Kbd>
+                        </Button>
+                    </div>
+                )}
                 {/* Stacked tasks: the input bar is the header (title for screen readers only) */}
                 {bar && (
                     <h2 id="output-heading" className="sr-only">

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { notifyDone } from '@/lib/done-sound';
+
 import { transferText, useTransferRate } from '@/hooks/use-transfer';
 import { clock, cn } from '@/lib/utils';
 
@@ -39,6 +41,8 @@ export function WorkProgress({
         const timer = setInterval(() => setNow(Date.now()), 250);
         return () => clearInterval(timer);
     }, []);
+    // Settings → Sound when long work finishes: the panel leaving after a long run means it's done
+    useEffect(() => () => notifyDone(started), [started]);
     const ms = now - started;
     if (ms < SHOW_AFTER_MS) return null;
     const seconds = ms / 1000;

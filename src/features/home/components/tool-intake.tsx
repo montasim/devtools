@@ -8,6 +8,8 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { readSetting } from '@/features/settings/app-settings';
+import { handFilesToWorkspace } from '@/features/ai/workspace/handoff';
 
 import { Button } from '@/components/ui/button';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
@@ -74,6 +76,12 @@ export function ToolIntake() {
             if (!event.dataTransfer?.files.length) return;
             event.preventDefault();
             setDragging(false);
+            // Settings → A file dropped on Home → AI workspace: hand the files over instead
+            if (readSetting('home-drop') === 'ai') {
+                handFilesToWorkspace([...event.dataTransfer.files]);
+                void navigate({ to: '/ai-workspace' });
+                return;
+            }
             void handlers.current.choose(event.dataTransfer.files);
         };
         const paste = (event: ClipboardEvent) => {
@@ -94,7 +102,7 @@ export function ToolIntake() {
             window.removeEventListener('drop', drop);
             window.removeEventListener('paste', paste);
         };
-    }, []);
+    }, [navigate]);
 
     const picker = (
         <input

@@ -8,6 +8,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { WhatsNew } from './whats-new';
 
 import { useModKey } from '@/components/layout/use-mod-key';
 import { Segmented } from '@/components/ui/segmented';
@@ -309,6 +310,7 @@ export function HomePage() {
                     <ToolIntake />
                 </header>
 
+                <WhatsNew />
                 <ContinueRow />
 
                 <div data-enter className="grid gap-4 @3xl/workspace:grid-cols-2">

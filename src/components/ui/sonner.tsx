@@ -7,7 +7,8 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Action, type ToastT, toast, useSonner } from 'sonner';
 
-import { readSetting } from '@/features/settings/app-settings';
+import { readSetting, useSetting } from '@/features/settings/app-settings';
+import { cn } from '@/lib/utils';
 
 /**
  * Toasts as the spec draws them (`.toast`: dark, 320px, a green action), stacked as before: bottom right (top on phones),
@@ -101,6 +102,7 @@ const lifetime = (i: Item) =>
           : 3200);
 
 function Toaster() {
+    const [place] = useSetting('notices');
     const { toasts } = useSonner();
     const [items, setItems] = useState<Item[]>([]); // oldest first, like the prototype's DOM order
     const [followed, setFollowed] = useState<ToastT[]>([]); // the queue `items` was last derived from
@@ -212,7 +214,10 @@ function Toaster() {
             ref={hostRef}
             role="status"
             aria-live="polite"
-            className="fixed inset-x-3 top-16 z-50 sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:w-[320px]"
+            className={cn(
+                'fixed inset-x-3 top-16 z-50 sm:inset-x-auto sm:right-4 sm:w-[320px]',
+                place === 'top' ? 'sm:top-16' : 'sm:top-auto sm:bottom-4',
+            )}
             onMouseEnter={() => setExpanded(true)}
             onMouseLeave={() => {
                 if (!pinned) setExpanded(false);

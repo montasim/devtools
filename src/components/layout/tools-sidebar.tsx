@@ -8,6 +8,7 @@ import {
     Link01Icon,
     LinkSquare02Icon,
     Cancel01Icon,
+    Clock01Icon,
     FavouriteIcon,
     GameController03Icon,
     Menu02Icon,
@@ -57,6 +58,9 @@ import {
     type ToolId,
 } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
+import { useSetting } from '@/features/settings/app-settings';
+import { toolOf } from '@/features/json/tasks/registry';
+import { useLibraryStore } from '@/stores/library-store';
 import { cn } from '@/lib/utils';
 import { openShortcuts } from '@/stores/ui-store';
 
@@ -108,6 +112,7 @@ for (const group of CATALOG_NAVIGATION_GROUPS)
     for (const item of group.items) if (item.route) TOOLS_BY_ID.set(item.route.params.tool, item);
 
 const FAVORITES_ID = 'favorites';
+const RECENT_ID = 'recent';
 
 /** Where the address is: the tool, its task slug and the group it belongs to. */
 function useLocation() {
@@ -159,8 +164,24 @@ function ToolsNavigation({
         icon: StarIcon,
         items: favoriteItems,
     };
+    // Settings → Recent tools in the sidebar: the last tools used, newest first
+    const [recentCount] = useSetting('recent-tools');
+    const recentTasks = useLibraryStore((s) => s.recent);
+    const recentItems = [...new Set(recentTasks.map((r) => toolOf(r.task).id))]
+        .flatMap((id) => TOOLS_BY_ID.get(id) ?? [])
+        .slice(0, Number(recentCount));
+    const recentGroup: NavigationGroup = {
+        id: RECENT_ID,
+        group: 'Recent',
+        icon: Clock01Icon,
+        items: recentItems,
+    };
     const group =
-        level === FAVORITES_ID ? favoritesGroup : NAVIGATION_GROUPS.find((g) => g.id === level);
+        level === FAVORITES_ID
+            ? favoritesGroup
+            : level === RECENT_ID
+              ? recentGroup
+              : NAVIGATION_GROUPS.find((g) => g.id === level);
     const mod = useModKey();
     const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.();
@@ -261,6 +282,14 @@ function ToolsNavigation({
                         collapsed={collapsed}
                         onOpen={() => open(FAVORITES_ID)}
                     />
+                    {recentItems.length > 0 && (
+                        <GroupRow
+                            group={recentGroup}
+                            count={recentItems.length}
+                            collapsed={collapsed}
+                            onOpen={() => open(RECENT_ID)}
+                        />
+                    )}
                     {NAVIGATION_GROUPS.map((g) => (
                         <GroupRow
                             key={g.id}

@@ -24,6 +24,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { clearHandedFiles, handedFiles } from '../handoff';
 
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
@@ -162,7 +163,9 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     const store = useRef<Chat[]>([]);
     // Ask AI on Home hands its words over; they wait in the composer to be sent
     const [text, setText] = useState(ask ?? '');
-    const [attached, setAttached] = useState<File[]>([]);
+    // Files handed over from Home arrive attached
+    const [attached, setAttached] = useState<File[]>(handedFiles);
+    useEffect(clearHandedFiles, []);
     const [problem, setProblem] = useState('');
     const [thinking, setThinking] = useState(false);
     /** While a request's answer is added: how long it took to understand it. */
