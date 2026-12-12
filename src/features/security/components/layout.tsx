@@ -44,12 +44,6 @@ export const DOCUMENT_SPLIT =
     SPLIT +
     ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2 @min-[58rem]/workspace:[&>*+*]:border-t-0! @min-[58rem]/workspace:[&>*+*]:border-l!';
 
-export const SHORTENER_PANES =
-    'grid min-h-0 flex-1 content-start overflow-y-auto @min-[58rem]/workspace:grid-cols-[minmax(0,1fr)_18rem] @min-[58rem]/workspace:grid-rows-[minmax(0,1fr)] @min-[58rem]/workspace:overflow-hidden';
-
-export const SHORTENER_HISTORY =
-    'flex min-h-0 min-w-0 flex-col border-t border-slate-200 @min-[58rem]/workspace:border-t-0 @min-[58rem]/workspace:border-l dark:border-white/10';
-
 export const PANEL_FOOTER =
     'flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400';
 

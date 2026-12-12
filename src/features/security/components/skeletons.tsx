@@ -79,8 +79,6 @@ import {
     PANEL_HEADER_ROW,
     PANEL_SETTINGS,
     PaneControls,
-    SHORTENER_HISTORY,
-    SHORTENER_PANES,
     DOCUMENT_SPLIT,
     EVEN_SPLIT,
     WORKSPACE_DROP_ZONE,
@@ -1706,31 +1704,22 @@ function TimezoneSkeleton() {
 }
 
 function ShortenerSkeleton() {
+    // The first visit's single box in the middle
     return (
         <CardShell>
-            <div className={SHORTENER_PANES}>
-                <div className="flex min-h-0 min-w-0 flex-col">
-                    <Bar className="gap-x-3">
-                        <Field tall />
-                        <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
-                            <Select label={55} w={95} />
-                            <span className="ml-auto">
-                                <Btn w={89} />
-                            </span>
+            <div className="grid flex-1 place-items-center p-6">
+                <div className="grid w-full max-w-[640px] justify-items-center gap-4">
+                    <Bone w={260} h={20} />
+                    <div className="flex w-full flex-wrap items-start gap-2">
+                        <div className="min-w-0 flex-1 basis-64">
+                            <Field tall />
                         </div>
-                    </Bar>
-                    <EmptyState />
-                </div>
-                <div className={SHORTENER_HISTORY}>
-                    <div
-                        className={cn('flex h-11 shrink-0 items-center gap-2 border-b px-4', LINE)}
-                    >
-                        <Bone w={106} h={10} />
-                        <Bone w={8} h={8} />
+                        <div className="flex items-center gap-2 sm:mt-[11px]">
+                            <Select label={55} w={95} />
+                            <Btn w={89} />
+                        </div>
                     </div>
-                    <div className="px-4 py-3">
-                        <Bone w={72} h={8} />
-                    </div>
+                    <Bone w={300} h={9} />
                 </div>
             </div>
         </CardShell>

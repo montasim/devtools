@@ -242,7 +242,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste the link',
-                body: 'Paste the long address in the bar. An address without http:// or https:// is taken as https.',
+                body: 'Paste the long address in the box, or paste it anywhere on the page. An address without http:// or https:// is taken as https.',
             },
             {
                 title: 'Choose how long it works',
@@ -254,7 +254,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Follow your links',
-                body: 'Your short links lists live and ended links with their click counts. Use Search short links to find a link by its destination URL, short URL or code. Select a link to see its destination and expiry.',
+                body: 'Your links is a table of each short link, where it goes, its clicks and time left. Switch between Live and Ended, search by address or code, and select a link to see it above with its QR code.',
             },
         ],
         settings: [
