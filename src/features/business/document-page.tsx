@@ -1,3 +1,5 @@
+import { Progress } from '@/components/ui/feedback';
+import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useState } from 'react';
 import { Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -46,15 +48,22 @@ type StringFieldProps = {
     max?: number;
     type?: 'text' | 'date' | 'textarea';
     name?: string;
+    /** Shown in amber while this needed field is empty. */
+    missing?: string;
 };
-function StringField({ label, value, set, max, type = 'text', name }: StringFieldProps) {
+const NEEDS = 'border-warn ring-3 ring-warn-soft';
+function StringField({ label, value, set, max, type = 'text', name, missing }: StringFieldProps) {
+    const flag = missing && !value.trim();
     return (
         <label className="grid min-w-0 content-start gap-1 text-xs text-slate-600 dark:text-slate-300">
             <span>{label}</span>
             {type === 'textarea' ? (
                 <textarea
                     aria-label={name}
-                    className="min-h-16 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm dark:border-white/10 dark:bg-zinc-900"
+                    className={cn(
+                        'min-h-16 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm dark:border-white/10 dark:bg-zinc-900',
+                        flag && NEEDS,
+                    )}
                     maxLength={max}
                     value={value}
                     onChange={(event) => set(event.currentTarget.value)}
@@ -62,13 +71,14 @@ function StringField({ label, value, set, max, type = 'text', name }: StringFiel
             ) : (
                 <Input
                     aria-label={name}
-                    className="h-8 min-w-0 text-sm"
+                    className={cn('h-8 min-w-0 text-sm', flag && NEEDS)}
                     type={type}
                     value={value}
                     maxLength={max}
                     onChange={(event) => set(event.currentTarget.value)}
                 />
             )}
+            {flag && <span className="text-warn">Needed: {missing}</span>}
         </label>
     );
 }
@@ -139,6 +149,20 @@ export default function BusinessDocumentPage({
         }
     }, [form, kind, lines]);
     const { summary, text, html, error } = outcome;
+    const needed = [
+        ['a document number', form.number],
+        ['a date', form.date],
+        ['who it is from', form.from],
+        ['who it is for', form.to],
+        [
+            'a line item with a description',
+            lines.some(({ item }) => item.description.trim()) ? 'y' : '',
+        ],
+    ] as const;
+    const done = needed.filter(([, value]) => value.trim()).length;
+    // The amber hints wait until something besides the date (filled in for you) is typed, so a new form isn't all warnings
+    const started = needed.some(([label, value]) => label !== 'a date' && value.trim());
+    const hint = (index: number) => (started ? needed[index][0] : undefined);
     const { publish } = operation;
     useEffect(() => {
         if (!summary || !text) {
@@ -200,9 +224,17 @@ export default function BusinessDocumentPage({
                     )
                 }
             >
+                <div className="flex items-center gap-2.5 px-4 pt-3.5 text-xs text-subtle">
+                    <b className="text-sm font-semibold text-ink">Needed</b>
+                    <span>
+                        {done} of {needed.length} done
+                    </span>
+                    <Progress value={done / needed.length} className="ml-auto w-24" />
+                </div>
                 <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                     <StringField
                         label="Document number"
+                        missing={hint(0)}
                         max={48}
                         value={form.number}
                         set={(value) => set('number', value)}
@@ -210,6 +242,7 @@ export default function BusinessDocumentPage({
                     <StringField
                         label={spec.date}
                         type="date"
+                        missing={hint(1)}
                         value={form.date}
                         set={(value) => set('date', value)}
                     />
@@ -217,6 +250,7 @@ export default function BusinessDocumentPage({
                         label={spec.from}
                         type="textarea"
                         max={500}
+                        missing={hint(2)}
                         value={form.from}
                         set={(value) => set('from', value)}
                     />
@@ -224,6 +258,7 @@ export default function BusinessDocumentPage({
                         label={spec.to}
                         type="textarea"
                         max={500}
+                        missing={hint(3)}
                         value={form.to}
                         set={(value) => set('to', value)}
                     />
@@ -417,8 +452,12 @@ export default function BusinessDocumentPage({
                     </Motion>
                 ) : (
                     <Empty task={task} title="The document will appear here">
-                        Enter a document number, the sender and recipient, and at least one line
-                        item.
+                        Still needed:{' '}
+                        {needed
+                            .filter(([, value]) => !value.trim())
+                            .map(([label]) => label)
+                            .join(', ')}
+                        .
                     </Empty>
                 )}
             </Panel>

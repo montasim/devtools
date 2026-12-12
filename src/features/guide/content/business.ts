@@ -20,7 +20,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 {
                     title: 'Fill in the details',
                     target: 'business-details',
-                    body: 'Enter a document number and both parties’ details. Check the document date and enter the deadline or reference if shown.',
+                    body: 'Enter a document number and both parties’ details. Check the document date and enter the deadline or reference if shown. Needed, at the top of the form, counts the five things a document must have, and any that are still empty turn amber once you start.',
                 },
                 {
                     title: 'Add the items',

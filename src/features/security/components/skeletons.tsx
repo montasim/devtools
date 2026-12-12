@@ -100,10 +100,7 @@ import { WorkProgress } from './work-progress';
  */
 
 const LINE = 'border-slate-200 dark:border-white/10';
-const SHELL = cn(
-    'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-soft dark:bg-zinc-900',
-    LINE,
-);
+const SHELL = cn('flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface', LINE);
 
 /** One grey placeholder shape. Width and height in px (or any CSS length). */
 function Bone({ w, h = 10, className }: { w?: number | string; h?: number; className?: string }) {
