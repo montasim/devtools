@@ -34,13 +34,10 @@ import {
     type PresetId,
 } from '@/features/social/specs';
 import {
-    SOCIAL_ARTWORK_FIELDS,
     SOCIAL_CAMPAIGN_FIELDS,
     SOCIAL_WRITING_LAYOUT,
-    SOCIAL_FIELDS,
     SOCIAL_FRAME,
     SOCIAL_PREVIEW_META,
-    SOCIAL_SETTINGS,
     SOCIAL_STAGE,
     socialFrameSize,
 } from '@/features/social/editor-layout';
@@ -3470,94 +3467,61 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             const dimensions = SOCIAL_PRESETS[slug as PresetId] ?? SOCIAL_PRESETS['instagram-post'];
             const guides = 'safe' in dimensions || 'avatar' in dimensions;
             const presets = slug === 'image-maker' || slug === 'image-resizer';
+            // The design mode: size and actions in the strip, the canvas, Size · Text ·
+            // Background in the inspector, the status bar
             return (
-                <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                    <PanelShell
-                        titleW={50}
-                        settings={
-                            <>
-                                {presets && <Select label={62} w={125} />}
-                                {guides && <Check label="Show safe areas" />}
-                            </>
-                        }
-                        actions={
-                            <>
+                <div
+                    className="sec-skeleton flex h-full min-h-[420px] bg-surface"
+                    aria-label={label}
+                >
+                    <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex h-[47px] shrink-0 items-center gap-2 border-b border-line px-3">
+                            {presets && <Select label={62} w={125} />}
+                            {guides && <Check label="Show safe areas" />}
+                            <span className="ml-auto flex items-center gap-2">
                                 <Btn w={80} />
                                 <Btn w={92} />
                                 <SplitBtn />
-                            </>
-                        }
-                    >
-                        {photo ? (
-                            <CenteredFileDropSkeleton />
-                        ) : (
-                            <div className={SOCIAL_STAGE}>
-                                <div
-                                    className={SOCIAL_FRAME}
-                                    style={socialFrameSize(dimensions.width, dimensions.height)}
-                                />
-                                <div className={SOCIAL_PREVIEW_META}>
-                                    <span className="grid h-4 place-items-center">
-                                        <Bone w={91} h={8} />
-                                    </span>
-                                    {guides && (
-                                        <span className="relative grid place-items-center">
-                                            <span className="invisible">
-                                                {'avatar' in dimensions
-                                                    ? 'Keep important content clear of the dashed avatar outline.'
-                                                    : 'Keep important content inside the dashed safe area.'}
-                                            </span>
-                                            <Bone h={8} className="absolute w-full" />
+                            </span>
+                        </div>
+                        <div className="min-h-0 flex-1 overflow-hidden">
+                            {photo ? (
+                                <CenteredFileDropSkeleton />
+                            ) : (
+                                <div className={SOCIAL_STAGE}>
+                                    <div
+                                        className={SOCIAL_FRAME}
+                                        style={socialFrameSize(dimensions.width, dimensions.height)}
+                                    />
+                                    <div className={SOCIAL_PREVIEW_META}>
+                                        <span className="grid h-4 place-items-center">
+                                            <Bone w={91} h={8} />
                                         </span>
-                                    )}
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
+                        <div className="h-[30px] shrink-0 border-t border-line" />
+                    </div>
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={30} h={10} />
+                        <Bone h={8} className="w-full" />
+                        <Bone h={8} className="w-full" />
                         {hasTypography && (
-                            <div
-                                className={cn(
-                                    SOCIAL_FIELDS,
-                                    photo
-                                        ? slug === 'meme' && '@min-[36rem]/workspace:grid-cols-2'
-                                        : SOCIAL_ARTWORK_FIELDS,
-                                )}
-                            >
+                            <>
+                                <Bone w={30} h={10} />
                                 {(photo ? (slug === 'meme' ? [52, 64] : [52]) : [58, 48, 37]).map(
                                     (width) => (
                                         <div key={width} className="grid gap-1.5">
-                                            <span className="flex h-5 items-center">
-                                                <Bone w={width} h={8} />
-                                            </span>
-                                            <div className={cn('h-10 rounded-lg border', LINE)} />
+                                            <Bone w={width} h={8} />
+                                            <div className={cn('h-9 rounded-lg border', LINE)} />
                                         </div>
                                     ),
                                 )}
-                            </div>
+                            </>
                         )}
-                        <div
-                            className={cn(
-                                SOCIAL_SETTINGS,
-                                hasTypography &&
-                                    hasBackground &&
-                                    '@min-[52rem]/workspace:grid-cols-2',
-                                !hasTypography && 'pt-4',
-                            )}
-                        >
-                            {[hasTypography && 75, hasBackground && 73]
-                                .filter(Boolean)
-                                .map((width) => (
-                                    <div
-                                        key={String(width)}
-                                        className={cn(
-                                            'flex h-[42px] items-center rounded-lg border px-3',
-                                            LINE,
-                                        )}
-                                    >
-                                        <Bone w={Number(width)} h={8} />
-                                    </div>
-                                ))}
-                        </div>
-                    </PanelShell>
+                        {hasBackground && <Bone w={70} h={10} />}
+                    </div>
                 </div>
             );
         }
