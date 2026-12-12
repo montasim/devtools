@@ -9,7 +9,7 @@ const IGNORE_SPACING = {
 };
 const COMPARE_VIEW = {
     name: 'List · Side by side (Compare)',
-    about: 'List shows each change on its own; Side by side shows both versions with the changes marked.',
+    about: 'List shows each change on its own; Side by side shows both versions with the changes marked. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
 };
 const WRAP = {
     name: 'Wrap lines (Compare)',

@@ -547,6 +547,7 @@ export function TaskOptionsBar({
                             title="Wrap long lines in Side by side (hides the line numbers)"
                         />
                     )}
+                    <ChangeNav />
                 </>
             );
         }
@@ -832,6 +833,61 @@ function DialectControl({
                 ))}
             </SelectContent>
         </Select>
+    );
+}
+
+/**
+ * ↑ ↓ through the differences: each changed block in Side by side, each change in the list.
+ * Reads the result on click, so it always walks what is on screen.
+ */
+function ChangeNav() {
+    const [at, setAt] = useState<{ index: number; count: number }>();
+    function go(step: number) {
+        const marks = [...document.querySelectorAll<HTMLElement>('#panes [data-diff]')];
+        // Side by side marks both columns: one stop per line, top to bottom
+        const stops = [
+            ...new Map(
+                marks
+                    .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)
+                    .map((el) => [el.dataset.diff, el]),
+            ).values(),
+        ];
+        if (!stops.length) return setAt({ index: -1, count: 0 });
+        const index =
+            at && at.count === stops.length
+                ? (at.index + step + stops.length) % stops.length
+                : step > 0
+                  ? 0
+                  : stops.length - 1;
+        stops[index].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        stops[index].animate?.(
+            [
+                { outline: '2px solid var(--color-brand, #16a34a)' },
+                { outline: '2px solid transparent' },
+            ],
+            { duration: 900 },
+        );
+        setAt({ index, count: stops.length });
+    }
+    return (
+        <span className="flex items-center gap-1">
+            <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Previous change"
+                onClick={() => go(-1)}
+            >
+                <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Next change" onClick={() => go(1)}>
+                <HugeiconsIcon icon={ArrowDown01Icon} size={15} />
+            </Button>
+            {at && (
+                <span aria-live="polite" className="text-xs tabular-nums">
+                    {at.count ? `Change ${at.index + 1} of ${at.count}` : 'No changes'}
+                </span>
+            )}
+        </span>
     );
 }
 
