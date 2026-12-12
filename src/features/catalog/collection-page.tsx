@@ -4,7 +4,6 @@ import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { PageHero } from '@/features/api/components/page-art';
 import { taskLink } from '@/features/json/tasks/registry';
 
@@ -138,7 +137,6 @@ export function CollectionPage({ id }: { id: CollectionId }) {
                     </ul>
                 </section>
             </div>
-            <SiteFooter withinPage className="pt-5" />
         </main>
     );
 }

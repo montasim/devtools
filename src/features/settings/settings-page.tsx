@@ -1,3 +1,4 @@
+import { PAGE_LINKS, PROJECT_LINKS } from '@/components/layout/site-links';
 import { AI_USES, aiUsesOf, type AiTask } from '@/features/ai/ai-tasks';
 import {
     AiBrain01Icon,
@@ -39,7 +40,6 @@ import { taskLink } from '@/features/json/tasks/registry';
 import { toast } from 'sonner';
 
 import { useSingleKeys } from '@/components/layout/shortcuts';
-import { SiteFooter } from '@/components/layout/site-footer';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -209,12 +209,19 @@ const EXTRAS: Extra[] = [
         about: `Version ${APP_VERSION}. Tools run in your browser; files stay on your device.`,
         render: () => (
             <span className="flex flex-wrap gap-2">
-                <Button size="sm" asChild>
-                    <Link to="/privacy">Privacy</Link>
-                </Button>
-                <Button size="sm" asChild>
-                    <Link to="/terms">Terms</Link>
-                </Button>
+                {PROJECT_LINKS.map((item) => (
+                    <Button key={item.label} size="sm" asChild>
+                        <a href={item.href} target="_blank" rel="noreferrer" title={item.title}>
+                            <HugeiconsIcon icon={item.icon} />
+                            {item.label}
+                        </a>
+                    </Button>
+                ))}
+                {PAGE_LINKS.map((item) => (
+                    <Button key={item.to} size="sm" asChild>
+                        <Link to={item.to}>{item.label}</Link>
+                    </Button>
+                ))}
             </span>
         ),
     },
@@ -358,7 +365,6 @@ export function SettingsPage() {
                             </NoMatches>
                         )}
                     </div>
-                    <SiteFooter withinPage className="px-5 pt-6" />
                 </div>
             </div>
         </main>

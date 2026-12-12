@@ -63,7 +63,14 @@ import { openShortcuts } from '@/stores/ui-store';
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
 import { SettingsButton } from './settings-button';
-import { SUPPORT_URL } from './support-link';
+import { PAGE_LINKS, PROJECT_LINKS } from './site-links';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from './theme';
 import { useModKey } from './use-mod-key';
 
@@ -513,12 +520,33 @@ function SidebarFooter({
                 collapsed && 'flex-col items-center',
             )}
         >
-            <Button asChild variant="ghost" size={collapsed ? 'icon' : 'default'}>
-                <a href={SUPPORT_URL} target="_blank" rel="noreferrer" title="Support">
-                    <HugeiconsIcon icon={FavouriteIcon} />
-                    <span className={collapsed ? 'sr-only' : undefined}>Support</span>
-                </a>
-            </Button>
+            {/* Support, the source, feedback and the legal pages: what the page footers held */}
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size={collapsed ? 'icon' : 'default'} title="Support">
+                        <HugeiconsIcon icon={FavouriteIcon} />
+                        <span className={collapsed ? 'sr-only' : undefined}>Support</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start" className="min-w-52">
+                    {PROJECT_LINKS.map((item) => (
+                        <DropdownMenuItem key={item.label} asChild>
+                            <a href={item.href} target="_blank" rel="noreferrer" title={item.title}>
+                                <HugeiconsIcon icon={item.icon} />
+                                {item.label === 'Support' ? 'Support DevTools' : item.label}
+                            </a>
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    {PAGE_LINKS.map((item) => (
+                        <DropdownMenuItem key={item.to} asChild>
+                            <Link to={item.to} onClick={onClose}>
+                                {item.label}
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
             {!collapsed && <span className="flex-1" />}
             <ShortcutsButton
                 onClick={() => {

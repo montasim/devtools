@@ -1,11 +1,9 @@
 import { CAPPED_WIDTH } from '@/components/layout/page-width';
-import { cn } from '@/lib/utils';
 import { Calendar03Icon, Clock01Icon, ListViewIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { LibraryArt, PageHero } from '@/features/api/components/page-art';
 
 import { useReadingTime } from '../hooks/use-reading-time';
@@ -133,8 +131,6 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
                     </div>
                 </div>
             </div>
-
-            <SiteFooter withinPage className={cn(CAPPED_WIDTH, 'pt-6')} />
         </main>
     );
 }

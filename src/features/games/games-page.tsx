@@ -13,7 +13,6 @@ import { useEffect, useState } from 'react';
 
 import { countPlay } from './games.functions';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
 import { EmptyArt, PageHero } from '@/features/api/components/page-art';
 import { cn } from '@/lib/utils';
@@ -42,7 +41,6 @@ export function GamesPage({ plays = {} }: { plays?: Record<string, number> }) {
                     ))}
                 </ul>
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

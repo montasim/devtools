@@ -9,7 +9,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features/ai/model-stats';
 import { MODELS } from '@/features/ai/models';
 import { SEARCH_MODEL } from '@/features/ai/semantic-search';
@@ -146,7 +145,6 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                     }
                 />
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

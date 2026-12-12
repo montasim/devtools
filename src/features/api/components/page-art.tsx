@@ -8,14 +8,16 @@ import { cn } from '@/lib/utils';
  * prefers-reduced-motion: no-preference (app.css, .ak-art); otherwise it holds still.
  */
 
-/** The page's header card with a full-width row for optional setup steps. */
+/**
+ * The spec's short page header: no card, art or gradient. The title and one line, then the
+ * setup steps as a progress strip (1 → 2 → 3). `art` is kept for callers and not drawn.
+ */
 export function PageHero({
     eyebrow,
     title,
     lede,
     details,
     steps,
-    art,
     className,
     titleClassName,
     ledeClassName,
@@ -25,61 +27,42 @@ export function PageHero({
     lede?: ReactNode;
     details?: ReactNode;
     steps?: { icon: IconSvgElement; label: string }[];
-    art: ReactNode;
+    art?: ReactNode;
     className?: string;
     titleClassName?: string;
     ledeClassName?: string;
 }) {
     return (
-        <header
-            className={cn(
-                '@container/hero relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white px-5 py-4 sm:px-6 sm:py-5 dark:border-white/10 dark:from-brand-500/10 dark:via-zinc-900 dark:to-zinc-900',
-                className,
-            )}
-        >
-            <div className="flex items-center justify-between gap-6">
-                <div className="min-w-0 flex-1">
-                    {eyebrow && <div className="mb-2">{eyebrow}</div>}
-                    <h1
-                        className={cn(
-                            'text-xl font-bold tracking-tight wrap-anywhere text-slate-900 sm:text-2xl dark:text-white',
-                            titleClassName,
-                        )}
-                    >
-                        {title}
-                    </h1>
-                    {lede && (
-                        <p
-                            className={cn(
-                                'mt-1 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300',
-                                ledeClassName,
-                            )}
-                        >
-                            {lede}
-                        </p>
+        <header className={cn('mb-4 grid gap-1', className)}>
+            {eyebrow && <div className="mb-1">{eyebrow}</div>}
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1
+                    className={cn(
+                        'text-xl font-semibold tracking-tight wrap-anywhere text-ink',
+                        titleClassName,
                     )}
-                    {details && <div className="mt-3">{details}</div>}
-                </div>
-                {/* Small enough that the picture never sets the header's height */}
-                <div className="hidden w-1/4 max-w-44 shrink-0 @lg/hero:block">{art}</div>
+                >
+                    {title}
+                </h1>
+                {details}
             </div>
-            {/* Phones skip the steps: the numbered cards below them say the same */}
+            {lede && (
+                <p className={cn('max-w-2xl text-sm leading-relaxed text-subtle', ledeClassName)}>
+                    {lede}
+                </p>
+            )}
             {steps?.length ? (
-                <ol className="sec-cascade mt-4 hidden flex-wrap gap-2 sm:flex">
-                    {steps.map((s, i) => (
-                        <li
-                            key={s.label}
-                            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-1 pr-3 pl-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-zinc-900/80 dark:text-slate-200"
-                        >
-                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">
-                                {i + 1}
+                <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-subtle">
+                    {steps.map((step, index) => (
+                        <li key={step.label} className="flex items-center gap-2">
+                            {index > 0 && (
+                                <span aria-hidden="true" className="h-px w-5 bg-line-strong" />
+                            )}
+                            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-soft text-[11px] font-semibold text-brand-ink">
+                                {index + 1}
                             </span>
-                            <HugeiconsIcon
-                                icon={s.icon}
-                                size={14}
-                                className="shrink-0 text-brand-600 dark:text-brand-400"
-                            />
-                            {s.label}
+                            <HugeiconsIcon icon={step.icon} size={14} className="shrink-0" />
+                            {step.label}
                         </li>
                     ))}
                 </ol>

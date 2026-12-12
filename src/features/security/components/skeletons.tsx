@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { DESIGN_SPECS, designSlug, isDesignTask } from '@/features/design/specs';
 import {
     everydaySpec,
@@ -72,7 +71,6 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { guideFor } from '@/features/guide/guides';
-import { hasLinkToolHero, LinkToolHero } from '@/features/share/components/link-tool-hero';
 import { cn } from '@/lib/utils';
 
 import {
@@ -4101,12 +4099,10 @@ export const MAIN = 'page-scroll min-h-0 flex-1 overflow-y-auto';
 export function SecuritySkeleton({ task }: { task: TaskId }) {
     return (
         <>
-            <LinkToolHero task={task} />
             <ToolbarSkeleton task={task} library={keepsInLibrary(task)} />
             <main id="main" className={MAIN}>
                 <PageSkeleton task={task} label={TASKS[task].label} />
             </main>
-            {hasLinkToolHero(task) && <SiteFooter />}
         </>
     );
 }

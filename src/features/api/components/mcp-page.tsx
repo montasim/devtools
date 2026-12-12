@@ -15,7 +15,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { saveFile } from '@/lib/download';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { useHost } from '@/hooks/use-host';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
@@ -306,7 +305,6 @@ export function McpPage() {
                     )}
                 </section>
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }
