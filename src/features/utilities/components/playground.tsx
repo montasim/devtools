@@ -1,23 +1,19 @@
 import { PaneClearButton } from '@/features/json/components/editor-panel';
 import { PlayIcon, RefreshIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { TaskId } from '@/features/json/tasks/registry';
-import {
-    DownloadAction,
-    Empty,
-    Panel,
-    SPLIT,
-    TextPane,
-} from '@/features/security/components/security-ui';
+import { DownloadAction, Empty, Panel, TextPane } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
+import { Segmented } from '@/components/ui/segmented';
+import { StatusSpacer } from '@/components/workspace/mode';
+import { SplitMode, StatusNote, utf8Size } from '@/features/security/components/split-mode';
 
 import { usePreference } from '../preferences';
-import { Chips } from './kit';
 
 /** Sends console output and errors from the frame to this page (the frame has no other way out). */
 const CONSOLE_BRIDGE = `<script>(()=>{const send=(level,args)=>{try{parent.postMessage({playground:1,level,text:args.map(a=>{try{return typeof a==='string'?a:JSON.stringify(a)}catch{return String(a)}}).join(' ')},'*')}catch{}};for(const level of ['log','info','warn','error']){const orig=console[level];console[level]=(...a)=>{send(level,a);orig.apply(console,a)}}addEventListener('error',e=>send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')]));addEventListener('unhandledrejection',e=>send('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)]));})()</script>`;
@@ -58,8 +54,8 @@ interface LogLine {
     text: string;
 }
 
-/** The sandboxed preview: scripts run, but with no access to this site, its storage or cookies. */
-function Preview({ page, filename }: { page: string; filename: string }) {
+/** The preview's run: what is shown, Run as I type, and this run's console. */
+function usePreview(page: string, frame: RefObject<HTMLIFrameElement | null>) {
     const [auto, setAuto] = usePreference('playground.auto', true);
     const [shown, setShown] = useState(page);
     const [run, setRun] = useState(0);
@@ -68,9 +64,7 @@ function Preview({ page, filename }: { page: string; filename: string }) {
         session: {},
         lines: [],
     });
-    const frame = useRef<HTMLIFrameElement>(null);
-
-    // Follow the code half a second after typing stops (or on Run when Auto is off)
+    // Follow the code half a second after typing stops (or on Run when Run as I type is off)
     useEffect(() => {
         if (!auto) return;
         const id = window.setTimeout(() => setShown(page), 500);
@@ -92,50 +86,32 @@ function Preview({ page, filename }: { page: string; filename: string }) {
         };
         window.addEventListener('message', onMessage);
         return () => window.removeEventListener('message', onMessage);
-    }, [session]);
-    const lines = logs.session === session ? logs.lines : [];
+    }, [frame, session]);
+    return {
+        auto,
+        setAuto,
+        doc,
+        runKey: run,
+        lines: logs.session === session ? logs.lines : [],
+        clear: () => setLogs({ session, lines: [] }),
+        rerun: () => {
+            setShown(page);
+            setRun((r) => r + 1);
+        },
+    };
+}
+type PreviewRun = ReturnType<typeof usePreview>;
 
+/** The sandboxed preview: scripts run, but with no access to this site, its storage or cookies. */
+function Preview({ run, frame }: { run: PreviewRun; frame: RefObject<HTMLIFrameElement | null> }) {
+    const { lines } = run;
     return (
-        <Panel
-            fill
-            title="Preview"
-            actions={
-                <>
-                    <label
-                        className="flex cursor-pointer items-center gap-1.5 text-xs"
-                        title="Update the preview as you type"
-                    >
-                        <Checkbox checked={auto} onCheckedChange={(c) => setAuto(c === true)} />
-                        Auto
-                    </label>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className="px-3"
-                        onClick={() => {
-                            setShown(page);
-                            setRun((r) => r + 1);
-                        }}
-                    >
-                        <HugeiconsIcon icon={auto ? RefreshIcon : PlayIcon} size={14} />
-                        {auto ? 'Reload' : 'Run'}
-                    </Button>
-                    <DownloadAction
-                        text={page}
-                        file={filename}
-                        mime="text/html"
-                        label="Web page"
-                        title="Code Playground preview"
-                        disabled={!page.trim()}
-                    />
-                </>
-            }
-        >
+        <Panel fill title="Preview">
             <iframe
                 ref={frame}
-                key={run}
+                key={run.runKey}
                 title="Preview"
-                srcDoc={doc}
+                srcDoc={run.doc}
                 sandbox="allow-scripts allow-modals allow-forms"
                 className="min-h-0 w-full flex-1 border-0 bg-white"
             />
@@ -152,7 +128,7 @@ function Preview({ page, filename }: { page: string; filename: string }) {
                         <PaneClearButton
                             label="Clear console"
                             className="ml-auto"
-                            onClick={() => setLogs({ session, lines: [] })}
+                            onClick={run.clear}
                         />
                     )}
                 </div>
@@ -184,6 +160,93 @@ function Preview({ page, filename }: { page: string; filename: string }) {
     );
 }
 
+/**
+ * The spec's code mode: Run, Run as I type and the file tabs in the strip, the editor | the
+ * preview with its console, and problems, language and size in the status bar.
+ */
+function CodeMode({
+    page,
+    filename,
+    empty,
+    tabs,
+    language,
+    source,
+    editor,
+    placeholder,
+}: {
+    page: string;
+    filename: string;
+    empty: boolean;
+    tabs?: ReactNode;
+    language: string;
+    source: string;
+    editor: ReactNode;
+    placeholder: ReactNode;
+}) {
+    const frame = useRef<HTMLIFrameElement>(null);
+    const run = usePreview(page, frame);
+    const errors = run.lines.filter((line) => line.level === 'error').length;
+    const warnings = run.lines.filter((line) => line.level === 'warn').length;
+    const lineCount = source ? source.split('\n').length : 0;
+    return (
+        <SplitMode
+            options={
+                <>
+                    <Button variant="primary" size="sm" className="px-3" onClick={run.rerun}>
+                        <HugeiconsIcon icon={run.auto ? RefreshIcon : PlayIcon} size={14} />
+                        {run.auto ? 'Reload' : 'Run'}
+                    </Button>
+                    <label className="flex cursor-pointer items-center gap-1.5">
+                        <Checkbox
+                            checked={run.auto}
+                            onCheckedChange={(c) => run.setAuto(c === true)}
+                        />
+                        Run as I type
+                    </label>
+                    {tabs}
+                    <span className="ml-auto">
+                        <DownloadAction
+                            text={page}
+                            file={filename}
+                            mime="text/html"
+                            label="Web page"
+                            title="Code Playground preview"
+                            disabled={empty}
+                        />
+                    </span>
+                </>
+            }
+            status={
+                <>
+                    {empty ? (
+                        <StatusNote>Write some code to run it</StatusNote>
+                    ) : errors ? (
+                        <StatusNote tone="err">
+                            {errors} {errors === 1 ? 'error' : 'errors'}
+                        </StatusNote>
+                    ) : (
+                        <StatusNote tone="ok">No problems</StatusNote>
+                    )}
+                    {warnings > 0 && (
+                        <span>
+                            {warnings} {warnings === 1 ? 'warning' : 'warnings'}
+                        </span>
+                    )}
+                    <StatusSpacer />
+                    <span>{language}</span>
+                    <span>
+                        {lineCount} {lineCount === 1 ? 'line' : 'lines'}
+                    </span>
+                    <span>{utf8Size(source)}</span>
+                </>
+            }
+        >
+            {editor}
+            {empty ? placeholder : <Preview run={run} frame={frame} />}
+        </SplitMode>
+    );
+}
+
 /** What Save / Share keep: the page's code. */
 function usePublishPage(operation: Operation, page: string, empty: boolean) {
     const { publish } = operation;
@@ -196,25 +259,30 @@ function SinglePage({ operation }: { operation: Operation }) {
     const [page, setPage] = usePreference('playground.page', '');
     usePublishPage(operation, page, !page.trim());
     return (
-        <div data-enter-group className={SPLIT}>
-            <TextPane
-                title="Your page"
-                text={page}
-                setText={setPage}
-                placeholder="<!doctype html> … a whole page: HTML, <style> and <script>"
-                onFileDrop={(file) => void file.text().then(setPage)}
-            />
-            {page.trim() ? (
-                <Preview page={page} filename="page.html" />
-            ) : (
+        <CodeMode
+            page={page}
+            filename="page.html"
+            empty={!page.trim()}
+            language="HTML"
+            source={page}
+            editor={
+                <TextPane
+                    title="Your page"
+                    text={page}
+                    setText={setPage}
+                    placeholder="<!doctype html> … a whole page: HTML, <style> and <script>"
+                    onFileDrop={(file) => void file.text().then(setPage)}
+                />
+            }
+            placeholder={
                 <Panel fill title="Preview">
                     <Empty task="web-playground" title="Your page will run here">
                         Write or paste a whole HTML page on the left. It runs in a sandbox as you
                         type; console output shows below it.
                     </Empty>
                 </Panel>
-            )}
-        </div>
+            }
+        />
     );
 }
 
@@ -234,56 +302,61 @@ function LiveEditor({ operation }: { operation: Operation }) {
     const setValue = { html: setHtml, css: setCss, js: setJs }[file];
     const empty = !html.trim() && !css.trim() && !js.trim();
     const page = useMemo(() => compose(html, css, js), [css, html, js]);
+    const label = FILES.find((f) => f.value === file)!.label;
     usePublishPage(operation, page, empty);
     return (
-        <div data-enter-group className={SPLIT}>
-            <TextPane
-                title={`Your ${FILES.find((f) => f.value === file)!.label}`}
-                text={value}
-                setText={setValue}
-                placeholder={
-                    file === 'html'
-                        ? '<main>…</main> (the body; no <html> needed)'
-                        : file === 'css'
-                          ? 'body { … }'
-                          : "console.log('hello')"
-                }
-                settings={
-                    <div className="min-w-0">
-                        <Chips
-                            label="File"
-                            value={file}
-                            onChange={setFile}
-                            items={FILES.map((f) => ({
-                                value: f.value,
-                                label: (
-                                    <>
-                                        {f.label}
-                                        {({ html, css, js }[f.value].trim() && (
-                                            <span
-                                                aria-hidden
-                                                className="ml-1.5 inline-block size-1.5 rounded-full bg-brand-500 align-middle"
-                                            />
-                                        )) ||
-                                            null}
-                                    </>
-                                ),
-                            }))}
-                        />
-                    </div>
-                }
-            />
-            {empty ? (
+        <CodeMode
+            page={page}
+            filename="index.html"
+            empty={empty}
+            language={label}
+            source={value}
+            tabs={
+                <Segmented
+                    variant="spec"
+                    ariaLabel="File"
+                    value={file}
+                    onChange={setFile}
+                    items={FILES.map((f) => ({
+                        value: f.value,
+                        label: (
+                            <>
+                                {f.label}
+                                {({ html, css, js }[f.value].trim() && (
+                                    <span
+                                        aria-hidden
+                                        className="ml-1.5 inline-block size-1.5 rounded-full bg-brand-500 align-middle"
+                                    />
+                                )) ||
+                                    null}
+                            </>
+                        ),
+                    }))}
+                />
+            }
+            editor={
+                <TextPane
+                    title={`Your ${label}`}
+                    text={value}
+                    setText={setValue}
+                    placeholder={
+                        file === 'html'
+                            ? '<main>…</main> (the body; no <html> needed)'
+                            : file === 'css'
+                              ? 'body { … }'
+                              : "console.log('hello')"
+                    }
+                />
+            }
+            placeholder={
                 <Panel fill title="Preview">
                     <Empty task="web-live" title="Your page will run here">
-                        Write HTML, CSS and JavaScript in their own tabs on the left. They run
+                        Write HTML, CSS and JavaScript in their own tabs in the bar above. They run
                         together in a sandbox as you type.
                     </Empty>
                 </Panel>
-            ) : (
-                <Preview page={page} filename="index.html" />
-            )}
-        </div>
+            }
+        />
     );
 }
 

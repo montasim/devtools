@@ -2426,29 +2426,25 @@ function utilitySkeleton(task: TaskId): ReactNode {
             );
         case 'web-playground':
         case 'web-live':
+            // Run, Run as I type and the file tabs in the strip, editor | preview, the status bar
             return (
-                <div className={SPLIT}>
-                    <Editor
-                        titleW={task === 'web-live' ? 80 : 64}
-                        lines={[]}
-                        settings={
-                            task === 'web-live' ? (
-                                <div className="flex gap-1.5">
-                                    {[52, 44, 86].map((w) => (
-                                        <span
-                                            key={w}
-                                            className="sk h-7 rounded-full"
-                                            style={{ width: w }}
-                                        />
-                                    ))}
-                                </div>
-                            ) : undefined
-                        }
-                    />
+                <SplitModeSkeleton
+                    strip={
+                        <>
+                            <Btn w={78} />
+                            <Check w={88} />
+                            {task === 'web-live' && <Btn w={196} />}
+                            <span className="ml-auto">
+                                <SplitBtn />
+                            </span>
+                        </>
+                    }
+                >
+                    <Editor titleW={task === 'web-live' ? 80 : 64} lines={[]} />
                     <PanelShell titleW={56}>
                         <EmptyState />
                     </PanelShell>
-                </div>
+                </SplitModeSkeleton>
             );
         case 'svg-optimize':
         case 'svg-preview':

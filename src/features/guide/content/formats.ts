@@ -413,28 +413,28 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Write your code',
-                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch tabs with File; a dot marks the tabs that have code.',
+                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code.',
             },
             {
                 title: 'Watch the preview',
-                body: 'The preview updates half a second after you stop typing. Turn off Auto to update only when you press Run.',
+                body: 'The preview updates half a second after you stop typing. Turn off Run as I type in the bar at the top to update only when you press Run.',
             },
             {
                 title: 'Read the console',
-                body: 'console.log output and errors from your page show under the preview. Clear empties it.',
+                body: 'console.log output and errors from your page show under the preview. Clear empties it. The status bar counts errors and warnings, with the language, lines and size of the file you are editing.',
             },
             {
                 title: 'Take it with you',
-                body: 'The .html button downloads the whole page as one file.',
+                body: 'The .html button at the right of the bar downloads the whole page as one file.',
             },
         ],
         settings: [
             {
-                name: 'Auto',
+                name: 'Run as I type',
                 about: 'On, the preview follows your typing (Reload runs it again). Off, it updates only when you press Run.',
             },
             {
-                name: 'File (Live editor)',
+                name: 'HTML · CSS · JavaScript (Live editor)',
                 about: 'Which part you are editing: HTML (the body only), CSS or JavaScript.',
             },
         ],
