@@ -14,6 +14,13 @@ interface UiState {
     /** "Expand all" / "Collapse all": a version number plus the target state, applied once per version. */
     tree: { version: number; open: boolean };
     setTreeOpen: (open: boolean) => void;
+    /** The tree explorer: Find text, Tree · Raw · Table, and the selected node's JSONPath. */
+    treeFind: string;
+    treeMode: 'tree' | 'raw' | 'table';
+    treeSelected: string;
+    setTreeFind: (find: string) => void;
+    setTreeMode: (mode: 'tree' | 'raw' | 'table') => void;
+    setTreeSelected: (path: string) => void;
 }
 
 export const useUiStore = create<UiState>()((set) => ({
@@ -24,6 +31,12 @@ export const useUiStore = create<UiState>()((set) => ({
     setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
     tree: { version: 0, open: true },
     setTreeOpen: (open) => set((s) => ({ tree: { version: s.tree.version + 1, open } })),
+    treeFind: '',
+    treeMode: 'tree',
+    treeSelected: '',
+    setTreeFind: (treeFind) => set({ treeFind }),
+    setTreeMode: (treeMode) => set({ treeMode }),
+    setTreeSelected: (treeSelected) => set({ treeSelected }),
 }));
 
 /** Open the global dialogs from anywhere (header, footer, hero…). */

@@ -76,6 +76,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore key order · Ignore case (Compare)',
                 about: 'Keys in a different order, or values that differ only in capitals, don’t count as differences.',
             },
@@ -125,6 +137,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore key order (Compare)',
                 about: 'On, the same keys in a different order are not a difference. Off, they show as Reordered.',
             },
@@ -171,6 +195,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 name: 'Expand · Collapse (Tree view)',
                 about: 'Opens or closes every branch at once.',
+            },
+            {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
             },
             {
                 name: 'Ignore key order (Compare)',
@@ -261,6 +297,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 name: 'Expand · Collapse (Tree view)',
                 about: 'Opens or closes every branch at once.',
+            },
+            {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
             },
             {
                 name: 'Ignore element order (Compare)',

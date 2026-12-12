@@ -34,6 +34,7 @@ import { ImportDialog, readFileAs, readUtf8File } from './import-dialog';
 import { InputPane } from './input-pane';
 import { optionsInBar } from './quick-input';
 import { hasTaskOptions, TaskOptionsBar } from './task-options';
+import { TreeInspector } from './tree-inspector';
 import { WorkspaceStatus } from './workspace-status';
 import { OutputPane } from './output-pane';
 import { QuickInput } from './quick-input';
@@ -48,6 +49,8 @@ const COMPARE_OUTPUT_HEIGHT =
     'h-[calc(100dvh-140px-var(--site-header-height,68px))] min-h-[360px] @min-[70rem]/workspace:h-[75dvh] @min-[70rem]/workspace:min-h-[320px]';
 
 /** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
+const TREE_TASKS: TaskId[] = ['tree', 'xml-tree', 'yaml-tree', 'toml-tree'];
+
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
     const navigate = useNavigate();
@@ -90,6 +93,7 @@ export function Workspace({ task }: { task: TaskId }) {
     }, [ws.isCompare, exitInputsFull]);
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
+    const treeTask = TREE_TASKS.includes(task);
     const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf' || task === 'md-to-word';
     // The spec's options strip: the task's settings sit above both panes, the status bar below
     const stripOptions = !stacked && !pdfDocument && hasTaskOptions(task) && !optionsInBar(ws.def);
@@ -291,75 +295,94 @@ export function Workspace({ task }: { task: TaskId }) {
                                 />
                             </OptionsStrip>
                         )}
-                        {/* In Compare: A | B side by side on top, differences full width below */}
+                        {/* Tree tasks: the panes and the Selected · Query inspector side by side */}
                         <div
-                            id="panes"
-                            data-enter-group
-                            className={cn(
-                                pdfDocument ? DOCUMENT_SPLIT : 'grid',
-                                !pdfDocument &&
-                                    !ws.isCompare &&
-                                    'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
-                            )}
+                            className={treeTask ? 'flex min-h-[360px] min-w-0 flex-1' : 'contents'}
                         >
-                            <section
-                                id="pane-input"
-                                data-guide={
-                                    ws.isCompare
-                                        ? 'cmp-inputs'
-                                        : task === 'schema'
-                                          ? 'schema-input'
-                                          : undefined
-                                }
-                                aria-labelledby="input-heading"
+                            {/* In Compare: A | B side by side on top, differences full width below */}
+                            <div
+                                id="panes"
+                                data-enter-group
                                 className={cn(
-                                    'flex flex-col overflow-hidden border-line bg-surface @min-[70rem]/workspace:flex',
-                                    // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
-                                    inputsFull
-                                        ? 'fixed inset-0 z-40 md:flex-row'
-                                        : ws.isCompare
-                                          ? cn(COMPARE_INPUT_HEIGHT, 'border-b md:flex-row')
-                                          : cn(
-                                                'min-h-0',
-                                                !pdfDocument && '@min-[70rem]/workspace:border-r',
-                                            ),
-                                    !pdfDocument && pane === 'output' && !inputsFull && 'hidden',
+                                    pdfDocument ? DOCUMENT_SPLIT : 'grid',
+                                    !pdfDocument &&
+                                        !ws.isCompare &&
+                                        'min-h-[360px] min-w-0 flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
                                 )}
                             >
-                                {ws.isCompare ? (
-                                    <CompareInputs
+                                <section
+                                    id="pane-input"
+                                    data-guide={
+                                        ws.isCompare
+                                            ? 'cmp-inputs'
+                                            : task === 'schema'
+                                              ? 'schema-input'
+                                              : undefined
+                                    }
+                                    aria-labelledby="input-heading"
+                                    className={cn(
+                                        'flex flex-col overflow-hidden border-line bg-surface @min-[70rem]/workspace:flex',
+                                        // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
+                                        inputsFull
+                                            ? 'fixed inset-0 z-40 md:flex-row'
+                                            : ws.isCompare
+                                              ? cn(COMPARE_INPUT_HEIGHT, 'border-b md:flex-row')
+                                              : cn(
+                                                    'min-h-0',
+                                                    !pdfDocument &&
+                                                        '@min-[70rem]/workspace:border-r',
+                                                ),
+                                        !pdfDocument &&
+                                            pane === 'output' &&
+                                            !inputsFull &&
+                                            'hidden',
+                                    )}
+                                >
+                                    {ws.isCompare ? (
+                                        <CompareInputs
+                                            ws={ws}
+                                            lastTask={lastTask}
+                                            refA={refA}
+                                            refB={refB}
+                                            onImport={setImportTarget}
+                                            full={inputsFull}
+                                            onToggleFull={toggleInputsFull}
+                                        />
+                                    ) : (
+                                        <InputPane
+                                            ws={ws}
+                                            editorRef={refA}
+                                            onImport={() => setImportTarget('a')}
+                                            onFileDrop={openFile}
+                                        />
+                                    )}
+                                </section>
+                                <div
+                                    className={cn(
+                                        'flex min-h-0 min-w-0 @min-[70rem]/workspace:flex',
+                                        ws.isCompare && COMPARE_OUTPUT_HEIGHT,
+                                        !pdfDocument && pane === 'input' && 'hidden',
+                                    )}
+                                >
+                                    <OutputPane
                                         ws={ws}
-                                        lastTask={lastTask}
                                         refA={refA}
                                         refB={refB}
-                                        onImport={setImportTarget}
-                                        full={inputsFull}
-                                        onToggleFull={toggleInputsFull}
+                                        onShowInput={() => setPane('input')}
+                                        optionsInStrip={stripOptions}
                                     />
-                                ) : (
-                                    <InputPane
-                                        ws={ws}
-                                        editorRef={refA}
-                                        onImport={() => setImportTarget('a')}
-                                        onFileDrop={openFile}
-                                    />
-                                )}
-                            </section>
-                            <div
-                                className={cn(
-                                    'flex min-h-0 min-w-0 @min-[70rem]/workspace:flex',
-                                    ws.isCompare && COMPARE_OUTPUT_HEIGHT,
-                                    !pdfDocument && pane === 'input' && 'hidden',
-                                )}
-                            >
-                                <OutputPane
-                                    ws={ws}
-                                    refA={refA}
-                                    refB={refB}
-                                    onShowInput={() => setPane('input')}
-                                    optionsInStrip={stripOptions}
-                                />
+                                </div>
                             </div>
+                            {treeTask && (
+                                <TreeInspector
+                                    value={
+                                        ws.outcome.status === 'ok' &&
+                                        ws.outcome.result.view.kind === 'tree'
+                                            ? ws.outcome.result.view.value
+                                            : undefined
+                                    }
+                                />
+                            )}
                         </div>
                         {!pdfDocument && (
                             <StatusBar>

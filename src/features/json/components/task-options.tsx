@@ -829,19 +829,52 @@ function DialectControl({
     );
 }
 
-/** Expand / Collapse every branch of a tree. */
+/** The tree explorer's strip: Find, Tree · Raw · Table, Expand / Collapse, the selected path. */
 function TreeControls() {
     const setTreeOpen = useUiStore((s) => s.setTreeOpen);
+    const find = useUiStore((s) => s.treeFind);
+    const setFind = useUiStore((s) => s.setTreeFind);
+    const mode = useUiStore((s) => s.treeMode);
+    const setMode = useUiStore((s) => s.setTreeMode);
+    const selected = useUiStore((s) => s.treeSelected);
     return (
         <>
-            <button type="button" className={linkBtn} onClick={() => setTreeOpen(true)}>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
-                Expand
-            </button>
-            <button type="button" className={linkBtn} onClick={() => setTreeOpen(false)}>
-                <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
-                Collapse
-            </button>
+            <input
+                type="search"
+                aria-label="Find key or value"
+                placeholder="Find key or value"
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                className="h-8 w-48 shrink-0 rounded-md border border-line bg-surface px-2.5 text-xs outline-none focus-visible:border-brand"
+            />
+            <Segmented
+                variant="spec"
+                ariaLabel="View"
+                value={mode}
+                onChange={setMode}
+                items={[
+                    { value: 'tree', label: 'Tree' },
+                    { value: 'raw', label: 'Raw' },
+                    { value: 'table', label: 'Table' },
+                ]}
+            />
+            {mode === 'tree' && (
+                <>
+                    <button type="button" className={linkBtn} onClick={() => setTreeOpen(true)}>
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                        Expand
+                    </button>
+                    <button type="button" className={linkBtn} onClick={() => setTreeOpen(false)}>
+                        <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
+                        Collapse
+                    </button>
+                </>
+            )}
+            {selected && (
+                <code className="truncate rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-subtle">
+                    {selected}
+                </code>
+            )}
         </>
     );
 }
