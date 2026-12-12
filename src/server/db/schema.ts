@@ -22,6 +22,8 @@ export const sharedLinks = jsonTools.table(
         /** SHA-256 of the owner token kept in the creator's browser; needed to revoke. */
         ownerTokenHash: text('owner_token_hash').notNull(),
         views: integer('views').notNull().default(0),
+        /** Opens per UTC day (YYYY-MM-DD → count), for the shortener's 7-day click line. */
+        dailyViews: jsonb('daily_views').$type<Record<string, number>>().notNull().default({}),
         revoked: boolean('revoked').notNull().default(false),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         /** Null = never expires. */

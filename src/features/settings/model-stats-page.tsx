@@ -30,7 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { MODEL_ICONS } from './settings-page';
-import { Spark } from './spark';
+import { Spark } from '@/components/ui/spark';
 
 /** The validated categorical order (dataviz palette), light and dark; "Other" is neutral. */
 const SLICES = [

@@ -30,7 +30,9 @@ import { imageFormats } from '@/features/security/components/text-formats';
 import { SHORT_EXPIRES as EXPIRES, safeDestination } from '@/features/share/destination';
 import { linkState, matchesOwnedLink, useOwnLinks } from '@/features/share/components/own-links';
 import type { Expiry } from '@/features/share/schemas';
+import { previewDestination } from '@/features/network/network.functions';
 import { createShare } from '@/features/share/share.functions';
+import { Spark } from '@/components/ui/spark';
 import { useHost } from '@/hooks/use-host';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
@@ -201,7 +203,20 @@ function Focus({
                                 className="shrink-0"
                                 aria-hidden
                             />
-                            <span className="truncate">{where(link.title)}</span>
+                            <SiteIcon address={link.title} />
+                            <span className="truncate">
+                                {link.page?.title ? (
+                                    <>
+                                        <span className="font-medium text-ink">
+                                            {link.page.title}
+                                        </span>
+                                        {' · '}
+                                        {link.page.site}
+                                    </>
+                                ) : (
+                                    where(link.title)
+                                )}
+                            </span>
                         </a>
                     )}
                     {live && (
@@ -251,6 +266,17 @@ function Focus({
                     />
                     <Stat label="Created" value={ago(link.createdAt, now)} />
                 </dl>
+                {stat?.days && stat.days.some((n) => n > 0) && (
+                    <div className="mt-3 rounded-xl border border-line px-3 pt-2 pb-1">
+                        <p className="flex justify-between text-xs text-subtle">
+                            <span>Clicks, last 7 days</span>
+                            <span className="tabular-nums">
+                                {stat.days.reduce((a, b) => a + b, 0)}
+                            </span>
+                        </p>
+                        <Spark values={stat.days} label="Clicks on each of the last 7 days" />
+                    </div>
+                )}
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                     Created {new Date(link.createdAt).toLocaleString(undefined, WHEN)}
                     {link.expiresAt != null &&
@@ -322,10 +348,19 @@ function Row({
                 type="button"
                 onClick={onPick}
                 tabIndex={-1}
-                className="min-w-0 truncate py-2.5 text-left text-[13px] text-subtle"
+                className="flex min-w-0 items-center gap-2 py-2.5 text-left text-[13px] text-subtle"
                 title={link.title ?? ''}
             >
-                {where(link.title ?? '')}
+                <SiteIcon address={link.title ?? ''} />
+                <span className="truncate">
+                    {link.page?.title ? (
+                        <>
+                            <span className="text-ink">{link.page.title}</span> · {link.page.site}
+                        </>
+                    ) : (
+                        where(link.title ?? '')
+                    )}
+                </span>
             </button>
             <span className="text-xs text-subtle tabular-nums max-@xl/short-link:hidden">
                 {stat?.views ?? '…'} click{stat?.views === 1 ? '' : 's'}
@@ -339,6 +374,67 @@ function Row({
             </span>
             {live ? <CopyChip text={url} what="Short link copied" label="Copy link" /> : <span />}
         </li>
+    );
+}
+
+type Page = { title: string; site: string };
+
+/**
+ * The page a link goes to (its title and site), read on the server once the address has been
+ * still for a moment. undefined while reading; null when the page couldn't be read.
+ */
+function usePreview(address: string | null) {
+    const read = useServerFn(previewDestination);
+    const [page, setPage] = useState<{ address: string; page: Page | null }>();
+    useEffect(() => {
+        if (!address) return;
+        let live = true;
+        const timer = setTimeout(() => {
+            read({ data: { url: address } })
+                .then(
+                    (r) =>
+                        live &&
+                        setPage({ address, page: r.ok ? { title: r.title, site: r.site } : null }),
+                )
+                .catch(() => live && setPage({ address, page: null }));
+        }, 600);
+        return () => {
+            live = false;
+            clearTimeout(timer);
+        };
+    }, [address, read]);
+    return address && page?.address === address ? page.page : undefined;
+}
+
+/** The site's own icon (its /favicon.ico), or its first letter when it has none. */
+function SiteIcon({ address, className }: { address: string; className?: string }) {
+    const [failed, setFailed] = useState('');
+    let origin = '';
+    let letter = '?';
+    try {
+        const u = new URL(address);
+        origin = u.origin;
+        letter = u.hostname.replace(/^www\./, '')[0]?.toUpperCase() ?? '?';
+    } catch {
+        // not an address: the letter
+    }
+    const box = cn(
+        'grid size-4 shrink-0 place-items-center overflow-hidden rounded-[4px]',
+        className,
+    );
+    return origin && failed !== origin ? (
+        <img
+            src={`${origin}/favicon.ico`}
+            alt=""
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setFailed(origin)}
+            className={box}
+        />
+    ) : (
+        <span aria-hidden className={cn(box, 'bg-surface-2 text-[10px] font-semibold text-subtle')}>
+            {letter}
+        </span>
     );
 }
 
@@ -368,6 +464,8 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const typed = url.trim() ? safeDestination(url) : null;
     const notALink = typed && 'error' in typed ? typed.error : '';
     const canShorten = !busy && !!typed && !notALink;
+    const checkedUrl = typed && 'url' in typed ? typed.url : null;
+    const preview = usePreview(checkedUrl);
 
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
@@ -458,6 +556,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                 expiresAt: res.expiresAt ? Date.parse(res.expiresAt) : null,
                 protected: false,
                 ownerToken: res.ownerToken,
+                ...(preview?.title && checkedUrl === checked.url ? { page: preview } : {}),
             });
             setPicked(res.code);
             setUrl('');
@@ -511,6 +610,44 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                     {busy ? 'Shortening…' : 'Shorten'}
                 </Button>
             </div>
+            {checkedUrl && (
+                <p
+                    aria-live="polite"
+                    className="flex min-w-0 basis-full items-center gap-2 text-left text-[13px] text-subtle"
+                >
+                    <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={14}
+                        className="shrink-0"
+                        aria-hidden
+                    />
+                    {preview === undefined ? (
+                        <span className="sk h-3.5 w-56 rounded" />
+                    ) : (
+                        <>
+                            <SiteIcon address={checkedUrl} />
+                            <span className="truncate">
+                                {preview?.title ? (
+                                    <>
+                                        <span className="font-medium text-ink">
+                                            {preview.title}
+                                        </span>
+                                        {' · '}
+                                        {preview.site}
+                                    </>
+                                ) : (
+                                    <>
+                                        {hostOf(checkedUrl)}
+                                        {preview
+                                            ? ''
+                                            : ' · couldn’t read the page; the link still works'}
+                                    </>
+                                )}
+                            </span>
+                        </>
+                    )}
+                </p>
+            )}
         </div>
     );
     const shown = listView === 'live' ? visibleLive : visibleEnded;

@@ -338,3 +338,48 @@ export const checkSitemap = createServerFn({ method: 'POST' })
             return { ...crawl, issues: sitemapIssues(data.url, crawl.files, crawl.urls) };
         });
     });
+
+/**
+ * Where a link goes, for the URL shortener's preview: the page's title and its site, read from
+ * the page (public addresses only, through guardedFetch, the first 1 MB).
+ */
+export const previewDestination = createServerFn({ method: 'POST' })
+    .validator(z.object({ url: z.string().min(1).max(2048) }))
+    .handler(async ({ data }) => {
+        limit('preview-destination', 30);
+        const { guardedFetch } = await import('./safe-fetch.server');
+        try {
+            const r = await guardedFetch({
+                method: 'GET',
+                url: data.url,
+                headers: [['accept', 'text/html']],
+            });
+            const site = new URL(r.url).hostname.replace(/^www\./, '');
+            return { ok: true as const, title: pageTitle(r.body), site, status: r.status };
+        } catch {
+            return { ok: false as const };
+        }
+    });
+
+/** The <title> of an HTML page, tidied (entities, spaces), at most 200 characters; '' if none. */
+export function pageTitle(html: string): string {
+    const raw = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '';
+    const named: Record<string, string> = {
+        amp: '&',
+        lt: '<',
+        gt: '>',
+        quot: '"',
+        apos: "'",
+        nbsp: ' ',
+    };
+    return raw
+        .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+            if (e[0] !== '#') return named[e.toLowerCase()] ?? m;
+            const hex = e[1] === 'x' || e[1] === 'X';
+            const cp = parseInt(e.slice(hex ? 2 : 1), hex ? 16 : 10);
+            return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+        })
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 200);
+}

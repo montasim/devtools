@@ -6,6 +6,8 @@ import { getLinkStats } from '@/features/share/share.functions';
 export interface LinkStat {
     code: string;
     views: number;
+    /** Opens on each of the last 7 days, oldest first. */
+    days?: number[];
     state: 'live' | 'expired' | 'revoked';
     expiresAt: string | null;
 }

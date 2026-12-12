@@ -32,6 +32,8 @@ export interface OwnedLink {
     revoked?: boolean;
     /** Epoch ms when it was stopped here. */
     endedAt?: number;
+    /** URL shortener: the destination page's title and site, when it could be read. */
+    page?: { title: string; site: string };
     /** Share: the format the text was shared as. */
     format?: string;
 }
