@@ -1,0 +1,1 @@
+ALTER TABLE "json_tools"."shared_links" ADD COLUMN "daily_views" jsonb DEFAULT '{}'::jsonb NOT NULL;

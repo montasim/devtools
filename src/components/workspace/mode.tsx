@@ -217,7 +217,11 @@ export function InspectorSection({
                     <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} />
                 </button>
             </h4>
-            {open && <div className="grid gap-2 px-3.5 pb-3 text-[12.5px]">{children}</div>}
+            {open && (
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-2 px-3.5 pb-3 text-[12.5px]">
+                    {children}
+                </div>
+            )}
         </section>
     );
 }

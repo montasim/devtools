@@ -11,12 +11,12 @@ const details: Record<
         use: 'Compare the signature and detected MIME type with the browser-reported type.',
     },
     'file-hex': {
-        action: 'Use Offset (hex) or Previous and Next to navigate. Search for hex bytes or UTF-8 text.',
-        use: 'Inspect signed, unsigned and floating-point values at the current offset. Copy or download the visible page.',
+        action: 'Once a file is open, the bar at the top finds hex bytes or text, goes to an offset, and pages with Previous and Next. Change file opens another one.',
+        use: 'Read signed, unsigned and floating-point values at the current offset, and the file’s name, size, type and signature, on the right. The status bar shows the offset and the bytes on screen. Copy or download the visible page.',
         settings: [
-            ['Search as', 'Choose Hex for exact bytes or UTF-8 text for a string.'],
-            ['Search bytes', 'Use Find next to continue from the current match.'],
-            ['Offset (hex)', 'Enter the address in hexadecimal, with or without 0x.'],
+            ['Hex · Text', 'Search for exact hex bytes or for UTF-8 text.'],
+            ['Find bytes or text', 'Use Find next to continue from the current match.'],
+            ['Go to', 'Enter the address in hexadecimal, with or without 0x.'],
             ['Byte order', 'Choose little-endian or big-endian for multi-byte values.'],
         ],
     },
@@ -33,18 +33,19 @@ const details: Record<
         ],
     },
     'zip-extract': {
-        action: 'Choose your ZIP. Its entries are listed right away; filter them by name if needed.',
-        use: 'Extract one file or select several and choose Extract selected. Use Download to save the result.',
+        action: 'Choose your ZIP. Its entries are listed right away; filter them by name in the bar at the top if needed.',
+        use: 'Pick a folder on the left of the contents to list only its files. Select a file name to see its size, compression and CRC-32 checksum. Extract one file, or select several and choose Extract selected at the right of the bar. The status bar counts files, folders and what you selected. Use Download to save the result.',
         settings: [
             [
                 'Filter results',
                 'Show matching archive paths. Select visible entries affects only the filtered list.',
             ],
+            ['Folders', 'All files, or one folder and everything inside it.'],
         ],
     },
     'zip-browse': {
         action: 'Choose a ZIP. Its directory is read right away.',
-        use: 'Filter paths, compare compressed and original sizes, or download the directory as TSV.',
+        use: 'Filter paths or pick a folder, select a file for its size, compression and checksum, or download the directory as TSV.',
         settings: [['Filter results', 'Search archive paths without reading the entry contents.']],
     },
     'file-sizes': {

@@ -10,6 +10,9 @@ import {
     MoreHorizontalIcon,
     Edit02Icon,
     PinIcon,
+    Share08Icon,
+    Cancel01Icon,
+    ArrowExpand01Icon,
 } from '@hugeicons/core-free-icons';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,6 +27,13 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+
+import { EmbeddedTool } from '@/features/security/components/embedded';
+import { ToolWorkspace } from '@/features/security/components/tool-workspace';
+import { useMakeLink } from '@/features/share/use-make-link';
+import { usePreference } from '@/features/utilities/preferences';
+import { useCopy } from '@/hooks/use-copy';
+import { clearHandedFiles, handedFiles } from '../handoff';
 
 import { Button } from '@/components/ui/button';
 import { AiBadge } from '@/features/ai/ai-badge';
@@ -69,7 +79,9 @@ import { cn } from '@/lib/utils';
 
 import {
     HIDDEN,
+    chatTranscript,
     listChats,
+    pruneChats,
     newChat,
     newId,
     removeChat,
@@ -79,6 +91,7 @@ import {
     type Message,
     type ReplyStats,
 } from '../chats';
+import { readSetting, useSetting } from '@/features/settings/app-settings';
 import { runSteps } from '../run';
 import {
     AttachmentTile,
@@ -152,7 +165,7 @@ function latestFiles(messages: Message[]) {
  * it here. The on-device search model picks the action, code reads the settings, the tools'
  * own engines do the work, and every chat is kept in this browser.
  */
-export function WorkspacePage({ chatId }: { chatId?: string }) {
+export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }) {
     const navigate = useNavigate();
     const model = useSearchModel();
     const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
@@ -160,8 +173,13 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [historyQuery, setHistoryQuery] = useState('');
     const [renaming, setRenaming] = useState<string>();
     const store = useRef<Chat[]>([]);
-    const [text, setText] = useState('');
-    const [attached, setAttached] = useState<File[]>([]);
+    // Ask AI on Home hands its words over; they wait in the composer to be sent
+    const [text, setText] = useState(ask ?? '');
+    // Files handed over from Home arrive attached
+    const makeLink = useMakeLink();
+    const { copy } = useCopy();
+    const [attached, setAttached] = useState<File[]>(handedFiles);
+    useEffect(clearHandedFiles, []);
     const [problem, setProblem] = useState('');
     const [thinking, setThinking] = useState(false);
     /** While a request's answer is added: how long it took to understand it. */
@@ -177,6 +195,29 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const field = useRef<HTMLTextAreaElement>(null);
     // Spoken words follow what was typed before listening, and grow as they are heard
     const typedBefore = useRef('');
+    const [voiceOn] = useSetting('ai-voice');
+    const [openWhere] = useSetting('ai-open-tool');
+    // The tool open beside the chat (n remounts it for a new hand-off)
+    const [docked, setDocked] = useState<{
+        option: Option;
+        plan: Extract<Message, { kind: 'plan' }>;
+        n: number;
+    } | null>(null);
+    // The sidebar shows icons only while a tool is docked, then goes back to how it was
+    const [railCollapsed, setRailCollapsed] = usePreference(
+        'navigation.tools-sidebar-collapsed',
+        false,
+    );
+    const railBefore = useRef<boolean | null>(null);
+    useEffect(() => {
+        if (docked && railBefore.current === null) {
+            railBefore.current = railCollapsed;
+            setRailCollapsed(true);
+        } else if (!docked && railBefore.current !== null) {
+            setRailCollapsed(railBefore.current);
+            railBefore.current = null;
+        }
+    }, [docked, railCollapsed, setRailCollapsed]);
     const voice = useVoiceInput({
         onStart: () => {
             typedBefore.current = text.trim() ? text.trimEnd() + ' ' : '';
@@ -190,10 +231,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     useEffect(() => {
         void checkSearchModel({ warm: true });
         void checkRuntime();
-        void listChats().then((list) => {
-            store.current = list;
-            setChats(list);
-        });
+        void pruneChats(Number(readSetting('ai-keep-chats')))
+            .then(listChats)
+            .then((list) => {
+                store.current = list;
+                setChats(list);
+            });
         return () => work.current?.abort();
     }, []);
 
@@ -545,8 +588,21 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
-    /** Hands the input to the task's page, which shows its result. */
+    /**
+     * Hands the input to the task's page, which shows its result: beside the chat on wide windows
+     * (when Settings says so), else as the full page.
+     */
     async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
+        stage(option, plan);
+        if (openWhere === 'beside' && window.matchMedia('(min-width: 1024px)').matches) {
+            setDocked((d) => ({ option, plan, n: (d?.n ?? 0) + 1 }));
+            return;
+        }
+        await navigate(taskLink(option.action.task));
+    }
+
+    /** Puts the input (and settings) where the task's page picks it up when it opens. */
+    function stage(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
         const { task } = option.action;
         if (option.action.tool) {
             // The input goes with it, and the settings for pages that start from them (design)
@@ -558,7 +614,26 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             const file = plan.files.find((f) => acceptsFile(option.action, f)) ?? plan.files[0];
             stageFileImport(task, file, option.settings);
         }
-        await navigate(taskLink(task));
+    }
+
+    /** A 7-day read-only link to the chat as text (no files, no secrets), copied. */
+    async function shareChat(chat: Chat) {
+        try {
+            await loadToolActions(); // so each step is named as on screen
+            const res = await makeLink({
+                task: 'text-share',
+                title: chat.title.slice(0, 80),
+                content: chatTranscript(chat, (step) => {
+                    const option = optionOf(step, step.chosen);
+                    return option ? labelOf(option) : step.text;
+                }),
+                options: { shareFormat: 'markdown' },
+                expiry: '7d',
+            });
+            copy(res.url, 'Link to the chat copied');
+        } catch (error) {
+            toast.error((error as Error).message || 'Couldn’t create the link');
+        }
     }
 
     function remove(target: Chat) {
@@ -719,6 +794,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                         <HugeiconsIcon icon={PinIcon} />
                                                         {c.pinned ? 'Unpin' : 'Pin'}
                                                     </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() => void shareChat(c)}
+                                                    >
+                                                        <HugeiconsIcon icon={Share08Icon} />
+                                                        Share
+                                                    </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem
                                                         className="text-danger"
@@ -742,11 +823,17 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
 
     return (
         <main id="main" className="flex min-h-0 flex-1 flex-col">
-            <div data-enter-group className={WORKSPACE_GRID}>
+            <div
+                data-enter-group
+                className={cn(
+                    WORKSPACE_GRID,
+                    docked && 'lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:[&>section]:border-r',
+                )}
+            >
                 <aside
                     data-enter
                     aria-label="Chats"
-                    className={cn(WORKSPACE_CARD, 'max-lg:hidden')}
+                    className={cn(WORKSPACE_CARD, 'max-lg:hidden', docked && 'lg:hidden')}
                 >
                     {history}
                 </aside>
@@ -1141,8 +1228,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     <HugeiconsIcon icon={PlusSignIcon} size={18} />
                                 </Button>
                                 <div className="flex items-center gap-2">
-                                    {ready && voice.meter()}
-                                    {ready && voice.button}
+                                    {ready && voiceOn && voice.meter()}
+                                    {ready && voiceOn && voice.button}
                                     {ready ? (
                                         <Button
                                             type="submit"
@@ -1204,8 +1291,70 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                     </form>
                     {voice.dialog}
                 </section>
+                {docked && (
+                    <DockedTool
+                        key={docked.n}
+                        task={docked.option.action.task}
+                        onFullPage={() => {
+                            stage(docked.option, docked.plan);
+                            setDocked(null);
+                            void navigate(taskLink(docked.option.action.task));
+                        }}
+                        onClose={() => setDocked(null)}
+                    />
+                )}
             </div>
         </main>
+    );
+}
+
+/** A tool's page docked beside the chat: its name, Full page and Close, then the page itself. */
+function DockedTool({
+    task,
+    onFullPage,
+    onClose,
+}: {
+    task: TaskId;
+    onFullPage: () => void;
+    onClose: () => void;
+}) {
+    const def = TASKS[task];
+    const tool = TOOLS[def.tool];
+    return (
+        <section
+            aria-label={`${tool.name} beside the chat`}
+            className={cn(WORKSPACE_CARD, 'sec-swap max-lg:hidden')}
+        >
+            <div className={cn(PANEL_HEADER, 'bg-surface-2')}>
+                <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-ink">
+                    <HugeiconsIcon icon={tool.icon} size={16} className="shrink-0 text-brand" />
+                    <span className="truncate">{tool.name}</span>
+                    <span className="truncate text-subtle max-xl:hidden">
+                        · opened from the chat
+                    </span>
+                </span>
+                <span className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={onFullPage}>
+                        <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
+                        Full page
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Close ${tool.name}`}
+                        title="Close: back to the chat alone"
+                        onClick={onClose}
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                    </Button>
+                </span>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col">
+                <EmbeddedTool value>
+                    <ToolWorkspace task={task} />
+                </EmbeddedTool>
+            </div>
+        </section>
     );
 }
 

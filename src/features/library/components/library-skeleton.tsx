@@ -1,6 +1,3 @@
-import { SiteFooter } from '@/components/layout/site-footer';
-
-import { LibraryHero } from './library-hero';
 import { LIBRARY_ROW, LIBRARY_ROW_ACTIONS, LIBRARY_ROW_DETAILS } from './library-row-layout';
 
 /** Row widths, so the placeholder list doesn't look stamped out. */
@@ -49,28 +46,33 @@ export function LibrarySkeleton() {
             id="main"
             aria-busy="true"
             aria-label="Loading your library"
-            className="page-scroll flex min-h-0 flex-1 flex-col overflow-y-auto"
+            className="flex min-h-0 flex-1 flex-col"
         >
-            <div className="flex-1">
-                <LibraryHero />
-                <div className="mb-3 flex flex-wrap gap-2">
-                    <span className="sk h-8 flex-1 rounded-lg max-sm:basis-full sm:w-56 sm:flex-none" />
-                    <span className="sk h-8 min-w-36 rounded-lg max-sm:flex-1" />
-                    <span className="sk h-8 min-w-32 rounded-lg max-sm:flex-1" />
-                </div>
-
-                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900">
-                    <div className="flex h-12 items-center gap-5 border-b border-slate-200 px-5 dark:border-white/10">
+            <div className="grid min-h-0 flex-1 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_24rem]">
+                <aside className="flex flex-col border-r border-line bg-surface max-lg:hidden">
+                    <div className="grid gap-0.5 p-2">
+                        {[56, 80, 60, 40, 32].map((w) => (
+                            <span key={w} className="flex h-8 items-center gap-2 px-2.5">
+                                <span className="sk size-4 rounded" />
+                                <span className="sk h-3 rounded-full" style={{ width: w }} />
+                            </span>
+                        ))}
+                    </div>
+                </aside>
+                <section className="flex min-h-0 min-w-0 flex-col bg-surface">
+                    <div className="flex flex-wrap gap-2 border-b border-line p-2.5">
+                        <span className="sk h-8 flex-1 rounded-lg max-sm:basis-full sm:w-56 sm:flex-none" />
+                        <span className="sk h-8 min-w-36 rounded-lg max-sm:flex-1 lg:hidden" />
+                        <span className="sk h-8 min-w-32 rounded-lg max-sm:flex-1" />
+                    </div>
+                    <div className="flex h-12 items-center gap-5 border-b border-line px-5 lg:hidden">
                         {[64, 104, 76, 48, 36].map((w) => (
                             <span key={w} className="sk h-4 rounded-full" style={{ width: w }} />
                         ))}
                     </div>
-                    <div className="flex h-11 items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10">
+                    <div className="flex h-11 items-center gap-3 border-b border-line px-4">
                         <span className="sk size-4 rounded-[4px]" />
                         <span className="sk h-3.5 w-28 rounded-full" />
-                    </div>
-                    <div className="flex h-[29.5px] items-center border-b border-slate-100 bg-slate-50/70 px-4 dark:border-white/5 dark:bg-white/[0.02]">
-                        <span className="sk block h-2.5 w-14 rounded-full" />
                     </div>
                     <ul>
                         {ROWS.map(([title, line], i) => (
@@ -78,8 +80,8 @@ export function LibrarySkeleton() {
                         ))}
                     </ul>
                 </section>
+                <aside className="border-l border-line bg-surface max-xl:hidden" />
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

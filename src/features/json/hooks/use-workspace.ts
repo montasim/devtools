@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useDeferredValue, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 
 import { useLibraryStore } from '@/stores/library-store';
@@ -11,6 +11,7 @@ import { DEFAULT_OPTIONS, type TaskOptions } from '../tasks/options';
 import { keepsInLibrary, TASKS, type TaskId, taskLink, toolOf } from '../tasks/registry';
 import { type ReadResult, readInput, runTask, type TaskResult } from '../tasks/run-task';
 import { inputKey, workspaceKeys } from '../workspace-keys';
+import { useSettledInput } from './use-settled-input';
 import { useEngineReady } from './use-engine';
 
 export type Outcome =
@@ -68,8 +69,9 @@ export function useWorkspace(task: TaskId) {
     }, [task, isCompare, setLastTask, tool.id]);
 
     // Typing stays instant; the result follows a beat behind for big inputs
-    const deferredA = useDeferredValue(text);
-    const deferredB = useDeferredValue(compareB);
+    const settled = useSettledInput(text, isCompare ? compareB : '');
+    const deferredA = settled.a;
+    const deferredB = settled.b;
     // CSV reads with the chosen delimiter (auto-detected by default), SQL in the chosen dialect
     const { csvDelimiter, sqlDialect } = options;
     const { preserveWhitespace } = def;
@@ -264,6 +266,9 @@ export function useWorkspace(task: TaskId) {
         swap,
         openInWorkspace,
         sendToCompare,
+        /** On Run (Settings): the input changed since the result; run() works it out. */
+        stale: settled.stale,
+        run: settled.run,
     };
 }
 

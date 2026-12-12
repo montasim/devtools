@@ -199,7 +199,7 @@ async function renderWaveform(audio: PcmAudio, values: DesignValues) {
     ];
 }
 
-function spectrum(real: Float32Array) {
+export function spectrum(real: Float32Array) {
     const imaginary = new Float32Array(real.length);
     for (let i = 1, j = 0; i < real.length; i++) {
         let bit = real.length >> 1;

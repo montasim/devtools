@@ -123,6 +123,14 @@ export const listChats = async (): Promise<Chat[]> =>
         (a, b) => b.updated - a.updated,
     );
 
+/** Settings → Keep chats for: removes chats not touched for that many days (pinned ones stay). */
+export async function pruneChats(days: number) {
+    if (!days) return;
+    const cutoff = Date.now() - days * 86_400_000;
+    const old = (await listChats()).filter((c) => !c.pinned && c.updated < cutoff);
+    await Promise.all(old.map((c) => removeChat(c.id)));
+}
+
 export const saveChat = (chat: Chat) => chatRequest('readwrite', (store) => store.put(chat));
 
 export const HIDDEN = '[hidden]';
@@ -142,3 +150,28 @@ export const withMessages = (chat: Chat, added: Message[]): Chat => ({
     updated: Date.now(),
     messages: [...chat.messages, ...added.map((m) => ({ at: Date.now(), ...m }))],
 });
+
+/**
+ * A chat as Markdown, for Share: the requests, what was proposed and the answers. Files are named,
+ * never included; results that hold a secret, and step settings (passwords), are left out.
+ */
+/** @param nameOf a step's chosen tool as the page names it (defaults to its stored name) */
+export function chatTranscript(
+    chat: Chat,
+    nameOf: (step: PlannedStep) => string = (s) => s.options[s.chosen]?.name ?? s.text,
+): string {
+    const lines = [`# ${chat.title}`, ''];
+    for (const m of chat.messages) {
+        if (m.role === 'user') {
+            const files = m.files.length ? ` _(${m.files.map((f) => f.name).join(', ')})_` : '';
+            lines.push(`**You:** ${m.text}${files}`, '');
+        } else if (m.kind === 'plan') {
+            const names = m.steps.map(nameOf);
+            lines.push(`**DevTools proposed:** ${names.join(' → ')}`, '');
+        } else if (m.kind === 'result') {
+            lines.push(`**Result:** ${m.summary}`, '');
+            if (m.text && !m.secret) lines.push('```' + (m.language ?? ''), m.text, '```', '');
+        } else if (m.kind === 'note') lines.push(m.text, '');
+    }
+    return lines.join('\n').trim();
+}

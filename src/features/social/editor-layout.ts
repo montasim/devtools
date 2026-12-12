@@ -4,13 +4,6 @@ export const SOCIAL_STAGE =
 export const SOCIAL_FRAME =
     'w-full overflow-hidden rounded-lg bg-slate-200 shadow-soft dark:bg-zinc-800';
 
-export const SOCIAL_FIELDS = 'grid gap-3 p-4';
-
-export const SOCIAL_SETTINGS = 'grid gap-2 px-4 pb-4';
-
-export const SOCIAL_ARTWORK_FIELDS =
-    '@min-[48rem]/workspace:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]';
-export const SOCIAL_MEME_FIELDS = '@min-[36rem]/workspace:grid-cols-2';
 export const SOCIAL_PREVIEW_META =
     'flex w-full max-w-[52rem] flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-left text-xs text-slate-600 dark:text-slate-400';
 

@@ -835,18 +835,6 @@ textarea.has-hl::selection {
         box-shadow: 0 2px 10px -4px rgb(15 23 42 / 0.15);
     }
 
-    /* ---- Footer links: an underline that draws in from the left ---- */
-    [data-site-footer] a:not(.logo):not(.grid) {
-        background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-        transition:
-            background-size 0.3s var(--ease-out),
-            color 0.15s ease;
-        padding-bottom: 1px;
-    }
-    [data-site-footer] a:not(.logo):not(.grid):hover {
-        background-size: 100% 1px;
-    }
-
     /* ---- Dialogs: the panel springs up from slightly below and smaller, unblurring as it lands;
           the backdrop dims and blurs in. Closing is quick and eases in. ---- */
     [data-slot='dialog-content'][data-state='open'] {
@@ -1339,16 +1327,6 @@ textarea.has-hl::selection {
 }
 
 /* A page's footer sits at the bottom of the screen when the page is shorter than it */
-.page-scroll:has(> [data-site-footer]) {
-    display: flex;
-    flex-direction: column;
-}
-.page-scroll:has(> [data-site-footer]) > * {
-    flex-shrink: 0;
-}
-.page-scroll > [data-site-footer] {
-    margin-top: auto;
-}
 
 /* An unknown share of the work: a bar sweeps across. Reduced motion shows it standing still. */
 .work-indeterminate {
@@ -1377,4 +1355,56 @@ textarea.has-hl::selection {
         opacity: 0;
         transform: translateY(-2px);
     }
+}
+
+/* Settings → Editors → Show whitespace: faint · for spaces, → over tabs (same widths as the text) */
+.editor-hl .ws {
+    opacity: 0.35;
+}
+.editor-hl .ws-tab {
+    position: relative;
+}
+.editor-hl .ws-tab::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+}
+
+/* Settings → Accent colour: the brand scale mixed from one seed (green is the default above) */
+html[data-accent='blue'] {
+    --seed: #3e63dd;
+}
+html[data-accent='violet'] {
+    --seed: #8e4ec6;
+}
+html[data-accent='pink'] {
+    --seed: #d6409f;
+}
+html[data-accent='orange'] {
+    --seed: #e54d2e;
+}
+html[data-accent='amber'] {
+    --seed: #ab6400;
+}
+html[data-accent] {
+    --color-brand-50: color-mix(in oklch, var(--seed) 7%, white);
+    --color-brand-100: color-mix(in oklch, var(--seed) 16%, white);
+    --color-brand-200: color-mix(in oklch, var(--seed) 32%, white);
+    --color-brand-300: color-mix(in oklch, var(--seed) 52%, white);
+    --color-brand-400: color-mix(in oklch, var(--seed) 76%, white);
+    --color-brand-500: color-mix(in oklch, var(--seed) 90%, white);
+    --color-brand-600: var(--seed);
+    --color-brand-700: color-mix(in oklch, var(--seed) 82%, black);
+    --color-brand-800: color-mix(in oklch, var(--seed) 66%, black);
+    --color-brand-900: color-mix(in oklch, var(--seed) 52%, black);
+    --color-brand-950: color-mix(in oklch, var(--seed) 30%, black);
+    --br: light-dark(var(--color-brand-600), var(--color-brand-400));
+    --brs: light-dark(var(--color-brand-50), color-mix(in oklch, var(--seed) 20%, #0e1110));
+    --brt: light-dark(var(--color-brand-700), var(--color-brand-300));
+}
+
+/* Settings → Group colours off: group icons and artwork in neutral tones */
+html[data-group-colours-off] [data-group-tint] {
+    background-color: var(--color-surface-2) !important;
+    color: var(--color-subtle) !important;
 }

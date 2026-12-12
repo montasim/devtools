@@ -20,7 +20,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Set up the result',
-                body: 'Change the visible fields or open More settings to reach the rest.',
+                body: 'Change the fields under Settings on the right. The preview and its code update as you type; the status bar says when it is ready.',
             },
             {
                 title: 'Use the output',
@@ -58,7 +58,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         : []),
                     {
                         title: 'Adjust the settings',
-                        body: 'Use the controls in the result header. Open More settings when the rest of the controls are available there.',
+                        body: 'Every setting is under Settings on the right; on a phone, open the Settings sheet at the bottom. Swap colors, Randomize colors, Import file, Copy and Download sit in the bar at the top.',
                     },
                     {
                         title: 'Review the result',
@@ -68,7 +68,33 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                                 : 'Use the result preview, Copy or Download in the result header.',
                     },
                 ],
-                settings: fields.map((field) => ({ name: field.label, about: setting(field) })),
+                settings: [
+                    ...fields.map((field) => ({ name: field.label, about: setting(field) })),
+                    ...(fields.some((field) => field.key === 'layers')
+                        ? [
+                              {
+                                  name: 'Layers (inspector)',
+                                  about: 'Lists each generated layer with its CSS. Add layer adds one; × on the last layer removes it. Every layer follows the same settings, each a step deeper.',
+                              },
+                              {
+                                  name: 'Preview background',
+                                  about: 'The sun and moon at the right of the bar show the preview on a light or dark stage; the code doesn’t change.',
+                              },
+                              {
+                                  name: 'CSS · Tailwind · SwiftUI',
+                                  about: 'Under the preview: the shadow as CSS, a Tailwind arbitrary-value class, or SwiftUI .shadow modifiers (SwiftUI has no inset or spread; those are left out). Copy copies the one shown.',
+                              },
+                              ...(slug === 'shadow'
+                                  ? [
+                                        {
+                                            name: 'Presets',
+                                            about: 'Soft, Lifted, Sharp, Inner and Glow in the bar set the settings for that look; the one in use is marked.',
+                                        },
+                                    ]
+                                  : []),
+                          ]
+                        : []),
+                ],
                 tips: [
                     slug === 'svg-inspector'
                         ? 'The report flags common features to review before embedding an SVG.'

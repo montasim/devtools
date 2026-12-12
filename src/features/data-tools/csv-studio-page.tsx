@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CSV_DELIMITERS, DELIMITER_NAMES } from '@/features/json/engine/csv';
 import { inputKey } from '@/features/json/workspace-keys';
+import { TASKS } from '@/features/json/tasks/registry';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -23,11 +24,20 @@ import { imageFormats, textFormats } from '@/features/security/components/text-f
 import type { Operation } from '@/features/security/components/security-workspace';
 import { svgToPng } from '@/features/json/download/images';
 import { NumberField } from '@/features/utilities/components/kit';
+import { DropArea, InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { NoMatches } from '@/features/json/components/result/states';
 import { usePreference } from '@/features/utilities/preferences';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 
 import { chartSvg } from './chart-svg';
 import { CsvResultBody } from './csv-result';
+import {
+    ColumnSummary,
+    CsvTable,
+    StepList,
+    cleaningSteps,
+    type ColumnProfile,
+} from './csv-studio-view';
 import { DataField, DataToggle, InsertControls, choices } from './controls';
 import {
     CHART_TYPES,
@@ -39,13 +49,14 @@ import {
 } from './csv-studio';
 import { CSV_TASKS, DATA_INPUT_LIMIT, type CsvDataTask } from './specs';
 
-type Preview = CsvPreview;
+type Preview = CsvPreview & { columns?: ColumnProfile[] };
 type Request = { task: CsvDataTask; input: string; options: CsvStudioOptions };
 type Reply = { request: Request; revision: number; result?: Preview; error?: string };
 const noOptions: Partial<CsvStudioOptions> = {};
 const delimiterOptions = CSV_DELIMITERS.map((value) => ({ value, label: DELIMITER_NAMES[value] }));
 const inputDelimiters = [{ value: 'auto' as const, label: 'Auto detect' }, ...delimiterOptions];
 const modeOptions = choices(['table', 'profile', 'chart'] as const);
+const TASKS_ICON = TASKS['csv-studio'].icon;
 
 function columnOptions(headers: string[], fallback: string) {
     return [{ value: '', label: fallback }, ...headers.map((value) => ({ value, label: value }))];
@@ -89,6 +100,9 @@ export default function CsvStudioPage({
     const [settled, setSettled] = useState<Reply>();
     const [readError, setReadError] = useState('');
     const [importOpen, setImportOpen] = useState(false);
+    // CSV studio: every settings change is a step that Undo takes back; a header picks the inspected column
+    const [past, setPast] = useState<Partial<CsvStudioOptions>[]>([]);
+    const [picked, setPicked] = useState(0);
     const importRevision = useRef(0);
     const revision = useRef(0);
     const setInput = (next: string) => {
@@ -184,8 +198,12 @@ export default function CsvStudioPage({
         );
     }, [payload, file, publish, task]);
 
+    const change = (next: Partial<CsvStudioOptions>) => {
+        setPast((old) => [...old.slice(-49), custom]);
+        store(next);
+    };
     const update = <K extends keyof CsvStudioOptions>(key: K, next: CsvStudioOptions[K]) =>
-        store({ ...custom, [key]: next });
+        change({ ...custom, [key]: next });
     const column = (
         label: string,
         setting: 'column' | 'sortBy' | 'filterBy' | 'chartX' | 'chartY',
@@ -278,6 +296,80 @@ export default function CsvStudioPage({
         }).map((format) => ({ ...format, isDefault: false, id: 'chart-' + format.id }));
         formats.push(...image);
     }
+    const cleanFields = (
+        <>
+            {clean && (
+                <>
+                    {toggle('Trim cells', 'trim')} {toggle('Drop empty rows', 'dropEmpty')}
+                    {column('Column', 'column', columnOptions(sourceHeaders, 'First column'))}
+                    {field('Rename to', 'rename', 'Keep name')}
+                    <BarSelect
+                        label="Normalize"
+                        value={options.normalize}
+                        options={choices(NORMALIZATIONS)}
+                        onChange={(value) => update('normalize', value)}
+                    />
+                    {toggle('Split column', 'cleanSplit')}
+                </>
+            )}
+            {task !== 'csv-split' && toggle('Remove duplicates', 'deduplicate')}
+            {(task === 'csv-split' || options.cleanSplit) && (
+                <>
+                    {task === 'csv-split' &&
+                        column('Column', 'column', columnOptions(sourceHeaders, 'First column'))}
+                    {field('Split on', 'splitOn')} {field('Column prefix', 'splitPrefix')}
+                    {toggle('Keep source column', 'keepOriginal')}
+                </>
+            )}
+        </>
+    );
+    const filterFields = (
+        <>
+            {column('Sort by', 'sortBy', columnOptions(headers, 'Original order'))}
+            {toggle('Descending', 'descending')}
+            {column('Filter column', 'filterBy', columnOptions(headers, 'All columns'))}
+            <BarSelect
+                label="Filter"
+                value={options.filter}
+                options={choices(FILTER_TYPES)}
+                onChange={(value) => update('filter', value)}
+            />
+            {!['empty', 'not-empty'].includes(options.filter) && field('Find', 'filterText')}
+            {toggle('Match case', 'caseSensitive')}
+        </>
+    );
+    const chartFields = (
+        <>
+            <BarSelect
+                label="Chart type"
+                value={options.chartType}
+                options={choices(CHART_TYPES)}
+                onChange={(value) => update('chartType', value)}
+            />
+            {column(
+                options.chartType === 'histogram' ? 'Column' : 'X / category',
+                'chartX',
+                columnOptions(headers, 'Automatic'),
+            )}
+            {options.chartType === 'histogram' ? (
+                <NumberField
+                    label="Bins"
+                    value={options.bins}
+                    min={2}
+                    max={50}
+                    onChange={(value) => {
+                        if (Number.isInteger(value) && value >= 2 && value <= 50)
+                            update('bins', value);
+                    }}
+                />
+            ) : (
+                column('Y / value', 'chartY', [
+                    ...columnOptions(headers, 'Automatic'),
+                    { value: '__count__', label: 'Count rows' },
+                ])
+            )}
+        </>
+    );
     const ResultOptionsBar = studio ? Bar : 'div';
     const resultOptions = (
         <div
@@ -287,39 +379,7 @@ export default function CsvStudioPage({
             {(clean || task === 'csv-duplicates' || task === 'csv-split') && (
                 <StudioControls label="Clean" collapsed={studio}>
                     <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
-                        {clean && (
-                            <>
-                                {toggle('Trim cells', 'trim')}{' '}
-                                {toggle('Drop empty rows', 'dropEmpty')}
-                                {column(
-                                    'Column',
-                                    'column',
-                                    columnOptions(sourceHeaders, 'First column'),
-                                )}
-                                {field('Rename to', 'rename', 'Keep name')}
-                                <BarSelect
-                                    label="Normalize"
-                                    value={options.normalize}
-                                    options={choices(NORMALIZATIONS)}
-                                    onChange={(value) => update('normalize', value)}
-                                />
-                                {toggle('Split column', 'cleanSplit')}
-                            </>
-                        )}
-                        {task !== 'csv-split' && toggle('Remove duplicates', 'deduplicate')}
-                        {(task === 'csv-split' || options.cleanSplit) && (
-                            <>
-                                {task === 'csv-split' &&
-                                    column(
-                                        'Column',
-                                        'column',
-                                        columnOptions(sourceHeaders, 'First column'),
-                                    )}
-                                {field('Split on', 'splitOn')}{' '}
-                                {field('Column prefix', 'splitPrefix')}
-                                {toggle('Keep source column', 'keepOriginal')}
-                            </>
-                        )}
+                        {cleanFields}
                     </ResultOptionsBar>
                 </StudioControls>
             )}
@@ -365,18 +425,7 @@ export default function CsvStudioPage({
             {filters && (
                 <StudioControls label="Sort and filter" collapsed={studio}>
                     <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
-                        {column('Sort by', 'sortBy', columnOptions(headers, 'Original order'))}
-                        {toggle('Descending', 'descending')}
-                        {column('Filter column', 'filterBy', columnOptions(headers, 'All columns'))}
-                        <BarSelect
-                            label="Filter"
-                            value={options.filter}
-                            options={choices(FILTER_TYPES)}
-                            onChange={(value) => update('filter', value)}
-                        />
-                        {!['empty', 'not-empty'].includes(options.filter) &&
-                            field('Find', 'filterText')}
-                        {toggle('Match case', 'caseSensitive')}
+                        {filterFields}
                     </ResultOptionsBar>
                 </StudioControls>
             )}
@@ -387,34 +436,7 @@ export default function CsvStudioPage({
             )}
             {graph && (
                 <ResultOptionsBar className="flex min-w-0 flex-wrap items-center gap-2">
-                    <BarSelect
-                        label="Chart type"
-                        value={options.chartType}
-                        options={choices(CHART_TYPES)}
-                        onChange={(value) => update('chartType', value)}
-                    />
-                    {column(
-                        options.chartType === 'histogram' ? 'Column' : 'X / category',
-                        'chartX',
-                        columnOptions(headers, 'Automatic'),
-                    )}
-                    {options.chartType === 'histogram' ? (
-                        <NumberField
-                            label="Bins"
-                            value={options.bins}
-                            min={2}
-                            max={50}
-                            onChange={(value) => {
-                                if (Number.isInteger(value) && value >= 2 && value <= 50)
-                                    update('bins', value);
-                            }}
-                        />
-                    ) : (
-                        column('Y / value', 'chartY', [
-                            ...columnOptions(headers, 'Automatic'),
-                            { value: '__count__', label: 'Count rows' },
-                        ])
-                    )}
+                    {chartFields}
                 </ResultOptionsBar>
             )}
             {sql && (
@@ -428,6 +450,238 @@ export default function CsvStudioPage({
             )}
         </div>
     );
+    if (studio) {
+        const columns = result?.headers ?? [];
+        const pick = Math.min(picked, Math.max(0, columns.length - 1));
+        const markers = new Set(
+            options.missingMarkers
+                .split(',')
+                .map((part) => part.trim().toLowerCase())
+                .filter(Boolean),
+        );
+        const missingCell = (cell: string) =>
+            !cell.trim() || markers.has(cell.trim().toLowerCase());
+        const missing = (result?.columns ?? []).reduce((sum, c) => sum + c.missing, 0);
+        const steps = result
+            ? cleaningSteps(options, sourceHeaders[0] ?? '', result.duplicateCount)
+            : [];
+        const loaded = !!input.trim();
+        return (
+            <div
+                data-enter-group
+                data-guide="data-csv-result"
+                className="flex h-full min-h-[420px] flex-col"
+                onPaste={(event) => {
+                    const text = event.clipboardData.getData('text');
+                    if (loaded || !text.trim()) return;
+                    event.preventDefault();
+                    setInput(text);
+                }}
+            >
+                <ImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    stayInTool
+                    title="Import CSV or TSV"
+                    into="the table"
+                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    maxBytes={DATA_INPUT_LIMIT}
+                    onFiles={([file]) => void read(file)}
+                />
+                <ModeLayout
+                    sheet="Column and steps"
+                    options={
+                        loaded && (
+                            <>
+                                {field('Search rows', 'filterText', 'Any column')}
+                                <BarSelect
+                                    label="View"
+                                    value={options.view}
+                                    options={modeOptions}
+                                    onChange={(value) => update('view', value)}
+                                />
+                                <BarSelect
+                                    label="Read delimiter"
+                                    value={options.delimiter}
+                                    options={inputDelimiters}
+                                    onChange={(v) => update('delimiter', v)}
+                                />
+                                <BarSelect
+                                    label="Export delimiter"
+                                    value={options.outputDelimiter}
+                                    options={delimiterOptions}
+                                    onChange={(v) => update('outputDelimiter', v)}
+                                />
+                                {result && (
+                                    <span>
+                                        {result.duplicateCount.toLocaleString()} duplicate
+                                        {result.duplicateCount === 1 ? '' : 's'} ·{' '}
+                                        {missing.toLocaleString()} missing
+                                    </span>
+                                )}
+                                <span className="ml-auto flex items-center gap-2">
+                                    {payload && (
+                                        <CopyChip
+                                            text={payload}
+                                            what={
+                                                chart || result?.report
+                                                    ? 'JSON'
+                                                    : toTsv
+                                                      ? 'TSV'
+                                                      : 'CSV'
+                                            }
+                                        />
+                                    )}
+                                    <SplitDownload disabled={!formats.length} formats={formats} />
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setImportOpen(true)}
+                                    >
+                                        Open file
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setInput('')}
+                                    >
+                                        Clear
+                                    </Button>
+                                </span>
+                            </>
+                        )
+                    }
+                    inspector={
+                        loaded && (
+                            <div data-guide="data-csv-controls">
+                                <InspectorSection title={'Column: ' + (columns[pick] ?? 'none')}>
+                                    {result?.columns?.[pick] ? (
+                                        <ColumnSummary column={result.columns[pick]} />
+                                    ) : (
+                                        <p className="m-0 text-subtle">
+                                            Select a column header to see its profile.
+                                        </p>
+                                    )}
+                                </InspectorSection>
+                                <InspectorSection title="Cleaning steps">
+                                    <StepList
+                                        steps={steps}
+                                        onRemove={(step) => change({ ...custom, ...step.undo })}
+                                        canUndo={past.length > 0}
+                                        onUndo={() => {
+                                            store(past.at(-1) ?? noOptions);
+                                            setPast(past.slice(0, -1));
+                                        }}
+                                    />
+                                </InspectorSection>
+                                <InspectorSection title="Add a step" open={!steps.length}>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {cleanFields}
+                                    </div>
+                                </InspectorSection>
+                                <InspectorSection title="Sort and filter" open={false}>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {filterFields}
+                                    </div>
+                                </InspectorSection>
+                                <InspectorSection title="Missing values" open={false}>
+                                    {field('Missing markers', 'missingMarkers', 'N/A, null')}
+                                </InspectorSection>
+                                {graph && (
+                                    <InspectorSection title="Chart">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {chartFields}
+                                        </div>
+                                    </InspectorSection>
+                                )}
+                            </div>
+                        )
+                    }
+                    status={
+                        result && (
+                            <>
+                                {result.rowCount.toLocaleString()} of{' '}
+                                {result.inputRows.toLocaleString()} rows · {columns.length} columns
+                                ·{' '}
+                                {DELIMITER_NAMES[
+                                    result.delimiter as keyof typeof DELIMITER_NAMES
+                                ] ?? 'comma'}
+                                <StatusSpacer />
+                                {!profile && !graph && result.rowCount > result.rows.length
+                                    ? 'Showing the first ' + result.rows.length.toLocaleString()
+                                    : ''}
+                            </>
+                        )
+                    }
+                >
+                    <Motion
+                        motionKey={String(current?.revision ?? (loaded ? 'loading' : 'empty'))}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
+                        {!loaded ? (
+                            <DropArea
+                                icon={TASKS_ICON}
+                                title="Drop a CSV or TSV"
+                                hint="It opens as a table you can sort, filter and clean. Up to 5 MB."
+                                button="Choose file"
+                                accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                                onFiles={([file]) => file && void read(file)}
+                            />
+                        ) : !current ? (
+                            <WorkSkeleton
+                                kind={graph ? 'image' : 'report'}
+                                label="Processing CSV"
+                            />
+                        ) : current.error || !result ? (
+                            <div className="grid justify-items-start gap-2 p-4">
+                                <ToolError
+                                    message={current.error ?? 'The CSV could not be read.'}
+                                />
+                                {Object.keys(custom).length > 0 && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => change(noOptions)}
+                                    >
+                                        Reset settings
+                                    </Button>
+                                )}
+                            </div>
+                        ) : !result.inputRows ? (
+                            <Empty task={task} title="No rows yet">
+                                The file has column names but no rows under them. Open a file with
+                                rows, or paste them after Clear.
+                            </Empty>
+                        ) : profile || graph ? (
+                            <div className="min-h-0 flex-1 overflow-auto">
+                                <CsvResultBody task={task} result={result} />
+                            </div>
+                        ) : !result.rowCount ? (
+                            <NoMatches>
+                                Change or clear Search rows and the filters to see rows.
+                            </NoMatches>
+                        ) : (
+                            <CsvTable
+                                headers={columns}
+                                rows={result.rows}
+                                picked={pick}
+                                onPick={setPicked}
+                                isMissing={missingCell}
+                            />
+                        )}
+                        {readError && (
+                            <p
+                                role="alert"
+                                className="m-0 px-4 pb-3 text-rose-700 dark:text-rose-300"
+                            >
+                                {readError}
+                            </p>
+                        )}
+                    </Motion>
+                </ModeLayout>
+            </div>
+        );
+    }
     return (
         <div className={EVEN_SPLIT} data-enter-group>
             <TextPane

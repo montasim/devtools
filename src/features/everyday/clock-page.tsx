@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Empty, Motion, Panel } from '@/features/security/components/security-ui';
 import { ToolError } from '@/features/security/components/security-results';
 import { NumberField } from '@/features/utilities/components/kit';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Segmented } from '@/components/ui/segmented';
+import { InspectorSection, KeyValue, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
 import { describeDuration } from './date-time';
 import type { EverydayTask } from './specs';
 
@@ -125,128 +128,218 @@ function Pomodoro() {
     const [settings, setSettings] = useState([25, 5, 15, 4]);
     const [phase, setPhase] = useState(0);
     const [rounds, setRounds] = useState(0);
+    const [focusMs, setFocusMs] = useState(0);
     const [deadline, setDeadline] = useState<number>();
     const [remaining, setRemaining] = useState<number>();
     const [now, setNow] = useState(Date.now);
+    const [sound, setSound] = useState(true);
+    const [autoBreaks, setAutoBreaks] = useState(false);
     const { prepare, ring } = useTimerAlert();
     const duration = remaining ?? settings[phase] * 60_000;
     const seconds = Math.ceil(
         (deadline === undefined ? duration : Math.max(0, deadline - now)) / 1000,
     );
-    const advance = useCallback(() => {
-        const completed = rounds + Number(phase === 0);
-        setRounds(completed);
-        setPhase(phase === 0 ? (completed % settings[3] === 0 ? 2 : 1) : 0);
-        setDeadline(undefined);
-        setRemaining(undefined);
-    }, [phase, rounds, settings]);
+    const nextPhase = (done: number) => (phase === 0 ? (done % settings[3] === 0 ? 2 : 1) : 0);
+    const advance = useCallback(
+        (finished: boolean) => {
+            const completed = rounds + Number(phase === 0);
+            const next = phase === 0 ? (completed % settings[3] === 0 ? 2 : 1) : 0;
+            if (phase === 0 && finished) setFocusMs((total) => total + settings[0] * 60_000);
+            setRounds(completed);
+            setPhase(next);
+            setRemaining(undefined);
+            // Auto-start breaks: a finished focus round runs straight into its break
+            if (finished && autoBreaks && next !== 0) {
+                const time = Date.now();
+                setNow(time);
+                setDeadline(time + settings[next] * 60_000);
+            } else setDeadline(undefined);
+        },
+        [autoBreaks, phase, rounds, settings],
+    );
     useEffect(() => {
         if (deadline === undefined) return;
         const interval = window.setInterval(() => {
             const time = Date.now();
             if (time >= deadline) {
                 window.clearInterval(interval);
-                ring();
-                advance();
+                if (sound) ring();
+                advance(true);
             } else setNow(time);
         }, 200);
         return () => window.clearInterval(interval);
-    }, [deadline, ring, advance]);
+    }, [deadline, ring, advance, sound]);
     const locked = deadline !== undefined || remaining !== undefined;
+    const started = locked || rounds > 0 || phase !== 0;
+    const reset = () => {
+        setDeadline(undefined);
+        setRemaining(undefined);
+        setRounds(0);
+        setPhase(0);
+    };
+    const toggle = () => {
+        const time = Date.now();
+        if (deadline !== undefined) {
+            setRemaining(Math.max(0, deadline - time));
+            setDeadline(undefined);
+        } else {
+            prepare();
+            setNow(time);
+            setDeadline(time + duration);
+        }
+    };
+    const round = (rounds % settings[3]) + 1;
+    const minutes = Math.round(focusMs / 60_000);
     return (
-        <Panel
-            title="Pomodoro timer"
-            fill
-            guide="utility-result"
-            settings={
-                <div data-guide="utility-settings" className="flex flex-wrap gap-3">
-                    {[
-                        'Focus (min)',
-                        'Short break (min)',
-                        'Long break (min)',
-                        'Rounds before long break',
-                    ].map((label, index) => (
-                        <fieldset key={label} disabled={locked}>
-                            <NumberField
-                                label={label}
-                                min={1}
-                                max={index === 3 ? 20 : 180}
-                                width="w-16"
-                                value={settings[index]}
-                                onChange={(value) => {
-                                    if (
-                                        !Number.isInteger(value) ||
-                                        value < 1 ||
-                                        value > (index === 3 ? 20 : 180)
-                                    )
-                                        return;
-                                    setSettings((current) =>
-                                        current.map((setting, position) =>
-                                            position === index ? value : setting,
-                                        ),
-                                    );
-                                }}
+        <div data-enter-group className="flex h-full min-h-[420px] flex-col">
+            <ModeLayout
+                sheet="Today"
+                options={
+                    <>
+                        <Segmented
+                            variant="spec"
+                            ariaLabel="Phase"
+                            value={String(phase)}
+                            onChange={(value) => {
+                                if (locked) return;
+                                setPhase(Number(value));
+                            }}
+                            items={[
+                                { value: '0', label: 'Focus ' + settings[0] },
+                                { value: '1', label: 'Short ' + settings[1] },
+                                { value: '2', label: 'Long ' + settings[2] },
+                            ]}
+                        />
+                        <label className="flex cursor-pointer items-center gap-1.5">
+                            <Checkbox
+                                checked={sound}
+                                onCheckedChange={(c) => setSound(c === true)}
                             />
-                        </fieldset>
-                    ))}
-                </div>
-            }
-            actions={
-                <>
-                    {/* Reset and Skip appear once a session has begun. */}
-                    {(locked || rounds > 0 || phase !== 0) && (
-                        <>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                    setDeadline(undefined);
-                                    setRemaining(undefined);
-                                    setRounds(0);
-                                    setPhase(0);
-                                }}
+                            Sound
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-1.5">
+                            <Checkbox
+                                checked={autoBreaks}
+                                onCheckedChange={(c) => setAutoBreaks(c === true)}
+                            />
+                            Auto-start breaks
+                        </label>
+                    </>
+                }
+                inspector={
+                    <>
+                        <InspectorSection title="Today">
+                            <KeyValue name="Focus rounds">{rounds}</KeyValue>
+                            <KeyValue name="Focus time">
+                                {minutes >= 60
+                                    ? Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min'
+                                    : minutes + ' min'}
+                            </KeyValue>
+                        </InspectorSection>
+                        <InspectorSection title="Lengths">
+                            <div
+                                data-guide="utility-settings"
+                                className="grid justify-items-start gap-2"
                             >
-                                Reset
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={advance}>
-                                Skip
-                            </Button>
-                        </>
-                    )}
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => {
-                            const time = Date.now();
-                            if (deadline !== undefined) {
-                                setRemaining(Math.max(0, deadline - time));
-                                setDeadline(undefined);
-                            } else {
-                                prepare();
-                                setNow(time);
-                                setDeadline(time + duration);
-                            }
-                        }}
+                                {[
+                                    'Focus (min)',
+                                    'Short break (min)',
+                                    'Long break (min)',
+                                    'Rounds before long break',
+                                ].map((label, index) => (
+                                    <fieldset key={label} disabled={locked}>
+                                        <NumberField
+                                            label={label}
+                                            min={1}
+                                            max={index === 3 ? 20 : 180}
+                                            width="w-16"
+                                            value={settings[index]}
+                                            onChange={(value) => {
+                                                if (
+                                                    !Number.isInteger(value) ||
+                                                    value < 1 ||
+                                                    value > (index === 3 ? 20 : 180)
+                                                )
+                                                    return;
+                                                setSettings((current) =>
+                                                    current.map((setting, position) =>
+                                                        position === index ? value : setting,
+                                                    ),
+                                                );
+                                            }}
+                                        />
+                                    </fieldset>
+                                ))}
+                            </div>
+                        </InspectorSection>
+                    </>
+                }
+                status={
+                    <>
+                        <span>Keeps running in this tab only</span>
+                        <StatusSpacer />
+                        <span>
+                            Next: {phases[nextPhase(rounds + Number(phase === 0))].toLowerCase()}
+                        </span>
+                    </>
+                }
+            >
+                <section
+                    data-guide="utility-result"
+                    aria-label="Pomodoro timer"
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <ClockReadout
+                        time={seconds}
+                        label={
+                            phase === 0
+                                ? 'Focus · round ' + round + ' of ' + settings[3]
+                                : phases[phase]
+                        }
+                        detail={rounds + ' focus sessions completed'}
                     >
-                        {deadline !== undefined
-                            ? 'Pause'
-                            : remaining === undefined
-                              ? 'Start'
-                              : 'Resume'}
-                    </Button>
-                </>
-            }
-        >
-            <ClockReadout
-                time={seconds}
-                label={phases[phase]}
-                detail={rounds + ' focus sessions completed'}
-            />
-        </Panel>
+                        <div className="mt-3 flex justify-center gap-2">
+                            <Button variant="primary" size="sm" onClick={toggle}>
+                                {deadline !== undefined
+                                    ? 'Pause'
+                                    : remaining === undefined
+                                      ? 'Start'
+                                      : 'Resume'}
+                            </Button>
+                            {/* Skip and Reset appear once a session has begun. */}
+                            {started && (
+                                <>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => advance(false)}
+                                    >
+                                        Skip
+                                    </Button>
+                                    <Button variant="outline" size="sm" onClick={reset}>
+                                        Reset
+                                    </Button>
+                                </>
+                            )}
+                        </div>
+                    </ClockReadout>
+                </section>
+            </ModeLayout>
+        </div>
     );
 }
 
-function ClockReadout({ time, label, detail }: { time: number; label: string; detail: string }) {
+function ClockReadout({
+    time,
+    label,
+    detail,
+    children,
+}: {
+    time: number;
+    label: string;
+    detail: string;
+    children?: ReactNode;
+}) {
     return (
         <Motion
             motionKey={label}
@@ -260,6 +353,7 @@ function ClockReadout({ time, label, detail }: { time: number; label: string; de
                 {describeDuration(time).Duration}
             </p>
             <p className="text-sm text-slate-500 dark:text-slate-400">{detail}</p>
+            {children}
         </Motion>
     );
 }

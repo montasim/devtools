@@ -13,7 +13,9 @@ import {
 import { useFileRouting } from '@/features/library/file-routing';
 import { cn } from '@/lib/utils';
 
-import { readSetting } from '@/features/settings/app-settings';
+import { readSetting, useSetting } from '@/features/settings/app-settings';
+
+import { applyKey, type KeyMode, type VimState } from './editor-keys';
 
 import { highlight } from '../engine';
 
@@ -63,6 +65,12 @@ export const editorColour = (input: InputKind): EditorColour =>
 
 export type LineMark = 'changed' | 'added' | 'removed' | 'err';
 
+const TINT = {
+    removed: 'bg-red-500/10',
+    added: 'bg-emerald-500/10',
+    changed: 'bg-amber-500/10',
+};
+
 export interface CodeEditorHandle {
     /** Scroll to a line and select it so the eye lands on it. */
     revealLine: (line: number, col?: number) => void;
@@ -89,6 +97,22 @@ interface CodeEditorProps {
 
 const LINE_HEIGHT = 24;
 const HIGHLIGHT_LIMIT = 200_000; // very large inputs fall back to plain text so typing stays instant
+/** Marks spaces (·) and tabs (→) in highlighted HTML, outside its tags; the widths stay the same. */
+function showWhitespace(html: string, mode: 'none' | 'trailing' | 'all') {
+    if (mode === 'none') return html;
+    const mark = (ws: string) =>
+        ws
+            .replace(/ /g, '<span class="ws">·</span>')
+            .replace(/\t/g, '<span class="ws ws-tab">\t</span>');
+    if (mode === 'all')
+        return html.replace(/(<[^>]*>)|([ \t]+)/g, (m, tag?: string) => tag ?? mark(m));
+    // Trailing: the whitespace just before each line's end, past any closing tags
+    return html.replace(
+        /([ \t]+)((?:<\/[^>]+>)*)(?=\n|$)/g,
+        (_, ws: string, tags: string) => mark(ws) + tags,
+    );
+}
+
 const escapeHtml = (s: string) =>
     s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c);
 const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
@@ -135,9 +159,22 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     }));
 
     const heavy = value.length > HIGHLIGHT_LIMIT;
+    const [whitespace] = useSetting('editor-whitespace');
+    const [currentLine] = useSetting('editor-current-line');
+    const [keyMode] = useSetting('editor-keys');
+    const band = useRef<HTMLDivElement>(null);
+    const tints = useRef<HTMLDivElement>(null);
+    const vim = useRef<VimState>({ normal: false, pending: '' });
+    const [normalMode, setNormalMode] = useState(false);
     const html = useMemo(
-        () => (heavy ? '' : (colour ? highlight(value, colour) : escapeHtml(value)) + '\n'),
-        [value, colour, heavy],
+        () =>
+            heavy
+                ? ''
+                : showWhitespace(
+                      colour ? highlight(value, colour) : escapeHtml(value),
+                      whitespace as 'none' | 'trailing' | 'all',
+                  ) + '\n',
+        [value, colour, heavy, whitespace],
     ); // trailing newline keeps the last line's height
     const lineCount = Math.max(1, value.split('\n').length);
 
@@ -152,6 +189,19 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
             layer.current.scrollLeft = el.scrollLeft;
         }
         if (gutter.current) gutter.current.scrollTop = el.scrollTop;
+        if (tints.current) tints.current.style.transform = `translateY(${-el.scrollTop}px)`;
+        placeBand();
+    };
+    /** The current-line band follows the caret's line (not drawn while wrapping, where a line can span rows). */
+    const placeBand = () => {
+        const el = ta.current;
+        const b = band.current;
+        if (!el || !b) return;
+        const line = el.value.slice(0, el.selectionStart).split('\n').length - 1;
+        const lh = parseFloat(getComputedStyle(el).lineHeight) || LINE_HEIGHT;
+        b.style.height = `${lh}px`;
+        b.style.transform = `translateY(${12 + line * lh - el.scrollTop}px)`;
+        b.hidden = document.activeElement !== el;
     };
     useLayoutEffect(syncScroll, [value, wrap, heavy]);
     useLayoutEffect(() => {
@@ -226,14 +276,63 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                 <label htmlFor={id} className="sr-only">
                     {label}
                 </label>
+                {/* Compare: whole lines tinted by what changed (the gutter keeps the marks) */}
+                {!wrap && marks && (
+                    <div
+                        ref={tints}
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 top-0"
+                    >
+                        {[...marks].map(
+                            ([line, mark]) =>
+                                mark !== 'err' && (
+                                    <div
+                                        key={line}
+                                        className={cn('absolute inset-x-0', TINT[mark])}
+                                        style={{
+                                            top: `calc(12px + ${line - 1} * var(--editor-lh, 1.5rem))`,
+                                            height: 'var(--editor-lh, 1.5rem)',
+                                        }}
+                                    />
+                                ),
+                        )}
+                    </div>
+                )}
                 <textarea
                     ref={ta}
                     id={id}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     onScroll={syncScroll}
+                    onSelect={placeBand}
+                    onFocus={placeBand}
+                    onBlur={placeBand}
                     onKeyDown={(e) => {
                         const el = e.currentTarget;
+                        if (keyMode !== 'default' && el.selectionStart === el.selectionEnd) {
+                            const name =
+                                (e.ctrlKey && !e.metaKey ? 'C-' : e.altKey ? 'M-' : '') +
+                                (e.ctrlKey || e.altKey ? e.key.toLowerCase() : e.key);
+                            const done = !e.metaKey
+                                ? applyKey(
+                                      keyMode as KeyMode,
+                                      name,
+                                      { value: el.value, at: el.selectionStart },
+                                      vim.current,
+                                  )
+                                : undefined;
+                            setNormalMode(keyMode === 'vim' && vim.current.normal);
+                            if (done) {
+                                e.preventDefault();
+                                if (done.value !== undefined && done.value !== el.value) {
+                                    el.value = done.value;
+                                    onChange(done.value);
+                                }
+                                el.setSelectionRange(done.at, done.at);
+                                placeBand();
+                                return;
+                            }
+                        }
                         if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
                             e.preventDefault();
                             const indent = readSetting('editor-indent') === 'tabs' ? '\t' : '  ';
@@ -292,6 +391,19 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                         !heavy && 'has-hl',
                     )}
                 />
+                {currentLine && !wrap && (
+                    <div
+                        ref={band}
+                        aria-hidden
+                        hidden
+                        className="pointer-events-none absolute inset-x-0 top-0 bg-slate-500/[0.06] dark:bg-white/[0.04]"
+                    />
+                )}
+                {normalMode && (
+                    <span className="pointer-events-none absolute right-2 bottom-2 z-[2] rounded bg-surface-2 px-1.5 font-mono text-[10px] text-subtle">
+                        NORMAL
+                    </span>
+                )}
                 {!heavy && (
                     <pre
                         ref={layer}

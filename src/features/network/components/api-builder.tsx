@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -37,9 +38,21 @@ import { METHODS, sendRequest } from '../network.functions';
 import { activePairs, emptyPair, type Pair, PairEditor } from './kv-editor';
 import { type ResponseData, ResponseView, statusTone } from './response-view';
 import { urlError } from '@/lib/validate';
+import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { useVariables, VariablesSection } from './api-variables';
+import { StatusNote } from '@/features/security/components/split-mode';
+
+/** Requests sent in this tab, newest first: History in the inspector (never saved). */
+type Sent = { method: string; url: string; status: number; at: number };
 
 type Method = (typeof METHODS)[number];
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
+const COMMON_METHODS: readonly Method[] = ['GET', 'POST', 'PUT', 'DELETE'];
+const MORE = 'More' as Method;
+const MORE_OPTIONS = [
+    { value: MORE, label: 'More' },
+    ...METHOD_OPTIONS.filter(({ value }) => !COMMON_METHODS.includes(value)),
+];
 
 /** Build a request; send it from the server (no CORS, public only) or from this browser (CORS applies). */
 function Request({ operation }: { operation: Operation }) {
@@ -62,6 +75,12 @@ function Request({ operation }: { operation: Operation }) {
     const [response, setResponse] = useState<ResponseData | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [history, setHistory] = useState<Sent[]>([]);
+    const vars = useVariables();
+    const remember = (status: number) =>
+        setHistory((list) =>
+            [{ method, url: url.trim(), status, at: Date.now() }, ...list].slice(0, 12),
+        );
 
     const fullUrl = withParams(url.trim(), activePairs(params));
     const allHeaders = useMemo(() => {
@@ -81,7 +100,13 @@ function Request({ operation }: { operation: Operation }) {
     );
 
     const run = async (
-        req = { method, url: fullUrl, headers: allHeaders, body: sendsBody ? body : undefined },
+        // {{variables}} are filled in only here, for the request that goes out
+        req = {
+            method,
+            url: vars.fill(fullUrl),
+            headers: allHeaders.map(([k, v]) => [vars.fill(k), vars.fill(v)] as [string, string]),
+            body: sendsBody ? vars.fill(body) : undefined,
+        },
     ) => {
         if (!req.url) return;
         setBusy(true);
@@ -91,8 +116,10 @@ function Request({ operation }: { operation: Operation }) {
                 const res = await send({
                     data: req,
                 });
-                if (res.ok) setResponse(res.response);
-                else {
+                if (res.ok) {
+                    setResponse(res.response);
+                    remember(res.response.status);
+                } else {
                     setResponse(null);
                     setError(res.error);
                 }
@@ -108,6 +135,7 @@ function Request({ operation }: { operation: Operation }) {
                     size: new TextEncoder().encode(text).length,
                     time: Math.round(performance.now() - start),
                 });
+                remember(res.status);
             }
         } catch (e) {
             setResponse(null);
@@ -149,232 +177,322 @@ function Request({ operation }: { operation: Operation }) {
     }, [body, fullUrl, headers, method, publish, response, sendsBody]);
 
     const count = (p: Pair[]) => activePairs(p).length;
+    const requestBar = (
+        <>
+            <div data-guide="address" className="flex min-w-0 flex-1 items-center gap-2">
+                {/* Phones: one menu; wider: the common four as a switch, the rest under More */}
+                <span className="sm:hidden">
+                    <BarSelect
+                        label="Method"
+                        hideLabel
+                        value={method}
+                        onChange={setMethod}
+                        options={METHOD_OPTIONS}
+                    />
+                </span>
+                <Segmented
+                    variant="spec"
+                    ariaLabel="Method"
+                    className="hidden shrink-0 sm:inline-flex"
+                    value={method}
+                    onChange={setMethod}
+                    items={COMMON_METHODS.map((m) => ({ value: m, label: m }))}
+                />
+                <span className="hidden sm:inline-flex">
+                    <BarSelect
+                        label="More methods"
+                        hideLabel
+                        value={COMMON_METHODS.includes(method) ? MORE : method}
+                        onChange={(value) => value !== MORE && setMethod(value)}
+                        options={MORE_OPTIONS}
+                    />
+                </span>
+                <TextBox
+                    label="URL"
+                    icon={Link01Icon}
+                    invalid={url.trim() ? urlError(vars.fill(url)) || undefined : undefined}
+                    value={url}
+                    onChange={setUrl}
+                    onEnter={() => !urlError(vars.fill(url)) && !jsonError && void run()}
+                    placeholder="https://api.example.com/v1/items"
+                    mono
+                    type="url"
+                    className="min-w-36 flex-1 basis-auto sm:max-w-none"
+                />
+            </div>
+            <div data-guide="via">
+                <BarSelect
+                    label="Send via"
+                    value={via}
+                    onChange={setVia}
+                    options={[
+                        { value: 'server', label: 'Server' },
+                        { value: 'browser', label: 'This browser' },
+                    ]}
+                />
+            </div>
+            {url.trim() && (
+                <CopyChip
+                    text={toCurl({
+                        method,
+                        url: fullUrl,
+                        headers: allHeaders,
+                        body: sendsBody ? body : null,
+                    })}
+                    what="cURL command"
+                />
+            )}
+            <Button
+                data-guide="send"
+                variant="primary"
+                size="sm"
+                className="px-3"
+                disabled={busy || !!urlError(vars.fill(url)) || !!jsonError}
+                title={urlError(vars.fill(url)) || jsonError || undefined}
+                onClick={() => void run()}
+            >
+                <HugeiconsIcon icon={SentIcon} size={14} />
+                {busy ? 'Sending…' : 'Send'}
+            </Button>
+        </>
+    );
+    const last = history[0];
     return (
-        <div data-enter-group className={SPLIT}>
-            <Panel
-                fill
-                title="Request"
-                actions={
+        <div data-enter-group className="flex h-full min-h-[420px] flex-col">
+            <ModeLayout
+                sheet="History and variables"
+                options={requestBar}
+                inspector={
                     <>
-                        {url.trim() && (
-                            <CopyChip
-                                text={toCurl({
-                                    method,
-                                    url: fullUrl,
-                                    headers: allHeaders,
-                                    body: sendsBody ? body : null,
-                                })}
-                                what="cURL command"
-                            />
-                        )}
-                        <Button
-                            data-guide="send"
-                            variant="primary"
-                            size="sm"
-                            className="px-3"
-                            disabled={busy || !!urlError(url) || !!jsonError}
-                            title={urlError(url) || jsonError || undefined}
-                            onClick={() => void run()}
-                        >
-                            <HugeiconsIcon icon={SentIcon} size={14} />
-                            {busy ? 'Sending…' : 'Send'}
-                        </Button>
+                        <InspectorSection title="History">
+                            {history.length ? (
+                                <ul className="grid">
+                                    {history.map((h) => (
+                                        <li key={h.at}>
+                                            <button
+                                                type="button"
+                                                title="Open this request again"
+                                                onClick={() => {
+                                                    setMethod(h.method as Method);
+                                                    setUrl(h.url);
+                                                }}
+                                                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-surface-2"
+                                            >
+                                                <span className="w-12 shrink-0 font-mono text-[11px] font-semibold">
+                                                    {h.method}
+                                                </span>
+                                                <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
+                                                    {h.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+                                                </span>
+                                                <span
+                                                    className={cn(
+                                                        'shrink-0 font-mono text-[11px]',
+                                                        statusTone(h.status),
+                                                    )}
+                                                >
+                                                    {h.status}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="m-0 text-subtle">
+                                    Requests you send appear here; select one to open it again. Kept
+                                    in this tab only, never saved.
+                                </p>
+                            )}
+                        </InspectorSection>
+                        <VariablesSection vars={vars} />
                     </>
                 }
-                settings={
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                        <div
-                            data-guide="address"
-                            className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
-                        >
-                            <BarSelect
-                                label="Method"
-                                value={method}
-                                onChange={setMethod}
-                                options={METHOD_OPTIONS}
-                            />
-                            <TextBox
-                                label="URL"
-                                icon={Link01Icon}
-                                invalid={url.trim() ? urlError(url) || undefined : undefined}
-                                value={url}
-                                onChange={setUrl}
-                                onEnter={() => !urlError(url) && !jsonError && void run()}
-                                placeholder="https://api.example.com/v1/items"
-                                mono
-                                type="url"
-                                className="min-w-36 basis-auto sm:max-w-none"
-                            />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <div data-guide="via">
-                                <BarSelect
-                                    label="Send via"
-                                    value={via}
-                                    onChange={setVia}
-                                    options={[
-                                        {
-                                            value: 'server',
-                                            label: 'Server',
-                                        },
-                                        {
-                                            value: 'browser',
-                                            label: 'This browser',
-                                        },
-                                    ]}
-                                />
-                            </div>
-                        </div>
-                    </div>
+                status={
+                    <>
+                        {busy ? (
+                            <StatusNote>Sending…</StatusNote>
+                        ) : error ? (
+                            <StatusNote tone="err">The request failed</StatusNote>
+                        ) : response ? (
+                            <StatusNote tone={response.status < 400 ? 'ok' : 'err'}>
+                                {response.status} {response.statusText}
+                            </StatusNote>
+                        ) : (
+                            <StatusNote>Type a URL and press Send</StatusNote>
+                        )}
+                        {response && !busy && <span>{response.time} ms</span>}
+                        {last && (
+                            <span>
+                                Last sent{' '}
+                                {new Date(last.at).toLocaleTimeString([], {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                })}
+                            </span>
+                        )}
+                        <StatusSpacer />
+                        <span>Copy as cURL from the bar</span>
+                    </>
                 }
             >
-                <div
-                    data-guide="parts"
-                    className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-white/10"
-                >
-                    <Chips
-                        label="Part"
-                        value={section}
-                        onChange={setSection}
-                        items={[
-                            {
-                                value: 'params',
-                                label: `Params${count(params) ? ` · ${count(params)}` : ''}`,
-                            },
-                            {
-                                value: 'headers',
-                                label: `Headers${count(headers) ? ` · ${count(headers)}` : ''}`,
-                            },
-                            { value: 'body', label: `Body${sendsBody ? ' ·' : ''}` },
-                            { value: 'auth', label: `Auth${auth !== 'none' ? ' ·' : ''}` },
-                        ]}
-                    />
-                </div>
-                <div key={section} className="sec-swap flex min-h-0 flex-1 flex-col">
-                    {section === 'params' && (
-                        <PairEditor
-                            pairs={params}
-                            onChange={setParams}
-                            keyLabel="Name"
-                            valueLabel="Value"
-                        />
-                    )}
-                    {section === 'headers' && (
-                        <PairEditor
-                            pairs={headers}
-                            onChange={setHeaders}
-                            keyLabel="Header"
-                            valueLabel="Value"
-                        />
-                    )}
-                    {section === 'body' && (
-                        <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-                            <div className="flex items-center gap-2">
-                                <BarSelect
-                                    label="Type"
-                                    value={bodyType}
-                                    onChange={setBodyType}
-                                    options={BODY_TYPES}
-                                />
-                                {['GET', 'HEAD'].includes(method) && (
-                                    <span className="text-xs text-slate-500">
-                                        {method} requests don’t send a body
-                                    </span>
-                                )}
-                            </div>
-                            <textarea
-                                value={body}
-                                onChange={(e) => setBody(e.target.value)}
-                                spellCheck={false}
-                                aria-label="Body"
-                                placeholder={
-                                    bodyType === 'json'
-                                        ? '{ "name": "Ada" }'
-                                        : bodyType === 'form'
-                                          ? 'name=Ada&role=admin'
-                                          : 'Plain text'
-                                }
-                                className="min-h-40 flex-1 resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs outline-none focus:border-brand-400 focus:bg-white dark:border-white/10 dark:bg-white/5"
-                            />
-                            {jsonError && <ToolError message={`Not valid JSON: ${jsonError}`} />}
-                        </div>
-                    )}
-                    {section === 'auth' && (
-                        <div className="grid gap-3 p-3">
+                <div className={cn(SPLIT, 'h-auto min-h-0 flex-1')}>
+                    <Panel fill title="Request">
+                        <div
+                            data-guide="parts"
+                            className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-white/10"
+                        >
                             <Chips
-                                label="Authentication"
-                                value={auth}
-                                onChange={setAuth}
+                                label="Part"
+                                value={section}
+                                onChange={setSection}
                                 items={[
-                                    { value: 'none', label: 'None' },
-                                    { value: 'bearer', label: 'Bearer token' },
-                                    { value: 'basic', label: 'Basic' },
+                                    {
+                                        value: 'params',
+                                        label: `Params${count(params) ? ` · ${count(params)}` : ''}`,
+                                    },
+                                    {
+                                        value: 'headers',
+                                        label: `Headers${count(headers) ? ` · ${count(headers)}` : ''}`,
+                                    },
+                                    { value: 'body', label: `Body${sendsBody ? ' ·' : ''}` },
+                                    { value: 'auth', label: `Auth${auth !== 'none' ? ' ·' : ''}` },
                                 ]}
                             />
-                            {auth === 'bearer' && (
-                                <SecretField label="Token" value={token} onChange={setToken} />
-                            )}
-                            {auth === 'basic' && (
-                                <>
-                                    <TextBox
-                                        label="Username"
-                                        icon={UserIcon}
-                                        value={user}
-                                        onChange={setUser}
-                                        placeholder="Username"
-                                        className="sm:max-w-none"
-                                    />
-                                    <SecretField
-                                        label="Password"
-                                        value={password}
-                                        onChange={setPassword}
-                                    />
-                                </>
-                            )}
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Kept in this tab only: never saved, shared or put in Save.
-                            </p>
                         </div>
-                    )}
+                        <div key={section} className="sec-swap flex min-h-0 flex-1 flex-col">
+                            {section === 'params' && (
+                                <PairEditor
+                                    pairs={params}
+                                    onChange={setParams}
+                                    keyLabel="Name"
+                                    valueLabel="Value"
+                                />
+                            )}
+                            {section === 'headers' && (
+                                <PairEditor
+                                    pairs={headers}
+                                    onChange={setHeaders}
+                                    keyLabel="Header"
+                                    valueLabel="Value"
+                                />
+                            )}
+                            {section === 'body' && (
+                                <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
+                                    <div className="flex items-center gap-2">
+                                        <BarSelect
+                                            label="Type"
+                                            value={bodyType}
+                                            onChange={setBodyType}
+                                            options={BODY_TYPES}
+                                        />
+                                        {['GET', 'HEAD'].includes(method) && (
+                                            <span className="text-xs text-slate-500">
+                                                {method} requests don’t send a body
+                                            </span>
+                                        )}
+                                    </div>
+                                    <textarea
+                                        value={body}
+                                        onChange={(e) => setBody(e.target.value)}
+                                        spellCheck={false}
+                                        aria-label="Body"
+                                        placeholder={
+                                            bodyType === 'json'
+                                                ? '{ "name": "Ada" }'
+                                                : bodyType === 'form'
+                                                  ? 'name=Ada&role=admin'
+                                                  : 'Plain text'
+                                        }
+                                        className="min-h-40 flex-1 resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs outline-none focus:border-brand-400 focus:bg-white dark:border-white/10 dark:bg-white/5"
+                                    />
+                                    {jsonError && (
+                                        <ToolError message={`Not valid JSON: ${jsonError}`} />
+                                    )}
+                                </div>
+                            )}
+                            {section === 'auth' && (
+                                <div className="grid gap-3 p-3">
+                                    <Chips
+                                        label="Authentication"
+                                        value={auth}
+                                        onChange={setAuth}
+                                        items={[
+                                            { value: 'none', label: 'None' },
+                                            { value: 'bearer', label: 'Bearer token' },
+                                            { value: 'basic', label: 'Basic' },
+                                        ]}
+                                    />
+                                    {auth === 'bearer' && (
+                                        <SecretField
+                                            label="Token"
+                                            value={token}
+                                            onChange={setToken}
+                                        />
+                                    )}
+                                    {auth === 'basic' && (
+                                        <>
+                                            <TextBox
+                                                label="Username"
+                                                icon={UserIcon}
+                                                value={user}
+                                                onChange={setUser}
+                                                placeholder="Username"
+                                                className="sm:max-w-none"
+                                            />
+                                            <SecretField
+                                                label="Password"
+                                                value={password}
+                                                onChange={setPassword}
+                                            />
+                                        </>
+                                    )}
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Kept in this tab only: never saved, shared or put in Save.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </Panel>
+                    <Panel
+                        fill
+                        flush
+                        guide="response"
+                        title="Response"
+                        actions={
+                            response && (
+                                <ResultActions operation={operation} filename="response.txt" />
+                            )
+                        }
+                    >
+                        <Motion
+                            motionKey={
+                                busy
+                                    ? 'busy'
+                                    : error
+                                      ? 'error'
+                                      : response
+                                        ? `${response.time}${response.size}`
+                                        : 'empty'
+                            }
+                            className="flex min-h-0 flex-1 flex-col"
+                        >
+                            {busy ? (
+                                <WorkSkeleton kind="http" label="Sending the request…" />
+                            ) : error ? (
+                                <div className="p-4">
+                                    <ToolError message={error} />
+                                </div>
+                            ) : response ? (
+                                <ResponseView response={response} />
+                            ) : (
+                                <Empty task="api-request" title="The response will appear here">
+                                    Pick a method, type the URL, add params, headers or a body, and
+                                    press Send.
+                                </Empty>
+                            )}
+                        </Motion>
+                    </Panel>
                 </div>
-            </Panel>
-            <Panel
-                fill
-                flush
-                guide="response"
-                title="Response"
-                actions={
-                    response && <ResultActions operation={operation} filename="response.txt" />
-                }
-            >
-                <Motion
-                    motionKey={
-                        busy
-                            ? 'busy'
-                            : error
-                              ? 'error'
-                              : response
-                                ? `${response.time}${response.size}`
-                                : 'empty'
-                    }
-                    className="flex min-h-0 flex-1 flex-col"
-                >
-                    {busy ? (
-                        <WorkSkeleton kind="http" label="Sending the request…" />
-                    ) : error ? (
-                        <div className="p-4">
-                            <ToolError message={error} />
-                        </div>
-                    ) : response ? (
-                        <ResponseView response={response} />
-                    ) : (
-                        <Empty task="api-request" title="The response will appear here">
-                            Pick a method, type the URL, add params, headers or a body, and press
-                            Send.
-                        </Empty>
-                    )}
-                </Motion>
-            </Panel>
+            </ModeLayout>
         </div>
     );
 }

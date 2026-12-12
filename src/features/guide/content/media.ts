@@ -121,6 +121,20 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           target: needsTour ? 'media-source' : undefined,
                       },
             );
+        const trims = ['start', 'end'].every((key) => fields.some((f) => f.key === key));
+        if (trims)
+            steps.push({
+                title: 'Pick the range',
+                body:
+                    'Drag the yellow edges on the timeline, or type seconds into the strip. Select anywhere else on the timeline to move the playhead; with the editor focused, I sets the start there, O sets the end, Space plays the selection and the arrow keys step' +
+                    (video ? ' a frame at a time.' : ' a tenth of a second.') +
+                    ' The Trim panel on the right and the status bar show the length.' +
+                    (video
+                        ? ' The timeline shows frames from the video with its sound drawn under them; ◀ ▶ around Play step a frame.'
+                        : ' The timeline draws the sound; Waveform · Spectrogram in the strip switches between its loudness and its pitches. Loop in the bar replays the selection, Export on the right estimates the WAV file, and the status bar shows the channels, sample rate and loudest peak.') +
+                    '',
+                target: needsTour ? 'media-result' : undefined,
+            });
         if (fields.length)
             steps.push({
                 title: recorder ? 'Set up capture' : 'Set the options',
@@ -143,7 +157,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                       : 'Listen to the result. ') +
                   'Download the WAV or JSON preset. Save and Share use the preset.'
                 : recorder
-                  ? 'Stop the recording to play it back and download the capture.'
+                  ? 'Stop the recording to play it back and download the capture. Every take is listed under Takes on the right, with its own Save, until you close the tab.'
                   : 'Review the result and choose a download format.',
             target: needsTour ? 'media-result' : undefined,
         });
@@ -158,7 +172,19 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                       ...(!recorder && (!isVideoWorkflow(slug) || slug === 'extract-audio')
                           ? ['Video inputs need an audio track for this tool.']
                           : []),
-                      ...(recorder ? ['The browser requires permission for recording.'] : []),
+                      ...(recorder
+                          ? [
+                                'The browser requires permission for recording.',
+                                'Nothing is uploaded; takes live in this tab.',
+                            ]
+                          : [
+                                'The Source panel on the right shows the file’s name, length, size and, for video, its pixels; the status bar adds the frame rate when the file records one.',
+                                ...(isVideoWorkflow(slug) && fields.some((f) => f.key === 'start')
+                                    ? [
+                                          'Export on the right says what Process writes: its format, size, 30 fps, and an estimate of the file size for the selection.',
+                                      ]
+                                    : []),
+                            ]),
                       ...(slug === 'transcribe'
                           ? [
                                 'Transcribe downloads the speech model once and keeps it on this device; Settings → AI models removes it.',

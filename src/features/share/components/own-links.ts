@@ -13,7 +13,7 @@ export type LinkState = 'live' | 'expired' | 'stopped';
 
 /** Match the stored title or destination and the link's short address. */
 export function matchesOwnedLink(
-    { title, code }: Pick<OwnedLink, 'title' | 'code'>,
+    { title, code, page }: Pick<OwnedLink, 'title' | 'code' | 'page'>,
     query: string,
     host: string,
 ): boolean {
@@ -22,6 +22,7 @@ export function matchesOwnedLink(
     return (
         !text ||
         !!title?.toLowerCase().includes(text) ||
+        !!page?.title.toLowerCase().includes(text) ||
         (!!short && `${host.toLowerCase()}/${code.toLowerCase()}`.includes(short))
     );
 }

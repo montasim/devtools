@@ -1,5 +1,5 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { ArrowDown01Icon, File01Icon, Image01Icon } from '@hugeicons/core-free-icons';
+import { File01Icon, Image01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -14,27 +14,13 @@ import { cutOutPicture } from '@/features/image/ai-image-jobs';
 import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Bar,
-    BarSelect,
-    Motion,
-    Panel,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
-import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { BarSelect, Motion, SplitDownload } from '@/features/security/components/security-ui';
+import { WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import { StatusNote } from '@/features/security/components/split-mode';
+import { InspectorSection, KeyValue, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
 import { NumberField } from '@/features/utilities/components/kit';
-import { cn } from '@/lib/utils';
 import { usePreference } from '@/features/utilities/preferences';
-import {
-    SOCIAL_ARTWORK_FIELDS,
-    SOCIAL_FIELDS,
-    SOCIAL_FRAME,
-    SOCIAL_MEME_FIELDS,
-    SOCIAL_PREVIEW_META,
-    SOCIAL_SETTINGS,
-    SOCIAL_STAGE,
-    socialFrameSize,
-} from './editor-layout';
+import { SOCIAL_FRAME, SOCIAL_PREVIEW_META, SOCIAL_STAGE, socialFrameSize } from './editor-layout';
 
 import {
     exportSocialImage,
@@ -84,33 +70,6 @@ function Color({
                 className="h-8 w-9 cursor-pointer rounded-lg border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-zinc-900"
             />
         </label>
-    );
-}
-
-function EditorSettings({
-    title,
-    guide,
-    children,
-}: {
-    title: string;
-    guide?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <details className="group self-start rounded-lg border border-slate-200 dark:border-white/10">
-            <summary
-                data-guide={guide}
-                className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/5 [&::-webkit-details-marker]:hidden"
-            >
-                {title}
-                <HugeiconsIcon
-                    icon={ArrowDown01Icon}
-                    size={14}
-                    className="text-slate-500 group-open:rotate-180"
-                />
-            </summary>
-            <div className="border-t border-slate-200 dark:border-white/10">{children}</div>
-        </details>
     );
 }
 
@@ -282,14 +241,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         </label>
     );
     const textInputs = (
-        <div
-            className={cn(
-                SOCIAL_FIELDS,
-                artwork && SOCIAL_ARTWORK_FIELDS,
-                slug === 'meme' && SOCIAL_MEME_FIELDS,
-            )}
-            data-guide="social-image-text"
-        >
+        <div className="grid gap-2.5" data-guide="social-image-text">
             {field(
                 'title',
                 slug === 'meme' ? 'Top text' : slug === 'caption-image' ? 'Caption' : 'Headline',
@@ -305,7 +257,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         </div>
     );
     const textStyle = (
-        <Bar>
+        <div className="grid justify-items-start gap-2.5">
             <BarSelect
                 label="Font"
                 value={values.font}
@@ -344,7 +296,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
                 />
             )}
             {slug === 'meme' && toggle('uppercase', 'Uppercase')}
-        </Bar>
+        </div>
     );
     const presetSelect = presetPicker && (
         <BarSelect
@@ -355,7 +307,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
         />
     );
     const background = (
-        <Bar>
+        <div className="grid justify-items-start gap-2.5">
             {picture && (
                 <BarSelect
                     label="Fit"
@@ -394,7 +346,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
             )}
             {picture && artwork && numeric('overlay', 'Photo dim (%)', 0, 90)}
             {slug === 'profile-picture' && toggle('round', 'Round crop')}
-        </Bar>
+        </div>
     );
     const photo = picture && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-3 text-sm dark:border-white/10">
@@ -499,7 +451,7 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
     );
     return (
         <div
-            className={FILE_WORKSPACE}
+            className="flex h-full min-h-[420px] flex-col"
             data-enter
             onDragOver={(event) => {
                 if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -523,62 +475,85 @@ export default function SocialImagePage({ slug }: { slug: SocialImageSlug }) {
                     void open(file);
                 }}
             />
-            <Panel
-                fill
-                title="Preview"
-                settings={
+            <ModeLayout
+                sheet="Settings"
+                options={
                     <>
                         {presetSelect}
                         {hasGuides && toggle('guides', 'Show safe areas')}
+                        <span className="ml-auto flex items-center gap-2">
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                data-guide="social-photo"
+                                onClick={() => setImportOpen(true)}
+                            >
+                                {picture ? 'Replace photo' : 'Add photo'}
+                            </Button>
+                            {ready && !renderError && (
+                                <span
+                                    className="flex items-center gap-2"
+                                    data-guide="social-image-export"
+                                >
+                                    <Button variant="outline" size="sm" onClick={copy}>
+                                        Copy image
+                                    </Button>
+                                    <SplitDownload formats={formats} />
+                                </span>
+                            )}
+                        </span>
                     </>
                 }
-                actions={
+                inspector={
                     <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            data-guide="social-photo"
-                            onClick={() => setImportOpen(true)}
-                        >
-                            {picture ? 'Replace photo' : 'Add photo'}
-                        </Button>
-                        {ready && !renderError && (
-                            <span
-                                className="flex items-center gap-2"
-                                data-guide="social-image-export"
-                            >
-                                <Button variant="outline" size="sm" onClick={copy}>
-                                    Copy image
-                                </Button>
-                                <SplitDownload formats={formats} />
-                            </span>
+                        <InspectorSection title="Size">
+                            <KeyValue name="Platform">{layout.preset.label}</KeyValue>
+                            <KeyValue name="Pixels">
+                                {layout.width} × {layout.height}
+                            </KeyValue>
+                        </InspectorSection>
+                        {allowText && (
+                            <InspectorSection title="Text">
+                                {textInputs}
+                                {textStyle}
+                            </InspectorSection>
+                        )}
+                        {crop && (
+                            <InspectorSection title={artwork ? 'Background' : 'Image settings'}>
+                                <div data-guide="social-fit">{background}</div>
+                            </InspectorSection>
                         )}
                     </>
                 }
+                status={
+                    <>
+                        {error || renderError ? (
+                            <StatusNote tone="err">{error || renderError}</StatusNote>
+                        ) : busy ? (
+                            <StatusNote>Reading the image</StatusNote>
+                        ) : ready ? (
+                            <StatusNote tone="ok">Ready</StatusNote>
+                        ) : (
+                            <StatusNote>Add a photo to start</StatusNote>
+                        )}
+                        {showGuide && <span>Safe area shown</span>}
+                        <StatusSpacer />
+                        <span>
+                            {layout.width} × {layout.height} · PNG
+                        </span>
+                    </>
+                }
             >
-                {errorNotice}
-                {preview || drop}
-                {photo}
-                {cutNotice}
-                {allowText && textInputs}
-                <div
-                    className={cn(
-                        SOCIAL_SETTINGS,
-                        allowText && crop && '@min-[52rem]/workspace:grid-cols-2',
-                        !allowText && 'pt-4',
-                    )}
+                <section
+                    aria-label="Preview"
+                    className="panel-scroll flex min-h-0 flex-1 flex-col overflow-auto"
                 >
-                    {allowText && <EditorSettings title="Typography">{textStyle}</EditorSettings>}
-                    {crop && (
-                        <EditorSettings
-                            title={artwork ? 'Background' : 'Image settings'}
-                            guide="social-fit"
-                        >
-                            {background}
-                        </EditorSettings>
-                    )}
-                </div>
-            </Panel>
+                    {errorNotice}
+                    {preview || drop}
+                    {photo}
+                    {cutNotice}
+                </section>
+            </ModeLayout>
         </div>
     );
 }

@@ -1,7 +1,7 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     RemoveSourceFile,
@@ -22,8 +22,12 @@ import {
     InspectorSection,
     KeyValue,
     ModeLayout,
+    StatusSpacer,
     WorkCard,
 } from '@/components/workspace/mode';
+import { StatusNote } from '@/features/security/components/split-mode';
+import { formatBytes } from '@/features/json/engine/inspect';
+import { saveFile } from '@/lib/download';
 import { Empty, Motion, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
@@ -49,10 +53,68 @@ import {
     type MediaWorkflow,
 } from './media-workflows';
 import { useMediaRecording } from './use-media-recording';
+import { clock, peakDb, TrimEditor } from './media-editor';
+import { AudioTrack, TrackSwitch, useTrackAudio } from './audio-track';
 import { processVideo } from './video-media';
+import { recordingMime } from './browser-recording';
 
 const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
 const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
+/** The trim export's bitrate: the recorder's 1800 kbps video default and about 128 kbps audio. */
+const EXPORT_KBPS = 1800 + 128;
+
+/** 1:36.0: a timeline position. */
+
+/**
+ * Frames per second as the file records it (MP4 frame timing, WebM and MKV frame durations or frames
+ * over length), to two decimals. 0 when the file doesn't say.
+ */
+async function readFps(file: File) {
+    try {
+        const { parseBlob } = await import('music-metadata');
+        const { format } = await parseBlob(file, { skipCovers: true, duration: true });
+        const fps = format.trackInfo.find((track) => track.video?.frameRate)?.video?.frameRate;
+        return fps && Number.isFinite(fps) ? Math.round(fps * 100) / 100 : 0;
+    } catch {
+        return 0;
+    }
+}
+
+/** A local media file's length and frame size, read from its metadata only. */
+function useMediaInfo(file?: File) {
+    const [info, setInfo] = useState<{
+        file: File;
+        duration: number;
+        width: number;
+        height: number;
+        /** Frames per second, read from the file (0 until known, or when it doesn't say). */
+        fps: number;
+    }>();
+    useEffect(() => {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const element = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
+        element.preload = 'metadata';
+        element.onloadedmetadata = () => {
+            const base = {
+                file,
+                duration: Number.isFinite(element.duration) ? element.duration : 0,
+                width: element instanceof HTMLVideoElement ? element.videoWidth : 0,
+                height: element instanceof HTMLVideoElement ? element.videoHeight : 0,
+                fps: 0,
+            };
+            setInfo(base);
+            if (element instanceof HTMLVideoElement)
+                void readFps(file).then((fps) => fps && setInfo({ ...base, fps }));
+        };
+        element.src = url;
+        return () => {
+            element.removeAttribute('src');
+            URL.revokeObjectURL(url);
+        };
+    }, [file]);
+    return info?.file === file ? info : undefined;
+}
 
 function Result({
     task,
@@ -69,7 +131,13 @@ function Result({
     empty,
     step,
     onRetry,
+    inspector,
+    status,
 }: {
+    /** Sections ahead of the result's Details (Source, Trim, Takes…). */
+    inspector?: React.ReactNode;
+    /** The status bar, when the page knows more than the result's summary. */
+    status?: React.ReactNode;
     task: MediaTask;
     result?: MediaOutput;
     error?: string;
@@ -123,17 +191,22 @@ function Result({
                 </>
             }
             inspector={
-                !!result?.rows?.length && (
-                    <InspectorSection title="Details">
-                        {result.rows.map(({ label, value }) => (
-                            <KeyValue key={label} name={label}>
-                                {value}
-                            </KeyValue>
-                        ))}
-                    </InspectorSection>
+                (inspector || !!result?.rows?.length) && (
+                    <>
+                        {inspector}
+                        {!!result?.rows?.length && (
+                            <InspectorSection title="Details">
+                                {result.rows.map(({ label, value }) => (
+                                    <KeyValue key={label} name={label}>
+                                        {value}
+                                    </KeyValue>
+                                ))}
+                            </InspectorSection>
+                        )}
+                    </>
                 )
             }
-            status={<span className="truncate">{result?.summary ?? label}</span>}
+            status={status ?? <span className="truncate">{result?.summary ?? label}</span>}
         >
             {controls && <div className="shrink-0 bg-surface empty:hidden">{controls}</div>}
             <Canvas className="flex-col items-stretch justify-start">
@@ -332,6 +405,34 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     }
     const label = videoSource ? 'video' : either ? 'media' : 'audio';
     const hasSettings = mediaFields(slug).length > 0;
+    const info = useMediaInfo(files.length === 1 ? files[0] : undefined);
+    const [trackMode, setTrackMode] = useState<'waveform' | 'spectrogram'>('waveform');
+    const trims = ['start', 'end'].every((key) => mediaFields(slug).some((f) => f.key === key));
+    const start = Number(values.start ?? 0);
+    const end = Number(values.end ?? 0);
+    const stop = info ? (end > 0 ? Math.min(end, info.duration) : info.duration) : 0;
+    // Trims draw the sound under the selection (a video's under its filmstrip)
+    const trackAudio = useTrackAudio(trims && files.length === 1 ? files[0] : undefined);
+    const change = (key: string, value: string | number) => {
+        invalidate();
+        setValues((current) => ({ ...current, [key]: value }));
+    };
+    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    // The file's own sample rate (the drawing decode is resampled); trims keep it in the WAV
+    const sourceRate = useSampleRate(trackAudio ? files[0] : undefined);
+    const peak = useMemo(() => (trackAudio ? peakDb(trackAudio) : -Infinity), [trackAudio]);
+    const wavBytes = (seconds: number) =>
+        44 + Math.round(seconds * sourceRate) * (trackAudio?.channels.length ?? 2) * 2;
+    // What Trim writes: the browser's recorder at 30 fps and about 1.8 Mbps video plus its audio
+    const exportFormat = (() => {
+        try {
+            return recordingMime(String(values.format ?? 'Auto')).startsWith('video/mp4')
+                ? 'MP4'
+                : 'WebM';
+        } catch {
+            return 'Not supported here';
+        }
+    })();
     const ready = files.length >= (multi ? 2 : 1);
     const headerFile = !result && !working && files.length === 1 ? files[0] : undefined;
     function remove(index: number) {
@@ -444,8 +545,26 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                 ? 'Put the files in order above, then select ' + verb + '.'
                                 : 'Joining needs two or more files.'}
                         </Empty>
+                    ) : trims && !!info?.duration ? (
+                        <TrimEditor
+                            file={files[0]}
+                            video={videoSource}
+                            duration={info.duration}
+                            start={start}
+                            end={end}
+                            change={change}
+                            fps={info.fps || 30}
+                            track={
+                                trackAudio && (
+                                    <AudioTrack
+                                        audio={trackAudio}
+                                        mode={videoSource ? 'waveform' : trackMode}
+                                    />
+                                )
+                            }
+                        />
                     ) : (
-                        <div className="m-auto grid w-[min(640px,100%)] gap-2 p-4">
+                        <div className="m-auto grid w-[min(640px,100%)] gap-3 p-4">
                             <span className="text-xs text-subtle">Source</span>
                             <Preview file={files[0]} video={videoSource} />
                         </div>
@@ -458,16 +577,111 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                             data-guide="media-settings"
                             className="flex min-w-0 flex-wrap items-center gap-2"
                         >
-                            <Settings
-                                slug={slug}
-                                values={values}
-                                change={(key, value) => {
-                                    invalidate();
-                                    setValues({ ...values, [key]: value });
-                                }}
-                            />
+                            <Settings slug={slug} values={values} change={change} />
+                            {trackAudio && !videoSource && (
+                                <TrackSwitch value={trackMode} onChange={setTrackMode} />
+                            )}
                         </div>
                     )
+                }
+                inspector={
+                    files.length > 0 && (
+                        <>
+                            <InspectorSection title={multi ? 'Sources' : 'Source'}>
+                                {files.length === 1 && (
+                                    <KeyValue name="Name">
+                                        <span className="wrap-anywhere">{files[0].name}</span>
+                                    </KeyValue>
+                                )}
+                                {multi && <KeyValue name="Files">{files.length}</KeyValue>}
+                                {!!info?.duration && (
+                                    <KeyValue name="Length">{clock(info.duration)}</KeyValue>
+                                )}
+                                {!!info?.width && (
+                                    <KeyValue name="Pixels">
+                                        {info.width} × {info.height}
+                                    </KeyValue>
+                                )}
+                                <KeyValue name="Size">{formatBytes(totalBytes)}</KeyValue>
+                            </InspectorSection>
+                            {trims && videoSource && !!info?.duration && (
+                                <InspectorSection title="Export">
+                                    <KeyValue name="Format">{exportFormat}</KeyValue>
+                                    <KeyValue name="Size">
+                                        {info.width} × {info.height}
+                                    </KeyValue>
+                                    <KeyValue name="Frame rate">30 fps</KeyValue>
+                                    <KeyValue name="File (estimated)">
+                                        ≈{' '}
+                                        {formatBytes(
+                                            Math.round(
+                                                (Math.max(0, stop - start) * EXPORT_KBPS * 1000) /
+                                                    8,
+                                            ),
+                                        )}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
+                            {trims && !!info?.duration && (
+                                <InspectorSection title="Trim">
+                                    <KeyValue name="Start">{clock(start)}</KeyValue>
+                                    <KeyValue name="End">{clock(stop)}</KeyValue>
+                                    <KeyValue name="Length">
+                                        {clock(Math.max(0, stop - start))}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
+                            {trims && !videoSource && trackAudio && !!info?.duration && (
+                                <InspectorSection title="Export">
+                                    <KeyValue name="Format">WAV · 16-bit</KeyValue>
+                                    <KeyValue name="File (estimated)">
+                                        ≈ {formatBytes(wavBytes(Math.max(0, stop - start)))}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
+                        </>
+                    )
+                }
+                status={
+                    <>
+                        {error ? (
+                            <StatusNote tone="err">{error}</StatusNote>
+                        ) : working ? (
+                            <StatusNote>{step?.label ?? 'Working on this device'}</StatusNote>
+                        ) : result ? (
+                            <StatusNote tone="ok">{result.summary}</StatusNote>
+                        ) : ready ? (
+                            <StatusNote>Ready · select {verb}</StatusNote>
+                        ) : (
+                            <StatusNote>
+                                Drop {label === 'audio' ? 'an' : 'a'} {label} file; it stays on this
+                                device
+                            </StatusNote>
+                        )}
+                        {!!info?.duration && (
+                            <span>
+                                {info.height ? info.height + 'p · ' : ''}
+                                {info.fps ? info.fps + ' fps · ' : ''}
+                                {clock(info.duration)}
+                            </span>
+                        )}
+                        {trims && !!info?.duration && (
+                            <span>Selection {clock(Math.max(0, stop - start))}</span>
+                        )}
+                        {trackAudio && sourceRate > 0 && (
+                            <span>
+                                {trackAudio.channels.length === 1
+                                    ? 'Mono'
+                                    : trackAudio.channels.length === 2
+                                      ? 'Stereo'
+                                      : trackAudio.channels.length + ' channels'}{' '}
+                                · {(sourceRate / 1000).toLocaleString()} kHz
+                                {Number.isFinite(peak) && ' · peak ' + peak.toFixed(1) + ' dB'}
+                            </span>
+                        )}
+                        <StatusSpacer />
+                        {files.length > 0 && <span>{formatBytes(totalBytes)}</span>}
+                    </>
                 }
                 controls={
                     <>
@@ -655,7 +869,12 @@ function Generator({
 function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) {
     const [values, setValues] = useState(() => mediaDefaults(slug));
     const [result, setResult] = useState<MediaOutput>();
-    const capture = useMediaRecording(slug, values, setResult);
+    // Every recording is a take, kept in this tab only (never saved or shared)
+    const [takes, setTakes] = useState<MediaOutput[]>([]);
+    const capture = useMediaRecording(slug, values, (take) => {
+        setResult(take);
+        if (take) setTakes((list) => [take, ...list]);
+    });
     const preview = useRef<HTMLVideoElement>(null);
     useEffect(() => {
         if (preview.current) preview.current.srcObject = capture.preview ?? null;
@@ -742,6 +961,62 @@ function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) 
                         </Empty>
                     )
                 }
+                inspector={
+                    <InspectorSection title="Takes">
+                        {takes.length ? (
+                            <ul className="grid gap-1">
+                                {takes.map((take, index) => (
+                                    <li
+                                        key={take.files[0]?.name + '-' + index}
+                                        className="flex items-center gap-2"
+                                    >
+                                        <span className="min-w-0 flex-1 truncate">
+                                            Take {takes.length - index} · {take.summary} ·{' '}
+                                            {formatBytes(take.files[0]?.size ?? 0)}
+                                        </span>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            aria-label={'Download take ' + (takes.length - index)}
+                                            onClick={() =>
+                                                take.files[0] &&
+                                                saveFile(take.files[0], take.files[0].name)
+                                            }
+                                        >
+                                            Save
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="m-0 text-subtle">
+                                Each recording you make is listed here until you close this tab.
+                            </p>
+                        )}
+                    </InspectorSection>
+                }
+                status={
+                    <>
+                        {capture.error ? (
+                            <StatusNote tone="err">{capture.error}</StatusNote>
+                        ) : live ? (
+                            <StatusNote tone="ok">
+                                {capture.state === 'paused' ? 'Paused' : 'Recording'} ·{' '}
+                                {mediaStamp(capture.elapsed / 1000)}
+                            </StatusNote>
+                        ) : capture.state === 'encoding' ? (
+                            <StatusNote>Saving the take</StatusNote>
+                        ) : (
+                            <StatusNote>Nothing is uploaded; takes live in this tab</StatusNote>
+                        )}
+                        <StatusSpacer />
+                        {takes.length > 0 && (
+                            <span>
+                                {takes.length} {takes.length === 1 ? 'take' : 'takes'}
+                            </span>
+                        )}
+                    </>
+                }
                 task={task}
                 result={capture.state === 'idle' ? result : undefined}
                 error={capture.error}
@@ -763,4 +1038,23 @@ export default function MediaWorkflowPage({
     if (isRecorder(slug)) return <Recorder task={task} slug={slug} />;
     if (isMediaGenerator(slug)) return <Generator task={task} slug={slug} operation={operation} />;
     return <MediaFiles task={task} slug={slug} />;
+}
+
+/** A local audio file's own sample rate, from its metadata (0 until known). */
+function useSampleRate(file?: File) {
+    const [rate, setRate] = useState<{ file: File; rate: number }>();
+    useEffect(() => {
+        if (!file) return;
+        let live = true;
+        void import('music-metadata')
+            .then(({ parseBlob }) => parseBlob(file, { skipCovers: true }))
+            .then(
+                ({ format }) => live && setRate({ file, rate: format.sampleRate ?? 0 }),
+                () => live && setRate({ file, rate: 0 }),
+            );
+        return () => {
+            live = false;
+        };
+    }, [file]);
+    return rate && rate.file === file ? rate.rate : 0;
 }

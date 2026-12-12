@@ -44,7 +44,7 @@ import type { OwnedLink } from '@/features/library/model';
 import { useCopy } from '@/hooks/use-copy';
 import { cn } from '@/lib/utils';
 
-import { AI_PROVIDERS, aiLaunch, aiPrompt } from '../ai-prompt';
+import { aiLaunch, aiPrompt, useAiProviders } from '../ai-prompt';
 import { useAiPromptHandoff } from './ai-prompt-handoff';
 import {
     COMPOSE_LIMIT,
@@ -992,6 +992,7 @@ const AI_ASKS = ['Explain this', 'Find problems', 'Summarize it', 'Suggest impro
  * Where the provider can't take the prompt in its address, it is copied for pasting.
  */
 function AiForm({ task, text }: { task: TaskId; text: string }) {
+    const providers = useAiProviders();
     const def = TASKS[task];
     const source = `${TOOLS[def.tool].name} · ${def.label}`;
     const [ask, setAsk] = useState('');
@@ -1060,7 +1061,7 @@ function AiForm({ task, text }: { task: TaskId; text: string }) {
                     aria-labelledby="ai-open-in"
                     className="mt-1.5 grid grid-cols-3 gap-2"
                 >
-                    {AI_PROVIDERS.map((p) => {
+                    {providers.map((p) => {
                         const paste = aiLaunch(p.id, prompt).paste;
                         return (
                             <button

@@ -28,8 +28,10 @@ import {
 import { ChatFrame } from './chat-frame';
 import { ResultActions, ToolError } from './security-results';
 import type { Operation, Report } from './security-workspace';
-import { Empty, Motion, Panel, SecretBox, SPLIT, TextPane } from './security-ui';
+import { Empty, Motion, Panel, SecretBox, TextPane } from './security-ui';
 import { WorkSkeleton } from './skeletons';
+import { SplitMode, StatusNote, TaskSwitch, utf8Size } from './split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 
@@ -216,7 +218,49 @@ function JwtDecode({ operation }: { operation: Operation }) {
 
     const status = d && jwtStatus(d.payload);
     return (
-        <div data-enter-group className={SPLIT}>
+        <SplitMode
+            options={
+                <>
+                    <TaskSwitch task="jwt-decode" />
+                    <SecretBox
+                        label={isHmac(alg) ? 'Secret' : 'Public key'}
+                        placeholder={
+                            !d
+                                ? 'Secret or public key, to verify the signature'
+                                : isHmac(alg)
+                                  ? 'The secret, to verify the signature'
+                                  : 'PEM public key, JWK or JWKS, to verify the signature'
+                        }
+                        value={key}
+                        onChange={setKey}
+                        className="w-56 flex-none basis-auto"
+                    />
+                </>
+            }
+            status={
+                <>
+                    {d ? (
+                        <StatusNote tone="ok">Valid structure</StatusNote>
+                    ) : error ? (
+                        <StatusNote tone="err">{error}</StatusNote>
+                    ) : (
+                        <StatusNote>Paste a token</StatusNote>
+                    )}
+                    {d && (
+                        <span>
+                            {verdict
+                                ? verdict.valid
+                                    ? 'Signature verified'
+                                    : 'Signature not verified'
+                                : 'Signature not checked · add a secret or key'}
+                        </span>
+                    )}
+                    {d && <span>{alg || 'no alg'}</span>}
+                    <StatusSpacer />
+                    {token.trim() && <span>{utf8Size(token.trim())}</span>}
+                </>
+            }
+        >
             <TextPane
                 title="JWT"
                 colour="jwt"
@@ -224,24 +268,6 @@ function JwtDecode({ operation }: { operation: Operation }) {
                 text={token}
                 setText={setToken}
                 placeholder="Paste a token: eyJhbGciOi…"
-                meta={d ? `${alg || 'no alg'} · ${token.trim().length} characters` : undefined}
-                settings={
-                    <>
-                        <SecretBox
-                            label={isHmac(alg) ? 'Secret' : 'Public key'}
-                            placeholder={
-                                !d
-                                    ? 'Secret or public key, to verify the signature'
-                                    : isHmac(alg)
-                                      ? 'The secret, to verify the signature'
-                                      : 'PEM public key, JWK or JWKS, to verify the signature'
-                            }
-                            value={key}
-                            onChange={setKey}
-                            className="w-44 flex-none basis-auto sm:w-56"
-                        />
-                    </>
-                }
                 footer={keyError && <FieldError message={keyError} className="px-3.5 py-2" />}
             />
             <Panel
@@ -282,13 +308,13 @@ function JwtDecode({ operation }: { operation: Operation }) {
                         </div>
                     ) : (
                         <Empty task="jwt-decode" title="The decoded token will appear here">
-                            Paste a JSON Web Token on the left. Add the secret or public key beside
-                            JWT to check the signature. Nothing leaves your browser.
+                            Paste a JSON Web Token on the left. Add the secret or public key in the
+                            bar above to check the signature. Nothing leaves your browser.
                         </Empty>
                     )}
                 </Motion>
             </Panel>
-        </div>
+        </SplitMode>
     );
 }
 
@@ -378,7 +404,42 @@ function JwtSign({ operation }: { operation: Operation }) {
 
     const d = current?.token ? decodeJwt(current.token) : null;
     return (
-        <div data-enter-group className={SPLIT}>
+        <SplitMode
+            options={
+                <>
+                    <TaskSwitch task="jwt-sign" />
+                    <BarSelect
+                        label="Algorithm"
+                        value={alg}
+                        onChange={setAlg}
+                        options={ALG_OPTIONS}
+                    />
+                    <BarSelect
+                        label="Expires"
+                        value={expires}
+                        onChange={setExpires}
+                        options={EXPIRES}
+                    />
+                </>
+            }
+            status={
+                <>
+                    {current?.token ? (
+                        <StatusNote tone="ok">Signed with {alg}</StatusNote>
+                    ) : (hasPayload && problem) || current?.error ? (
+                        <StatusNote tone="err">{problem || current?.error}</StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {hasPayload
+                                ? `Add the ${signingField.toLowerCase()}`
+                                : 'Write a payload'}
+                        </StatusNote>
+                    )}
+                    <StatusSpacer />
+                    {current?.token && <span>{utf8Size(current.token)}</span>}
+                </>
+            }
+        >
             <TextPane
                 title="Payload"
                 text={payload}
@@ -388,15 +449,6 @@ function JwtSign({ operation }: { operation: Operation }) {
                 settings={
                     hasPayload && (
                         <>
-                            <span className="shrink-0">
-                                <BarSelect
-                                    label="Algorithm"
-                                    hideLabel
-                                    value={alg}
-                                    onChange={setAlg}
-                                    options={ALG_OPTIONS}
-                                />
-                            </span>
                             <SecretBox
                                 label={signingField}
                                 placeholder={
@@ -415,12 +467,6 @@ function JwtSign({ operation }: { operation: Operation }) {
                     hasPayload && (
                         <div className="grid gap-1 px-3 py-2">
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <BarSelect
-                                    label="Expires"
-                                    value={expires}
-                                    onChange={setExpires}
-                                    options={EXPIRES}
-                                />
                                 <label className="flex min-w-0 flex-[1_1_15rem] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                     <span className="shrink-0">Extra header</span>
                                     <input
@@ -486,7 +532,7 @@ function JwtSign({ operation }: { operation: Operation }) {
                     )}
                 </Motion>
             </Panel>
-        </div>
+        </SplitMode>
     );
 }
 

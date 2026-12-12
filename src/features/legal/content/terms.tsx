@@ -3,6 +3,12 @@ import { Link } from '@tanstack/react-router';
 import type { LegalDocument } from '../types';
 
 export const termsOfService: LegalDocument = {
+    kind: 'terms',
+    changes: [
+        'The Disclaimer is now part of this page, in its own section.',
+        'The terms now cover the REST API and MCP server as well as the website.',
+        'Your Content and the Source Code: your content stays yours, and the code is open source.',
+    ],
     title: 'Terms of Service',
     description: 'Rules for using DevTools and its hosted features',
     lastUpdated: 'December 6, 2026',

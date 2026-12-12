@@ -8,6 +8,7 @@ import {
     Link01Icon,
     LinkSquare02Icon,
     Cancel01Icon,
+    Clock01Icon,
     FavouriteIcon,
     GameController03Icon,
     Menu02Icon,
@@ -57,13 +58,23 @@ import {
     type ToolId,
 } from '@/features/json/tasks/registry';
 import { usePreference } from '@/features/utilities/preferences';
+import { useSetting } from '@/features/settings/app-settings';
+import { toolOf } from '@/features/json/tasks/registry';
+import { useLibraryStore } from '@/stores/library-store';
 import { cn } from '@/lib/utils';
 import { openShortcuts } from '@/stores/ui-store';
 
 import { Logo } from './logo';
 import { ShortcutsButton } from './shortcuts-dialog';
 import { SettingsButton } from './settings-button';
-import { SUPPORT_URL } from './support-link';
+import { PAGE_LINKS, PROJECT_LINKS } from './site-links';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from './theme';
 import { useModKey } from './use-mod-key';
 
@@ -101,6 +112,7 @@ for (const group of CATALOG_NAVIGATION_GROUPS)
     for (const item of group.items) if (item.route) TOOLS_BY_ID.set(item.route.params.tool, item);
 
 const FAVORITES_ID = 'favorites';
+const RECENT_ID = 'recent';
 
 /** Where the address is: the tool, its task slug and the group it belongs to. */
 function useLocation() {
@@ -152,8 +164,24 @@ function ToolsNavigation({
         icon: StarIcon,
         items: favoriteItems,
     };
+    // Settings → Recent tools in the sidebar: the last tools used, newest first
+    const [recentCount] = useSetting('recent-tools');
+    const recentTasks = useLibraryStore((s) => s.recent);
+    const recentItems = [...new Set(recentTasks.map((r) => toolOf(r.task).id))]
+        .flatMap((id) => TOOLS_BY_ID.get(id) ?? [])
+        .slice(0, Number(recentCount));
+    const recentGroup: NavigationGroup = {
+        id: RECENT_ID,
+        group: 'Recent',
+        icon: Clock01Icon,
+        items: recentItems,
+    };
     const group =
-        level === FAVORITES_ID ? favoritesGroup : NAVIGATION_GROUPS.find((g) => g.id === level);
+        level === FAVORITES_ID
+            ? favoritesGroup
+            : level === RECENT_ID
+              ? recentGroup
+              : NAVIGATION_GROUPS.find((g) => g.id === level);
     const mod = useModKey();
     const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.();
@@ -254,6 +282,14 @@ function ToolsNavigation({
                         collapsed={collapsed}
                         onOpen={() => open(FAVORITES_ID)}
                     />
+                    {recentItems.length > 0 && (
+                        <GroupRow
+                            group={recentGroup}
+                            count={recentItems.length}
+                            collapsed={collapsed}
+                            onOpen={() => open(RECENT_ID)}
+                        />
+                    )}
                     {NAVIGATION_GROUPS.map((g) => (
                         <GroupRow
                             key={g.id}
@@ -513,12 +549,33 @@ function SidebarFooter({
                 collapsed && 'flex-col items-center',
             )}
         >
-            <Button asChild variant="ghost" size={collapsed ? 'icon' : 'default'}>
-                <a href={SUPPORT_URL} target="_blank" rel="noreferrer" title="Support">
-                    <HugeiconsIcon icon={FavouriteIcon} />
-                    <span className={collapsed ? 'sr-only' : undefined}>Support</span>
-                </a>
-            </Button>
+            {/* Support, the source, feedback and the legal pages: what the page footers held */}
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size={collapsed ? 'icon' : 'default'} title="Support">
+                        <HugeiconsIcon icon={FavouriteIcon} />
+                        <span className={collapsed ? 'sr-only' : undefined}>Support</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start" className="min-w-52">
+                    {PROJECT_LINKS.map((item) => (
+                        <DropdownMenuItem key={item.label} asChild>
+                            <a href={item.href} target="_blank" rel="noreferrer" title={item.title}>
+                                <HugeiconsIcon icon={item.icon} />
+                                {item.label === 'Support' ? 'Support DevTools' : item.label}
+                            </a>
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    {PAGE_LINKS.map((item) => (
+                        <DropdownMenuItem key={item.to} asChild>
+                            <Link to={item.to} onClick={onClose}>
+                                {item.label}
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
             {!collapsed && <span className="flex-1" />}
             <ShortcutsButton
                 onClick={() => {

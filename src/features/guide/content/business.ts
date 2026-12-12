@@ -70,9 +70,17 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           },
                       ]
                     : []),
+                {
+                    name: 'Template',
+                    about: 'In the bar at the top: Clean, or Classic with serif type. The preview, PDF and HTML follow it.',
+                },
                 ...(hasPrices(kind)
                     ? [{ name: 'Currency', about: 'Set the currency used for all amounts.' }]
                     : []),
+                {
+                    name: 'Paper',
+                    about: 'A4 or Letter, for the PDF and for printing. The status bar shows what is still needed and the total.',
+                },
                 {
                     name: 'Description',
                     about: 'Name or describe the goods, work, or expense for each row.',

@@ -159,6 +159,7 @@ export const getLinkStats = createServerFn({ method: 'POST' })
         return rows.map((r) => ({
             code: r.code,
             views: r.views,
+            days: lastDays(r.dailyViews, 7),
             state: linkState(r),
             expiresAt: r.expiresAt?.toISOString() ?? null,
         }));
@@ -198,3 +199,11 @@ export const designedEmail = createServerFn({ method: 'POST' })
                 : contentMail(data);
         return { html: mail.html, text: mail.text, subject: mail.subject };
     });
+
+/** The last `n` UTC days' counts, oldest first (days with no opens are 0). */
+export function lastDays(daily: Record<string, number>, n: number, now = Date.now()): number[] {
+    return Array.from({ length: n }, (_, i) => {
+        const day = new Date(now - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+        return daily[day] ?? 0;
+    });
+}

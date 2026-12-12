@@ -20,6 +20,8 @@ import { useHandedInput } from '@/features/library/paste-input';
 import { ResultActions, ToolError } from '@/features/security/components/security-results';
 import { BarSelect, Panel, PICKER_SPLIT } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { SplitMode, StatusNote } from '@/features/security/components/split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 import { cn } from '@/lib/utils';
 
 import { usePreference } from '../preferences';
@@ -198,29 +200,44 @@ export default function Cron({ operation }: { operation: Operation }) {
         setExpr(configToExpression({ ...config, [key]: c }));
     };
     return (
-        <div data-enter-group className={PICKER_SPLIT}>
+        <SplitMode
+            split={PICKER_SPLIT}
+            options={
+                <div data-guide="cron-presets" className="flex min-w-0 flex-1 items-center gap-2">
+                    <b>Presets</b>
+                    <Chips
+                        label="Presets"
+                        className="no-scrollbar min-w-0 flex-nowrap overflow-x-auto [&>button]:shrink-0"
+                        items={PRESETS.map((p) => ({
+                            value: p.expression,
+                            label: p.label,
+                            title: `${p.expression} — ${p.description}`,
+                        }))}
+                        value={expr}
+                        onChange={(e) => {
+                            setDraft(null);
+                            setExpr(e);
+                        }}
+                    />
+                </div>
+            }
+            status={
+                <>
+                    {check.valid ? (
+                        <StatusNote tone="ok">Valid</StatusNote>
+                    ) : (
+                        <StatusNote tone="err">
+                            {check.error ?? 'Not a valid cron expression'}
+                        </StatusNote>
+                    )}
+                    {runs[0] && <span>Next run {runs[0].detail}</span>}
+                    <StatusSpacer />
+                    <span>Updates as you change it</span>
+                </>
+            }
+        >
             <Panel fill title="Schedule">
-                <Section title="Presets">
-                    <div data-guide="cron-presets" className="px-4 py-3">
-                        <Chips
-                            label="Presets"
-                            items={PRESETS.map((p) => ({
-                                value: p.expression,
-                                label: p.label,
-                                title: `${p.expression} — ${p.description}`,
-                            }))}
-                            value={expr}
-                            onChange={(e) => {
-                                setDraft(null);
-                                setExpr(e);
-                            }}
-                        />
-                    </div>
-                </Section>
-                <div
-                    data-guide="cron-fields"
-                    className="border-t border-slate-200 dark:border-white/10"
-                >
+                <div data-guide="cron-fields">
                     {CRON_FIELDS.map((f) => (
                         <FieldEditor
                             key={f.key}
@@ -288,6 +305,6 @@ export default function Cron({ operation }: { operation: Operation }) {
                     </Section>
                 </div>
             </Panel>
-        </div>
+        </SplitMode>
     );
 }

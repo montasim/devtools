@@ -62,7 +62,16 @@ const insert = [
 function csvGuide(task: CsvDataTask): Guide {
     const custom: Partial<Record<CsvDataTask, Guide['settings']>> = {
         'csv-studio': [
+            setting('Search rows', 'Show only the rows with this text in any column.'),
             setting('View', 'Switch between the working table, a column profile or a chart.'),
+            setting(
+                'Column',
+                'Select a column header in the table to see its type, mean, range, missing values and spread.',
+            ),
+            setting(
+                'Cleaning steps',
+                'Lists what is applied to the table. Remove a step with ×, or use Undo to take back the last change.',
+            ),
             ...clean,
             ...sort,
             missing,
@@ -118,14 +127,17 @@ function csvGuide(task: CsvDataTask): Guide {
         steps: [
             {
                 title: 'Open your table',
-                body: 'Paste a table or use the import button. Put the column names on the first row.',
+                body:
+                    task === 'csv-studio'
+                        ? 'Drop a CSV or TSV, choose a file, or paste with Ctrl+V. Put the column names on the first row. Clear starts again.'
+                        : 'Paste a table or use the import button. Put the column names on the first row.',
             },
             {
                 ...(custom[task]?.length ? { target: 'data-csv-controls' } : {}),
                 title: 'Set the options',
                 body:
                     task === 'csv-studio'
-                        ? 'After entering a table, choose a view. Open Clean or Sort and filter to transform the table before exporting.'
+                        ? 'Select a column header to inspect it. Add a step or open Sort and filter in the panel on the right; each change appears in Cleaning steps, where Undo takes it back.'
                         : 'Set Read delimiter in the input header if detection needs help. Once you enter a table, use the controls in Result to adjust the output.',
             },
             {

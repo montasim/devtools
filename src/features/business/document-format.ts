@@ -17,17 +17,28 @@ const pairs = (entries: DocumentSummary['details']) =>
         )
         .join('');
 
-export function documentHtml(doc: DocumentSummary) {
+/** How a document is laid out: the same in the page, its downloads and the API. */
+export const PAPERS = ['A4', 'Letter'] as const;
+export const TEMPLATES = ['Clean', 'Classic'] as const;
+export type DocumentLayout = {
+    paper?: (typeof PAPERS)[number];
+    template?: (typeof TEMPLATES)[number];
+};
+// Points: A4 is 210 × 297 mm, Letter 8.5 × 11 in
+const PAGE_SIZE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
+
+export function documentHtml(doc: DocumentSummary, layout: DocumentLayout = {}) {
     const title = escape(doc.title);
+    const classic = layout.template === 'Classic';
     return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} #${escape(doc.number)}</title><style>
-@page{margin:17mm;size:A4}
-*{box-sizing:border-box}body{font:13px/1.5 system-ui,sans-serif;color:#172536;background:white;max-width:850px;margin:0 auto;padding:26px;overflow-wrap:anywhere}
-h1{font-size:28px;line-height:1.1;margin:0}p,dl,dd{margin:0}header{border-top:4px solid #238451;display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:20px 0}
+@page{margin:17mm;size:${layout.paper === 'Letter' ? 'letter' : 'A4'}}
+*{box-sizing:border-box}body{font:13px/1.5 ${classic ? 'Georgia,"Times New Roman",serif' : 'system-ui,sans-serif'};color:#172536;background:white;max-width:850px;margin:0 auto;padding:26px;overflow-wrap:anywhere}
+h1{font-size:28px;line-height:1.1;margin:0}p,dl,dd{margin:0}header{border-top:4px solid ${classic ? '#172536' : '#238451'};display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:20px 0}
 header p{color:#475569}.parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 0 16px}
 dt{font-size:11px;font-weight:650;color:#475569}dd,.notes p{white-space:pre-wrap;margin:2px 0 0}
 .details{display:flex;flex-wrap:wrap;gap:12px 18px;border-block:1px solid #e2e8f0;padding:13px 0;margin-bottom:18px}
-table{width:100%;border-collapse:collapse;text-align:left}thead{display:table-header-group;color:#145734;background:#ecf7ef;print-color-adjust:exact}
+table{width:100%;border-collapse:collapse;text-align:left}thead{display:table-header-group;color:${classic ? '#172536' : '#145734'};background:${classic ? '#f1f5f9' : '#ecf7ef'};print-color-adjust:exact}
 th,td{padding:8px 7px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{font-size:11px}tr{break-inside:avoid}
 td:last-child,th:last-child{text-align:right}.totals{margin:14px 0 0 auto;max-width:310px;break-inside:avoid}
 .totals>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0}.totals>div:last-child{border-top:1px solid #e2e8f0;font-weight:700}
@@ -40,18 +51,20 @@ td:last-child,th:last-child{text-align:right}.totals{margin:14px 0 0 auto;max-wi
 <dl class="totals">${pairs(doc.amounts)}</dl>${doc.notes ? '<section class="notes"><h2>Notes</h2><p>' + escape(doc.notes) + '</p></section>' : ''}</body></html>`;
 }
 
-export async function documentPdf(doc: DocumentSummary) {
+export async function documentPdf(doc: DocumentSummary, layout: DocumentLayout = {}) {
+    const classic = layout.template === 'Classic';
     const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
     const pdf = await PDFDocument.create();
     pdf.setTitle(doc.title + ' #' + doc.number);
-    const body = await pdf.embedFont(StandardFonts.Helvetica);
-    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const body = await pdf.embedFont(classic ? StandardFonts.TimesRoman : StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(
+        classic ? StandardFonts.TimesRomanBold : StandardFonts.HelveticaBold,
+    );
     const ink = rgb(0.09, 0.14, 0.21);
     const muted = rgb(0.29, 0.34, 0.41);
-    const accent = rgb(0.11, 0.43, 0.26);
+    const accent = classic ? ink : rgb(0.11, 0.43, 0.26);
     const line = rgb(0.88, 0.91, 0.94);
-    const width = 595.28;
-    const height = 841.89;
+    const [width, height] = PAGE_SIZE[layout.paper ?? 'A4'];
     const margin = 48;
     const working = width - 2 * margin;
     const rowHeight = 14;

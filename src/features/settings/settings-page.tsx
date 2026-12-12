@@ -1,3 +1,4 @@
+import { PAGE_LINKS, PROJECT_LINKS } from '@/components/layout/site-links';
 import { AI_USES, aiUsesOf, type AiTask } from '@/features/ai/ai-tasks';
 import {
     AiBrain01Icon,
@@ -39,7 +40,6 @@ import { taskLink } from '@/features/json/tasks/registry';
 import { toast } from 'sonner';
 
 import { useSingleKeys } from '@/components/layout/shortcuts';
-import { SiteFooter } from '@/components/layout/site-footer';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -78,6 +78,7 @@ import { TextBox } from '@/features/utilities/components/kit';
 import { usePreference, useUtilityPreferences } from '@/features/utilities/preferences';
 import { useThemeStore } from '@/stores/theme-store';
 import { type SettingCategory, type SettingDef, SETTINGS } from './app-settings';
+import { LibraryData, WorkWith } from './library-data';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.1.0';
 
@@ -156,6 +157,20 @@ const EXTRAS: Extra[] = [
         render: () => <LearntPicks />,
     },
     {
+        id: 'work-with',
+        cat: 'ai-workspace',
+        name: 'Work with',
+        about: 'The assistants offered in Share and in right-click menus.',
+        render: () => <WorkWith />,
+    },
+    {
+        id: 'library-data',
+        cat: 'data',
+        name: 'Library',
+        about: 'Export your saved and recent items to a file, bring them back, or clear them.',
+        render: () => <LibraryData />,
+    },
+    {
         id: 'keep-data',
         cat: 'data',
         name: 'Keep this data when space runs low',
@@ -209,12 +224,19 @@ const EXTRAS: Extra[] = [
         about: `Version ${APP_VERSION}. Tools run in your browser; files stay on your device.`,
         render: () => (
             <span className="flex flex-wrap gap-2">
-                <Button size="sm" asChild>
-                    <Link to="/privacy">Privacy</Link>
-                </Button>
-                <Button size="sm" asChild>
-                    <Link to="/terms">Terms</Link>
-                </Button>
+                {PROJECT_LINKS.map((item) => (
+                    <Button key={item.label} size="sm" asChild>
+                        <a href={item.href} target="_blank" rel="noreferrer" title={item.title}>
+                            <HugeiconsIcon icon={item.icon} />
+                            {item.label}
+                        </a>
+                    </Button>
+                ))}
+                {PAGE_LINKS.map((item) => (
+                    <Button key={item.to} size="sm" asChild>
+                        <Link to={item.to}>{item.label}</Link>
+                    </Button>
+                ))}
             </span>
         ),
     },
@@ -358,7 +380,6 @@ export function SettingsPage() {
                             </NoMatches>
                         )}
                     </div>
-                    <SiteFooter withinPage className="px-5 pt-6" />
                 </div>
             </div>
         </main>

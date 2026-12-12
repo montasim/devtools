@@ -8,21 +8,43 @@ import { enabled, number, string } from './photo-effects';
 
 const position = (values: DesignValues, key: string) => number(values, key, 50) / 100;
 
+/** Exact size: the pixel rectangle, kept inside the image (0 width or height = to the edge). */
+export function exactRect(image: { width: number; height: number }, values: DesignValues) {
+    const px = (key: string) => Math.max(0, Math.round(number(values, key, 0)));
+    const x = Math.min(px('cropLeft'), image.width - 1);
+    const y = Math.min(px('cropTop'), image.height - 1);
+    const w = Math.min(px('cropWidth') || image.width, image.width - x);
+    const h = Math.min(px('cropHeight') || image.height, image.height - y);
+    return { x, y, w, h };
+}
+
 export function transformed(image: Picture, values: DesignValues, region?: Region, circle = false) {
+    const exact =
+        !region && !circle && string(values, 'ratio', 'Original') === 'Exact size'
+            ? exactRect(image, values)
+            : null;
     const [a, b] = string(values, 'ratio', 'Original').split(':').map(Number);
     const ratio = circle ? 1 : a / b;
-    const w = region
-        ? Math.max(1, Math.round(image.width * region.width))
-        : Math.round(ratio ? Math.min(image.width, image.height * ratio) : image.width);
-    const h = region
-        ? Math.max(1, Math.round(image.height * region.height))
-        : Math.round(ratio ? Math.min(image.height, image.width / ratio) : image.height);
-    const x = region
-        ? Math.floor(region.x * image.width)
-        : Math.round((image.width - w) * position(values, 'anchorX'));
-    const y = region
-        ? Math.floor(region.y * image.height)
-        : Math.round((image.height - h) * position(values, 'anchorY'));
+    const w = exact
+        ? exact.w
+        : region
+          ? Math.max(1, Math.round(image.width * region.width))
+          : Math.round(ratio ? Math.min(image.width, image.height * ratio) : image.width);
+    const h = exact
+        ? exact.h
+        : region
+          ? Math.max(1, Math.round(image.height * region.height))
+          : Math.round(ratio ? Math.min(image.height, image.width / ratio) : image.height);
+    const x = exact
+        ? exact.x
+        : region
+          ? Math.floor(region.x * image.width)
+          : Math.round((image.width - w) * position(values, 'anchorX'));
+    const y = exact
+        ? exact.y
+        : region
+          ? Math.floor(region.y * image.height)
+          : Math.round((image.height - h) * position(values, 'anchorY'));
     const angle = (number(values, 'angle') * Math.PI) / 180;
     const cos = Math.abs(Math.cos(angle));
     const sin = Math.abs(Math.sin(angle));

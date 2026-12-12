@@ -4,7 +4,7 @@ import { InsertControls } from '@/features/data-tools/controls';
 import { FieldError } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useUiStore } from '@/stores/ui-store';
+import { MarkdownControls } from './markdown-tools';
 
 import {
     CODE_LANGUAGES,
@@ -268,6 +269,9 @@ export function TaskOptionsBar({
                     onChange={(v) => setOption('schemaMode', v)}
                 />
             );
+        case 'md-to-html':
+        case 'md-preview':
+            return <MarkdownControls html={task === 'md-to-html'} />;
         case 'tree':
         case 'xml-tree':
         case 'yaml-tree':
@@ -543,6 +547,7 @@ export function TaskOptionsBar({
                             title="Wrap long lines in Side by side (hides the line numbers)"
                         />
                     )}
+                    <ChangeNav />
                 </>
             );
         }
@@ -560,6 +565,8 @@ export const hasTaskOptions = (task: TaskId) =>
         'json-query',
         'schema',
         'tree',
+        'md-to-html',
+        'md-preview',
         'csv',
         'compare',
         'xml-format',
@@ -829,19 +836,126 @@ function DialectControl({
     );
 }
 
-/** Expand / Collapse every branch of a tree. */
+/**
+ * ↑ ↓ through the differences: each changed block in Side by side, each change in the list.
+ * Reads the result on click, so it always walks what is on screen.
+ */
+/** The diff's change marks, one stop per changed line (Side by side marks both columns). */
+function changeStops() {
+    const marks = [...document.querySelectorAll<HTMLElement>('#panes [data-diff]')];
+    return [
+        ...new Map(
+            marks
+                .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)
+                .map((el) => [el.dataset.diff, el]),
+        ).values(),
+    ];
+}
+
+function ChangeNav() {
+    const [at, setAt] = useState<{ index: number; count: number }>();
+    // The count is there before stepping: recounted whenever the result's rows change
+    const [count, setCount] = useState(0);
+    useEffect(() => {
+        const recount = () => setCount(changeStops().length);
+        recount();
+        const observer = new MutationObserver(recount);
+        observer.observe(document.getElementById('panes') ?? document.body, {
+            childList: true,
+            subtree: true,
+        });
+        return () => observer.disconnect();
+    }, []);
+    function go(step: number) {
+        const stops = changeStops();
+        if (!stops.length) return setAt({ index: -1, count: 0 });
+        const index =
+            at && at.count === stops.length
+                ? (at.index + step + stops.length) % stops.length
+                : step > 0
+                  ? 0
+                  : stops.length - 1;
+        stops[index].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        stops[index].animate?.(
+            [
+                { outline: '2px solid var(--color-brand, #16a34a)' },
+                { outline: '2px solid transparent' },
+            ],
+            { duration: 900 },
+        );
+        setAt({ index, count: stops.length });
+    }
+    return (
+        <span className="ml-auto flex items-center gap-1">
+            <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Previous change"
+                onClick={() => go(-1)}
+            >
+                <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Next change" onClick={() => go(1)}>
+                <HugeiconsIcon icon={ArrowDown01Icon} size={15} />
+            </Button>
+            <span aria-live="polite" className="text-xs whitespace-nowrap tabular-nums">
+                {!count
+                    ? 'No changes'
+                    : at && at.count === count && at.index >= 0
+                      ? `Change ${at.index + 1} of ${count}`
+                      : `${count} ${count === 1 ? 'change' : 'changes'}`}
+            </span>
+        </span>
+    );
+}
+
+/** The tree explorer's strip: Find, Tree · Raw · Table, Expand / Collapse, the selected path. */
 function TreeControls() {
     const setTreeOpen = useUiStore((s) => s.setTreeOpen);
+    const find = useUiStore((s) => s.treeFind);
+    const setFind = useUiStore((s) => s.setTreeFind);
+    const mode = useUiStore((s) => s.treeMode);
+    const setMode = useUiStore((s) => s.setTreeMode);
+    const selected = useUiStore((s) => s.treeSelected);
     return (
         <>
-            <button type="button" className={linkBtn} onClick={() => setTreeOpen(true)}>
-                <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
-                Expand
-            </button>
-            <button type="button" className={linkBtn} onClick={() => setTreeOpen(false)}>
-                <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
-                Collapse
-            </button>
+            <input
+                type="search"
+                aria-label="Find key or value"
+                placeholder="Find key or value"
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                className="h-8 w-48 shrink-0 rounded-md border border-line bg-surface px-2.5 text-xs outline-none focus-visible:border-brand"
+            />
+            <Segmented
+                variant="spec"
+                ariaLabel="View"
+                className="shrink-0"
+                value={mode}
+                onChange={setMode}
+                items={[
+                    { value: 'tree', label: 'Tree' },
+                    { value: 'raw', label: 'Raw' },
+                    { value: 'table', label: 'Table' },
+                ]}
+            />
+            {mode === 'tree' && (
+                <>
+                    <button type="button" className={linkBtn} onClick={() => setTreeOpen(true)}>
+                        <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                        Expand
+                    </button>
+                    <button type="button" className={linkBtn} onClick={() => setTreeOpen(false)}>
+                        <HugeiconsIcon icon={ArrowUp01Icon} size={12} />
+                        Collapse
+                    </button>
+                </>
+            )}
+            {selected && (
+                <code className="truncate rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-subtle">
+                    {selected}
+                </code>
+            )}
         </>
     );
 }

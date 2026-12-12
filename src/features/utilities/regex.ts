@@ -101,3 +101,78 @@ export function escapeRows(text: string, mode: 'escape' | 'unescape'): ValueRow[
         { label: 'String', value: JSON.stringify(pattern), detail: 'For new RegExp(…)' },
     ];
 }
+
+const ESCAPES: Record<string, string> = {
+    d: 'a digit',
+    D: 'not a digit',
+    w: 'a letter, digit or _',
+    W: 'not a letter, digit or _',
+    s: 'a space, tab or line break',
+    S: 'not a space',
+    b: 'a word boundary',
+    B: 'not a word boundary',
+    n: 'a line break',
+    t: 'a tab',
+};
+
+function repeat(q: string) {
+    if (q === '*') return 'any number of times';
+    if (q === '+') return 'one or more times';
+    if (q === '?') return 'optional';
+    const [min, max] = q.slice(1, -1).split(',');
+    if (max === undefined) return `${min} times`;
+    return max === '' ? `${min} or more times` : `${min} to ${max} times`;
+}
+
+/** The pattern read token by token, in plain words (the regex tester's Explanation). */
+export function explainRegex(pattern: string): { token: string; meaning: string }[] {
+    const out: { token: string; meaning: string }[] = [];
+    let i = 0;
+    while (i < pattern.length) {
+        const c = pattern[i];
+        let token = c;
+        let meaning: string;
+        if (c === '\\') {
+            token = pattern.slice(i, i + 2);
+            meaning = ESCAPES[pattern[i + 1]] ?? `“${pattern[i + 1] ?? ''}” itself`;
+        } else if (c === '[') {
+            const end = pattern.indexOf(']', i + 2);
+            token = pattern.slice(i, end < 0 ? undefined : end + 1);
+            meaning = token.startsWith('[^')
+                ? `one character not in ${token.slice(2, -1)}`
+                : `one of ${token.slice(1, -1)}`;
+        } else if (c === '(') {
+            const named = /^\(\?<([A-Za-z_$][\w$]*)>/.exec(pattern.slice(i));
+            token = named ? named[0] : pattern.startsWith('(?:', i) ? '(?:' : '(';
+            meaning = named
+                ? `start of group “${named[1]}”, captured`
+                : token === '(?:'
+                  ? 'start of a group, not captured'
+                  : 'start of a group, captured';
+        } else if (c === ')') meaning = 'end of the group';
+        else if (c === '.') meaning = 'any character';
+        else if (c === '^') meaning = 'the start of the text (or line with m)';
+        else if (c === '$') meaning = 'the end of the text (or line with m)';
+        else if (c === '|') meaning = 'or';
+        else meaning = `“${c}”`;
+        i += token.length;
+        const q = /^(\*|\+|\?|\{\d+(,\d*)?\})\??/.exec(pattern.slice(i));
+        if (q) {
+            token += q[0];
+            meaning += `, ${repeat(q[1])}${q[0].endsWith('?') && q[0] !== '?' ? ', as few as possible' : ''}`;
+            i += q[0].length;
+        }
+        // Runs of plain characters read as one literal
+        const last = out[out.length - 1];
+        if (
+            last &&
+            /^“.”$/.test(meaning) &&
+            /^“.+”$/.test(last.meaning) &&
+            !/[,]/.test(last.meaning)
+        ) {
+            last.token += token;
+            last.meaning = `“${last.token}”`;
+        } else out.push({ token, meaning });
+    }
+    return out;
+}

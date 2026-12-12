@@ -65,7 +65,7 @@ function imageGuide(slug: SocialImageSlug): Guide {
                   {
                       target: 'social-image-text',
                       title: 'Write your banner text',
-                      body: 'Add a headline, subtitle, or badge. Open Typography to adjust the text and keep important content inside the dashed safe area in the live preview.',
+                      body: 'Add a headline, subtitle, or badge under Text on the right, with its font and size, and keep important content inside the dashed safe area in the live preview.',
                   },
                   {
                       target: 'social-fit',
@@ -91,14 +91,14 @@ function imageGuide(slug: SocialImageSlug): Guide {
                       title: 'Adjust the preview',
                       body: crop
                           ? artwork
-                              ? 'Open Background to change the fill or adjust the photo. Open Typography to style your text and use Show safe areas where available.'
-                              : 'Open Image settings to adjust the fit, position or crop. Check the preview as you go.'
-                          : 'Enter your caption or meme text beneath the preview. Open Typography to adjust its size, font and alignment.',
+                              ? 'Change the fill or adjust the photo under Background on the right, style your text under Text, and use Show safe areas in the bar at the top where available.'
+                              : 'Adjust the fit, position or crop under Image settings on the right. Check the preview as you go.'
+                          : 'Enter your caption or meme text under Text on the right, with its size, font and alignment.',
                   },
                   {
                       target: 'social-image-export',
                       title: 'Export your image',
-                      body: 'Copy as PNG or download a full-size PNG, JPEG or WebP from the Preview header.',
+                      body: 'Copy as PNG or download a full-size PNG, JPEG or WebP from the right of the bar at the top. The status bar shows the size.',
                   },
               ],
         settings: [

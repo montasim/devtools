@@ -1,4 +1,5 @@
 import { ChatGptIcon, ClaudeIcon, GoogleGeminiIcon } from '@hugeicons/core-free-icons';
+import { usePreference } from '@/features/utilities/preferences';
 
 /**
  * "Work with AI": the current result, with what the person wants done, opened in an AI assistant.
@@ -48,3 +49,10 @@ export function aiLaunch(provider: AiProvider, prompt: string): { url: string; p
             return { url: 'https://gemini.google.com/app', paste: true };
     }
 }
+
+/** Settings → Work with: the assistants offered in Share and in right-click menus (all by default). */
+export function useAiProviders() {
+    const [ids] = usePreference<AiProvider[]>('settings.ai-providers', ALL_PROVIDERS);
+    return AI_PROVIDERS.filter((p) => ids.includes(p.id));
+}
+export const ALL_PROVIDERS: AiProvider[] = ['chatgpt', 'claude', 'gemini'];

@@ -73,7 +73,19 @@ const clockSettings = {
         },
     ],
     pomodoro: [
-        { name: 'Focus (min)', about: 'Set how long a focus session runs.' },
+        {
+            name: 'Focus · Short · Long',
+            about: 'The bar at the top: pick which phase the timer starts with, when it is stopped.',
+        },
+        { name: 'Sound', about: 'Ring when a phase ends.' },
+        {
+            name: 'Auto-start breaks',
+            about: 'When a focus round ends, start its break straight away.',
+        },
+        {
+            name: 'Focus (min)',
+            about: 'Under Lengths on the right: set how long a focus session runs.',
+        },
         { name: 'Short break (min)', about: 'Set the usual break after a focus session.' },
         { name: 'Long break (min)', about: 'Set the longer break after several focus sessions.' },
         {
@@ -115,7 +127,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     target: 'utility-settings',
                     body: clock
                         ? 'Choose a target date or set the lengths of your work and break intervals.'
-                        : 'Enter your values and choose the units or settings you need.',
+                        : 'Enter your values and choose the units or settings you need under Inputs on the left.',
                 },
                 {
                     title: clock ? 'Start the timer' : 'Read the result',
@@ -124,14 +136,14 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         slug === 'countdown'
                             ? 'Select Set target to see the time remaining or elapsed since that date.'
                             : slug === 'pomodoro'
-                              ? 'Select Start or Resume. Pause, Reset, or Skip changes the current interval. The timer sounds at the end and prepares the next phase.'
+                              ? 'Select Start or Resume under the timer. Pause, Skip, or Reset changes the current interval. Today on the right counts your focus rounds and time; the status bar shows what comes next.'
                               : random
                                 ? 'Select Generate to draw values with your current settings. Select it again after changing the settings or to redraw.'
                                 : slug === 'scientific'
                                   ? 'Select Calculate or press Enter after editing the expression. Store puts the result in memory, Recall inserts mem, and selecting a history item reloads it.'
                                   : barcode
                                     ? 'Check the preview and use Download to save the barcode as SVG or PNG.'
-                                    : 'The result updates as you edit. Copy a value or download the summary. A CSV download is available when the result has a table.',
+                                    : 'The answer, large at the top right, updates as you edit; its breakdown and any schedule are underneath, and the status bar says when it is up to date. Copy a value or download the summary. A CSV download is available when the result has a table.',
                 },
             ],
             settings,

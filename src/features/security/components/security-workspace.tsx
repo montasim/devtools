@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { SAVE_FORM_ID, SaveDialog } from '@/features/json/components/save-dialog';
 import { TaskToolbar } from '@/features/json/components/task-toolbar';
 import {
@@ -14,11 +13,11 @@ import {
     toolOrder,
 } from '@/features/json/tasks/registry';
 import { usePastedInput } from '@/features/library/paste-input';
-import { hasLinkToolHero, LinkToolHero } from '@/features/share/components/link-tool-hero';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import type { ShareOptions } from '@/features/share/schemas';
 import { useLibraryStore } from '@/stores/library-store';
 import { useSecuritySnapshot } from '../snapshot';
+import { useEmbedded } from './embedded';
 import { MAIN, SecuritySkeleton } from './skeletons';
 import { UTILITY_LIVE, UtilityContent } from '@/features/utilities/components/utility-content';
 
@@ -127,6 +126,8 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
         if (initialInput !== undefined) usePastedInput.getState().release(pasteRevision);
     }, [initialInput, pasteRevision]);
     const navigate = useNavigate();
+    const embedded = useEmbedded();
+    const Main = embedded ? 'div' : 'main';
     const savedResult = useSecuritySnapshot((s) => (s.item?.task === task ? s.item : null));
     const clearSnapshot = useSecuritySnapshot((s) => s.clear);
     const revision = useRef(0);
@@ -234,7 +235,6 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
         <>
             {/* While a page's code loads, its task bar and its content show in outline together */}
             <Suspense fallback={<SecuritySkeleton task={task} />}>
-                <LinkToolHero task={task} />
                 <TaskToolbar
                     task={task}
                     lastTask={task}
@@ -242,7 +242,6 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                     canSave={canSave}
                     canShare={canShare}
                     inputEmpty={!canSave}
-                    showHeading={!hasLinkToolHero(task)}
                     emptyHint={
                         busy ? 'Working…' : 'Nothing to save or share yet — make a result first'
                     }
@@ -250,10 +249,9 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                     onSave={() => setSaveOpen(true)}
                     onShare={() => setShareOpen(true)}
                 />
-                <main id="main" data-guide="app-main" className={MAIN}>
+                <Main id={embedded ? undefined : 'main'} data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
-                </main>
-                {hasLinkToolHero(task) && <SiteFooter />}
+                </Main>
             </Suspense>
             {library && (
                 <>

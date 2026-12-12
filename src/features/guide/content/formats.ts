@@ -9,7 +9,7 @@ const IGNORE_SPACING = {
 };
 const COMPARE_VIEW = {
     name: 'List · Side by side (Compare)',
-    about: 'List shows each change on its own; Side by side shows both versions with the changes marked.',
+    about: 'List shows each change on its own; Side by side shows both versions with the changes marked. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
 };
 const WRAP = {
     name: 'Wrap lines (Compare)',
@@ -194,16 +194,33 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 body: 'Type Markdown in the input, paste it, drop a .md file, or use Import. The result updates as you type.',
             },
             {
+                title: 'Format as you write',
+                body: 'In Preview and To HTML, Bold, Italic, Link, List and Code in the bar at the top wrap the selected text (or insert an example at the cursor). The Outline on the right lists your headings; select one to jump to its line.',
+            },
+            {
                 title: 'Read the preview',
-                body: 'Preview also counts words, characters and lines, and how long it takes to read.',
+                body: 'Preview also counts words, characters and lines, and how long it takes to read. The status bar counts lines, words and headings.',
             },
             {
                 title: 'Use the HTML',
-                body: 'To HTML gives you clean HTML. HTML to Markdown converts in the other direction. Markdown to PDF opens your browser’s print dialog from Download.',
+                body: 'To HTML gives you clean HTML; Preview · HTML in the bar shows it rendered or as code. HTML to Markdown converts in the other direction. Markdown to PDF opens your browser’s print dialog from Download.',
             },
             COMPARE_STEP,
         ],
-        settings: [IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        settings: [
+            {
+                name: 'Bold · Italic · Link · List · Code (Preview, To HTML)',
+                about: 'Wrap the selection in Markdown formatting; Ctrl+Z undoes it.',
+            },
+            {
+                name: 'Preview · HTML (To HTML)',
+                about: 'Shows the HTML rendered as a page or as the code you copy and download.',
+            },
+            IGNORE_SPACING,
+            IGNORE_CASE,
+            COMPARE_VIEW,
+            WRAP,
+        ],
         tips: [
             'It reads GitHub-flavoured Markdown (tables, task lists, strikethrough), and a single line break stays a line break.',
             'Preview and To HTML keep common document markup and remove scripts, event handlers and unsafe link schemes.',
@@ -413,28 +430,28 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Write your code',
-                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch tabs with File; a dot marks the tabs that have code.',
+                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code. On wide screens the Explorer on the left lists the same three files, Libraries adds a script or stylesheet from a CDN (an https address) to the top of the HTML, and Outline lists the open file’s names: select one to put the caret there. The header shows the file and the name the caret is in; the minimap beside the editor shows the whole file: select a spot in it to jump there. The layout switch at the right of the bar shows code and preview, code only or preview only, and the status bar shows the caret’s line and column.',
             },
             {
                 title: 'Watch the preview',
-                body: 'The preview updates half a second after you stop typing. Turn off Auto to update only when you press Run.',
+                body: 'The preview updates half a second after you stop typing. Turn off Run as I type in the bar at the top to update only when you press Run.',
             },
             {
                 title: 'Read the console',
-                body: 'console.log output and errors from your page show under the preview. Clear empties it.',
+                body: 'console.log output and errors from your page show under the preview. Clear empties it. The status bar counts errors and warnings, with the language, lines and size of the file you are editing.',
             },
             {
                 title: 'Take it with you',
-                body: 'The .html button downloads the whole page as one file.',
+                body: 'The .html button at the right of the bar downloads the whole page as one file.',
             },
         ],
         settings: [
             {
-                name: 'Auto',
+                name: 'Run as I type',
                 about: 'On, the preview follows your typing (Reload runs it again). Off, it updates only when you press Run.',
             },
             {
-                name: 'File (Live editor)',
+                name: 'HTML · CSS · JavaScript (Live editor)',
                 about: 'Which part you are editing: HTML (the body only), CSS or JavaScript.',
             },
         ],

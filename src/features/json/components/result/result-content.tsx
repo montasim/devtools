@@ -3,6 +3,7 @@ import type { TaskOptions } from '../../tasks/options';
 import type { TaskId } from '../../tasks/registry';
 import { TokenList } from './token-list';
 import type { ResultView } from '../../tasks/run-task';
+import { useUiStore } from '@/stores/ui-store';
 import { CodeView } from './code-view';
 import { CardsView } from './cards-view';
 import { CompareView } from './compare-view';
@@ -48,8 +49,12 @@ export function ResultContent({
     onReveal,
     compareFilter,
 }: ResultContentProps) {
+    // Markdown To HTML: the strip's Preview · HTML picks how the HTML shows
+    const mdView = useUiStore((s) => s.mdView);
     switch (view.kind) {
         case 'code':
+            if (task === 'md-to-html' && mdView === 'preview')
+                return <HtmlPreview html={view.text} />;
             return (
                 <CodeView
                     text={view.text}

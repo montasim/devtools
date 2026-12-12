@@ -76,12 +76,24 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore key order · Ignore case (Compare)',
                 about: 'Keys in a different order, or values that differ only in capitals, don’t count as differences.',
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both versions with the lines that differ tinted.',
+                about: 'List shows each difference with its path; Side by side shows both versions with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines',
@@ -125,6 +137,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore key order (Compare)',
                 about: 'On, the same keys in a different order are not a difference. Off, they show as Reordered.',
             },
@@ -134,7 +158,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted.',
+                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines (Compare, Side by side)',
@@ -173,6 +197,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore key order (Compare)',
                 about: 'On, the same keys in a different order are not a difference. Off, they show as Reordered.',
             },
@@ -182,7 +218,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted.',
+                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
         ],
         tips: [
@@ -223,7 +259,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference by name; Side by side shows both files with the lines that differ tinted.',
+                about: 'List shows each difference by name; Side by side shows both files with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Include the values (Save, Share)',
@@ -263,6 +299,18 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'Opens or closes every branch at once.',
             },
             {
+                name: 'Find key or value (Tree view)',
+                about: 'Shows only the branches whose keys or values contain the text, opened and highlighted.',
+            },
+            {
+                name: 'Tree · Raw · Table (Tree view)',
+                about: 'The same data as a folding tree, as indented text, or (for a list of records) as a table.',
+            },
+            {
+                name: 'Selected and Query (Tree view)',
+                about: 'Select a row to see its JSONPath, type and value on the right, with Copy path. Query runs a JSONPath, such as $..id, against the data and lists the matches. On narrow screens the path shows in the strip.',
+            },
+            {
                 name: 'Ignore element order (Compare)',
                 about: 'On, <a/><b/> and <b/><a/> count as the same. Off, a different order shows as Reordered.',
             },
@@ -272,7 +320,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents, formatted, with the lines that differ tinted.',
+                about: 'List shows each difference with its path; Side by side shows both documents, formatted, with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines (Compare, Side by side)',

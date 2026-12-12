@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type { ChatViewProps } from '@/features/ai/workspace/chat-views/types';
 import { CodeView } from '@/features/json/components/result/code-view';
 import { ValueRows } from '@/features/utilities/components/kit';
@@ -15,6 +17,8 @@ export function DesignResultView({
     imageClass = 'max-h-80 max-w-full object-contain',
     showRows = true,
     showSource = true,
+    fill = false,
+    stageStyle,
 }: {
     result: DesignResult;
     previewUrl?: string;
@@ -26,6 +30,10 @@ export function DesignResultView({
     imageClass?: string;
     showRows?: boolean;
     showSource?: boolean;
+    /** Let the preview stage fill the canvas (code docked below it). */
+    fill?: boolean;
+    /** Over the stage's own style: the light or dark preview. */
+    stageStyle?: CSSProperties;
 }) {
     const output = css ?? result.output;
     return (
@@ -55,8 +63,11 @@ export function DesignResultView({
             )}
             {!previewUrl && result.style && (
                 <div
-                    className="grid min-h-44 place-items-center rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-zinc-950"
-                    style={result.stage}
+                    className={
+                        'grid min-h-44 place-items-center rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-zinc-950' +
+                        (fill ? ' flex-1' : '')
+                    }
+                    style={{ ...result.stage, ...stageStyle }}
                 >
                     {result.button ? (
                         <button

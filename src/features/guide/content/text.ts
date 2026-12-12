@@ -91,14 +91,23 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { title: 'Enter Mermaid', body: 'Paste Mermaid source. Preview updates as you type.' },
             {
                 title: 'Draw a flowchart',
-                body: 'Switch Mode to Draw flowchart to add or remove nodes, change their labels and shapes, or connect two nodes.',
+                body: 'Choose Draw flowchart in the bar at the top. Add node is next to it; select a node or link to change its label, shape, line or arrow on the right, or drag from one node to another to connect them.',
             },
-            { title: 'Export', body: 'Copy SVG or download SVG, PNG, or the Mermaid source.' },
+            {
+                title: 'Export',
+                body: 'Copy SVG or download SVG, PNG, or the Mermaid source from the right of the bar. The status bar shows whether it rendered and how many nodes and links it has.',
+            },
         ],
         settings: [
-            { name: 'Mode', about: 'Preview renders Mermaid. Draw edits supported flowcharts.' },
+            {
+                name: 'Preview · Draw flowchart',
+                about: 'Preview renders Mermaid. Draw edits supported flowcharts.',
+            },
             { name: 'Theme', about: 'Set the preview colors.' },
-            { name: 'Zoom', about: 'Scale the preview.' },
+            {
+                name: 'Zoom',
+                about: 'Scale the preview with − and +, type a percentage, or press Fit for 100%.',
+            },
             { name: 'Direction', about: 'Choose the flowchart orientation.' },
             { name: 'Shape', about: 'Change the selected node shape.' },
         ],
@@ -713,7 +722,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             {
                 title: 'Arrange the output',
                 target: 'pdf-arrange',
-                body: 'Select which pages to include. Drag a page to reorder it or use the arrow buttons. Rotate or remove pages with the row controls.',
+                body: 'Every page goes into the download, in this order. Drag a page or use its arrow buttons to move it; rotate or delete one from its buttons. Tick pages (or Select all) to rotate or delete them together from the bar.',
             },
             {
                 title: 'Save the result',
@@ -1157,38 +1166,6 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             'Up to 20,000 characters a run. Blank lines and line breaks are kept.',
         ],
     },
-    'image-edit': {
-        intro: 'Crop, rotate or flip an image locally.',
-        steps: [
-            {
-                title: 'Set the crop',
-                target: 'image-crop',
-                body: 'Choose an image, then enter the crop’s position and size in original image pixels.',
-            },
-            {
-                title: 'Rotate or flip',
-                target: 'image-transform',
-                body: 'Adjust the crop with Rotate 90°, Flip horizontal or Flip vertical. Reset restores the full image.',
-            },
-            {
-                title: 'Download',
-                target: 'image-edit-result',
-                body: 'Choose Format and download the preview as PNG, JPEG, WebP or AVIF.',
-            },
-        ],
-        settings: [
-            {
-                name: 'Left, Top, Crop width and Crop height',
-                about: 'The crop rectangle in original image pixels.',
-            },
-            {
-                name: 'Rotate 90°, Flip horizontal and Flip vertical',
-                about: 'Apply the transform after cropping.',
-            },
-            { name: 'Format', about: 'The default format for the Download button.' },
-        ],
-        tips: ['The preview and exported picture use the same crop.'],
-    },
     'image-exif': {
         intro: 'See what a photo says about itself (camera, date, place), and save a copy without it.',
         steps: [
@@ -1305,7 +1282,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'cron-presets',
                 title: 'Start from a preset',
-                body: 'Pick a common schedule, such as Every 15 minutes or Weekdays at 9 AM. Point at one to see its expression.',
+                body: 'Pick a common schedule from Presets in the bar at the top, such as Every 15 minutes or Weekdays at 9 AM; scroll the row for more. Point at one to see its expression. The status bar says whether it is valid and when it next runs.',
             },
             {
                 target: 'cron-fields',
@@ -1341,7 +1318,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'regex-pattern',
                 title: 'The pattern',
-                body: 'Type the pattern without slashes, e.g. \\d{3}-\\d{4}. The box turns red if it doesn’t compile.',
+                body: 'Type the pattern without slashes in the bar above both panes, e.g. \\d{3}-\\d{4}. The box turns red if it doesn’t compile.',
             },
             {
                 target: 'regex-flags',
@@ -1361,7 +1338,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'regex-matches',
                 title: 'Matches',
-                body: 'Every match highlighted in the text, the replaced text, then each match with its groups and position.',
+                body: 'Every match highlighted in the text, the replaced text, each match with its groups and position, and an Explanation of the pattern in plain words. The status bar counts matches and groups and shows how long the search took.',
             },
         ],
         settings: [

@@ -23,7 +23,6 @@ import {
     useState,
 } from 'react';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
@@ -621,7 +620,6 @@ export function ApiKeysPage() {
                 </div>
                 <WaysToUse />
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }

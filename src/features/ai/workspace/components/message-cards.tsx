@@ -17,7 +17,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-import { useSetting } from '@/features/settings/app-settings';
+import { readSetting, useSetting } from '@/features/settings/app-settings';
 
 import { type Decision, decisionSteps } from '../decision';
 
@@ -344,7 +344,10 @@ function ToolSettings({
     if (!params.length) return null;
     const set = (key: string, value: string | number) => onChange({ ...settings, [key]: value });
     return (
-        <details className="group mt-1.5" open={startOpen || undefined}>
+        <details
+            className="group mt-1.5"
+            open={startOpen || readSetting('ai-step-settings') === 'open' || undefined}
+        >
             <summary className="w-fit cursor-pointer text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
                 Change settings
             </summary>

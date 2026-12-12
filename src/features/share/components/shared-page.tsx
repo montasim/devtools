@@ -21,7 +21,7 @@ import { useNow } from '@/hooks/use-now';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LinkToolArt, PageHero } from '@/features/api/components/page-art';
+import { Segmented } from '@/components/ui/segmented';
 import { CodeView } from '@/features/json/components/result/code-view';
 import {
     ChangeDetail,
@@ -46,6 +46,7 @@ import {
     parseXml,
     parseYaml,
 } from '@/features/json/engine';
+import { usePastedInput } from '@/features/library/paste-input';
 import {
     INPUT_COPY,
     isSecurityTask,
@@ -105,9 +106,25 @@ function StateCard({
             id="main"
             data-enter-group
             aria-live="polite"
-            className="page-scroll min-h-0 flex-1 overflow-y-auto"
+            className="page-scroll relative min-h-0 flex-1 overflow-y-auto"
         >
-            <div className="grid min-h-full place-items-center p-6">
+            {/* The page's shape, blurred: something is here, but nothing of it can be read */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 grid content-start gap-3 p-6 opacity-60 blur-[6px]"
+            >
+                <div className="flex gap-1.5">
+                    <span className="h-6 w-28 rounded-full bg-surface-2" />
+                    <span className="h-6 w-20 rounded-full bg-surface-2" />
+                </div>
+                <span className="h-7 w-80 max-w-full rounded-md bg-surface-2" />
+                <span className="h-3 w-56 rounded bg-surface-2" />
+                <div className="grid h-[55dvh] gap-3 md:grid-cols-[2fr_3fr]">
+                    <span className="rounded-xl border border-line bg-surface" />
+                    <span className="rounded-xl border border-line bg-surface" />
+                </div>
+            </div>
+            <div className="relative grid min-h-full place-items-center p-6">
                 <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft dark:border-white/10 dark:bg-zinc-900">
                     <span
                         className={cn('mx-auto grid size-14 place-items-center rounded-2xl', tone)}
@@ -301,7 +318,22 @@ function SharedContent({ view }: { view: OpenView }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `engine` re-runs once terser is in
         [view, engine],
     );
-    const title = view.title || `Shared ${toolName}`;
+    const isText = view.task === 'text-share';
+    // An untitled text is named by its first line ("# Hello" → Hello)
+    const firstLine = isText
+        ? (view.content
+              .split('\n')
+              .map((l) => l.replace(/^[#>*\-\s]+/, '').trim())
+              .find(Boolean)
+              ?.slice(0, 80) ?? '')
+        : '';
+    const title = view.title || firstLine || `Shared ${toolName}`;
+    const mainLabel = isText
+        ? 'Edit a copy'
+        : isSecurity
+          ? 'Open in workspace'
+          : `Open in ${toolName}`;
+    const [show, setShow] = useState<'result' | 'input' | 'side'>('side');
     const now = useNow();
     const soon = !!view.expiresAt && now > 0 && Date.parse(view.expiresAt) - now < 3_600_000;
 
@@ -321,7 +353,9 @@ function SharedContent({ view }: { view: OpenView }) {
     }, [copyResult, res.copy]);
 
     const editCopy = () => {
-        loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
+        // Security-style pages (Share text among them) take their input from the paste hand-off
+        if (isSecurity) usePastedInput.getState().open(view.task, view.content);
+        else loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
         navigate(taskLink(view.task));
     };
 
@@ -348,74 +382,56 @@ function SharedContent({ view }: { view: OpenView }) {
 
     return (
         <>
-            <PageHero
-                title={title}
-                art={<LinkToolArt shorten={false} />}
-                className="mx-(--page-gutter) mt-(--page-gutter) mb-0 shrink-0"
-                details={
-                    <>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            <Tag
-                                icon={def.icon}
-                                tone="border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
-                                tip="The tool and task used for the result"
-                            >
-                                {view.task === 'text-share' && view.options.shareFormat
-                                    ? FORMAT[view.options.shareFormat].label
-                                    : def.label}
-                            </Tag>
-                            <Tag
-                                icon={ViewIcon}
-                                tip="You can view and copy, but not change the original"
-                            >
-                                Read-only
-                            </Tag>
-                            <Tag
-                                icon={Clock01Icon}
-                                tone={
-                                    soon
-                                        ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
-                                        : undefined
-                                }
-                            >
-                                {until(view.expiresAt)}
-                            </Tag>
-                            {view.protected && <Tag icon={SquareLock02Icon}>Password</Tag>}
-                        </div>
-                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                            Shared {ago(view.createdAt)} · {view.views} view
-                            {view.views === 1 ? '' : 's'}
-                        </p>
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <Button
-                                size="icon-sm"
-                                title="Copy this page’s link"
-                                aria-label="Copy link"
-                                onClick={() => copyLink(window.location.href, 'Link copied')}
-                                className={cn(linkCopied && 'copied')}
-                            >
-                                <HugeiconsIcon
-                                    icon={linkCopied ? Tick02Icon : Link01Icon}
-                                    size={14}
-                                />
-                            </Button>
-                            <Button
-                                size="sm"
-                                title={
-                                    isSecurity
-                                        ? 'Open the result in the workspace'
-                                        : `Opens your own editable copy in the ${toolName} workspace — the original stays unchanged`
-                                }
-                                onClick={editCopy}
-                                className="px-3"
-                            >
-                                <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
-                                {isSecurity ? 'Open in workspace' : 'Edit a copy'}
-                            </Button>
-                        </div>
-                    </>
-                }
-            />
+            {/* A slim bar: whose page this is, the link, and the one main action */}
+            <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-4">
+                <span className="text-[13px] font-medium text-subtle">Shared with you</span>
+                <span className="flex-1" />
+                <Button
+                    size="sm"
+                    title="Copy this page’s link"
+                    onClick={() => copyLink(window.location.href, 'Link copied')}
+                    className={cn(linkCopied && 'copied')}
+                >
+                    <HugeiconsIcon icon={linkCopied ? Tick02Icon : Link01Icon} size={14} />
+                    <span className="max-sm:hidden">Copy link</span>
+                </Button>
+                <Button
+                    variant="primary"
+                    size="sm"
+                    className="btn-accent"
+                    title={`Opens your own editable copy in ${toolName}; the original stays unchanged`}
+                    onClick={editCopy}
+                >
+                    <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
+                    <span className="max-sm:hidden">{mainLabel}</span>
+                    <span className="sm:hidden">Open</span>
+                </Button>
+            </div>
+            <header className="shrink-0 px-(--page-gutter) pt-5 pb-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <Tag
+                        icon={def.icon}
+                        tone="border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
+                        tip="The tool and task used for the result"
+                    >
+                        {toolName} ·{' '}
+                        {view.task === 'text-share' && view.options.shareFormat
+                            ? FORMAT[view.options.shareFormat].label
+                            : def.label}
+                    </Tag>
+                    <Tag icon={ViewIcon} tip="You can view and copy, but not change the original">
+                        Read-only
+                    </Tag>
+                    {view.protected && <Tag icon={SquareLock02Icon}>Password</Tag>}
+                </div>
+                <h1 className="mt-2 text-xl font-semibold text-ink">{title}</h1>
+                <p className="mt-1 text-xs text-subtle">
+                    Shared {ago(view.createdAt)} · {view.views} view{view.views === 1 ? '' : 's'} ·{' '}
+                    <span className={cn(soon && 'font-medium text-warn')}>
+                        {until(view.expiresAt)}
+                    </span>
+                </p>
+            </header>
 
             <main
                 id="main"
@@ -424,7 +440,9 @@ function SharedContent({ view }: { view: OpenView }) {
                 className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 <div className="h-full">
-                    {isSecurity ? (
+                    {isText ? (
+                        <SharedDocument text={view.content} res={res} title={title} />
+                    ) : isSecurity ? (
                         <ResultPane
                             id="r"
                             title={`${toolName} result`}
@@ -479,31 +497,96 @@ function SharedContent({ view }: { view: OpenView }) {
                             />
                         </div>
                     ) : (
-                        <div className="grid gap-3 xl:h-full xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                            <InputPane
-                                id="a"
-                                title={`Shared ${INPUT_COPY[kind].noun}`}
-                                badge={<PaneIcon icon={INPUT_COPY[kind].icon} />}
-                                text={view.content}
-                                kind={kind}
-                                className="h-[55dvh] xl:h-full"
-                                wrapByDefault
+                        <div className="grid gap-3 px-(--page-gutter) pb-(--page-gutter)">
+                            <Segmented
+                                ariaLabel="Show"
+                                value={show}
+                                onChange={setShow}
+                                items={[
+                                    { value: 'result', label: 'Result' },
+                                    { value: 'input', label: 'Input' },
+                                    { value: 'side', label: 'Side by side' },
+                                ]}
+                                className="justify-self-start"
                             />
-                            <ResultPane
-                                id="r"
-                                title={def.label}
-                                badge={<PaneIcon icon={def.icon} />}
-                                res={res}
-                                actions={resultActionsNode}
-                                status={resultStatus}
-                                meta={resultMeta}
-                                className="h-[55dvh] xl:h-full"
-                            />
+                            <div
+                                className={cn(
+                                    'grid gap-3',
+                                    show === 'side' && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+                                )}
+                            >
+                                <InputPane
+                                    id="a"
+                                    title={`Shared ${INPUT_COPY[kind].noun}`}
+                                    badge={<PaneIcon icon={INPUT_COPY[kind].icon} />}
+                                    text={view.content}
+                                    kind={kind}
+                                    className={cn('h-[60dvh]', show === 'result' && 'hidden')}
+                                    wrapByDefault
+                                />
+                                <ResultPane
+                                    id="r"
+                                    title={def.label}
+                                    badge={<PaneIcon icon={def.icon} />}
+                                    res={res}
+                                    actions={resultActionsNode}
+                                    status={resultStatus}
+                                    meta={resultMeta}
+                                    className={cn('h-[60dvh]', show === 'input' && 'hidden')}
+                                />
+                            </div>
+                            {/* What made it, and an offer to do the same with this input */}
+                            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4">
+                                <span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-brand-ink">
+                                    <HugeiconsIcon icon={def.icon} size={18} />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <b className="block text-sm font-semibold text-ink">
+                                        Made with {toolName} · {def.label}
+                                    </b>
+                                    <span className="text-xs text-subtle">{def.description}</span>
+                                </span>
+                                <Button size="sm" onClick={editCopy}>
+                                    Open {toolName} with this input
+                                </Button>
+                            </div>
                         </div>
                     )}
                 </div>
             </main>
         </>
+    );
+}
+
+/** A shared text, read as a document: Formatted (rendered) or Plain text, with Copy and Download. */
+function SharedDocument({ text, res, title }: { text: string; res: SharedResult; title: string }) {
+    const [plain, setPlain] = useState<'formatted' | 'plain'>('formatted');
+    return (
+        <article className="mx-auto grid w-full max-w-[760px] gap-3 px-(--page-gutter) pb-(--page-gutter)">
+            <div className="flex flex-wrap items-center gap-2">
+                <Segmented
+                    ariaLabel="Show as"
+                    value={plain}
+                    onChange={setPlain}
+                    items={[
+                        { value: 'formatted', label: 'Formatted' },
+                        { value: 'plain', label: 'Plain text' },
+                    ]}
+                />
+                <span className="flex-1" />
+                <PaneCopyButton text={text} what="Text copied" />
+                <DownloadAction text={text} file={res.file} title={title} />
+            </div>
+            <div className="min-h-[50dvh] overflow-hidden rounded-xl border border-line bg-surface">
+                {plain === 'plain' ? (
+                    <pre className="p-5 font-mono text-[13px] leading-6 whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">
+                        {text}
+                    </pre>
+                ) : (
+                    <ResultBody res={res} wrap />
+                )}
+            </div>
+        </article>
     );
 }
 

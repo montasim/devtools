@@ -9,6 +9,7 @@ export function RegionPicker({
     blur = false,
     outline = false,
     alt = 'Preview for marking redactions',
+    width,
 }: {
     source: string;
     regions: Region[];
@@ -16,6 +17,8 @@ export function RegionPicker({
     blur?: boolean;
     outline?: boolean;
     alt?: string;
+    /** Display width in px (zoom); fits the space when left out. */
+    width?: number;
 }) {
     const [drag, setDrag] = useState<{ x: number; y: number; endX: number; endY: number }>();
     function point(event: PointerEvent<HTMLDivElement>) {
@@ -27,7 +30,10 @@ export function RegionPicker({
     }
     return (
         <div
-            className="relative max-w-full touch-none select-none cursor-crosshair"
+            className={
+                'relative touch-none select-none cursor-crosshair' +
+                (width ? ' shrink-0' : ' max-w-full')
+            }
             onPointerDown={(event) => {
                 if (!event.isPrimary || event.button !== 0) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
@@ -52,7 +58,8 @@ export function RegionPicker({
                 src={source}
                 alt={alt}
                 draggable={false}
-                className="block max-h-[64vh] max-w-full object-contain"
+                className={'block' + (width ? '' : ' max-h-[64vh] max-w-full object-contain')}
+                style={width ? { width } : undefined}
             />
             {[
                 ...regions,

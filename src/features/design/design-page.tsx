@@ -1,11 +1,10 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { File01Icon, Settings02Icon } from '@hugeicons/core-free-icons';
+import { File01Icon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { SOCIAL_WRITING_LAYOUT } from '@/features/social/editor-layout';
@@ -13,8 +12,6 @@ import { FileDropZone } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { ToolError } from '@/features/security/components/security-results';
 import {
-    Bar,
-    Card,
     Empty,
     Motion,
     SplitDownload,
@@ -23,6 +20,12 @@ import {
 } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { StatusNote } from '@/features/security/components/split-mode';
+import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { toSwiftUI, toTailwind } from './shadow-code';
+import { CodeView } from '@/features/json/components/result/code-view';
+import { Segmented } from '@/components/ui/segmented';
+import { cn } from '@/lib/utils';
 
 import {
     faviconZip,
@@ -190,6 +193,9 @@ export default function DesignPage({
     const [media, setMedia] = useState<Media>();
     const [fileRevision, setFileRevision] = useState(0);
     const [importOpen, setImportOpen] = useState(false);
+    // Shadow pages: the preview's stage, light or dark (the page's own theme is left alone)
+    const [previewDark, setPreviewDark] = useState(false);
+    const shadowSlug = slug === 'shadow' || slug === 'text-shadow';
     const selection = useRef(0);
     const deferred = useDeferredValue(settings);
     const source = sourceField ? String(settings[sourceField.key]) : '';
@@ -382,53 +388,67 @@ export default function DesignPage({
         </>
     );
 
-    const settingsBar = (
-        <Bar
-            actions={
-                <>
-                    {slug === 'code-image' && result?.svg ? (
+    const resultActions = (
+        <>
+            {slug === 'code-image' && result?.svg ? (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+                            toast.error('Image clipboard is unavailable. Use the PNG download.');
+                            return;
+                        }
+                        void navigator.clipboard
+                            .write([
+                                new ClipboardItem({
+                                    'image/png': rasterSvg(result.svg as string),
+                                }),
+                            ])
+                            .then(
+                                () => toast.success('Copied PNG'),
+                                () => toast.error('Could not copy the image.'),
+                            );
+                    }}
+                >
+                    Copy image
+                </Button>
+            ) : (
+                output &&
+                !busy &&
+                !error &&
+                slug !== 'font-preview' &&
+                slug !== 'svg-to-png' && <CopyChip text={output} what="result" />
+            )}
+            <SplitDownload formats={formats} disabled={busy || !!error || !!displayed?.error} />
+        </>
+    );
+    const activePreset = SHADOW_PRESETS.find(({ values }) =>
+        Object.entries(values).every(([key, value]) => settings[key] === value),
+    )?.name;
+    const stripTools = (
+        <>
+            {fileControl}
+            {slug === 'shadow' && (
+                <span className="flex items-center gap-2">
+                    <span className="text-subtle">Presets</span>
+                    {SHADOW_PRESETS.map((preset) => (
                         <Button
+                            key={preset.name}
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                                if (
-                                    !navigator.clipboard?.write ||
-                                    typeof ClipboardItem === 'undefined'
-                                ) {
-                                    toast.error(
-                                        'Image clipboard is unavailable. Use the PNG download.',
-                                    );
-                                    return;
-                                }
-                                void navigator.clipboard
-                                    .write([
-                                        new ClipboardItem({
-                                            'image/png': rasterSvg(result.svg as string),
-                                        }),
-                                    ])
-                                    .then(
-                                        () => toast.success('Copied PNG'),
-                                        () => toast.error('Could not copy the image.'),
-                                    );
-                            }}
+                            aria-pressed={activePreset === preset.name}
+                            className={cn(
+                                activePreset === preset.name &&
+                                    'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
+                            )}
+                            onClick={() => setSettings((old) => ({ ...old, ...preset.values }))}
                         >
-                            Copy image
+                            {preset.name}
                         </Button>
-                    ) : (
-                        output &&
-                        !busy &&
-                        !error &&
-                        slug !== 'font-preview' &&
-                        slug !== 'svg-to-png' && <CopyChip text={output} what="result" />
-                    )}
-                    <SplitDownload
-                        formats={formats}
-                        disabled={busy || !!error || !!displayed?.error}
-                    />
-                </>
-            }
-        >
-            {fileControl}
+                    ))}
+                </span>
+            )}
             {slug === 'contrast' && (
                 <Button
                     variant="outline"
@@ -449,24 +469,7 @@ export default function DesignPage({
                     Randomize colors
                 </Button>
             )}
-            {controls.slice(0, controls.length > 5 ? 4 : 5).map(control)}
-            {controls.length > 5 && (
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm">
-                            <HugeiconsIcon icon={Settings02Icon} size={14} />
-                            More settings
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                        align="start"
-                        className="max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto"
-                    >
-                        <div className="grid gap-2">{controls.slice(4).map(control)}</div>
-                    </PopoverContent>
-                </Popover>
-            )}
-        </Bar>
+        </>
     );
     const previewUrl =
         displayed?.url ?? (result?.svg && slug !== 'svg-to-png' ? svgUrl(result.svg) : '');
@@ -514,7 +517,7 @@ export default function DesignPage({
                             : 'Choose a local file to get started.'}
                     </Empty>
                 ) : (
-                    <div className="flex min-w-0 flex-col gap-3 p-4">
+                    <div className={cn('flex min-w-0 flex-col gap-3 p-4', shadowSlug && 'flex-1')}>
                         {!!files.length && (
                             <p
                                 className="truncate text-xs text-slate-500"
@@ -535,46 +538,265 @@ export default function DesignPage({
                                     : undefined
                             }
                             showRows={slug !== 'sprite-sheet' && slug !== 'font-preview'}
-                            showSource={slug !== 'font-preview'}
+                            showSource={slug !== 'font-preview' && !shadowSlug}
+                            fill={shadowSlug}
+                            stageStyle={
+                                shadowSlug
+                                    ? { background: previewDark ? '#0f172a' : '#e2e8f0' }
+                                    : undefined
+                            }
                         />
                     </div>
                 )}
             </div>
         </Motion>
     );
-    const resultCard = (
-        <Card label="Result">
-            {settingsBar}
-            {body}
-        </Card>
+    const problem = fileError || error || displayed?.error;
+    // Shadow pages: each generated layer, split at the commas between layers (not inside rgba())
+    const layerShadow = result?.style?.boxShadow ?? result?.style?.textShadow;
+    const layerList =
+        'layers' in settings && typeof layerShadow === 'string'
+            ? layerShadow.split(/,\s*(?![^()]*\))/)
+            : undefined;
+    // The spec's design mode: tools and result actions in the strip, the preview with its code on
+    // the canvas, every setting in the inspector, and the state in the status bar
+    const page = (
+        <ModeLayout
+            sheet="Settings"
+            options={
+                <>
+                    {stripTools}
+                    <span className="ml-auto flex items-center gap-2">
+                        {shadowSlug && (
+                            <Segmented
+                                variant="spec"
+                                ariaLabel="Preview background"
+                                className="shrink-0"
+                                value={previewDark ? 'dark' : 'light'}
+                                onChange={(value) => setPreviewDark(value === 'dark')}
+                                items={[
+                                    {
+                                        value: 'light',
+                                        label: <HugeiconsIcon icon={Sun03Icon} size={15} />,
+                                        title: 'Preview on light',
+                                    },
+                                    {
+                                        value: 'dark',
+                                        label: <HugeiconsIcon icon={Moon02Icon} size={15} />,
+                                        title: 'Preview on dark',
+                                    },
+                                ]}
+                            />
+                        )}
+                        {resultActions}
+                    </span>
+                </>
+            }
+            inspector={
+                controls.length > 0 && (
+                    <>
+                        <InspectorSection title="Settings">
+                            <div className="grid justify-items-start gap-2.5">
+                                {controls.map(control)}
+                            </div>
+                        </InspectorSection>
+                        {layerList && (
+                            <InspectorSection title="Layers">
+                                <ol className="m-0 grid w-full min-w-0 list-none grid-cols-1 gap-1 p-0">
+                                    {layerList.map((layer, index) => (
+                                        <li
+                                            key={index}
+                                            className="flex min-w-0 items-center gap-2 rounded-md border border-line px-2 py-1 text-xs"
+                                        >
+                                            <span className="shrink-0 font-medium">
+                                                Layer {index + 1}
+                                            </span>
+                                            <code
+                                                className="min-w-0 flex-1 truncate text-[11px] text-subtle"
+                                                title={layer}
+                                            >
+                                                {layer}
+                                            </code>
+                                            {/* Layers come from one set of settings, so only the last one can go */}
+                                            {layerList.length > 1 &&
+                                                index === layerList.length - 1 && (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Remove layer ${index + 1}`}
+                                                        className="text-subtle hover:text-ink"
+                                                        onClick={() =>
+                                                            update('layers', layerList.length - 1)
+                                                        }
+                                                    >
+                                                        ×
+                                                    </button>
+                                                )}
+                                        </li>
+                                    ))}
+                                </ol>
+                                <Button
+                                    size="sm"
+                                    className="mt-2 w-fit"
+                                    disabled={layerList.length >= 12}
+                                    onClick={() => update('layers', layerList.length + 1)}
+                                >
+                                    Add layer
+                                </Button>
+                            </InspectorSection>
+                        )}
+                    </>
+                )
+            }
+            status={
+                <>
+                    {problem ? (
+                        <StatusNote tone="err">{problem}</StatusNote>
+                    ) : busy ? (
+                        <StatusNote>Preparing the preview</StatusNote>
+                    ) : result ? (
+                        <StatusNote tone="ok">Ready</StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {sourceField ? 'Paste the source on the left' : 'Choose a file'}
+                        </StatusNote>
+                    )}
+                    {shadowSlug && layerList ? (
+                        <span>
+                            {layerList.length} {layerList.length === 1 ? 'layer' : 'layers'}
+                        </span>
+                    ) : (
+                        controls.length > 0 && (
+                            <span>
+                                {controls.length} {controls.length === 1 ? 'setting' : 'settings'}
+                            </span>
+                        )
+                    )}
+                    <StatusSpacer />
+                    <span>
+                        {shadowSlug
+                            ? previewDark
+                                ? 'Preview on dark'
+                                : 'Preview on light'
+                            : 'Updates as you change it'}
+                    </span>
+                </>
+            }
+        >
+            {sourceField ? (
+                <div
+                    className={cn(
+                        slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT,
+                        'h-auto min-h-0 flex-1',
+                    )}
+                >
+                    <TextPane
+                        title={sourceField.label}
+                        text={source}
+                        setText={(value) => {
+                            setFileError('');
+                            update(sourceField.key, value);
+                        }}
+                        placeholder={slug === 'code-image' ? 'Paste your code' : 'Paste SVG markup'}
+                        onImportFile={spec.local === 'svg' ? () => setImportOpen(true) : undefined}
+                        onFileDrop={(file) => {
+                            if (spec.local === 'svg') void choose([file]);
+                            else {
+                                const max =
+                                    'max' in sourceField ? (sourceField.max ?? 15000) : 15000;
+                                if (file.size > max) setFileError('Choose a smaller code file.');
+                                else
+                                    void file.text().then(
+                                        (text) => update(sourceField.key, text),
+                                        () => setFileError('The file could not be opened.'),
+                                    );
+                            }
+                        }}
+                    />
+                    <section
+                        data-workspace-panel
+                        aria-label="Result"
+                        className="flex min-h-0 min-w-0 flex-col bg-surface"
+                    >
+                        {body}
+                    </section>
+                </div>
+            ) : (
+                <>
+                    {body}
+                    {shadowSlug && result?.output && !busy && !problem && (
+                        <ShadowCode css={result.output} text={slug === 'text-shadow'} />
+                    )}
+                </>
+            )}
+        </ModeLayout>
     );
-    return sourceField ? (
-        <div data-enter-group className={slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT}>
-            <TextPane
-                title={sourceField.label}
-                text={source}
-                setText={(value) => {
-                    setFileError('');
-                    update(sourceField.key, value);
-                }}
-                placeholder={slug === 'code-image' ? 'Paste your code' : 'Paste SVG markup'}
-                onImportFile={spec.local === 'svg' ? () => setImportOpen(true) : undefined}
-                onFileDrop={(file) => {
-                    if (spec.local === 'svg') void choose([file]);
-                    else {
-                        const max = 'max' in sourceField ? (sourceField.max ?? 15000) : 15000;
-                        if (file.size > max) setFileError('Choose a smaller code file.');
-                        else
-                            void file.text().then(
-                                (text) => update(sourceField.key, text),
-                                () => setFileError('The file could not be opened.'),
-                            );
-                    }
-                }}
-            />
-            {resultCard}
+    return (
+        <div data-enter-group className="flex h-full min-h-[420px] flex-col">
+            {page}
         </div>
-    ) : (
-        resultCard
+    );
+}
+
+/** The shadow generator's presets: each sets the page's own settings. */
+const SHADOW_PRESETS: { name: string; values: Record<string, string | number> }[] = [
+    {
+        name: 'Soft',
+        values: { x: 0, y: 4, blur: 16, spread: 0, opacity: 15, layers: 2, placement: 'outside' },
+    },
+    {
+        name: 'Lifted',
+        values: { x: 0, y: 14, blur: 28, spread: 0, opacity: 25, layers: 2, placement: 'outside' },
+    },
+    {
+        name: 'Sharp',
+        values: { x: 6, y: 6, blur: 0, spread: 0, opacity: 35, layers: 1, placement: 'outside' },
+    },
+    {
+        name: 'Inner',
+        values: { x: 0, y: 4, blur: 12, spread: 0, opacity: 30, layers: 1, placement: 'inset' },
+    },
+    {
+        name: 'Glow',
+        values: {
+            x: 0,
+            y: 0,
+            blur: 32,
+            spread: 4,
+            opacity: 45,
+            layers: 2,
+            placement: 'outside',
+            ink: '#16a34a',
+        },
+    },
+];
+
+/** The shadow as CSS, Tailwind or SwiftUI, docked under the preview with Copy. */
+function ShadowCode({ css, text }: { css: string; text: boolean }) {
+    const [lang, setLang] = useState<'css' | 'tailwind' | 'swiftui'>('css');
+    const value = css.match(/(?:box|text)-shadow:\s*([^;]+);/)?.[1] ?? '';
+    const code =
+        lang === 'css' ? css : lang === 'tailwind' ? toTailwind(value, text) : toSwiftUI(value);
+    return (
+        <section aria-label="Code" className="shrink-0 border-t border-line bg-surface">
+            <div className="flex h-11 items-center gap-2 px-3">
+                <Segmented
+                    variant="spec"
+                    ariaLabel="Code language"
+                    value={lang}
+                    onChange={setLang}
+                    items={[
+                        { value: 'css', label: 'CSS' },
+                        { value: 'tailwind', label: 'Tailwind' },
+                        { value: 'swiftui', label: 'SwiftUI' },
+                    ]}
+                />
+                <span className="ml-auto">
+                    <CopyChip text={code} what="code" />
+                </span>
+            </div>
+            <div className="max-h-40 overflow-auto border-t border-line">
+                <CodeView text={code} language={lang === 'css' ? 'css' : 'text'} wrap />
+            </div>
+        </section>
     );
 }

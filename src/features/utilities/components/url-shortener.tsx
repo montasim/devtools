@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { PaneClearButton, PaneButton, PaneDivider } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
@@ -22,23 +23,16 @@ import { wordDocument } from '@/features/json/download/office';
 import { ago, shareUrl, until } from '@/features/library/format';
 import type { LinkStat } from '@/features/library/hooks/use-link-stats';
 import type { OwnedLink } from '@/features/library/model';
-import { SHORTENER_HISTORY, SHORTENER_PANES } from '@/features/security/components/layout';
 import { ToolError } from '@/features/security/components/security-results';
 import type { Operation } from '@/features/security/components/security-workspace';
-import {
-    Bar,
-    BarSelect,
-    Card,
-    Empty,
-    Motion,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
+import { BarSelect, Card, Motion, SplitDownload } from '@/features/security/components/security-ui';
 import { imageFormats } from '@/features/security/components/text-formats';
 import { SHORT_EXPIRES as EXPIRES, safeDestination } from '@/features/share/destination';
 import { linkState, matchesOwnedLink, useOwnLinks } from '@/features/share/components/own-links';
-import { Band } from '@/features/share/components/shared-links';
 import type { Expiry } from '@/features/share/schemas';
+import { previewDestination } from '@/features/network/network.functions';
 import { createShare } from '@/features/share/share.functions';
+import { Spark } from '@/components/ui/spark';
 import { useHost } from '@/hooks/use-host';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
@@ -209,7 +203,20 @@ function Focus({
                                 className="shrink-0"
                                 aria-hidden
                             />
-                            <span className="truncate">{where(link.title)}</span>
+                            <SiteIcon address={link.title} />
+                            <span className="truncate">
+                                {link.page?.title ? (
+                                    <>
+                                        <span className="font-medium text-ink">
+                                            {link.page.title}
+                                        </span>
+                                        {' · '}
+                                        {link.page.site}
+                                    </>
+                                ) : (
+                                    where(link.title)
+                                )}
+                            </span>
                         </a>
                     )}
                     {live && (
@@ -259,6 +266,17 @@ function Focus({
                     />
                     <Stat label="Created" value={ago(link.createdAt, now)} />
                 </dl>
+                {stat?.days && stat.days.some((n) => n > 0) && (
+                    <div className="mt-3 rounded-xl border border-line px-3 pt-2 pb-1">
+                        <p className="flex justify-between text-xs text-subtle">
+                            <span>Clicks, last 7 days</span>
+                            <span className="tabular-nums">
+                                {stat.days.reduce((a, b) => a + b, 0)}
+                            </span>
+                        </p>
+                        <Spark values={stat.days} label="Clicks on each of the last 7 days" />
+                    </div>
+                )}
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                     Created {new Date(link.createdAt).toLocaleString(undefined, WHEN)}
                     {link.expiresAt != null &&
@@ -295,7 +313,7 @@ function Focus({
     );
 }
 
-/** One link in the sidebar: its code, where it goes and its clicks; ended ones quieter. */
+/** One link in Your links: the short address, where it goes, clicks and time left; ended ones quieter. */
 function Row({
     link,
     stat,
@@ -307,37 +325,116 @@ function Row({
     on: boolean;
     onPick: () => void;
 }) {
+    const now = useNow();
     const live = linkState(link, stat) === 'live';
+    const url = shareUrl(link.code);
     return (
-        <li>
+        <li
+            className={cn(
+                'sec-row grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-line px-4 last:border-b-0 hover:bg-surface-2 @xl/short-link:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_4.5rem_6rem_auto]',
+                on && 'bg-brand-soft hover:bg-brand-soft',
+                !live && 'opacity-70',
+            )}
+        >
             <button
                 type="button"
                 onClick={onPick}
                 aria-current={on}
-                className={cn(
-                    'sec-row grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-lg border border-transparent px-3 py-2.5 text-left text-xs hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-white/5',
-                    on &&
-                        'border-brand-200 bg-brand-50 hover:bg-brand-50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:hover:bg-brand-500/10',
-                )}
+                className="truncate py-2.5 text-left font-mono text-[13px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-brand"
             >
-                <span
-                    className={cn(
-                        'truncate font-mono text-sm font-medium',
-                        live
-                            ? 'text-slate-900 dark:text-white'
-                            : 'text-slate-500 dark:text-slate-400',
+                /{link.code}
+            </button>
+            <button
+                type="button"
+                onClick={onPick}
+                tabIndex={-1}
+                className="flex min-w-0 items-center gap-2 py-2.5 text-left text-[13px] text-subtle"
+                title={link.title ?? ''}
+            >
+                <SiteIcon address={link.title ?? ''} />
+                <span className="truncate">
+                    {link.page?.title ? (
+                        <>
+                            <span className="text-ink">{link.page.title}</span> · {link.page.site}
+                        </>
+                    ) : (
+                        where(link.title ?? '')
                     )}
-                >
-                    /{link.code}
-                </span>
-                <span className="text-slate-500 tabular-nums dark:text-slate-400">
-                    {stat?.views ?? '…'} click{stat?.views === 1 ? '' : 's'}
-                </span>
-                <span className="col-span-2 truncate text-slate-500 dark:text-slate-400">
-                    {where(link.title ?? '')}
                 </span>
             </button>
+            <span className="text-xs text-subtle tabular-nums max-@xl/short-link:hidden">
+                {stat?.views ?? '…'} click{stat?.views === 1 ? '' : 's'}
+            </span>
+            <span className="text-xs text-subtle tabular-nums max-@xl/short-link:hidden">
+                {!live
+                    ? 'Ended'
+                    : link.expiresAt == null
+                      ? 'No expiry'
+                      : (until(link.expiresAt, now)?.replace(/^in /, '') ?? '—')}
+            </span>
+            {live ? <CopyChip text={url} what="Short link copied" label="Copy link" /> : <span />}
         </li>
+    );
+}
+
+type Page = { title: string; site: string };
+
+/**
+ * The page a link goes to (its title and site), read on the server once the address has been
+ * still for a moment. undefined while reading; null when the page couldn't be read.
+ */
+function usePreview(address: string | null) {
+    const read = useServerFn(previewDestination);
+    const [page, setPage] = useState<{ address: string; page: Page | null }>();
+    useEffect(() => {
+        if (!address) return;
+        let live = true;
+        const timer = setTimeout(() => {
+            read({ data: { url: address } })
+                .then(
+                    (r) =>
+                        live &&
+                        setPage({ address, page: r.ok ? { title: r.title, site: r.site } : null }),
+                )
+                .catch(() => live && setPage({ address, page: null }));
+        }, 600);
+        return () => {
+            live = false;
+            clearTimeout(timer);
+        };
+    }, [address, read]);
+    return address && page?.address === address ? page.page : undefined;
+}
+
+/** The site's own icon (its /favicon.ico), or its first letter when it has none. */
+function SiteIcon({ address, className }: { address: string; className?: string }) {
+    const [failed, setFailed] = useState('');
+    let origin = '';
+    let letter = '?';
+    try {
+        const u = new URL(address);
+        origin = u.origin;
+        letter = u.hostname.replace(/^www\./, '')[0]?.toUpperCase() ?? '?';
+    } catch {
+        // not an address: the letter
+    }
+    const box = cn(
+        'grid size-4 shrink-0 place-items-center overflow-hidden rounded-[4px]',
+        className,
+    );
+    return origin && failed !== origin ? (
+        <img
+            src={`${origin}/favicon.ico`}
+            alt=""
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setFailed(origin)}
+            className={box}
+        />
+    ) : (
+        <span aria-hidden className={cn(box, 'bg-surface-2 text-[10px] font-semibold text-subtle')}>
+            {letter}
+        </span>
     );
 }
 
@@ -367,6 +464,8 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const typed = url.trim() ? safeDestination(url) : null;
     const notALink = typed && 'error' in typed ? typed.error : '';
     const canShorten = !busy && !!typed && !notALink;
+    const checkedUrl = typed && 'url' in typed ? typed.url : null;
+    const preview = usePreview(checkedUrl);
 
     const live = links.filter((l) => linkState(l, stats?.get(l.code)) === 'live');
     const ended = links.filter((l) => linkState(l, stats?.get(l.code)) !== 'live');
@@ -375,7 +474,22 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
     const matches = (link: OwnedLink) => matchesOwnedLink(link, query, host);
     const visibleLive = live.filter(matches);
     const visibleEnded = ended.filter(matches);
-    const matchCount = visibleLive.length + visibleEnded.length;
+
+    // A link pasted anywhere on the page (outside a field) fills the box
+    useEffect(() => {
+        const paste = (event: ClipboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+            const text = event.clipboardData?.getData('text/plain')?.trim();
+            if (!text) return;
+            event.preventDefault();
+            setUrl(text);
+            setError('');
+        };
+        window.addEventListener('paste', paste);
+        return () => window.removeEventListener('paste', paste);
+    }, []);
+    const [listView, setListView] = useState<'live' | 'ended'>('live');
 
     const searchHistory = (value: string) => {
         setSearch(value);
@@ -442,6 +556,7 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
                 expiresAt: res.expiresAt ? Date.parse(res.expiresAt) : null,
                 protected: false,
                 ownerToken: res.ownerToken,
+                ...(preview?.title && checkedUrl === checked.url ? { page: preview } : {}),
             });
             setPicked(res.code);
             setUrl('');
@@ -459,160 +574,194 @@ export default function UrlShortener({ operation }: { operation: Operation }) {
         }
     };
 
-    const rows = (list: OwnedLink[]) => (
-        <ul className="sec-cascade space-y-1 p-2">
-            {list.map((l) => (
-                <Row
-                    key={l.code}
-                    link={l}
-                    stat={stats?.get(l.code)}
-                    on={l.code === current?.code}
-                    onPick={() => {
-                        setPicked(l.code);
-                        detailHeading.current?.scrollIntoView({ block: 'nearest' });
+    const box = (
+        <div className="flex w-full flex-wrap items-start gap-2">
+            <div className="min-w-0 flex-1 basis-64">
+                <TextBox
+                    label="Link to shorten"
+                    icon={Link01Icon}
+                    multiline
+                    value={url}
+                    onChange={(v) => {
+                        setUrl(v);
+                        setError('');
                     }}
+                    onEnter={() => void shorten()}
+                    invalid={notALink || undefined}
+                    placeholder="Paste a long link"
                 />
-            ))}
-        </ul>
+            </div>
+            <div className="flex items-center gap-2 sm:mt-[11px]">
+                <BarSelect
+                    label="Works for"
+                    value={expiry}
+                    onChange={setExpiry}
+                    options={EXPIRES}
+                />
+                <Button
+                    variant="primary"
+                    size="sm"
+                    className={cn('px-3', canShorten && 'btn-accent')}
+                    disabled={!canShorten}
+                    title={notALink || undefined}
+                    onClick={() => void shorten()}
+                >
+                    <HugeiconsIcon icon={LinkSquare01Icon} size={14} className="nudge nudge-send" />
+                    {busy ? 'Shortening…' : 'Shorten'}
+                </Button>
+            </div>
+            {checkedUrl && (
+                <p
+                    aria-live="polite"
+                    className="flex min-w-0 basis-full items-center gap-2 text-left text-[13px] text-subtle"
+                >
+                    <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={14}
+                        className="shrink-0"
+                        aria-hidden
+                    />
+                    {preview === undefined ? (
+                        <span className="sk h-3.5 w-56 rounded" />
+                    ) : (
+                        <>
+                            <SiteIcon address={checkedUrl} />
+                            <span className="truncate">
+                                {preview?.title ? (
+                                    <>
+                                        <span className="font-medium text-ink">
+                                            {preview.title}
+                                        </span>
+                                        {' · '}
+                                        {preview.site}
+                                    </>
+                                ) : (
+                                    <>
+                                        {hostOf(checkedUrl)}
+                                        {preview
+                                            ? ''
+                                            : ' · couldn’t read the page; the link still works'}
+                                    </>
+                                )}
+                            </span>
+                        </>
+                    )}
+                </p>
+            )}
+        </div>
     );
+    const shown = listView === 'live' ? visibleLive : visibleEnded;
+
+    // First visit: one box in the middle, like a link shortener's home page
+    if (!links.length)
+        return (
+            <Card label="URL shortener">
+                <div className="grid flex-1 place-items-center p-6">
+                    <div className="grid w-full max-w-[640px] justify-items-center gap-4 text-center">
+                        <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                            Make a long link short
+                        </h2>
+                        {box}
+                        {error && <ToolError message={error} />}
+                        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] text-subtle">
+                            <li>Copied for you</li>
+                            <li>A QR code to scan</li>
+                            <li>Click counts</li>
+                        </ul>
+                    </div>
+                </div>
+            </Card>
+        );
 
     return (
         <Card label="URL shortener">
-            <div className={SHORTENER_PANES}>
-                <section
-                    aria-label="Short link workspace"
-                    className="@container/short-link flex min-h-0 min-w-0 flex-col"
-                >
-                    <Bar className="gap-x-3">
-                        <TextBox
-                            label="Link to shorten"
-                            icon={Link01Icon}
-                            multiline
-                            value={url}
-                            onChange={(v) => {
-                                setUrl(v);
-                                setError('');
-                            }}
-                            onEnter={() => void shorten()}
-                            invalid={notALink || undefined}
-                            placeholder="Paste a URL to shorten"
-                        />
-                        {/* Keep the controls aligned with the URL field when an error appears below it. */}
-                        <div className="flex grow items-center gap-2 sm:mt-[11px] sm:grow-0 sm:self-start">
-                            <BarSelect
-                                label="Works for"
-                                value={expiry}
-                                onChange={setExpiry}
-                                options={EXPIRES}
-                            />
-                            <Button
-                                variant="primary"
-                                size="sm"
-                                // Green like the API tab's Send once there is a link to shorten
-                                className={cn('ml-auto px-3', canShorten && 'btn-accent')}
-                                disabled={!canShorten}
-                                title={notALink || undefined}
-                                onClick={() => void shorten()}
-                            >
-                                <HugeiconsIcon
-                                    icon={LinkSquare01Icon}
-                                    size={14}
-                                    className="nudge nudge-send"
-                                />
-                                {busy ? 'Shortening…' : 'Shorten'}
-                            </Button>
-                        </div>
-                    </Bar>
-                    {error && (
-                        <div className="border-b border-slate-200 p-4 dark:border-white/10">
-                            <ToolError message={error} />
-                        </div>
-                    )}
-                    {!current ? (
-                        <Empty task="url-shorten" title="Shorten a link">
-                            Paste a URL above and select Shorten to get a link and QR code.
-                        </Empty>
-                    ) : (
-                        <div className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto">
-                            <header className="flex h-11 items-center border-b border-slate-200 px-4 sm:px-6 dark:border-white/10">
-                                <h2 ref={detailHeading} className="text-sm font-semibold">
-                                    Short link
-                                </h2>
-                            </header>
-                            <Motion motionKey={current.code}>
-                                <Focus
-                                    link={current}
-                                    stat={stats?.get(current.code)}
-                                    busy={busy}
-                                    onStop={() => void stop(current)}
-                                    onAgain={() => void shorten(current.title ?? '')}
-                                />
-                            </Motion>
-                        </div>
-                    )}
-                </section>
-                <aside aria-labelledby="short-link-history" className={SHORTENER_HISTORY}>
-                    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 px-4 dark:border-white/10">
-                        <h2 id="short-link-history" className="text-sm font-semibold">
-                            Your short links
+            <div className="@container/short-link min-h-0 flex-1 overflow-y-auto">
+                <div className="border-b border-line p-3 sm:px-6">{box}</div>
+                {error && (
+                    <div className="border-b border-line p-4">
+                        <ToolError message={error} />
+                    </div>
+                )}
+                {current && (
+                    <>
+                        <h2 ref={detailHeading} className="sr-only">
+                            Short link
                         </h2>
-                        <span
-                            aria-live="polite"
-                            className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
-                        >
-                            {query ? `${matchCount} of ${links.length}` : links.length}
-                        </span>
-                    </header>
-                    {links.length > 0 && (
-                        <div className="shrink-0 border-b border-slate-200 p-2 dark:border-white/10">
+                        <Motion motionKey={current.code}>
+                            <Focus
+                                link={current}
+                                stat={stats?.get(current.code)}
+                                busy={busy}
+                                onStop={() => void stop(current)}
+                                onAgain={() => void shorten(current.title ?? '')}
+                            />
+                        </Motion>
+                    </>
+                )}
+                <section aria-labelledby="short-link-history" className="border-t border-line">
+                    <header className="flex flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
+                        <h2 id="short-link-history" className="text-sm font-semibold text-ink">
+                            Your links
+                        </h2>
+                        <Segmented
+                            ariaLabel="Live or ended links"
+                            value={listView}
+                            onChange={setListView}
+                            items={[
+                                { value: 'live', label: `Live ${live.length}` },
+                                { value: 'ended', label: `Ended ${ended.length}` },
+                            ]}
+                        />
+                        {listView === 'ended' && ended.length > 0 && !query && (
+                            <PaneClearButton
+                                label="Clear ended links"
+                                title="Remove ended links from this list and from Library"
+                                onClick={() => {
+                                    clearEnded();
+                                    setPicked('');
+                                }}
+                            />
+                        )}
+                        <div className="ml-auto w-full sm:w-64">
                             <TextBox
                                 label="Search short links"
                                 icon={Search01Icon}
                                 type="search"
                                 value={search}
                                 onChange={searchHistory}
-                                placeholder="Search URLs or codes"
+                                placeholder="Search links or where they go"
                             />
                         </div>
-                    )}
-                    <div
-                        ref={historyList}
-                        className="min-h-0 @min-[58rem]/workspace:flex-1 @min-[58rem]/workspace:overflow-y-auto"
-                    >
-                        {query && !matchCount && (
+                    </header>
+                    <div ref={historyList}>
+                        {query && !shown.length ? (
                             <NoMatches title="No matching links">
-                                Try a different destination URL or short code.
+                                Try a different address or short code.
                             </NoMatches>
-                        )}
-                        {visibleLive.length > 0 && rows(visibleLive)}
-                        {!query && !visibleLive.length && (
-                            <p className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-                                {links.length ? 'No live links.' : 'No links yet.'}
+                        ) : !shown.length ? (
+                            <p className="px-6 pb-4 text-[13px] text-subtle">
+                                {listView === 'live' ? 'No live links.' : 'No ended links.'}
                             </p>
-                        )}
-                        {visibleEnded.length > 0 && (
-                            <>
-                                <Band
-                                    title="Ended"
-                                    count={visibleEnded.length}
-                                    action={
-                                        !query && (
-                                            <PaneClearButton
-                                                label="Clear ended links"
-                                                title="Remove ended links from this list and from Library"
-                                                onClick={() => {
-                                                    clearEnded();
-                                                    setPicked('');
-                                                }}
-                                            />
-                                        )
-                                    }
-                                />
-                                {rows(visibleEnded)}
-                            </>
+                        ) : (
+                            <ul className="sec-cascade border-t border-line">
+                                {shown.map((l) => (
+                                    <Row
+                                        key={l.code}
+                                        link={l}
+                                        stat={stats?.get(l.code)}
+                                        on={l.code === current?.code}
+                                        onPick={() => {
+                                            setPicked(l.code);
+                                            detailHeading.current?.scrollIntoView({
+                                                block: 'nearest',
+                                            });
+                                        }}
+                                    />
+                                ))}
+                            </ul>
                         )}
                     </div>
-                </aside>
+                </section>
             </div>
         </Card>
     );

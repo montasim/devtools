@@ -49,11 +49,27 @@ function Table({ table }: { table: UtilityTable }) {
     );
 }
 
-/** A calculator's result: its value rows, then its schedule or list (colors get a swatch). */
-export function UtilityOutput({ output }: { output: UtilityResult }) {
+/**
+ * A calculator's result: its value rows, then its schedule or list (colors get a swatch). With
+ * `lead`, the first value is the page's one large answer and the rest are its breakdown.
+ */
+export function UtilityOutput({ output, lead }: { output: UtilityResult; lead?: boolean }) {
+    const [first, ...rest] = output.rows;
     return (
         <>
-            <ValueRows rows={output.rows} narrow />
+            {lead && first ? (
+                <>
+                    <div className="border-b border-line px-4 py-5">
+                        <div className="text-xs text-subtle">{first.label}</div>
+                        <output className="mt-1 block font-mono text-3xl font-semibold break-all">
+                            {first.value}
+                        </output>
+                    </div>
+                    {rest.length > 0 && <ValueRows rows={rest} narrow />}
+                </>
+            ) : (
+                <ValueRows rows={output.rows} narrow />
+            )}
             {output.table && <Table table={output.table} />}
         </>
     );

@@ -87,7 +87,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Request: build it',
-                body: 'Pick the method, type the URL, then add params, headers, a body or auth as needed. Press Send.',
+                body: 'Pick the method (GET, POST, PUT or DELETE in the switch; PATCH, HEAD and OPTIONS under More) and type the URL in the bar at the top, then add params, headers, a body or auth on the left as needed. Press Send or Enter.',
             },
             {
                 title: 'Load test: set it up',
@@ -95,7 +95,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the results',
-                body: 'Request shows the status, time, body and headers. Load test shows the average, p50 and p95 times and how the requests were spread.',
+                body: 'Request shows the response on the right, and the status, time and when it was sent in the status bar. History on the right lists this tab’s requests; select one to open it again. Variables on the right fill {{name}} in the URL, params, headers and body when you send; tick Secret to keep a value in this tab only. Load test shows the average, p50 and p95 times and how the requests were spread.',
             },
         ],
         settings: [
@@ -113,7 +113,8 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
         ],
         tips: [
-            'Tokens and passwords are never saved or shared with the result.',
+            'Tokens and passwords are never saved or shared with the result. History keeps only the method, address and status, and only in this tab.',
+            'Plain variables are kept with your request settings in this browser. Secret variables are never saved, shared or put in the cURL copy, which keeps the {{name}} as written.',
             'Only load test servers you own or have permission to test.',
         ],
     },
@@ -227,8 +228,8 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'How the text is shown on the link. Auto detects it; or pick Text, JSON, Markdown, YAML, XML, HTML, CSV, SQL, CSS or Code.',
             },
             {
-                name: 'Link expires',
-                about: 'In the Share dialog: 1 hour, 1 day, 7 days, 30 days or Never.',
+                name: 'Link works for',
+                about: '1 hour, 1 day, 7 days, 30 days or Always.',
             },
             {
                 name: 'Require a password',
@@ -242,7 +243,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Paste the link',
-                body: 'Paste the long address in the bar. An address without http:// or https:// is taken as https.',
+                body: 'Paste the long address in the box, or paste it anywhere on the page. An address without http:// or https:// is taken as https. Under the box, the page’s title and site confirm where the link goes (pages on private networks aren’t read).',
             },
             {
                 title: 'Choose how long it works',
@@ -254,7 +255,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Follow your links',
-                body: 'Your short links lists live and ended links with their click counts. Use Search short links to find a link by its destination URL, short URL or code. Select a link to see its destination and expiry.',
+                body: 'Your links is a table of each short link, where it goes, its clicks and time left. Switch between Live and Ended, search by address, page title or code, and select a link to see it above with its QR code and its clicks over the last 7 days.',
             },
         ],
         settings: [
@@ -459,7 +460,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'share-title',
                 title: 'Title and text',
-                body: 'Give it a title (the link’s title, its name in My library and the file name), then write or paste below, or drop a file on the editor.',
+                body: 'Give it a title (the link’s title, its name in My library and the file name), then write or paste below, or drop a text file on it. Preview shows it as the link will.',
             },
             {
                 target: 'share-format',
@@ -469,15 +470,19 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'share-action',
                 title: 'Share it',
-                body: 'Select Share beside Format to make a link. Choose when it expires and whether it needs a password.',
+                body: 'In Share as a link, choose how long the link works and whether it needs a password, then select Create link. The link is copied for you.',
             },
             {
                 target: 'share-links',
-                title: 'Your shared texts',
-                body: 'See how often each link was opened and how long it has left. Use Search shared texts to find a link by title or short address. Stop one and it no longer opens.',
+                title: 'Your recent links',
+                body: 'See how often each link was opened and how long it has left. Stop one and it no longer opens. All in Library lists every link.',
             },
         ],
         settings: [
+            {
+                name: 'Write and Preview',
+                about: 'Switch between editing the text and seeing it formatted, as the link shows it.',
+            },
             {
                 name: 'Format',
                 about: 'Auto, Text, JSON, Markdown, YAML, XML, HTML, CSV, SQL, CSS or Code: how the shared page shows the text.',
@@ -487,8 +492,8 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
                 about: 'In the Share dialog: 1 hour, 1 day, 7 days, 30 days or Never.',
             },
             {
-                name: 'Require a password',
-                about: 'In the Share dialog: the link opens only with the password you choose.',
+                name: 'Password',
+                about: 'The link opens only with the password you choose. It is never saved here.',
             },
         ],
         tips: ['Anyone with the link can read it until it expires, unless it has a password.'],

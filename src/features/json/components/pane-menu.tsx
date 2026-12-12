@@ -25,7 +25,7 @@ import {
     ContextMenuSubTrigger,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { AI_PROVIDERS, aiPrompt } from '@/features/share/ai-prompt';
+import { aiPrompt, useAiProviders } from '@/features/share/ai-prompt';
 import { useAiPromptHandoff } from '@/features/share/components/ai-prompt-handoff';
 import { useCopy } from '@/hooks/use-copy';
 
@@ -56,6 +56,7 @@ export function PaneMenu({
     /** The input's setter: Paste and Clear need it. */
     onChange?: (value: string) => void;
 }) {
+    const providers = useAiProviders();
     const handoff = useAiPromptHandoff();
     const { copy } = useCopy();
     const mod = useModKey();
@@ -163,7 +164,7 @@ export function PaneMenu({
                                 Work with AI
                             </ContextMenuSubTrigger>
                             <ContextMenuSubContent>
-                                {AI_PROVIDERS.map((provider) => (
+                                {providers.map((provider) => (
                                     <ContextMenuItem
                                         key={provider.id}
                                         icon={<HugeiconsIcon icon={provider.icon} />}

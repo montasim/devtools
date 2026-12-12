@@ -52,7 +52,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Generate',
-                body: 'Five new passwords appear as soon as the page opens and whenever you change a setting. Pick Random characters or Memorable words, set the length and the characters, or press Generate for a fresh set.',
+                body: 'A new value appears as soon as the page opens and whenever you change a setting. Pick Password, Passphrase or PIN above it, set the options on the right, and press New for another. Copy copies it; the strength meter shows its estimated bits.',
             },
             {
                 title: 'Strength checker',
@@ -73,8 +73,8 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
         settings: [
             {
-                name: 'Type (Generate)',
-                about: 'Random characters makes classic passwords; Memorable words joins random words instead.',
+                name: 'Password · Passphrase · PIN (Generate)',
+                about: 'Password makes random characters, Passphrase joins random words, PIN makes 4 to 12 digits.',
             },
             {
                 name: 'Length (Generate)',
@@ -85,7 +85,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'The kinds of characters used. Tick at least one.',
             },
             {
-                name: 'No look-alikes (Generate)',
+                name: 'Avoid look-alikes (Generate)',
                 about: 'Leaves out characters that are easy to confuse: I, l, 1, O, 0 and o.',
             },
             {
@@ -114,7 +114,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
         ],
         tips: [
-            'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password. From the generators they keep the settings, and reopening one makes a fresh set; generated passwords are never saved, shared or added to Recent.',
+            'Generating, checking, hashing and verifying all happen in your browser. Save and Share from the strength checker keep the report only, never the password. The generators have no Save or Share: generated values are never saved, shared or added to Recent. This session keeps the last 5 in memory until you close the tab.',
             'bcrypt only uses the first 72 bytes, so longer passwords are refused: choose Argon2 for those.',
         ],
     },
@@ -123,11 +123,11 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Generate',
-                body: 'Five passphrases appear as soon as the page opens and whenever you change a setting. Each shows its strength and its entropy in bits.',
+                body: 'A passphrase appears as soon as the page opens and whenever you change a setting, with its strength and entropy in bits. Press New for another; This session keeps the last 5 until you close the tab.',
             },
             {
                 title: 'Adjust them',
-                body: 'Set how many words, the separator between them, the letter case and whether to add a number. Press Generate for a fresh set.',
+                body: 'In Options, set how many words, the separator between them, the letter case and whether to add a number.',
             },
             {
                 title: 'Word list',
@@ -226,7 +226,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Check the signature',
-                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) in the field beside JWT, above the token. The badge turns Verified or Not verified.',
+                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) in the field in the bar above both panes, next to Decode and Sign. The badge turns Verified or Not verified.',
             },
             {
                 title: 'Sign a token',

@@ -215,6 +215,7 @@ export function CompareView({
                         return (
                             <li
                                 key={key}
+                                data-diff={filter && c.kind !== filter ? undefined : key}
                                 hidden={!!filter && c.kind !== filter}
                                 tabIndex={where ? 0 : undefined}
                                 role={where ? 'button' : undefined}
@@ -276,7 +277,14 @@ function Column({ title, titleTone, lines, other, tone, wrap, language }: Column
         <div className="overflow-auto py-2">
             <p className={cn('px-3 pb-1 font-sans text-xs font-semibold', titleTone)}>{title}</p>
             {lines.map((l, i) => (
-                <div key={i} className={cn('flex', !other.has(l) && tone)}>
+                <div
+                    key={i}
+                    // The first line of each changed block: what the strip's ↑ ↓ step through
+                    data-diff={
+                        !other.has(l) && (i === 0 || other.has(lines[i - 1])) ? i : undefined
+                    }
+                    className={cn('flex', !other.has(l) && tone)}
+                >
                     {/* Wrapped lines would leave gaps in the numbering, so wrapping hides the numbers (as in the other results) */}
                     {!wrap && (
                         <span className="w-9 shrink-0 pr-2 text-right text-slate-400 select-none">

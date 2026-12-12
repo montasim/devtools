@@ -5,13 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Segmented } from '@/components/ui/segmented';
+import { OptionsStrip, StatusBar } from '@/components/workspace/mode';
 import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
 import { withoutValues } from '@/features/json/engine/env';
 import { DOCUMENT_SPLIT } from '@/features/security/components/layout';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { useFullScreen } from '@/hooks/use-full-screen';
+import { useSetting } from '@/features/settings/app-settings';
 import { useLibraryStore } from '@/stores/library-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useEmbedded } from '@/features/security/components/embedded';
 import { cn } from '@/lib/utils';
 
 import { useWorkspace } from '../hooks/use-workspace';
@@ -29,6 +32,11 @@ import type { CodeEditorHandle } from './code-editor';
 import { CompareInputs } from './compare-inputs';
 import { ImportDialog, readFileAs, readUtf8File } from './import-dialog';
 import { InputPane } from './input-pane';
+import { optionsInBar } from './quick-input';
+import { hasTaskOptions, TaskOptionsBar } from './task-options';
+import { TreeInspector } from './tree-inspector';
+import { MarkdownOutline } from './markdown-tools';
+import { WorkspaceStatus } from './workspace-status';
 import { OutputPane } from './output-pane';
 import { QuickInput } from './quick-input';
 import { SAVE_FORM_ID, SaveDialog } from './save-dialog';
@@ -42,9 +50,13 @@ const COMPARE_OUTPUT_HEIGHT =
     'h-[calc(100dvh-140px-var(--site-header-height,68px))] min-h-[360px] @min-[70rem]/workspace:h-[75dvh] @min-[70rem]/workspace:min-h-[320px]';
 
 /** The JSON workspace: one input, many tasks, live result — or Compare's two inputs and differences. */
+const TREE_TASKS: TaskId[] = ['tree', 'xml-tree', 'yaml-tree', 'toml-tree'];
+
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
     const navigate = useNavigate();
+    const embedded = useEmbedded();
+    const Main = embedded ? 'div' : 'main';
     const fileEncode = task === 'b64-encode';
     const inputImport = INPUT_COPY[ws.def.input];
     const binaryImport = fileEncode || inputImport.binary;
@@ -55,6 +67,8 @@ export function Workspace({ task }: { task: TaskId }) {
     const storedLast = useWorkspaceStore((s) => s.lastTask[tool.id]);
     const lastTask =
         storedLast && TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
+    const outWrap = useWorkspaceStore((s) => s.outWrap);
+    const setOutWrap = useWorkspaceStore((s) => s.setOutWrap);
     const refA = useRef<CodeEditorHandle>(null);
     const refB = useRef<CodeEditorHandle>(null);
 
@@ -80,7 +94,11 @@ export function Workspace({ task }: { task: TaskId }) {
     }, [ws.isCompare, exitInputsFull]);
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
+    const treeTask = TREE_TASKS.includes(task);
+    const writingTask = task === 'md-to-html' || task === 'md-preview';
     const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf' || task === 'md-to-word';
+    // The spec's options strip: the task's settings sit above both panes, the status bar below
+    const stripOptions = !stacked && !pdfDocument && hasTaskOptions(task) && !optionsInBar(ws.def);
     const inputEmpty = !(ws.def.preserveWhitespace ? ws.text : ws.text.trim());
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
@@ -92,6 +110,18 @@ export function Workspace({ task }: { task: TaskId }) {
         ws.read.status === 'ok' &&
         (task !== 'sql-diagram' || (keptInput !== undefined && ws.read.text === ws.text));
     const canSave = canShare;
+
+    // Settings → Ask before leaving unsaved work: closing the tab asks while the input isn't saved
+    const [warnUnsaved] = useSetting('unsaved-warning');
+    const savedHere = useLibraryStore((s) =>
+        s.saved.some((i) => i.task === task && i.content === libraryInput),
+    );
+    useEffect(() => {
+        if (!warnUnsaved || !canSave || savedHere) return;
+        const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', ask);
+        return () => window.removeEventListener('beforeunload', ask);
+    }, [warnUnsaved, canSave, savedHere]);
     const resultStatus = ws.outcome.status;
     const resultHint =
         resultStatus === 'ok'
@@ -113,6 +143,9 @@ export function Workspace({ task }: { task: TaskId }) {
                         document.getElementById(SAVE_FORM_ID) as HTMLFormElement | null
                     )?.requestSubmit();
                 else if (canSave) setSaveOpen(true);
+            } else if (mod && e.key === 'Enter' && ws.stale) {
+                e.preventDefault();
+                ws.run();
             } else if (mod && e.key.toLowerCase() === 'o') {
                 e.preventDefault();
                 setImportTarget('a');
@@ -174,8 +207,8 @@ export function Workspace({ task }: { task: TaskId }) {
             />
 
             {/* Only this area scrolls, so the scrollbar starts below the toolbar */}
-            <main
-                id="main"
+            <Main
+                id={embedded ? undefined : 'main'}
                 data-guide="app-main"
                 className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
@@ -249,78 +282,123 @@ export function Workspace({ task }: { task: TaskId }) {
                             onChange={setPane}
                         />
 
-                        {/* In Compare: A | B side by side on top, differences full width below */}
+                        {stripOptions && (
+                            <OptionsStrip className="no-scrollbar flex-nowrap overflow-x-auto whitespace-nowrap">
+                                <TaskOptionsBar
+                                    task={task}
+                                    options={ws.options}
+                                    setOption={ws.setOption}
+                                    wrap={outWrap}
+                                    onWrapChange={
+                                        ws.isCompare && ws.options.compare.view === 'side'
+                                            ? setOutWrap
+                                            : undefined
+                                    }
+                                />
+                            </OptionsStrip>
+                        )}
+                        {/* Tree tasks: the panes and the Selected · Query inspector side by side */}
                         <div
-                            id="panes"
-                            data-enter-group
-                            className={cn(
-                                pdfDocument ? DOCUMENT_SPLIT : 'grid',
-                                !pdfDocument &&
-                                    !ws.isCompare &&
-                                    'min-h-[360px] flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
-                            )}
+                            className={
+                                treeTask || writingTask
+                                    ? 'flex min-h-[360px] min-w-0 flex-1'
+                                    : 'contents'
+                            }
                         >
-                            <section
-                                id="pane-input"
-                                data-guide={
-                                    ws.isCompare
-                                        ? 'cmp-inputs'
-                                        : task === 'schema'
-                                          ? 'schema-input'
-                                          : undefined
-                                }
-                                aria-labelledby="input-heading"
+                            {/* In Compare: A | B side by side on top, differences full width below */}
+                            <div
+                                id="panes"
+                                data-enter-group
                                 className={cn(
-                                    'flex flex-col overflow-hidden border-line bg-surface @min-[70rem]/workspace:flex',
-                                    // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
-                                    inputsFull
-                                        ? 'fixed inset-0 z-40 md:flex-row'
-                                        : ws.isCompare
-                                          ? cn(COMPARE_INPUT_HEIGHT, 'border-b md:flex-row')
-                                          : cn(
-                                                'min-h-0',
-                                                !pdfDocument && '@min-[70rem]/workspace:border-r',
-                                            ),
-                                    !pdfDocument && pane === 'output' && !inputsFull && 'hidden',
+                                    pdfDocument ? DOCUMENT_SPLIT : 'grid',
+                                    !pdfDocument &&
+                                        !ws.isCompare &&
+                                        'min-h-[360px] min-w-0 flex-1 grid-rows-[minmax(0,1fr)] @min-[70rem]/workspace:grid-cols-2',
                                 )}
                             >
-                                {ws.isCompare ? (
-                                    <CompareInputs
+                                <section
+                                    id="pane-input"
+                                    data-guide={
+                                        ws.isCompare
+                                            ? 'cmp-inputs'
+                                            : task === 'schema'
+                                              ? 'schema-input'
+                                              : undefined
+                                    }
+                                    aria-labelledby="input-heading"
+                                    className={cn(
+                                        'flex flex-col overflow-hidden border-line bg-surface @min-[70rem]/workspace:flex',
+                                        // Compare's full screen: Original | Changed fill the window (the strip's button or Esc brings them back)
+                                        inputsFull
+                                            ? 'fixed inset-0 z-40 md:flex-row'
+                                            : ws.isCompare
+                                              ? cn(COMPARE_INPUT_HEIGHT, 'border-b md:flex-row')
+                                              : cn(
+                                                    'min-h-0',
+                                                    !pdfDocument &&
+                                                        '@min-[70rem]/workspace:border-r',
+                                                ),
+                                        !pdfDocument &&
+                                            pane === 'output' &&
+                                            !inputsFull &&
+                                            'hidden',
+                                    )}
+                                >
+                                    {ws.isCompare ? (
+                                        <CompareInputs
+                                            ws={ws}
+                                            lastTask={lastTask}
+                                            refA={refA}
+                                            refB={refB}
+                                            onImport={setImportTarget}
+                                            full={inputsFull}
+                                            onToggleFull={toggleInputsFull}
+                                        />
+                                    ) : (
+                                        <InputPane
+                                            ws={ws}
+                                            editorRef={refA}
+                                            onImport={() => setImportTarget('a')}
+                                            onFileDrop={openFile}
+                                        />
+                                    )}
+                                </section>
+                                <div
+                                    className={cn(
+                                        'flex min-h-0 min-w-0 @min-[70rem]/workspace:flex',
+                                        ws.isCompare && COMPARE_OUTPUT_HEIGHT,
+                                        !pdfDocument && pane === 'input' && 'hidden',
+                                    )}
+                                >
+                                    <OutputPane
                                         ws={ws}
-                                        lastTask={lastTask}
                                         refA={refA}
                                         refB={refB}
-                                        onImport={setImportTarget}
-                                        full={inputsFull}
-                                        onToggleFull={toggleInputsFull}
+                                        onShowInput={() => setPane('input')}
+                                        optionsInStrip={stripOptions}
                                     />
-                                ) : (
-                                    <InputPane
-                                        ws={ws}
-                                        editorRef={refA}
-                                        onImport={() => setImportTarget('a')}
-                                        onFileDrop={openFile}
-                                    />
-                                )}
-                            </section>
-                            <div
-                                className={cn(
-                                    'flex min-h-0 min-w-0 @min-[70rem]/workspace:flex',
-                                    ws.isCompare && COMPARE_OUTPUT_HEIGHT,
-                                    !pdfDocument && pane === 'input' && 'hidden',
-                                )}
-                            >
-                                <OutputPane
-                                    ws={ws}
-                                    refA={refA}
-                                    refB={refB}
-                                    onShowInput={() => setPane('input')}
-                                />
+                                </div>
                             </div>
+                            {writingTask && <MarkdownOutline text={ws.text} editor={refA} />}
+                            {treeTask && (
+                                <TreeInspector
+                                    value={
+                                        ws.outcome.status === 'ok' &&
+                                        ws.outcome.result.view.kind === 'tree'
+                                            ? ws.outcome.result.view.value
+                                            : undefined
+                                    }
+                                />
+                            )}
                         </div>
+                        {!pdfDocument && (
+                            <StatusBar>
+                                <WorkspaceStatus ws={ws} />
+                            </StatusBar>
+                        )}
                     </div>
                 )}
-            </main>
+            </Main>
 
             <SaveDialog
                 open={saveOpen}

@@ -24,6 +24,12 @@ export const SPLIT =
     'flex h-full min-h-[360px] flex-col *:min-h-[320px] *:flex-1 *:first:flex-none @min-[70rem]/workspace:grid @min-[70rem]/workspace:grid-cols-2' +
     FLUSH;
 
+/** Code and preview: the code side wider (it holds the explorer and minimap), as in the spec. */
+export const CODE_SPLIT = SPLIT.replace(
+    '@min-[70rem]/workspace:grid-cols-2',
+    '@min-[70rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+);
+
 /**
  * For builders where every tap changes the result (cron): on narrow screens both cards share the
  * window, the builder scrolling inside its card, so the result stays in view.
@@ -43,15 +49,6 @@ export const WORKSPACE_DROP_ZONE = 'my-4 mx-auto w-[calc(100%-2rem)] max-w-2xl';
 export const DOCUMENT_SPLIT =
     SPLIT +
     ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2 @min-[58rem]/workspace:[&>*+*]:border-t-0! @min-[58rem]/workspace:[&>*+*]:border-l!';
-
-export const SHARE_PANES =
-    'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
-
-export const SHORTENER_PANES =
-    'grid min-h-0 flex-1 content-start overflow-y-auto @min-[58rem]/workspace:grid-cols-[minmax(0,1fr)_18rem] @min-[58rem]/workspace:grid-rows-[minmax(0,1fr)] @min-[58rem]/workspace:overflow-hidden';
-
-export const SHORTENER_HISTORY =
-    'flex min-h-0 min-w-0 flex-col border-t border-slate-200 @min-[58rem]/workspace:border-t-0 @min-[58rem]/workspace:border-l dark:border-white/10';
 
 export const PANEL_FOOTER =
     'flex min-h-8 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400';

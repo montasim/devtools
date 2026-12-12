@@ -1,13 +1,20 @@
-import { ArrowRight01Icon, File01Icon, FileUploadIcon, TextIcon } from '@hugeicons/core-free-icons';
+import {
+    ArrowRight01Icon,
+    File01Icon,
+    FileUploadIcon,
+    TextIcon,
+    Upload04Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readSetting } from '@/features/settings/app-settings';
+import { handFilesToWorkspace } from '@/features/ai/workspace/handoff';
 
 import { Button } from '@/components/ui/button';
 import { Segmented, type SegmentedItem } from '@/components/ui/segmented';
 import { takesRequests } from '@/features/ai/file-commands/plan';
 import { isSecurityTask, taskLink } from '@/features/json/tasks/registry';
-import { FileDropZone } from '@/features/library/file-drop-zone';
 import { detectFileFormat } from '@/features/library/file-format';
 import { fileDestinationName, useOpenFileInTool } from '@/features/library/file-routing';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
@@ -43,6 +50,106 @@ export function ToolIntake() {
             : text.trim()
               ? (suggestPastedTask(text) ?? 'text-clean')
               : undefined;
+
+    // A file dropped or text pasted anywhere on Home opens here
+    const handlers = useRef({ choose, paste: (_: string) => {} });
+    useEffect(() => {
+        handlers.current = {
+            choose,
+            paste: (pasted: string) => {
+                if (busy) return;
+                changeMode('text');
+                setText(pasted.slice(0, MAX_TEXT));
+            },
+        };
+    });
+    useEffect(() => {
+        const over = (event: DragEvent) => {
+            if (!event.dataTransfer?.types.includes('Files')) return;
+            event.preventDefault();
+            setDragging(true);
+        };
+        const leave = (event: DragEvent) => {
+            if (!event.relatedTarget) setDragging(false);
+        };
+        const drop = (event: DragEvent) => {
+            if (!event.dataTransfer?.files.length) return;
+            event.preventDefault();
+            setDragging(false);
+            // Settings → A file dropped on Home → AI workspace: hand the files over instead
+            if (readSetting('home-drop') === 'ai') {
+                handFilesToWorkspace([...event.dataTransfer.files]);
+                void navigate({ to: '/ai-workspace' });
+                return;
+            }
+            void handlers.current.choose(event.dataTransfer.files);
+        };
+        const paste = (event: ClipboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+            const pasted = event.clipboardData?.getData('text/plain');
+            if (!pasted) return;
+            event.preventDefault();
+            handlers.current.paste(pasted);
+        };
+        window.addEventListener('dragover', over);
+        window.addEventListener('dragleave', leave);
+        window.addEventListener('drop', drop);
+        window.addEventListener('paste', paste);
+        return () => {
+            window.removeEventListener('dragover', over);
+            window.removeEventListener('dragleave', leave);
+            window.removeEventListener('drop', drop);
+            window.removeEventListener('paste', paste);
+        };
+    }, [navigate]);
+
+    const picker = (
+        <input
+            ref={replacement}
+            hidden
+            type="file"
+            onChange={(event) => {
+                const files = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = '';
+                void choose(files);
+            }}
+        />
+    );
+    const overlay = dragging && (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-brand bg-brand-soft/80 text-base font-medium text-brand-ink backdrop-blur-sm"
+        >
+            Drop to find the tool for this file
+        </div>
+    );
+
+    // Nothing chosen yet: one line under the search box
+    if (mode === 'file' && !selection && !error)
+        return (
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[13px] text-subtle">
+                {picker}
+                {overlay}
+                <HugeiconsIcon icon={Upload04Icon} size={14} />
+                Or drop a file anywhere on this page, and we’ll suggest the tool ·
+                <button
+                    type="button"
+                    className="font-medium text-ink underline-offset-2 hover:underline"
+                    onClick={() => replacement.current?.click()}
+                >
+                    choose a file
+                </button>
+                ·
+                <button
+                    type="button"
+                    className="font-medium text-ink underline-offset-2 hover:underline"
+                    onClick={() => changeMode('text')}
+                >
+                    paste text
+                </button>
+            </p>
+        );
 
     function changeMode(next: InputMode) {
         if (busy) return;
@@ -103,40 +210,15 @@ export function ToolIntake() {
         <form
             aria-labelledby="home-open-title"
             className={cn(
-                'flex min-w-0 flex-col justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-zinc-900',
-                dragging && 'border-brand-500 ring-2 ring-brand-500/30 dark:border-brand-400',
+                'flex w-full max-w-[640px] min-w-0 flex-col justify-center gap-3 rounded-xl border border-line bg-surface p-4 text-left',
             )}
             onSubmit={(event) => {
                 event.preventDefault();
                 void open();
             }}
-            onDragOver={(event) => {
-                if (!event.dataTransfer.types.includes('Files')) return;
-                event.preventDefault();
-                setDragging(true);
-            }}
-            onDragLeave={(event) => {
-                if (
-                    !(event.relatedTarget instanceof Node) ||
-                    !event.currentTarget.contains(event.relatedTarget)
-                )
-                    setDragging(false);
-            }}
-            onDrop={(event) => {
-                if (!event.dataTransfer.files.length) return;
-                event.preventDefault();
-                setDragging(false);
-                void choose(event.dataTransfer.files);
-            }}
-            onPaste={(event) => {
-                if (busy || event.target instanceof HTMLTextAreaElement) return;
-                const pasted = event.clipboardData.getData('text/plain');
-                if (!pasted) return;
-                event.preventDefault();
-                changeMode('text');
-                setText(pasted.slice(0, MAX_TEXT));
-            }}
         >
+            {picker}
+            {overlay}
             <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <h2 id="home-open-title" className="font-semibold text-slate-900 dark:text-white">
                     Open with a tool
@@ -179,12 +261,10 @@ export function ToolIntake() {
                     </div>
                 </div>
             ) : (
-                <FileDropZone
-                    onChooseFiles={(files) => void choose(files)}
-                    disabled={busy}
-                    prompt="Drop a file here"
-                    hint="PDFs, images, data, and text."
-                />
+                <Button size="sm" onClick={() => replacement.current?.click()} disabled={busy}>
+                    <HugeiconsIcon icon={FileUploadIcon} />
+                    Choose a file
+                </Button>
             )}
             {selectedFile && takesRequests(selectedFile.file) && (
                 <FileRequest
@@ -201,16 +281,6 @@ export function ToolIntake() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     {selectedFile && (
                         <div className="flex flex-wrap gap-2">
-                            <input
-                                ref={replacement}
-                                hidden
-                                type="file"
-                                onChange={(event) => {
-                                    const files = Array.from(event.currentTarget.files ?? []);
-                                    event.currentTarget.value = '';
-                                    void choose(files);
-                                }}
-                            />
                             <Button
                                 size="sm"
                                 onClick={() => replacement.current?.click()}

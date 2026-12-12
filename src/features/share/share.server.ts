@@ -58,7 +58,11 @@ export const findLink = async (code: string) =>
 export const countView = (code: string) =>
     db
         .update(sharedLinks)
-        .set({ views: sql`${sharedLinks.views} + 1` })
+        .set({
+            views: sql`${sharedLinks.views} + 1`,
+            // Today's count, plus one (days older than two weeks are dropped as it goes)
+            dailyViews: sql`(select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from jsonb_each(${sharedLinks.dailyViews}) where key >= to_char(now() at time zone 'utc' - interval '14 days', 'YYYY-MM-DD')) || jsonb_build_object(to_char(now() at time zone 'utc', 'YYYY-MM-DD'), coalesce((${sharedLinks.dailyViews} ->> to_char(now() at time zone 'utc', 'YYYY-MM-DD'))::int, 0) + 1)`,
+        })
         .where(eq(sharedLinks.code, code));
 export const revokeLink = (code: string) =>
     db.update(sharedLinks).set({ revoked: true }).where(eq(sharedLinks.code, code));
@@ -67,6 +71,7 @@ export const findLinks = (codes: string[]) =>
         .select({
             code: sharedLinks.code,
             views: sharedLinks.views,
+            dailyViews: sharedLinks.dailyViews,
             expiresAt: sharedLinks.expiresAt,
             revoked: sharedLinks.revoked,
         })

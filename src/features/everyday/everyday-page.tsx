@@ -11,6 +11,9 @@ import { Empty, Motion, Panel, SplitDownload } from '@/features/security/compone
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
 import { ValueRows } from '@/features/utilities/components/kit';
+import { PICKER_SPLIT } from '@/features/security/components/layout';
+import { SplitMode, StatusNote } from '@/features/security/components/split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 import { ClockPage } from './clock-page';
 import { runBarcode, runUtility, utilityCsv, utilityFields, utilityText } from './engine';
 import type { UtilityResult } from './result';
@@ -165,15 +168,33 @@ function Calculator({
             }
         }
     }
+    // The spec's calculator: inputs on the left, the answer on the right, the state below
     return (
-        <Panel
-            title={title}
-            fill
-            guide="utility-result"
-            settings={
+        <SplitMode
+            split={PICKER_SPLIT}
+            status={
+                <>
+                    {outcome.error ? (
+                        <StatusNote tone="err">{outcome.error}</StatusNote>
+                    ) : output ? (
+                        <StatusNote tone="ok">
+                            {pending ? 'Done' : 'Updates as you type'}
+                        </StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {random ? 'Select Generate' : 'Enter an expression and press Enter'}
+                        </StatusNote>
+                    )}
+                    {history.length > 0 && <span>{history.length} in history</span>}
+                    <StatusSpacer />
+                    {output && <span>Copy or download the result at the top right</span>}
+                </>
+            }
+        >
+            <Panel title="Inputs" fill>
                 <div
                     data-guide="utility-settings"
-                    className="flex min-w-0 flex-wrap items-center gap-3"
+                    className="grid min-w-0 content-start justify-items-start gap-3 overflow-auto p-4"
                     onKeyDown={(event) => {
                         if (
                             scientific &&
@@ -191,10 +212,6 @@ function Calculator({
                             set={(value) => update(field.key, value)}
                         />
                     ))}
-                </div>
-            }
-            actions={
-                <>
                     {pending && (
                         <Button
                             size="sm"
@@ -206,131 +223,146 @@ function Calculator({
                             {random ? 'Generate' : 'Calculate'}
                         </Button>
                     )}
-                    {output && (
-                        <>
-                            <CopyChip text={csv ? text + '\n\n' + csv : text} what="all results" />
-                            <SplitDownload
-                                formats={[
-                                    downloadFile(
-                                        new File([text], slug + '.txt', { type: 'text/plain' }),
-                                    ),
-                                    ...(csv
-                                        ? [
-                                              downloadFile(
-                                                  new File([csv], slug + '.csv', {
-                                                      type: 'text/csv',
-                                                  }),
-                                              ),
-                                          ]
-                                        : []),
-                                ]}
-                            />
-                        </>
-                    )}
-                </>
-            }
-        >
-            {scientific && (
-                <div className="flex flex-wrap items-start gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/10">
-                    {[
-                        { label: 'Numbers and operators', values: keypad },
-                        { label: 'Scientific functions', values: functions },
-                    ].map(({ label, values: group }) => (
-                        <div
-                            key={label}
-                            role="group"
-                            aria-label={label}
-                            className="grid min-w-0 grid-cols-4 gap-1.5"
-                        >
-                            {group.map((key) => (
-                                <Button
-                                    key={key}
-                                    variant="outline"
-                                    size="sm"
-                                    className="min-w-10 px-1.5 font-mono"
-                                    aria-label={keyLabels[key]}
-                                    onClick={() =>
-                                        update(
-                                            'expression',
-                                            String(values.expression ?? fields[0].initial) + key,
-                                        )
-                                    }
-                                >
-                                    {key}
-                                </Button>
-                            ))}
-                        </div>
-                    ))}
-                    <div
-                        role="group"
-                        aria-label="Expression and memory"
-                        className="flex flex-wrap gap-2"
-                    >
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                                update('expression', '');
-                                setClear(true);
-                            }}
-                        >
-                            Clear
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!output}
-                            onClick={() => update('memory', Number(output?.rows[0].value))}
-                        >
-                            Store
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                                update('expression', String(values.expression ?? '') + 'mem')
-                            }
-                        >
-                            Recall
-                        </Button>
-                    </div>
                 </div>
-            )}
-            {outcome.error ? (
-                <ToolError message={outcome.error} />
-            ) : output ? (
-                <Motion motionKey={text + csv}>
-                    <UtilityOutput output={output} />
-                </Motion>
-            ) : (
-                <Empty task={task} title="The result will appear here">
-                    {random
-                        ? 'Set your options and select Generate.'
-                        : 'Enter an expression and select Calculate.'}
-                </Empty>
-            )}
-            {history.length > 0 && (
-                <details className="border-t border-slate-200 px-4 py-3 text-sm dark:border-white/10">
-                    <summary className="cursor-pointer font-medium">Calculation history</summary>
-                    <ul className="mt-2 space-y-2">
-                        {history.map(({ expression, value }, index) => (
-                            <li key={index}>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="max-w-full font-mono"
-                                    onClick={() => update('expression', expression)}
-                                >
-                                    <span className="truncate">
-                                        {expression} = {value}
-                                    </span>
-                                </Button>
-                            </li>
+                {scientific && (
+                    <div className="flex flex-wrap items-start gap-3 border-t border-slate-200 px-4 py-3 dark:border-white/10">
+                        {[
+                            { label: 'Numbers and operators', values: keypad },
+                            { label: 'Scientific functions', values: functions },
+                        ].map(({ label, values: group }) => (
+                            <div
+                                key={label}
+                                role="group"
+                                aria-label={label}
+                                className="grid min-w-0 grid-cols-4 gap-1.5"
+                            >
+                                {group.map((key) => (
+                                    <Button
+                                        key={key}
+                                        variant="outline"
+                                        size="sm"
+                                        className="min-w-10 px-1.5 font-mono"
+                                        aria-label={keyLabels[key]}
+                                        onClick={() =>
+                                            update(
+                                                'expression',
+                                                String(values.expression ?? fields[0].initial) +
+                                                    key,
+                                            )
+                                        }
+                                    >
+                                        {key}
+                                    </Button>
+                                ))}
+                            </div>
                         ))}
-                    </ul>
-                </details>
-            )}
-        </Panel>
+                        <div
+                            role="group"
+                            aria-label="Expression and memory"
+                            className="flex flex-wrap gap-2"
+                        >
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    update('expression', '');
+                                    setClear(true);
+                                }}
+                            >
+                                Clear
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!output}
+                                onClick={() => update('memory', Number(output?.rows[0].value))}
+                            >
+                                Store
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    update('expression', String(values.expression ?? '') + 'mem')
+                                }
+                            >
+                                Recall
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </Panel>
+            <Panel
+                title={title}
+                fill
+                guide="utility-result"
+                actions={
+                    <>
+                        {output && (
+                            <>
+                                <CopyChip
+                                    text={csv ? text + '\n\n' + csv : text}
+                                    what="all results"
+                                />
+                                <SplitDownload
+                                    formats={[
+                                        downloadFile(
+                                            new File([text], slug + '.txt', { type: 'text/plain' }),
+                                        ),
+                                        ...(csv
+                                            ? [
+                                                  downloadFile(
+                                                      new File([csv], slug + '.csv', {
+                                                          type: 'text/csv',
+                                                      }),
+                                                  ),
+                                              ]
+                                            : []),
+                                    ]}
+                                />
+                            </>
+                        )}
+                    </>
+                }
+            >
+                {outcome.error ? (
+                    <ToolError message={outcome.error} />
+                ) : output ? (
+                    <Motion motionKey={text + csv}>
+                        <UtilityOutput output={output} lead />
+                    </Motion>
+                ) : (
+                    <Empty task={task} title="The result will appear here">
+                        {random
+                            ? 'Set your options and select Generate.'
+                            : 'Enter an expression and select Calculate.'}
+                    </Empty>
+                )}
+                {history.length > 0 && (
+                    <details className="border-t border-slate-200 px-4 py-3 text-sm dark:border-white/10">
+                        <summary className="cursor-pointer font-medium">
+                            Calculation history
+                        </summary>
+                        <ul className="mt-2 space-y-2">
+                            {history.map(({ expression, value }, index) => (
+                                <li key={index}>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="max-w-full font-mono"
+                                        onClick={() => update('expression', expression)}
+                                    >
+                                        <span className="truncate">
+                                            {expression} = {value}
+                                        </span>
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
+                )}
+            </Panel>
+        </SplitMode>
     );
 }
 

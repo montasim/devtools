@@ -115,7 +115,16 @@ export default function PdfPage() {
     const [dpi, setDpi] = useState('150');
     const draggedPage = useRef<string>(null);
     const download = useDownload();
-    const selected = pages.filter((page) => page.selected);
+    // Every page goes into the download, in the grid's order; the checkboxes pick pages to act on
+    const selected = pages;
+    const picked = pages.filter((page) => page.selected);
+    const pickAll = (on: boolean) =>
+        setPages((all) => all.map((page) => ({ ...page, selected: on })));
+    const rotatePicked = () =>
+        setPages((all) =>
+            all.map((page) => (page.selected ? { ...page, turn: (page.turn + 1) % 4 } : page)),
+        );
+    const deletePicked = () => setPages((all) => all.filter((page) => !page.selected));
 
     const add = async (files: File[]) => {
         if (!files.length) return;
@@ -137,7 +146,10 @@ export default function PdfPage() {
                 if (pages.length + added.length > PDF_MAX_PAGES)
                     throw new Error('Use at most 250 pages at a time.');
             }
-            setPages((current) => [...current, ...added]);
+            setPages((current) => [
+                ...current,
+                ...added.map((page) => ({ ...page, selected: false })),
+            ]);
         } catch (cause) {
             setError(message(cause));
         } finally {
@@ -245,29 +257,30 @@ export default function PdfPage() {
                                 Add PDFs
                             </Button>
                             <VDivider />
-                            <Button
-                                size="sm"
-                                onClick={() =>
-                                    setPages((all) =>
-                                        all.map((page) => ({ ...page, selected: true })),
-                                    )
-                                }
-                            >
-                                Include all
-                            </Button>
-                            <Button
-                                size="sm"
-                                onClick={() =>
-                                    setPages((all) =>
-                                        all.map((page) => ({ ...page, selected: false })),
-                                    )
-                                }
-                            >
-                                Include none
-                            </Button>
-                            <span>
-                                {selected.length} of {pages.length} pages included
-                            </span>
+                            {picked.length ? (
+                                <>
+                                    <span className="text-ink">{picked.length} selected</span>
+                                    <Button size="sm" onClick={rotatePicked}>
+                                        <HugeiconsIcon icon={RotateRight01Icon} />
+                                        Rotate
+                                    </Button>
+                                    <Button size="sm" onClick={deletePicked}>
+                                        <HugeiconsIcon icon={Delete02Icon} />
+                                        Delete {picked.length}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => pickAll(false)}
+                                    >
+                                        Clear selection
+                                    </Button>
+                                </>
+                            ) : (
+                                <Button size="sm" onClick={() => pickAll(true)}>
+                                    Select all
+                                </Button>
+                            )}
                         </>
                     )
                 }
@@ -329,8 +342,8 @@ export default function PdfPage() {
                         <>
                             <span>
                                 {pages.length} pages from {sources.length}{' '}
-                                {sources.length === 1 ? 'file' : 'files'} · {selected.length}{' '}
-                                included
+                                {sources.length === 1 ? 'file' : 'files'}
+                                {picked.length ? ` · ${picked.length} selected` : ''}
                             </span>
                             <StatusSpacer />
                             <span>Drag pages to reorder</span>
@@ -362,11 +375,6 @@ export default function PdfPage() {
                     </div>
                 ) : (
                     <Canvas className="items-start p-4">
-                        {!selected.length && (
-                            <Banner tone="info" title="No pages included">
-                                Include a page to download it.
-                            </Banner>
-                        )}
                         <ol
                             data-guide="pdf-arrange"
                             className="sec-cascade grid w-full grid-cols-3 gap-3.5 md:grid-cols-5 lg:grid-cols-7"
@@ -414,9 +422,8 @@ export default function PdfPage() {
                                     <div
                                         className={cn(
                                             'relative w-full rounded-[3px] border-t-4',
-                                            page.selected
-                                                ? 'outline-2 outline-offset-2 outline-brand'
-                                                : 'opacity-60',
+                                            page.selected &&
+                                                'outline-2 outline-offset-2 outline-brand',
                                         )}
                                         style={{ borderTopColor: colourOf(page.source.id) }}
                                     >
@@ -425,7 +432,7 @@ export default function PdfPage() {
                                         </div>
                                         <span className="absolute top-1 left-1">
                                             <Checkbox
-                                                aria-label={'Include page ' + (index + 1)}
+                                                aria-label={'Select page ' + (index + 1)}
                                                 checked={page.selected}
                                                 onCheckedChange={(value) =>
                                                     update(page.id, { selected: value === true })
@@ -465,7 +472,7 @@ export default function PdfPage() {
                                             <Button
                                                 variant="glass"
                                                 size="icon-sm"
-                                                aria-label={'Remove page ' + (index + 1)}
+                                                aria-label={'Delete page ' + (index + 1)}
                                                 onClick={() =>
                                                     setPages((current) =>
                                                         current.filter(

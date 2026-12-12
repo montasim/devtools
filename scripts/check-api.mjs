@@ -460,6 +460,23 @@ await check('Business documents: rounding, safe HTML, validation, and multi-page
     assert.equal(raw.mime, 'application/pdf');
     const { PDFDocument } = await import('pdf-lib');
     assert.ok((await PDFDocument.load(raw.body)).getPageCount() > 1);
+    // Paper and Template: the same layout as the page's preview and downloads
+    const letter = await call('business-documents', 'invoice', {
+        options: { document: base, paper: 'Letter', template: 'Classic' },
+    });
+    assert.match(invoice.raws.html.build(letter.ran), /size:letter/);
+    assert.match(invoice.raws.html.build(letter.ran), /Georgia/);
+    const letterPage = (await PDFDocument.load(invoice.raw(letter.ran).body)).getPage(0);
+    assert.deepEqual(letterPage.getSize(), { width: 612, height: 792 });
+    assert.match(invoice.raws.html.build(taxed.ran), /size:A4/);
+    assert.equal(
+        (
+            await call('business-documents', 'invoice', {
+                options: { document: base, paper: 'A3' },
+            })
+        ).error.code,
+        'bad_options',
+    );
     const unicode = await runDocument('invoice', { from: '事業者' });
     assert.equal(unicode.result.pdf, false);
     assert.match(invoice.raw(unicode.ran).body, /事業者/);
