@@ -8,6 +8,7 @@ import { canvasAt, encodeCanvas } from '@/features/image/browser-canvas';
 import { readPicture, type Picture } from '@/features/image/image';
 import { openPdf, renderPdfPage } from '@/features/pdf/pdf-render';
 import { findPdfRegions, flattenRedactedPdf } from '@/features/pdf/pdf-redaction';
+import { PageThumbnails } from '@/features/pdf/page-thumbnails';
 import { formatBytes } from '@/features/json/engine/inspect';
 import { InspectorSection, KeyValue, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
 import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
@@ -385,54 +386,66 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                 </>
             }
         >
-            <section
-                data-guide="privacy-result"
-                aria-label="Preview"
-                className="panel-scroll flex min-h-0 flex-1 flex-col overflow-auto"
-            >
-                {!file && source}
-                {(file || error) && (
-                    <Motion
-                        motionKey={preview || (loading ? 'loading' : 'empty')}
-                        className="flex min-h-0 flex-1 flex-col"
-                    >
-                        {error && (
-                            <div className="p-4">
-                                <ToolError message={error} />
-                            </div>
+            <div className="flex min-h-0 flex-1">
+                {pdf && document && (
+                    <PageThumbnails
+                        document={document}
+                        page={page}
+                        onPage={goTo}
+                        marks={Object.fromEntries(
+                            Object.entries(regions).map(([key, areas]) => [key, areas.length]),
                         )}
-                        {loading || searching || (pdf && document && !source && !error) ? (
-                            <WorkSkeleton
-                                kind="image"
-                                label={searching ? 'Finding text' : 'Preparing the preview'}
-                            />
-                        ) : preview ? (
-                            <div className="grid flex-1 place-items-center p-4">
-                                <RegionPicker
-                                    key={preview}
-                                    source={preview}
-                                    regions={pageAreas}
-                                    blur={!pdf && mode === 'blur'}
-                                    add={(region) =>
-                                        setManual((previous) => ({
-                                            ...previous,
-                                            [page]: [...(previous[page] ?? []), region],
-                                        }))
-                                    }
-                                />
-                            </div>
-                        ) : (
-                            !error && (
-                                <Empty task={task} title="The preview will appear here">
-                                    {pdf && !document
-                                        ? 'Open the PDF on the right; add its password first if it has one.'
-                                        : 'Open a file to mark areas to redact.'}
-                                </Empty>
-                            )
-                        )}
-                    </Motion>
+                    />
                 )}
-            </section>
+                <section
+                    data-guide="privacy-result"
+                    aria-label="Preview"
+                    className="panel-scroll flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
+                >
+                    {!file && source}
+                    {(file || error) && (
+                        <Motion
+                            motionKey={preview || (loading ? 'loading' : 'empty')}
+                            className="flex min-h-0 flex-1 flex-col"
+                        >
+                            {error && (
+                                <div className="p-4">
+                                    <ToolError message={error} />
+                                </div>
+                            )}
+                            {loading || searching || (pdf && document && !source && !error) ? (
+                                <WorkSkeleton
+                                    kind="image"
+                                    label={searching ? 'Finding text' : 'Preparing the preview'}
+                                />
+                            ) : preview ? (
+                                <div className="grid flex-1 place-items-center p-4">
+                                    <RegionPicker
+                                        key={preview}
+                                        source={preview}
+                                        regions={pageAreas}
+                                        blur={!pdf && mode === 'blur'}
+                                        add={(region) =>
+                                            setManual((previous) => ({
+                                                ...previous,
+                                                [page]: [...(previous[page] ?? []), region],
+                                            }))
+                                        }
+                                    />
+                                </div>
+                            ) : (
+                                !error && (
+                                    <Empty task={task} title="The preview will appear here">
+                                        {pdf && !document
+                                            ? 'Open the PDF on the right; add its password first if it has one.'
+                                            : 'Open a file to mark areas to redact.'}
+                                    </Empty>
+                                )
+                            )}
+                        </Motion>
+                    )}
+                </section>
+            </div>
         </ModeLayout>
     );
     return (
