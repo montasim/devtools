@@ -516,6 +516,12 @@ export default function DesignPage({
         </Motion>
     );
     const problem = fileError || error || displayed?.error;
+    // Shadow pages: each generated layer, split at the commas between layers (not inside rgba())
+    const layerShadow = result?.style?.boxShadow ?? result?.style?.textShadow;
+    const layerList =
+        'layers' in settings && typeof layerShadow === 'string'
+            ? layerShadow.split(/,\s*(?![^()]*\))/)
+            : undefined;
     // The spec's design mode: tools and result actions in the strip, the preview with its code on
     // the canvas, every setting in the inspector, and the state in the status bar
     const page = (
@@ -529,11 +535,57 @@ export default function DesignPage({
             }
             inspector={
                 controls.length > 0 && (
-                    <InspectorSection title="Settings">
-                        <div className="grid justify-items-start gap-2.5">
-                            {controls.map(control)}
-                        </div>
-                    </InspectorSection>
+                    <>
+                        <InspectorSection title="Settings">
+                            <div className="grid justify-items-start gap-2.5">
+                                {controls.map(control)}
+                            </div>
+                        </InspectorSection>
+                        {layerList && (
+                            <InspectorSection title="Layers">
+                                <ol className="m-0 grid w-full min-w-0 list-none grid-cols-1 gap-1 p-0">
+                                    {layerList.map((layer, index) => (
+                                        <li
+                                            key={index}
+                                            className="flex min-w-0 items-center gap-2 rounded-md border border-line px-2 py-1 text-xs"
+                                        >
+                                            <span className="shrink-0 font-medium">
+                                                Layer {index + 1}
+                                            </span>
+                                            <code
+                                                className="min-w-0 flex-1 truncate text-[11px] text-subtle"
+                                                title={layer}
+                                            >
+                                                {layer}
+                                            </code>
+                                            {/* Layers come from one set of settings, so only the last one can go */}
+                                            {layerList.length > 1 &&
+                                                index === layerList.length - 1 && (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Remove layer ${index + 1}`}
+                                                        className="text-subtle hover:text-ink"
+                                                        onClick={() =>
+                                                            update('layers', layerList.length - 1)
+                                                        }
+                                                    >
+                                                        ×
+                                                    </button>
+                                                )}
+                                        </li>
+                                    ))}
+                                </ol>
+                                <Button
+                                    size="sm"
+                                    className="mt-2 w-fit"
+                                    disabled={layerList.length >= 12}
+                                    onClick={() => update('layers', layerList.length + 1)}
+                                >
+                                    Add layer
+                                </Button>
+                            </InspectorSection>
+                        )}
+                    </>
                 )
             }
             status={

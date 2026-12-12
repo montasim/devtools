@@ -68,7 +68,17 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                                 : 'Use the result preview, Copy or Download in the result header.',
                     },
                 ],
-                settings: fields.map((field) => ({ name: field.label, about: setting(field) })),
+                settings: [
+                    ...fields.map((field) => ({ name: field.label, about: setting(field) })),
+                    ...(fields.some((field) => field.key === 'layers')
+                        ? [
+                              {
+                                  name: 'Layers (inspector)',
+                                  about: 'Lists each generated layer with its CSS. Add layer adds one; × on the last layer removes it. Every layer follows the same settings, each a step deeper.',
+                              },
+                          ]
+                        : []),
+                ],
                 tips: [
                     slug === 'svg-inspector'
                         ? 'The report flags common features to review before embedding an SVG.'
