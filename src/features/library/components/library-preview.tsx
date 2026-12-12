@@ -5,6 +5,7 @@ import {
     Delete02Icon,
     Edit02Icon,
     FileSearchIcon,
+    Share08Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
@@ -23,10 +24,19 @@ interface PreviewProps {
     onDelete: () => void;
     onKeep?: () => void;
     onRename?: (title: string) => void;
+    onShare?: () => void;
 }
 
 /** The selected item on the right: what it is, then Open in the tool, Copy, Rename and Delete. */
-export function LibraryPreview({ item, kind, onOpen, onDelete, onKeep, onRename }: PreviewProps) {
+export function LibraryPreview({
+    item,
+    kind,
+    onOpen,
+    onDelete,
+    onKeep,
+    onRename,
+    onShare,
+}: PreviewProps) {
     const { copy } = useCopy();
     const [renaming, setRenaming] = useState(false);
     if (!item)
@@ -80,6 +90,12 @@ export function LibraryPreview({ item, kind, onOpen, onDelete, onKeep, onRename 
                         <HugeiconsIcon icon={Copy01Icon} />
                         Copy
                     </Button>
+                    {onShare && (
+                        <Button size="sm" onClick={onShare}>
+                            <HugeiconsIcon icon={Share08Icon} />
+                            Share
+                        </Button>
+                    )}
                     {onKeep && (
                         <Button size="sm" onClick={onKeep}>
                             <HugeiconsIcon icon={Bookmark01Icon} />

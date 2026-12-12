@@ -5,8 +5,10 @@ import {
     ChartBarLineIcon,
     Clock01Icon,
     Delete02Icon,
+    Download04Icon,
     Link01Icon,
     Search01Icon,
+    Share08Icon,
     Wrench01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -29,6 +31,9 @@ import {
 } from '@/components/ui/select';
 import { TASK_IDS, type TaskId } from '@/features/json/tasks/registry';
 import { revokeShare } from '@/features/share/share.functions';
+import { useMakeLink } from '@/features/share/use-make-link';
+import { useCopy } from '@/hooks/use-copy';
+import { saveFile } from '@/lib/download';
 import { useStorageUsage } from '@/hooks/use-storage-usage';
 import { cn } from '@/lib/utils';
 
@@ -90,6 +95,8 @@ export function LibraryPage() {
     const navigate = useNavigate();
     const hash = useLocation({ select: (l) => l.hash });
     const revoke = useServerFn(revokeShare);
+    const makeLink = useMakeLink();
+    const { copy } = useCopy();
     const search = useRef<HTMLInputElement>(null);
     const list = useRef<HTMLUListElement>(null);
 
@@ -385,6 +392,43 @@ export function LibraryPage() {
     const sel = visible.filter((id) => picked.has(id));
     const allPicked = sel.length > 0 && sel.length === visible.length;
     const items = (n: number) => `${n} ${tab === 'shared' ? 'link' : 'item'}${n === 1 ? '' : 's'}`;
+
+    /** Saved or Recent items by id (what Share and Export act on). */
+    const itemsOf = (ids: readonly string[]) =>
+        (tab === 'saved' ? lib.saved : lib.recent).filter((i) => ids.includes(i.id));
+
+    /** A 7-day link for each item, copied (one per line); the links join Shared links. */
+    const shareItems = async (list: (SavedItem | RecentItem)[]) => {
+        const usable = list.filter((i) => i.content.trim());
+        if (!usable.length) return toast.error('Nothing to share: these items have no content');
+        try {
+            const made = await Promise.all(
+                usable.slice(0, 20).map((i) =>
+                    makeLink({
+                        task: i.task,
+                        title: 'title' in i ? i.title : undefined,
+                        content: i.content,
+                        contentB: i.contentB,
+                        expiry: '7d',
+                    }),
+                ),
+            );
+            copy(
+                made.map((m) => m.url).join('\n'),
+                made.length === 1 ? 'Link copied' : `${made.length} links copied`,
+            );
+        } catch (error) {
+            toast.error((error as Error).message || 'Couldn’t create the link');
+        }
+    };
+
+    /** The picked items as one JSON file, the same shape My library keeps. */
+    const exportItems = (list: (SavedItem | RecentItem)[]) =>
+        saveFile(
+            JSON.stringify({ exported: new Date().toISOString(), items: list }, null, 2),
+            `devtools-library-${tab}.json`,
+            'application/json',
+        );
 
     /** Delete what is picked: Saved and Recent can be undone; links are revoked (if live) first. */
     const deleteSelected = () => {
@@ -713,6 +757,27 @@ export function LibraryPage() {
                                             </Button>
                                         )}
                                         <span className="flex-1" />
+                                        {sel.length > 0 && tab !== 'shared' && (
+                                            <>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => void shareItems(itemsOf(sel))}
+                                                >
+                                                    <HugeiconsIcon icon={Share08Icon} size={14} />
+                                                    Share
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => exportItems(itemsOf(sel))}
+                                                >
+                                                    <HugeiconsIcon
+                                                        icon={Download04Icon}
+                                                        size={14}
+                                                    />
+                                                    Export
+                                                </Button>
+                                            </>
+                                        )}
                                         {sel.length > 0 && (
                                             <button
                                                 type="button"
@@ -798,6 +863,7 @@ export function LibraryPage() {
                             item={focusedItem}
                             kind={tab === 'saved' ? 'saved' : 'recent'}
                             onOpen={() => focusedItem && open(focusedItem)}
+                            onShare={() => focusedItem && void shareItems([focusedItem])}
                             onDelete={() =>
                                 focusedItem &&
                                 askDelete(tab === 'saved' ? 'saved' : 'recent', focusedItem)

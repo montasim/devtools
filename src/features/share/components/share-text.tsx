@@ -1,7 +1,6 @@
 import { Copy01Icon, LinkSquare02Icon, Share08Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
-import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -11,7 +10,6 @@ import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 import { HtmlPreview } from '@/features/json/components/result/html-preview';
 import { renderMarkdown } from '@/features/json/engine/markdown';
-import { useLibraryStore } from '@/stores/library-store';
 import { SecretField } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { usePreference } from '@/features/utilities/preferences';
@@ -19,7 +17,7 @@ import { useCopy } from '@/hooks/use-copy';
 
 import { detectFormat, FORMAT, SHARE_FORMATS, type ShareFormat } from '../format';
 import type { Expiry } from '../schemas';
-import { createShare } from '../share.functions';
+import { useMakeLink } from '../use-make-link';
 import { useOwnLinks } from './own-links';
 import { SharedLinks } from './shared-links';
 
@@ -56,8 +54,7 @@ const LABEL = 'text-[11px] font-semibold tracking-wide text-subtle uppercase';
 
 /** The rail: how long the link works, an optional password, Create link, then the link. */
 function ShareRail({ text, title, format }: { text: string; title: string; format: ShareFormat }) {
-    const create = useServerFn(createShare);
-    const addLink = useLibraryStore((s) => s.addLink);
+    const makeLink = useMakeLink();
     const { copy } = useCopy();
     const [expiry, setExpiry] = useState<Expiry>('7d');
     const [locked, setLocked] = useState(false);
@@ -70,25 +67,13 @@ function ShareRail({ text, title, format }: { text: string; title: string; forma
         setBusy(true);
         try {
             const pw = locked ? password : '';
-            const res = await create({
-                data: {
-                    task: 'text-share',
-                    title: title.trim() || undefined,
-                    content: text,
-                    options: { shareFormat: format },
-                    expiry,
-                    password: pw || undefined,
-                },
-            });
-            addLink({
-                code: res.code,
-                title: title.trim() || null,
+            const res = await makeLink({
                 task: 'text-share',
-                createdAt: Date.now(),
-                expiresAt: res.expiresAt ? Date.parse(res.expiresAt) : null,
-                protected: !!pw,
-                ownerToken: res.ownerToken,
-                format,
+                title: title.trim() || undefined,
+                content: text,
+                options: { shareFormat: format },
+                expiry,
+                password: pw || undefined,
             });
             setMade({ url: res.url, expiresAt: res.expiresAt });
             copy(res.url, 'Link copied');
