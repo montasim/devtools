@@ -430,7 +430,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Write your code',
-                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code.',
+                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code. On wide screens the Explorer on the left lists the same three files, and the minimap beside the editor shows the whole file: select a spot in it to jump there.',
             },
             {
                 title: 'Watch the preview',

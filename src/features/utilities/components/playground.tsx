@@ -14,6 +14,7 @@ import { StatusSpacer } from '@/components/workspace/mode';
 import { SplitMode, StatusNote, utf8Size } from '@/features/security/components/split-mode';
 
 import { usePreference } from '../preferences';
+import { Explorer, WithMinimap } from './code-chrome';
 
 /** Sends console output and errors from the frame to this page (the frame has no other way out). */
 const CONSOLE_BRIDGE = `<script>(()=>{const send=(level,args)=>{try{parent.postMessage({playground:1,level,text:args.map(a=>{try{return typeof a==='string'?a:JSON.stringify(a)}catch{return String(a)}}).join(' ')},'*')}catch{}};for(const level of ['log','info','warn','error']){const orig=console[level];console[level]=(...a)=>{send(level,a);orig.apply(console,a)}}addEventListener('error',e=>send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')]));addEventListener('unhandledrejection',e=>send('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)]));})()</script>`;
@@ -266,13 +267,15 @@ function SinglePage({ operation }: { operation: Operation }) {
             language="HTML"
             source={page}
             editor={
-                <TextPane
-                    title="Your page"
-                    text={page}
-                    setText={setPage}
-                    placeholder="<!doctype html> … a whole page: HTML, <style> and <script>"
-                    onFileDrop={(file) => void file.text().then(setPage)}
-                />
+                <WithMinimap text={page}>
+                    <TextPane
+                        title="Your page"
+                        text={page}
+                        setText={setPage}
+                        placeholder="<!doctype html> … a whole page: HTML, <style> and <script>"
+                        onFileDrop={(file) => void file.text().then(setPage)}
+                    />
+                </WithMinimap>
             }
             placeholder={
                 <Panel fill title="Preview">
@@ -336,18 +339,46 @@ function LiveEditor({ operation }: { operation: Operation }) {
                 />
             }
             editor={
-                <TextPane
-                    title={`Your ${label}`}
-                    text={value}
-                    setText={setValue}
-                    placeholder={
-                        file === 'html'
-                            ? '<main>…</main> (the body; no <html> needed)'
-                            : file === 'css'
-                              ? 'body { … }'
-                              : "console.log('hello')"
-                    }
-                />
+                <div className="flex min-h-0 min-w-0">
+                    <Explorer
+                        active={file}
+                        onOpen={(id) => setFile(id as FileKind)}
+                        files={[
+                            {
+                                id: 'html',
+                                name: 'index.html',
+                                filled: !!html.trim(),
+                                tone: 'bg-orange-500',
+                            },
+                            {
+                                id: 'css',
+                                name: 'style.css',
+                                filled: !!css.trim(),
+                                tone: 'bg-sky-500',
+                            },
+                            {
+                                id: 'js',
+                                name: 'script.js',
+                                filled: !!js.trim(),
+                                tone: 'bg-yellow-400',
+                            },
+                        ]}
+                    />
+                    <WithMinimap text={value}>
+                        <TextPane
+                            title={`Your ${label}`}
+                            text={value}
+                            setText={setValue}
+                            placeholder={
+                                file === 'html'
+                                    ? '<main>…</main> (the body; no <html> needed)'
+                                    : file === 'css'
+                                      ? 'body { … }'
+                                      : "console.log('hello')"
+                            }
+                        />
+                    </WithMinimap>
+                </div>
             }
             placeholder={
                 <Panel fill title="Preview">
