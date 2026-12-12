@@ -38,6 +38,8 @@ interface OutputPaneProps {
     refB: React.RefObject<CodeEditorHandle | null>;
     /** Phones: bring the input pane back into view (e.g. "Show me line 3"). */
     onShowInput: () => void;
+    /** The task's options are in the workspace's options strip, not this header. */
+    optionsInStrip?: boolean;
     /**
      * Stacked tasks: the input bar (search, filters), drawn as the card's own header with the result's
      * actions at its end — one card, also in full screen.
@@ -82,7 +84,7 @@ function useResultMotion(task: TaskId, o: TaskOptions) {
     return { key: motion.key, dir: motion.dir };
 }
 
-export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps) {
+export function OutputPane({ ws, refA, refB, onShowInput, bar, optionsInStrip }: OutputPaneProps) {
     const { task, def, outcome, options, setOption } = ws;
     const mod = useModKey();
     const wrap = useWorkspaceStore((s) => s.outWrap);
@@ -117,7 +119,7 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
     );
     const canCopy = !!result?.copy;
     const hasInput = !!(def.preserveWhitespace ? ws.text : ws.text.trim());
-    const showOptions = hasInput && hasTaskOptions(task) && !optionsInBar(def);
+    const showOptions = hasInput && hasTaskOptions(task) && !optionsInBar(def) && !optionsInStrip;
     const showFullScreen = act.fullScreen && (hasInput || full);
     const hasActions =
         showOptions ||

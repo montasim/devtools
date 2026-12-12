@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Segmented } from '@/components/ui/segmented';
+import { OptionsStrip, StatusBar } from '@/components/workspace/mode';
 import { GUIDE_PANE_EVENT } from '@/features/guide/guides';
 import { withoutValues } from '@/features/json/engine/env';
 import { DOCUMENT_SPLIT } from '@/features/security/components/layout';
@@ -31,6 +32,9 @@ import type { CodeEditorHandle } from './code-editor';
 import { CompareInputs } from './compare-inputs';
 import { ImportDialog, readFileAs, readUtf8File } from './import-dialog';
 import { InputPane } from './input-pane';
+import { optionsInBar } from './quick-input';
+import { hasTaskOptions, TaskOptionsBar } from './task-options';
+import { WorkspaceStatus } from './workspace-status';
 import { OutputPane } from './output-pane';
 import { QuickInput } from './quick-input';
 import { SAVE_FORM_ID, SaveDialog } from './save-dialog';
@@ -59,6 +63,8 @@ export function Workspace({ task }: { task: TaskId }) {
     const storedLast = useWorkspaceStore((s) => s.lastTask[tool.id]);
     const lastTask =
         storedLast && TASKS[storedLast]?.tool === tool.id ? storedLast : tool.defaultTask;
+    const outWrap = useWorkspaceStore((s) => s.outWrap);
+    const setOutWrap = useWorkspaceStore((s) => s.setOutWrap);
     const refA = useRef<CodeEditorHandle>(null);
     const refB = useRef<CodeEditorHandle>(null);
 
@@ -85,6 +91,8 @@ export function Workspace({ task }: { task: TaskId }) {
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
     const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf' || task === 'md-to-word';
+    // The spec's options strip: the task's settings sit above both panes, the status bar below
+    const stripOptions = !stacked && !pdfDocument && hasTaskOptions(task) && !optionsInBar(ws.def);
     const inputEmpty = !(ws.def.preserveWhitespace ? ws.text : ws.text.trim());
     // Quick utilities and big files have no Save / Share (see keepsInLibrary)
     const library = keepsInLibrary(task);
@@ -268,6 +276,21 @@ export function Workspace({ task }: { task: TaskId }) {
                             onChange={setPane}
                         />
 
+                        {stripOptions && (
+                            <OptionsStrip className="no-scrollbar flex-nowrap overflow-x-auto whitespace-nowrap">
+                                <TaskOptionsBar
+                                    task={task}
+                                    options={ws.options}
+                                    setOption={ws.setOption}
+                                    wrap={outWrap}
+                                    onWrapChange={
+                                        ws.isCompare && ws.options.compare.view === 'side'
+                                            ? setOutWrap
+                                            : undefined
+                                    }
+                                />
+                            </OptionsStrip>
+                        )}
                         {/* In Compare: A | B side by side on top, differences full width below */}
                         <div
                             id="panes"
@@ -334,9 +357,15 @@ export function Workspace({ task }: { task: TaskId }) {
                                     refA={refA}
                                     refB={refB}
                                     onShowInput={() => setPane('input')}
+                                    optionsInStrip={stripOptions}
                                 />
                             </div>
                         </div>
+                        {!pdfDocument && (
+                            <StatusBar>
+                                <WorkspaceStatus ws={ws} />
+                            </StatusBar>
+                        )}
                     </div>
                 )}
             </Main>

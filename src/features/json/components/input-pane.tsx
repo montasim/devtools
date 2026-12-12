@@ -12,7 +12,6 @@ import {
 
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import { INPUT_COPY, TASKS } from '../tasks/registry';
-import { sizeLabel } from '../tasks/run-task';
 import { type CodeEditorHandle, editorColour } from './code-editor';
 import {
     EditorPanel,
@@ -148,10 +147,9 @@ export function InputPane({ ws, editorRef, onImport, onFileDrop }: InputPaneProp
             value={ws.text}
             aiSource={ws.tool.id === 'json' ? copy.noun : undefined}
             onChange={ws.setText}
+            meta=""
             placeholder={copy.placeholder}
             colour={editorColour(ws.def.input)}
-            status={inputStatus(ws)}
-            meta={sizeLabel(ws.text)}
             error={ws.read.status === 'error' ? ws.read.error : null}
             marks={ws.marks.a}
             onFileDrop={onFileDrop}
