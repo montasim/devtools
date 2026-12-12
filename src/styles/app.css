@@ -1369,3 +1369,42 @@ textarea.has-hl::selection {
     position: absolute;
     left: 0;
 }
+
+/* Settings → Accent colour: the brand scale mixed from one seed (green is the default above) */
+html[data-accent='blue'] {
+    --seed: #3e63dd;
+}
+html[data-accent='violet'] {
+    --seed: #8e4ec6;
+}
+html[data-accent='pink'] {
+    --seed: #d6409f;
+}
+html[data-accent='orange'] {
+    --seed: #e54d2e;
+}
+html[data-accent='amber'] {
+    --seed: #ab6400;
+}
+html[data-accent] {
+    --color-brand-50: color-mix(in oklch, var(--seed) 7%, white);
+    --color-brand-100: color-mix(in oklch, var(--seed) 16%, white);
+    --color-brand-200: color-mix(in oklch, var(--seed) 32%, white);
+    --color-brand-300: color-mix(in oklch, var(--seed) 52%, white);
+    --color-brand-400: color-mix(in oklch, var(--seed) 76%, white);
+    --color-brand-500: color-mix(in oklch, var(--seed) 90%, white);
+    --color-brand-600: var(--seed);
+    --color-brand-700: color-mix(in oklch, var(--seed) 82%, black);
+    --color-brand-800: color-mix(in oklch, var(--seed) 66%, black);
+    --color-brand-900: color-mix(in oklch, var(--seed) 52%, black);
+    --color-brand-950: color-mix(in oklch, var(--seed) 30%, black);
+    --br: light-dark(var(--color-brand-600), var(--color-brand-400));
+    --brs: light-dark(var(--color-brand-50), color-mix(in oklch, var(--seed) 20%, #0e1110));
+    --brt: light-dark(var(--color-brand-700), var(--color-brand-300));
+}
+
+/* Settings → Group colours off: group icons and artwork in neutral tones */
+html[data-group-colours-off] [data-group-tint] {
+    background-color: var(--color-surface-2) !important;
+    color: var(--color-subtle) !important;
+}

@@ -213,6 +213,7 @@ export function WorkflowArt({
         <div
             aria-hidden="true"
             data-workflow-art
+            data-group-tint
             className={cn(
                 'relative isolate grid shrink-0 place-items-center overflow-hidden rounded-lg',
                 workflowArtSizes[size],

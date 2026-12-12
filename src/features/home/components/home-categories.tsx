@@ -37,6 +37,7 @@ export function HomeCategories() {
                             className="group grid h-full content-start gap-1 rounded-xl border border-line bg-surface p-3.5 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand"
                         >
                             <span
+                                data-group-tint
                                 className={cn(
                                     'nudge mb-1.5 grid size-9 place-items-center rounded-lg',
                                     categoryArt[group.id]?.color ?? 'bg-surface-2 text-subtle',

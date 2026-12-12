@@ -106,12 +106,34 @@ export const SETTINGS = [
         fallback: true,
     },
     {
+        id: 'accent',
+        cat: 'appearance',
+        name: 'Accent colour',
+        about: 'Buttons, selections and focus rings.',
+        choices: choices(
+            ['green', 'Green'],
+            ['blue', 'Blue'],
+            ['violet', 'Violet'],
+            ['pink', 'Pink'],
+            ['orange', 'Orange'],
+            ['amber', 'Amber'],
+        ),
+        fallback: 'green',
+    },
+    {
         id: 'ui-size',
         cat: 'appearance',
         name: 'Interface size',
         about: 'Text and controls everywhere, without the browser’s zoom.',
         choices: choices(['90', '90%'], ['100', '100%'], ['110', '110%'], ['125', '125%']),
         fallback: '100',
+    },
+    {
+        id: 'group-colours',
+        cat: 'appearance',
+        name: 'Group colours',
+        about: 'Each group’s own colour on its icons, on Home and in search.',
+        fallback: true,
     },
     {
         id: 'contrast',
@@ -231,6 +253,8 @@ export function useApplySettings(pathname: string) {
     const [font] = useSetting('editor-font');
     const [lineHeight] = useSetting('editor-line-height');
     const [ligatures] = useSetting('editor-ligatures');
+    const [accent] = useSetting('accent');
+    const [groupColours] = useSetting('group-colours');
     useEffect(() => {
         const root = document.documentElement;
         root.style.fontSize = size === '100' ? '' : `${size}%`;
@@ -244,7 +268,10 @@ export function useApplySettings(pathname: string) {
             LINE_HEIGHT[lineHeight as keyof typeof LINE_HEIGHT] ?? LINE_HEIGHT.normal,
         );
         root.style.setProperty('--editor-liga', ligatures ? 'normal' : 'none');
-    }, [size, contrast, font, lineHeight, ligatures]);
+        if (accent === 'green') root.removeAttribute('data-accent');
+        else root.setAttribute('data-accent', accent);
+        root.toggleAttribute('data-group-colours-off', !groupColours);
+    }, [size, contrast, font, lineHeight, ligatures, accent, groupColours]);
     // A visit that starts anywhere but Home never redirects later (Home's own check runs first)
     useEffect(() => {
         if (pathname !== '/') markStarted();
