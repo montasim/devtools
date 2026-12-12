@@ -1356,3 +1356,16 @@ textarea.has-hl::selection {
         transform: translateY(-2px);
     }
 }
+
+/* Settings → Editors → Show whitespace: faint · for spaces, → over tabs (same widths as the text) */
+.editor-hl .ws {
+    opacity: 0.35;
+}
+.editor-hl .ws-tab {
+    position: relative;
+}
+.editor-hl .ws-tab::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+}
