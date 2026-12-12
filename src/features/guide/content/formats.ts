@@ -430,7 +430,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Write your code',
-                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code. On wide screens the Explorer on the left lists the same three files, and the minimap beside the editor shows the whole file: select a spot in it to jump there.',
+                body: 'Type or paste on the left, or drop a file into Playground. In Live editor, switch between HTML, CSS and JavaScript in the bar at the top; a dot marks the tabs that have code. On wide screens the Explorer on the left lists the same three files, Libraries adds a script or stylesheet from a CDN (an https address) to the top of the HTML, and Outline lists the open file’s names: select one to put the caret there. The header shows the file and the name the caret is in; the minimap beside the editor shows the whole file: select a spot in it to jump there. The layout switch at the right of the bar shows code and preview, code only or preview only, and the status bar shows the caret’s line and column.',
             },
             {
                 title: 'Watch the preview',

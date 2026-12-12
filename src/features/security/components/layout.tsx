@@ -24,6 +24,12 @@ export const SPLIT =
     'flex h-full min-h-[360px] flex-col *:min-h-[320px] *:flex-1 *:first:flex-none @min-[70rem]/workspace:grid @min-[70rem]/workspace:grid-cols-2' +
     FLUSH;
 
+/** Code and preview: the code side wider (it holds the explorer and minimap), as in the spec. */
+export const CODE_SPLIT = SPLIT.replace(
+    '@min-[70rem]/workspace:grid-cols-2',
+    '@min-[70rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+);
+
 /**
  * For builders where every tap changes the result (cron): on narrow screens both cards share the
  * window, the builder scrolling inside its card, so the result stays in view.

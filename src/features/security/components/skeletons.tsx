@@ -81,6 +81,7 @@ import {
     WORKSPACE_DROP_ZONE,
     FILE_WORKSPACE,
     PICKER_SPLIT,
+    CODE_SPLIT,
     SPLIT,
 } from './layout';
 import { WorkProgress } from './work-progress';
@@ -2434,13 +2435,30 @@ function utilitySkeleton(task: TaskId): ReactNode {
                             <Btn w={78} />
                             <Check w={88} />
                             {task === 'web-live' && <Btn w={196} />}
-                            <span className="ml-auto">
+                            <span className="ml-auto flex items-center gap-2">
+                                <Btn w={96} />
                                 <SplitBtn />
                             </span>
                         </>
                     }
+                    split={CODE_SPLIT}
                 >
-                    <Editor titleW={task === 'web-live' ? 80 : 64} lines={[]} />
+                    {/* Explorer (Live editor, from lg) | editor | minimap (from md) */}
+                    <div className="flex min-h-0 min-w-0">
+                        {task === 'web-live' && (
+                            <div className="hidden w-44 shrink-0 flex-col gap-3 border-r border-line p-3 lg:flex">
+                                <Bone w={56} h={8} />
+                                {[72, 64, 60].map((w) => (
+                                    <Bone key={w} w={w} h={10} />
+                                ))}
+                                <Bone w={56} h={8} />
+                                <Bone w={90} h={10} />
+                                <Bone w={56} h={8} />
+                            </div>
+                        )}
+                        <Editor titleW={task === 'web-live' ? 80 : 64} lines={[]} />
+                        <div className="hidden w-16 shrink-0 border-l border-line md:block" />
+                    </div>
                     <PanelShell titleW={56}>
                         <EmptyState />
                     </PanelShell>

@@ -1,5 +1,11 @@
 import { PaneClearButton } from '@/features/json/components/editor-panel';
-import { PlayIcon, RefreshIcon } from '@hugeicons/core-free-icons';
+import {
+    ComputerIcon,
+    LayoutTwoColumnIcon,
+    PlayIcon,
+    RefreshIcon,
+    SourceCodeIcon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -11,10 +17,23 @@ import type { Operation } from '@/features/security/components/security-workspac
 import { cn } from '@/lib/utils';
 import { Segmented } from '@/components/ui/segmented';
 import { StatusSpacer } from '@/components/workspace/mode';
+import { CODE_SPLIT } from '@/features/security/components/layout';
 import { SplitMode, StatusNote, utf8Size } from '@/features/security/components/split-mode';
 
 import { usePreference } from '../preferences';
-import { Explorer, WithMinimap } from './code-chrome';
+import {
+    AddLibrary,
+    type Caret,
+    Explorer,
+    ExplorerSection,
+    libraryTag,
+    outline,
+    OutlineList,
+    WithMinimap,
+} from './code-chrome';
+
+/** One pane filling the work area (Code only, Preview only). */
+const ONE = 'flex h-full min-h-[360px] flex-col *:min-h-0 *:flex-1';
 
 /** Sends console output and errors from the frame to this page (the frame has no other way out). */
 const CONSOLE_BRIDGE = `<script>(()=>{const send=(level,args)=>{try{parent.postMessage({playground:1,level,text:args.map(a=>{try{return typeof a==='string'?a:JSON.stringify(a)}catch{return String(a)}}).join(' ')},'*')}catch{}};for(const level of ['log','info','warn','error']){const orig=console[level];console[level]=(...a)=>{send(level,a);orig.apply(console,a)}}addEventListener('error',e=>send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')]));addEventListener('unhandledrejection',e=>send('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)]));})()</script>`;
@@ -174,6 +193,7 @@ function CodeMode({
     source,
     editor,
     placeholder,
+    caret,
 }: {
     page: string;
     filename: string;
@@ -183,7 +203,13 @@ function CodeMode({
     source: string;
     editor: ReactNode;
     placeholder: ReactNode;
+    /** Where the caret is in the open file, for the status bar. */
+    caret?: Caret;
 }) {
+    const [layout, setLayout] = usePreference<'both' | 'code' | 'preview'>(
+        'playground.layout',
+        'both',
+    );
     const frame = useRef<HTMLIFrameElement>(null);
     const run = usePreview(page, frame);
     const errors = run.lines.filter((line) => line.level === 'error').length;
@@ -191,6 +217,7 @@ function CodeMode({
     const lineCount = source ? source.split('\n').length : 0;
     return (
         <SplitMode
+            split={layout === 'both' ? CODE_SPLIT : ONE}
             options={
                 <>
                     <Button variant="primary" size="sm" className="px-3" onClick={run.rerun}>
@@ -205,7 +232,31 @@ function CodeMode({
                         Run as I type
                     </label>
                     {tabs}
-                    <span className="ml-auto">
+                    <span className="ml-auto flex items-center gap-2">
+                        <Segmented
+                            variant="spec"
+                            ariaLabel="Layout"
+                            className="shrink-0"
+                            value={layout}
+                            onChange={setLayout}
+                            items={[
+                                {
+                                    value: 'both',
+                                    label: <HugeiconsIcon icon={LayoutTwoColumnIcon} size={15} />,
+                                    title: 'Code and preview',
+                                },
+                                {
+                                    value: 'code',
+                                    label: <HugeiconsIcon icon={SourceCodeIcon} size={15} />,
+                                    title: 'Code only',
+                                },
+                                {
+                                    value: 'preview',
+                                    label: <HugeiconsIcon icon={ComputerIcon} size={15} />,
+                                    title: 'Preview only',
+                                },
+                            ]}
+                        />
                         <DownloadAction
                             text={page}
                             file={filename}
@@ -234,6 +285,11 @@ function CodeMode({
                         </span>
                     )}
                     <StatusSpacer />
+                    {caret && (
+                        <span>
+                            Ln {caret.line}, Col {caret.col}
+                        </span>
+                    )}
                     <span>{language}</span>
                     <span>
                         {lineCount} {lineCount === 1 ? 'line' : 'lines'}
@@ -242,8 +298,8 @@ function CodeMode({
                 </>
             }
         >
-            {editor}
-            {empty ? placeholder : <Preview run={run} frame={frame} />}
+            {layout !== 'preview' && editor}
+            {layout !== 'code' && (empty ? placeholder : <Preview run={run} frame={frame} />)}
         </SplitMode>
     );
 }
@@ -258,6 +314,7 @@ function usePublishPage(operation: Operation, page: string, empty: boolean) {
 
 function SinglePage({ operation }: { operation: Operation }) {
     const [page, setPage] = usePreference('playground.page', '');
+    const [caret, setCaret] = useState<Caret>();
     usePublishPage(operation, page, !page.trim());
     return (
         <CodeMode
@@ -266,8 +323,9 @@ function SinglePage({ operation }: { operation: Operation }) {
             empty={!page.trim()}
             language="HTML"
             source={page}
+            caret={caret}
             editor={
-                <WithMinimap text={page}>
+                <WithMinimap text={page} onCaret={setCaret}>
                     <TextPane
                         title="Your page"
                         text={page}
@@ -306,6 +364,12 @@ function LiveEditor({ operation }: { operation: Operation }) {
     const empty = !html.trim() && !css.trim() && !js.trim();
     const page = useMemo(() => compose(html, css, js), [css, html, js]);
     const label = FILES.find((f) => f.value === file)!.label;
+    const [caret, setCaret] = useState<Caret>();
+    const [jump, setJump] = useState<{ line: number }>();
+    const symbols = useMemo(() => outline(value, file), [value, file]);
+    const fileName = { html: 'index.html', css: 'style.css', js: 'script.js' }[file];
+    // The breadcrumb: the last name at or above the caret
+    const here = caret && symbols.filter((symbol) => symbol.line <= caret.line).at(-1);
     usePublishPage(operation, page, empty);
     return (
         <CodeMode
@@ -314,6 +378,7 @@ function LiveEditor({ operation }: { operation: Operation }) {
             empty={empty}
             language={label}
             source={value}
+            caret={caret}
             tabs={
                 <Segmented
                     variant="spec"
@@ -363,10 +428,28 @@ function LiveEditor({ operation }: { operation: Operation }) {
                                 tone: 'bg-yellow-400',
                             },
                         ]}
-                    />
-                    <WithMinimap text={value}>
+                    >
+                        <ExplorerSection title="Libraries">
+                            <AddLibrary onAdd={(url) => setHtml(libraryTag(url) + '\n' + html)} />
+                        </ExplorerSection>
+                        <ExplorerSection title="Outline">
+                            <OutlineList symbols={symbols} onJump={(line) => setJump({ line })} />
+                        </ExplorerSection>
+                    </Explorer>
+                    <WithMinimap text={value} onCaret={setCaret} jump={jump}>
                         <TextPane
                             title={`Your ${label}`}
+                            heading={
+                                <h2 className="mr-auto min-w-0 truncate text-sm font-semibold">
+                                    {fileName}
+                                    {here && (
+                                        <span className="font-normal text-subtle">
+                                            {' › '}
+                                            {here.name}
+                                        </span>
+                                    )}
+                                </h2>
+                            }
                             text={value}
                             setText={setValue}
                             placeholder={
