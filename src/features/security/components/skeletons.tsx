@@ -3359,33 +3359,36 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 hint={['zip-create', 'file-rename', 'file-duplicates'].includes(task)}
             />
         );
+        // Before a file is chosen: the two panes and the status bar (the strip comes with a list)
         return (
-            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
-                <PanelShell
-                    titleW={73}
-                    actions={
-                        <>
-                            {folderTask(task) && <Btn w={101} />}
-                            <IconBtn />
-                        </>
-                    }
-                >
-                    <div className="grid gap-2 p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(14rem,100%),1fr))]">
-                        {drop}
-                        {task === 'file-compare' && drop}
-                    </div>
-                </PanelShell>
-                <PanelShell
-                    titleW={
-                        task.startsWith('zip-') && task !== 'zip-create'
-                            ? 108
-                            : task === 'file-rename'
-                              ? 101
-                              : 42
-                    }
-                >
-                    <EmptyState lines={1} />
-                </PanelShell>
+            <div className="sec-skeleton h-full" aria-label={label}>
+                <SplitModeSkeleton split={EVEN_SPLIT}>
+                    <PanelShell
+                        titleW={73}
+                        actions={
+                            <>
+                                {folderTask(task) && <Btn w={101} />}
+                                <IconBtn />
+                            </>
+                        }
+                    >
+                        <div className="grid gap-2 p-4 sm:grid-cols-[repeat(auto-fit,minmax(min(14rem,100%),1fr))]">
+                            {drop}
+                            {task === 'file-compare' && drop}
+                        </div>
+                    </PanelShell>
+                    <PanelShell
+                        titleW={
+                            task.startsWith('zip-') && task !== 'zip-create'
+                                ? 108
+                                : task === 'file-rename'
+                                  ? 101
+                                  : 42
+                        }
+                    >
+                        <EmptyState lines={1} />
+                    </PanelShell>
+                </SplitModeSkeleton>
             </div>
         );
     }

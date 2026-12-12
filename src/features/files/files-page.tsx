@@ -9,7 +9,9 @@ import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import { FILE_TYPE_COUNT, inspectLocalFile } from '@/features/security/local-file';
 import { downloadFile } from '@/features/security/components/local-file-page';
-import { Bar, EVEN_SPLIT, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { EVEN_SPLIT, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { SplitMode, StatusNote } from '@/features/security/components/split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 import { ToolError } from '@/features/security/components/security-results';
 import { Empty, Motion, Panel, SplitDownload } from '@/features/security/components/security-ui';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
@@ -438,6 +440,69 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
     }
 
     const image = imageBatchTask(task);
+    // The spec's file manager: filter and Extract selected in the strip, counts in the status bar
+    const strip = (archive || rows.length > 3) && (
+        <>
+            <Input
+                type="search"
+                aria-label="Filter results"
+                placeholder={archive ? 'Filter files' : 'Filter results'}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="h-8 w-56"
+            />
+            {task === 'zip-extract' && (
+                <span className="ml-auto flex items-center gap-2">
+                    {selected.size > 0 && <span>{selected.size} selected</span>}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy || !selected.size}
+                        onClick={() => extract([...selected])}
+                    >
+                        Extract selected
+                    </Button>
+                </span>
+            )}
+        </>
+    );
+    const folders = archive?.entries.filter((entry) => entry.directory).length ?? 0;
+    const selectedBytes = archive
+        ? [...selected].reduce((bytes, index) => bytes + (archive.entries[index]?.size ?? 0), 0)
+        : 0;
+    const chosenBytes = sources.reduce((bytes, source) => bytes + source.file.size, 0);
+    const status = (
+        <>
+            {error || pathError ? (
+                <StatusNote tone="err">{error || pathError}</StatusNote>
+            ) : busy ? (
+                <StatusNote>Working on this device</StatusNote>
+            ) : archive ? (
+                <StatusNote tone="ok">
+                    {archive.entries.length - folders} files · {folders} folders
+                </StatusNote>
+            ) : result ? (
+                <StatusNote tone="ok">Done</StatusNote>
+            ) : (
+                <StatusNote>
+                    {sources.length ? 'Ready to run' : 'Choose files; nothing is uploaded'}
+                </StatusNote>
+            )}
+            {selected.size > 0 && (
+                <span>
+                    {selected.size} selected · {sizeLabel(selectedBytes)}
+                </span>
+            )}
+            {needle && archive && <span>{archiveRows.length} shown</span>}
+            <StatusSpacer />
+            {sources.length > 0 && (
+                <span>
+                    {sources.length} {sources.length === 1 ? 'file' : 'files'} ·{' '}
+                    {sizeLabel(chosenBytes)}
+                </span>
+            )}
+        </>
+    );
     const renderResult = (
         importButton?: ReactNode,
         source?: ReactNode,
@@ -486,32 +551,6 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                     message={error || pathError}
                     onRetry={error && !pathError ? () => run() : undefined}
                 />
-            )}
-            {(archive || rows.length > 3) && (
-                <Bar
-                    actions={
-                        task === 'zip-extract' ? (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={busy || !selected.size}
-                                onClick={() => extract([...selected])}
-                            >
-                                Extract selected
-                                {selected.size ? ' (' + selected.size + ')' : ''}
-                            </Button>
-                        ) : undefined
-                    }
-                >
-                    <Input
-                        type="search"
-                        aria-label="Filter results"
-                        placeholder={archive ? 'Filter entries' : 'Filter results'}
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        className="w-52 max-w-full"
-                    />
-                </Bar>
             )}
             {source}
             {image && !sources.length ? null : busy ? (
@@ -668,6 +707,24 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
                     setSources([]);
                 }}
             />
+        );
+    if (!image)
+        return (
+            <SplitMode split={EVEN_SPLIT} options={strip || undefined} status={status}>
+                <FileInput
+                    task={task}
+                    sources={sources}
+                    onAdd={add}
+                    onError={setError}
+                    onRemove={(index) => {
+                        const next = sources.filter((_, current) => current !== index);
+                        invalidate();
+                        setSources(next);
+                        if (auto && enough(next)) run(next);
+                    }}
+                />
+                {renderResult()}
+            </SplitMode>
         );
     return (
         <div className={image ? FILE_WORKSPACE : EVEN_SPLIT} data-enter-group>

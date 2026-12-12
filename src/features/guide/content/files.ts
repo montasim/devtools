@@ -33,8 +33,8 @@ const details: Record<
         ],
     },
     'zip-extract': {
-        action: 'Choose your ZIP. Its entries are listed right away; filter them by name if needed.',
-        use: 'Extract one file or select several and choose Extract selected. Use Download to save the result.',
+        action: 'Choose your ZIP. Its entries are listed right away; filter them by name in the bar at the top if needed.',
+        use: 'Extract one file, or select several and choose Extract selected at the right of the bar. The status bar counts files, folders and what you selected. Use Download to save the result.',
         settings: [
             [
                 'Filter results',
