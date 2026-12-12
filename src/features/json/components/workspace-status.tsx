@@ -33,6 +33,8 @@ export function workspaceStatus(ws: WorkspaceModel) {
         const added = count('added');
         if (removed) parts.push(`${removed.toLocaleString()} removed`);
         if (added) parts.push(`${added.toLocaleString()} added`);
+        const changed = count('changed');
+        if (changed) parts.push(`${changed.toLocaleString()} changed`);
         parts.push(view.changes.length ? plural(view.changes.length, 'change') : 'No changes');
     } else if (ws.text) {
         const copy = outcome.status === 'ok' ? (outcome.result.copy ?? undefined) : undefined;

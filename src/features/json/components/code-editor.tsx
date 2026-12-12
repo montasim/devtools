@@ -65,6 +65,12 @@ export const editorColour = (input: InputKind): EditorColour =>
 
 export type LineMark = 'changed' | 'added' | 'removed' | 'err';
 
+const TINT = {
+    removed: 'bg-red-500/10',
+    added: 'bg-emerald-500/10',
+    changed: 'bg-amber-500/10',
+};
+
 export interface CodeEditorHandle {
     /** Scroll to a line and select it so the eye lands on it. */
     revealLine: (line: number, col?: number) => void;
@@ -157,6 +163,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     const [currentLine] = useSetting('editor-current-line');
     const [keyMode] = useSetting('editor-keys');
     const band = useRef<HTMLDivElement>(null);
+    const tints = useRef<HTMLDivElement>(null);
     const vim = useRef<VimState>({ normal: false, pending: '' });
     const [normalMode, setNormalMode] = useState(false);
     const html = useMemo(
@@ -182,6 +189,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
             layer.current.scrollLeft = el.scrollLeft;
         }
         if (gutter.current) gutter.current.scrollTop = el.scrollTop;
+        if (tints.current) tints.current.style.transform = `translateY(${-el.scrollTop}px)`;
         placeBand();
     };
     /** The current-line band follows the caret's line (not drawn while wrapping, where a line can span rows). */
@@ -268,6 +276,28 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
                 <label htmlFor={id} className="sr-only">
                     {label}
                 </label>
+                {/* Compare: whole lines tinted by what changed (the gutter keeps the marks) */}
+                {!wrap && marks && (
+                    <div
+                        ref={tints}
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 top-0"
+                    >
+                        {[...marks].map(
+                            ([line, mark]) =>
+                                mark !== 'err' && (
+                                    <div
+                                        key={line}
+                                        className={cn('absolute inset-x-0', TINT[mark])}
+                                        style={{
+                                            top: `calc(12px + ${line - 1} * var(--editor-lh, 1.5rem))`,
+                                            height: 'var(--editor-lh, 1.5rem)',
+                                        }}
+                                    />
+                                ),
+                        )}
+                    </div>
+                )}
                 <textarea
                     ref={ta}
                     id={id}

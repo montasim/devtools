@@ -93,7 +93,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both versions with the lines that differ tinted. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
+                about: 'List shows each difference with its path; Side by side shows both versions with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines',
@@ -158,7 +158,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
+                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines (Compare, Side by side)',
@@ -218,7 +218,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
+                about: 'List shows each difference with its path; Side by side shows both documents with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
         ],
         tips: [
@@ -259,7 +259,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference by name; Side by side shows both files with the lines that differ tinted. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
+                about: 'List shows each difference by name; Side by side shows both files with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Include the values (Save, Share)',
@@ -320,7 +320,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 name: 'List · Side by side (Compare)',
-                about: 'List shows each difference with its path; Side by side shows both documents, formatted, with the lines that differ tinted. The ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
+                about: 'List shows each difference with its path; Side by side shows both documents, formatted, with the lines that differ tinted. The two inputs tint the same lines as you type (red removed, green added, amber changed), the status bar counts each kind, and the ↑ ↓ buttons in the bar step through the changes and say which one you are on.',
             },
             {
                 name: 'Wrap lines (Compare, Side by side)',
