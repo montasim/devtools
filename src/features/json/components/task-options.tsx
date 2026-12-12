@@ -4,7 +4,7 @@ import { InsertControls } from '@/features/data-tools/controls';
 import { FieldError } from '@/features/utilities/components/kit';
 import { cn } from '@/lib/utils';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
@@ -840,18 +840,34 @@ function DialectControl({
  * ↑ ↓ through the differences: each changed block in Side by side, each change in the list.
  * Reads the result on click, so it always walks what is on screen.
  */
+/** The diff's change marks, one stop per changed line (Side by side marks both columns). */
+function changeStops() {
+    const marks = [...document.querySelectorAll<HTMLElement>('#panes [data-diff]')];
+    return [
+        ...new Map(
+            marks
+                .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)
+                .map((el) => [el.dataset.diff, el]),
+        ).values(),
+    ];
+}
+
 function ChangeNav() {
     const [at, setAt] = useState<{ index: number; count: number }>();
+    // The count is there before stepping: recounted whenever the result's rows change
+    const [count, setCount] = useState(0);
+    useEffect(() => {
+        const recount = () => setCount(changeStops().length);
+        recount();
+        const observer = new MutationObserver(recount);
+        observer.observe(document.getElementById('panes') ?? document.body, {
+            childList: true,
+            subtree: true,
+        });
+        return () => observer.disconnect();
+    }, []);
     function go(step: number) {
-        const marks = [...document.querySelectorAll<HTMLElement>('#panes [data-diff]')];
-        // Side by side marks both columns: one stop per line, top to bottom
-        const stops = [
-            ...new Map(
-                marks
-                    .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)
-                    .map((el) => [el.dataset.diff, el]),
-            ).values(),
-        ];
+        const stops = changeStops();
         if (!stops.length) return setAt({ index: -1, count: 0 });
         const index =
             at && at.count === stops.length
@@ -870,7 +886,7 @@ function ChangeNav() {
         setAt({ index, count: stops.length });
     }
     return (
-        <span className="flex items-center gap-1">
+        <span className="ml-auto flex items-center gap-1">
             <Button
                 variant="ghost"
                 size="icon-sm"
@@ -882,11 +898,13 @@ function ChangeNav() {
             <Button variant="ghost" size="icon-sm" aria-label="Next change" onClick={() => go(1)}>
                 <HugeiconsIcon icon={ArrowDown01Icon} size={15} />
             </Button>
-            {at && (
-                <span aria-live="polite" className="text-xs tabular-nums">
-                    {at.count ? `Change ${at.index + 1} of ${at.count}` : 'No changes'}
-                </span>
-            )}
+            <span aria-live="polite" className="text-xs whitespace-nowrap tabular-nums">
+                {!count
+                    ? 'No changes'
+                    : at && at.count === count && at.index >= 0
+                      ? `Change ${at.index + 1} of ${count}`
+                      : `${count} ${count === 1 ? 'change' : 'changes'}`}
+            </span>
         </span>
     );
 }
