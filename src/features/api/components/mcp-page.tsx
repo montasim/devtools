@@ -148,6 +148,7 @@ export function McpPage() {
         : GROUPS;
     const shown = groups.reduce((count, group) => count + group.names.length, 0);
 
+    const [showTools, setShowTools] = useState(false);
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <div data-enter-group>
@@ -161,149 +162,188 @@ export function McpPage() {
                     ]}
                     art={<McpArt />}
                 />
-                <div className="grid grid-cols-1 gap-3 @5xl/workspace:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                    <Section title="1. Your API key" icon={Key01Icon}>
-                        <p className={muted}>
-                            The MCP server uses the same key as the REST API, with the same limit
-                            (300 calls a minute).{' '}
-                            <Link
-                                to="/api-keys"
-                                className="text-brand-700 hover:underline dark:text-brand-300"
-                            >
-                                Get a free key
-                            </Link>{' '}
-                            if you don’t have one.
-                        </p>
-                        <SecretField
-                            label="API key"
-                            value={key}
-                            onChange={setKey}
-                            placeholder="dtk_… (fills in the setup; not saved)"
-                        />
-                        <p className={muted}>
-                            The key stays on this page: it fills in the setup and is never saved.
-                            Test the connection sends it to this site’s MCP server only.
-                        </p>
-                    </Section>
-                    <Section title="2. Connect your assistant" icon={PlugSocketIcon}>
-                        <Chips label="Client" items={CLIENTS} value={client} onChange={setClient} />
-                        <div className="grid gap-2">
-                            <p className={muted}>{where}</p>
-                            <div className="relative rounded-lg border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
-                                <CopyChip
-                                    text={code}
-                                    what="Setup"
-                                    className="absolute top-2 right-2"
-                                />
-                                <pre className="p-3 pr-24 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-slate-800 dark:text-slate-200">
-                                    {code}
-                                </pre>
-                            </div>
+                <div className="grid grid-cols-1 items-start gap-3 @5xl/workspace:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <div className="grid gap-3">
+                        <Section title="1. Your API key" icon={Key01Icon}>
                             <p className={muted}>
-                                Server address: <code className="font-mono break-all">{url}</code>
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Button
-                                    size="sm"
-                                    disabled={!key.trim() || test === 'busy'}
-                                    onClick={() => {
-                                        setTest('busy');
-                                        void testConnection(url, key.trim()).then(setTest);
-                                    }}
+                                The MCP server uses the same key as the REST API, with the same
+                                limit (300 calls a minute).{' '}
+                                <Link
+                                    to="/api-keys"
+                                    className="text-brand-700 hover:underline dark:text-brand-300"
                                 >
-                                    Test the connection
-                                </Button>
-                                {test === 'busy' ? (
-                                    <span className={muted}>Asking the server for its tools…</span>
-                                ) : test ? (
-                                    <span
-                                        role="status"
-                                        className={cn(
-                                            'flex items-center gap-1.5 text-xs',
-                                            test.ok ? 'text-brand-ink' : 'text-danger',
-                                        )}
-                                    >
-                                        <HugeiconsIcon
-                                            icon={test.ok ? CheckmarkCircle02Icon : AlertCircleIcon}
-                                            size={14}
-                                        />
-                                        {test.text}
-                                    </span>
-                                ) : (
-                                    !key.trim() && (
-                                        <span className={muted}>Enter your key to test it.</span>
-                                    )
-                                )}
-                            </div>
-                        </div>
-                    </Section>
-                </div>
-                <section aria-labelledby="mcp-tools" className={cn(CARD, 'mt-3')}>
-                    <header className="flex min-h-11 flex-wrap items-center gap-2.5 border-b border-slate-200 px-4 py-[5px] dark:border-white/10">
-                        <div className="flex shrink-0 items-center gap-2.5">
-                            <IconTile icon={DashboardSquare01Icon} />
-                            <h2 id="mcp-tools" className="text-sm font-semibold">
-                                Tools{' '}
-                                <span aria-live="polite">
-                                    ({words.length ? `${shown} of ${COUNT}` : COUNT})
-                                </span>
-                            </h2>
-                        </div>
-                        <TextBox
-                            label="Search MCP tools"
-                            icon={Search01Icon}
-                            type="search"
-                            value={search}
-                            onChange={setSearch}
-                            placeholder="Search MCP tools"
-                            className="ml-auto max-w-64 basis-36 sm:w-64 sm:flex-none"
-                        />
-                        <Button
-                            size="sm"
-                            onClick={() =>
-                                saveFile(
-                                    JSON.stringify(
-                                        { tools: mcpToolDefinitions().map((t) => t.definition) },
-                                        null,
-                                        2,
-                                    ),
-                                    'tools.json',
-                                    'application/json',
-                                )
-                            }
-                        >
-                            <HugeiconsIcon icon={Download04Icon} />
-                            tools.json
-                        </Button>
-                    </header>
-                    {groups.length ? (
-                        <div className="gap-8 p-4 @2xl/workspace:columns-2 @6xl/workspace:columns-3">
-                            {groups.map((g) => (
-                                <div key={g.tool} className="mb-6 break-inside-avoid-column">
-                                    <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                                        {TOOLS[g.tool].name}
-                                    </h3>
-                                    <ul className="mt-1 grid gap-0.5">
-                                        {g.names.map((n) => (
-                                            <li key={n.name} className="text-sm" title={n.summary}>
-                                                <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
-                                                    {n.name}
-                                                </code>{' '}
-                                                <span className="text-slate-500 dark:text-slate-400">
-                                                    {n.summary}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    Get a free key
+                                </Link>{' '}
+                                if you don’t have one.
+                            </p>
+                            <SecretField
+                                label="API key"
+                                value={key}
+                                onChange={setKey}
+                                placeholder="dtk_… (fills in the setup; not saved)"
+                            />
+                            <p className={muted}>
+                                The key stays on this page: it fills in the setup and is never
+                                saved. Test the connection sends it to this site’s MCP server only.
+                            </p>
+                        </Section>
+                        <Section title="2. Connect your assistant" icon={PlugSocketIcon}>
+                            <Chips
+                                label="Client"
+                                items={CLIENTS}
+                                value={client}
+                                onChange={setClient}
+                            />
+                            <div className="grid gap-2">
+                                <p className={muted}>{where}</p>
+                                <div className="relative rounded-lg border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+                                    <CopyChip
+                                        text={code}
+                                        what="Setup"
+                                        className="absolute top-2 right-2"
+                                    />
+                                    <pre className="p-3 pr-24 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-slate-800 dark:text-slate-200">
+                                        {code}
+                                    </pre>
                                 </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <NoMatches title="No matching tools">
-                            Try a tool name or action, such as JSON, format, or checksum.
-                        </NoMatches>
-                    )}
-                </section>
+                                <p className={muted}>
+                                    Server address:{' '}
+                                    <code className="font-mono break-all">{url}</code>
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        disabled={!key.trim() || test === 'busy'}
+                                        onClick={() => {
+                                            setTest('busy');
+                                            void testConnection(url, key.trim()).then(setTest);
+                                        }}
+                                    >
+                                        Test the connection
+                                    </Button>
+                                    {test === 'busy' ? (
+                                        <span className={muted}>
+                                            Asking the server for its tools…
+                                        </span>
+                                    ) : test ? (
+                                        <span
+                                            role="status"
+                                            className={cn(
+                                                'flex items-center gap-1.5 text-xs',
+                                                test.ok ? 'text-brand-ink' : 'text-danger',
+                                            )}
+                                        >
+                                            <HugeiconsIcon
+                                                icon={
+                                                    test.ok
+                                                        ? CheckmarkCircle02Icon
+                                                        : AlertCircleIcon
+                                                }
+                                                size={14}
+                                            />
+                                            {test.text}
+                                        </span>
+                                    ) : (
+                                        !key.trim() && (
+                                            <span className={muted}>
+                                                Enter your key to test it.
+                                            </span>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        </Section>
+                    </div>
+                    {/* Phones: the list waits behind a link, so the setup comes first */}
+                    <Button
+                        size="sm"
+                        className={cn('sm:hidden', showTools && 'hidden')}
+                        onClick={() => setShowTools(true)}
+                    >
+                        See the {COUNT} tools
+                    </Button>
+                    <section
+                        aria-labelledby="mcp-tools"
+                        className={cn(
+                            CARD,
+                            'flex min-h-0 flex-col @5xl/workspace:sticky @5xl/workspace:top-0 @5xl/workspace:max-h-[calc(100dvh-8rem)]',
+                            !showTools && 'max-sm:hidden',
+                        )}
+                    >
+                        <header className="flex min-h-11 flex-wrap items-center gap-2.5 border-b border-slate-200 px-4 py-[5px] dark:border-white/10">
+                            <div className="flex shrink-0 items-center gap-2.5">
+                                <IconTile icon={DashboardSquare01Icon} />
+                                <h2 id="mcp-tools" className="text-sm font-semibold">
+                                    Tools{' '}
+                                    <span aria-live="polite">
+                                        ({words.length ? `${shown} of ${COUNT}` : COUNT})
+                                    </span>
+                                </h2>
+                            </div>
+                            <TextBox
+                                label="Search MCP tools"
+                                icon={Search01Icon}
+                                type="search"
+                                value={search}
+                                onChange={setSearch}
+                                placeholder="Search MCP tools"
+                                className="ml-auto max-w-64 basis-36 sm:w-64 sm:flex-none"
+                            />
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    saveFile(
+                                        JSON.stringify(
+                                            {
+                                                tools: mcpToolDefinitions().map(
+                                                    (t) => t.definition,
+                                                ),
+                                            },
+                                            null,
+                                            2,
+                                        ),
+                                        'tools.json',
+                                        'application/json',
+                                    )
+                                }
+                            >
+                                <HugeiconsIcon icon={Download04Icon} />
+                                tools.json
+                            </Button>
+                        </header>
+                        {groups.length ? (
+                            <div className="min-h-0 flex-1 gap-8 overflow-y-auto p-4 @2xl/workspace:columns-2 @5xl/workspace:columns-1 @[100rem]/workspace:columns-2">
+                                {groups.map((g) => (
+                                    <div key={g.tool} className="mb-6 break-inside-avoid-column">
+                                        <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                                            {TOOLS[g.tool].name}
+                                        </h3>
+                                        <ul className="mt-1 grid gap-0.5">
+                                            {g.names.map((n) => (
+                                                <li
+                                                    key={n.name}
+                                                    className="text-sm"
+                                                    title={n.summary}
+                                                >
+                                                    <code className="font-mono text-xs wrap-anywhere text-brand-700 dark:text-brand-300">
+                                                        {n.name}
+                                                    </code>{' '}
+                                                    <span className="text-slate-500 dark:text-slate-400">
+                                                        {n.summary}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <NoMatches title="No matching tools">
+                                Try a tool name or action, such as JSON, format, or checksum.
+                            </NoMatches>
+                        )}
+                    </section>
+                </div>
             </div>
         </main>
     );

@@ -7,7 +7,9 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
+
+import { Segmented } from '@/components/ui/segmented';
 
 import { type StatsModel, TOKEN_MODELS, totals, useModelStats } from '@/features/ai/model-stats';
 import { MODELS } from '@/features/ai/models';
@@ -38,6 +40,28 @@ const SLICES = [
 ];
 const OTHER = 'stroke-slate-400 bg-slate-400 dark:stroke-slate-500 dark:bg-slate-500';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_MS = 86_400_000;
+
+type Hour = readonly [number, { runs: number; tokens: number; ms: number }];
+const sumOf = (list: readonly Hour[]) =>
+    list.reduce(
+        (t, [, b]) => ({ runs: t.runs + b.runs, tokens: t.tokens + b.tokens, ms: t.ms + b.ms }),
+        { runs: 0, tokens: 0, ms: 0 },
+    );
+
+/** The hour of the week with the most runs, as "Tue 14:00". */
+function busiestHour(list: readonly Hour[]) {
+    const slots = new Map<number, number>();
+    for (const [h, b] of list) {
+        const d = new Date(h);
+        const slot = d.getDay() * 24 + d.getHours();
+        slots.set(slot, (slots.get(slot) ?? 0) + b.runs);
+    }
+    const [slot] = [...slots].sort((a, b) => b[1] - a[1])[0] ?? [];
+    return slot == null
+        ? ''
+        : `${DAYS[Math.floor(slot / 24)]} ${String(slot % 24).padStart(2, '0')}:00`;
+}
 
 export const statsModelName = (id: StatsModel) =>
     id === 'search' ? 'Search by meaning' : MODELS[id].name;
@@ -50,7 +74,7 @@ const seconds = (ms: number) =>
           ? `${(ms / 1000).toFixed(1)} s`
           : `${(ms / 60_000).toFixed(1)} min`;
 
-function Hero({ model }: { model: StatsModel }) {
+function Hero({ model, details }: { model: StatsModel; details?: ReactNode }) {
     return (
         <PageHero
             eyebrow={
@@ -63,6 +87,7 @@ function Hero({ model }: { model: StatsModel }) {
                 </Link>
             }
             title={statsModelName(model)}
+            details={details}
             lede={`${credit(model)} · how often it runs, for how long and where. Tokens are the pieces of text a text model reads or writes. Counted on this device only; what you typed is never kept.`}
             art={<EmptyArt icon={MODEL_ICONS[model]} />}
         />
@@ -74,22 +99,54 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
     const stats = useModelStats((s) => s.models[model]);
     const [now] = useState(() => Date.now());
     const tokens = TOKEN_MODELS.includes(model);
-    const t = totals(stats);
-    const hours = Object.entries(stats?.hours ?? {}).map(([h, b]) => [+h, b] as const);
+    const [period, setPeriod] = useState<'7' | '30' | 'all'>('30');
+    const allHours = Object.entries(stats?.hours ?? {}).map(([h, b]) => [+h, b] as const);
+    // The period's hours, and the same length before it for the change
+    const span = period === 'all' ? Infinity : +period * DAY_MS;
+    const hours = allHours.filter(([h]) => now - h < span);
+    const before = allHours.filter(([h]) => now - h >= span && now - h < 2 * span);
+    const t = sumOf(hours);
+    const p = sumOf(before);
+    const change = (a: number, b: number) =>
+        period === 'all' || !b
+            ? ''
+            : ` · ${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}% on the ${period === '7' ? 'week' : '30 days'} before`;
+    const busiest = busiestHour(hours);
     const measure = (b: { runs: number; tokens: number }) => (tokens ? b.tokens : b.runs);
     const unit = tokens ? 'token' : 'run';
     const daily = byDay(hours.map(([h, b]) => [h, measure(b)] as const));
+    const all = totals(stats);
+    const dailyAll = byDay(allHours.map(([h, b]) => [h, measure(b)] as const));
 
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-x-clip overflow-y-auto">
             <div data-enter-group className="space-y-3">
-                <Hero model={model} />
+                <Hero
+                    model={model}
+                    details={
+                        <Segmented
+                            ariaLabel="Period"
+                            value={period}
+                            onChange={setPeriod}
+                            items={[
+                                { value: '7', label: '7 days' },
+                                { value: '30', label: '30 days' },
+                                { value: 'all', label: 'All time' },
+                            ]}
+                            className="sm:ml-auto"
+                        />
+                    }
+                />
                 <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="At a glance">
                     <Stat
                         icon={PlayIcon}
                         label="Runs"
                         value={t.runs.toLocaleString()}
-                        sub={stats ? `Last used ${ago(stats.last)}` : 'Not used yet'}
+                        sub={
+                            stats
+                                ? `Last used ${ago(stats.last)}${change(t.runs, p.runs)}`
+                                : 'Not used yet'
+                        }
                     />
                     <Stat
                         icon={TextIcon}
@@ -107,7 +164,7 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                         icon={CpuIcon}
                         label="Time working"
                         value={seconds(t.ms)}
-                        sub="On this device’s processor"
+                        sub={busiest ? `Busiest: ${busiest}` : 'On this device’s processor'}
                     />
                     <Stat
                         icon={Clock01Icon}
@@ -133,14 +190,14 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                 </div>
                 <HourHeatMap hours={hours.map(([h, b]) => [h, measure(b)] as const)} unit={unit} />
                 <DayHeatMap
-                    counts={daily}
+                    counts={dailyAll}
                     now={now}
                     unit={unit}
                     title="All-time use"
                     total={
                         <b className="font-semibold text-slate-900 dark:text-white">
-                            {(tokens ? t.tokens : t.runs).toLocaleString()} {unit}
-                            {(tokens ? t.tokens : t.runs) === 1 ? '' : 's'}
+                            {(tokens ? all.tokens : all.runs).toLocaleString()} {unit}
+                            {(tokens ? all.tokens : all.runs) === 1 ? '' : 's'}
                         </b>
                     }
                 />
