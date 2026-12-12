@@ -38,6 +38,7 @@ import { activePairs, emptyPair, type Pair, PairEditor } from './kv-editor';
 import { type ResponseData, ResponseView, statusTone } from './response-view';
 import { urlError } from '@/lib/validate';
 import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { useVariables, VariablesSection } from './api-variables';
 import { StatusNote } from '@/features/security/components/split-mode';
 
 /** Requests sent in this tab, newest first: History in the inspector (never saved). */
@@ -68,6 +69,7 @@ function Request({ operation }: { operation: Operation }) {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [history, setHistory] = useState<Sent[]>([]);
+    const vars = useVariables();
     const remember = (status: number) =>
         setHistory((list) =>
             [{ method, url: url.trim(), status, at: Date.now() }, ...list].slice(0, 12),
@@ -91,7 +93,13 @@ function Request({ operation }: { operation: Operation }) {
     );
 
     const run = async (
-        req = { method, url: fullUrl, headers: allHeaders, body: sendsBody ? body : undefined },
+        // {{variables}} are filled in only here, for the request that goes out
+        req = {
+            method,
+            url: vars.fill(fullUrl),
+            headers: allHeaders.map(([k, v]) => [vars.fill(k), vars.fill(v)] as [string, string]),
+            body: sendsBody ? vars.fill(body) : undefined,
+        },
     ) => {
         if (!req.url) return;
         setBusy(true);
@@ -175,10 +183,10 @@ function Request({ operation }: { operation: Operation }) {
                 <TextBox
                     label="URL"
                     icon={Link01Icon}
-                    invalid={url.trim() ? urlError(url) || undefined : undefined}
+                    invalid={url.trim() ? urlError(vars.fill(url)) || undefined : undefined}
                     value={url}
                     onChange={setUrl}
-                    onEnter={() => !urlError(url) && !jsonError && void run()}
+                    onEnter={() => !urlError(vars.fill(url)) && !jsonError && void run()}
                     placeholder="https://api.example.com/v1/items"
                     mono
                     type="url"
@@ -212,8 +220,8 @@ function Request({ operation }: { operation: Operation }) {
                 variant="primary"
                 size="sm"
                 className="px-3"
-                disabled={busy || !!urlError(url) || !!jsonError}
-                title={urlError(url) || jsonError || undefined}
+                disabled={busy || !!urlError(vars.fill(url)) || !!jsonError}
+                title={urlError(vars.fill(url)) || jsonError || undefined}
                 onClick={() => void run()}
             >
                 <HugeiconsIcon icon={SentIcon} size={14} />
@@ -225,48 +233,51 @@ function Request({ operation }: { operation: Operation }) {
     return (
         <div data-enter-group className="flex h-full min-h-[420px] flex-col">
             <ModeLayout
-                sheet="History"
+                sheet="History and variables"
                 options={requestBar}
                 inspector={
-                    <InspectorSection title="History">
-                        {history.length ? (
-                            <ul className="grid">
-                                {history.map((h) => (
-                                    <li key={h.at}>
-                                        <button
-                                            type="button"
-                                            title="Open this request again"
-                                            onClick={() => {
-                                                setMethod(h.method as Method);
-                                                setUrl(h.url);
-                                            }}
-                                            className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-surface-2"
-                                        >
-                                            <span className="w-12 shrink-0 font-mono text-[11px] font-semibold">
-                                                {h.method}
-                                            </span>
-                                            <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
-                                                {h.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
-                                            </span>
-                                            <span
-                                                className={cn(
-                                                    'shrink-0 font-mono text-[11px]',
-                                                    statusTone(h.status),
-                                                )}
+                    <>
+                        <InspectorSection title="History">
+                            {history.length ? (
+                                <ul className="grid">
+                                    {history.map((h) => (
+                                        <li key={h.at}>
+                                            <button
+                                                type="button"
+                                                title="Open this request again"
+                                                onClick={() => {
+                                                    setMethod(h.method as Method);
+                                                    setUrl(h.url);
+                                                }}
+                                                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-surface-2"
                                             >
-                                                {h.status}
-                                            </span>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="m-0 text-subtle">
-                                Requests you send appear here; select one to open it again. Kept in
-                                this tab only, never saved.
-                            </p>
-                        )}
-                    </InspectorSection>
+                                                <span className="w-12 shrink-0 font-mono text-[11px] font-semibold">
+                                                    {h.method}
+                                                </span>
+                                                <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
+                                                    {h.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+                                                </span>
+                                                <span
+                                                    className={cn(
+                                                        'shrink-0 font-mono text-[11px]',
+                                                        statusTone(h.status),
+                                                    )}
+                                                >
+                                                    {h.status}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="m-0 text-subtle">
+                                    Requests you send appear here; select one to open it again. Kept
+                                    in this tab only, never saved.
+                                </p>
+                            )}
+                        </InspectorSection>
+                        <VariablesSection vars={vars} />
+                    </>
                 }
                 status={
                     <>

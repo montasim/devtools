@@ -95,7 +95,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the results',
-                body: 'Request shows the response on the right, and the status, time and when it was sent in the status bar. History on the right lists this tab’s requests; select one to open it again. Load test shows the average, p50 and p95 times and how the requests were spread.',
+                body: 'Request shows the response on the right, and the status, time and when it was sent in the status bar. History on the right lists this tab’s requests; select one to open it again. Variables on the right fill {{name}} in the URL, params, headers and body when you send; tick Secret to keep a value in this tab only. Load test shows the average, p50 and p95 times and how the requests were spread.',
             },
         ],
         settings: [
@@ -114,6 +114,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         ],
         tips: [
             'Tokens and passwords are never saved or shared with the result. History keeps only the method, address and status, and only in this tab.',
+            'Plain variables are kept with your request settings in this browser. Secret variables are never saved, shared or put in the cURL copy, which keeps the {{name}} as written.',
             'Only load test servers you own or have permission to test.',
         ],
     },
