@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { TaskId } from '@/features/json/tasks/registry';
@@ -46,6 +47,12 @@ type Sent = { method: string; url: string; status: number; at: number };
 
 type Method = (typeof METHODS)[number];
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
+const COMMON_METHODS: readonly Method[] = ['GET', 'POST', 'PUT', 'DELETE'];
+const MORE = 'More' as Method;
+const MORE_OPTIONS = [
+    { value: MORE, label: 'More' },
+    ...METHOD_OPTIONS.filter(({ value }) => !COMMON_METHODS.includes(value)),
+];
 
 /** Build a request; send it from the server (no CORS, public only) or from this browser (CORS applies). */
 function Request({ operation }: { operation: Operation }) {
@@ -173,13 +180,33 @@ function Request({ operation }: { operation: Operation }) {
     const requestBar = (
         <>
             <div data-guide="address" className="flex min-w-0 flex-1 items-center gap-2">
-                <BarSelect
-                    label="Method"
-                    hideLabel
+                {/* Phones: one menu; wider: the common four as a switch, the rest under More */}
+                <span className="sm:hidden">
+                    <BarSelect
+                        label="Method"
+                        hideLabel
+                        value={method}
+                        onChange={setMethod}
+                        options={METHOD_OPTIONS}
+                    />
+                </span>
+                <Segmented
+                    variant="spec"
+                    ariaLabel="Method"
+                    className="hidden shrink-0 sm:inline-flex"
                     value={method}
                     onChange={setMethod}
-                    options={METHOD_OPTIONS}
+                    items={COMMON_METHODS.map((m) => ({ value: m, label: m }))}
                 />
+                <span className="hidden sm:inline-flex">
+                    <BarSelect
+                        label="More methods"
+                        hideLabel
+                        value={COMMON_METHODS.includes(method) ? MORE : method}
+                        onChange={(value) => value !== MORE && setMethod(value)}
+                        options={MORE_OPTIONS}
+                    />
+                </span>
                 <TextBox
                     label="URL"
                     icon={Link01Icon}

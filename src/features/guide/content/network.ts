@@ -87,7 +87,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Request: build it',
-                body: 'Pick the method and type the URL in the bar at the top, then add params, headers, a body or auth on the left as needed. Press Send or Enter.',
+                body: 'Pick the method (GET, POST, PUT or DELETE in the switch; PATCH, HEAD and OPTIONS under More) and type the URL in the bar at the top, then add params, headers, a body or auth on the left as needed. Press Send or Enter.',
             },
             {
                 title: 'Load test: set it up',
