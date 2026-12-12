@@ -91,14 +91,23 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             { title: 'Enter Mermaid', body: 'Paste Mermaid source. Preview updates as you type.' },
             {
                 title: 'Draw a flowchart',
-                body: 'Switch Mode to Draw flowchart to add or remove nodes, change their labels and shapes, or connect two nodes.',
+                body: 'Choose Draw flowchart in the bar at the top. Add node is next to it; select a node or link to change its label, shape, line or arrow on the right, or drag from one node to another to connect them.',
             },
-            { title: 'Export', body: 'Copy SVG or download SVG, PNG, or the Mermaid source.' },
+            {
+                title: 'Export',
+                body: 'Copy SVG or download SVG, PNG, or the Mermaid source from the right of the bar. The status bar shows whether it rendered and how many nodes and links it has.',
+            },
         ],
         settings: [
-            { name: 'Mode', about: 'Preview renders Mermaid. Draw edits supported flowcharts.' },
+            {
+                name: 'Preview · Draw flowchart',
+                about: 'Preview renders Mermaid. Draw edits supported flowcharts.',
+            },
             { name: 'Theme', about: 'Set the preview colors.' },
-            { name: 'Zoom', about: 'Scale the preview.' },
+            {
+                name: 'Zoom',
+                about: 'Scale the preview with − and +, type a percentage, or press Fit for 100%.',
+            },
             { name: 'Direction', about: 'Choose the flowchart orientation.' },
             { name: 'Shape', about: 'Change the selected node shape.' },
         ],

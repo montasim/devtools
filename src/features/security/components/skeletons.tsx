@@ -3836,28 +3836,39 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             );
             break;
         case 'mermaid-render':
-            page = (
-                <div className={EVEN_SPLIT}>
-                    <Editor titleW={65} lines={[72, 51]} />
-                    <PanelShell
-                        titleW={105}
-                        settings={
+            // The diagram mode: Preview · Draw, theme and zoom in the strip, source | diagram,
+            // Diagram in the inspector, the status bar
+            return (
+                <div
+                    className="sec-skeleton flex h-full min-h-[420px] bg-surface"
+                    aria-label={label}
+                >
+                    <SplitModeSkeleton
+                        split={EVEN_SPLIT}
+                        strip={
                             <>
-                                <ToolSettingSkeleton
-                                    field={{ kind: 'choice', label: 'Mode', initial: 'Preview' }}
-                                />
-                                <ToolSettingSkeleton
-                                    field={{ kind: 'choice', label: 'Theme', initial: 'Light' }}
-                                />
-                                <Num label={45} w={80} />
+                                <Btn w={196} />
+                                <Select label={40} w={70} />
+                                <Btn w={140} quiet />
+                                <span className="ml-auto flex items-center gap-2">
+                                    <IconBtn />
+                                    <SplitBtn />
+                                </span>
                             </>
                         }
                     >
-                        <EmptyState lines={2} />
-                    </PanelShell>
+                        <Editor titleW={65} lines={[72, 51]} />
+                        <PanelShell titleW={58}>
+                            <EmptyState lines={2} />
+                        </PanelShell>
+                    </SplitModeSkeleton>
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={56} h={10} />
+                        <Bone h={8} className="w-full" />
+                        <Bone h={8} className="w-2/3" />
+                    </div>
                 </div>
             );
-            break;
         case 'image-metadata-clean':
         case 'video-clean':
             page = (
