@@ -123,6 +123,14 @@ export const listChats = async (): Promise<Chat[]> =>
         (a, b) => b.updated - a.updated,
     );
 
+/** Settings → Keep chats for: removes chats not touched for that many days (pinned ones stay). */
+export async function pruneChats(days: number) {
+    if (!days) return;
+    const cutoff = Date.now() - days * 86_400_000;
+    const old = (await listChats()).filter((c) => !c.pinned && c.updated < cutoff);
+    await Promise.all(old.map((c) => removeChat(c.id)));
+}
+
 export const saveChat = (chat: Chat) => chatRequest('readwrite', (store) => store.put(chat));
 
 export const HIDDEN = '[hidden]';

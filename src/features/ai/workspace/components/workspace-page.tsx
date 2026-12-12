@@ -71,6 +71,7 @@ import { cn } from '@/lib/utils';
 import {
     HIDDEN,
     listChats,
+    pruneChats,
     newChat,
     newId,
     removeChat,
@@ -80,6 +81,7 @@ import {
     type Message,
     type ReplyStats,
 } from '../chats';
+import { readSetting, useSetting } from '@/features/settings/app-settings';
 import { runSteps } from '../run';
 import {
     AttachmentTile,
@@ -181,6 +183,7 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     const field = useRef<HTMLTextAreaElement>(null);
     // Spoken words follow what was typed before listening, and grow as they are heard
     const typedBefore = useRef('');
+    const [voiceOn] = useSetting('ai-voice');
     const voice = useVoiceInput({
         onStart: () => {
             typedBefore.current = text.trim() ? text.trimEnd() + ' ' : '';
@@ -194,10 +197,12 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     useEffect(() => {
         void checkSearchModel({ warm: true });
         void checkRuntime();
-        void listChats().then((list) => {
-            store.current = list;
-            setChats(list);
-        });
+        void pruneChats(Number(readSetting('ai-keep-chats')))
+            .then(listChats)
+            .then((list) => {
+                store.current = list;
+                setChats(list);
+            });
         return () => work.current?.abort();
     }, []);
 
@@ -1145,8 +1150,8 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
                                     <HugeiconsIcon icon={PlusSignIcon} size={18} />
                                 </Button>
                                 <div className="flex items-center gap-2">
-                                    {ready && voice.meter()}
-                                    {ready && voice.button}
+                                    {ready && voiceOn && voice.meter()}
+                                    {ready && voiceOn && voice.button}
                                     {ready ? (
                                         <Button
                                             type="submit"

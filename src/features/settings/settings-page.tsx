@@ -78,6 +78,7 @@ import { TextBox } from '@/features/utilities/components/kit';
 import { usePreference, useUtilityPreferences } from '@/features/utilities/preferences';
 import { useThemeStore } from '@/stores/theme-store';
 import { type SettingCategory, type SettingDef, SETTINGS } from './app-settings';
+import { LibraryData, WorkWith } from './library-data';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.1.0';
 
@@ -154,6 +155,20 @@ const EXTRAS: Extra[] = [
         name: 'Learn from my choices',
         about: 'The AI workspace puts the tool you picked first next time a similar request comes.',
         render: () => <LearntPicks />,
+    },
+    {
+        id: 'work-with',
+        cat: 'ai-workspace',
+        name: 'Work with',
+        about: 'The assistants offered in Share and in right-click menus.',
+        render: () => <WorkWith />,
+    },
+    {
+        id: 'library-data',
+        cat: 'data',
+        name: 'Library',
+        about: 'Export your saved and recent items to a file, bring them back, or clear them.',
+        render: () => <LibraryData />,
     },
     {
         id: 'keep-data',
