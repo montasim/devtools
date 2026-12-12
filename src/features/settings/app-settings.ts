@@ -212,6 +212,21 @@ export const SETTINGS = [
         fallback: 'default',
     },
     {
+        id: 'model-ask',
+        cat: 'ai-models',
+        name: 'Ask before every download',
+        about: 'Models over 100 MB (the Translator) always ask first; this asks for every model.',
+        fallback: false,
+    },
+    {
+        id: 'model-unused',
+        cat: 'ai-models',
+        name: 'Remove models not used for',
+        about: 'Frees space; a tool downloads the model again when it needs it.',
+        choices: choices(['0', 'Never'], ['30', '30 days'], ['90', '90 days'], ['180', '180 days']),
+        fallback: '0',
+    },
+    {
         id: 'ai-decided',
         cat: 'ai-workspace',
         name: 'Show how it decided',
@@ -272,6 +287,14 @@ export function useApplySettings(pathname: string) {
         else root.setAttribute('data-accent', accent);
         root.toggleAttribute('data-group-colours-off', !groupColours);
     }, [size, contrast, font, lineHeight, ligatures, accent, groupColours]);
+    // Settings → Remove models not used for: once a visit, when the page is quiet
+    useEffect(() => {
+        const t = window.setTimeout(
+            () => void import('@/features/ai/models').then((m) => m.removeUnusedModels()),
+            15_000,
+        );
+        return () => window.clearTimeout(t);
+    }, []);
     // A visit that starts anywhere but Home never redirects later (Home's own check runs first)
     useEffect(() => {
         if (pathname !== '/') markStarted();

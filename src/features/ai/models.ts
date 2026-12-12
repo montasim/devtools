@@ -7,7 +7,9 @@ import {
     inCache,
     runtimeOnDevice,
 } from './model-cache';
-import { recordModelUse } from './model-stats';
+import { readSetting } from '@/features/settings/app-settings';
+
+import { recordModelUse, useModelStats } from './model-stats';
 import { MODEL_CACHE, RUNTIME_MB } from './runtime';
 import type { ModelStatus } from './semantic-search';
 
@@ -258,6 +260,15 @@ export function ensureModel(id: ModelId): Promise<void> {
     if (job) return job;
     const m = info(id);
     const wasHere = onDevice(useModels.getState().models[id].status);
+    // Settings → Ask before every download (big models ask in their own pages already)
+    if (
+        !wasHere &&
+        readSetting('model-ask') &&
+        !window.confirm(
+            `Download the ${m.name} model (${downloadMb(id)} MB)? It stays on this device.`,
+        )
+    )
+        return Promise.reject(new Error('The download was cancelled'));
     if (!wasHere) {
         void navigator.storage?.persist?.(); // so a low-disk clean-up doesn't silently drop it
         setModel(id, { status: 'downloading', progress: 0, error: undefined });
@@ -331,4 +342,21 @@ export async function removeModel(id: ModelId) {
         await refreshRuntime();
     }
     setModel(id, { status: 'absent', progress: 0, error: undefined });
+}
+
+/**
+ * Settings → Remove models not used for: removes the models on this device whose last use is older
+ * than that many days (a tool downloads them again when it needs them). Models never used are kept.
+ */
+export async function removeUnusedModels() {
+    const days = Number(readSetting('model-unused'));
+    if (!days) return;
+    const cutoff = Date.now() - days * 86_400_000;
+    const used = useModelStats.getState().models;
+    for (const id of Object.keys(MODELS) as ModelId[]) {
+        const last = used[id]?.last;
+        if (!last || last > cutoff) continue;
+        await checkModel(id);
+        if (onDevice(useModels.getState().models[id].status)) await removeModel(id);
+    }
 }
