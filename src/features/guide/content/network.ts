@@ -87,7 +87,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Request: build it',
-                body: 'Pick the method, type the URL, then add params, headers, a body or auth as needed. Press Send.',
+                body: 'Pick the method and type the URL in the bar at the top, then add params, headers, a body or auth on the left as needed. Press Send or Enter.',
             },
             {
                 title: 'Load test: set it up',
@@ -95,7 +95,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Read the results',
-                body: 'Request shows the status, time, body and headers. Load test shows the average, p50 and p95 times and how the requests were spread.',
+                body: 'Request shows the response on the right, and the status, time and when it was sent in the status bar. History on the right lists this tab’s requests; select one to open it again. Load test shows the average, p50 and p95 times and how the requests were spread.',
             },
         ],
         settings: [
@@ -113,7 +113,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
         ],
         tips: [
-            'Tokens and passwords are never saved or shared with the result.',
+            'Tokens and passwords are never saved or shared with the result. History keeps only the method, address and status, and only in this tab.',
             'Only load test servers you own or have permission to test.',
         ],
     },

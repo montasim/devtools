@@ -2631,43 +2631,50 @@ function networkSkeleton(task: TaskId): ReactNode {
     );
     switch (task) {
         case 'api-request':
-            return split(
-                0,
-                64,
-                <PanelShell
-                    titleW={56}
-                    actions={<IconBtn />}
-                    settings={
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                                <ToolSettingSkeleton
-                                    field={{ kind: 'choice', label: 'Method', initial: 'GET' }}
-                                />
-                                <BarField className="min-w-36 basis-auto sm:max-w-none" />
-                            </span>
-                            <span className="flex min-w-0 flex-wrap items-center gap-2">
-                                <ToolSettingSkeleton
-                                    field={{ kind: 'choice', label: 'Send via', initial: 'Server' }}
-                                />
-                            </span>
-                        </div>
-                    }
-                >
-                    <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
-                        {[60, 70, 44, 40].map((w) => (
-                            <span key={w} className="sk h-7 rounded-full" style={{ width: w }} />
-                        ))}
+            // The API client: request bar strip, Request | Response, History inspector, status
+            return (
+                <div className="sec-skeleton flex h-full min-h-[420px] bg-surface">
+                    <SplitModeSkeleton
+                        strip={
+                            <>
+                                <Select w={72} />
+                                <BarField className="max-w-none flex-1" />
+                                <Select label={52} w={92} />
+                                <IconBtn />
+                                <Btn w={64} />
+                            </>
+                        }
+                    >
+                        <PanelShell titleW={56}>
+                            <div className={cn('flex gap-1.5 border-b px-3 py-2', LINE)}>
+                                {[60, 70, 44, 40].map((w) => (
+                                    <span
+                                        key={w}
+                                        className="sk h-7 rounded-full"
+                                        style={{ width: w }}
+                                    />
+                                ))}
+                            </div>
+                            <div className="grid gap-1.5 p-3">
+                                <span className="flex items-center gap-1.5">
+                                    <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
+                                    <span className={cn('h-8 flex-1 rounded-md border', LINE)} />
+                                    <span
+                                        className={cn('h-8 flex-[1.4] rounded-md border', LINE)}
+                                    />
+                                </span>
+                            </div>
+                        </PanelShell>
+                        <PanelShell titleW={64}>
+                            <EmptyState />
+                        </PanelShell>
+                    </SplitModeSkeleton>
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={50} h={10} />
+                        <Bone h={8} className="w-full" />
+                        <Bone h={8} className="w-2/3" />
                     </div>
-                    <div className="grid gap-1.5 p-3">
-                        {[0, 1].map((i) => (
-                            <span key={i} className="flex items-center gap-1.5">
-                                <span className={cn('size-3.5 rounded-[4px] border', LINE)} />
-                                <span className={cn('h-8 flex-1 rounded-md border', LINE)} />
-                                <span className={cn('h-8 flex-[1.4] rounded-md border', LINE)} />
-                            </span>
-                        ))}
-                    </div>
-                </PanelShell>,
+                </div>
             );
         case 'api-load':
             return split(
