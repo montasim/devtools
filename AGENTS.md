@@ -5,6 +5,16 @@ Every item is required. A page is not done until **Definition of done** at the e
 
 Reuse what exists. Do not invent a new layout, button, state or animation when one below fits.
 
+## 0. The design spec
+
+- `design/spec/index.html` is the approved design: every page, workspace mode and state at desktop,
+  tablet and phone, light and dark. Pages look exactly like it; where it and a rule below disagree,
+  the spec wins. `design/spec/tool-ui-manifest.json` lists every tool's settings.
+- Open one frame at full size with `design/spec/index.html?shot=<page>,<d|t|p>,<state>,<light|dark>`.
+- The plan for building it is `docs/redesign-plan.md`.
+- UI is built from components and logic from functions: never draw the same thing twice, never
+  copy logic between a page, its REST API and MCP.
+
 ## 1. Register it (routing, catalogue, search)
 
 - **Registry** — `src/features/json/tasks/registry.ts` is the single source of truth:
@@ -31,6 +41,8 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 - **Sizes and spacing** (measure them in the browser):
     - action buttons are 32px (`Button variant="primary" size="sm"`, `CopyChip`, `DownloadButton`);
       dropdowns in bars are 32px (`BarSelect`); segmented switches are 32px;
+    - 40px only for a page's one main call to action, where the spec shows it (Home and Games
+      heroes, a game's start screen);
     - **8px between outlined buttons** (`gap-2`), the same as Save · Share in the task bar;
     - panel headers 44px; bars use `Bar` (settings wrap on the left, actions stay together on the
       right; on phones the actions get their own row);
@@ -73,6 +85,8 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
   (`SavedReport`).
 - Share: Link, Email and Work with AI all work (`emailText` is what Email and the AI tab send).
 - **Never put secrets in a save, share or email** — passwords, private keys, the checked password.
+  A JWT the user is decoding or has made is the tool's subject, not a secret: it is kept. The key
+  or secret that signs or verifies it is left out.
 - Search: ⌘K finds the tool and each of its tasks by name.
 
 ## 7. Guide
@@ -83,7 +97,8 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 - Pages with real setup (several settings that interact, a connection, a server) also get a tour:
   give those steps a `target` and put `data-guide="<target>"` on visible elements of the page. The
   tour starts from Guide → Take the tour; only the app tour starts by itself, once.
-- When you change a page's controls or labels, update its guide in the same change.
+- When you change a page's controls, labels or layout, update its guide (and its tour targets) in
+  the same change.
 
 ## 8. REST API
 
@@ -162,3 +177,5 @@ way to load it.
 - [ ] ⌘K finds the tool and each task.
 - [ ] Guide opens with the right content; a tour (if any) points at every step's control.
 - [ ] Download offers every format, and the files open.
+- [ ] `pnpm check:spec --grep <page>/` passes: the page matches its spec frames (1440 × 900,
+      820 × 1060, 390 × 844) in light and dark. Add the page to `design/spec/routes.json` first.
