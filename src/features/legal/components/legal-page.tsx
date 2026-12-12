@@ -1,10 +1,12 @@
 import { CAPPED_WIDTH } from '@/components/layout/page-width';
-import { Calendar03Icon, Clock01Icon, ListViewIcon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Clock01Icon, ListViewIcon, PrinterIcon } from '@hugeicons/core-free-icons';
+
+import { Button } from '@/components/ui/button';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { LibraryArt, PageHero } from '@/features/api/components/page-art';
+import { PageHero } from '@/features/api/components/page-art';
 
 import { useReadingTime } from '../hooks/use-reading-time';
 import { useReveal } from '../hooks/use-reveal';
@@ -73,8 +75,17 @@ function LegalHeading({ doc, readMinutes }: { doc: LegalDocument; readMinutes: n
             title={doc.title}
             lede={doc.description}
             ledeClassName="text-[13px] leading-5"
-            art={<LibraryArt />}
             className="mb-0"
+            eyebrow={
+                <Button
+                    size="sm"
+                    onClick={() => window.print()}
+                    className="float-right print:hidden"
+                >
+                    <HugeiconsIcon icon={PrinterIcon} />
+                    Print or save as PDF
+                </Button>
+            }
             details={
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1">
@@ -115,15 +126,38 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
             <ReadingProgress mainRef={mainRef} contentRef={contentRef} />
             <div className={CAPPED_WIDTH}>
                 <LegalHeading doc={doc} readMinutes={readMinutes} />
+                {doc.glance && (
+                    <section
+                        aria-label="At a glance"
+                        className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                    >
+                        {doc.glance.map((point) => (
+                            <a
+                                key={point.section}
+                                href={`#${point.section}`}
+                                onClick={(e) => onJump(e, point.section)}
+                                className="grid gap-1 rounded-xl border border-line bg-surface p-3.5 hover:border-line-strong"
+                            >
+                                <b className="text-sm font-semibold text-ink">{point.title}</b>
+                                <span className="text-[13px] text-subtle">{point.text}</span>
+                            </a>
+                        ))}
+                    </section>
+                )}
                 <div className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-                    <LegalToc sections={doc.sections} activeId={activeId} onJump={onJump} />
+                    <LegalToc
+                        kind={doc.kind}
+                        sections={doc.sections}
+                        activeId={activeId}
+                        onJump={onJump}
+                    />
                     <div
                         id="content"
                         ref={(el) => {
                             contentRef.current = el;
                             measureReading(el);
                         }}
-                        className="min-w-0 space-y-4"
+                        className="min-w-0 space-y-8"
                     >
                         {doc.sections.map((s, i) => (
                             <LegalSection key={s.id} section={s} number={i + 1} />

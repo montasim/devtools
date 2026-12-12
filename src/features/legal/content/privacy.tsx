@@ -3,7 +3,30 @@ import { Link } from '@tanstack/react-router';
 import type { LegalDocument } from '../types';
 
 export const privacyPolicy: LegalDocument = {
+    kind: 'privacy',
     title: 'Privacy Policy',
+    glance: [
+        {
+            title: 'Your files stay here',
+            text: 'Local tools work on your device; nothing leaves it unless you share, email or send it.',
+            section: 'introduction',
+        },
+        {
+            title: 'What reaches our server',
+            text: 'What you choose to share or shorten, and ordinary request data such as your IP address.',
+            section: 'how-we-use-information',
+        },
+        {
+            title: 'No app cookies',
+            text: 'Library, settings and drafts live in your browser’s storage, not in cookies.',
+            section: 'information-we-collect',
+        },
+        {
+            title: 'You can remove it all',
+            text: 'Stop your links, revoke keys and clear what this browser keeps.',
+            section: 'data-security',
+        },
+    ],
     description: 'What stays in your browser and what DevTools receives',
     lastUpdated: 'December 6, 2026',
     sections: [

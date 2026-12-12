@@ -14,9 +14,13 @@ export interface LegalSectionData {
 }
 
 export interface LegalDocument {
+    /** Which document: the Privacy | Terms switch and its address. */
+    kind: 'privacy' | 'terms';
     title: string;
     /** Intro under the title; also the page's meta description. */
     description: string;
     lastUpdated: string;
     sections: LegalSectionData[];
+    /** The plain-language summary first: each point links to its section. */
+    glance?: { title: string; text: string; section: string }[];
 }
