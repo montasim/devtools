@@ -73,7 +73,19 @@ const clockSettings = {
         },
     ],
     pomodoro: [
-        { name: 'Focus (min)', about: 'Set how long a focus session runs.' },
+        {
+            name: 'Focus · Short · Long',
+            about: 'The bar at the top: pick which phase the timer starts with, when it is stopped.',
+        },
+        { name: 'Sound', about: 'Ring when a phase ends.' },
+        {
+            name: 'Auto-start breaks',
+            about: 'When a focus round ends, start its break straight away.',
+        },
+        {
+            name: 'Focus (min)',
+            about: 'Under Lengths on the right: set how long a focus session runs.',
+        },
         { name: 'Short break (min)', about: 'Set the usual break after a focus session.' },
         { name: 'Long break (min)', about: 'Set the longer break after several focus sessions.' },
         {
@@ -124,7 +136,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         slug === 'countdown'
                             ? 'Select Set target to see the time remaining or elapsed since that date.'
                             : slug === 'pomodoro'
-                              ? 'Select Start or Resume. Pause, Reset, or Skip changes the current interval. The timer sounds at the end and prepares the next phase.'
+                              ? 'Select Start or Resume under the timer. Pause, Skip, or Reset changes the current interval. Today on the right counts your focus rounds and time; the status bar shows what comes next.'
                               : random
                                 ? 'Select Generate to draw values with your current settings. Select it again after changing the settings or to redraw.'
                                 : slug === 'scientific'

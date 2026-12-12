@@ -3114,6 +3114,38 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                     </SplitModeSkeleton>
                 </div>
             );
+        // Pomodoro: phases and toggles in the strip, one large timer, Today and Lengths on the right
+        if (slug === 'pomodoro')
+            return (
+                <div
+                    className="sec-skeleton flex h-full min-h-[420px] bg-surface"
+                    aria-label={label}
+                >
+                    <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex h-[47px] shrink-0 items-center gap-2 border-b border-line px-3">
+                            <Btn w={196} />
+                            <Check w={56} />
+                            <Check w={110} />
+                        </div>
+                        <div className="grid flex-1 place-content-center justify-items-center gap-3">
+                            <Bone w={110} h={12} />
+                            <Bone w={260} h={52} />
+                            <Bone w={150} h={10} />
+                            <Btn w={52} />
+                        </div>
+                        <div className="h-[30px] shrink-0 border-t border-line" />
+                    </div>
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={44} h={10} />
+                        <Bone h={8} className="w-full" />
+                        <Bone h={8} className="w-full" />
+                        <Bone w={56} h={10} />
+                        {[0, 1, 2, 3].map((i) => (
+                            <Num key={i} label={90} w={64} />
+                        ))}
+                    </div>
+                </div>
+            );
         return (
             <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
                 <PanelShell
@@ -3133,25 +3165,10 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                                     }}
                                 />
                             )}
-                            {slug === 'pomodoro' &&
-                                [
-                                    'Focus (min)',
-                                    'Short break (min)',
-                                    'Long break (min)',
-                                    'Rounds before long break',
-                                ].map((name) => (
-                                    <Num key={name} label={labelWidth(name, false)} w={64} />
-                                ))}
                         </div>
                     }
                     actions={
-                        slug === 'pomodoro' ? (
-                            <>
-                                <Btn w={61} />
-                                <Btn w={52} />
-                                <Btn w={58} />
-                            </>
-                        ) : manual ? (
+                        manual ? (
                             <Btn w={84} />
                         ) : (
                             !isBarcode(slug) && (
