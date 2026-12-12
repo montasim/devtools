@@ -44,9 +44,6 @@ export const DOCUMENT_SPLIT =
     SPLIT +
     ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2 @min-[58rem]/workspace:[&>*+*]:border-t-0! @min-[58rem]/workspace:[&>*+*]:border-l!';
 
-export const SHARE_PANES =
-    'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
-
 export const SHORTENER_PANES =
     'grid min-h-0 flex-1 content-start overflow-y-auto @min-[58rem]/workspace:grid-cols-[minmax(0,1fr)_18rem] @min-[58rem]/workspace:grid-rows-[minmax(0,1fr)] @min-[58rem]/workspace:overflow-hidden';
 

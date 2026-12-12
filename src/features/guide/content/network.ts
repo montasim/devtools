@@ -227,8 +227,8 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 about: 'How the text is shown on the link. Auto detects it; or pick Text, JSON, Markdown, YAML, XML, HTML, CSV, SQL, CSS or Code.',
             },
             {
-                name: 'Link expires',
-                about: 'In the Share dialog: 1 hour, 1 day, 7 days, 30 days or Never.',
+                name: 'Link works for',
+                about: '1 hour, 1 day, 7 days, 30 days or Always.',
             },
             {
                 name: 'Require a password',
@@ -459,7 +459,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'share-title',
                 title: 'Title and text',
-                body: 'Give it a title (the link’s title, its name in My library and the file name), then write or paste below, or drop a file on the editor.',
+                body: 'Give it a title (the link’s title, its name in My library and the file name), then write or paste below, or drop a text file on it. Preview shows it as the link will.',
             },
             {
                 target: 'share-format',
@@ -469,15 +469,19 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'share-action',
                 title: 'Share it',
-                body: 'Select Share beside Format to make a link. Choose when it expires and whether it needs a password.',
+                body: 'In Share as a link, choose how long the link works and whether it needs a password, then select Create link. The link is copied for you.',
             },
             {
                 target: 'share-links',
-                title: 'Your shared texts',
-                body: 'See how often each link was opened and how long it has left. Use Search shared texts to find a link by title or short address. Stop one and it no longer opens.',
+                title: 'Your recent links',
+                body: 'See how often each link was opened and how long it has left. Stop one and it no longer opens. All in Library lists every link.',
             },
         ],
         settings: [
+            {
+                name: 'Write and Preview',
+                about: 'Switch between editing the text and seeing it formatted, as the link shows it.',
+            },
             {
                 name: 'Format',
                 about: 'Auto, Text, JSON, Markdown, YAML, XML, HTML, CSV, SQL, CSS or Code: how the shared page shows the text.',
@@ -487,8 +491,8 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
                 about: 'In the Share dialog: 1 hour, 1 day, 7 days, 30 days or Never.',
             },
             {
-                name: 'Require a password',
-                about: 'In the Share dialog: the link opens only with the password you choose.',
+                name: 'Password',
+                about: 'The link opens only with the password you choose. It is never saved here.',
             },
         ],
         tips: ['Anyone with the link can read it until it expires, unless it has a password.'],

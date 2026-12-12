@@ -79,7 +79,6 @@ import {
     PANEL_HEADER_ROW,
     PANEL_SETTINGS,
     PaneControls,
-    SHARE_PANES,
     SHORTENER_HISTORY,
     SHORTENER_PANES,
     DOCUMENT_SPLIT,
@@ -2896,48 +2895,30 @@ function networkSkeleton(task: TaskId): ReactNode {
                 </CardShell>
             );
         case 'text-share':
-            // The text pad beside your shared texts
+            // A document (title, Write | Preview, Format, the text) beside Share as a link
             return (
-                <div className={SHARE_PANES}>
-                    <Editor
-                        titleW={32}
-                        lines={[]}
-                        meta={175}
-                        header={
-                            // The title field, Clear, then Format and Share
-                            <div
-                                className={cn(
-                                    'flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b py-[5px] pr-2 pl-4 max-sm:pr-1 max-sm:pl-3',
-                                    LINE,
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'flex h-8 min-w-20 flex-1 items-center rounded-lg border bg-slate-50 px-2.5 dark:bg-white/5',
-                                        LINE,
-                                    )}
-                                >
-                                    <Bone w={56} h={9} />
-                                </span>
-                                <IconBtn quiet />
-                                <span className="mr-2 ml-auto flex items-center gap-2 max-[400px]:basis-full max-[400px]:justify-end">
-                                    <ToolSettingSkeleton
-                                        field={{ kind: 'choice', label: 'Format', initial: 'Auto' }}
-                                    />
-                                    <Btn w={73} />
-                                </span>
-                            </div>
-                        }
-                    />
-                    <PanelShell
-                        // Title and its count
-                        titleW={134}
-                        flush
+                <div className="grid h-full min-h-[480px] bg-surface @min-[56rem]/workspace:grid-cols-[minmax(0,1fr)_22rem]">
+                    <div className="mx-auto grid w-full max-w-[760px] content-start gap-4 px-5 pt-7">
+                        <Bone w={150} h={22} />
+                        <span className="flex items-center gap-2">
+                            <Btn w={130} />
+                            <Btn w={110} />
+                        </span>
+                        {[90, 70, 80].map((w, i) => (
+                            <Bone key={i} w={`${w}%`} h={9} />
+                        ))}
+                    </div>
+                    <div
+                        className={cn(
+                            'grid content-start gap-4 border-t p-4 @min-[56rem]/workspace:border-t-0 @min-[56rem]/workspace:border-l',
+                            LINE,
+                        )}
                     >
-                        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                            <EmptyState lines={3} />
-                        </div>
-                    </PanelShell>
+                        <Bone w={110} h={11} />
+                        <span className="h-8 rounded-lg bg-surface-2" />
+                        <Bone w={160} h={10} />
+                        <span className="h-9 rounded-lg bg-surface-2" />
+                    </div>
                 </div>
             );
         case 'sample-library':
