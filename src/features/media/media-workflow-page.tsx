@@ -68,40 +68,18 @@ const clock = (seconds: number) =>
     Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(1).padStart(4, '0');
 
 /**
- * Frames per second: the media times of a dozen frames of muted playback, rounded to the common
- * rates. 0 when the browser can't tell.
+ * Frames per second as the file records it (MP4 frame timing, WebM and MKV frame durations or frames
+ * over length), to two decimals. 0 when the file doesn't say.
  */
-async function measureFps(video: HTMLVideoElement) {
-    video.muted = true;
-    const times: number[] = [];
+async function readFps(file: File) {
     try {
-        await video.play();
-        await new Promise<void>((done) => {
-            const timeout = window.setTimeout(done, 1500);
-            const step = (_: number, frame: VideoFrameCallbackMetadata) => {
-                times.push(frame.mediaTime);
-                if (times.length >= 12) {
-                    window.clearTimeout(timeout);
-                    done();
-                } else video.requestVideoFrameCallback(step);
-            };
-            video.requestVideoFrameCallback(step);
-        });
+        const { parseBlob } = await import('music-metadata');
+        const { format } = await parseBlob(file, { skipCovers: true, duration: true });
+        const fps = format.trackInfo.find((track) => track.video?.frameRate)?.video?.frameRate;
+        return fps && Number.isFinite(fps) ? Math.round(fps * 100) / 100 : 0;
     } catch {
         return 0;
-    } finally {
-        video.pause();
     }
-    const gaps = times
-        .slice(1)
-        .map((time, i) => time - times[i])
-        .filter((gap) => gap > 0);
-    if (gaps.length < 3) return 0;
-    // The median gap: steady against a dropped or doubled frame
-    const fps = 1 / gaps.sort((x, y) => x - y)[Math.floor(gaps.length / 2)];
-    const common = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 120];
-    const near = common.find((rate) => Math.abs(rate - fps) < 0.6);
-    return near ?? Math.round(fps);
 }
 
 /** A local media file's length and frame size, read from its metadata only. */
@@ -111,7 +89,7 @@ function useMediaInfo(file?: File) {
         duration: number;
         width: number;
         height: number;
-        /** Frames per second, measured by playing a moment of the video muted (0 until known). */
+        /** Frames per second, read from the file (0 until known, or when it doesn't say). */
         fps: number;
     }>();
     useEffect(() => {
@@ -128,8 +106,8 @@ function useMediaInfo(file?: File) {
                 fps: 0,
             };
             setInfo(base);
-            if (element instanceof HTMLVideoElement && 'requestVideoFrameCallback' in element)
-                void measureFps(element).then((fps) => fps && setInfo({ ...base, fps }));
+            if (element instanceof HTMLVideoElement)
+                void readFps(file).then((fps) => fps && setInfo({ ...base, fps }));
         };
         element.src = url;
         return () => {
