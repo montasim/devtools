@@ -55,7 +55,7 @@ export function byDay(entries: Iterable<readonly [number, number]>) {
     return out;
 }
 /** The count on each day from `start`, for `days` days. */
-function perDay(counts: Map<number, number>, start: number, days: number) {
+export function perDay(counts: Map<number, number>, start: number, days: number) {
     return Array.from({ length: days }, (_, i) => {
         const at = startOfDay(start + i * DAY + DAY / 2); // safe across clock changes
         return { at, n: counts.get(at) ?? 0 };

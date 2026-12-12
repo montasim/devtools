@@ -27,6 +27,9 @@ export interface ModelStats {
     where: Record<string, Bucket>;
     first: number;
     last: number;
+    /** The quickest and longest single run, in ms (kept since this was added). */
+    fastest?: number;
+    slowest?: number;
 }
 
 /** Hours kept: a little over a year, so the heat maps stay small. */
@@ -72,6 +75,8 @@ export const useModelStats = create<{
                     );
                     hours[hour.getTime()] = add(hours[hour.getTime()], u);
                     const where = use.where ?? page();
+                    // One run's time: the quickest and longest so far
+                    const each = u.ms > 0 && u.runs > 0 ? u.ms / u.runs : undefined;
                     return {
                         models: {
                             ...s.models,
@@ -80,6 +85,14 @@ export const useModelStats = create<{
                                 where: { ...old?.where, [where]: add(old?.where[where], u) },
                                 first: old?.first ?? now,
                                 last: now,
+                                fastest:
+                                    each === undefined
+                                        ? old?.fastest
+                                        : Math.min(old?.fastest ?? Infinity, each),
+                                slowest:
+                                    each === undefined
+                                        ? old?.slowest
+                                        : Math.max(old?.slowest ?? 0, each),
                             },
                         },
                     };

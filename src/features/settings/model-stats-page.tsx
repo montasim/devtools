@@ -23,12 +23,14 @@ import {
     DayHeatMap,
     HEAT,
     HeatLegend,
+    perDay,
     Stat,
     TIP,
 } from '@/features/library/components/library-stats-view';
 import { cn } from '@/lib/utils';
 
 import { MODEL_ICONS } from './settings-page';
+import { Spark } from './spark';
 
 /** The validated categorical order (dataviz palette), light and dark; "Other" is neutral. */
 const SLICES = [
@@ -117,6 +119,14 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
     const daily = byDay(hours.map(([h, b]) => [h, measure(b)] as const));
     const all = totals(stats);
     const dailyAll = byDay(allHours.map(([h, b]) => [h, measure(b)] as const));
+    // One value a day over the period (All time: up to the last 90 days), for the trend lines
+    const days = period === 'all' ? 90 : +period;
+    const trend = (pick: (b: { runs: number; tokens: number; ms: number }) => number) =>
+        perDay(
+            byDay(hours.map(([h, b]) => [h, pick(b)] as const)),
+            now - (days - 1) * DAY_MS,
+            days,
+        ).map((d) => d.n);
 
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-x-clip overflow-y-auto">
@@ -147,7 +157,9 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                                 ? `Last used ${ago(stats.last)}${change(t.runs, p.runs)}`
                                 : 'Not used yet'
                         }
-                    />
+                    >
+                        <Spark values={trend((b) => b.runs)} label="Runs a day" />
+                    </Stat>
                     <Stat
                         icon={TextIcon}
                         label="Tokens"
@@ -159,13 +171,17 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                                   ? 'Read from what you searched'
                                   : 'Written as text'
                         }
-                    />
+                    >
+                        {tokens && <Spark values={trend((b) => b.tokens)} label="Tokens a day" />}
+                    </Stat>
                     <Stat
                         icon={CpuIcon}
                         label="Time working"
                         value={seconds(t.ms)}
                         sub={busiest ? `Busiest: ${busiest}` : 'On this device’s processor'}
-                    />
+                    >
+                        <Spark values={trend((b) => b.ms)} label="Time working a day" />
+                    </Stat>
                     <Stat
                         icon={Clock01Icon}
                         label="Average run"
@@ -177,7 +193,13 @@ export function ModelStatsPage({ model }: { model: StatsModel }) {
                                   ? `Since ${new Date(stats.first).toLocaleDateString()}`
                                   : 'Nothing yet'
                         }
-                    />
+                    >
+                        {stats?.fastest !== undefined && stats.slowest !== undefined && (
+                            <p className="mt-2 text-xs text-subtle">
+                                Fastest {seconds(stats.fastest)} · slowest {seconds(stats.slowest)}
+                            </p>
+                        )}
+                    </Stat>
                 </dl>
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                     <DayBars counts={daily} now={now} unit={unit} />
