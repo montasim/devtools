@@ -17,6 +17,7 @@ import { ShareDialog } from '@/features/share/components/share-dialog';
 import type { ShareOptions } from '@/features/share/schemas';
 import { useLibraryStore } from '@/stores/library-store';
 import { useSecuritySnapshot } from '../snapshot';
+import { useEmbedded } from './embedded';
 import { MAIN, SecuritySkeleton } from './skeletons';
 import { UTILITY_LIVE, UtilityContent } from '@/features/utilities/components/utility-content';
 
@@ -125,6 +126,8 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
         if (initialInput !== undefined) usePastedInput.getState().release(pasteRevision);
     }, [initialInput, pasteRevision]);
     const navigate = useNavigate();
+    const embedded = useEmbedded();
+    const Main = embedded ? 'div' : 'main';
     const savedResult = useSecuritySnapshot((s) => (s.item?.task === task ? s.item : null));
     const clearSnapshot = useSecuritySnapshot((s) => s.clear);
     const revision = useRef(0);
@@ -246,9 +249,9 @@ function SecurityTask({ task, pasteRevision }: { task: TaskId; pasteRevision: nu
                     onSave={() => setSaveOpen(true)}
                     onShare={() => setShareOpen(true)}
                 />
-                <main id="main" data-guide="app-main" className={MAIN}>
+                <Main id={embedded ? undefined : 'main'} data-guide="app-main" className={MAIN}>
                     <SecurityContent task={task} operation={operation} />
-                </main>
+                </Main>
             </Suspense>
             {library && (
                 <>

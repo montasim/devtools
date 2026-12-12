@@ -13,6 +13,7 @@ import { useFullScreen } from '@/hooks/use-full-screen';
 import { useSetting } from '@/features/settings/app-settings';
 import { useLibraryStore } from '@/stores/library-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useEmbedded } from '@/features/security/components/embedded';
 import { cn } from '@/lib/utils';
 
 import { useWorkspace } from '../hooks/use-workspace';
@@ -46,6 +47,8 @@ const COMPARE_OUTPUT_HEIGHT =
 export function Workspace({ task }: { task: TaskId }) {
     const ws = useWorkspace(task);
     const navigate = useNavigate();
+    const embedded = useEmbedded();
+    const Main = embedded ? 'div' : 'main';
     const fileEncode = task === 'b64-encode';
     const inputImport = INPUT_COPY[ws.def.input];
     const binaryImport = fileEncode || inputImport.binary;
@@ -190,8 +193,8 @@ export function Workspace({ task }: { task: TaskId }) {
             />
 
             {/* Only this area scrolls, so the scrollbar starts below the toolbar */}
-            <main
-                id="main"
+            <Main
+                id={embedded ? undefined : 'main'}
                 data-guide="app-main"
                 className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
@@ -336,7 +339,7 @@ export function Workspace({ task }: { task: TaskId }) {
                         </div>
                     </div>
                 )}
-            </main>
+            </Main>
 
             <SaveDialog
                 open={saveOpen}

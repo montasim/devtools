@@ -11,6 +11,8 @@ import {
     Edit02Icon,
     PinIcon,
     Share08Icon,
+    Cancel01Icon,
+    ArrowExpand01Icon,
 } from '@hugeicons/core-free-icons';
 import { Input } from '@/components/ui/input';
 import {
@@ -26,7 +28,10 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { EmbeddedTool } from '@/features/security/components/embedded';
+import { ToolWorkspace } from '@/features/security/components/tool-workspace';
 import { useMakeLink } from '@/features/share/use-make-link';
+import { usePreference } from '@/features/utilities/preferences';
 import { useCopy } from '@/hooks/use-copy';
 import { clearHandedFiles, handedFiles } from '../handoff';
 
@@ -191,6 +196,28 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     // Spoken words follow what was typed before listening, and grow as they are heard
     const typedBefore = useRef('');
     const [voiceOn] = useSetting('ai-voice');
+    const [openWhere] = useSetting('ai-open-tool');
+    // The tool open beside the chat (n remounts it for a new hand-off)
+    const [docked, setDocked] = useState<{
+        option: Option;
+        plan: Extract<Message, { kind: 'plan' }>;
+        n: number;
+    } | null>(null);
+    // The sidebar shows icons only while a tool is docked, then goes back to how it was
+    const [railCollapsed, setRailCollapsed] = usePreference(
+        'navigation.tools-sidebar-collapsed',
+        false,
+    );
+    const railBefore = useRef<boolean | null>(null);
+    useEffect(() => {
+        if (docked && railBefore.current === null) {
+            railBefore.current = railCollapsed;
+            setRailCollapsed(true);
+        } else if (!docked && railBefore.current !== null) {
+            setRailCollapsed(railBefore.current);
+            railBefore.current = null;
+        }
+    }, [docked, railCollapsed, setRailCollapsed]);
     const voice = useVoiceInput({
         onStart: () => {
             typedBefore.current = text.trim() ? text.trimEnd() + ' ' : '';
@@ -561,8 +588,21 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
         }
     }
 
-    /** Hands the input to the task's page, which shows its result. */
+    /**
+     * Hands the input to the task's page, which shows its result: beside the chat on wide windows
+     * (when Settings says so), else as the full page.
+     */
     async function open(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
+        stage(option, plan);
+        if (openWhere === 'beside' && window.matchMedia('(min-width: 1024px)').matches) {
+            setDocked((d) => ({ option, plan, n: (d?.n ?? 0) + 1 }));
+            return;
+        }
+        await navigate(taskLink(option.action.task));
+    }
+
+    /** Puts the input (and settings) where the task's page picks it up when it opens. */
+    function stage(option: Option, plan: Extract<Message, { kind: 'plan' }>) {
         const { task } = option.action;
         if (option.action.tool) {
             // The input goes with it, and the settings for pages that start from them (design)
@@ -574,7 +614,6 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
             const file = plan.files.find((f) => acceptsFile(option.action, f)) ?? plan.files[0];
             stageFileImport(task, file, option.settings);
         }
-        await navigate(taskLink(task));
     }
 
     /** A 7-day read-only link to the chat as text (no files, no secrets), copied. */
@@ -780,11 +819,17 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
 
     return (
         <main id="main" className="flex min-h-0 flex-1 flex-col">
-            <div data-enter-group className={WORKSPACE_GRID}>
+            <div
+                data-enter-group
+                className={cn(
+                    WORKSPACE_GRID,
+                    docked && 'lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:[&>section]:border-r',
+                )}
+            >
                 <aside
                     data-enter
                     aria-label="Chats"
-                    className={cn(WORKSPACE_CARD, 'max-lg:hidden')}
+                    className={cn(WORKSPACE_CARD, 'max-lg:hidden', docked && 'lg:hidden')}
                 >
                     {history}
                 </aside>
@@ -1242,8 +1287,70 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
                     </form>
                     {voice.dialog}
                 </section>
+                {docked && (
+                    <DockedTool
+                        key={docked.n}
+                        task={docked.option.action.task}
+                        onFullPage={() => {
+                            stage(docked.option, docked.plan);
+                            setDocked(null);
+                            void navigate(taskLink(docked.option.action.task));
+                        }}
+                        onClose={() => setDocked(null)}
+                    />
+                )}
             </div>
         </main>
+    );
+}
+
+/** A tool's page docked beside the chat: its name, Full page and Close, then the page itself. */
+function DockedTool({
+    task,
+    onFullPage,
+    onClose,
+}: {
+    task: TaskId;
+    onFullPage: () => void;
+    onClose: () => void;
+}) {
+    const def = TASKS[task];
+    const tool = TOOLS[def.tool];
+    return (
+        <section
+            aria-label={`${tool.name} beside the chat`}
+            className={cn(WORKSPACE_CARD, 'sec-swap max-lg:hidden')}
+        >
+            <div className={cn(PANEL_HEADER, 'bg-surface-2')}>
+                <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-ink">
+                    <HugeiconsIcon icon={tool.icon} size={16} className="shrink-0 text-brand" />
+                    <span className="truncate">{tool.name}</span>
+                    <span className="truncate text-subtle max-xl:hidden">
+                        · opened from the chat
+                    </span>
+                </span>
+                <span className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={onFullPage}>
+                        <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
+                        Full page
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Close ${tool.name}`}
+                        title="Close: back to the chat alone"
+                        onClick={onClose}
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                    </Button>
+                </span>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col">
+                <EmbeddedTool value>
+                    <ToolWorkspace task={task} />
+                </EmbeddedTool>
+            </div>
+        </section>
     );
 }
 

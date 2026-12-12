@@ -235,6 +235,14 @@ export const SETTINGS = [
         fallback: 'collapsed',
     },
     {
+        id: 'ai-open-tool',
+        cat: 'ai-workspace',
+        name: 'Open a tool from the chat',
+        about: 'Beside the chat keeps the conversation on screen on wide windows; smaller ones always open the full page.',
+        choices: choices(['beside', 'Beside the chat'], ['page', 'Full page']),
+        fallback: 'beside',
+    },
+    {
         id: 'ai-voice',
         cat: 'ai-workspace',
         name: 'Voice typing',
