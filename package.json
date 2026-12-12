@@ -33,7 +33,8 @@
         "check:tool-settings": "node scripts/check-tool-settings.mjs",
         "check:tool-narrowing": "node scripts/check-tool-narrowing.mjs",
         "check:tool-mixed": "node scripts/check-tool-mixed.mjs",
-        "ai:vectors": "node scripts/build-search-vectors.mjs"
+        "ai:vectors": "node scripts/build-search-vectors.mjs",
+        "check:regex": "node --experimental-strip-types scripts/check-regex-explain.mts"
     },
     "packageManager": "pnpm@10.34.9",
     "dependencies": {

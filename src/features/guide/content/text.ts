@@ -1309,7 +1309,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'regex-pattern',
                 title: 'The pattern',
-                body: 'Type the pattern without slashes, e.g. \\d{3}-\\d{4}. The box turns red if it doesn’t compile.',
+                body: 'Type the pattern without slashes in the bar above both panes, e.g. \\d{3}-\\d{4}. The box turns red if it doesn’t compile.',
             },
             {
                 target: 'regex-flags',
@@ -1329,7 +1329,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'regex-matches',
                 title: 'Matches',
-                body: 'Every match highlighted in the text, the replaced text, then each match with its groups and position.',
+                body: 'Every match highlighted in the text, the replaced text, each match with its groups and position, and an Explanation of the pattern in plain words. The status bar counts matches and groups and shows how long the search took.',
             },
         ],
         settings: [
