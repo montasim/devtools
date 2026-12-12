@@ -15,6 +15,8 @@ import {
 } from '@/features/security/components/security-ui';
 import { FILE_WORKSPACE } from '@/features/security/components/layout';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { SplitMode, StatusNote, utf8Size } from '@/features/security/components/split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 import { NumberField } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
 
@@ -206,8 +208,9 @@ export default function SocialTextPage({
             />
         </label>
     );
-    return (
-        <div className={linkTool ? FILE_WORKSPACE : SOCIAL_WRITING_LAYOUT} data-enter-group>
+    const posts = data && 'posts' in data ? data.posts : undefined;
+    const body = (
+        <>
             {!linkTool && (
                 <TextPane
                     title={inputTitle}
@@ -241,7 +244,7 @@ export default function SocialTextPage({
                                 ? 'Hashtags'
                                 : 'Formatted caption'
                 }
-                settings={controls}
+                settings={linkTool ? controls : undefined}
                 actions={
                     <>
                         {linkTool && value && (
@@ -320,6 +323,39 @@ export default function SocialTextPage({
                     )}
                 </Motion>
             </Panel>
-        </div>
+        </>
+    );
+    if (linkTool)
+        return (
+            <div className={FILE_WORKSPACE} data-enter-group>
+                {body}
+            </div>
+        );
+    // Writing tools: settings in the options strip, counts in the status bar (spec social-post)
+    return (
+        <SplitMode
+            split={SOCIAL_WRITING_LAYOUT}
+            options={controls}
+            status={
+                <>
+                    {error ? (
+                        <StatusNote tone="err">{error}</StatusNote>
+                    ) : output ? (
+                        <StatusNote tone="ok">
+                            {posts
+                                ? `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`
+                                : 'Ready'}
+                        </StatusNote>
+                    ) : (
+                        <StatusNote>Type or paste your text</StatusNote>
+                    )}
+                    {value && <span>{[...value].length.toLocaleString()} characters</span>}
+                    <StatusSpacer />
+                    {value && <span>{utf8Size(value)}</span>}
+                </>
+            }
+        >
+            {body}
+        </SplitMode>
     );
 }

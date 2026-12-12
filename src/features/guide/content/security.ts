@@ -226,7 +226,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Check the signature',
-                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) in the field beside JWT, above the token. The badge turns Verified or Not verified.',
+                body: 'Enter the secret (HS256/384/512) or the public key (a PEM, a JWK or a JWKS) in the field in the bar above both panes, next to Decode and Sign. The badge turns Verified or Not verified.',
             },
             {
                 title: 'Sign a token',
