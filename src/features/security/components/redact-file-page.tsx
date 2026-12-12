@@ -11,6 +11,7 @@ import { findPdfRegions, flattenRedactedPdf } from '@/features/pdf/pdf-redaction
 import { PageThumbnails } from '@/features/pdf/page-thumbnails';
 import { formatBytes } from '@/features/json/engine/inspect';
 import { InspectorSection, KeyValue, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { saveFile } from '@/lib/download';
 import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { StatusNote } from './split-mode';
@@ -95,8 +96,16 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
         }
     }
 
+    // What happened in this tab, newest last (never saved)
+    const [history, setHistory] = useState<string[]>([]);
+    const log = (entry: string) => setHistory((previous) => [...previous.slice(-7), entry]);
+    const [zoom, setZoom] = useState('Fit');
+    // The open page's size in points, for the paper name and 100% zoom
+    const [pageSize, setPageSize] = useState<{ width: number; height: number }>();
+
     async function open(next: File) {
         setSource('');
+        setHistory([]);
         setPicture(undefined);
         setDocument(undefined);
         setPage(1);
@@ -117,11 +126,14 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                         throw new Error('Choose a PDF with at most 100 pages.');
                     }
                     setDocument(doc);
+                    log('Open ' + next.name);
                 } else await doc.loadingTask.destroy();
             } else {
                 const image = await readPicture(next);
-                if (request === revision.current) setPicture(image);
-                else {
+                if (request === revision.current) {
+                    setPicture(image);
+                    log('Open ' + next.name);
+                } else {
                     URL.revokeObjectURL(image.url);
                     image.bitmap.close();
                 }
@@ -176,6 +188,18 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
         };
     }, [document, page]);
 
+    useEffect(() => {
+        if (!document) return;
+        let live = true;
+        void document.getPage(page).then((pdfPage) => {
+            const { width, height } = pdfPage.getViewport({ scale: 1 });
+            if (live) setPageSize({ width, height });
+        });
+        return () => {
+            live = false;
+        };
+    }, [document, page]);
+
     async function lookup() {
         if (!document || !query.trim() || searching) return;
         const request = ++searchRevision.current;
@@ -188,7 +212,11 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                 const pdfPage = await document.getPage(index);
                 update[index] = await findPdfRegions(pdfPage, query.trim());
             }
-            if (request === searchRevision.current) setMatches(update);
+            if (request === searchRevision.current) {
+                setMatches(update);
+                const found = Object.values(update).reduce((sum, areas) => sum + areas.length, 0);
+                log(`Find “${query.trim()}” · ${found} found`);
+            }
         } catch (error) {
             if (request === searchRevision.current) setError((error as Error).message);
         } finally {
@@ -232,6 +260,19 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
           ]
         : [];
     const pages = document?.numPages ?? 1;
+    // 100% is the page at 96 dpi, as a browser shows a PDF
+    const zoomWidth =
+        pdf && pageSize && zoom !== 'Fit'
+            ? Math.round(((pageSize.width * 96) / 72) * (parseInt(zoom) / 100))
+            : undefined;
+    const paper = pdf && pageSize ? paperName(pageSize.width, pageSize.height) : '';
+    async function apply() {
+        const build = formats[0]?.build;
+        if (!build) return;
+        const { data } = await build();
+        saveFile(data, outputFile, mime);
+        log('Apply redaction');
+    }
     const markedPages = Object.values(regions).filter((areas) => areas.length).length;
     const goTo = (next: number) => {
         if (!document || next < 1 || next > document.numPages || next === page) return;
@@ -281,7 +322,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                         />
                     )}
                     {preview && (
-                        <span className="truncate text-subtle">
+                        <span className="min-w-0 flex-1 truncate text-subtle">
                             Drag over {pdf ? 'text or an area' : 'an area'} to{' '}
                             {mode === 'blur' ? 'blur' : 'remove'} it
                         </span>
@@ -312,6 +353,14 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                                 </Button>
                             </span>
                         )}
+                        {pdf && document && (
+                            <BarSelect
+                                label="Zoom"
+                                value={zoom}
+                                options={ZOOMS}
+                                onChange={setZoom}
+                            />
+                        )}
                         {importButton}
                         <SplitDownload formats={formats} disabled={!ready} />
                     </span>
@@ -333,14 +382,36 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                                     size="sm"
                                     className="w-fit"
                                     disabled={!manual[page]?.length}
-                                    onClick={() =>
+                                    onClick={() => {
                                         setManual((previous) => ({
                                             ...previous,
                                             [page]: (previous[page] ?? []).slice(0, -1),
-                                        }))
-                                    }
+                                        }));
+                                        log(pdf ? `Undo mark on page ${page}` : 'Undo mark');
+                                    }}
                                 >
                                     Undo mark
+                                </Button>
+                            )}
+                            {pdf && document && (
+                                <p className="m-0 text-xs text-subtle">
+                                    Hidden text and metadata are removed: every page is written
+                                    again as an image.
+                                </p>
+                            )}
+                            {(document || picture) && (
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    className="w-full"
+                                    disabled={!ready}
+                                    onClick={() =>
+                                        void apply().catch((failure: Error) =>
+                                            setError(failure.message),
+                                        )
+                                    }
+                                >
+                                    Apply redaction
                                 </Button>
                             )}
                             <div className="-mx-3.5">{source}</div>
@@ -354,6 +425,28 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                                     </KeyValue>
                                 )}
                                 <KeyValue name="Size">{formatBytes(file.size)}</KeyValue>
+                                {document && (
+                                    <KeyValue name="Protected">{password ? 'Yes' : 'No'}</KeyValue>
+                                )}
+                            </InspectorSection>
+                        )}
+                        {history.length > 0 && (
+                            <InspectorSection title="History">
+                                <ol className="m-0 grid list-none gap-1 p-0 text-xs">
+                                    {history.map((entry, index) => (
+                                        <li
+                                            key={index}
+                                            className={
+                                                'truncate rounded px-1.5 py-1' +
+                                                (index === history.length - 1
+                                                    ? ' bg-surface-2 font-medium text-ink'
+                                                    : ' text-subtle')
+                                            }
+                                        >
+                                            {entry}
+                                        </li>
+                                    ))}
+                                </ol>
                             </InspectorSection>
                         )}
                     </>
@@ -382,6 +475,7 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                         </span>
                     )}
                     <StatusSpacer />
+                    {paper && <span>{paper}</span>}
                     {file && <span>{formatBytes(file.size)}</span>}
                 </>
             }
@@ -419,19 +513,32 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                                     label={searching ? 'Finding text' : 'Preparing the preview'}
                                 />
                             ) : preview ? (
-                                <div className="grid flex-1 place-items-center p-4">
-                                    <RegionPicker
-                                        key={preview}
-                                        source={preview}
-                                        regions={pageAreas}
-                                        blur={!pdf && mode === 'blur'}
-                                        add={(region) =>
-                                            setManual((previous) => ({
-                                                ...previous,
-                                                [page]: [...(previous[page] ?? []), region],
-                                            }))
-                                        }
-                                    />
+                                <div
+                                    className={
+                                        'grid flex-1 p-4' +
+                                        (pdf
+                                            ? ' place-items-start justify-center overflow-auto bg-surface-2 sm:p-6'
+                                            : ' place-items-center')
+                                    }
+                                >
+                                    <div className={pdf ? 'bg-white shadow-md' : undefined}>
+                                        <RegionPicker
+                                            key={preview}
+                                            source={preview}
+                                            regions={pageAreas}
+                                            blur={!pdf && mode === 'blur'}
+                                            width={zoomWidth}
+                                            add={(region) => {
+                                                setManual((previous) => ({
+                                                    ...previous,
+                                                    [page]: [...(previous[page] ?? []), region],
+                                                }));
+                                                log(
+                                                    pdf ? `Mark area on page ${page}` : 'Mark area',
+                                                );
+                                            }}
+                                        />
+                                    </div>
                                 </div>
                             ) : (
                                 !error && (
@@ -526,6 +633,9 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                             found={faces}
                             onFound={(next) => {
                                 setFaces(next);
+                                log(
+                                    `Find faces · ${Object.values(next).reduce((sum, f) => sum + f.length, 0)} found`,
+                                );
                                 // PDFs are always covered in black; images switch to Blur for faces
                                 if (!pdf && Object.values(next).some((f) => f.length))
                                     setMode('blur');
@@ -538,3 +648,35 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
         </div>
     );
 }
+
+const ZOOMS = ['Fit', '50%', '75%', '100%', '125%', '150%', '200%'].map((value) => ({
+    value,
+    label: value,
+}));
+
+/** A page size in points as its paper name and orientation (A4 · portrait), or in millimetres. */
+export function paperName(width: number, height: number) {
+    const sizes: [string, number, number][] = [
+        ['A3', 842, 1191],
+        ['A4', 595, 842],
+        ['A5', 420, 595],
+        ['Letter', 612, 792],
+        ['Legal', 612, 1008],
+    ];
+    const [short, long] = width < height ? [width, height] : [height, width];
+    const named = sizes.find(([, w, h]) => Math.abs(w - short) <= 3 && Math.abs(h - long) <= 3);
+    const mm = (points: number) => Math.round((points * 25.4) / 72);
+    return (
+        (named ? named[0] : `${mm(width)} × ${mm(height)} mm`) +
+        ' · ' +
+        (width > height ? 'landscape' : 'portrait')
+    );
+}
+
+// Self-check: A4 portrait, Letter landscape, and a custom size
+console.assert(
+    paperName(595, 842) === 'A4 · portrait' &&
+        paperName(792, 612) === 'Letter · landscape' &&
+        paperName(283, 425) === '100 × 150 mm · portrait',
+    'paperName',
+);

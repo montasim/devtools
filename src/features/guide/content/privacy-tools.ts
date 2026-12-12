@@ -71,6 +71,18 @@ const settings: Partial<Record<PrivacyTask, Guide['settings']>> = {
             'Mark the faces on every page. The first time, it downloads a 16 MB face model that runs on this device; manage it in Settings.',
         ),
         setting('Clear face marks', 'Remove the rectangles Find faces added.'),
+        setting(
+            'Zoom',
+            'In the bar: Fit shows the whole page; 100% is the page at its printed size on screen.',
+        ),
+        setting(
+            'Apply redaction',
+            'Saves the redacted PDF, the same file as Download. Hidden text and metadata are removed because every page is written again as an image.',
+        ),
+        setting(
+            'History',
+            'On the right: what you did in this tab, newest last. It is never saved.',
+        ),
     ],
 };
 
