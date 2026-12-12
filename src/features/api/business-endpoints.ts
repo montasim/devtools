@@ -7,8 +7,11 @@ import {
 } from '@/features/business/document';
 import {
     documentHtml,
+    type DocumentLayout,
     documentPdf,
+    PAPERS,
     supportsBusinessPdf,
+    TEMPLATES,
 } from '@/features/business/document-format';
 import { DOCUMENT_KINDS, documentSpec, documentTask } from '@/features/business/specs';
 import type { Endpoint } from './endpoint';
@@ -34,11 +37,19 @@ export const BUSINESS_ENDPOINTS = DOCUMENT_KINDS.map((kind) => {
             spec.description +
             ' The raw response is a PDF for supported text or printable HTML for other scripts.',
         input: 'none',
-        options: z.strictObject({ document: documentSchema }),
+        options: z.strictObject({
+            document: documentSchema,
+            paper: z.enum(PAPERS).default('A4').describe('Page size of the PDF and print.'),
+            template: z.enum(TEMPLATES).default('Clean').describe('Clean or Classic (serif).'),
+        }),
         output: 'text',
         run: async (options) => {
             const summary = summarizeDocument(kind, options.document as DocumentInput);
-            const pdf = supportsBusinessPdf(summary) ? await documentPdf(summary) : undefined;
+            // Validated by the options schema above
+            const layout = { paper: options.paper, template: options.template } as DocumentLayout;
+            const pdf = supportsBusinessPdf(summary)
+                ? await documentPdf(summary, layout)
+                : undefined;
             const result = {
                 number: summary.number,
                 items: summary.rows.length,
@@ -48,7 +59,7 @@ export const BUSINESS_ENDPOINTS = DOCUMENT_KINDS.map((kind) => {
             const text = documentText(summary);
             return carrying<DownloadFiles>(text, summary.filename + '.txt', {
                 result,
-                html: documentHtml(summary),
+                html: documentHtml(summary, layout),
                 pdf,
             });
         },

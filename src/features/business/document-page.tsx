@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { EVEN_SPLIT } from '@/features/security/components/layout';
+import { SplitMode, StatusNote } from '@/features/security/components/split-mode';
+import { StatusSpacer } from '@/components/workspace/mode';
 import { downloadFile } from '@/features/security/components/local-file-page';
 import { ToolError } from '@/features/security/components/security-results';
 import {
@@ -29,7 +31,14 @@ import {
     type DocumentInput,
     type Item,
 } from './document';
-import { documentHtml, documentPdf, supportsBusinessPdf } from './document-format';
+import {
+    documentHtml,
+    type DocumentLayout,
+    documentPdf,
+    PAPERS,
+    supportsBusinessPdf,
+    TEMPLATES,
+} from './document-format';
 import { DocumentPreview } from './document-preview';
 import {
     documentKind,
@@ -130,6 +139,10 @@ export default function BusinessDocumentPage({
     const [form, setForm] = useState<DocumentInput>(() => newDocument(localDate()));
     const [lines, setLines] = useState<EditableLine[]>([{ id: 1, item: newItem() }]);
     const [nextId, setNextId] = useState(2);
+    const [layout, setLayout] = useState<Required<DocumentLayout>>({
+        paper: 'A4',
+        template: 'Clean',
+    });
     const outcome = useMemo(() => {
         if (
             !form.from.trim() ||
@@ -143,11 +156,15 @@ export default function BusinessDocumentPage({
                 ...form,
                 items: lines.map(({ item }) => item),
             });
-            return { summary, text: documentText(summary), html: documentHtml(summary) };
+            return {
+                summary,
+                text: documentText(summary),
+                html: documentHtml(summary, layout),
+            };
         } catch (cause) {
             return { error: (cause as Error).message };
         }
-    }, [form, kind, lines]);
+    }, [form, kind, layout, lines]);
     const { summary, text, html, error } = outcome;
     const needed = [
         ['a document number', form.number],
@@ -198,7 +215,9 @@ export default function BusinessDocumentPage({
                 ? {
                       ...pdf,
                       build: async () => ({
-                          data: new Blob([await documentPdf(summary)], { type: 'application/pdf' }),
+                          data: new Blob([await documentPdf(summary, layout)], {
+                              type: 'application/pdf',
+                          }),
                           mime: 'application/pdf',
                       }),
                   }
@@ -207,23 +226,66 @@ export default function BusinessDocumentPage({
             downloadFile(new File([text], summary.filename + '.txt', { type: 'text/plain' })),
         );
     }
+    const missing = needed.filter(([, value]) => !value.trim()).map(([label]) => label);
+    const total = summary?.amounts.at(-1);
+    // The spec's document mode: layout in the strip, form | paper, what is still needed below
     return (
-        <div className={EVEN_SPLIT} data-enter-group>
-            <Panel
-                title="Document details"
-                fill
-                guide="business-details"
-                settings={
-                    hasPrices(kind) && (
+        <SplitMode
+            split={EVEN_SPLIT}
+            options={
+                <>
+                    <BarSelect
+                        label="Template"
+                        options={TEMPLATES.map((value) => ({ value, label: value }))}
+                        value={layout.template}
+                        onChange={(template) => setLayout((old) => ({ ...old, template }))}
+                    />
+                    {hasPrices(kind) && (
                         <BarSelect
                             label="Currency"
                             options={currencyOptions}
                             value={form.currency ?? 'USD'}
                             onChange={(value) => set('currency', value)}
                         />
-                    )
-                }
-            >
+                    )}
+                    <BarSelect
+                        label="Paper"
+                        options={PAPERS.map((value) => ({ value, label: value }))}
+                        value={layout.paper}
+                        onChange={(paper) => setLayout((old) => ({ ...old, paper }))}
+                    />
+                    {missing.length > 0 && (
+                        <span className="ml-auto rounded-full bg-warn/10 px-2.5 py-1 text-xs font-medium text-warn">
+                            {missing.length} {missing.length === 1 ? 'thing' : 'things'} needed
+                        </span>
+                    )}
+                </>
+            }
+            status={
+                <>
+                    {error ? (
+                        <StatusNote tone="err">{error}</StatusNote>
+                    ) : missing.length ? (
+                        <StatusNote>
+                            {missing.length} {missing.length === 1 ? 'thing' : 'things'} needed
+                            before the PDF: {missing.join(', ')}
+                        </StatusNote>
+                    ) : (
+                        <StatusNote tone="ok">Ready to download</StatusNote>
+                    )}
+                    <StatusSpacer />
+                    <span>
+                        {layout.paper} · {layout.template}
+                    </span>
+                    {total && (
+                        <span>
+                            {total.label} {total.value}
+                        </span>
+                    )}
+                </>
+            }
+        >
+            <Panel title="Document details" fill guide="business-details">
                 <div className="flex items-center gap-2.5 px-4 pt-3.5 text-xs text-subtle">
                     <b className="text-sm font-semibold text-ink">Needed</b>
                     <span>
@@ -461,6 +523,6 @@ export default function BusinessDocumentPage({
                     </Empty>
                 )}
             </Panel>
-        </div>
+        </SplitMode>
     );
 }

@@ -3008,50 +3008,62 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 <span className={cn('rounded-lg border', LINE)} style={{ height }} />
             </div>
         );
+        // Template · Currency · Paper in the strip, form | paper, what is still needed below
         return (
-            <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
-                <PanelShell titleW={104} settings={hasPrices(kind) && <Select label={44} w={75} />}>
-                    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
-                        {field(98)}
-                        {field(67)}
-                        {field(43, 64)}
-                        {field(52, 64)}
-                        {spec.deadline && field(61)}
-                        {spec.reference && field(113)}
-                    </div>
-                    <div className={cn('border-y', LINE)}>
-                        <Bar actions={<Btn w={83} />}>
-                            {/* the heading's 20px line, so the items below don't move on phones */}
-                            <span className="flex h-5 items-center">
-                                <Bone w={62} h={12} />
-                            </span>
-                        </Bar>
-                        <div className="grid gap-2 p-4">
-                            <div className="flex items-end gap-2">
-                                {field(72)}
-                                <IconBtn />
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                {hasItemDate(kind) && field(58)}
-                                {field(55)}
-                                {hasPrices(kind) && field(48)}
+            <div className="sec-skeleton h-full" aria-label={label}>
+                <SplitModeSkeleton
+                    split={EVEN_SPLIT}
+                    strip={
+                        <>
+                            <Select label={52} w={80} />
+                            {hasPrices(kind) && <Select label={52} w={75} />}
+                            <Select label={36} w={64} />
+                        </>
+                    }
+                >
+                    <PanelShell titleW={104}>
+                        <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+                            {field(98)}
+                            {field(67)}
+                            {field(43, 64)}
+                            {field(52, 64)}
+                            {spec.deadline && field(61)}
+                            {spec.reference && field(113)}
+                        </div>
+                        <div className={cn('border-y', LINE)}>
+                            <Bar actions={<Btn w={83} />}>
+                                {/* the heading's 20px line, so the items below don't move on phones */}
+                                <span className="flex h-5 items-center">
+                                    <Bone w={62} h={12} />
+                                </span>
+                            </Bar>
+                            <div className="grid gap-2 p-4">
+                                <div className="flex items-end gap-2">
+                                    {field(72)}
+                                    <IconBtn />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {hasItemDate(kind) && field(58)}
+                                    {field(55)}
+                                    {hasPrices(kind) && field(48)}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="grid gap-3 p-4">
-                        {hasTax(kind) && (
-                            <div className="grid grid-cols-2 gap-3">
-                                {field(67)}
-                                {field(45)}
-                                {hasShipping(kind) && field(53)}
-                            </div>
-                        )}
-                        {field(32, 64)}
-                    </div>
-                </PanelShell>
-                <PanelShell titleW={50} flush>
-                    <EmptyState lines={2} />
-                </PanelShell>
+                        <div className="grid gap-3 p-4">
+                            {hasTax(kind) && (
+                                <div className="grid grid-cols-2 gap-3">
+                                    {field(67)}
+                                    {field(45)}
+                                    {hasShipping(kind) && field(53)}
+                                </div>
+                            )}
+                            {field(32, 64)}
+                        </div>
+                    </PanelShell>
+                    <PanelShell titleW={50} flush>
+                        <EmptyState lines={2} />
+                    </PanelShell>
+                </SplitModeSkeleton>
             </div>
         );
     }
