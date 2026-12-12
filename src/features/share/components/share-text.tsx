@@ -12,6 +12,7 @@ import { HtmlPreview } from '@/features/json/components/result/html-preview';
 import { renderMarkdown } from '@/features/json/engine/markdown';
 import { SecretField } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
+import { useHandedInput } from '@/features/library/paste-input';
 import { usePreference } from '@/features/utilities/preferences';
 import { useCopy } from '@/hooks/use-copy';
 
@@ -185,6 +186,8 @@ function ShareRail({ text, title, format }: { text: string; title: string; forma
 export default function ShareText({ operation }: { operation: Operation }) {
     const [text, setText] = usePreference('share.text', '');
     const [title, setTitle] = usePreference('share.title', '');
+    // Edit a copy (an opened shared text) or Open in tool (AI workspace): the text replaces the draft
+    useHandedInput(operation.initialInput, text, setText);
     const [picked, setPicked] = usePreference<'auto' | ShareFormat>('share.format', 'auto');
     const [view, setView] = useState<'write' | 'preview'>('write');
     const detected = useMemo(() => detectFormat(text), [text]);

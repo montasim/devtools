@@ -359,4 +359,15 @@ export async function removeUnusedModels() {
         await checkModel(id);
         if (onDevice(useModels.getState().models[id].status)) await removeModel(id);
     }
+    // The search model is kept apart (semantic-search), with the same rule
+    const searchLast = used.search?.last;
+    if (searchLast && searchLast <= cutoff) {
+        const search = await import('./semantic-search');
+        await search.checkSearchModel({ warm: false });
+        const { status } = search.useSearchModel.getState();
+        if (status === 'downloaded' || status === 'ready') {
+            await search.removeSearchModel();
+            (await import('./model-usage')).useModelUsage.getState().reset();
+        }
+    }
 }

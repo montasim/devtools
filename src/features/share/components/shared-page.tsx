@@ -46,6 +46,7 @@ import {
     parseXml,
     parseYaml,
 } from '@/features/json/engine';
+import { usePastedInput } from '@/features/library/paste-input';
 import {
     INPUT_COPY,
     isSecurityTask,
@@ -317,12 +318,20 @@ function SharedContent({ view }: { view: OpenView }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `engine` re-runs once terser is in
         [view, engine],
     );
-    const title = view.title || `Shared ${toolName}`;
     const isText = view.task === 'text-share';
-    const mainLabel = isSecurity
-        ? 'Open in workspace'
-        : isText
-          ? 'Edit a copy'
+    // An untitled text is named by its first line ("# Hello" → Hello)
+    const firstLine = isText
+        ? (view.content
+              .split('\n')
+              .map((l) => l.replace(/^[#>*\-\s]+/, '').trim())
+              .find(Boolean)
+              ?.slice(0, 80) ?? '')
+        : '';
+    const title = view.title || firstLine || `Shared ${toolName}`;
+    const mainLabel = isText
+        ? 'Edit a copy'
+        : isSecurity
+          ? 'Open in workspace'
           : `Open in ${toolName}`;
     const [show, setShow] = useState<'result' | 'input' | 'side'>('side');
     const now = useNow();
@@ -344,7 +353,9 @@ function SharedContent({ view }: { view: OpenView }) {
     }, [copyResult, res.copy]);
 
     const editCopy = () => {
-        loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
+        // Security-style pages (Share text among them) take their input from the paste hand-off
+        if (isSecurity) usePastedInput.getState().open(view.task, view.content);
+        else loadIntoWorkspace({ task: view.task, content: view.content, contentB: view.contentB });
         navigate(taskLink(view.task));
     };
 
@@ -429,7 +440,9 @@ function SharedContent({ view }: { view: OpenView }) {
                 className="page-scroll min-h-0 flex-1 overflow-y-auto"
             >
                 <div className="h-full">
-                    {isSecurity ? (
+                    {isText ? (
+                        <SharedDocument text={view.content} res={res} title={title} />
+                    ) : isSecurity ? (
                         <ResultPane
                             id="r"
                             title={`${toolName} result`}
@@ -483,8 +496,6 @@ function SharedContent({ view }: { view: OpenView }) {
                                 className="h-[55dvh]"
                             />
                         </div>
-                    ) : isText ? (
-                        <SharedDocument text={view.content} res={res} title={title} />
                     ) : (
                         <div className="grid gap-3 px-(--page-gutter) pb-(--page-gutter)">
                             <Segmented
@@ -501,7 +512,7 @@ function SharedContent({ view }: { view: OpenView }) {
                             <div
                                 className={cn(
                                     'grid gap-3',
-                                    show === 'side' && 'xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+                                    show === 'side' && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
                                 )}
                             >
                                 <InputPane

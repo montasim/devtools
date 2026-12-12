@@ -619,10 +619,14 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     /** A 7-day read-only link to the chat as text (no files, no secrets), copied. */
     async function shareChat(chat: Chat) {
         try {
+            await loadToolActions(); // so each step is named as on screen
             const res = await makeLink({
                 task: 'text-share',
                 title: chat.title.slice(0, 80),
-                content: chatTranscript(chat),
+                content: chatTranscript(chat, (step) => {
+                    const option = optionOf(step, step.chosen);
+                    return option ? labelOf(option) : step.text;
+                }),
                 options: { shareFormat: 'markdown' },
                 expiry: '7d',
             });

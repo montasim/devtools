@@ -155,14 +155,18 @@ export const withMessages = (chat: Chat, added: Message[]): Chat => ({
  * A chat as Markdown, for Share: the requests, what was proposed and the answers. Files are named,
  * never included; results that hold a secret, and step settings (passwords), are left out.
  */
-export function chatTranscript(chat: Chat): string {
+/** @param nameOf a step's chosen tool as the page names it (defaults to its stored name) */
+export function chatTranscript(
+    chat: Chat,
+    nameOf: (step: PlannedStep) => string = (s) => s.options[s.chosen]?.name ?? s.text,
+): string {
     const lines = [`# ${chat.title}`, ''];
     for (const m of chat.messages) {
         if (m.role === 'user') {
             const files = m.files.length ? ` _(${m.files.map((f) => f.name).join(', ')})_` : '';
             lines.push(`**You:** ${m.text}${files}`, '');
         } else if (m.kind === 'plan') {
-            const names = m.steps.map((s) => s.options[s.chosen]?.name ?? s.text);
+            const names = m.steps.map(nameOf);
             lines.push(`**DevTools proposed:** ${names.join(' → ')}`, '');
         } else if (m.kind === 'result') {
             lines.push(`**Result:** ${m.summary}`, '');
