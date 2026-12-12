@@ -9,19 +9,27 @@ import { cn } from '@/lib/utils';
  */
 
 /**
+ * The spec's flush panes: the cards inside lose their corners, borders and shadows and are split
+ * by one line — under each other on narrow screens, beside each other on wide ones.
+ */
+const FLUSH =
+    ' [&>*]:rounded-none [&>*]:border-0 [&>*]:border-line [&>*]:shadow-none [&>*+*]:border-t! @min-[70rem]/workspace:[&>*+*]:border-t-0! @min-[70rem]/workspace:[&>*+*]:border-l!';
+
+/**
  * Input card | result card, filling the window like the JSON workspace; one above the other on
  * narrow screens, where the input card keeps its full height (a form never hides its button in a
  * squeezed scroll box) and the result card takes the rest.
  */
 export const SPLIT =
-    'flex h-full min-h-[360px] flex-col gap-3 *:min-h-[320px] *:flex-1 *:first:flex-none @min-[70rem]/workspace:grid @min-[70rem]/workspace:grid-cols-2';
+    'flex h-full min-h-[360px] flex-col *:min-h-[320px] *:flex-1 *:first:flex-none @min-[70rem]/workspace:grid @min-[70rem]/workspace:grid-cols-2' +
+    FLUSH;
 
 /**
  * For builders where every tap changes the result (cron): on narrow screens both cards share the
  * window, the builder scrolling inside its card, so the result stays in view.
  */
 export const PICKER_SPLIT =
-    'grid h-full min-h-[360px] gap-3 @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]';
+    'grid h-full min-h-[360px] @min-[70rem]/workspace:grid-cols-2 *:min-h-[320px]' + FLUSH;
 
 export const EVEN_SPLIT =
     SPLIT + ' grid-rows-[repeat(2,minmax(320px,1fr))] @min-[70rem]/workspace:grid-rows-1';
@@ -33,7 +41,8 @@ export const FILE_WORKSPACE =
 export const WORKSPACE_DROP_ZONE = 'my-4 mx-auto w-[calc(100%-2rem)] max-w-2xl';
 
 export const DOCUMENT_SPLIT =
-    SPLIT + ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2';
+    SPLIT +
+    ' @min-[58rem]/workspace:grid @min-[58rem]/workspace:grid-cols-2 @min-[58rem]/workspace:[&>*+*]:border-t-0! @min-[58rem]/workspace:[&>*+*]:border-l!';
 
 export const SHARE_PANES =
     'grid h-full min-h-[360px] gap-3 *:min-h-[320px] @min-[52rem]/workspace:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';

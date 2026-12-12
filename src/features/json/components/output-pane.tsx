@@ -206,8 +206,8 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     ws.isCompare ? 'cmp-result' : task === 'schema' ? 'schema-result' : undefined
                 }
                 className={cn(
-                    'flex min-h-0 flex-1 flex-col overflow-hidden border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900',
-                    full ? 'fixed inset-0 z-40' : 'relative rounded-xl border shadow-soft',
+                    'flex min-h-0 flex-1 flex-col overflow-hidden bg-surface',
+                    full ? 'fixed inset-0 z-40' : 'relative',
                 )}
             >
                 {/* Stacked tasks: the input bar is the header (title for screen readers only) */}
