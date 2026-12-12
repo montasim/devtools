@@ -1,9 +1,8 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
 import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import {
     RemoveSourceFile,
     SourceFileList,
@@ -54,6 +53,7 @@ import {
     type MediaWorkflow,
 } from './media-workflows';
 import { useMediaRecording } from './use-media-recording';
+import { clock, peakDb, TrimEditor } from './media-editor';
 import { AudioTrack, TrackSwitch, useTrackAudio } from './audio-track';
 import { processVideo } from './video-media';
 import { recordingMime } from './browser-recording';
@@ -64,8 +64,6 @@ const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
 const EXPORT_KBPS = 1800 + 128;
 
 /** 1:36.0: a timeline position. */
-const clock = (seconds: number) =>
-    Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(1).padStart(4, '0');
 
 /**
  * Frames per second as the file records it (MP4 frame timing, WebM and MKV frame durations or frames
@@ -116,87 +114,6 @@ function useMediaInfo(file?: File) {
         };
     }, [file]);
     return info?.file === file ? info : undefined;
-}
-
-/** The timeline under the monitor: the kept range between its Start and End handles. */
-function TrimTimeline({
-    duration,
-    start,
-    end,
-    change,
-    track,
-}: {
-    duration: number;
-    start: number;
-    end: number;
-    change: (key: 'start' | 'end', value: number) => void;
-    /** What the track shows (an audio waveform or spectrogram); empty for video. */
-    track?: React.ReactNode;
-}) {
-    const stop = end > 0 ? Math.min(end, duration) : duration;
-    const percent = (value: number) => (value / duration) * 100 + '%';
-    return (
-        <div data-guide="media-timeline" className="grid gap-2">
-            <div
-                className={cn(
-                    'relative overflow-hidden rounded-md border border-line bg-surface-2',
-                    track ? 'h-16' : 'h-9',
-                )}
-            >
-                {track}
-                {/* Outside the selection is dimmed; the kept range sits between yellow edges */}
-                <div
-                    className="absolute inset-y-0 left-0 bg-black/35"
-                    style={{ width: percent(start) }}
-                />
-                <div
-                    className="absolute inset-y-0 right-0 bg-black/35"
-                    style={{ width: percent(Math.max(0, duration - stop)) }}
-                />
-                <div
-                    className="absolute inset-y-0 border-x-4 border-amber-400"
-                    style={{ left: percent(start), width: percent(Math.max(0, stop - start)) }}
-                />
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-                <label className="grid gap-1">
-                    Start · {clock(start)}
-                    <input
-                        type="range"
-                        min={0}
-                        max={duration}
-                        step={0.01}
-                        value={Math.min(start, duration)}
-                        onChange={(event) =>
-                            change('start', Math.min(Number(event.target.value), stop - 0.01))
-                        }
-                        className="accent-amber-500"
-                    />
-                </label>
-                <label className="grid gap-1">
-                    End · {clock(stop)}
-                    <input
-                        type="range"
-                        min={0}
-                        max={duration}
-                        step={0.01}
-                        value={stop}
-                        onChange={(event) => {
-                            const value = Math.max(Number(event.target.value), start + 0.01);
-                            // The file's end is stored as 0, as the End field means
-                            change('end', value >= duration ? 0 : value);
-                        }}
-                        className="accent-amber-500"
-                    />
-                </label>
-            </div>
-            <div className="flex justify-between text-xs text-subtle tabular-nums">
-                <span>0:00.0</span>
-                <span>Selection {clock(Math.max(0, stop - start))}</span>
-                <span>{clock(duration)}</span>
-            </div>
-        </div>
-    );
 }
 
 function Result({
@@ -494,15 +411,18 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     const start = Number(values.start ?? 0);
     const end = Number(values.end ?? 0);
     const stop = info ? (end > 0 ? Math.min(end, info.duration) : info.duration) : 0;
-    // Audio trims draw the sound under the selection (video keeps the plain timeline)
-    const trackAudio = useTrackAudio(
-        trims && !videoSource && files.length === 1 ? files[0] : undefined,
-    );
+    // Trims draw the sound under the selection (a video's under its filmstrip)
+    const trackAudio = useTrackAudio(trims && files.length === 1 ? files[0] : undefined);
     const change = (key: string, value: string | number) => {
         invalidate();
         setValues((current) => ({ ...current, [key]: value }));
     };
     const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    // The file's own sample rate (the drawing decode is resampled); trims keep it in the WAV
+    const sourceRate = useSampleRate(trackAudio ? files[0] : undefined);
+    const peak = useMemo(() => (trackAudio ? peakDb(trackAudio) : -Infinity), [trackAudio]);
+    const wavBytes = (seconds: number) =>
+        44 + Math.round(seconds * sourceRate) * (trackAudio?.channels.length ?? 2) * 2;
     // What Trim writes: the browser's recorder at 30 fps and about 1.8 Mbps video plus its audio
     const exportFormat = (() => {
         try {
@@ -625,23 +545,28 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                 ? 'Put the files in order above, then select ' + verb + '.'
                                 : 'Joining needs two or more files.'}
                         </Empty>
+                    ) : trims && !!info?.duration ? (
+                        <TrimEditor
+                            file={files[0]}
+                            video={videoSource}
+                            duration={info.duration}
+                            start={start}
+                            end={end}
+                            change={change}
+                            fps={info.fps || 30}
+                            track={
+                                trackAudio && (
+                                    <AudioTrack
+                                        audio={trackAudio}
+                                        mode={videoSource ? 'waveform' : trackMode}
+                                    />
+                                )
+                            }
+                        />
                     ) : (
                         <div className="m-auto grid w-[min(640px,100%)] gap-3 p-4">
                             <span className="text-xs text-subtle">Source</span>
                             <Preview file={files[0]} video={videoSource} />
-                            {trims && !!info?.duration && (
-                                <TrimTimeline
-                                    duration={info.duration}
-                                    start={start}
-                                    end={end}
-                                    change={change}
-                                    track={
-                                        trackAudio && (
-                                            <AudioTrack audio={trackAudio} mode={trackMode} />
-                                        )
-                                    }
-                                />
-                            )}
                         </div>
                     )
                 }
@@ -653,7 +578,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                             className="flex min-w-0 flex-wrap items-center gap-2"
                         >
                             <Settings slug={slug} values={values} change={change} />
-                            {trackAudio && (
+                            {trackAudio && !videoSource && (
                                 <TrackSwitch value={trackMode} onChange={setTrackMode} />
                             )}
                         </div>
@@ -706,6 +631,14 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                     </KeyValue>
                                 </InspectorSection>
                             )}
+                            {trims && !videoSource && trackAudio && !!info?.duration && (
+                                <InspectorSection title="Export">
+                                    <KeyValue name="Format">WAV · 16-bit</KeyValue>
+                                    <KeyValue name="File (estimated)">
+                                        ≈ {formatBytes(wavBytes(Math.max(0, stop - start)))}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
                         </>
                     )
                 }
@@ -734,6 +667,17 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                         )}
                         {trims && !!info?.duration && (
                             <span>Selection {clock(Math.max(0, stop - start))}</span>
+                        )}
+                        {trackAudio && sourceRate > 0 && (
+                            <span>
+                                {trackAudio.channels.length === 1
+                                    ? 'Mono'
+                                    : trackAudio.channels.length === 2
+                                      ? 'Stereo'
+                                      : trackAudio.channels.length + ' channels'}{' '}
+                                · {(sourceRate / 1000).toLocaleString()} kHz
+                                {Number.isFinite(peak) && ' · peak ' + peak.toFixed(1) + ' dB'}
+                            </span>
                         )}
                         <StatusSpacer />
                         {files.length > 0 && <span>{formatBytes(totalBytes)}</span>}
@@ -1094,4 +1038,23 @@ export default function MediaWorkflowPage({
     if (isRecorder(slug)) return <Recorder task={task} slug={slug} />;
     if (isMediaGenerator(slug)) return <Generator task={task} slug={slug} operation={operation} />;
     return <MediaFiles task={task} slug={slug} />;
+}
+
+/** A local audio file's own sample rate, from its metadata (0 until known). */
+function useSampleRate(file?: File) {
+    const [rate, setRate] = useState<{ file: File; rate: number }>();
+    useEffect(() => {
+        if (!file) return;
+        let live = true;
+        void import('music-metadata')
+            .then(({ parseBlob }) => parseBlob(file, { skipCovers: true }))
+            .then(
+                ({ format }) => live && setRate({ file, rate: format.sampleRate ?? 0 }),
+                () => live && setRate({ file, rate: 0 }),
+            );
+        return () => {
+            live = false;
+        };
+    }, [file]);
+    return rate && rate.file === file ? rate.rate : 0;
 }

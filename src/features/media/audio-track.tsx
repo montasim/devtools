@@ -23,8 +23,8 @@ export function useTrackAudio(file?: File) {
     return state && state.file === file ? state.audio : undefined;
 }
 
-const W = 600;
-const H = 64;
+const W = 1200;
+const H = 240;
 
 function draw(canvas: HTMLCanvasElement, audio: PcmAudio, mode: 'waveform' | 'spectrogram') {
     const context = canvas.getContext('2d');

@@ -126,10 +126,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
             steps.push({
                 title: 'Pick the range',
                 body:
-                    'Drag the Start and End sliders under the preview, or type seconds into the strip. The yellow edges mark what is kept; the Trim panel on the right and the status bar show its length.' +
+                    'Drag the yellow edges on the timeline, or type seconds into the strip. Select anywhere else on the timeline to move the playhead; with the editor focused, I sets the start there, O sets the end, Space plays the selection and the arrow keys step' +
+                    (video ? ' a frame at a time.' : ' a tenth of a second.') +
+                    ' The Trim panel on the right and the status bar show the length.' +
                     (video
-                        ? ''
-                        : ' The track under the preview draws the sound; Waveform · Spectrogram in the strip switches between its loudness and its pitches.') +
+                        ? ' The timeline shows frames from the video with its sound drawn under them; ◀ ▶ around Play step a frame.'
+                        : ' The timeline draws the sound; Waveform · Spectrogram in the strip switches between its loudness and its pitches. Loop in the bar replays the selection, Export on the right estimates the WAV file, and the status bar shows the channels, sample rate and loudest peak.') +
                     '',
                 target: needsTour ? 'media-result' : undefined,
             });
