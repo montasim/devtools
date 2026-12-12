@@ -8,16 +8,19 @@ import { canvasAt, encodeCanvas } from '@/features/image/browser-canvas';
 import { readPicture, type Picture } from '@/features/image/image';
 import { openPdf, renderPdfPage } from '@/features/pdf/pdf-render';
 import { findPdfRegions, flattenRedactedPdf } from '@/features/pdf/pdf-redaction';
-import { NumberField } from '@/features/utilities/components/kit';
+import { formatBytes } from '@/features/json/engine/inspect';
+import { InspectorSection, KeyValue, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { StatusNote } from './split-mode';
 import { coverRegions, type Region } from '../file-redaction';
 import { downloadFile, LocalFileInput } from './local-file-page';
 import { findFaces } from '@/features/ai/face-model';
 import { FindFaces } from './find-faces';
 import { RegionPicker } from './region-picker';
 import { ToolError } from './security-results';
-import { Bar, BarSelect, Empty, Motion, Panel, SecretBox, SplitDownload } from './security-ui';
+import { BarSelect, Empty, Motion, SecretBox, SplitDownload } from './security-ui';
 import { WorkSkeleton } from './skeletons';
-import { FILE_WORKSPACE } from './layout';
 
 const modes = [
     { value: 'cover', label: 'Solid black' },
@@ -227,120 +230,213 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
               },
           ]
         : [];
+    const pages = document?.numPages ?? 1;
+    const markedPages = Object.values(regions).filter((areas) => areas.length).length;
+    const goTo = (next: number) => {
+        if (!document || next < 1 || next > document.numPages || next === page) return;
+        setSource('');
+        setPage(next);
+    };
+    // The spec's PDF reader: find and pages in the strip, the page on the canvas, Redact and
+    // Document in the inspector, the page and the marked areas in the status bar
     const renderPreview = (importButton: ReactNode, source: ReactNode) => (
-        <Panel
-            fill
-            title="Preview"
-            guide="privacy-result"
-            settings={
-                picture &&
-                !pdf && (
-                    <BarSelect
-                        label="Redaction"
-                        value={mode}
-                        options={modes}
-                        onChange={setMode}
-                        guide="privacy-options"
-                    />
-                )
-            }
-            actions={
+        <ModeLayout
+            sheet="Redact"
+            options={
                 <>
-                    {importButton}
-                    <SplitDownload formats={formats} disabled={!ready} />
+                    {pdf && document && (
+                        <form
+                            className="flex items-center gap-2"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void lookup();
+                            }}
+                        >
+                            <Input
+                                aria-label="Find text"
+                                placeholder="Find text, e.g. Account no."
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                maxLength={250}
+                                className="h-8 w-56"
+                            />
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                size="sm"
+                                disabled={!query.trim() || searching}
+                            >
+                                Find all
+                            </Button>
+                        </form>
+                    )}
+                    {picture && !pdf && (
+                        <BarSelect
+                            label="Redaction"
+                            value={mode}
+                            options={modes}
+                            onChange={setMode}
+                            guide="privacy-options"
+                        />
+                    )}
+                    {preview && (
+                        <span className="truncate text-subtle">
+                            Drag over {pdf ? 'text or an area' : 'an area'} to{' '}
+                            {mode === 'blur' ? 'blur' : 'remove'} it
+                        </span>
+                    )}
+                    <span className="ml-auto flex items-center gap-2">
+                        {document && pages > 1 && (
+                            <span className="flex items-center gap-1">
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label="Previous page"
+                                    disabled={page <= 1}
+                                    onClick={() => goTo(page - 1)}
+                                >
+                                    <HugeiconsIcon icon={ArrowLeft01Icon} />
+                                </Button>
+                                <span className="tabular-nums">
+                                    {page} / {pages}
+                                </span>
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label="Next page"
+                                    disabled={page >= pages}
+                                    onClick={() => goTo(page + 1)}
+                                >
+                                    <HugeiconsIcon icon={ArrowRight01Icon} />
+                                </Button>
+                            </span>
+                        )}
+                        {importButton}
+                        <SplitDownload formats={formats} disabled={!ready} />
+                    </span>
                 </>
             }
-            footer={
-                preview ? (
-                    <span>
-                        {count} marked {count === 1 ? 'region' : 'regions'}
-                    </span>
-                ) : undefined
+            inspector={
+                file && (
+                    <>
+                        <InspectorSection title="Redact">
+                            <KeyValue name="Marked">
+                                {count} {count === 1 ? 'area' : 'areas'}
+                                {pdf &&
+                                    count > 0 &&
+                                    ' on ' + markedPages + (markedPages === 1 ? ' page' : ' pages')}
+                            </KeyValue>
+                            {preview && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-fit"
+                                    disabled={!manual[page]?.length}
+                                    onClick={() =>
+                                        setManual((previous) => ({
+                                            ...previous,
+                                            [page]: (previous[page] ?? []).slice(0, -1),
+                                        }))
+                                    }
+                                >
+                                    Undo mark
+                                </Button>
+                            )}
+                            <div className="-mx-3.5">{source}</div>
+                        </InspectorSection>
+                        {(document || picture) && (
+                            <InspectorSection title={pdf ? 'Document' : 'Image'}>
+                                {document && <KeyValue name="Pages">{document.numPages}</KeyValue>}
+                                {picture && (
+                                    <KeyValue name="Pixels">
+                                        {picture.width} × {picture.height}
+                                    </KeyValue>
+                                )}
+                                <KeyValue name="Size">{formatBytes(file.size)}</KeyValue>
+                            </InspectorSection>
+                        )}
+                    </>
+                )
+            }
+            status={
+                <>
+                    {error ? (
+                        <StatusNote tone="err">{error}</StatusNote>
+                    ) : searching ? (
+                        <StatusNote>Finding text</StatusNote>
+                    ) : loading ? (
+                        <StatusNote>Opening the file</StatusNote>
+                    ) : count ? (
+                        <StatusNote tone="ok">
+                            {count} {count === 1 ? 'area' : 'areas'} marked
+                        </StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {file ? 'Mark what to remove' : 'Choose a file; nothing is uploaded'}
+                        </StatusNote>
+                    )}
+                    {document && (
+                        <span>
+                            Page {page} of {pages}
+                        </span>
+                    )}
+                    <StatusSpacer />
+                    {file && <span>{formatBytes(file.size)}</span>}
+                </>
             }
         >
-            {source}
-            {preview && (
-                <Bar
-                    actions={
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={!manual[page]?.length}
-                            onClick={() =>
-                                setManual((previous) => ({
-                                    ...previous,
-                                    [page]: (previous[page] ?? []).slice(0, -1),
-                                }))
-                            }
-                        >
-                            Undo mark
-                        </Button>
-                    }
-                >
-                    {document && (
-                        <NumberField
-                            label="Page"
-                            value={page}
-                            min={1}
-                            max={document.numPages}
-                            onChange={(value) => {
-                                if (
-                                    !Number.isInteger(value) ||
-                                    value < 1 ||
-                                    value > document.numPages ||
-                                    value === page
-                                )
-                                    return;
-                                setSource('');
-                                setPage(value);
-                            }}
-                        />
-                    )}
-                </Bar>
-            )}
-            {(file || error) && (
-                <Motion
-                    motionKey={preview || (loading ? 'loading' : 'empty')}
-                    className="flex min-h-0 flex-1 flex-col"
-                >
-                    {error && (
-                        <div className="p-4">
-                            <ToolError message={error} />
-                        </div>
-                    )}
-                    {loading || searching || (pdf && document && !source && !error) ? (
-                        <WorkSkeleton
-                            kind="image"
-                            label={searching ? 'Finding text' : 'Preparing the preview'}
-                        />
-                    ) : preview ? (
-                        <div className="grid flex-1 place-items-center p-4">
-                            <RegionPicker
-                                key={preview}
-                                source={preview}
-                                regions={pageAreas}
-                                blur={!pdf && mode === 'blur'}
-                                add={(region) =>
-                                    setManual((previous) => ({
-                                        ...previous,
-                                        [page]: [...(previous[page] ?? []), region],
-                                    }))
-                                }
+            <section
+                data-guide="privacy-result"
+                aria-label="Preview"
+                className="panel-scroll flex min-h-0 flex-1 flex-col overflow-auto"
+            >
+                {!file && source}
+                {(file || error) && (
+                    <Motion
+                        motionKey={preview || (loading ? 'loading' : 'empty')}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
+                        {error && (
+                            <div className="p-4">
+                                <ToolError message={error} />
+                            </div>
+                        )}
+                        {loading || searching || (pdf && document && !source && !error) ? (
+                            <WorkSkeleton
+                                kind="image"
+                                label={searching ? 'Finding text' : 'Preparing the preview'}
                             />
-                        </div>
-                    ) : (
-                        !error && (
-                            <Empty task={task} title="The preview will appear here">
-                                Open a file to mark areas to redact.
-                            </Empty>
-                        )
-                    )}
-                </Motion>
-            )}
-        </Panel>
+                        ) : preview ? (
+                            <div className="grid flex-1 place-items-center p-4">
+                                <RegionPicker
+                                    key={preview}
+                                    source={preview}
+                                    regions={pageAreas}
+                                    blur={!pdf && mode === 'blur'}
+                                    add={(region) =>
+                                        setManual((previous) => ({
+                                            ...previous,
+                                            [page]: [...(previous[page] ?? []), region],
+                                        }))
+                                    }
+                                />
+                            </div>
+                        ) : (
+                            !error && (
+                                <Empty task={task} title="The preview will appear here">
+                                    {pdf && !document
+                                        ? 'Open the PDF on the right; add its password first if it has one.'
+                                        : 'Open a file to mark areas to redact.'}
+                                </Empty>
+                            )
+                        )}
+                    </Motion>
+                )}
+            </section>
+        </ModeLayout>
     );
     return (
-        <div className={FILE_WORKSPACE} data-enter-group>
+        <div className="flex h-full min-h-[420px] flex-col" data-enter-group>
             <LocalFileInput
                 task={task}
                 file={file}
@@ -368,31 +464,6 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                                 >
                                     Open PDF
                                 </Button>
-                            )}
-                            {document && (
-                                <form
-                                    className="flex items-end gap-2"
-                                    onSubmit={(event) => {
-                                        event.preventDefault();
-                                        void lookup();
-                                    }}
-                                >
-                                    <label className="grid min-w-0 flex-1 gap-1.5 text-sm">
-                                        Find text
-                                        <Input
-                                            value={query}
-                                            onChange={(event) => setQuery(event.target.value)}
-                                            maxLength={250}
-                                        />
-                                    </label>
-                                    <Button
-                                        type="submit"
-                                        size="sm"
-                                        disabled={!query.trim() || searching}
-                                    >
-                                        Find
-                                    </Button>
-                                </form>
                             )}
                             {matches &&
                                 (matchCount ? (
@@ -449,12 +520,6 @@ export default function RedactFilePage({ task }: { task: 'pdf-redact' | 'image-r
                             onClear={() => setFaces(undefined)}
                         />
                     </div>
-                )}
-                {preview && (
-                    <p className="px-4 py-3 text-sm text-slate-500">
-                        Drag a rectangle over an area you want to{' '}
-                        {mode === 'blur' ? 'blur' : 'cover'}.
-                    </p>
                 )}
             </LocalFileInput>
         </div>

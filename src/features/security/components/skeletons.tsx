@@ -3442,8 +3442,24 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         if (task === 'keys-generate')
             return <GeneratorSkeleton phrase phraseOnly fields={<Select label={62} w={155} />} />;
         const redact = task === 'image-redact' || task === 'pdf-redact';
-        if (redact || task.startsWith('pdf-')) {
-            return <FileIntakeSkeleton titleW={redact ? 49 : 40} label={label} />;
+        // Redaction: the reader frame (strip, page, status) around the drop area
+        if (redact)
+            return (
+                <div className="sec-skeleton h-full" aria-label={label}>
+                    <SplitModeSkeleton
+                        split="flex flex-col"
+                        strip={
+                            <span className="ml-auto">
+                                <IconBtn quiet />
+                            </span>
+                        }
+                    >
+                        <CenteredFileDropSkeleton />
+                    </SplitModeSkeleton>
+                </div>
+            );
+        if (task.startsWith('pdf-')) {
+            return <FileIntakeSkeleton titleW={40} label={label} />;
         }
         return (
             <div className={cn(EVEN_SPLIT, 'sec-skeleton')} aria-label={label}>
