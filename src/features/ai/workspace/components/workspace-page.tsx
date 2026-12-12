@@ -10,6 +10,7 @@ import {
     MoreHorizontalIcon,
     Edit02Icon,
     PinIcon,
+    Share08Icon,
 } from '@hugeicons/core-free-icons';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,6 +25,9 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+
+import { useMakeLink } from '@/features/share/use-make-link';
+import { useCopy } from '@/hooks/use-copy';
 import { clearHandedFiles, handedFiles } from '../handoff';
 
 import { Button } from '@/components/ui/button';
@@ -70,6 +74,7 @@ import { cn } from '@/lib/utils';
 
 import {
     HIDDEN,
+    chatTranscript,
     listChats,
     pruneChats,
     newChat,
@@ -166,6 +171,8 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
     // Ask AI on Home hands its words over; they wait in the composer to be sent
     const [text, setText] = useState(ask ?? '');
     // Files handed over from Home arrive attached
+    const makeLink = useMakeLink();
+    const { copy } = useCopy();
     const [attached, setAttached] = useState<File[]>(handedFiles);
     useEffect(clearHandedFiles, []);
     const [problem, setProblem] = useState('');
@@ -570,6 +577,22 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
         await navigate(taskLink(task));
     }
 
+    /** A 7-day read-only link to the chat as text (no files, no secrets), copied. */
+    async function shareChat(chat: Chat) {
+        try {
+            const res = await makeLink({
+                task: 'text-share',
+                title: chat.title.slice(0, 80),
+                content: chatTranscript(chat),
+                options: { shareFormat: 'markdown' },
+                expiry: '7d',
+            });
+            copy(res.url, 'Link to the chat copied');
+        } catch (error) {
+            toast.error((error as Error).message || 'Couldn’t create the link');
+        }
+    }
+
     function remove(target: Chat) {
         store.current = store.current.filter((c) => c.id !== target.id);
         setChats(store.current);
@@ -727,6 +750,12 @@ export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }
                                                     >
                                                         <HugeiconsIcon icon={PinIcon} />
                                                         {c.pinned ? 'Unpin' : 'Pin'}
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() => void shareChat(c)}
+                                                    >
+                                                        <HugeiconsIcon icon={Share08Icon} />
+                                                        Share
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem
