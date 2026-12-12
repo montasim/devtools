@@ -34,17 +34,18 @@ const details: Record<
     },
     'zip-extract': {
         action: 'Choose your ZIP. Its entries are listed right away; filter them by name in the bar at the top if needed.',
-        use: 'Extract one file, or select several and choose Extract selected at the right of the bar. The status bar counts files, folders and what you selected. Use Download to save the result.',
+        use: 'Pick a folder on the left of the contents to list only its files. Select a file name to see its size, compression and CRC-32 checksum. Extract one file, or select several and choose Extract selected at the right of the bar. The status bar counts files, folders and what you selected. Use Download to save the result.',
         settings: [
             [
                 'Filter results',
                 'Show matching archive paths. Select visible entries affects only the filtered list.',
             ],
+            ['Folders', 'All files, or one folder and everything inside it.'],
         ],
     },
     'zip-browse': {
         action: 'Choose a ZIP. Its directory is read right away.',
-        use: 'Filter paths, compare compressed and original sizes, or download the directory as TSV.',
+        use: 'Filter paths or pick a folder, select a file for its size, compression and checksum, or download the directory as TSV.',
         settings: [['Filter results', 'Search archive paths without reading the entry contents.']],
     },
     'file-sizes': {
