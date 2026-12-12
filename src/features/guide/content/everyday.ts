@@ -115,7 +115,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     target: 'utility-settings',
                     body: clock
                         ? 'Choose a target date or set the lengths of your work and break intervals.'
-                        : 'Enter your values and choose the units or settings you need.',
+                        : 'Enter your values and choose the units or settings you need under Inputs on the left.',
                 },
                 {
                     title: clock ? 'Start the timer' : 'Read the result',
@@ -131,7 +131,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                                   ? 'Select Calculate or press Enter after editing the expression. Store puts the result in memory, Recall inserts mem, and selecting a history item reloads it.'
                                   : barcode
                                     ? 'Check the preview and use Download to save the barcode as SVG or PNG.'
-                                    : 'The result updates as you edit. Copy a value or download the summary. A CSV download is available when the result has a table.',
+                                    : 'The answer, large at the top right, updates as you edit; its breakdown and any schedule are underneath, and the status bar says when it is up to date. Copy a value or download the summary. A CSV download is available when the result has a table.',
                 },
             ],
             settings,

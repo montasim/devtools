@@ -3061,10 +3061,63 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             (field) => slug !== 'scientific' || !['answer', 'memory'].includes(field.key),
         );
         const manual = slug === 'scientific' || isRandomUtility(slug) || isLiveClock(slug);
+        // Calculators: Inputs | the answer, then the status bar (clocks and barcodes differ)
+        if (!isLiveClock(slug) && !isBarcode(slug))
+            return (
+                <div className="sec-skeleton h-full" aria-label={label}>
+                    <SplitModeSkeleton split={PICKER_SPLIT}>
+                        <PanelShell titleW={44}>
+                            <div className="grid content-start justify-items-start gap-3 p-4">
+                                {fields.map((field) => (
+                                    <ToolSettingSkeleton key={field.key} field={field} />
+                                ))}
+                                {manual && <Btn w={84} />}
+                            </div>
+                            {slug === 'scientific' && (
+                                <div
+                                    className={cn(
+                                        'flex flex-wrap items-start gap-3 border-t px-4 py-3',
+                                        LINE,
+                                    )}
+                                >
+                                    {[16, 12].map((count) => (
+                                        <div
+                                            key={count}
+                                            className="grid min-w-0 grid-cols-4 gap-1.5"
+                                        >
+                                            {Array.from({ length: count }, (_, index) => (
+                                                <Btn key={index} w={40} />
+                                            ))}
+                                        </div>
+                                    ))}
+                                    <div className="flex flex-wrap gap-2">
+                                        {[54, 54, 60].map((width, index) => (
+                                            <Btn key={index} w={width} />
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </PanelShell>
+                        <PanelShell
+                            titleW={Math.min(196, title.length * 7)}
+                            actions={
+                                !manual && (
+                                    <>
+                                        <IconBtn />
+                                        <SplitBtn />
+                                    </>
+                                )
+                            }
+                        >
+                            <EmptyState lines={1} />
+                        </PanelShell>
+                    </SplitModeSkeleton>
+                </div>
+            );
         return (
             <div className="sec-skeleton flex h-full min-h-0 flex-col" aria-label={label}>
                 <PanelShell
-                    titleW={slug === 'amount-words' ? title : Math.min(196, label.length * 7)}
+                    titleW={Math.min(196, label.length * 7)}
                     settings={
                         <div className="flex min-w-0 flex-wrap items-center gap-3">
                             {fields.map((field) => (
@@ -3110,27 +3163,6 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                         )
                     }
                 >
-                    {slug === 'scientific' && (
-                        <div
-                            className={cn(
-                                'flex flex-wrap items-start gap-3 border-b px-4 py-3',
-                                LINE,
-                            )}
-                        >
-                            {[16, 12].map((count) => (
-                                <div key={count} className="grid min-w-0 grid-cols-4 gap-1.5">
-                                    {Array.from({ length: count }, (_, index) => (
-                                        <Btn key={index} w={40} />
-                                    ))}
-                                </div>
-                            ))}
-                            <div className="flex flex-wrap gap-2">
-                                {[54, 54, 60].map((width, index) => (
-                                    <Btn key={index} w={width} />
-                                ))}
-                            </div>
-                        </div>
-                    )}
                     {isBarcode(slug) ? (
                         <WorkSkeleton
                             kind="image"
