@@ -158,7 +158,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 : slug === 'webcam'
                   ? 'Set the countdown and use Take photo. Stop camera turns the stream off.'
                   : slug === 'photo-editor'
-                    ? 'Pick a tool in the column on the left: Crop, Rotate, Adjust, Overlay and Text change this photo; Redact, Frame and AI open their own tools with the same image, and History in the right column keeps each step. Select Mark area to draw a crop, or enter it in the fields beside Apply area. Select it again to return to the result.'
+                    ? 'Pick a tool in the column on the left: Crop, Rotate, Adjust, Overlay and Text change this photo; Redact, Frame and AI open their own tools with the same image, and History in the right column keeps each step. Select Mark area to draw a crop, or choose Exact size in Crop → Aspect ratio and enter Left, Top, Width and Height in pixels (0 reaches the edge). Select it again to return to the result.'
                     : slug === 'screenshot-studio'
                       ? 'Use Frame, Window, Text, and Markers in the strip above the image. Select Mark area and draw rectangles to add markers. Select it again to review the result.'
                       : draw

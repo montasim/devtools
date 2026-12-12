@@ -142,6 +142,7 @@ const t = (key: string, label: string, initial = ''): Field => ({
     max: 140,
 });
 const yes = (key: string, label: string, initial = 'Off') => c(key, label, initial, ['Off', 'On']);
+export const EXACT_CROP = 'Exact size';
 const crop = c('ratio', 'Aspect ratio', 'Original', [
     'Original',
     '1:1',
@@ -151,6 +152,15 @@ const crop = c('ratio', 'Aspect ratio', 'Original', [
     '16:9',
     '9:16',
 ]);
+// The Photo editor and the Crop tool also crop to an exact pixel rectangle
+const exactCropChoice = { ...crop, choices: [...crop.choices, EXACT_CROP] };
+// Exact size: the crop rectangle in pixels (0 width or height = to the image's edge)
+const exactCrop = [
+    n('cropLeft', 'Left (px)', 0, 0, 20000),
+    n('cropTop', 'Top (px)', 0, 0, 20000),
+    n('cropWidth', 'Width (px)', 0, 0, 20000),
+    n('cropHeight', 'Height (px)', 0, 0, 20000),
+];
 const offset = [n('anchorX', 'Horizontal focus (%)', 50), n('anchorY', 'Vertical focus (%)', 50)];
 const turn = [
     n('angle', 'Rotation (°)', 0, -180, 180),
@@ -248,7 +258,8 @@ const layers = [
 ];
 const extraFields: Partial<Record<ImageWorkflow, readonly Field[]>> = {
     'photo-editor': [
-        crop,
+        exactCropChoice,
+        ...exactCrop,
         ...offset,
         ...turn,
         ...retouch,
@@ -264,7 +275,7 @@ const extraFields: Partial<Record<ImageWorkflow, readonly Field[]>> = {
         n('markerSize', 'Marker width (px)', 4, 1, 20),
         h('markerColor', 'Marker color', '#ff3b63'),
     ],
-    crop: [crop, ...offset],
+    crop: [exactCropChoice, ...exactCrop, ...offset],
     rotate: quarterTurn,
     flip: [yes('flipX', 'Mirror horizontally', 'On'), yes('flipY', 'Mirror vertically')],
     optimize: [],
@@ -445,7 +456,7 @@ export function imageFields(slug: ImageWorkflow, effect?: Effect): readonly Fiel
 
 const imageSettingGroups: Partial<Record<ImageWorkflow, Readonly<Record<string, string[]>>>> = {
     'photo-editor': {
-        Crop: ['ratio', 'anchorX', 'anchorY'],
+        Crop: ['ratio', 'cropLeft', 'cropTop', 'cropWidth', 'cropHeight', 'anchorX', 'anchorY'],
         'Rotate & flip': ['angle', 'flipX', 'flipY'],
         Adjust: ['brightness', 'contrast', 'saturation', 'look'],
         Overlay: ['layerSize', 'layerOpacity', 'layerX', 'layerY'],
@@ -502,6 +513,10 @@ export function imageSettingsLayout(slug: ImageWorkflow, values: DesignValues) {
     const fields = imageFields(slug, values.effect as Effect | undefined).filter(({ key }) => {
         if (key === 'quality') return values.format !== 'PNG';
         if (key === 'position') return values.mode === 'Slider';
+        // Exact size: pixel fields instead of the focus sliders
+        if (key.startsWith('crop')) return values.ratio === EXACT_CROP;
+        if ((key === 'anchorX' || key === 'anchorY') && values.ratio === EXACT_CROP)
+            return slug === 'circle';
         if (slug === 'screenshot-studio') {
             if (key === 'title') return values.frame !== 'Plain';
             if (key === 'address') return values.frame === 'Browser';

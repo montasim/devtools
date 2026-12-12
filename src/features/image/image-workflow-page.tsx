@@ -84,6 +84,10 @@ import { WebcamPage } from './webcam-page';
 /** What the rail carries from one tool to the next: the picture and its History. */
 type Kept = { label: string; file: File };
 const carried: { files: File[]; history: Kept[]; group?: string } = { files: [], history: [] };
+/** Opens the Photo editor on one of its tools (Edit image lands on Crop). */
+export const openEditorOn = (group: string) => {
+    carried.group = group;
+};
 
 const RAIL_ICONS: Record<EditorTool, IconSvgElement> = {
     Crop: CropIcon,

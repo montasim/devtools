@@ -26,3 +26,8 @@ export function useIncomingFile(
         return () => cancelAnimationFrame(frame);
     }, [task]);
 }
+
+/** A page that moved: the file staged for its old task goes to the new one. */
+export function moveIncoming(from: TaskId, to: TaskId) {
+    if (incoming?.task === from) incoming = { ...incoming, task: to };
+}

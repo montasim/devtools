@@ -1,7 +1,7 @@
 import { ImageToolPanel, type ImageInput } from './image-tool-panel';
 import { FileDropZone } from '@/features/library/file-drop-zone';
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { useIncomingFile } from '@/features/library/file-handoff';
+import { moveIncoming, useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
 import {
     Image01Icon,
@@ -18,13 +18,14 @@ import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { CodeView } from '@/features/json/components/result/code-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
-import type { TaskId } from '@/features/json/tasks/registry';
+import { taskLink, type TaskId } from '@/features/json/tasks/registry';
+import { useNavigate } from '@tanstack/react-router';
 import { ToolError } from '@/features/security/components/security-results';
 import { WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
 import { KeyValue } from '@/components/workspace/mode';
 import { BarSelect, Motion } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
-import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { SecuritySkeleton, WorkSkeleton } from '@/features/security/components/skeletons';
 import { Chips, NumberField } from '@/features/utilities/components/kit';
 import { usePreference } from '@/features/utilities/preferences';
 import { saveFile } from '@/lib/download';
@@ -47,7 +48,6 @@ import {
     zip,
 } from './image';
 import { ExifResult } from './exif-result';
-import ImageEditor from './image-edit';
 import { PaletteResult, QrRead } from './image-results';
 import { QrCamera } from './qr-camera';
 
@@ -456,7 +456,27 @@ function Favicons({ pic, input }: { pic: Picture | null; input: ImageInput }) {
 }
 
 /** Local image import and the active image task share one workspace. */
-export default function ImagePage({ task }: { task: TaskId; operation: Operation }) {
+/**
+ * Edit image moved into the Photo editor (Crop, Rotate & flip): its address opens the editor on
+ * Crop, with any file handed to it.
+ */
+function EditImageMoved() {
+    const navigate = useNavigate();
+    useEffect(() => {
+        moveIncoming('image-edit', 'image-workflow-photo-editor');
+        void import('./image-workflow-page').then(({ openEditorOn }) => {
+            openEditorOn('Crop');
+            void navigate({ ...taskLink('image-workflow-photo-editor'), replace: true });
+        });
+    }, [navigate]);
+    return <SecuritySkeleton task="image-workflow-photo-editor" />;
+}
+
+export default function ImagePage(props: { task: TaskId; operation: Operation }) {
+    return props.task === 'image-edit' ? <EditImageMoved /> : <ImagePageBody {...props} />;
+}
+
+function ImagePageBody({ task }: { task: TaskId; operation: Operation }) {
     const redirectFile = useFileRouting();
     const [pic, setPic] = useState<Picture | null>(kept);
     const [error, setError] = useState('');
@@ -611,8 +631,6 @@ export default function ImagePage({ task }: { task: TaskId; operation: Operation
                 <PaletteResult pic={pic} input={input} />
             ) : task === 'image-exif' ? (
                 <ExifResult pic={pic} input={input} />
-            ) : task === 'image-edit' ? (
-                <ImageEditor key={pic?.url} pic={pic} input={input} />
             ) : (
                 <Remake task={task} pic={pic} input={input} />
             )}

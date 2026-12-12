@@ -1157,38 +1157,6 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             'Up to 20,000 characters a run. Blank lines and line breaks are kept.',
         ],
     },
-    'image-edit': {
-        intro: 'Crop, rotate or flip an image locally.',
-        steps: [
-            {
-                title: 'Set the crop',
-                target: 'image-crop',
-                body: 'Choose an image, then enter the crop’s position and size in original image pixels.',
-            },
-            {
-                title: 'Rotate or flip',
-                target: 'image-transform',
-                body: 'Adjust the crop with Rotate 90°, Flip horizontal or Flip vertical. Reset restores the full image.',
-            },
-            {
-                title: 'Download',
-                target: 'image-edit-result',
-                body: 'Choose Format and download the preview as PNG, JPEG, WebP or AVIF.',
-            },
-        ],
-        settings: [
-            {
-                name: 'Left, Top, Crop width and Crop height',
-                about: 'The crop rectangle in original image pixels.',
-            },
-            {
-                name: 'Rotate 90°, Flip horizontal and Flip vertical',
-                about: 'Apply the transform after cropping.',
-            },
-            { name: 'Format', about: 'The default format for the Download button.' },
-        ],
-        tips: ['The preview and exported picture use the same crop.'],
-    },
     'image-exif': {
         intro: 'See what a photo says about itself (camera, date, place), and save a copy without it.',
         steps: [
