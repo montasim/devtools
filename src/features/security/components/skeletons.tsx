@@ -1512,25 +1512,49 @@ function QrSkeleton() {
     );
 }
 
+/** SplitMode's frame: the options strip, the panes, the status bar. */
+export function SplitModeSkeleton({
+    strip,
+    split = SPLIT,
+    children,
+}: {
+    strip?: ReactNode;
+    split?: string;
+    children: ReactNode;
+}) {
+    return (
+        <div className="sec-skeleton flex h-full min-h-[360px] flex-col">
+            {strip && (
+                <div className="flex h-[47px] shrink-0 items-center gap-3.5 overflow-hidden border-b border-line px-3">
+                    {strip}
+                </div>
+            )}
+            <div className={cn(split, 'h-auto min-h-0 flex-1')}>{children}</div>
+            <div className="h-[30px] shrink-0 border-t border-line" />
+        </div>
+    );
+}
+
 function CronSkeleton() {
     return (
-        <div className={PICKER_SPLIT}>
-            <PanelShell titleW={64}>
-                <div
-                    className={cn(
-                        'flex h-10 items-center border-b bg-slate-50 px-4 dark:bg-zinc-800/60',
-                        LINE,
-                    )}
-                >
-                    <Bone w={60} h={8} />
-                </div>
-                <div className="flex flex-wrap gap-1.5 px-4 py-3">
+        <SplitModeSkeleton
+            split={PICKER_SPLIT}
+            strip={
+                <>
+                    <Bone w={50} h={10} />
                     {[88, 112, 118, 118, 90, 104, 96, 120, 84].map((w, i) => (
-                        <span key={i} className="sk h-7 rounded-full" style={{ width: w }} />
+                        <span
+                            key={i}
+                            className="sk h-7 shrink-0 rounded-full"
+                            style={{ width: w }}
+                        />
                     ))}
-                </div>
+                </>
+            }
+        >
+            <PanelShell titleW={64}>
                 {[0, 1, 2, 3, 4].map((i) => (
-                    <div key={i} className={cn('border-t', LINE)}>
+                    <div key={i} className={cn(i > 0 && 'border-t', LINE)}>
                         <div className="flex h-10 items-center gap-2 bg-slate-50 px-4 dark:bg-zinc-800/60">
                             <Bone w={70} h={8} />
                             <span className="ml-auto flex items-center gap-2">
@@ -1565,7 +1589,7 @@ function CronSkeleton() {
                 </div>
                 <ValueRowsSkeleton rows={6} />
             </PanelShell>
-        </div>
+        </SplitModeSkeleton>
     );
 }
 

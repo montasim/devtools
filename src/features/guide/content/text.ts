@@ -1273,7 +1273,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = {
             {
                 target: 'cron-presets',
                 title: 'Start from a preset',
-                body: 'Pick a common schedule, such as Every 15 minutes or Weekdays at 9 AM. Point at one to see its expression.',
+                body: 'Pick a common schedule from Presets in the bar at the top, such as Every 15 minutes or Weekdays at 9 AM; scroll the row for more. Point at one to see its expression. The status bar says whether it is valid and when it next runs.',
             },
             {
                 target: 'cron-fields',
