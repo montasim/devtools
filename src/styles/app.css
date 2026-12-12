@@ -7,57 +7,74 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ---------- Design tokens (shadcn) mapped to the approved prototype ---------- */
+/* ---------- Design tokens: the approved spec (design/spec), light and dark in one value ----------
+   light-dark() follows color-scheme, which html.dark sets to dark (see the base layer below). */
 :root {
     --radius: 0.5rem;
-    --logo: oklch(0.6487 0.1538 150.3071);
-    --background: oklch(0.984 0.003 247.858); /* slate-50 */
-    --foreground: oklch(0.279 0.041 260.031); /* slate-800 */
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.279 0.041 260.031);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.279 0.041 260.031);
-    --primary: oklch(0.52 0.12 152); /* brand-600 #21804f */
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.968 0.007 247.896);
-    --secondary-foreground: oklch(0.279 0.041 260.031);
-    --muted: oklch(0.968 0.007 247.896);
-    --muted-foreground: oklch(0.554 0.046 257.417); /* slate-500 */
-    --accent: oklch(0.968 0.007 247.896); /* slate-100 */
-    --accent-foreground: oklch(0.208 0.042 265.755);
-    --destructive: oklch(0.586 0.253 17.585); /* rose-600 */
-    --border: oklch(0.929 0.013 255.508); /* slate-200 */
-    --input: oklch(0.929 0.013 255.508);
-    --ring: oklch(0.65 0.15 152);
+    --bg: light-dark(#f8fafc, #0b0f0d);
+    --sf: light-dark(#fff, #141a17);
+    --sf2: light-dark(#f1f5f9, #1b231f);
+    --cv: light-dark(#e2e8f0, #0f1512);
+    --ln: light-dark(#e2e8f0, #26302b);
+    --ln2: light-dark(#cbd5e1, #36423c);
+    --ink: light-dark(#0f172a, #e8efe9);
+    --mut: light-dark(#475569, #9fb0a6);
+    --br: light-dark(#21804f, #4cb880);
+    --brs: light-dark(#effaf3, #13291e);
+    --brt: light-dark(#1c6642, #80d2a6);
+    --red: light-dark(#b42318, #f97066);
+    --reds: light-dark(#fef3f2, #2a1513);
+    --amb: light-dark(#93370d, #fdb022);
+    --ambs: light-dark(#fffaeb, #2a2010);
+    --ai: light-dark(#5b4bd6, #a99cf5);
+    --ais: light-dark(#f1efff, #1d1a33);
+    --logo: var(--br);
+    /* The shadcn names the existing components use, on the spec's values */
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--sf);
+    --card-foreground: var(--ink);
+    --popover: var(--sf);
+    --popover-foreground: var(--ink);
+    --primary: var(--br);
+    --primary-foreground: #fff;
+    --secondary: var(--sf2);
+    --secondary-foreground: var(--ink);
+    --muted: var(--sf2);
+    --muted-foreground: var(--mut);
+    --accent: var(--sf2);
+    --accent-foreground: var(--ink);
+    --destructive: var(--red);
+    --border: var(--ln);
+    --input: var(--ln2);
+    --ring: var(--br);
     /* Prototype motion curve: a soft "ease-out-quint" so things settle instead of bounce */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dark {
-    --background: oklch(0.141 0.005 285.823); /* zinc-950 */
-    --foreground: oklch(0.968 0.007 247.896); /* slate-100 */
-    --card: oklch(0.21 0.006 285.885); /* zinc-900 */
-    --card-foreground: oklch(0.968 0.007 247.896);
-    --popover: oklch(0.21 0.006 285.885);
-    --popover-foreground: oklch(0.968 0.007 247.896);
-    --primary: oklch(0.72 0.15 152);
-    --primary-foreground: oklch(0.21 0.006 285.885);
-    --secondary: oklch(1 0 0 / 0.05);
-    --secondary-foreground: oklch(0.968 0.007 247.896);
-    --muted: oklch(1 0 0 / 0.05);
-    --muted-foreground: oklch(0.704 0.04 256.788); /* slate-400 */
-    --accent: oklch(1 0 0 / 0.05);
-    --accent-foreground: oklch(0.968 0.007 247.896);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 0.1);
-    --input: oklch(1 0 0 / 0.12);
-    --ring: oklch(0.72 0.15 152);
 }
 
 /* Radii stay on Tailwind's default scale (rounded-md 6px, -lg 8px, -xl 12px, -2xl 16px) like the prototype. */
 @theme inline {
     --font-sans: 'Inter', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    /* The spec's tokens by name: bg-app, bg-surface, bg-surface-2, bg-canvas, border-line,
+       border-line-strong, text-ink, text-subtle, brand / brand-soft / brand-ink, danger, warn, ai */
+    --color-app: var(--bg);
+    --color-surface: var(--sf);
+    --color-surface-2: var(--sf2);
+    --color-canvas: var(--cv);
+    --color-line: var(--ln);
+    --color-line-strong: var(--ln2);
+    --color-ink: var(--ink);
+    --color-subtle: var(--mut);
+    --color-brand: var(--br);
+    --color-brand-soft: var(--brs);
+    --color-brand-ink: var(--brt);
+    --color-danger: var(--red);
+    --color-danger-soft: var(--reds);
+    --color-warn: var(--amb);
+    --color-warn-soft: var(--ambs);
+    --color-ai: var(--ai);
+    --color-ai-soft: var(--ais);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -114,6 +131,11 @@
     html,
     body {
         @apply bg-background text-foreground font-sans antialiased;
+    }
+    /* The spec's base text: 13px/1.4 (rem sizes stay on the 16px root) */
+    body {
+        font-size: 13px;
+        line-height: 1.4;
     }
     /* Tailwind v3 (the prototype) gave placeholders gray-400 */
     input::placeholder,

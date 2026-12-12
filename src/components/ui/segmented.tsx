@@ -13,6 +13,7 @@ export interface SegmentedItem<T extends string> {
 
 /**
  * The prototype's segmented controls, one look per place (`setupPill` + `data-pill` in the prototype):
+ * - `spec`    — the design spec's segmented switch (`.seg`): 32px, outlined, divided, brand tint
  * - `options` — result-header switches: Indent 2 · 4 · Tab, Schema mode, List · Side by side
  * - `mode`    — toolbar Workspace · Compare switch
  * - `tabs`    — full-width tab strips: Input · Result (add `border border-slate-200 dark:border-white/10`),
@@ -20,12 +21,20 @@ export interface SegmentedItem<T extends string> {
  * - `chips`   — toolbar task chips (Format, Minify, …) with the brand highlight
  * - `library` — My library sections (Saved · Shared links · Recent)
  */
-export type SegmentedVariant = 'options' | 'mode' | 'tabs' | 'chips' | 'library';
+export type SegmentedVariant = 'spec' | 'options' | 'mode' | 'tabs' | 'chips' | 'library';
 
 const LOOKS: Record<
     SegmentedVariant,
     { host: string; pill: string; item: string; idle: string; active: string; icon: string }
 > = {
+    spec: {
+        host: 'inline-flex h-8 overflow-hidden rounded-lg border border-line-strong text-[13px] [&>button+button]:border-l [&>button+button]:border-line-strong',
+        pill: 'bg-brand-soft',
+        item: 'flex h-full items-center gap-1 px-[9px] text-[12.5px]',
+        idle: 'text-subtle hover:text-ink',
+        active: 'font-semibold text-brand-ink',
+        icon: '[&_svg]:size-[17px]',
+    },
     options: {
         host: 'inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-white/10 dark:bg-white/5',
         pill: 'rounded-md bg-white shadow-xs dark:bg-zinc-700',

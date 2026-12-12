@@ -14,6 +14,13 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
 - The plan for building it is `docs/redesign-plan.md`.
 - UI is built from components and logic from functions: never draw the same thing twice, never
   copy logic between a page, its REST API and MCP.
+- The spec's colours are tokens (`bg-app`, `bg-surface`, `bg-surface-2`, `border-line`,
+  `border-line-strong`, `text-ink`, `text-subtle`, `brand` / `brand-soft` / `brand-ink`, `danger`,
+  `warn`, `ai`); new code uses them, not `slate-*` or `dark:` pairs. Its basic parts are in
+  `src/components/ui` (Button, Input, Segmented `spec`, Switch, Badge, Chip, Kbd, NavRow, Card,
+  Callout, WorkspaceHeader, PageHeader, SectionLabel, EmptyState, Skeleton, Progress, CodeBlock,
+  ContextMenu), all shown on `/dev/components` (development only). `pnpm check:spec --project
+components` compares them with the spec's own CSS; keep it passing when you change one.
 
 ## 1. Register it (routing, catalogue, search)
 

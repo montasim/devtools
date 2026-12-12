@@ -23,6 +23,7 @@ import { Route as CodeIndexRouteImport } from './routes/$code/index'
 import { Route as CodeTaskRouteImport } from './routes/$code/$task'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as BrowseCollectionRouteImport } from './routes/browse/$collection'
+import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesGameRouteImport } from './routes/games/$game'
 import { Route as PasswordHashIndexRouteImport } from './routes/password-hash/index'
@@ -111,6 +112,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
 const BrowseCollectionRoute = BrowseCollectionRouteImport.update({
   id: '/browse/$collection',
   path: '/browse/$collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevComponentsRoute = DevComponentsRouteImport.update({
+  id: '/dev/components',
+  path: '/dev/components',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/dev/components': typeof DevComponentsRoute
   '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/dev/components': typeof DevComponentsRoute
   '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/$code/$task': typeof CodeTaskRoute
   '/api/mcp': typeof ApiMcpRoute
   '/browse/$collection': typeof BrowseCollectionRoute
+  '/dev/components': typeof DevComponentsRoute
   '/games/$game': typeof GamesGameRoute
   '/password-hash/$': typeof PasswordHashSplatRoute
   '/s/$code': typeof SCodeRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/dev/components'
     | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/dev/components'
     | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/$code/$task'
     | '/api/mcp'
     | '/browse/$collection'
+    | '/dev/components'
     | '/games/$game'
     | '/password-hash/$'
     | '/s/$code'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   CodeTaskRoute: typeof CodeTaskRoute
   ApiMcpRoute: typeof ApiMcpRoute
   BrowseCollectionRoute: typeof BrowseCollectionRoute
+  DevComponentsRoute: typeof DevComponentsRoute
   GamesGameRoute: typeof GamesGameRoute
   PasswordHashSplatRoute: typeof PasswordHashSplatRoute
   SCodeRoute: typeof SCodeRoute
@@ -557,6 +570,13 @@ declare module '@tanstack/react-router' {
       path: '/browse/$collection'
       fullPath: '/browse/$collection'
       preLoaderRoute: typeof BrowseCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/components': {
+      id: '/dev/components'
+      path: '/dev/components'
+      fullPath: '/dev/components'
+      preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/': {
@@ -709,6 +729,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodeTaskRoute: CodeTaskRoute,
   ApiMcpRoute: ApiMcpRoute,
   BrowseCollectionRoute: BrowseCollectionRoute,
+  DevComponentsRoute: DevComponentsRoute,
   GamesGameRoute: GamesGameRoute,
   PasswordHashSplatRoute: PasswordHashSplatRoute,
   SCodeRoute: SCodeRoute,
