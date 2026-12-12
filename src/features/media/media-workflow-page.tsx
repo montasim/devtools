@@ -22,8 +22,12 @@ import {
     InspectorSection,
     KeyValue,
     ModeLayout,
+    StatusSpacer,
     WorkCard,
 } from '@/components/workspace/mode';
+import { StatusNote } from '@/features/security/components/split-mode';
+import { formatBytes } from '@/features/json/engine/inspect';
+import { saveFile } from '@/lib/download';
 import { Empty, Motion, SplitDownload } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
@@ -54,6 +58,102 @@ import { processVideo } from './video-media';
 const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
 const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
 
+/** 1:36.0: a timeline position. */
+const clock = (seconds: number) =>
+    Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(1).padStart(4, '0');
+
+/** A local media file's length and frame size, read from its metadata only. */
+function useMediaInfo(file?: File) {
+    const [info, setInfo] = useState<{
+        file: File;
+        duration: number;
+        width: number;
+        height: number;
+    }>();
+    useEffect(() => {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const element = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
+        element.preload = 'metadata';
+        element.onloadedmetadata = () =>
+            setInfo({
+                file,
+                duration: Number.isFinite(element.duration) ? element.duration : 0,
+                width: element instanceof HTMLVideoElement ? element.videoWidth : 0,
+                height: element instanceof HTMLVideoElement ? element.videoHeight : 0,
+            });
+        element.src = url;
+        return () => {
+            element.removeAttribute('src');
+            URL.revokeObjectURL(url);
+        };
+    }, [file]);
+    return info?.file === file ? info : undefined;
+}
+
+/** The timeline under the monitor: the kept range between its Start and End handles. */
+function TrimTimeline({
+    duration,
+    start,
+    end,
+    change,
+}: {
+    duration: number;
+    start: number;
+    end: number;
+    change: (key: 'start' | 'end', value: number) => void;
+}) {
+    const stop = end > 0 ? Math.min(end, duration) : duration;
+    const percent = (value: number) => (value / duration) * 100 + '%';
+    return (
+        <div data-guide="media-timeline" className="grid gap-2">
+            <div className="relative h-9 overflow-hidden rounded-md border border-line bg-surface-2">
+                <div
+                    className="absolute inset-y-0 border-x-4 border-amber-400 bg-brand/15"
+                    style={{ left: percent(start), width: percent(Math.max(0, stop - start)) }}
+                />
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="grid gap-1">
+                    Start · {clock(start)}
+                    <input
+                        type="range"
+                        min={0}
+                        max={duration}
+                        step={0.01}
+                        value={Math.min(start, duration)}
+                        onChange={(event) =>
+                            change('start', Math.min(Number(event.target.value), stop - 0.01))
+                        }
+                        className="accent-amber-500"
+                    />
+                </label>
+                <label className="grid gap-1">
+                    End · {clock(stop)}
+                    <input
+                        type="range"
+                        min={0}
+                        max={duration}
+                        step={0.01}
+                        value={stop}
+                        onChange={(event) => {
+                            const value = Math.max(Number(event.target.value), start + 0.01);
+                            // The file's end is stored as 0, as the End field means
+                            change('end', value >= duration ? 0 : value);
+                        }}
+                        className="accent-amber-500"
+                    />
+                </label>
+            </div>
+            <div className="flex justify-between text-xs text-subtle tabular-nums">
+                <span>0:00.0</span>
+                <span>Selection {clock(Math.max(0, stop - start))}</span>
+                <span>{clock(duration)}</span>
+            </div>
+        </div>
+    );
+}
+
 function Result({
     task,
     result,
@@ -69,7 +169,13 @@ function Result({
     empty,
     step,
     onRetry,
+    inspector,
+    status,
 }: {
+    /** Sections ahead of the result's Details (Source, Trim, Takes…). */
+    inspector?: React.ReactNode;
+    /** The status bar, when the page knows more than the result's summary. */
+    status?: React.ReactNode;
     task: MediaTask;
     result?: MediaOutput;
     error?: string;
@@ -123,17 +229,22 @@ function Result({
                 </>
             }
             inspector={
-                !!result?.rows?.length && (
-                    <InspectorSection title="Details">
-                        {result.rows.map(({ label, value }) => (
-                            <KeyValue key={label} name={label}>
-                                {value}
-                            </KeyValue>
-                        ))}
-                    </InspectorSection>
+                (inspector || !!result?.rows?.length) && (
+                    <>
+                        {inspector}
+                        {!!result?.rows?.length && (
+                            <InspectorSection title="Details">
+                                {result.rows.map(({ label, value }) => (
+                                    <KeyValue key={label} name={label}>
+                                        {value}
+                                    </KeyValue>
+                                ))}
+                            </InspectorSection>
+                        )}
+                    </>
                 )
             }
-            status={<span className="truncate">{result?.summary ?? label}</span>}
+            status={status ?? <span className="truncate">{result?.summary ?? label}</span>}
         >
             {controls && <div className="shrink-0 bg-surface empty:hidden">{controls}</div>}
             <Canvas className="flex-col items-stretch justify-start">
@@ -332,6 +443,16 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     }
     const label = videoSource ? 'video' : either ? 'media' : 'audio';
     const hasSettings = mediaFields(slug).length > 0;
+    const info = useMediaInfo(files.length === 1 ? files[0] : undefined);
+    const trims = ['start', 'end'].every((key) => mediaFields(slug).some((f) => f.key === key));
+    const start = Number(values.start ?? 0);
+    const end = Number(values.end ?? 0);
+    const stop = info ? (end > 0 ? Math.min(end, info.duration) : info.duration) : 0;
+    const change = (key: string, value: string | number) => {
+        invalidate();
+        setValues((current) => ({ ...current, [key]: value }));
+    };
+    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
     const ready = files.length >= (multi ? 2 : 1);
     const headerFile = !result && !working && files.length === 1 ? files[0] : undefined;
     function remove(index: number) {
@@ -445,9 +566,17 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                 : 'Joining needs two or more files.'}
                         </Empty>
                     ) : (
-                        <div className="m-auto grid w-[min(640px,100%)] gap-2 p-4">
+                        <div className="m-auto grid w-[min(640px,100%)] gap-3 p-4">
                             <span className="text-xs text-subtle">Source</span>
                             <Preview file={files[0]} video={videoSource} />
+                            {trims && !!info?.duration && (
+                                <TrimTimeline
+                                    duration={info.duration}
+                                    start={start}
+                                    end={end}
+                                    change={change}
+                                />
+                            )}
                         </div>
                     )
                 }
@@ -458,16 +587,70 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                             data-guide="media-settings"
                             className="flex min-w-0 flex-wrap items-center gap-2"
                         >
-                            <Settings
-                                slug={slug}
-                                values={values}
-                                change={(key, value) => {
-                                    invalidate();
-                                    setValues({ ...values, [key]: value });
-                                }}
-                            />
+                            <Settings slug={slug} values={values} change={change} />
                         </div>
                     )
+                }
+                inspector={
+                    files.length > 0 && (
+                        <>
+                            <InspectorSection title={multi ? 'Sources' : 'Source'}>
+                                {files.length === 1 && (
+                                    <KeyValue name="Name">
+                                        <span className="wrap-anywhere">{files[0].name}</span>
+                                    </KeyValue>
+                                )}
+                                {multi && <KeyValue name="Files">{files.length}</KeyValue>}
+                                {!!info?.duration && (
+                                    <KeyValue name="Length">{clock(info.duration)}</KeyValue>
+                                )}
+                                {!!info?.width && (
+                                    <KeyValue name="Pixels">
+                                        {info.width} × {info.height}
+                                    </KeyValue>
+                                )}
+                                <KeyValue name="Size">{formatBytes(totalBytes)}</KeyValue>
+                            </InspectorSection>
+                            {trims && !!info?.duration && (
+                                <InspectorSection title="Trim">
+                                    <KeyValue name="Start">{clock(start)}</KeyValue>
+                                    <KeyValue name="End">{clock(stop)}</KeyValue>
+                                    <KeyValue name="Length">
+                                        {clock(Math.max(0, stop - start))}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
+                        </>
+                    )
+                }
+                status={
+                    <>
+                        {error ? (
+                            <StatusNote tone="err">{error}</StatusNote>
+                        ) : working ? (
+                            <StatusNote>{step?.label ?? 'Working on this device'}</StatusNote>
+                        ) : result ? (
+                            <StatusNote tone="ok">{result.summary}</StatusNote>
+                        ) : ready ? (
+                            <StatusNote>Ready · select {verb}</StatusNote>
+                        ) : (
+                            <StatusNote>
+                                Drop {label === 'audio' ? 'an' : 'a'} {label} file; it stays on this
+                                device
+                            </StatusNote>
+                        )}
+                        {!!info?.duration && (
+                            <span>
+                                {info.height ? info.height + 'p · ' : ''}
+                                {clock(info.duration)}
+                            </span>
+                        )}
+                        {trims && !!info?.duration && (
+                            <span>Selection {clock(Math.max(0, stop - start))}</span>
+                        )}
+                        <StatusSpacer />
+                        {files.length > 0 && <span>{formatBytes(totalBytes)}</span>}
+                    </>
                 }
                 controls={
                     <>
@@ -655,7 +838,12 @@ function Generator({
 function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) {
     const [values, setValues] = useState(() => mediaDefaults(slug));
     const [result, setResult] = useState<MediaOutput>();
-    const capture = useMediaRecording(slug, values, setResult);
+    // Every recording is a take, kept in this tab only (never saved or shared)
+    const [takes, setTakes] = useState<MediaOutput[]>([]);
+    const capture = useMediaRecording(slug, values, (take) => {
+        setResult(take);
+        if (take) setTakes((list) => [take, ...list]);
+    });
     const preview = useRef<HTMLVideoElement>(null);
     useEffect(() => {
         if (preview.current) preview.current.srcObject = capture.preview ?? null;
@@ -741,6 +929,62 @@ function Recorder({ task, slug }: { task: MediaTask; slug: MediaRecorderTool }) 
                             Start recording and allow access when your browser asks.
                         </Empty>
                     )
+                }
+                inspector={
+                    <InspectorSection title="Takes">
+                        {takes.length ? (
+                            <ul className="grid gap-1">
+                                {takes.map((take, index) => (
+                                    <li
+                                        key={take.files[0]?.name + '-' + index}
+                                        className="flex items-center gap-2"
+                                    >
+                                        <span className="min-w-0 flex-1 truncate">
+                                            Take {takes.length - index} · {take.summary} ·{' '}
+                                            {formatBytes(take.files[0]?.size ?? 0)}
+                                        </span>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            aria-label={'Download take ' + (takes.length - index)}
+                                            onClick={() =>
+                                                take.files[0] &&
+                                                saveFile(take.files[0], take.files[0].name)
+                                            }
+                                        >
+                                            Save
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="m-0 text-subtle">
+                                Each recording you make is listed here until you close this tab.
+                            </p>
+                        )}
+                    </InspectorSection>
+                }
+                status={
+                    <>
+                        {capture.error ? (
+                            <StatusNote tone="err">{capture.error}</StatusNote>
+                        ) : live ? (
+                            <StatusNote tone="ok">
+                                {capture.state === 'paused' ? 'Paused' : 'Recording'} ·{' '}
+                                {mediaStamp(capture.elapsed / 1000)}
+                            </StatusNote>
+                        ) : capture.state === 'encoding' ? (
+                            <StatusNote>Saving the take</StatusNote>
+                        ) : (
+                            <StatusNote>Nothing is uploaded; takes live in this tab</StatusNote>
+                        )}
+                        <StatusSpacer />
+                        {takes.length > 0 && (
+                            <span>
+                                {takes.length} {takes.length === 1 ? 'take' : 'takes'}
+                            </span>
+                        )}
+                    </>
                 }
                 task={task}
                 result={capture.state === 'idle' ? result : undefined}

@@ -3306,15 +3306,29 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
                 })}
             </>
         );
+        // The mode frame: settings and the action in the strip, the canvas, the status bar, and
+        // for recorders the Takes column on the right
         return (
-            <div className={cn(FILE_WORKSPACE, 'sec-skeleton')} aria-label={label}>
-                <PanelShell
-                    titleW={recording ? 66 : 43}
-                    settings={fields.length > 0 && controls}
-                    actions={<Btn w={recording ? 109 : 83} />}
-                >
-                    <EmptyState lines={1} />
-                </PanelShell>
+            <div className="sec-skeleton flex h-full min-h-[420px] bg-surface" aria-label={label}>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex h-[47px] shrink-0 items-center gap-3.5 overflow-hidden border-b border-line px-3">
+                        {fields.length > 0 && controls}
+                        <span className="ml-auto">
+                            <Btn w={recording ? 109 : 83} />
+                        </span>
+                    </div>
+                    <div className="grid flex-1 place-content-center bg-surface-2">
+                        <EmptyState lines={1} />
+                    </div>
+                    <div className="h-[30px] shrink-0 border-t border-line" />
+                </div>
+                {recording && (
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={44} h={10} />
+                        <Bone h={8} className="w-full" />
+                        <Bone w={120} h={8} />
+                    </div>
+                )}
             </div>
         );
     }

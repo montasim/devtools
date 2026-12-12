@@ -121,6 +121,13 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                           target: needsTour ? 'media-source' : undefined,
                       },
             );
+        const trims = ['start', 'end'].every((key) => fields.some((f) => f.key === key));
+        if (trims)
+            steps.push({
+                title: 'Pick the range',
+                body: 'Drag the Start and End sliders under the preview, or type seconds into the strip. The yellow edges mark what is kept; the Trim panel on the right and the status bar show its length.',
+                target: needsTour ? 'media-result' : undefined,
+            });
         if (fields.length)
             steps.push({
                 title: recorder ? 'Set up capture' : 'Set the options',
@@ -143,7 +150,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                       : 'Listen to the result. ') +
                   'Download the WAV or JSON preset. Save and Share use the preset.'
                 : recorder
-                  ? 'Stop the recording to play it back and download the capture.'
+                  ? 'Stop the recording to play it back and download the capture. Every take is listed under Takes on the right, with its own Save, until you close the tab.'
                   : 'Review the result and choose a download format.',
             target: needsTour ? 'media-result' : undefined,
         });
@@ -158,7 +165,14 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                       ...(!recorder && (!isVideoWorkflow(slug) || slug === 'extract-audio')
                           ? ['Video inputs need an audio track for this tool.']
                           : []),
-                      ...(recorder ? ['The browser requires permission for recording.'] : []),
+                      ...(recorder
+                          ? [
+                                'The browser requires permission for recording.',
+                                'Nothing is uploaded; takes live in this tab.',
+                            ]
+                          : [
+                                'The Source panel on the right shows the file’s name, length, size and, for video, its pixels.',
+                            ]),
                       ...(slug === 'transcribe'
                           ? [
                                 'Transcribe downloads the speech model once and keeps it on this device; Settings → AI models removes it.',
