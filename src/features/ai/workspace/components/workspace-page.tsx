@@ -152,7 +152,7 @@ function latestFiles(messages: Message[]) {
  * it here. The on-device search model picks the action, code reads the settings, the tools'
  * own engines do the work, and every chat is kept in this browser.
  */
-export function WorkspacePage({ chatId }: { chatId?: string }) {
+export function WorkspacePage({ chatId, ask }: { chatId?: string; ask?: string }) {
     const navigate = useNavigate();
     const model = useSearchModel();
     const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
@@ -160,7 +160,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const [historyQuery, setHistoryQuery] = useState('');
     const [renaming, setRenaming] = useState<string>();
     const store = useRef<Chat[]>([]);
-    const [text, setText] = useState('');
+    // Ask AI on Home hands its words over; they wait in the composer to be sent
+    const [text, setText] = useState(ask ?? '');
     const [attached, setAttached] = useState<File[]>([]);
     const [problem, setProblem] = useState('');
     const [thinking, setThinking] = useState(false);

@@ -1,14 +1,17 @@
-import { ArrowRight01Icon, Clock01Icon, Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import {
+    AiChat02Icon,
+    ArrowRight01Icon,
+    PlusSignIcon,
+    Search01Icon,
+    ShieldKeyIcon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { startDestination } from '@/features/settings/app-settings';
+import { useEffect, useState } from 'react';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { useModKey } from '@/components/layout/use-mod-key';
-import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { useFavoriteTools } from '@/features/catalog/favorites';
-import { QuickToolCards } from '@/features/catalog/quick-tool-cards';
 import { TOOL_COUNT } from '@/features/catalog/tools';
 import {
     isToolId,
@@ -21,153 +24,231 @@ import {
 import { ago } from '@/features/library/format';
 import { loadIntoWorkspace } from '@/features/library/open-in-workspace';
 import { useLibrary } from '@/features/library/use-library';
+import { startDestination } from '@/features/settings/app-settings';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
-import { openSearch } from '@/stores/ui-store';
+import { openSearch, openSearchFor } from '@/stores/ui-store';
 
 import { HomeCategories } from './home-categories';
-import { QuickToolIllustration } from './quick-tool-illustration';
 import { ToolIntake } from './tool-intake';
 
-const quickTools = [
+/** The suggestions under the search box: the jobs people come for most. */
+const SUGGESTIONS = [
+    { task: 'image-compress', label: 'Compress images' },
     { task: 'format', label: 'Format JSON' },
-    { task: 'b64-encode', label: 'Encode Base64' },
-    { task: 'regex-test', label: 'Test a regex' },
-    { task: 'qr-create', label: 'Create a QR code' },
-    { task: 'pdf-pages', label: 'Organize a PDF' },
-    { task: 'timestamp-convert', label: 'Convert a timestamp' },
+    { task: 'pdf-workflow-merge', label: 'Merge PDFs' },
+    { task: 'business-invoice', label: 'Make an invoice' },
+    { task: 'image-workflow-remove-background', label: 'Remove a background' },
 ] as const satisfies readonly { task: TaskId; label: string }[];
 
-const panel = 'rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900';
-const sectionTitle = 'text-base font-semibold tracking-tight text-slate-900 dark:text-white';
-const quiet = 'text-sm text-slate-600 dark:text-slate-400';
-const moreLink =
-    'inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-400';
-const activityLink =
-    'flex min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10';
+const HEADING = 'text-[15px] font-semibold tracking-tight text-ink';
+const MORE = 'inline-flex items-center gap-1 text-[13px] text-subtle hover:text-ink';
+const CARD = 'rounded-xl border border-line bg-surface';
 
-function HomeActivity() {
-    const [storedFavorites] = useFavoriteTools();
-    const favorites = storedFavorites.filter(isToolId);
+const greeting = (now: number) => {
+    if (!now) return 'Hello';
+    const hour = new Date(now).getHours();
+    return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+};
+
+/** The page's focus: typing opens ⌘K's results, or asks the AI workspace in Ask AI. */
+function HomeSearch() {
+    const navigate = useNavigate();
+    const mod = useModKey();
+    const [mode, setMode] = useState<'tools' | 'ai'>('tools');
+    const [text, setText] = useState('');
+    return (
+        <form
+            className="flex h-12 w-full max-w-[640px] items-center gap-2 rounded-xl border border-line-strong bg-surface pr-1.5 pl-3.5 shadow-soft focus-within:border-brand focus-within:ring-3 focus-within:ring-brand-soft"
+            onSubmit={(event) => {
+                event.preventDefault();
+                if (mode === 'ai' && text.trim())
+                    void navigate({ to: '/ai-workspace', search: { ask: text.trim() } });
+            }}
+        >
+            <HugeiconsIcon icon={Search01Icon} size={18} className="shrink-0 text-subtle" />
+            <input
+                aria-label={mode === 'tools' ? 'Search tools' : 'Ask the AI workspace'}
+                placeholder={
+                    mode === 'tools'
+                        ? 'Search tools, or describe what you need'
+                        : 'Say what to do, like “compress these photos under 1 MB”'
+                }
+                value={mode === 'ai' ? text : ''}
+                onChange={(event) => {
+                    if (mode === 'ai') setText(event.target.value);
+                    // Same results as ⌘K, opened with what was typed
+                    else if (event.target.value) openSearchFor(event.target.value);
+                }}
+                className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-hidden placeholder:text-subtle"
+            />
+            <Segmented
+                ariaLabel="Search or ask"
+                value={mode}
+                onChange={setMode}
+                items={[
+                    { value: 'tools', label: 'Tools' },
+                    {
+                        value: 'ai',
+                        label: 'Ask AI',
+                        icon: <HugeiconsIcon icon={AiChat02Icon} />,
+                    },
+                ]}
+                className="max-sm:hidden"
+            />
+            <kbd className="rounded border border-line px-1.5 font-mono text-[11px] text-subtle max-sm:hidden">
+                {mod}K
+            </kbd>
+        </form>
+    );
+}
+
+/** The last work, reopened with its content: not an empty tool. */
+function ContinueRow() {
     const { recent } = useLibrary();
     const now = useNow();
     const navigate = useNavigate();
-
     return (
-        <div className="grid min-w-0 gap-3 @2xl/workspace:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
-            <section aria-labelledby="home-favorites" className={cn(panel, 'min-w-0 p-3 sm:p-4')}>
-                <h2 id="home-favorites" className={cn(sectionTitle, 'flex items-center gap-2')}>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
-                        <HugeiconsIcon icon={StarIcon} size={17} />
-                    </span>
-                    Favorites
+        <section aria-labelledby="home-continue" data-enter>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+                <h2 id="home-continue" className={HEADING}>
+                    Pick up where you left off
                 </h2>
-                {favorites.length ? (
-                    <ul className="mt-3 flex flex-wrap gap-2">
-                        {favorites.map((id) => (
-                            <li key={id} className="min-w-0 max-w-full">
-                                <Link
-                                    {...taskLink(TOOLS[id].defaultTask)}
+                <Link to="/library" hash="recent" className={MORE}>
+                    Library
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={14} />
+                </Link>
+            </div>
+            {recent.length ? (
+                <ul className="sec-cascade grid grid-cols-2 gap-3 @4xl/workspace:grid-cols-4">
+                    {recent.slice(0, 4).map((item) => {
+                        const tool = toolOf(item.task);
+                        const lines = item.content.split('\n').slice(0, 4);
+                        return (
+                            <li key={item.id} className="min-w-0">
+                                <button
+                                    type="button"
                                     className={cn(
-                                        activityLink,
-                                        'min-h-10 border-amber-100 bg-amber-50/70 text-sm hover:border-amber-200 hover:bg-amber-50 dark:bg-amber-400/5 dark:hover:border-amber-400/25 dark:hover:bg-amber-400/10',
+                                        CARD,
+                                        'group w-full overflow-hidden text-left hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand',
                                     )}
+                                    onClick={() => {
+                                        loadIntoWorkspace(item);
+                                        void navigate(taskLink(item.task));
+                                    }}
                                 >
-                                    <HugeiconsIcon
-                                        icon={TOOLS[id].icon}
-                                        size={16}
-                                        className="shrink-0 text-amber-800 dark:text-amber-300"
-                                    />
-                                    <span className="min-w-0 flex-1 truncate">
-                                        {TOOLS[id].name}
-                                    </span>
-                                    <HugeiconsIcon
-                                        icon={ArrowRight01Icon}
-                                        size={15}
-                                        className="shrink-0 text-slate-400"
-                                    />
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p
-                        className={cn(
-                            quiet,
-                            'mt-3 rounded-lg border border-dashed border-slate-200 px-3 py-2 dark:border-white/15',
-                        )}
-                    >
-                        Star a tool in Quick actions or the sidebar to keep it here.
-                    </p>
-                )}
-            </section>
-            <section aria-labelledby="home-recent" className={cn(panel, 'min-w-0 p-3 sm:p-4')}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="home-recent" className={cn(sectionTitle, 'flex items-center gap-2')}>
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300">
-                            <HugeiconsIcon icon={Clock01Icon} size={17} />
-                        </span>
-                        Recent work
-                    </h2>
-                    <Link to="/library" hash="recent" className={moreLink}>
-                        View in Library
-                    </Link>
-                </div>
-                {recent.length ? (
-                    <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
-                        {recent.slice(0, 3).map((item) => {
-                            const tool = toolOf(item.task);
-                            return (
-                                <li key={item.id} className="min-w-0">
-                                    <button
-                                        type="button"
-                                        className={cn(
-                                            activityLink,
-                                            'h-full min-h-14 w-full border-slate-200 py-2 hover:border-blue-200 hover:bg-blue-50/70 dark:hover:border-blue-400/30 dark:hover:bg-blue-400/10',
-                                        )}
-                                        onClick={() => {
-                                            loadIntoWorkspace(item);
-                                            void navigate(taskLink(item.task));
-                                        }}
+                                    <span
+                                        aria-hidden="true"
+                                        className="block h-24 overflow-hidden border-b border-line bg-surface-2 px-3 py-2.5"
                                     >
-                                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300">
-                                            <HugeiconsIcon icon={tool.icon} size={16} />
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">
-                                                {tool.name}
+                                        {item.content.trim() ? (
+                                            lines.map((line, index) => (
+                                                <span
+                                                    key={index}
+                                                    className="block truncate font-mono text-[11px] leading-5 text-subtle"
+                                                >
+                                                    {line || ' '}
+                                                </span>
+                                            ))
+                                        ) : (
+                                            <span className="grid h-full place-items-center text-subtle">
+                                                <HugeiconsIcon icon={tool.icon} size={28} />
                                             </span>
-                                            <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs leading-snug text-slate-500 dark:text-slate-400">
-                                                <span>{TASKS[item.task].label}</span>
-                                                {now > 0 && (
-                                                    <span className="whitespace-nowrap">
-                                                        · {ago(item.createdAt, now)}
-                                                    </span>
-                                                )}
-                                            </span>
+                                        )}
+                                    </span>
+                                    <span className="block px-3 py-2.5">
+                                        <span className="block truncate text-[13px] font-medium text-ink group-hover:underline">
+                                            {TASKS[item.task].label}
                                         </span>
-                                        <HugeiconsIcon
-                                            icon={ArrowRight01Icon}
-                                            size={15}
-                                            className="shrink-0 text-slate-400"
-                                        />
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                ) : (
-                    <p
-                        className={cn(
-                            quiet,
-                            'mt-3 rounded-lg border border-dashed border-slate-200 px-3 py-2 dark:border-white/15',
-                        )}
-                    >
-                        Recent results from this browser will appear here.
-                    </p>
+                                        <span className="mt-0.5 block truncate text-xs text-subtle">
+                                            {tool.name}
+                                            {now > 0 && ` · ${ago(item.createdAt, now)}`}
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-subtle">
+                    What you work on appears here, so a click reopens it. It stays in this browser.
+                </p>
+            )}
+        </section>
+    );
+}
+
+/** Starred tools as tiles; Add opens search, where the star keeps a tool here. */
+function Toolkit() {
+    const [stored] = useFavoriteTools();
+    const favorites = stored.filter(isToolId);
+    return (
+        <section aria-labelledby="home-toolkit" className="min-w-0">
+            <h2 id="home-toolkit" className={cn(HEADING, 'mb-2.5')}>
+                Your toolkit
+            </h2>
+            <ul className={cn(CARD, 'flex flex-wrap items-start gap-1 p-2.5')}>
+                {favorites.map((id) => (
+                    <li key={id}>
+                        <Link
+                            {...taskLink(TOOLS[id].defaultTask)}
+                            className="grid w-[60px] justify-items-center gap-1 rounded-lg p-1 text-center text-[11px] text-subtle hover:bg-surface-2 hover:text-ink"
+                        >
+                            <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand-ink">
+                                <HugeiconsIcon icon={TOOLS[id].icon} size={19} />
+                            </span>
+                            <span className="w-full truncate">{TOOLS[id].name}</span>
+                        </Link>
+                    </li>
+                ))}
+                {!favorites.length && (
+                    <li className="flex min-h-[60px] flex-1 items-center px-2 text-[13px] text-subtle">
+                        Star a tool in search or the sidebar to keep it here.
+                    </li>
                 )}
-            </section>
-        </div>
+                <li>
+                    <button
+                        type="button"
+                        onClick={openSearch}
+                        className="grid w-[60px] justify-items-center gap-1 rounded-lg p-1 text-[11px] text-subtle hover:bg-surface-2 hover:text-ink"
+                    >
+                        <span className="grid size-10 place-items-center rounded-xl border border-dashed border-line-strong">
+                            <HugeiconsIcon icon={PlusSignIcon} size={18} />
+                        </span>
+                        Add
+                    </button>
+                </li>
+            </ul>
+        </section>
+    );
+}
+
+function AskInstead() {
+    return (
+        <section aria-labelledby="home-ask" className="min-w-0">
+            <h2 id="home-ask" className={cn(HEADING, 'mb-2.5')}>
+                Ask instead
+            </h2>
+            <div className="flex min-h-[84px] items-center gap-3 rounded-xl border border-ai/20 bg-ai-soft p-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ai text-white">
+                    <HugeiconsIcon icon={AiChat02Icon} size={19} />
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-ink">Not sure which tool?</span>
+                    <span className="block text-[13px] text-subtle">
+                        Say it in your words. The AI picks the tools and shows each step.
+                    </span>
+                </span>
+                <Link
+                    to="/ai-workspace"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink hover:bg-surface-2"
+                >
+                    Ask AI
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={14} />
+                </Link>
+            </div>
+        </section>
     );
 }
 
@@ -177,61 +258,66 @@ export function HomePage() {
         const to = startDestination();
         if (to) void navigate({ to, replace: true });
     }, [navigate]);
-    const mod = useModKey();
+    const now = useNow();
 
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
-            <div data-enter-group className="space-y-6">
-                <div className="grid gap-3 @4xl/workspace:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                    <header className="relative isolate flex min-w-0 flex-col items-start justify-center overflow-hidden rounded-2xl border border-emerald-100 bg-white px-5 py-6 text-slate-900 sm:px-7 sm:py-7 dark:border-emerald-500/20 dark:bg-zinc-900 dark:text-white">
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-emerald-50 via-white to-emerald-100 dark:from-emerald-900/45 dark:via-zinc-900 dark:to-emerald-800/40"
-                        />
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-2/3 bg-[radial-gradient(#10956936_1px,transparent_1px)] bg-[length:16px_16px] [mask-image:linear-gradient(to_left,black,transparent)] dark:bg-[radial-gradient(#7ee6bd45_1px,transparent_1px)]"
-                        />
-                        <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
-                            {TOOL_COUNT} free tool workspaces
-                        </p>
-                        <h1 className="mt-2 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-                            Developer tools, ready to use
-                        </h1>
-                        <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-                            Format data, work with files, and handle everyday coding tasks in your
-                            browser.
-                        </p>
-                        <Button onClick={openSearch} className="mt-5">
-                            <HugeiconsIcon icon={Search01Icon} />
-                            Find a tool
-                            <kbd className="ml-1 rounded border border-slate-200 px-1.5 font-mono text-[11px] text-slate-500 dark:border-white/20 dark:text-slate-300">
-                                {mod} K
-                            </kbd>
-                        </Button>
-                    </header>
-                    <ToolIntake />
-                </div>
-
-                <section aria-labelledby="home-quick">
-                    <h2 id="home-quick" className={sectionTitle}>
-                        Quick actions
-                    </h2>
-                    <QuickToolCards
-                        showFavorites
-                        tools={quickTools.map(({ task, label }) => ({
-                            task,
-                            label,
-                            art: <QuickToolIllustration task={task} />,
-                        }))}
+            <div data-enter-group className="mx-auto grid max-w-[1180px] gap-8 pb-8">
+                <header
+                    data-enter
+                    className="relative isolate grid justify-items-center gap-3.5 pt-8 text-center"
+                >
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 -top-6 -z-10 h-56 bg-[radial-gradient(ellipse_at_top,var(--color-brand-soft),transparent_70%)]"
                     />
-                </section>
+                    <p className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs text-subtle">
+                        <HugeiconsIcon icon={ShieldKeyIcon} size={13} className="text-brand" />
+                        {TOOL_COUNT} tools · they run on your device
+                    </p>
+                    <h1 className="text-3xl font-semibold tracking-tight text-balance text-ink sm:text-[34px]">
+                        {greeting(now)}. What’s next?
+                    </h1>
+                    <HomeSearch />
+                    <ul className="flex max-w-[780px] flex-wrap justify-center gap-2">
+                        {SUGGESTIONS.map(({ task, label }, index) => (
+                            // Phones keep two suggestions
+                            <li key={task} className={cn(index > 1 && 'max-sm:hidden')}>
+                                <Link
+                                    {...taskLink(task)}
+                                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[13px] text-ink hover:border-line-strong hover:bg-surface-2"
+                                >
+                                    <HugeiconsIcon
+                                        icon={toolOf(task).icon}
+                                        size={14}
+                                        className="text-subtle"
+                                    />
+                                    {label}
+                                </Link>
+                            </li>
+                        ))}
+                        <li className="sm:hidden">
+                            <Link
+                                to="/ai-workspace"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ai/25 bg-ai-soft px-3 text-[13px] text-ink"
+                            >
+                                <HugeiconsIcon icon={AiChat02Icon} size={14} className="text-ai" />
+                                Ask AI
+                            </Link>
+                        </li>
+                    </ul>
+                    <ToolIntake />
+                </header>
 
-                <HomeActivity />
+                <ContinueRow />
+
+                <div data-enter className="grid gap-4 @3xl/workspace:grid-cols-2">
+                    <Toolkit />
+                    <AskInstead />
+                </div>
 
                 <HomeCategories />
             </div>
-            <SiteFooter withinPage className="pt-6" />
         </main>
     );
 }
