@@ -16,6 +16,7 @@ import {
     SparklesIcon,
     SpeechToTextIcon,
     ChartBarLineIcon,
+    KeyboardIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -31,7 +32,9 @@ import { Link } from '@tanstack/react-router';
 import { taskLink } from '@/features/json/tasks/registry';
 import { toast } from 'sonner';
 
+import { useSingleKeys } from '@/components/layout/shortcuts';
 import { SiteFooter } from '@/components/layout/site-footer';
+import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { clearLearnt, learningOn, learntCount, setLearning } from '@/features/ai/learnt-picks';
@@ -158,9 +161,29 @@ export function SettingsPage() {
                     )}
                 </Section>
                 <LearntPicks />
+                <KeyboardSettings />
             </div>
             <SiteFooter withinPage className="pt-6" />
         </main>
+    );
+}
+
+/** Keyboard shortcuts: the single keys (D, L, H, [) can be turned off. */
+function KeyboardSettings() {
+    const [on, setOn] = useSingleKeys();
+    return (
+        <Section title="Keyboard shortcuts" icon={KeyboardIcon}>
+            <label className="flex items-start gap-3">
+                <span className="grid flex-1 gap-0.5">
+                    <b className="text-[13px] font-semibold">Single-key shortcuts</b>
+                    <span className="text-[12.5px] text-subtle">
+                        D, L, H and [ work when you’re not typing. Turn off if you use speech input
+                        or press keys by accident.
+                    </span>
+                </span>
+                <Switch checked={on} onCheckedChange={setOn} aria-label="Single-key shortcuts" />
+            </label>
+        </Section>
     );
 }
 

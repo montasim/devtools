@@ -20,7 +20,7 @@ import type { ChangeKind, Json } from '../engine';
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import type { TaskOptions } from '../tasks/options';
 import { isSingleTask, resultActions, TASK_IDS, type TaskId } from '../tasks/registry';
-import { AiPaneMenu } from './ai-pane-menu';
+import { PaneMenu } from './pane-menu';
 import type { CodeEditorHandle } from './code-editor';
 import { DownloadButton } from './download-button';
 import { DiffSummary } from './result/compare-view';
@@ -302,17 +302,13 @@ export function OutputPane({ ws, refA, refB, onShowInput, bar }: OutputPaneProps
                     </div>
                 )}
 
-                {ws.tool.id === 'json' ? (
-                    <AiPaneMenu
-                        source={`JSON · ${def.label}`}
-                        kind="result"
-                        text={result?.copy ?? ''}
-                    >
-                        {body}
-                    </AiPaneMenu>
-                ) : (
-                    body
-                )}
+                <PaneMenu
+                    source={ws.tool.id === 'json' ? `JSON · ${def.label}` : undefined}
+                    kind="result"
+                    text={result?.copy ?? ''}
+                >
+                    {body}
+                </PaneMenu>
 
                 {/* Status bar. Not in Compare: its header already shows the count, and Wrap lines does not apply there */}
                 {/* Not on single-card pages either: their bar already shows the count, and there is nothing to wrap */}

@@ -29,7 +29,7 @@ function DropdownMenuContent({
                 sideOffset={sideOffset}
                 collisionPadding={12}
                 className={cn(
-                    'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-sm text-slate-800 shadow-2xl outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-slate-100',
+                    'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-xl border border-line bg-surface p-[5px] text-[13px] text-ink shadow-[0_18px_50px_rgb(15_23_42/.22),0_2px_6px_rgb(15_23_42/.08)] outline-none',
                     className,
                 )}
                 {...props}
@@ -46,7 +46,7 @@ function DropdownMenuItem({
         <DropdownMenuPrimitive.Item
             data-slot="dropdown-menu-item"
             className={cn(
-                'relative flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-slate-100 dark:data-[highlighted]:bg-white/5 [&_svg]:shrink-0 [&_svg:not([class*=text-])]:text-slate-500 [&_svg:not([class*=size-])]:size-4 dark:[&_svg:not([class*=text-])]:text-slate-400',
+                'relative flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 text-left whitespace-nowrap outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-surface-2 [&_svg]:shrink-0 [&_svg:not([class*=text-])]:text-subtle [&_svg:not([class*=size-])]:size-[17px]',
                 className,
             )}
             {...props}
@@ -61,10 +61,7 @@ function DropdownMenuLabel({
     return (
         <DropdownMenuPrimitive.Label
             data-slot="dropdown-menu-label"
-            className={cn(
-                'px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500',
-                className,
-            )}
+            className={cn('px-2.5 pt-1.5 pb-1 text-[11.5px] text-subtle', className)}
             {...props}
         />
     );
@@ -77,7 +74,7 @@ function DropdownMenuSeparator({
     return (
         <DropdownMenuPrimitive.Separator
             data-slot="dropdown-menu-separator"
-            className={cn('my-1 h-px bg-slate-100 dark:bg-white/5', className)}
+            className={cn('mx-1.5 my-1 h-px bg-line', className)}
             {...props}
         />
     );

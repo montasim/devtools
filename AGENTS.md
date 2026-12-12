@@ -21,6 +21,12 @@ Reuse what exists. Do not invent a new layout, button, state or animation when o
   Callout, WorkspaceHeader, PageHeader, SectionLabel, EmptyState, Skeleton, Progress, CodeBlock,
   ContextMenu), all shown on `/dev/components` (development only). `pnpm check:spec --project
 components` compares them with the spec's own CSS; keep it passing when you change one.
+- The shell (sidebar, app bar, task bar, menus, dialogs, toasts, Not found and crash pages) is shared:
+  pages never draw their own. Right-click on an input or result is `PaneMenu`; every item runs an
+  action that also has a key or a button. `pnpm check:spec --project shell` measures the shell.
+- Single-key shortcuts (D download, L share link, H guide, [ sidebar) find the page's controls by
+  their labels (`runShortcut` in `shortcuts.ts`): keep Download labelled "Download" and the task
+  bar's Guide and Share buttons in `TaskToolbar`. They never fire while typing and can be turned off.
 
 ## 1. Register it (routing, catalogue, search)
 

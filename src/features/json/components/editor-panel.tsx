@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 import type { ParseError } from '../engine';
-import { AiPaneMenu } from './ai-pane-menu';
+import { PaneMenu } from './pane-menu';
 import { CodeEditor, type CodeEditorHandle, type LineMark, type EditorColour } from './code-editor';
 import { UnsupportedPdf } from './result/states';
 
@@ -196,12 +196,10 @@ export const EditorPanel = forwardRef<CodeEditorHandle, EditorPanelProps>(functi
                 <div className="grid min-h-0 flex-1 overflow-auto">
                     <UnsupportedPdf message={error.message} />
                 </div>
-            ) : aiSource ? (
-                <AiPaneMenu source={aiSource} kind="input" text={value}>
-                    {editor}
-                </AiPaneMenu>
             ) : (
-                editor
+                <PaneMenu source={aiSource} kind="input" text={value} onChange={onChange}>
+                    {editor}
+                </PaneMenu>
             )}
 
             {/* Error explanation (only when the input is invalid) */}

@@ -29,8 +29,8 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /**
- * App mark (prototype `.logo`): green tile with a `>` prompt and a blinking cursor, plus the shimmering
- * wordmark. The tile tilts slightly on hover. The header hides the wordmark on phones.
+ * App mark (prototype `.logo`): green tile with a `>` prompt and a blinking cursor, plus the name
+ * The tile tilts slightly on hover. The header hides the name on phones.
  */
 export function Logo({
     className,
@@ -50,7 +50,7 @@ export function Logo({
             className={cn('logo flex shrink-0 items-center gap-2', className)}
             aria-label="DevTools home"
         >
-            <LogoMark className="logo-mark size-8" />
+            <LogoMark className="logo-mark size-[30px] text-brand" />
             {!markOnly && (
                 <span
                     className={cn(
@@ -58,9 +58,9 @@ export function Logo({
                         !alwaysShowName && 'hidden sm:inline-flex',
                     )}
                 >
-                    <span className="logo-text text-lg font-semibold tracking-tight">DevTools</span>
+                    <span className="text-base font-semibold text-ink">DevTools</span>
                     {showVersion && (
-                        <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] font-medium tabular-nums text-subtle">
                             v{version}
                         </span>
                     )}

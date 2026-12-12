@@ -6,6 +6,8 @@ import { create } from 'zustand';
  */
 interface UiState {
     searchOpen: boolean;
+    /** What the search box starts with when it opens (Not found fills in the mistyped word). */
+    searchQuery: string;
     shortcutsOpen: boolean;
     setSearchOpen: (open: boolean) => void;
     setShortcutsOpen: (open: boolean) => void;
@@ -16,8 +18,9 @@ interface UiState {
 
 export const useUiStore = create<UiState>()((set) => ({
     searchOpen: false,
+    searchQuery: '',
     shortcutsOpen: false,
-    setSearchOpen: (searchOpen) => set({ searchOpen }),
+    setSearchOpen: (searchOpen) => set({ searchOpen, ...(searchOpen ? {} : { searchQuery: '' }) }),
     setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
     tree: { version: 0, open: true },
     setTreeOpen: (open) => set((s) => ({ tree: { version: s.tree.version + 1, open } })),
@@ -25,4 +28,7 @@ export const useUiStore = create<UiState>()((set) => ({
 
 /** Open the global dialogs from anywhere (header, footer, hero…). */
 export const openSearch = () => useUiStore.getState().setSearchOpen(true);
+/** Open search with its box already filled in. */
+export const openSearchFor = (searchQuery: string) =>
+    useUiStore.setState({ searchOpen: true, searchQuery });
 export const openShortcuts = () => useUiStore.getState().setShortcutsOpen(true);

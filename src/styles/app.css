@@ -318,24 +318,8 @@
     --logo-outline: color-mix(in oklch, var(--color-brand-500) 16%, transparent);
     border-radius: 25%;
 }
-.logo-mark {
-    box-shadow: 0 0 0 3px var(--logo-outline);
-}
 .logo-cursor {
     animation: blink 1s step-end infinite;
-}
-.logo-text {
-    background-image: linear-gradient(
-        to right,
-        var(--logo),
-        color-mix(in oklch, var(--logo) 70%, transparent),
-        var(--logo)
-    );
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 3s ease-in-out infinite;
 }
 
 /* ---------- Keyboard key (shortcuts dialog, ⌘K footer) ---------- */
@@ -1152,76 +1136,6 @@ textarea.has-hl::selection {
     }
     [data-slot='nav-drawer'][data-state='open'] nav > :nth-child(4) {
         --n: 3;
-    }
-}
-
-/* 404: the digits rise in, the magnifying glass sweeps looking for the page, its shadow follows */
-@keyframes nf-rise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-}
-@keyframes nf-search {
-    0%,
-    100% {
-        transform: translate(0, 0) rotate(0deg);
-    }
-    25% {
-        transform: translate(-14px, -6px) rotate(-10deg);
-    }
-    50% {
-        transform: translate(0, 4px) rotate(0deg);
-    }
-    75% {
-        transform: translate(14px, -6px) rotate(10deg);
-    }
-}
-@keyframes nf-shadow {
-    0%,
-    100%,
-    50% {
-        transform: translateX(0) scaleX(1);
-    }
-    25% {
-        transform: translateX(-14px) scaleX(0.8);
-    }
-    75% {
-        transform: translateX(14px) scaleX(0.8);
-    }
-}
-@keyframes nf-q {
-    0%,
-    70%,
-    100% {
-        opacity: 1;
-    }
-    80% {
-        opacity: 0.35;
-    }
-}
-@media (prefers-reduced-motion: no-preference) {
-    .nf-art .nf-digit {
-        transform-box: fill-box;
-        animation: nf-rise 0.6s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
-    }
-    .nf-art .nf-digit-2 {
-        animation-delay: 0.12s;
-    }
-    .nf-art .nf-lens {
-        transform-box: fill-box;
-        transform-origin: 40% 40%;
-        animation:
-            nf-rise 0.6s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 0.06s both,
-            nf-search 5s ease-in-out 0.7s infinite;
-    }
-    .nf-art .nf-shadow {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: nf-shadow 5s ease-in-out 0.7s infinite;
-    }
-    .nf-art .nf-q {
-        animation: nf-q 2.5s ease-in-out infinite;
     }
 }
 

@@ -8,7 +8,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { type Action, type ToastT, toast, useSonner } from 'sonner';
 
 /**
- * Toasts exactly like the prototype's stack (app.js → toast): bottom-right above the panes' footers,
+ * Toasts as the spec draws them (`.toast`: dark, 320px, a green action), stacked as before: bottom right (top on phones),
  * newest in front, older ones peeking out behind it slightly smaller (max 3 visible). Hover the stack —
  * or press the "+N more" badge — to fan them out; timers pause while it's open. The same message again
  * replaces the old toast.
@@ -40,9 +40,9 @@ interface Timer {
 const STACK = { visible: 3, peek: 16, gap: 8, scale: 0.04 };
 
 const TONES: Record<Tone, { icon: IconSvgElement; className: string }> = {
-    success: { icon: CheckmarkCircle02Icon, className: 'text-brand-500' },
-    error: { icon: AlertCircleIcon, className: 'text-rose-500' },
-    info: { icon: InformationCircleIcon, className: 'text-sky-500' },
+    success: { icon: CheckmarkCircle02Icon, className: 'text-[#7fd6a5]' },
+    error: { icon: AlertCircleIcon, className: 'text-[#f97066]' },
+    info: { icon: InformationCircleIcon, className: 'text-[#93c5fd]' },
 };
 
 const toneOf = (type: ToastT['type']): Tone =>
@@ -202,7 +202,7 @@ function Toaster() {
             ref={hostRef}
             role="status"
             aria-live="polite"
-            className="fixed right-4 bottom-14 z-50 w-[356px] max-w-[calc(100vw-2rem)] sm:right-6"
+            className="fixed inset-x-3 top-16 z-50 sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:w-[320px]"
             onMouseEnter={() => setExpanded(true)}
             onMouseLeave={() => {
                 if (!pinned) setExpanded(false);
@@ -218,7 +218,7 @@ function Toaster() {
                     setPinned(!pinned);
                     setExpanded(!pinned);
                 }}
-                className="absolute right-3 z-[200] h-6 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 shadow-xs hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/15 dark:bg-zinc-700 dark:text-slate-100 dark:hover:bg-zinc-600"
+                className="absolute right-3 z-[200] h-6 rounded-full border border-line-strong bg-surface px-2.5 text-[11px] font-semibold text-ink shadow-xs hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
             >
                 {expanded ? 'Show less' : `+${live - 1} more`}
             </button>
@@ -231,12 +231,11 @@ function Toaster() {
                             if (el) nodes.current.set(item.id, el);
                             else nodes.current.delete(item.id);
                         }}
-                        className="absolute inset-x-0 bottom-0 flex origin-bottom items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-soft transition-[transform,opacity] duration-300 ease-out dark:border-white/10 dark:bg-zinc-800 dark:text-slate-100"
+                        className="absolute inset-x-0 bottom-0 flex origin-bottom items-center gap-2.5 rounded-[10px] bg-ink px-3 py-2.5 text-[13px] text-surface shadow-[0_10px_30px_-10px_rgb(0_0_0/.4)] transition-[transform,opacity] duration-300 ease-out"
                     >
                         <HugeiconsIcon
                             icon={tone.icon}
-                            size={18}
-                            className={`shrink-0 ${tone.className}`}
+                            className={`size-[17px] shrink-0 ${tone.className}`}
                         />
                         <span className="flex-1">{item.title}</span>
                         {item.action && (
@@ -246,7 +245,7 @@ function Toaster() {
                                     item.action?.onClick(e);
                                     if (!e.defaultPrevented) toast.dismiss(item.id);
                                 }}
-                                className="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                                className="font-semibold text-[#7fd6a5] hover:underline"
                             >
                                 {item.action.label}
                             </button>
