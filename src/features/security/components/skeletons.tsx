@@ -3300,6 +3300,12 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             </div>
         );
     }
+    if (task === 'csv-studio')
+        return (
+            <div className="sec-skeleton flex h-full min-h-[420px] flex-col" aria-label={label}>
+                <CenteredFileDropSkeleton />
+            </div>
+        );
     if (isCsvDataTask(task) || isStatsTask(task) || task === 'sample-mock-csv') {
         const csv = isCsvDataTask(task);
         return (
