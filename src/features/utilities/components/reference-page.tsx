@@ -1,9 +1,12 @@
 import { Search01Icon } from '@hugeicons/core-free-icons';
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+
+import { Segmented } from '@/components/ui/segmented';
+import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
 
 import { NoMatches } from '@/features/json/components/result/states';
 import { useHandedInput } from '@/features/library/paste-input';
-import { Bar, BarSelect, Card } from '@/features/security/components/security-ui';
+import { BarSelect } from '@/features/security/components/security-ui';
 import { ResultActions } from '@/features/security/components/security-results';
 import type { Operation, ReportCard } from '@/features/security/components/security-workspace';
 
@@ -80,6 +83,7 @@ export function GroupedReference<T>({
     operation,
     filename,
     card,
+    detail,
     children,
 }: {
     label: string;
@@ -95,8 +99,23 @@ export function GroupedReference<T>({
     filename: string;
     /** The item in a save, share or download. */
     card: (item: T) => Omit<ReportCard, 'group'>;
-    children: (items: T[], group: RefGroup) => ReactNode;
+    /** The selected entry in full, for the inspector; without it nothing is selectable. */
+    detail?: (item: T) => { title: string; body: ReactNode };
+    children: (items: T[], group: RefGroup, pick: RefPick<T>) => ReactNode;
 }) {
+    const [selected, select] = useState<T>();
+    const searchBox = useRef<HTMLDivElement>(null);
+    // "/" jumps to the search box, like a reference sidebar
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement;
+            if (event.key !== '/' || target.closest('input, textarea, [contenteditable]')) return;
+            event.preventDefault();
+            searchBox.current?.querySelector('input')?.focus();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
     const [search, setSearch] = useState('');
     useHandedInput(operation.initialInput, search, setSearch);
     const raw = useDeferredValue(search.trim());
@@ -148,66 +167,106 @@ export function GroupedReference<T>({
         );
     }, [card, publish, sections]);
 
+    const shown = detail && selected && found.includes(selected) ? detail(selected) : undefined;
+    const groupItems = [
+        { value: 'all', label: `All · ${found.length}` },
+        ...groups.map((g) => ({ value: g.value, label: `${g.label} · ${counts[g.value] ?? 0}` })),
+    ];
     return (
-        <Card label={label}>
-            <Bar
-                className="gap-x-3"
-                actions={
+        <div data-enter-group aria-label={label} className="flex h-full min-h-[420px] flex-col">
+            <ModeLayout
+                sheet={detail ? 'Details' : 'Search'}
+                options={
                     <>
-                        <span
-                            className="mr-1 text-xs whitespace-nowrap text-slate-500 tabular-nums"
-                            aria-live="polite"
-                        >
-                            {count.toLocaleString('en-US')} {noun}
+                        <div ref={searchBox} className="min-w-56 flex-1 sm:max-w-md">
+                            <TextBox
+                                label={`Search ${noun}`}
+                                icon={Search01Icon}
+                                value={search}
+                                onChange={setSearch}
+                                placeholder={placeholder}
+                                type="search"
+                            />
+                        </div>
+                        {groups.length <= 6 ? (
+                            <Segmented
+                                variant="spec"
+                                ariaLabel="Category"
+                                value={group}
+                                onChange={setGroup}
+                                // Short class names (1xx…5xx) where the groups have them
+                                items={[
+                                    { value: 'all', label: 'All' },
+                                    ...groups.map((g) => ({
+                                        value: g.value,
+                                        label: g.value.length <= 4 ? g.value : g.label,
+                                    })),
+                                ]}
+                            />
+                        ) : (
+                            <BarSelect
+                                label="Category"
+                                value={group}
+                                onChange={setGroup}
+                                options={groupItems}
+                            />
+                        )}
+                        {count > 0 && (
+                            <span className="ml-auto">
+                                <ResultActions operation={operation} filename={filename} />
+                            </span>
+                        )}
+                    </>
+                }
+                inspector={
+                    detail && (
+                        <InspectorSection title={shown?.title ?? 'Details'}>
+                            {shown?.body ?? (
+                                <p className="m-0 text-subtle">
+                                    Select an entry to see it in full here.
+                                </p>
+                            )}
+                        </InspectorSection>
+                    )
+                }
+                status={
+                    <>
+                        <span aria-live="polite">
+                            {count === items.length
+                                ? `${count.toLocaleString('en-US')} ${noun}`
+                                : `${count.toLocaleString('en-US')} of ${items.length.toLocaleString('en-US')} ${noun}`}
                         </span>
-                        {count > 0 && <ResultActions operation={operation} filename={filename} />}
+                        <StatusSpacer />
+                        <span>Press / to search</span>
                     </>
                 }
             >
-                <TextBox
-                    label={`Search ${noun}`}
-                    icon={Search01Icon}
-                    value={search}
-                    onChange={setSearch}
-                    placeholder={placeholder}
-                    type="search"
-                    className="sm:max-w-md"
-                />
-                <BarSelect
-                    label="Category"
-                    value={group}
-                    onChange={setGroup}
-                    options={[
-                        { value: 'all', label: `All · ${found.length}` },
-                        ...groups.map((g) => ({
-                            value: g.value,
-                            label: `${g.label} · ${counts[g.value] ?? 0}`,
-                        })),
-                    ]}
-                />
-            </Bar>
-            <div
-                key={`${query}|${group}`}
-                className="ws-scroll sec-swap min-h-0 flex-1 overflow-y-auto"
-            >
-                {sections.length ? (
-                    sections.map((s) => (
-                        <section key={s.group.value} aria-label={s.group.label}>
-                            <GroupBand
-                                title={s.group.label}
-                                count={String(s.items.length)}
-                                note={s.group.note}
-                            />
-                            {children(s.items, s.group)}
-                        </section>
-                    ))
-                ) : (
-                    <NoMatches title={`No ${noun} match`}>
-                        Try a shorter search
-                        {group !== 'all' ? ', or set Category back to All' : ''}.
-                    </NoMatches>
-                )}
-            </div>
-        </Card>
+                <div
+                    key={`${query}|${group}`}
+                    className="ws-scroll sec-swap min-h-0 flex-1 overflow-y-auto"
+                >
+                    {sections.length ? (
+                        sections.map((s) => (
+                            <section key={s.group.value} aria-label={s.group.label}>
+                                <GroupBand
+                                    title={s.group.label}
+                                    count={String(s.items.length)}
+                                    note={s.group.note}
+                                />
+                                {children(s.items, s.group, { selected, select })}
+                            </section>
+                        ))
+                    ) : (
+                        <NoMatches title={`No ${noun} match`}>
+                            Try a shorter search
+                            {group !== 'all' ? ', or set Category back to All' : ''}.
+                        </NoMatches>
+                    )}
+                </div>
+            </ModeLayout>
+        </div>
     );
 }
+
+/** The list's selection: the entry shown in the inspector. */
+export type RefPick<T> = { selected?: T; select: (item: T) => void };

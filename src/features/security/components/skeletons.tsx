@@ -1243,84 +1243,87 @@ function GroupedSkeleton({
     /** Column header and dense rows (the user agent samples). */
     table?: boolean;
 }) {
+    // The reference mode: search strip, the list, the status bar; the codes also an inspector
     return (
-        <CardShell>
-            <Bar
-                className="gap-x-3"
-                actions={
-                    <>
-                        <Bone w={88} h={8} className="mr-1" />
+        <div className="sec-skeleton flex h-full min-h-[420px] bg-surface">
+            <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex h-[47px] shrink-0 items-center gap-3.5 border-b border-line px-3">
+                    <BarField className="max-w-md flex-1" />
+                    {cards ? <Bone w={236} h={32} /> : <Select label={52} w={112} />}
+                    <span className="ml-auto">
                         <SplitBtn />
-                    </>
-                }
-            >
-                <BarField className="sm:max-w-md" />
-                <Select label={52} w={112} />
-            </Bar>
-            <div className="min-h-0 flex-1 overflow-hidden">
-                <BandSkeleton />
-                {table ? (
-                    <>
-                        <div className="hidden h-[29px] grid-cols-[minmax(0,9rem)_minmax(0,10rem)_5.5rem_minmax(0,1fr)] items-center gap-x-4 px-4 lg:grid">
-                            {[56, 52, 48, 72].map((w, i) => (
-                                <Bone key={i} w={w} h={7} />
+                    </span>
+                </div>
+                <div className="min-h-0 flex-1 overflow-hidden">
+                    <BandSkeleton />
+                    {table ? (
+                        <>
+                            <div className="hidden h-[29px] grid-cols-[minmax(0,9rem)_minmax(0,10rem)_5.5rem_minmax(0,1fr)] items-center gap-x-4 px-4 lg:grid">
+                                {[56, 52, 48, 72].map((w, i) => (
+                                    <Bone key={i} w={w} h={7} />
+                                ))}
+                            </div>
+                            <NRows n={16} cols={[90, 110, 62, 0]} />
+                        </>
+                    ) : chips ? (
+                        <div className="flex flex-wrap gap-2 p-4">
+                            {Array.from({ length: 28 }, (_, i) => (
+                                <span
+                                    key={i}
+                                    className={cn('h-8 rounded-lg border', LINE)}
+                                    style={{ width: 64 + ((i * 37) % 90) }}
+                                />
                             ))}
                         </div>
-                        <NRows n={16} cols={[90, 110, 62, 0]} />
-                    </>
-                ) : chips ? (
-                    <div className="flex flex-wrap gap-2 p-4">
-                        {Array.from({ length: 28 }, (_, i) => (
-                            <span
-                                key={i}
-                                className={cn('h-8 rounded-lg border', LINE)}
-                                style={{ width: 64 + ((i * 37) % 90) }}
-                            />
-                        ))}
-                    </div>
-                ) : cards ? (
-                    <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 2xl:grid-cols-3">
-                        {Array.from({ length: 6 }, (_, i) => (
-                            <div key={i} className={cn('rounded-xl border p-4', LINE)}>
-                                <div className="flex items-start gap-3">
-                                    <Bone w={44} h={22} className="rounded" />
-                                    <Bone w={110 + (i % 3) * 24} h={10} className="mt-1.5" />
+                    ) : cards ? (
+                        <div>
+                            {Array.from({ length: 16 }, (_, i) => (
+                                <div
+                                    key={i}
+                                    className={cn(
+                                        'flex h-[37px] items-center gap-3 border-b px-4',
+                                        LINE,
+                                    )}
+                                >
+                                    <Bone w={28} h={10} />
+                                    <Bone w={100 + (i % 3) * 20} h={10} className="ml-3" />
+                                    <Bone h={8} className="ml-20 w-1/3" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        // Two columns from xl, like the MIME and content type lists
+                        <div className="grid xl:grid-cols-2">
+                            {Array.from({ length: 24 }, (_, i) => (
+                                <div
+                                    key={i}
+                                    className={cn(
+                                        'flex items-center gap-4 border-b px-4 py-2.5 xl:odd:border-r',
+                                        LINE,
+                                    )}
+                                >
+                                    <span className="grid flex-1 gap-1.5">
+                                        <Bone h={10} className={i % 3 ? 'w-1/4' : 'w-1/3'} />
+                                        <Bone h={7} className={i % 2 ? 'w-1/3' : 'w-2/5'} />
+                                    </span>
+                                    <Bone w={40} h={16} className="rounded-md" />
                                     <span
-                                        className={cn(
-                                            'ml-auto size-8 shrink-0 rounded-lg border',
-                                            LINE,
-                                        )}
+                                        className={cn('size-8 shrink-0 rounded-lg border', LINE)}
                                     />
                                 </div>
-                                <Bone h={8} className="mt-3 w-full" />
-                                <Bone h={8} className="mt-2 w-2/3" />
-                                <Bone w={160} h={7} className="mt-4" />
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    // Two columns from xl, like the MIME and content type lists
-                    <div className="grid xl:grid-cols-2">
-                        {Array.from({ length: 24 }, (_, i) => (
-                            <div
-                                key={i}
-                                className={cn(
-                                    'flex items-center gap-4 border-b px-4 py-2.5 xl:odd:border-r',
-                                    LINE,
-                                )}
-                            >
-                                <span className="grid flex-1 gap-1.5">
-                                    <Bone h={10} className={i % 3 ? 'w-1/4' : 'w-1/3'} />
-                                    <Bone h={7} className={i % 2 ? 'w-1/3' : 'w-2/5'} />
-                                </span>
-                                <Bone w={40} h={16} className="rounded-md" />
-                                <span className={cn('size-8 shrink-0 rounded-lg border', LINE)} />
-                            </div>
-                        ))}
-                    </div>
-                )}
+                            ))}
+                        </div>
+                    )}
+                </div>
+                <div className="h-[30px] shrink-0 border-t border-line" />
             </div>
-        </CardShell>
+            {cards && (
+                <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                    <Bone w={60} h={10} />
+                    <Bone h={8} className="w-full" />
+                </div>
+            )}
+        </div>
     );
 }
 

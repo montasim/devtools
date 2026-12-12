@@ -7,6 +7,7 @@ import type { MimeCategory } from '@legacy/mime-type/utils/mime-type-data';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { cn } from '@/lib/utils';
+import { KeyValue } from '@/components/workspace/mode';
 
 import {
     CONTENT_META,
@@ -59,6 +60,22 @@ const statusCard = (s: Status) => ({
     ...(s.spec && { detail: s.spec }),
 });
 
+/** The selected code in the inspector: what it means, its spec, and the status line to copy. */
+const statusDetail = (s: Status) => ({
+    title: `${s.code} ${s.phrase}`,
+    body: (
+        <>
+            <p className="m-0 text-ink">{s.description}</p>
+            {s.spec && <KeyValue name="Spec">{s.spec}</KeyValue>}
+            <KeyValue name="Class">{STATUS_META[s.category].label}</KeyValue>
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-2 font-mono text-xs">
+                HTTP/1.1 {s.code} {s.phrase}
+                <CopyChip text={`${s.code} ${s.phrase}`} what={`${s.code} ${s.phrase}`} iconOnly />
+            </div>
+        </>
+    ),
+});
+
 export function HttpStatusReference({ operation }: { operation: Operation }) {
     return (
         <GroupedReference
@@ -72,46 +89,33 @@ export function HttpStatusReference({ operation }: { operation: Operation }) {
             operation={operation}
             filename="http-status-codes.txt"
             card={statusCard}
+            detail={statusDetail}
         >
-            {(items) => (
-                <ul className="sec-cascade grid grid-cols-1 gap-3 p-4 md:grid-cols-2 2xl:grid-cols-3">
+            {(items, _group, pick) => (
+                <ul className="sec-cascade grid">
                     {items.map((s) => (
-                        <li
-                            key={s.code}
-                            className="sec-tile flex flex-col rounded-xl border border-slate-200 p-4 dark:border-white/10"
-                        >
-                            <div className="flex items-start gap-3">
+                        <li key={s.code} className="sec-row border-b border-line">
+                            <button
+                                type="button"
+                                aria-pressed={pick.selected === s}
+                                onClick={() => pick.select(s)}
+                                className="flex w-full items-baseline gap-3 px-4 py-2 text-left hover:bg-surface-2 aria-pressed:bg-brand-soft"
+                            >
                                 <span
                                     className={cn(
-                                        'font-mono text-2xl leading-none font-semibold tabular-nums',
+                                        'w-10 shrink-0 font-mono text-sm font-semibold tabular-nums',
                                         STATUS_TONE[s.category],
                                     )}
                                 >
                                     {s.code}
                                 </span>
-                                <span className="min-w-0 flex-1 pt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                                <span className="w-44 shrink-0 truncate text-sm font-medium text-ink">
                                     {s.phrase}
                                 </span>
-                                <CopyChip
-                                    text={`${s.code} ${s.phrase}`}
-                                    what={`${s.code} ${s.phrase}`}
-                                    iconOnly
-                                    className="-mt-1"
-                                />
-                            </div>
-                            <p className="mt-2 flex-1 text-sm text-slate-600 dark:text-slate-300">
-                                {s.description}
-                            </p>
-                            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span className="font-mono">
-                                    HTTP/1.1 {s.code} {s.phrase}
+                                <span className="min-w-0 flex-1 truncate text-sm text-subtle">
+                                    {s.description}
                                 </span>
-                                {s.spec && (
-                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 dark:bg-white/10">
-                                        {s.spec}
-                                    </span>
-                                )}
-                            </p>
+                            </button>
                         </li>
                     ))}
                 </ul>

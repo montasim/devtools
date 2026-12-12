@@ -126,20 +126,20 @@ export const tools: Partial<Record<ToolId, Guide>> = {
         steps: [
             {
                 title: 'Search',
-                body: 'Type a code or part of one (4, 40, 404) to find codes starting with it, or words such as “not found” to search meanings.',
+                body: 'Type a code or part of one (4, 40, 404) to find codes starting with it, or words such as “not found” to search meanings. Press / to jump to the search box.',
             },
             {
                 title: 'Narrow by class',
-                body: 'Pick a Category to show one class, from Informational (1xx) to Server Error (5xx).',
+                body: 'Pick a class in the bar, from 1xx (Informational) to 5xx (Server Error). All shows every class.',
             },
             {
-                title: 'Read the card',
-                body: 'Each card has the code, its phrase, what it means, the status line as sent and the spec that defines it.',
+                title: 'Open a code',
+                body: 'Select a code in the list to see it in full on the right: what it means, the spec that defines it, its class and the status line to copy.',
             },
         ],
         settings: [
             {
-                name: 'Category',
+                name: 'All · 1xx · 2xx · 3xx · 4xx · 5xx',
                 about: 'Informational (1xx), Success (2xx), Redirection (3xx), Client Error (4xx) or Server Error (5xx). All shows every class.',
             },
         ],
