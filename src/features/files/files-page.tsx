@@ -438,225 +438,236 @@ export default function FilesPage({ task }: { task: LocalFilesTask }) {
     }
 
     const image = imageBatchTask(task);
-    const renderResult = (importButton?: ReactNode, source?: ReactNode, sourceTitle?: ReactNode) =>
-        hex && sources[0] ? (
-            <HexViewer key={version} file={sources[0].file} />
-        ) : (
-            <Panel
-                title={
-                    sourceTitle ||
-                    (zipWork
-                        ? 'Archive contents'
-                        : task === 'file-rename'
-                          ? 'Rename preview'
-                          : 'Result')
-                }
-                fill
-                guide="files-result"
-                settings={
-                    sources.length > 0 &&
-                    configurable && (
-                        <FileSettings
-                            task={task}
-                            options={options}
-                            onChange={(next) => {
-                                invalidate();
-                                setOptions(next);
-                            }}
-                        />
-                    )
-                }
-                actions={
-                    <>
-                        {importButton}
-                        {configurable && sources.length > 0 && action}
-                        {report && (
-                            <CopyChip
-                                text={report}
-                                what={archive ? 'archive listing' : 'file report'}
-                            />
-                        )}
-                        {formats.length > 0 && <SplitDownload formats={formats} />}
-                    </>
-                }
-            >
-                {(error || pathError) && (
-                    <ToolError
-                        message={error || pathError}
-                        onRetry={error && !pathError ? () => run() : undefined}
+    const renderResult = (
+        importButton?: ReactNode,
+        source?: ReactNode,
+        sourceTitle?: ReactNode,
+    ) => (
+        <Panel
+            title={
+                sourceTitle ||
+                (zipWork
+                    ? 'Archive contents'
+                    : task === 'file-rename'
+                      ? 'Rename preview'
+                      : 'Result')
+            }
+            fill
+            guide="files-result"
+            settings={
+                sources.length > 0 &&
+                configurable && (
+                    <FileSettings
+                        task={task}
+                        options={options}
+                        onChange={(next) => {
+                            invalidate();
+                            setOptions(next);
+                        }}
                     />
-                )}
-                {(archive || rows.length > 3) && (
-                    <Bar
-                        actions={
-                            task === 'zip-extract' ? (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={busy || !selected.size}
-                                    onClick={() => extract([...selected])}
-                                >
-                                    Extract selected
-                                    {selected.size ? ' (' + selected.size + ')' : ''}
-                                </Button>
-                            ) : undefined
-                        }
-                    >
-                        <Input
-                            type="search"
-                            aria-label="Filter results"
-                            placeholder={archive ? 'Filter entries' : 'Filter results'}
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            className="w-52 max-w-full"
+                )
+            }
+            actions={
+                <>
+                    {importButton}
+                    {configurable && sources.length > 0 && action}
+                    {report && (
+                        <CopyChip
+                            text={report}
+                            what={archive ? 'archive listing' : 'file report'}
                         />
-                    </Bar>
-                )}
-                {source}
-                {image && !sources.length ? null : busy ? (
-                    <WorkSkeleton
-                        kind={task === 'image-contact-sheet' ? 'image' : 'files'}
-                        label="Processing local files"
+                    )}
+                    {formats.length > 0 && <SplitDownload formats={formats} />}
+                </>
+            }
+        >
+            {(error || pathError) && (
+                <ToolError
+                    message={error || pathError}
+                    onRetry={error && !pathError ? () => run() : undefined}
+                />
+            )}
+            {(archive || rows.length > 3) && (
+                <Bar
+                    actions={
+                        task === 'zip-extract' ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={busy || !selected.size}
+                                onClick={() => extract([...selected])}
+                            >
+                                Extract selected
+                                {selected.size ? ' (' + selected.size + ')' : ''}
+                            </Button>
+                        ) : undefined
+                    }
+                >
+                    <Input
+                        type="search"
+                        aria-label="Filter results"
+                        placeholder={archive ? 'Filter entries' : 'Filter results'}
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        className="w-52 max-w-full"
                     />
-                ) : (
-                    <Motion
-                        motionKey={String(version) + (result ? ':result' : ':idle')}
-                        className="flex min-h-0 flex-1 flex-col"
-                    >
-                        {extracted && (
-                            <div
-                                role="status"
-                                className="border-b border-slate-100 px-4 py-2 text-sm text-brand-700 dark:border-white/10 dark:text-brand-300"
-                            >
-                                Downloaded {extracted.name} · use Download to save it again
-                            </div>
-                        )}
-                        {result?.summary && (
-                            <p className="px-4 py-3 text-sm font-semibold">{result.summary}</p>
-                        )}
-                        {task === 'image-contact-sheet' && result?.file && (
-                            <div className="p-4">
-                                <ImagePreview file={result.file} />
-                            </div>
-                        )}
-                        {archive ? (
-                            archiveRows.length ? (
-                                <>
-                                    {task === 'zip-extract' && visible.length > 0 && (
-                                        <label className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-xs dark:border-white/10">
-                                            <Checkbox
-                                                checked={allSelected}
-                                                ref={(node) => {
-                                                    if (node)
-                                                        node.indeterminate =
-                                                            !allSelected &&
-                                                            visible.some((index) =>
-                                                                selected.has(index),
-                                                            );
-                                                }}
-                                                onCheckedChange={(checked) =>
-                                                    toggle(visible, checked === true)
-                                                }
-                                            />
-                                            Select visible entries
-                                        </label>
-                                    )}
-                                    <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
-                                        {archiveRows.map(({ entry, index }) => (
-                                            <li
-                                                key={index}
-                                                className="flex items-center gap-2 px-4 py-2"
-                                            >
-                                                {task === 'zip-extract' && entry.extractable && (
-                                                    <Checkbox
-                                                        aria-label={'Select ' + entry.name}
-                                                        checked={selected.has(index)}
-                                                        onCheckedChange={(checked) =>
-                                                            toggle([index], checked === true)
-                                                        }
-                                                    />
-                                                )}
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="wrap-anywhere text-sm font-medium">
-                                                        {entry.name}
-                                                    </p>
-                                                    <p className="text-xs text-slate-500">
-                                                        {entry.directory
-                                                            ? 'Folder'
-                                                            : sizeLabel(entry.size) +
-                                                              ' · ' +
-                                                              sizeLabel(entry.packed) +
-                                                              ' compressed · ' +
-                                                              (entry.method === 0
-                                                                  ? 'Stored'
-                                                                  : entry.method === 8
-                                                                    ? 'Deflate'
-                                                                    : 'Method ' + entry.method)}
-                                                        {!entry.directory &&
-                                                            !entry.extractable &&
-                                                            ' · Extraction unavailable'}
-                                                    </p>
-                                                </div>
-                                                {task === 'zip-extract' && entry.extractable && (
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        aria-label={'Extract ' + entry.name}
-                                                        onClick={() => extract([index])}
-                                                    >
-                                                        Extract
-                                                    </Button>
-                                                )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </>
-                            ) : (
-                                <NoMatches
-                                    title={needle ? 'No matching entries' : 'This ZIP is empty'}
-                                >
-                                    {needle
-                                        ? 'Try a different file or folder name.'
-                                        : 'Open another ZIP to view its files.'}
-                                </NoMatches>
-                            )
-                        ) : filtered.length ? (
-                            <Rows rows={filtered} />
-                        ) : result || needle ? (
-                            <NoMatches
-                                title={
-                                    !needle && task === 'file-duplicates'
-                                        ? 'No duplicate files'
-                                        : 'No matching results'
-                                }
-                            >
+                </Bar>
+            )}
+            {source}
+            {image && !sources.length ? null : busy ? (
+                <WorkSkeleton
+                    kind={task === 'image-contact-sheet' ? 'image' : 'files'}
+                    label="Processing local files"
+                />
+            ) : (
+                <Motion
+                    motionKey={String(version) + (result ? ':result' : ':idle')}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    {extracted && (
+                        <div
+                            role="status"
+                            className="border-b border-slate-100 px-4 py-2 text-sm text-brand-700 dark:border-white/10 dark:text-brand-300"
+                        >
+                            Downloaded {extracted.name} · use Download to save it again
+                        </div>
+                    )}
+                    {result?.summary && (
+                        <p className="px-4 py-3 text-sm font-semibold">{result.summary}</p>
+                    )}
+                    {task === 'image-contact-sheet' && result?.file && (
+                        <div className="p-4">
+                            <ImagePreview file={result.file} />
+                        </div>
+                    )}
+                    {archive ? (
+                        archiveRows.length ? (
+                            <>
+                                {task === 'zip-extract' && visible.length > 0 && (
+                                    <label className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-xs dark:border-white/10">
+                                        <Checkbox
+                                            checked={allSelected}
+                                            ref={(node) => {
+                                                if (node)
+                                                    node.indeterminate =
+                                                        !allSelected &&
+                                                        visible.some((index) =>
+                                                            selected.has(index),
+                                                        );
+                                            }}
+                                            onCheckedChange={(checked) =>
+                                                toggle(visible, checked === true)
+                                            }
+                                        />
+                                        Select visible entries
+                                    </label>
+                                )}
+                                <ul className="sec-cascade divide-y divide-slate-100 dark:divide-white/5">
+                                    {archiveRows.map(({ entry, index }) => (
+                                        <li
+                                            key={index}
+                                            className="flex items-center gap-2 px-4 py-2"
+                                        >
+                                            {task === 'zip-extract' && entry.extractable && (
+                                                <Checkbox
+                                                    aria-label={'Select ' + entry.name}
+                                                    checked={selected.has(index)}
+                                                    onCheckedChange={(checked) =>
+                                                        toggle([index], checked === true)
+                                                    }
+                                                />
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="wrap-anywhere text-sm font-medium">
+                                                    {entry.name}
+                                                </p>
+                                                <p className="text-xs text-slate-500">
+                                                    {entry.directory
+                                                        ? 'Folder'
+                                                        : sizeLabel(entry.size) +
+                                                          ' · ' +
+                                                          sizeLabel(entry.packed) +
+                                                          ' compressed · ' +
+                                                          (entry.method === 0
+                                                              ? 'Stored'
+                                                              : entry.method === 8
+                                                                ? 'Deflate'
+                                                                : 'Method ' + entry.method)}
+                                                    {!entry.directory &&
+                                                        !entry.extractable &&
+                                                        ' · Extraction unavailable'}
+                                                </p>
+                                            </div>
+                                            {task === 'zip-extract' && entry.extractable && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    aria-label={'Extract ' + entry.name}
+                                                    onClick={() => extract([index])}
+                                                >
+                                                    Extract
+                                                </Button>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        ) : (
+                            <NoMatches title={needle ? 'No matching entries' : 'This ZIP is empty'}>
                                 {needle
-                                    ? 'Clear or change the filter.'
-                                    : 'Choose other files to check.'}
+                                    ? 'Try a different file or folder name.'
+                                    : 'Open another ZIP to view its files.'}
                             </NoMatches>
-                        ) : !result && canRun ? null : (
-                            <Empty
-                                task={task}
-                                title={
-                                    task === 'file-rename'
-                                        ? 'Renamed files will appear here'
-                                        : 'Results will appear here'
-                                }
-                            >
-                                {hex
-                                    ? 'Choose a source file to view its bytes.'
-                                    : task === 'file-compare' && sources.length === 1
-                                      ? 'Choose the second file to compare.'
-                                      : task === 'file-type'
-                                        ? `Choose a file to identify it from its first bytes, against ${FILE_TYPE_COUNT} known file types.`
-                                        : singleFileTask(task)
-                                          ? 'Choose a file to get started.'
-                                          : 'Choose your files to get started.'}
-                            </Empty>
-                        )}
-                    </Motion>
-                )}
-            </Panel>
+                        )
+                    ) : filtered.length ? (
+                        <Rows rows={filtered} />
+                    ) : result || needle ? (
+                        <NoMatches
+                            title={
+                                !needle && task === 'file-duplicates'
+                                    ? 'No duplicate files'
+                                    : 'No matching results'
+                            }
+                        >
+                            {needle
+                                ? 'Clear or change the filter.'
+                                : 'Choose other files to check.'}
+                        </NoMatches>
+                    ) : !result && canRun ? null : (
+                        <Empty
+                            task={task}
+                            title={
+                                task === 'file-rename'
+                                    ? 'Renamed files will appear here'
+                                    : 'Results will appear here'
+                            }
+                        >
+                            {hex
+                                ? 'Choose a source file to view its bytes.'
+                                : task === 'file-compare' && sources.length === 1
+                                  ? 'Choose the second file to compare.'
+                                  : task === 'file-type'
+                                    ? `Choose a file to identify it from its first bytes, against ${FILE_TYPE_COUNT} known file types.`
+                                    : singleFileTask(task)
+                                      ? 'Choose a file to get started.'
+                                      : 'Choose your files to get started.'}
+                        </Empty>
+                    )}
+                </Motion>
+            )}
+        </Panel>
+    );
+    // An open file in the hex viewer takes the whole page, as in the spec's hex mode
+    if (hex && sources[0])
+        return (
+            <HexViewer
+                key={version}
+                file={sources[0].file}
+                onReplace={() => {
+                    invalidate();
+                    setSources([]);
+                }}
+            />
         );
     return (
         <div className={image ? FILE_WORKSPACE : EVEN_SPLIT} data-enter-group>
