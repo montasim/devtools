@@ -856,6 +856,7 @@ function TreeControls() {
             <Segmented
                 variant="spec"
                 ariaLabel="View"
+                className="shrink-0"
                 value={mode}
                 onChange={setMode}
                 items={[

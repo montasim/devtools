@@ -315,6 +315,7 @@ function LiveEditor({ operation }: { operation: Operation }) {
                 <Segmented
                     variant="spec"
                     ariaLabel="File"
+                    className="shrink-0"
                     value={file}
                     onChange={setFile}
                     items={FILES.map((f) => ({

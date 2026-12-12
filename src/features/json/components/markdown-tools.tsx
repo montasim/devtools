@@ -76,6 +76,7 @@ export function MarkdownControls({ html }: { html: boolean }) {
                 <Segmented
                     variant="spec"
                     ariaLabel="Result"
+                    className="shrink-0"
                     value={view}
                     onChange={setView}
                     items={[
