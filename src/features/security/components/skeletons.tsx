@@ -850,50 +850,56 @@ function JsonApiSkeleton() {
     );
 }
 
-function GeneratorSkeleton({ phrase, phraseOnly }: { phrase: boolean; phraseOnly: boolean }) {
+/** The generator: options strip, one large value with Copy · New and the meter, the inspector. */
+function GeneratorSkeleton({
+    phrase,
+    phraseOnly,
+    fields,
+}: {
+    phrase: boolean;
+    phraseOnly: boolean;
+    fields?: ReactNode;
+}) {
     return (
-        <CardShell>
-            <Bar className="gap-x-4 gap-y-2" actions={<Btn w={93} />}>
-                {phrase ? (
-                    <>
-                        <Range labelW={36} valueW={28} track="w-28 sm:w-36" />
-                        <Select label={58} w={106} />
-                        {phraseOnly && <Select label={28} w={102} />}
-                        <Check label="Include a number" />
-                    </>
-                ) : (
-                    <>
-                        <ToolSettingSkeleton
-                            field={{ kind: 'choice', label: 'Type', initial: 'Random characters' }}
-                        />
-                        <Range labelW={42} valueW={28} track="w-28 sm:w-36" />
-                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            {['Uppercase', 'Lowercase', 'Numbers', 'Symbols'].map((name) => (
-                                <Check key={name} label={name} />
-                            ))}
+        <div className="sec-skeleton flex h-full min-h-[420px] bg-surface">
+            <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex h-[47px] shrink-0 items-center gap-3.5 border-b border-line px-3">
+                    {!phraseOnly && <Bone w={196} h={32} />}
+                    <Bone w={140} h={10} />
+                </div>
+                <div className="m-auto grid w-[min(640px,92%)] justify-items-center gap-4 py-8">
+                    <span className="flex h-[35px] items-center">
+                        <Bone w={phrase ? 320 : 250} h={22} />
+                    </span>
+                    <span className="flex gap-2">
+                        <Btn w={74} />
+                        <Btn w={68} />
+                    </span>
+                    <span className="grid w-full max-w-80 gap-1.5">
+                        <span className="flex h-4 items-center justify-between">
+                            <Bone w={50} h={8} />
+                            <Bone w={90} h={8} />
                         </span>
-                        <Check label="No look-alikes" />
+                        <Bone h={6} className="w-full" />
+                    </span>
+                </div>
+                <div className="h-[30px] shrink-0 border-t border-line" />
+            </div>
+            <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                <Bone w={60} h={10} />
+                {fields ?? (
+                    <>
+                        <Range labelW={42} valueW={28} track="flex-1" />
+                        {(phrase
+                            ? ['Include a number']
+                            : ['Uppercase', 'Lowercase', 'Numbers', 'Symbols']
+                        ).map((name) => (
+                            <Check key={name} label={name} />
+                        ))}
                     </>
                 )}
-            </Bar>
-            <div className="ws-scroll min-h-0 flex-1 divide-y divide-slate-200 overflow-y-auto dark:divide-white/10">
-                {[0, 1, 2, 3, 4].map((i) => (
-                    <div key={i} className="flex items-center gap-4 px-4 py-4">
-                        <div className="min-w-0 flex-1">
-                            {/* The value's 28px line, then the strength pill and entropy */}
-                            <span className="flex h-7 items-center">
-                                <Bone h={16} w={phrase ? 290 + (i % 3) * 30 : 176} />
-                            </span>
-                            <span className="mt-1 flex h-5 items-center gap-2">
-                                <span className="sk h-5 w-[46px] rounded-full" />
-                                <Bone w={104} h={8} />
-                            </span>
-                        </div>
-                        <Btn w={74} />
-                    </div>
-                ))}
             </div>
-        </CardShell>
+        </div>
     );
 }
 
@@ -3324,30 +3330,30 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
         );
     }
     if (isPrivacyTask(task)) {
-        if (isRandomTask(task) || task === 'keys-generate')
+        if (isRandomTask(task))
+            return (
+                <GeneratorSkeleton
+                    phrase={false}
+                    phraseOnly
+                    fields={
+                        <>
+                            <Num label={task === 'random-string' ? 40 : 31} w={80} />
+                            {task === 'random-string' && <Field />}
+                            {task === 'random-key' && <Select label={52} w={120} />}
+                        </>
+                    }
+                />
+            );
+        if (task === 'keys-generate')
             return (
                 <div className="sec-skeleton flex h-full min-h-[360px] flex-col" aria-label={label}>
                     <PanelShell
-                        titleW={task === 'keys-generate' ? 54 : 43}
+                        titleW={54}
                         actions={<Btn w={84} />}
                         settings={
                             <>
                                 {' '}
-                                {task === 'keys-generate' ? (
-                                    <Select label={62} w={155} />
-                                ) : (
-                                    <Num label={task === 'random-string' ? 40 : 31} w={80} />
-                                )}
-                                {task === 'random-key' && (
-                                    <ToolSettingSkeleton
-                                        field={{
-                                            kind: 'choice',
-                                            label: 'Encoding',
-                                            initial: 'Base64URL',
-                                        }}
-                                    />
-                                )}
-                                {task === 'random-string' && <Field />}
+                                <Select label={62} w={155} />
                             </>
                         }
                     >

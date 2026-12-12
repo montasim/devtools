@@ -2019,6 +2019,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Create random passwords and passphrases',
         icon: Key01Icon,
         input: 'text',
+        // Secrets never go into Library, links or email (the spec's generator has Save and Share off)
+        library: false,
     },
     'password-strength': {
         id: 'password-strength',
@@ -2056,6 +2058,8 @@ export const TASKS: Record<TaskId, TaskDef> = {
         description: 'Create memorable word passphrases',
         icon: KeyGeneratorFobIcon,
         input: 'text',
+        // Secrets never go into Library, links or email (the spec's generator has Save and Share off)
+        library: false,
     },
     'passphrase-samples': {
         id: 'passphrase-samples',

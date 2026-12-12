@@ -123,7 +123,9 @@ function guide(task: PrivacyTask): Guide {
                                 ? 'Mark the content'
                                 : 'Set the options',
                           body: generator
-                              ? 'Choose the settings and select Generate.'
+                              ? task === 'keys-generate'
+                                  ? 'Choose the settings and select Generate.'
+                                  : 'A value appears at once. Change the settings in Options on the right and a new one follows; New makes another.'
                               : task === 'pdf-redact'
                                 ? 'Open the PDF. Find text, select Find faces, or draw rectangles over the areas to cover.'
                                 : task === 'image-redact'
@@ -145,7 +147,9 @@ function guide(task: PrivacyTask): Guide {
                 body: redact
                     ? 'Review the marked regions before downloading the flattened file.'
                     : generator
-                      ? 'Copy the result or choose a format in Download.'
+                      ? task === 'keys-generate'
+                          ? 'Copy the result or choose a format in Download.'
+                          : 'Copy the value or download it as text. The meter shows its bits of randomness; This session keeps the last 5 until you close the tab.'
                       : 'Read the result and download the processed file or report.',
             },
         ],
