@@ -68,7 +68,28 @@ export interface Step {
     group?: string;
     /** The scores the answer was decided from (measured by the benches). */
     evidence?: Evidence;
+    /** What How it decided shows: the real ranking behind this step. */
+    trace?: Trace;
 }
+
+/** The ranking behind a step, as the chat's How it decided shows it. */
+export interface Trace {
+    /** How many actions were in the running (those that take the input). */
+    pool: number;
+    /** The closest ones, best first, by their page names. */
+    scores: { label: string; score: number }[];
+    /** The one your past picks moved to the top, if they changed it. */
+    learnt?: string;
+    cutoffs: Cutoffs;
+    /** Passwords in the request were left out of the matching. */
+    passwords?: boolean;
+}
+
+/** The top of a ranking for a trace, named as the pages are. */
+export const traceScores = (
+    ranked: { id: string; score: number }[],
+    name: (id: string) => string,
+) => ranked.slice(0, 4).map((hit) => ({ label: name(hit.id), score: hit.score }));
 
 /**
  * Each candidate's score: its description's, or its closest example request's when higher, and
@@ -82,6 +103,8 @@ export async function withLearntRanking(
     const learnt = (await withLearnt(text, ranked)).sort((a, b) => b.score - a.score);
     return {
         ranked: learnt,
+        /** The top your past picks put there, when it isn't the top before them. */
+        learntTop: learnt[0] && learnt[0].id !== ranked[0]?.id ? learnt[0].id : undefined,
         evidence: { ...evidence, tool: learnt[0]?.score ?? 0, second: learnt[1]?.score ?? 0 },
     };
 }
@@ -146,8 +169,16 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         const examples = await exampleScores(query);
         // A page task one of the file's own actions does (social sizes) is that action, not its page
         for (const task of ownTasks) examples?.delete(`page:${task}`);
-        const { ranked, evidence } = await withLearntRanking(query, combine(hits, examples));
-        return Object.assign(ranked.slice(0, CANDIDATES), { evidence, examples });
+        const { ranked, evidence, learntTop } = await withLearntRanking(
+            query,
+            combine(hits, examples),
+        );
+        return Object.assign(ranked.slice(0, CANDIDATES), {
+            evidence,
+            examples,
+            learntTop,
+            passwords: query.trim() !== part.trim(),
+        });
     };
     // One query at a time: the worker answers only the latest of a kind
     const rankAll = async (parts: string[]) => {
@@ -161,7 +192,7 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
     const cut = whole.examples ? FILE_CUTOFFS : withoutExamples(FITS);
     const kind = decide(whole.evidence, cut);
     if (kind === 'not-offered' || kind === 'page' || (kind === 'unknown' && whole.length))
-        return [stepOf(text, whole, kind, false)];
+        return [stepOf(text, whole, kind, false, offered.length, cut)];
     if (!whole.length) return [];
     let parts = splitSteps(text);
     let ranked = parts.length === 1 ? [whole] : await rankAll(parts);
@@ -180,7 +211,7 @@ export async function planRequest(text: string, file: Pick<File, 'name' | 'type'
         const own = decide(ranked[i].evidence, cut);
         // A chain's weaker step is proposed when the chain fits (no step is below STEP_FLOOR)
         const kind = own === 'match' || chainFits ? 'match' : own === 'unknown' ? own : 'choose';
-        return stepOf(part, ranked[i], kind, kind === 'match');
+        return stepOf(part, ranked[i], kind, kind === 'match', offered.length, cut);
     });
 }
 
@@ -189,10 +220,15 @@ function stepOf(
     ranked: { id: string; score: number }[] & {
         examples: Map<string, number> | null;
         evidence: Evidence;
+        learntTop?: string;
+        passwords?: boolean;
     },
     answer: Answer,
     fits: boolean,
+    pool: number,
+    cutoffs: Cutoffs,
 ): Step {
+    const name = (id: string) => labelOf({ action: ACTION_BY_NAME.get(id)!, settings: {} });
     return {
         text,
         options: rerank(
@@ -204,6 +240,13 @@ function stepOf(
         fits,
         answer,
         evidence: ranked.evidence,
+        trace: {
+            pool,
+            scores: traceScores(ranked, name),
+            learnt: ranked.learntTop && name(ranked.learntTop),
+            cutoffs,
+            passwords: ranked.passwords,
+        },
         ...answerFields(answer, ranked.examples),
     };
 }

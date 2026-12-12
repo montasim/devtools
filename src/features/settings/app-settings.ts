@@ -113,6 +113,14 @@ export const SETTINGS = [
         about: 'Pasting JSON into a JSON input pretty-prints it.',
         fallback: false,
     },
+    {
+        id: 'ai-decided',
+        cat: 'ai-workspace',
+        name: 'Show how it decided',
+        about: 'The steps and scores behind each proposed tool, above the answer.',
+        choices: choices(['folded', 'Folded'], ['opened', 'Opened'], ['hidden', 'Hidden']),
+        fallback: 'folded',
+    },
 ] as const satisfies readonly SettingDef[];
 
 export type SettingId = (typeof SETTINGS)[number]['id'];

@@ -7,8 +7,19 @@ import {
     LinkSquare02Icon,
     Pdf01Icon,
     TextIcon,
+    NoteEditIcon as DecisionReadIcon,
+    Search01Icon,
+    Clock01Icon,
+    CheckmarkCircle02Icon,
+    SlidersHorizontalIcon,
+    ArrowDown01Icon,
+    SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+
+import { useSetting } from '@/features/settings/app-settings';
+
+import { type Decision, decisionSteps } from '../decision';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -799,6 +810,99 @@ export function WorkingCard({ step, of, label }: { step: number; of: number; lab
                         />
                     ))}
                 </div>
+            )}
+        </div>
+    );
+}
+
+const DECISION_ICONS = {
+    read: DecisionReadIcon,
+    file: File01Icon,
+    match: Search01Icon,
+    history: Clock01Icon,
+    decide: CheckmarkCircle02Icon,
+    settings: SlidersHorizontalIcon,
+} as const;
+
+/**
+ * How it decided: a line above the answer ("Decided in 0.4 s · 5 steps") that opens into the
+ * ranking's real steps and scores, as chat apps show their thinking. Settings → AI workspace →
+ * Show how it decided folds, opens or hides it.
+ */
+export function HowItDecided({ decision }: { decision: Decision }) {
+    const [mode] = useSetting('ai-decided');
+    const [open, setOpen] = useState(mode === 'opened');
+    if (mode === 'hidden') return null;
+    const steps = decisionSteps(decision);
+    const top = decision.trace.scores[0]?.score ?? 0;
+    return (
+        <div className="max-w-[720px] text-[13px]">
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-1.5 text-subtle hover:text-ink"
+            >
+                <HugeiconsIcon icon={SparklesIcon} size={14} className="text-ai" />
+                Decided
+                {decision.ms !== undefined && ` in ${(decision.ms / 1000).toFixed(1)} s`} ·{' '}
+                {steps.length} steps
+                <HugeiconsIcon
+                    icon={ArrowDown01Icon}
+                    size={14}
+                    className={cn('transition-transform', open && 'rotate-180')}
+                />
+            </button>
+            {open && (
+                <ol className="sec-cascade mt-2 grid gap-2.5 border-l-2 border-line pl-3">
+                    {steps.map((step, index) => (
+                        <li key={index} className="grid gap-1">
+                            <span className="flex items-center gap-2 font-medium text-ink">
+                                <HugeiconsIcon
+                                    icon={DECISION_ICONS[step.icon]}
+                                    size={14}
+                                    className="text-subtle"
+                                />
+                                {step.title}
+                            </span>
+                            {step.icon === 'match' ? (
+                                <ul className="grid gap-1">
+                                    {decision.trace.scores.map(({ label, score }, i) => (
+                                        <li
+                                            key={label}
+                                            className="grid grid-cols-[minmax(0,12rem)_1fr_2.5rem] items-center gap-2 text-xs"
+                                        >
+                                            <span
+                                                className={cn(
+                                                    'truncate',
+                                                    i === 0 && 'font-medium text-ink',
+                                                )}
+                                            >
+                                                {label}
+                                            </span>
+                                            <span className="h-1.5 overflow-hidden rounded-[3px] bg-surface-2">
+                                                <span
+                                                    className={cn(
+                                                        'block h-full rounded-[3px]',
+                                                        i === 0 ? 'bg-ai' : 'bg-line-strong',
+                                                    )}
+                                                    style={{
+                                                        width: `${Math.max(0, Math.min(1, top ? score / Math.max(top, 1) : 0)) * 100}%`,
+                                                    }}
+                                                />
+                                            </span>
+                                            <span className="text-right tabular-nums text-subtle">
+                                                {score.toFixed(2)}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                step.body && <span className="text-subtle">{step.body}</span>
+                            )}
+                        </li>
+                    ))}
+                </ol>
             )}
         </div>
     );

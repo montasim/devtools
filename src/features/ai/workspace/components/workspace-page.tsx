@@ -6,7 +6,20 @@ import {
     Delete02Icon,
     PlusSignIcon,
     SparklesIcon,
+    Search01Icon,
+    MoreHorizontalIcon,
+    Edit02Icon,
+    PinIcon,
 } from '@hugeicons/core-free-icons';
+import { Input } from '@/components/ui/input';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { TextBox } from '@/features/utilities/components/kit';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +30,14 @@ import { AiBadge } from '@/features/ai/ai-badge';
 import { rememberPick } from '@/features/ai/learnt-picks';
 import { acceptsFile, secretKeysOf, type Action } from '@/features/ai/file-commands/actions';
 import type { Args } from '@/features/ai/file-commands/settings';
-import { labelOf, takesRequests, type Option, type Step } from '@/features/ai/file-commands/plan';
+import {
+    labelOf,
+    settingsText,
+    takesRequests,
+    type Option,
+    type Step,
+} from '@/features/ai/file-commands/plan';
+import { decisionOf } from '@/features/ai/workspace/decision';
 import { detect } from '@/features/ai/tool-commands/detect';
 import { runToolAction } from '@/features/ai/tool-commands/plan';
 import { isToolName, loadToolActions } from '@/features/ai/tool-commands/tool-actions';
@@ -70,13 +90,14 @@ import {
     ResultCard,
     ThinkingCard,
     WorkingCard,
+    HowItDecided,
 } from './message-cards';
 import { measureReply } from '@/features/ai/semantic-search';
 import { useVoiceInput } from '@/features/ai/voice-input';
 
-export const WORKSPACE_CARD =
-    'flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
-export const WORKSPACE_GRID = 'grid min-h-0 flex-1 gap-3 lg:grid-cols-[16rem_minmax(0,1fr)]';
+export const WORKSPACE_CARD = 'flex min-h-0 flex-col overflow-hidden bg-surface';
+export const WORKSPACE_GRID =
+    'grid min-h-0 flex-1 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:[&>aside]:border-r lg:[&>aside]:border-line';
 export const PANEL_HEADER =
     'flex h-11 shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 dark:border-white/10';
 
@@ -136,6 +157,8 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     const model = useSearchModel();
     const downloadMb = searchDownloadMb(useModels((m) => m.runtime));
     const [chats, setChats] = useState<Chat[]>();
+    const [historyQuery, setHistoryQuery] = useState('');
+    const [renaming, setRenaming] = useState<string>();
     const store = useRef<Chat[]>([]);
     const [text, setText] = useState('');
     const [attached, setAttached] = useState<File[]>([]);
@@ -332,11 +355,22 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         }
     }
 
+    /** How it decided, for a reply from this step. */
+    function decisionFor(step: Step, file?: File) {
+        return decisionOf(step, {
+            ms: answerStats.current?.ms,
+            file,
+            settings: step.options[0] ? settingsText(step.options[0]) : undefined,
+        });
+    }
+
     /** "Works on its own page", "not offered" and "can't tell" are notes, not plans. */
-    function answerNote(step: Step) {
+    function answerNote(step: Step, file?: File) {
+        const decided = decisionFor(step, file);
         if (step.answer === 'page' && step.pages?.length)
             return {
                 ...note('That works in its own tool, not here in the chat:'),
+                decided,
                 pages: step.pages.slice(0, 2),
             };
         if (step.answer === 'not-offered' && step.group !== 'vague')
@@ -344,6 +378,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                 ...note(
                     `That’s outside what DevTools does: we don’t offer ${NOT_OFFERED[step.group ?? ''] ?? 'that'} yet.`,
                 ),
+                decided,
                 browse: true,
             };
         if (step.answer === 'unknown' || step.answer === 'not-offered')
@@ -365,7 +400,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
     }
 
     function planFiles(id: string, files: File[], steps: Step[]) {
-        const answered = steps.length === 1 ? answerNote(steps[0]) : null;
+        const answered = steps.length === 1 ? answerNote(steps[0], files[0]) : null;
         if (answered) return append(id, answered);
         keepSecrets(steps.flatMap((step) => step.options));
         if (!steps.length)
@@ -380,6 +415,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             role: 'assistant',
             kind: 'plan',
             files,
+            decided: steps.length === 1 ? decisionFor(steps[0], files[0]) : undefined,
             state: 'proposed',
             steps: steps.map((step) => ({
                 text: step.text,
@@ -423,6 +459,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
             inputs: [...request.inputs],
             inputTyped: request.typed,
             guessed: request.guessed,
+            decided: decisionFor(step),
             state: 'proposed',
             steps: [
                 {
@@ -537,67 +574,180 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
         void navigate({ to: '/ai-workspace', search: {} });
     }
 
+    function update(target: Chat, change: Partial<Chat>) {
+        const next = { ...target, ...change };
+        store.current = store.current.map((c) => (c.id === target.id ? next : c));
+        setChats(store.current);
+        void saveChat(next);
+    }
+
+    // History: Pinned, then by day, filtered by title and by what was said
+    const query = historyQuery.trim().toLowerCase();
+    const found = (chats ?? []).filter(
+        (c) =>
+            !query ||
+            c.title.toLowerCase().includes(query) ||
+            c.messages.some(
+                (m) =>
+                    (m.role === 'user' || m.kind === 'note') &&
+                    m.text.toLowerCase().includes(query),
+            ),
+    );
+    const day = 86_400_000;
+    const today = new Date().setHours(0, 0, 0, 0);
+    const groups = [
+        { label: 'Pinned', chats: found.filter((c) => c.pinned) },
+        { label: 'Today', chats: found.filter((c) => !c.pinned && c.updated >= today) },
+        {
+            label: 'Yesterday',
+            chats: found.filter((c) => !c.pinned && c.updated < today && c.updated >= today - day),
+        },
+        {
+            label: 'Previous 7 days',
+            chats: found.filter(
+                (c) => !c.pinned && c.updated < today - day && c.updated >= today - 7 * day,
+            ),
+        },
+        { label: 'Older', chats: found.filter((c) => !c.pinned && c.updated < today - 7 * day) },
+    ].filter((group) => group.chats.length);
+
     const history = (
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            {chats && !chats.length ? (
-                <p className="px-2 py-3 text-sm text-slate-600 dark:text-slate-400">
-                    Your chats appear here. They stay in this browser.
-                </p>
-            ) : (
-                <ul className="space-y-0.5 sec-cascade">
-                    {chats?.map((c) => (
-                        <li key={c.id} className="group relative">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowHistory(false);
-                                    void navigate({ to: '/ai-workspace', search: { chat: c.id } });
-                                }}
-                                aria-current={c.id === chatId ? 'page' : undefined}
-                                className={cn(
-                                    'flex min-h-9 w-full min-w-0 items-center gap-2 rounded-lg py-1.5 pr-10 pl-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5',
-                                    c.id === chatId &&
-                                        'bg-brand-50 font-medium text-brand-700 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300',
-                                )}
-                            >
-                                <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                                <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
-                                    {when(c.updated)}
-                                </span>
-                            </button>
-                            <Button
-                                variant="danger-ghost"
-                                size="icon"
-                                aria-label={`Delete chat: ${c.title}`}
-                                onClick={() => remove(c)}
-                                className="absolute top-0.5 right-0.5 size-8 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 max-lg:opacity-100"
-                            >
-                                <HugeiconsIcon icon={Delete02Icon} size={15} />
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+        <div className="flex min-h-0 flex-1 flex-col">
+            <div className="grid shrink-0 gap-2 p-2">
+                <Button size="sm" variant="outline" onClick={startNew} className="justify-start">
+                    <HugeiconsIcon icon={PlusSignIcon} />
+                    New chat
+                </Button>
+                {!!chats?.length && (
+                    <TextBox
+                        label="Search chats"
+                        icon={Search01Icon}
+                        type="search"
+                        value={historyQuery}
+                        onChange={setHistoryQuery}
+                        placeholder="Search chats"
+                    />
+                )}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+                {chats && !chats.length ? (
+                    <p className="px-2 py-3 text-sm text-subtle">
+                        Your chats appear here. They stay in this browser.
+                    </p>
+                ) : chats && !found.length ? (
+                    <p className="px-2 py-3 text-sm text-subtle">
+                        No chats mention “{historyQuery.trim()}”.
+                    </p>
+                ) : (
+                    groups.map((group) => (
+                        <section key={group.label} className="mt-2 first:mt-0">
+                            <h3 className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                                {group.label}
+                            </h3>
+                            <ul className="sec-cascade space-y-0.5">
+                                {group.chats.map((c) => (
+                                    <li key={c.id} className="group relative">
+                                        {renaming === c.id ? (
+                                            <Input
+                                                autoFocus
+                                                aria-label="Chat name"
+                                                defaultValue={c.title}
+                                                className="h-9"
+                                                onBlur={(event) => {
+                                                    const title = event.currentTarget.value.trim();
+                                                    if (title && title !== c.title)
+                                                        update(c, { title });
+                                                    setRenaming(undefined);
+                                                }}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === 'Enter')
+                                                        event.currentTarget.blur();
+                                                    if (event.key === 'Escape') {
+                                                        event.currentTarget.value = c.title;
+                                                        event.currentTarget.blur();
+                                                    }
+                                                }}
+                                            />
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setShowHistory(false);
+                                                    void navigate({
+                                                        to: '/ai-workspace',
+                                                        search: { chat: c.id },
+                                                    });
+                                                }}
+                                                aria-current={c.id === chatId ? 'page' : undefined}
+                                                className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-lg py-1.5 pr-10 pl-2.5 text-left text-sm text-ink hover:bg-surface-2 aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand-ink"
+                                            >
+                                                <span className="min-w-0 flex-1 truncate">
+                                                    {c.title}
+                                                </span>
+                                                <span className="shrink-0 text-xs text-subtle group-hover:hidden">
+                                                    {when(c.updated)}
+                                                </span>
+                                            </button>
+                                        )}
+                                        {renaming !== c.id && (
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        aria-label={`More for ${c.title}`}
+                                                        className="absolute top-0.5 right-0.5 size-8 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 max-lg:opacity-100"
+                                                    >
+                                                        <HugeiconsIcon
+                                                            icon={MoreHorizontalIcon}
+                                                            size={16}
+                                                        />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuItem
+                                                        onSelect={() => setRenaming(c.id)}
+                                                    >
+                                                        <HugeiconsIcon icon={Edit02Icon} />
+                                                        Rename
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() =>
+                                                            update(c, { pinned: !c.pinned })
+                                                        }
+                                                    >
+                                                        <HugeiconsIcon icon={PinIcon} />
+                                                        {c.pinned ? 'Unpin' : 'Pin'}
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem
+                                                        className="text-danger"
+                                                        onSelect={() => remove(c)}
+                                                    >
+                                                        <HugeiconsIcon icon={Delete02Icon} />
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))
+                )}
+            </div>
         </div>
     );
 
     return (
-        <main id="main" className="flex min-h-0 flex-1 flex-col p-(--page-gutter)">
+        <main id="main" className="flex min-h-0 flex-1 flex-col">
             <div data-enter-group className={WORKSPACE_GRID}>
                 <aside
                     data-enter
                     aria-label="Chats"
                     className={cn(WORKSPACE_CARD, 'max-lg:hidden')}
                 >
-                    <div className={PANEL_HEADER}>
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                            Chats
-                        </span>
-                        <Button size="sm" variant="outline" onClick={startNew}>
-                            <HugeiconsIcon icon={PlusSignIcon} />
-                            New
-                        </Button>
-                    </div>
                     {history}
                 </aside>
                 <section
@@ -672,7 +822,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                     }}
                                 />
                             ) : (
-                                <ol className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-4">
+                                <ol className="mx-auto grid w-full max-w-[720px] grid-cols-1 gap-4">
                                     {messages.map((message) => (
                                         <li
                                             key={message.id}
@@ -681,6 +831,12 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                                                 message.role === 'user' && 'justify-items-end',
                                             )}
                                         >
+                                            {message.role === 'assistant' &&
+                                                (message.kind === 'plan' ||
+                                                    message.kind === 'note') &&
+                                                message.decided && (
+                                                    <HowItDecided decision={message.decided} />
+                                                )}
                                             {message.role === 'user' ? (
                                                 <>
                                                     {message.text && (
@@ -900,7 +1056,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         }}
                     >
                         <div
-                            className="mx-auto grid max-w-3xl rounded-2xl border border-slate-200 bg-white shadow-soft transition-colors focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-white/15 dark:bg-zinc-900"
+                            className="mx-auto grid max-w-[720px] rounded-2xl border border-slate-200 bg-white shadow-soft transition-colors focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-white/15 dark:bg-zinc-900"
                             onMouseDown={(event) => {
                                 // The whole box is the text field: a click on its padding types there too
                                 if (event.target === event.currentTarget) {
@@ -1020,7 +1176,7 @@ export function WorkspacePage({ chatId }: { chatId?: string }) {
                         </div>
                         <p
                             className={cn(
-                                'mx-auto mt-1.5 max-w-3xl text-center text-xs text-slate-500 dark:text-slate-400',
+                                'mx-auto mt-1.5 max-w-[720px] text-center text-xs text-slate-500 dark:text-slate-400',
                                 (voice.problem || problem) && 'text-rose-700 dark:text-rose-300',
                             )}
                             role="status"

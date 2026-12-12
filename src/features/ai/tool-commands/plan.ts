@@ -12,7 +12,9 @@ import { decide, type Cutoffs } from '@/features/ai/answers';
 import {
     answerFields,
     combine,
+    labelOf,
     type Step,
+    traceScores,
     withLearntRanking,
     withoutExamples,
 } from '@/features/ai/file-commands/plan';
@@ -86,7 +88,11 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
         pool.map((a) => ({ id: a.name, text: a.description })),
     );
     const examples = await exampleScores(request.text);
-    const { ranked: all, evidence } = await withLearntRanking(
+    const {
+        ranked: all,
+        evidence,
+        learntTop,
+    } = await withLearntRanking(
         request.text,
         combine(hits, examples, (id) =>
             kind && byName.get(id)!.tool!.kinds.has(kind) ? KIND_BONUS : 0,
@@ -94,7 +100,9 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
     );
     const ranked = all.slice(0, CANDIDATES);
     if (!ranked.length) return null;
-    const answer = decide(evidence, examples ? TOOL_CUTOFFS : withoutExamples(FITS));
+    const cutoffs = examples ? TOOL_CUTOFFS : withoutExamples(FITS);
+    const answer = decide(evidence, cutoffs);
+    const name = (id: string) => labelOf({ action: byName.get(id)!, settings: {} });
     return {
         text: request.text,
         // Settings come from the words, not the input inside them (a cron's "0" isn't a count)
@@ -109,6 +117,12 @@ export async function planToolRequest(request: ToolRequest): Promise<Step | null
         fits: answer === 'match',
         answer,
         evidence,
+        trace: {
+            pool: pool.length,
+            scores: traceScores(ranked, name),
+            learnt: learntTop && name(learntTop),
+            cutoffs,
+        },
         ...answerFields(answer, examples),
     };
 }
