@@ -1,36 +1,52 @@
-import { AiBadge } from '@/features/ai/ai-badge';
-import { isAiTask } from '@/features/ai/ai-tasks';
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import {
+    ArrowRight01Icon,
+    GridViewIcon,
+    ListViewIcon,
+    Search01Icon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
 
-import { PageHero } from '@/features/api/components/page-art';
+import { Segmented } from '@/components/ui/segmented';
+import { AiBadge } from '@/features/ai/ai-badge';
+import { isAiTask } from '@/features/ai/ai-tasks';
+import { NoMatches } from '@/features/json/components/result/states';
 import { taskLink } from '@/features/json/tasks/registry';
+import { TextBox } from '@/features/utilities/components/kit';
+import { openSearchFor } from '@/stores/ui-store';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-import { CollectionArt, WorkflowArt, workflowPalettes } from './collection-art';
-import {
-    COLLECTIONS,
-    collectionCount,
-    collectionTools,
-    featuredTools,
-    type CollectionId,
-} from './collections';
-import { QuickToolCards } from './quick-tool-cards';
+import { WorkflowArt, workflowPalettes } from './collection-art';
+import { COLLECTIONS, collectionTools, type CollectionId } from './collections';
+import { MODE_NAMES, TASK_MODES } from './modes';
+import { FavoriteButton } from './favorite-button';
 
-function ToolCard({
+type Tool = ReturnType<typeof collectionTools>[number] & { mode?: string };
+
+/** One tool: icon, name, what it does and its mode, and a star. Rows in the list, tiles in the grid. */
+function ToolItem({
     tool,
     palette,
     category,
+    grid,
 }: {
-    tool: ReturnType<typeof collectionTools>[number];
+    tool: Tool;
     palette: string;
     category: CollectionId;
+    grid: boolean;
 }) {
     return (
-        <li className="min-w-0">
+        <li className={cn('group relative min-w-0', !grid && 'border-b border-line')}>
             <Link
                 {...taskLink(tool.task)}
-                className="group flex h-full min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 text-slate-900 hover:border-brand-300 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none motion-safe:transition-[border-color,box-shadow] dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:hover:border-brand-700"
+                className={cn(
+                    'flex min-w-0 items-center gap-3 pr-12 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none',
+                    grid
+                        ? 'h-full rounded-xl border border-line bg-surface p-2 hover:border-line-strong'
+                        : 'px-2 py-2 hover:bg-surface-2',
+                )}
             >
                 <WorkflowArt
                     icon={tool.icon}
@@ -38,105 +54,152 @@ function ToolCard({
                     size="compact"
                     workflow={{ category, task: tool.task, name: tool.name }}
                 />
-                <div className="flex min-w-0 flex-1 items-start gap-2 py-1 pr-1">
-                    <div className="min-w-0 flex-1">
-                        <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-                            {tool.name}
-                            {category !== 'ai' && isAiTask(tool.task) && <AiBadge />}
-                        </h3>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                            {tool.description}
-                        </p>
-                        {tool.aliases.length > 0 && (
-                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                                Also listed as {tool.aliases.join(', ')}
-                            </p>
-                        )}
-                    </div>
-                    <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={14}
-                        className="mt-1 shrink-0 text-slate-400 group-hover:text-brand-700 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 dark:group-hover:text-brand-300"
-                    />
-                </div>
+                <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                        {tool.name}
+                        {category !== 'ai' && isAiTask(tool.task) && <AiBadge />}
+                    </span>
+                    <span className="mt-0.5 line-clamp-1 text-xs text-subtle">
+                        {tool.description}
+                        {tool.mode && ` · ${MODE_NAMES[tool.mode]}`}
+                    </span>
+                </span>
+                <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={14}
+                    className="shrink-0 text-subtle group-hover:text-ink"
+                />
             </Link>
+            <FavoriteButton
+                task={tool.task}
+                className="absolute top-1/2 right-8 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100"
+            />
         </li>
     );
 }
 
+/**
+ * A group, like an app store category: filter by mode (the chips), filter by words, then a
+ * dense list (or a grid for people who scan by icon). Enter with no match searches every group.
+ */
 export function CollectionPage({ id }: { id: CollectionId }) {
     const category = COLLECTIONS[id];
-    const entries = collectionTools(id);
-    const paletteByTask = new Map(
-        entries.map((tool, index) => [
-            tool.task,
-            workflowPalettes[index % workflowPalettes.length],
-        ]),
+    const [mode, setMode] = useState('all');
+    const [search, setSearch] = useState('');
+    const [grid, setGrid] = useState<'list' | 'grid'>('list');
+    const tools: Tool[] = useMemo(
+        () => collectionTools(id).map((t) => ({ ...t, mode: TASK_MODES[t.task] })),
+        [id],
     );
-    const count = collectionCount(id);
+    const palette = (i: number) => workflowPalettes[i % workflowPalettes.length];
+    const modes = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const t of tools) if (t.mode) counts.set(t.mode, (counts.get(t.mode) ?? 0) + 1);
+        return [...counts].sort((a, b) => b[1] - a[1]);
+    }, [tools]);
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = tools.filter(
+        (t) =>
+            (mode === 'all' || t.mode === mode) &&
+            words.every((w) =>
+                `${t.name} ${t.description} ${t.aliases.join(' ')}`.toLowerCase().includes(w),
+            ),
+    );
+
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
-            <div className="grid gap-5" data-enter-group>
-                <PageHero
-                    className="mb-0"
-                    title={category.title}
-                    lede={category.description}
-                    art={<CollectionArt id={id} />}
-                    eyebrow={
-                        <Link
-                            to="/"
-                            hash="tools"
-                            className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
-                        >
-                            Browse categories
-                        </Link>
-                    }
-                    details={
-                        <p className="text-sm font-medium text-brand-800 dark:text-brand-300">
-                            {count} workflows
+            <section
+                data-enter-group
+                className="flex min-h-full flex-col rounded-xl border border-line bg-surface"
+            >
+                <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
+                    <div className="min-w-0">
+                        <h1 className="flex items-center gap-2 text-base font-semibold text-ink">
+                            <HugeiconsIcon icon={category.icon} size={18} />
+                            {category.label}
+                        </h1>
+                        <p className="text-[13px] text-subtle">
+                            {tools.length} tools · {category.description}
                         </p>
-                    }
-                />
-                <section aria-labelledby="featured-workflows">
-                    <h2
-                        id="featured-workflows"
-                        className="text-base font-semibold tracking-tight text-slate-900 dark:text-white"
+                    </div>
+                    <div className="ml-auto flex items-center gap-2 max-sm:hidden">
+                        <TextBox
+                            label={`Filter ${category.label.toLowerCase()} tools`}
+                            icon={Search01Icon}
+                            type="search"
+                            value={search}
+                            onChange={setSearch}
+                            placeholder={`Filter ${category.label.toLowerCase()} tools`}
+                            className="w-56"
+                            onEnter={() => !shown.length && openSearchFor(search)}
+                        />
+                        <Segmented
+                            ariaLabel="Show as"
+                            value={grid}
+                            onChange={setGrid}
+                            items={[
+                                {
+                                    value: 'list',
+                                    label: <HugeiconsIcon icon={ListViewIcon} />,
+                                    title: 'List',
+                                },
+                                {
+                                    value: 'grid',
+                                    label: <HugeiconsIcon icon={GridViewIcon} />,
+                                    title: 'Grid',
+                                },
+                            ]}
+                        />
+                    </div>
+                </header>
+                {modes.length > 1 && (
+                    <div className="border-b border-line px-4 py-2">
+                        <Segmented
+                            variant="chips"
+                            ariaLabel="Kind of tool"
+                            value={mode}
+                            onChange={setMode}
+                            items={[
+                                { value: 'all', label: 'All', count: tools.length },
+                                ...modes.map(([m, n]) => ({
+                                    value: m,
+                                    label: MODE_NAMES[m] ?? m,
+                                    count: n,
+                                })),
+                            ]}
+                        />
+                    </div>
+                )}
+                {shown.length ? (
+                    <ul
+                        className={cn(
+                            'p-3',
+                            grid === 'grid'
+                                ? 'grid gap-2.5 @xl/workspace:grid-cols-2 @4xl/workspace:grid-cols-3 @6xl/workspace:grid-cols-4'
+                                : 'grid gap-x-6 @4xl/workspace:grid-cols-2',
+                        )}
                     >
-                        Featured
-                    </h2>
-                    <QuickToolCards
-                        tools={featuredTools(id, 6).map((tool) => ({
-                            task: tool.task,
-                            label: tool.name,
-                            art: (
-                                <WorkflowArt
-                                    icon={tool.icon}
-                                    palette={paletteByTask.get(tool.task) ?? workflowPalettes[0]}
-                                    workflow={{ category: id, task: tool.task, name: tool.name }}
-                                />
-                            ),
-                        }))}
-                    />
-                </section>
-                <section id="all" aria-labelledby="all-workflows" className="space-y-3">
-                    <h2
-                        id="all-workflows"
-                        className="text-sm font-semibold text-slate-950 dark:text-white"
-                    >
-                        All workflows
-                    </h2>
-                    <ul className="grid gap-2.5 @xl/workspace:grid-cols-2 @4xl/workspace:grid-cols-3 @6xl/workspace:grid-cols-4">
-                        {entries.map((tool) => (
-                            <ToolCard
-                                key={tool.task}
-                                tool={tool}
-                                palette={paletteByTask.get(tool.task) ?? workflowPalettes[0]}
+                        {shown.map((t, i) => (
+                            <ToolItem
+                                key={t.task}
+                                tool={t}
+                                palette={palette(i)}
                                 category={id}
+                                grid={grid === 'grid'}
                             />
                         ))}
                     </ul>
-                </section>
-            </div>
+                ) : (
+                    <div className="flex flex-1">
+                        <NoMatches title={`No tools match “${search}”`}>
+                            Try a shorter word, or{' '}
+                            <Button size="sm" onClick={() => openSearchFor(search)}>
+                                Search all groups
+                            </Button>
+                        </NoMatches>
+                    </div>
+                )}
+            </section>
         </main>
     );
 }
