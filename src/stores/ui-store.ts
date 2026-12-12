@@ -21,6 +21,9 @@ interface UiState {
     setTreeFind: (find: string) => void;
     setTreeMode: (mode: 'tree' | 'raw' | 'table') => void;
     setTreeSelected: (path: string) => void;
+    /** Markdown To HTML: the result as a rendered preview or as HTML code. */
+    mdView: 'preview' | 'html';
+    setMdView: (view: 'preview' | 'html') => void;
 }
 
 export const useUiStore = create<UiState>()((set) => ({
@@ -37,6 +40,8 @@ export const useUiStore = create<UiState>()((set) => ({
     setTreeFind: (treeFind) => set({ treeFind }),
     setTreeMode: (treeMode) => set({ treeMode }),
     setTreeSelected: (treeSelected) => set({ treeSelected }),
+    mdView: 'preview',
+    setMdView: (mdView) => set({ mdView }),
 }));
 
 /** Open the global dialogs from anywhere (header, footer, hero…). */

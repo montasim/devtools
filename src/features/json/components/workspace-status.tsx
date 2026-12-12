@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { WorkspaceModel } from '../hooks/use-workspace';
 import { formatBytes } from '../engine/inspect';
 import { inputStatus } from './input-pane';
+import { markdownOutline } from './markdown-tools';
 
 const byteSize = (text: string) => new TextEncoder().encode(text).length;
 
@@ -42,6 +43,8 @@ export function workspaceStatus(ws: WorkspaceModel) {
                 : plural(lines, 'line'),
         );
         parts.push(plural(wordCount(ws.text), 'word'));
+        if (ws.def.input === 'markdown')
+            parts.push(plural(markdownOutline(ws.text).length, 'heading'));
     }
     const status =
         outcome.status === 'failed'

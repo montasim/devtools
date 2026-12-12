@@ -35,6 +35,7 @@ import { InputPane } from './input-pane';
 import { optionsInBar } from './quick-input';
 import { hasTaskOptions, TaskOptionsBar } from './task-options';
 import { TreeInspector } from './tree-inspector';
+import { MarkdownOutline } from './markdown-tools';
 import { WorkspaceStatus } from './workspace-status';
 import { OutputPane } from './output-pane';
 import { QuickInput } from './quick-input';
@@ -94,6 +95,7 @@ export function Workspace({ task }: { task: TaskId }) {
     const [importTarget, setImportTarget] = useState<'a' | 'b' | null>(null);
     const stacked = !!ws.def.stacked && !ws.isCompare;
     const treeTask = TREE_TASKS.includes(task);
+    const writingTask = task === 'md-to-html' || task === 'md-preview';
     const pdfDocument = task === 'text-to-pdf' || task === 'md-to-pdf' || task === 'md-to-word';
     // The spec's options strip: the task's settings sit above both panes, the status bar below
     const stripOptions = !stacked && !pdfDocument && hasTaskOptions(task) && !optionsInBar(ws.def);
@@ -297,7 +299,11 @@ export function Workspace({ task }: { task: TaskId }) {
                         )}
                         {/* Tree tasks: the panes and the Selected · Query inspector side by side */}
                         <div
-                            className={treeTask ? 'flex min-h-[360px] min-w-0 flex-1' : 'contents'}
+                            className={
+                                treeTask || writingTask
+                                    ? 'flex min-h-[360px] min-w-0 flex-1'
+                                    : 'contents'
+                            }
                         >
                             {/* In Compare: A | B side by side on top, differences full width below */}
                             <div
@@ -373,6 +379,7 @@ export function Workspace({ task }: { task: TaskId }) {
                                     />
                                 </div>
                             </div>
+                            {writingTask && <MarkdownOutline text={ws.text} editor={refA} />}
                             {treeTask && (
                                 <TreeInspector
                                     value={

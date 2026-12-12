@@ -18,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useUiStore } from '@/stores/ui-store';
+import { MarkdownControls } from './markdown-tools';
 
 import {
     CODE_LANGUAGES,
@@ -268,6 +269,9 @@ export function TaskOptionsBar({
                     onChange={(v) => setOption('schemaMode', v)}
                 />
             );
+        case 'md-to-html':
+        case 'md-preview':
+            return <MarkdownControls html={task === 'md-to-html'} />;
         case 'tree':
         case 'xml-tree':
         case 'yaml-tree':
@@ -560,6 +564,8 @@ export const hasTaskOptions = (task: TaskId) =>
         'json-query',
         'schema',
         'tree',
+        'md-to-html',
+        'md-preview',
         'csv',
         'compare',
         'xml-format',

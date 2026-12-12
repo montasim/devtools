@@ -194,16 +194,33 @@ export const tools: Partial<Record<ToolId, Guide>> = {
                 body: 'Type Markdown in the input, paste it, drop a .md file, or use Import. The result updates as you type.',
             },
             {
+                title: 'Format as you write',
+                body: 'In Preview and To HTML, Bold, Italic, Link, List and Code in the bar at the top wrap the selected text (or insert an example at the cursor). The Outline on the right lists your headings; select one to jump to its line.',
+            },
+            {
                 title: 'Read the preview',
-                body: 'Preview also counts words, characters and lines, and how long it takes to read.',
+                body: 'Preview also counts words, characters and lines, and how long it takes to read. The status bar counts lines, words and headings.',
             },
             {
                 title: 'Use the HTML',
-                body: 'To HTML gives you clean HTML. HTML to Markdown converts in the other direction. Markdown to PDF opens your browser’s print dialog from Download.',
+                body: 'To HTML gives you clean HTML; Preview · HTML in the bar shows it rendered or as code. HTML to Markdown converts in the other direction. Markdown to PDF opens your browser’s print dialog from Download.',
             },
             COMPARE_STEP,
         ],
-        settings: [IGNORE_SPACING, IGNORE_CASE, COMPARE_VIEW, WRAP],
+        settings: [
+            {
+                name: 'Bold · Italic · Link · List · Code (Preview, To HTML)',
+                about: 'Wrap the selection in Markdown formatting; Ctrl+Z undoes it.',
+            },
+            {
+                name: 'Preview · HTML (To HTML)',
+                about: 'Shows the HTML rendered as a page or as the code you copy and download.',
+            },
+            IGNORE_SPACING,
+            IGNORE_CASE,
+            COMPARE_VIEW,
+            WRAP,
+        ],
         tips: [
             'It reads GitHub-flavoured Markdown (tables, task lists, strikethrough), and a single line break stays a line break.',
             'Preview and To HTML keep common document markup and remove scripts, event handlers and unsafe link schemes.',
