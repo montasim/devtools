@@ -3,6 +3,7 @@ import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-fr
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
     RemoveSourceFile,
     SourceFileList,
@@ -53,6 +54,7 @@ import {
     type MediaWorkflow,
 } from './media-workflows';
 import { useMediaRecording } from './use-media-recording';
+import { AudioTrack, TrackSwitch, useTrackAudio } from './audio-track';
 import { processVideo } from './video-media';
 
 const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
@@ -97,19 +99,37 @@ function TrimTimeline({
     start,
     end,
     change,
+    track,
 }: {
     duration: number;
     start: number;
     end: number;
     change: (key: 'start' | 'end', value: number) => void;
+    /** What the track shows (an audio waveform or spectrogram); empty for video. */
+    track?: React.ReactNode;
 }) {
     const stop = end > 0 ? Math.min(end, duration) : duration;
     const percent = (value: number) => (value / duration) * 100 + '%';
     return (
         <div data-guide="media-timeline" className="grid gap-2">
-            <div className="relative h-9 overflow-hidden rounded-md border border-line bg-surface-2">
+            <div
+                className={cn(
+                    'relative overflow-hidden rounded-md border border-line bg-surface-2',
+                    track ? 'h-16' : 'h-9',
+                )}
+            >
+                {track}
+                {/* Outside the selection is dimmed; the kept range sits between yellow edges */}
                 <div
-                    className="absolute inset-y-0 border-x-4 border-amber-400 bg-brand/15"
+                    className="absolute inset-y-0 left-0 bg-black/35"
+                    style={{ width: percent(start) }}
+                />
+                <div
+                    className="absolute inset-y-0 right-0 bg-black/35"
+                    style={{ width: percent(Math.max(0, duration - stop)) }}
+                />
+                <div
+                    className="absolute inset-y-0 border-x-4 border-amber-400"
                     style={{ left: percent(start), width: percent(Math.max(0, stop - start)) }}
                 />
             </div>
@@ -444,10 +464,15 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
     const label = videoSource ? 'video' : either ? 'media' : 'audio';
     const hasSettings = mediaFields(slug).length > 0;
     const info = useMediaInfo(files.length === 1 ? files[0] : undefined);
+    const [trackMode, setTrackMode] = useState<'waveform' | 'spectrogram'>('waveform');
     const trims = ['start', 'end'].every((key) => mediaFields(slug).some((f) => f.key === key));
     const start = Number(values.start ?? 0);
     const end = Number(values.end ?? 0);
     const stop = info ? (end > 0 ? Math.min(end, info.duration) : info.duration) : 0;
+    // Audio trims draw the sound under the selection (video keeps the plain timeline)
+    const trackAudio = useTrackAudio(
+        trims && !videoSource && files.length === 1 ? files[0] : undefined,
+    );
     const change = (key: string, value: string | number) => {
         invalidate();
         setValues((current) => ({ ...current, [key]: value }));
@@ -575,6 +600,11 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                     start={start}
                                     end={end}
                                     change={change}
+                                    track={
+                                        trackAudio && (
+                                            <AudioTrack audio={trackAudio} mode={trackMode} />
+                                        )
+                                    }
                                 />
                             )}
                         </div>
@@ -588,6 +618,9 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                             className="flex min-w-0 flex-wrap items-center gap-2"
                         >
                             <Settings slug={slug} values={values} change={change} />
+                            {trackAudio && (
+                                <TrackSwitch value={trackMode} onChange={setTrackMode} />
+                            )}
                         </div>
                     )
                 }

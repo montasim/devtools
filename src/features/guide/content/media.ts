@@ -125,7 +125,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
         if (trims)
             steps.push({
                 title: 'Pick the range',
-                body: 'Drag the Start and End sliders under the preview, or type seconds into the strip. The yellow edges mark what is kept; the Trim panel on the right and the status bar show its length.',
+                body:
+                    'Drag the Start and End sliders under the preview, or type seconds into the strip. The yellow edges mark what is kept; the Trim panel on the right and the status bar show its length.' +
+                    (video
+                        ? ''
+                        : ' The track under the preview draws the sound; Waveform · Spectrogram in the strip switches between its loudness and its pitches.') +
+                    '',
                 target: needsTour ? 'media-result' : undefined,
             });
         if (fields.length)
