@@ -1,11 +1,9 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { File01Icon, Settings02Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { File01Icon } from '@hugeicons/core-free-icons';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { SOCIAL_WRITING_LAYOUT } from '@/features/social/editor-layout';
@@ -13,8 +11,6 @@ import { FileDropZone } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { ToolError } from '@/features/security/components/security-results';
 import {
-    Bar,
-    Card,
     Empty,
     Motion,
     SplitDownload,
@@ -23,6 +19,9 @@ import {
 } from '@/features/security/components/security-ui';
 import type { Operation } from '@/features/security/components/security-workspace';
 import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { StatusNote } from '@/features/security/components/split-mode';
+import { InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { cn } from '@/lib/utils';
 
 import {
     faviconZip,
@@ -382,52 +381,43 @@ export default function DesignPage({
         </>
     );
 
-    const settingsBar = (
-        <Bar
-            actions={
-                <>
-                    {slug === 'code-image' && result?.svg ? (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                                if (
-                                    !navigator.clipboard?.write ||
-                                    typeof ClipboardItem === 'undefined'
-                                ) {
-                                    toast.error(
-                                        'Image clipboard is unavailable. Use the PNG download.',
-                                    );
-                                    return;
-                                }
-                                void navigator.clipboard
-                                    .write([
-                                        new ClipboardItem({
-                                            'image/png': rasterSvg(result.svg as string),
-                                        }),
-                                    ])
-                                    .then(
-                                        () => toast.success('Copied PNG'),
-                                        () => toast.error('Could not copy the image.'),
-                                    );
-                            }}
-                        >
-                            Copy image
-                        </Button>
-                    ) : (
-                        output &&
-                        !busy &&
-                        !error &&
-                        slug !== 'font-preview' &&
-                        slug !== 'svg-to-png' && <CopyChip text={output} what="result" />
-                    )}
-                    <SplitDownload
-                        formats={formats}
-                        disabled={busy || !!error || !!displayed?.error}
-                    />
-                </>
-            }
-        >
+    const resultActions = (
+        <>
+            {slug === 'code-image' && result?.svg ? (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+                            toast.error('Image clipboard is unavailable. Use the PNG download.');
+                            return;
+                        }
+                        void navigator.clipboard
+                            .write([
+                                new ClipboardItem({
+                                    'image/png': rasterSvg(result.svg as string),
+                                }),
+                            ])
+                            .then(
+                                () => toast.success('Copied PNG'),
+                                () => toast.error('Could not copy the image.'),
+                            );
+                    }}
+                >
+                    Copy image
+                </Button>
+            ) : (
+                output &&
+                !busy &&
+                !error &&
+                slug !== 'font-preview' &&
+                slug !== 'svg-to-png' && <CopyChip text={output} what="result" />
+            )}
+            <SplitDownload formats={formats} disabled={busy || !!error || !!displayed?.error} />
+        </>
+    );
+    const stripTools = (
+        <>
             {fileControl}
             {slug === 'contrast' && (
                 <Button
@@ -449,24 +439,7 @@ export default function DesignPage({
                     Randomize colors
                 </Button>
             )}
-            {controls.slice(0, controls.length > 5 ? 4 : 5).map(control)}
-            {controls.length > 5 && (
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm">
-                            <HugeiconsIcon icon={Settings02Icon} size={14} />
-                            More settings
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                        align="start"
-                        className="max-h-[65dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto"
-                    >
-                        <div className="grid gap-2">{controls.slice(4).map(control)}</div>
-                    </PopoverContent>
-                </Popover>
-            )}
-        </Bar>
+        </>
     );
     const previewUrl =
         displayed?.url ?? (result?.svg && slug !== 'svg-to-png' ? svgUrl(result.svg) : '');
@@ -542,39 +515,96 @@ export default function DesignPage({
             </div>
         </Motion>
     );
-    const resultCard = (
-        <Card label="Result">
-            {settingsBar}
-            {body}
-        </Card>
+    const problem = fileError || error || displayed?.error;
+    // The spec's design mode: tools and result actions in the strip, the preview with its code on
+    // the canvas, every setting in the inspector, and the state in the status bar
+    const page = (
+        <ModeLayout
+            sheet="Settings"
+            options={
+                <>
+                    {stripTools}
+                    <span className="ml-auto flex items-center gap-2">{resultActions}</span>
+                </>
+            }
+            inspector={
+                controls.length > 0 && (
+                    <InspectorSection title="Settings">
+                        <div className="grid justify-items-start gap-2.5">
+                            {controls.map(control)}
+                        </div>
+                    </InspectorSection>
+                )
+            }
+            status={
+                <>
+                    {problem ? (
+                        <StatusNote tone="err">{problem}</StatusNote>
+                    ) : busy ? (
+                        <StatusNote>Preparing the preview</StatusNote>
+                    ) : result ? (
+                        <StatusNote tone="ok">Ready</StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {sourceField ? 'Paste the source on the left' : 'Choose a file'}
+                        </StatusNote>
+                    )}
+                    {controls.length > 0 && (
+                        <span>
+                            {controls.length} {controls.length === 1 ? 'setting' : 'settings'}
+                        </span>
+                    )}
+                    <StatusSpacer />
+                    <span>Updates as you change it</span>
+                </>
+            }
+        >
+            {sourceField ? (
+                <div
+                    className={cn(
+                        slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT,
+                        'h-auto min-h-0 flex-1',
+                    )}
+                >
+                    <TextPane
+                        title={sourceField.label}
+                        text={source}
+                        setText={(value) => {
+                            setFileError('');
+                            update(sourceField.key, value);
+                        }}
+                        placeholder={slug === 'code-image' ? 'Paste your code' : 'Paste SVG markup'}
+                        onImportFile={spec.local === 'svg' ? () => setImportOpen(true) : undefined}
+                        onFileDrop={(file) => {
+                            if (spec.local === 'svg') void choose([file]);
+                            else {
+                                const max =
+                                    'max' in sourceField ? (sourceField.max ?? 15000) : 15000;
+                                if (file.size > max) setFileError('Choose a smaller code file.');
+                                else
+                                    void file.text().then(
+                                        (text) => update(sourceField.key, text),
+                                        () => setFileError('The file could not be opened.'),
+                                    );
+                            }
+                        }}
+                    />
+                    <section
+                        data-workspace-panel
+                        aria-label="Result"
+                        className="flex min-h-0 min-w-0 flex-col bg-surface"
+                    >
+                        {body}
+                    </section>
+                </div>
+            ) : (
+                body
+            )}
+        </ModeLayout>
     );
-    return sourceField ? (
-        <div data-enter-group className={slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT}>
-            <TextPane
-                title={sourceField.label}
-                text={source}
-                setText={(value) => {
-                    setFileError('');
-                    update(sourceField.key, value);
-                }}
-                placeholder={slug === 'code-image' ? 'Paste your code' : 'Paste SVG markup'}
-                onImportFile={spec.local === 'svg' ? () => setImportOpen(true) : undefined}
-                onFileDrop={(file) => {
-                    if (spec.local === 'svg') void choose([file]);
-                    else {
-                        const max = 'max' in sourceField ? (sourceField.max ?? 15000) : 15000;
-                        if (file.size > max) setFileError('Choose a smaller code file.');
-                        else
-                            void file.text().then(
-                                (text) => update(sourceField.key, text),
-                                () => setFileError('The file could not be opened.'),
-                            );
-                    }
-                }}
-            />
-            {resultCard}
+    return (
+        <div data-enter-group className="flex h-full min-h-[420px] flex-col">
+            {page}
         </div>
-    ) : (
-        resultCard
     );
 }

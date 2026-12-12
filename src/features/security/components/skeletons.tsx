@@ -3608,55 +3608,63 @@ export function PageSkeleton({ task, label }: { task: TaskId; label: string }) {
             spec.local === 'images' ||
             slug === 'svg-to-png' ||
             slug === 'svg-inspector';
-        const result = (
-            <div className={cn(SHELL, 'h-full min-h-[360px]')}>
-                <Bar
-                    actions={
-                        <>
-                            {!fileRequired && (
-                                <>
-                                    {slug === 'code-image' ? <Btn w={104} /> : <IconBtn />}
-                                    <SplitBtn />
-                                </>
-                            )}
-                            {slug === 'sprite-sheet' && <IconBtn />}
-                        </>
-                    }
-                >
-                    {spec.local && spec.local !== 'svg' && (
-                        <Btn w={spec.local === 'images' ? 111 : 80} />
-                    )}
-                    {slug === 'contrast' && <Btn w={93} />}
-                    {['gradient', 'background', 'mesh-gradient'].includes(slug) && <Btn w={126} />}
-                    {settings.slice(0, settings.length > 5 ? 4 : 5).map((field) => (
-                        <ToolSettingSkeleton key={field.key} field={field} />
-                    ))}
-                    {settings.length > 5 && <Btn w={115} />}
-                </Bar>
-                {spec.local === 'font' || spec.local === 'images' ? (
-                    <FileDropSkeleton hint={spec.local === 'font'} />
-                ) : spec.local && spec.local !== 'image' ? (
-                    <EmptyState lines={1} />
-                ) : (
-                    <div className="p-4">
-                        <div className="h-44 rounded-xl bg-slate-100 dark:bg-white/5" />
-                    </div>
-                )}
-            </div>
-        );
+        // The design mode: tools and result actions in the strip, the preview (beside the source
+        // where there is one), every setting in the inspector, the status bar
+        const preview =
+            spec.local === 'font' || spec.local === 'images' ? (
+                <FileDropSkeleton hint={spec.local === 'font'} />
+            ) : spec.local && spec.local !== 'image' ? (
+                <EmptyState lines={1} />
+            ) : (
+                <div className="p-4">
+                    <div className="h-44 rounded-xl bg-slate-100 dark:bg-white/5" />
+                </div>
+            );
         return (
-            <div className="sec-skeleton h-full" aria-label={label}>
-                {editor ? (
-                    <div className={slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT}>
-                        <Editor
-                            titleW={92}
-                            lines={[170, 115, 138]}
-                            importFile={spec.local === 'svg'}
-                        />
-                        {result}
+            <div className="sec-skeleton flex h-full min-h-[420px] bg-surface" aria-label={label}>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex h-[47px] shrink-0 items-center gap-2 border-b border-line px-3">
+                        {spec.local && spec.local !== 'svg' && (
+                            <Btn w={spec.local === 'images' ? 111 : 80} />
+                        )}
+                        {slug === 'contrast' && <Btn w={93} />}
+                        {['gradient', 'background', 'mesh-gradient'].includes(slug) && (
+                            <Btn w={126} />
+                        )}
+                        <span className="ml-auto flex items-center gap-2">
+                            {!fileRequired &&
+                                (slug === 'code-image' ? <Btn w={104} /> : <IconBtn />)}
+                            {!fileRequired && <SplitBtn />}
+                        </span>
                     </div>
-                ) : (
-                    result
+                    <div className="min-h-0 flex-1 overflow-hidden">
+                        {editor ? (
+                            <div
+                                className={cn(
+                                    slug === 'code-image' ? SOCIAL_WRITING_LAYOUT : SPLIT,
+                                    'h-full',
+                                )}
+                            >
+                                <Editor
+                                    titleW={92}
+                                    lines={[170, 115, 138]}
+                                    importFile={spec.local === 'svg'}
+                                />
+                                <div>{preview}</div>
+                            </div>
+                        ) : (
+                            preview
+                        )}
+                    </div>
+                    <div className="h-[30px] shrink-0 border-t border-line" />
+                </div>
+                {settings.length > 0 && (
+                    <div className="hidden w-[280px] shrink-0 border-l border-line p-3.5 lg:grid lg:content-start lg:gap-2.5">
+                        <Bone w={56} h={10} />
+                        {settings.map((field) => (
+                            <ToolSettingSkeleton key={field.key} field={field} />
+                        ))}
+                    </div>
                 )}
             </div>
         );

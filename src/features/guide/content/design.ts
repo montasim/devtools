@@ -20,7 +20,7 @@ export const tools: Partial<Record<ToolId, Guide>> = {
             },
             {
                 title: 'Set up the result',
-                body: 'Change the visible fields or open More settings to reach the rest.',
+                body: 'Change the fields under Settings on the right. The preview and its code update as you type; the status bar says when it is ready.',
             },
             {
                 title: 'Use the output',
@@ -58,7 +58,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                         : []),
                     {
                         title: 'Adjust the settings',
-                        body: 'Use the controls in the result header. Open More settings when the rest of the controls are available there.',
+                        body: 'Every setting is under Settings on the right; on a phone, open the Settings sheet at the bottom. Swap colors, Randomize colors, Import file, Copy and Download sit in the bar at the top.',
                     },
                     {
                         title: 'Review the result',
