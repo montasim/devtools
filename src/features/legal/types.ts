@@ -23,4 +23,6 @@ export interface LegalDocument {
     sections: LegalSectionData[];
     /** The plain-language summary first: each point links to its section. */
     glance?: { title: string; text: string; section: string }[];
+    /** What changed since the last version (What changed, in the header). */
+    changes?: string[];
 }

@@ -5,6 +5,11 @@ import type { LegalDocument } from '../types';
 export const privacyPolicy: LegalDocument = {
     kind: 'privacy',
     title: 'Privacy Policy',
+    changes: [
+        'The Cookie Policy is now part of this page: Browser Storage and Request Data covers it.',
+        'New sections on what the server keeps: shared results, short links and webhooks; the API, MCP and network tools; hosting, email and integrations.',
+        'How to stop links, revoke API keys and clear what this browser keeps.',
+    ],
     glance: [
         {
             title: 'Your files stay here',

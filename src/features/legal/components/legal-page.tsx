@@ -87,7 +87,7 @@ function LegalHeading({ doc, readMinutes }: { doc: LegalDocument; readMinutes: n
                 </Button>
             }
             details={
-                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1">
                         <HugeiconsIcon icon={Calendar03Icon} size={12} />
                         Last updated {doc.lastUpdated}
@@ -102,7 +102,19 @@ function LegalHeading({ doc, readMinutes }: { doc: LegalDocument; readMinutes: n
                         <HugeiconsIcon icon={ListViewIcon} size={12} />
                         {doc.sections.length} sections
                     </span>
-                </p>
+                    {doc.changes && (
+                        <details className="group basis-full print:hidden">
+                            <summary className="w-fit cursor-pointer font-medium text-brand-ink hover:underline">
+                                What changed on {doc.lastUpdated}
+                            </summary>
+                            <ul className="mt-1.5 grid list-disc gap-1 pl-4 text-[12px] text-ink">
+                                {doc.changes.map((c) => (
+                                    <li key={c}>{c}</li>
+                                ))}
+                            </ul>
+                        </details>
+                    )}
+                </div>
             }
         />
     );
