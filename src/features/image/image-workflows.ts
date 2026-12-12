@@ -596,3 +596,49 @@ export function safeControls(slug: ImageWorkflow, values: DesignValues) {
         }),
     );
 }
+
+/**
+ * The Photo editor's tool rail (the spec's Images editor): its own setting groups, then the tasks
+ * that open with the same picture. Each task keeps its address; the rail only moves between them.
+ */
+export const EDITOR_RAIL = [
+    { id: 'Crop', label: 'Crop', task: 'photo-editor', key: 'C' },
+    { id: 'Rotate & flip', label: 'Rotate', task: 'photo-editor', key: 'R' },
+    { id: 'Adjust', label: 'Adjust', task: 'photo-editor', key: 'A' },
+    { id: 'Overlay', label: 'Overlay', task: 'photo-editor', key: 'O' },
+    { id: 'Text', label: 'Text', task: 'photo-editor', key: 'T' },
+    { id: 'Redact', label: 'Redact', task: 'pixelate-region', key: 'B' },
+    { id: 'Frame', label: 'Frame', task: 'frame', key: 'F' },
+    { id: 'AI', label: 'AI', task: 'cutout', key: '' },
+] as const satisfies readonly { id: string; label: string; task: ImageWorkflow; key: string }[];
+export type EditorTool = (typeof EDITOR_RAIL)[number]['id'];
+
+const FRAMES = new Set<ImageWorkflow>(['frame', 'rounded', 'circle', 'screenshot-studio']);
+const AI_TASKS = new Set<ImageWorkflow>([
+    'cutout',
+    'upscale',
+    'portrait-blur',
+    'remove-background',
+    'remove-white',
+    'green-screen',
+    'signature',
+]);
+const ADJUSTS = new Set<ImageWorkflow>(['filters', 'effects', 'gamma', 'hue', 'solarize']);
+
+/** Which rail tool a single-image task belongs to (none for tasks outside the editor). */
+export function editorTool(slug: ImageWorkflow): EditorTool | undefined {
+    if (slug === 'crop') return 'Crop';
+    if (slug === 'rotate' || slug === 'flip') return 'Rotate & flip';
+    if (ADJUSTS.has(slug) || imageEffect(slug)) return 'Adjust';
+    if (slug === 'watermark') return 'Overlay';
+    if (slug === 'add-text') return 'Text';
+    if (slug === 'pixelate-region') return 'Redact';
+    if (FRAMES.has(slug) || slug.endsWith('-frame')) return 'Frame';
+    if (AI_TASKS.has(slug)) return 'AI';
+    return undefined;
+}
+
+/** Tasks that show their pictures as a grid (several sources) rather than one canvas. */
+export const showsGrid = (slug: ImageWorkflow) =>
+    isBatch(slug) ||
+    ['gif-maker', 'compare', 'combine', 'stitch-horizontal', 'stitch-vertical'].includes(slug);

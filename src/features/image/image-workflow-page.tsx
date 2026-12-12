@@ -1,12 +1,39 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
+import {
+    Add01Icon,
+    ArrowLeft01Icon,
+    ArrowRight01Icon,
+    Cancel01Icon,
+    CircleIcon,
+    CropIcon,
+    File01Icon,
+    FrameIcon,
+    Image01Icon,
+    Layers01Icon,
+    RotateClockwiseIcon,
+    SlidersHorizontalIcon,
+    SparklesIcon,
+    TextIcon,
+    ViewOffIcon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import {
-    RemoveSourceFile,
-    SourceFileList,
-    SourceFileName,
-} from '@/features/security/components/file-source';
+    Banner,
+    Canvas,
+    DropArea,
+    History,
+    InspectorSection,
+    KeyValue,
+    ModeLayout,
+    StatusSpacer,
+    WorkCard,
+} from '@/components/workspace/mode';
+import { taskLink, TASKS } from '@/features/json/tasks/registry';
+
+import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Setting } from '@/features/design/setting';
 import type { DesignValues } from '@/features/design/specs';
@@ -15,20 +42,13 @@ import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { CopyChip } from '@/features/json/components/result/cards-view';
 import { NoMatches } from '@/features/json/components/result/states';
 import type { DownloadFormat } from '@/features/json/download/formats';
-import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
+import { formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { downloadFile } from '@/features/security/components/local-file-page';
-import { WORKSPACE_DROP_ZONE, FILE_WORKSPACE } from '@/features/security/components/layout';
+import { FILE_WORKSPACE } from '@/features/security/components/layout';
 import { RegionPicker } from '@/features/security/components/region-picker';
 import { ToolError } from '@/features/security/components/security-results';
-import {
-    Empty,
-    Motion,
-    Panel,
-    SecretBox,
-    SplitDownload,
-} from '@/features/security/components/security-ui';
-import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { Motion, SecretBox, SplitDownload } from '@/features/security/components/security-ui';
 import { NumberField } from '@/features/utilities/components/kit';
 import type { Region } from '@/features/security/file-redaction';
 import { cn } from '@/lib/utils';
@@ -42,6 +62,10 @@ import { convertOutput, runImageJob, type ImageJob } from './image-jobs';
 import { ImageViewer, useImageUrl } from './image-viewer';
 import {
     AUTOMATIC_IMAGE_TASKS,
+    EDITOR_RAIL,
+    editorTool,
+    showsGrid,
+    type EditorTool,
     AI_ACTIONS,
     imageAccept,
     imageDefaults,
@@ -56,6 +80,33 @@ import {
     type ImageWorkflowTask,
 } from './image-workflows';
 import { WebcamPage } from './webcam-page';
+
+/** What the rail carries from one tool to the next: the picture and its History. */
+type Kept = { label: string; file: File };
+const carried: { files: File[]; history: Kept[]; group?: string } = { files: [], history: [] };
+
+const RAIL_ICONS: Record<EditorTool, IconSvgElement> = {
+    Crop: CropIcon,
+    'Rotate & flip': RotateClockwiseIcon,
+    Adjust: SlidersHorizontalIcon,
+    Overlay: Layers01Icon,
+    Text: TextIcon,
+    Redact: ViewOffIcon,
+    Frame: FrameIcon,
+    AI: SparklesIcon,
+};
+
+/** The natural size of a picture at a URL, once it has loaded. */
+function useImageSize(url: string) {
+    const [size, setSize] = useState<{ url: string; width: number; height: number }>();
+    useEffect(() => {
+        if (!url) return;
+        const img = new Image();
+        img.onload = () => setSize({ url, width: img.naturalWidth, height: img.naturalHeight });
+        img.src = url;
+    }, [url]);
+    return size?.url === url ? size : undefined;
+}
 
 const minimumFiles = (slug: ImageWorkflow) =>
     ['compare', 'combine', 'stitch-vertical', 'stitch-horizontal', 'gif-maker'].includes(slug)
@@ -75,30 +126,6 @@ const AI_WORKING: Partial<Record<ImageWorkflow, string>> = {
     'portrait-blur': 'Finding the subject and blurring the background',
     ocr: 'Reading the text',
 };
-
-function InputPreview({
-    file,
-    regions,
-    add,
-}: {
-    file?: File;
-    regions: Region[];
-    add: (region: Region) => void;
-}) {
-    const url = useImageUrl(file);
-    if (!url) return null;
-    return (
-        <figure className="grid min-w-0 justify-items-center border-t border-slate-100 p-4 dark:border-white/10">
-            <RegionPicker
-                source={url}
-                regions={regions}
-                add={add}
-                outline
-                alt="Source image for marking an area"
-            />
-        </figure>
-    );
-}
 
 function Output({ result }: { result: ImageJob }) {
     const file =
@@ -196,7 +223,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const multiple = isMultiImage(slug);
     const fileLimit = pdf ? 80 * 1024 * 1024 : MAX_BYTES;
     const max = slug === 'compare' || slug === 'photo-editor' ? 2 : multiple ? 100 : 1;
-    const [files, setFiles] = useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>(() => (showsGrid(slug) ? [] : carried.files));
     const [values, setValues] = useState(() => imageDefaults(slug));
     const [regions, setRegions] = useState<Region[]>([]);
     const [area, setArea] = useState(manualRegion);
@@ -216,7 +243,8 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     );
     const request = automatic ? auto : manual;
     const { fields, groups } = imageSettingsLayout(slug, values);
-    const [activeGroup, setActiveGroup] = useState<string>();
+    const [activeGroup, setActiveGroup] = useState<string | undefined>(() => carried.group);
+    const [zoom, setZoom] = useState<'fit' | 'full'>('fit');
     const group = groups?.find(({ label }) => label === activeGroup) ?? groups?.[0];
 
     useEffect(() => {
@@ -315,7 +343,6 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
     const result = visible?.result;
     const formats = formatsFor(valid?.result);
     const canMark = usesRegion(slug) && Boolean(files[0]);
-    const sourcePreview = useImageUrl(!automatic && !pdf && !result ? files[0] : undefined);
     const run = () => setManual({ files, values, regions, password });
     const model = IMAGE_MODELS[slug];
     const modelState = useModels((m) => (model ? m.models[model] : undefined));
@@ -366,109 +393,335 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
             ),
         );
 
-    const importAction = (
-        <span data-guide="image-source">
-            <PaneImportButton onClick={() => setImportOpen(true)} />
-        </span>
-    );
-    const upload = (
-        <div className="flex min-h-64 flex-1 items-center">
-            <FileDropZone
-                className={WORKSPACE_DROP_ZONE}
-                compact={files.length > 0}
-                accept={accept}
-                multiple={multiple}
-                onChooseFiles={add}
-                prompt={
-                    pdf
-                        ? 'Drop a PDF here'
-                        : multiple
-                          ? files.length
-                              ? 'Drop more images'
-                              : 'Drop images here'
-                          : files.length
-                            ? 'Drop a replacement image'
-                            : 'Drop an image here'
-                }
-                hint={
-                    multiple
-                        ? `Up to ${max} images · ${formatImportLimit(fileLimit)} each${max * fileLimit > MAX_FILE_BYTES ? ` · ${formatImportLimit(MAX_FILE_BYTES)} total` : ''}`
-                        : `Up to ${formatImportLimit(fileLimit)}`
-                }
-            />
-        </div>
-    );
-    const headerFile =
-        !automatic && !busy && !result && slug !== 'viewer' && files.length === 1
-            ? files[0]
-            : undefined;
     function remove(index: number) {
         setFiles((old) => old.filter((_, current) => current !== index));
         setRegions([]);
         setManual(undefined);
         setError('');
     }
-    const sourceBar = (
-        <>
-            {!headerFile && files.length > 0 && (
-                <SourceFileList count={files.length}>
-                    <ul
-                        aria-label={sourceLabel(slug)}
-                        className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
-                    >
-                        {files.map((file, index) => (
-                            <li
-                                key={index}
-                                className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
-                            >
-                                <span className="min-w-0 flex-1 wrap-anywhere">
-                                    <span className="font-medium">{file.name}</span>
-                                    <span className="ml-2 text-xs text-slate-500">
-                                        {sizeLabel(file.size)}
-                                        {slug === 'photo-editor' && index === 1 ? ' · Overlay' : ''}
-                                    </span>
-                                </span>
-                                {multiple && files.length > 1 && (
-                                    <>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            aria-label={'Move ' + file.name + ' earlier'}
-                                            disabled={index === 0}
-                                            onClick={() => reorder(index, -1)}
-                                        >
-                                            ↑
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            aria-label={'Move ' + file.name + ' later'}
-                                            disabled={index + 1 === files.length}
-                                            onClick={() => reorder(index, 1)}
-                                        >
-                                            ↓
-                                        </Button>
-                                    </>
-                                )}
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={'Remove ' + file.name}
-                                    onClick={() => remove(index)}
-                                >
-                                    Remove
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
-                </SourceFileList>
+    const importAction = (
+        <span data-guide="image-source">
+            <PaneImportButton onClick={() => setImportOpen(true)} />
+        </span>
+    );
+    const grid = showsGrid(slug);
+    const tool = editorTool(slug);
+    const editor = slug === 'photo-editor';
+    const railValue = editor ? (group?.label ?? 'Crop') : (tool ?? '');
+    const resultFile = valid?.result?.file?.type.startsWith('image/')
+        ? valid.result.file
+        : undefined;
+    const sourceUrl = useImageUrl(files[0]);
+    const shownFile =
+        result?.preview ?? (result?.file?.type.startsWith('image/') ? result.file : undefined);
+    const shownUrl = useImageUrl(shownFile);
+    const original = useImageSize(sourceUrl);
+    const made = useImageSize(shownUrl);
+
+    // A new source starts the History; the rail carries the picture (and its History) to the next tool
+    function openFiles(incoming: File[]) {
+        add(incoming);
+        if (!grid && incoming[0])
+            setHistory([{ label: 'Open ' + incoming[0].name, file: incoming[0] }]);
+    }
+    const [history, setHistory] = useState<Kept[]>(() =>
+        carried.files.length && !grid ? carried.history : [],
+    );
+    useEffect(() => {
+        carried.files = grid ? [] : files;
+        carried.history = history;
+    }, [files, history, grid]);
+    const navigate = useNavigate();
+    // A dot on a rail tool: its settings differ from the defaults (or it has marked areas)
+    const defaults = useMemo(() => imageDefaults(slug), [slug]);
+    const changed = (id: string) => {
+        const keys = editor
+            ? (groups?.find((g) => g.label === id)?.fields ?? []).map((field) => field.key)
+            : id === tool
+              ? fields.map((field) => field.key)
+              : [];
+        return (
+            keys.some((key) => String(values[key]) !== String(defaults[key])) ||
+            (id === railValue && regions.length > 0)
+        );
+    };
+    function pickTool(id: string) {
+        const next = EDITOR_RAIL.find((item) => item.id === id);
+        if (!next) return;
+        if (editor && next.task === 'photo-editor') return setActiveGroup(id);
+        // The result so far becomes the next tool's picture, as a History step
+        const edited =
+            regions.length > 0 ||
+            fields.some((field) => String(values[field.key]) !== String(defaults[field.key]));
+        if (resultFile && edited) {
+            const changedGroups = editor
+                ? (groups ?? []).filter((g) => changed(g.label)).map((g) => g.label)
+                : [];
+            const step = {
+                label: changedGroups.length ? changedGroups.join(', ') : TASKS[task].label,
+                file: resultFile,
+            };
+            carried.files = [resultFile];
+            carried.history = [...history, step];
+        }
+        carried.group = next.task === 'photo-editor' ? id : undefined;
+        void navigate(taskLink(`image-workflow-${next.task}`));
+    }
+    function backTo(index: number) {
+        const step = history[index];
+        if (!step) return;
+        setHistory(history.slice(0, index + 1));
+        setFiles([step.file]);
+        setManual(undefined);
+        setRegions([]);
+    }
+
+    const settings =
+        ready &&
+        (pdf || fields.length > 0) &&
+        (editor && group?.label === 'Overlay' && files.length < 2 ? (
+            <span>Add a second image to overlay it on the photo.</span>
+        ) : (
+            <>
+                {pdf && (
+                    <SecretBox
+                        label="PDF password"
+                        className="w-48 max-w-full"
+                        value={password}
+                        placeholder="PDF password (optional)"
+                        onChange={(value) => {
+                            setPassword(value);
+                            setManual(undefined);
+                        }}
+                    />
+                )}
+                {group && groups && !editor && (
+                    <Segmented
+                        variant="spec"
+                        ariaLabel="Image settings"
+                        items={groups.map(({ label }) => ({ value: label, label }))}
+                        value={group.label}
+                        onChange={setActiveGroup}
+                    />
+                )}
+                {editor && group && <b>{group.label}</b>}
+                {!editor && tool && <b>{EDITOR_RAIL.find((item) => item.id === tool)?.label}</b>}
+                {renderSettings(group?.fields ?? fields)}
+            </>
+        ));
+    const actions = (
+        <span className="ml-auto flex items-center gap-2">
+            {importAction}
+            {canMark && (
+                <Button
+                    variant={marking ? 'selected' : 'outline'}
+                    size="sm"
+                    aria-pressed={marking}
+                    onClick={() => setMarking((open) => !open)}
+                >
+                    Mark area
+                </Button>
             )}
-            {error && <ToolError message={error} />}
+            {ready && !busy && action}
+            {(slug === 'ocr' || slug === 'dimensions') && result?.report && (
+                <CopyChip
+                    text={result.report}
+                    what={slug === 'ocr' ? 'text' : 'image dimensions'}
+                />
+            )}
+            {!!formats.length && <SplitDownload formats={formats} />}
+        </span>
+    );
+    const working = busy && !visible && (
+        <WorkCard
+            title={
+                model && fetchingModel
+                    ? (modelState?.status === 'preparing' ? 'Starting the ' : 'Downloading the ') +
+                      MODELS[model].name.toLowerCase()
+                    : step
+                      ? step.label
+                      : model
+                        ? (AI_WORKING[slug] ?? 'Working on the image')
+                        : files.length > 1
+                          ? `Processing ${files.length} images`
+                          : 'Processing the image'
+            }
+            done={modelState?.status === 'downloading' ? modelState.progress : step?.done}
+        />
+    );
+    const drop = (
+        <DropArea
+            icon={pdf ? File01Icon : Image01Icon}
+            title={
+                pdf
+                    ? 'Drop a PDF'
+                    : grid
+                      ? 'Drop images'
+                      : tool || editor
+                        ? 'Drop an image to edit'
+                        : 'Drop an image'
+            }
+            hint={
+                grid
+                    ? `Up to ${max} images, ${formatImportLimit(fileLimit)} each, ${formatImportLimit(MAX_FILE_BYTES)} in total.`
+                    : pdf
+                      ? 'Up to 80 MB. A protected PDF asks for its password here.'
+                      : `JPG, PNG, WebP, HEIC up to ${formatImportLimit(fileLimit)}.`
+            }
+            button={pdf ? 'Choose PDF' : grid ? 'Choose images' : 'Choose image'}
+            accept={accept}
+            multiple={multiple}
+            onFiles={openFiles}
+        />
+    );
+    // What the canvas shows: the area being marked, the result, or the source while it's made
+    const canvas = !ready ? (
+        files.length && grid ? (
+            <Thumbs files={files} slug={slug} remove={remove} reorder={reorder} />
+        ) : (
+            drop
+        )
+    ) : canMark && marking ? (
+        <Canvas className="p-4">
+            <RegionPicker
+                source={sourceUrl}
+                regions={regions}
+                add={mark}
+                outline
+                alt="Source image for marking an area"
+            />
+        </Canvas>
+    ) : (
+        <Canvas className={cn(grid && !result && 'items-start')}>
+            <Motion
+                motionKey={String(visible?.revision ?? 'source')}
+                className="flex size-full min-h-0 flex-col"
+            >
+                {visible?.error ? (
+                    <Banner
+                        tone="error"
+                        title="That didn’t work"
+                        action={
+                            !automatic && (
+                                <Button size="sm" onClick={run}>
+                                    Try again
+                                </Button>
+                            )
+                        }
+                    >
+                        {visible.error}
+                    </Banner>
+                ) : result?.empty ? (
+                    <NoMatches title={result.summary}>{result.empty}</NoMatches>
+                ) : result && (!shownUrl || result.dimensions || result.report) ? (
+                    <div className="min-h-0 flex-1 overflow-auto bg-surface">
+                        <Output result={result} />
+                    </div>
+                ) : shownUrl ? (
+                    <Picture url={shownUrl} zoom={zoom} />
+                ) : grid ? (
+                    <Thumbs files={files} slug={slug} remove={remove} reorder={reorder} />
+                ) : (
+                    <>
+                        {model && (
+                            <div className="px-3 pt-2.5">
+                                <ModelNote id={model} />
+                            </div>
+                        )}
+                        {sourceUrl && <Picture url={sourceUrl} zoom={zoom} />}
+                    </>
+                )}
+            </Motion>
+            {working}
+        </Canvas>
+    );
+    const outputType = shownFile?.type.replace('image/', '').toUpperCase();
+    const inspector = !ready ? undefined : grid ? (
+        <>
+            {groups ? (
+                groups.map((g) => (
+                    <InspectorSection key={g.label} title={g.label}>
+                        {renderSettings(g.fields)}
+                    </InspectorSection>
+                ))
+            ) : fields.length ? (
+                <InspectorSection title="Settings">{renderSettings(fields)}</InspectorSection>
+            ) : null}
+            <InspectorSection title="Result">
+                <KeyValue name="Images">{files.length}</KeyValue>
+                <KeyValue name="Before">
+                    {sizeLabel(files.reduce((total, file) => total + file.size, 0))}
+                </KeyValue>
+                {valid?.result?.file && (
+                    <KeyValue name="After">{sizeLabel(valid.result.file.size)}</KeyValue>
+                )}
+            </InspectorSection>
+        </>
+    ) : (
+        <>
+            <InspectorSection title="Details">
+                <KeyValue name="Original">
+                    {original ? `${original.width} × ${original.height} · ` : ''}
+                    {sizeLabel(files[0]?.size ?? 0)}
+                </KeyValue>
+                {shownFile && (
+                    <KeyValue name="Result">
+                        {made ? `${made.width} × ${made.height} · ` : ''}
+                        {sizeLabel(shownFile.size)}
+                    </KeyValue>
+                )}
+                {outputType && <KeyValue name="Format">{outputType}</KeyValue>}
+            </InspectorSection>
+            {history.length > 0 && (
+                <InspectorSection title="History">
+                    <History
+                        steps={history.map((step, index) => ({
+                            label: step.label,
+                            icon: index ? CircleIcon : Image01Icon,
+                        }))}
+                        onPick={history.length > 1 ? backTo : undefined}
+                    />
+                </InspectorSection>
+            )}
         </>
     );
+    const status = ready && (
+        <>
+            {grid ? (
+                <span>
+                    {files.length} {files.length === 1 ? 'image' : 'images'}
+                </span>
+            ) : (
+                <Segmented
+                    variant="spec"
+                    ariaLabel="Zoom"
+                    className="h-6 text-[11.5px]"
+                    items={[
+                        { value: 'fit', label: 'Fit' },
+                        { value: 'full', label: '100%' },
+                    ]}
+                    value={zoom}
+                    onChange={setZoom}
+                />
+            )}
+            <StatusSpacer />
+            {made && !grid && (
+                <span>
+                    Result {made.width} × {made.height} px
+                </span>
+            )}
+            {grid && (
+                <span>
+                    {sizeLabel(files.reduce((total, file) => total + file.size, 0))}
+                    {valid?.result?.file ? ' → ' + sizeLabel(valid.result.file.size) : ''}
+                </span>
+            )}
+        </>
+    );
+
     return (
         <div
-            className={FILE_WORKSPACE}
+            className="flex h-full min-h-[420px] flex-col"
             data-enter
             onDragOver={(event) => {
                 if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -476,7 +729,7 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
             onDrop={(event) => {
                 if (!event.dataTransfer.files.length) return;
                 event.preventDefault();
-                add(Array.from(event.dataTransfer.files));
+                openFiles(Array.from(event.dataTransfer.files));
             }}
         >
             <ImportDialog
@@ -488,229 +741,220 @@ function PhotoWorkspace({ task, slug }: { task: ImageWorkflowTask; slug: ImageWo
                 accept={accept}
                 multiple={multiple}
                 maxBytes={fileLimit}
-                onFiles={add}
+                onFiles={openFiles}
             />
             {slug === 'viewer' ? (
-                <ImageViewer
-                    files={files}
-                    importAction={importAction}
-                    sourceBar={sourceBar}
-                    upload={upload}
-                />
+                <div className={FILE_WORKSPACE}>
+                    <ImageViewer
+                        files={files}
+                        importAction={importAction}
+                        sourceBar={error && <ToolError message={error} />}
+                        upload={drop}
+                    />
+                </div>
             ) : (
-                <Panel
-                    title={
-                        headerFile ? (
-                            <SourceFileName file={headerFile} />
-                        ) : files.length ? (
-                            'Result'
-                        ) : (
-                            sourceLabel(slug)
-                        )
+                <ModeLayout
+                    rail={
+                        files.length > 0 && !grid && !pdf && (editor || tool)
+                            ? EDITOR_RAIL.map((item) => ({
+                                  id: item.id,
+                                  label: item.label,
+                                  icon: RAIL_ICONS[item.id],
+                                  shortcut: item.key,
+                                  changed: changed(item.id),
+                              }))
+                            : undefined
                     }
-                    fill
-                    guide="image-result"
-                    settings={
-                        ready &&
-                        (pdf || group || fields.length > 0) && (
-                            <div data-guide="image-settings" className="grid min-w-0 gap-2.5">
-                                {pdf && (
-                                    <SecretBox
-                                        label="PDF password"
-                                        className="w-48 max-w-full"
-                                        value={password}
-                                        placeholder="PDF password (optional)"
-                                        onChange={(value) => {
-                                            setPassword(value);
-                                            setManual(undefined);
-                                        }}
-                                    />
-                                )}
-
-                                {group && groups && (
-                                    <Segmented
-                                        variant="options"
-                                        className="max-w-full flex-wrap justify-self-start"
-                                        ariaLabel="Image settings"
-                                        items={groups.map(({ label }) => ({ value: label, label }))}
-                                        value={group.label}
-                                        onChange={setActiveGroup}
-                                    />
-                                )}
-                                {slug === 'photo-editor' &&
-                                group?.label === 'Overlay' &&
-                                files.length < 2 ? (
-                                    <p className="text-xs text-slate-600 dark:text-slate-400">
-                                        Add a second image to overlay it on the photo.
-                                    </p>
-                                ) : (
-                                    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                                        {renderSettings(group?.fields ?? fields)}
-                                    </div>
-                                )}
-                            </div>
-                        )
+                    railValue={railValue}
+                    onRail={pickTool}
+                    sheet={
+                        (editor
+                            ? group?.label
+                            : EDITOR_RAIL.find((item) => item.id === tool)?.label) ??
+                        (grid ? 'Settings and result' : 'Settings')
                     }
-                    actions={
-                        slug === 'dimensions' && ready ? (
-                            <div
-                                role="group"
-                                aria-label="Image dimensions actions"
-                                className="inline-flex shrink-0 divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900 [&_button]:rounded-none! [&_button]:shadow-none! [&_button]:focus-visible:-outline-offset-2 [&_.split-r]:ml-0! [&_.split-r]:border-l [&_.split-r]:border-slate-200 dark:[&_.split-r]:border-white/10"
-                            >
-                                {importAction}
-                                <CopyChip
-                                    text={valid?.result?.report ?? ''}
-                                    what="image dimensions"
-                                    variant="ghost"
-                                    disabled={!valid?.result?.report}
-                                />
-                                <SplitDownload formats={formats} disabled={!formats.length} />
-                            </div>
-                        ) : (
+                    options={
+                        files.length > 0 && (
                             <>
-                                {importAction}
-                                {headerFile && (
-                                    <RemoveSourceFile
-                                        name={headerFile.name}
-                                        onRemove={() => remove(0)}
-                                    />
-                                )}
-                                {canMark && (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        aria-pressed={marking}
-                                        className="aria-pressed:border-brand-300 aria-pressed:bg-brand-50 aria-pressed:text-brand-700 dark:aria-pressed:border-brand-700 dark:aria-pressed:bg-brand-950 dark:aria-pressed:text-brand-300"
-                                        onClick={() => setMarking((open) => !open)}
+                                {grid ? (
+                                    <>
+                                        <Button size="sm" onClick={() => setImportOpen(true)}>
+                                            <HugeiconsIcon icon={Add01Icon} />
+                                            Add images
+                                        </Button>
+                                        <span>Remove or reorder images in the grid</span>
+                                    </>
+                                ) : (
+                                    <span
+                                        data-guide="image-settings"
+                                        className="inline-flex flex-wrap items-center gap-x-3.5 gap-y-2"
                                     >
-                                        Mark area
-                                    </Button>
+                                        {settings}
+                                    </span>
                                 )}
-                                {ready && !busy && action}
-                                {slug === 'ocr' && result?.report && (
-                                    <CopyChip text={result.report} what="text" />
+                                {canMark && marking && (
+                                    <span className="flex flex-wrap items-center gap-2">
+                                        {(['x', 'y', 'width', 'height'] as const).map((key) => (
+                                            <NumberField
+                                                key={key}
+                                                label={key + ' (%)'}
+                                                min={0}
+                                                max={100}
+                                                value={Math.round(area[key] * 100)}
+                                                onChange={(value) =>
+                                                    setArea((old) => ({
+                                                        ...old,
+                                                        [key]:
+                                                            Math.max(0, Math.min(100, value || 0)) /
+                                                            100,
+                                                    }))
+                                                }
+                                            />
+                                        ))}
+                                        <Button
+                                            size="sm"
+                                            disabled={
+                                                !area.width ||
+                                                !area.height ||
+                                                area.x + area.width > 1 ||
+                                                area.y + area.height > 1
+                                            }
+                                            onClick={() => mark(area)}
+                                        >
+                                            Apply area
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            disabled={!regions.length}
+                                            onClick={() => setRegions((old) => old.slice(0, -1))}
+                                        >
+                                            Undo area
+                                        </Button>
+                                    </span>
                                 )}
-                                {!!formats.length && <SplitDownload formats={formats} />}
+                                {error && <span className="text-danger">{error}</span>}
+                                {actions}
                             </>
                         )
                     }
+                    inspector={inspector}
+                    status={status}
                 >
-                    {sourceBar}
-                    {canMark && marking ? (
-                        <>
-                            <details className="border-b border-slate-100 px-4 py-2 dark:border-white/10">
-                                <summary className="cursor-pointer text-sm">Area controls</summary>
-                                <div className="flex flex-wrap items-center gap-2 py-2">
-                                    {(['x', 'y', 'width', 'height'] as const).map((key) => (
-                                        <NumberField
-                                            key={key}
-                                            label={key + ' (%)'}
-                                            min={0}
-                                            max={100}
-                                            value={Math.round(area[key] * 100)}
-                                            onChange={(value) =>
-                                                setArea((old) => ({
-                                                    ...old,
-                                                    [key]:
-                                                        Math.max(0, Math.min(100, value || 0)) /
-                                                        100,
-                                                }))
-                                            }
-                                        />
-                                    ))}
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={
-                                            !area.width ||
-                                            !area.height ||
-                                            area.x + area.width > 1 ||
-                                            area.y + area.height > 1
-                                        }
-                                        onClick={() => mark(area)}
-                                    >
-                                        Apply area
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        disabled={!regions.length}
-                                        onClick={() => setRegions((old) => old.slice(0, -1))}
-                                    >
-                                        Undo area
-                                    </Button>
-                                </div>
-                            </details>
-                            <InputPreview file={files[0]} regions={regions} add={mark} />
-                        </>
-                    ) : busy && !visible ? (
-                        <WorkSkeleton
-                            kind={pdf || slug === 'ocr' ? 'files' : 'image'}
-                            label={
-                                model && fetchingModel
-                                    ? (modelState?.status === 'preparing'
-                                          ? 'Starting the '
-                                          : 'Downloading the ') + MODELS[model].name.toLowerCase()
-                                    : step
-                                      ? step.label
-                                      : model
-                                        ? (AI_WORKING[slug] ?? 'Working on the image')
-                                        : files.length > 1
-                                          ? `Processing ${files.length} images`
-                                          : 'Processing the image'
-                            }
-                            done={
-                                modelState?.status === 'downloading'
-                                    ? modelState.progress
-                                    : step?.done
-                            }
-                        />
-                    ) : (
-                        <Motion
-                            motionKey={String(visible?.revision ?? 'empty')}
-                            className="flex min-h-0 min-w-0 flex-1 flex-col"
-                        >
-                            {visible?.error ? (
-                                <ToolError
-                                    message={visible.error}
-                                    onRetry={automatic ? undefined : run}
-                                />
-                            ) : result?.empty ? (
-                                <NoMatches title={result.summary}>{result.empty}</NoMatches>
-                            ) : result ? (
-                                <Output result={result} />
-                            ) : files.length < minimumFiles(slug) ? (
-                                upload
-                            ) : action && files.length > 1 ? (
-                                <Empty task={task} title="Ready when you are">
-                                    Adjust the settings, then select {actionLabel}.
-                                </Empty>
-                            ) : action ? (
-                                <>
-                                    {model && (
-                                        <div className="px-4 pt-4">
-                                            <ModelNote id={model} />
-                                        </div>
-                                    )}
-                                    {sourcePreview && (
-                                        <img
-                                            src={sourcePreview}
-                                            alt="Source preview"
-                                            className="mx-auto my-4 max-h-[42vh] max-w-full rounded object-contain"
-                                        />
-                                    )}
-                                </>
-                            ) : (
-                                <Empty task={task} title="Result will appear here">
-                                    Adjust the settings to update the preview.
-                                </Empty>
-                            )}
-                        </Motion>
-                    )}
-                </Panel>
+                    <div data-guide="image-result" className="flex min-h-0 flex-1 flex-col">
+                        {canvas}
+                    </div>
+                </ModeLayout>
             )}
         </div>
+    );
+}
+
+/** The picture on the canvas: fitted, or at full size with scrolling. */
+function Picture({ url, zoom }: { url: string; zoom: 'fit' | 'full' }) {
+    return (
+        <div
+            className={cn(
+                'flex min-h-0 flex-1 p-4',
+                zoom === 'fit' ? 'items-center justify-center' : 'overflow-auto',
+            )}
+        >
+            <img
+                src={url}
+                alt="Image preview"
+                className={cn(
+                    'bg-[conic-gradient(#e2e8f0_25%,#fff_0_50%,#e2e8f0_0_75%,#fff_0)] bg-[length:16px_16px] shadow-[0_2px_12px_rgb(0_0_0/.2)]',
+                    zoom === 'fit' ? 'max-h-full max-w-full object-contain' : 'max-w-none',
+                )}
+            />
+        </div>
+    );
+}
+
+/** Sources of a several-image task, as a grid (`img-batch`): name, size, move and remove. */
+function Thumbs({
+    files,
+    slug,
+    remove,
+    reorder,
+}: {
+    files: File[];
+    slug: ImageWorkflow;
+    remove: (index: number) => void;
+    reorder: (index: number, delta: number) => void;
+}) {
+    return (
+        <ul
+            aria-label={sourceLabel(slug)}
+            className="sec-cascade grid w-full grid-cols-3 content-start gap-2.5 self-start overflow-y-auto p-3.5 md:grid-cols-4 lg:grid-cols-6"
+        >
+            {files.map((file, index) => (
+                <Thumb
+                    key={index}
+                    file={file}
+                    first={index === 0}
+                    last={index === files.length - 1}
+                    remove={() => remove(index)}
+                    move={(delta) => reorder(index, delta)}
+                />
+            ))}
+        </ul>
+    );
+}
+
+function Thumb({
+    file,
+    first,
+    last,
+    remove,
+    move,
+}: {
+    file: File;
+    first: boolean;
+    last: boolean;
+    remove: () => void;
+    move: (delta: number) => void;
+}) {
+    const url = useImageUrl(file.type.startsWith('image/') ? file : undefined);
+    return (
+        <li className="group/thumb sec-row grid min-w-0 gap-1">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface-2">
+                {url && <img src={url} alt="" className="size-full object-cover" />}
+                <span className="absolute top-1 right-1 flex gap-1 opacity-0 transition-opacity group-focus-within/thumb:opacity-100 group-hover/thumb:opacity-100">
+                    {!first && (
+                        <Button
+                            variant="glass"
+                            size="icon-sm"
+                            aria-label={'Move ' + file.name + ' earlier'}
+                            onClick={() => move(-1)}
+                        >
+                            <HugeiconsIcon icon={ArrowLeft01Icon} />
+                        </Button>
+                    )}
+                    {!last && (
+                        <Button
+                            variant="glass"
+                            size="icon-sm"
+                            aria-label={'Move ' + file.name + ' later'}
+                            onClick={() => move(1)}
+                        >
+                            <HugeiconsIcon icon={ArrowRight01Icon} />
+                        </Button>
+                    )}
+                    <Button
+                        variant="glass"
+                        size="icon-sm"
+                        aria-label={'Remove ' + file.name}
+                        onClick={remove}
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                    </Button>
+                </span>
+            </div>
+            <span className="truncate text-[11px] text-subtle" title={file.name}>
+                {file.name} · {sizeLabel(file.size)}
+            </span>
+        </li>
     );
 }
 

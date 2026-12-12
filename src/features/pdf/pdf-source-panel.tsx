@@ -1,17 +1,22 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
+import {
+    ArrowDown01Icon,
+    ArrowUp01Icon,
+    Cancel01Icon,
+    File01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
+
+import { DropArea, InspectorSection, ModeLayout, StatusSpacer } from '@/components/workspace/mode';
+import { cn } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';
 import { sizeLabel } from '@/features/image/image';
 import { PaneImportButton } from '@/features/json/components/editor-panel';
-import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
+import { formatImportLimit } from '@/features/library/file-drop-zone';
 import { type IncomingSettings, useIncomingFile } from '@/features/library/file-handoff';
-import {
-    RemoveSourceFile,
-    SourceFileList,
-    SourceFileName,
-} from '@/features/security/components/file-source';
-import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import { RemoveSourceFile } from '@/features/security/components/file-source';
 import { Panel } from '@/features/security/components/security-ui';
 
 import { PDF_MAX_BYTES } from './limits';
@@ -48,7 +53,10 @@ export function PdfWorkspace({
     useIncomingFile(task, (file, settings) => pick([file], settings));
     return (
         <div
-            className={FILE_WORKSPACE}
+            className={cn(
+                'flex h-full min-h-[420px] flex-col',
+                fullScreen && 'fixed inset-0 z-40 h-auto bg-surface',
+            )}
             data-enter-group
             onDragOver={(event) => {
                 if (!fullScreen && event.dataTransfer.types.includes('Files'))
@@ -71,103 +79,129 @@ export function PdfWorkspace({
                 maxBytes={PDF_MAX_BYTES}
                 onFiles={pick}
             />
-            <Panel
-                {...panel}
-                title={headerFile ? <SourceFileName file={headerFile} /> : panel.title}
-                fill
-                fullScreen={fullScreen}
-                guide="pdf-result"
-                actions={
+            <ModeLayout
+                sheet={typeof panel.title === 'string' ? panel.title : 'Settings'}
+                options={
                     <>
-                        {!fullScreen && (
-                            <PaneImportButton
-                                guide="pdf-source"
-                                onClick={() => setImportOpen(true)}
-                            />
-                        )}
-                        {headerFile && (
-                            <RemoveSourceFile name={headerFile.name} onRemove={() => remove(0)} />
-                        )}
-                        {actions}
+                        {!fullScreen && panel.settings}
+                        <span className="ml-auto flex flex-wrap items-center gap-2">
+                            {!fullScreen && (
+                                <PaneImportButton
+                                    guide="pdf-source"
+                                    onClick={() => setImportOpen(true)}
+                                />
+                            )}
+                            {headerFile && (
+                                <RemoveSourceFile
+                                    name={headerFile.name}
+                                    onRemove={() => remove(0)}
+                                />
+                            )}
+                            {actions}
+                        </span>
                     </>
                 }
-            >
-                {!fullScreen && !headerFile && !!files.length && (
-                    <SourceFileList count={files.length}>
-                        <ul
-                            aria-label="Source files"
-                            className="sec-cascade max-h-36 shrink-0 divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 dark:divide-white/10 dark:border-white/10"
-                        >
-                            {files.map((file, index) => (
-                                <li
-                                    key={index}
-                                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
-                                >
-                                    <span className="min-w-0 flex-1 wrap-anywhere font-medium">
-                                        {file.name}
-                                        <span className="ml-2 text-xs font-normal text-slate-500">
+                inspector={
+                    !fullScreen &&
+                    files.length > 0 && (
+                        <InspectorSection title={files.length > 1 ? 'Files, in order' : 'Document'}>
+                            <ul aria-label="Source files" className="sec-cascade grid gap-1.5">
+                                {files.map((file, index) => (
+                                    <li key={index} className="flex min-w-0 items-center gap-1">
+                                        <span
+                                            className="min-w-0 flex-1 truncate text-ink"
+                                            title={file.name}
+                                        >
+                                            {file.name}
+                                        </span>
+                                        <span className="shrink-0 text-subtle">
                                             {sizeLabel(file.size)}
                                         </span>
-                                    </span>
-                                    {move && files.length > 1 && (
-                                        <>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                aria-label={'Move ' + file.name + ' earlier'}
-                                                disabled={!index}
-                                                onClick={() => move(index, -1)}
-                                            >
-                                                ↑
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                aria-label={'Move ' + file.name + ' later'}
-                                                disabled={index === files.length - 1}
-                                                onClick={() => move(index, 1)}
-                                            >
-                                                ↓
-                                            </Button>
-                                        </>
-                                    )}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        aria-label={'Remove ' + file.name}
-                                        onClick={() => remove(index)}
-                                    >
-                                        Remove
-                                    </Button>
-                                </li>
-                            ))}
-                        </ul>
-                    </SourceFileList>
-                )}
-                {!fullScreen && options}
-                {!fullScreen && needsUpload && (
-                    <div className="flex min-h-64 flex-1 items-center">
-                        <FileDropZone
-                            className={WORKSPACE_DROP_ZONE}
-                            compact={files.length > 0}
-                            accept={pdfAccept(slug)}
-                            multiple={multiple}
-                            onChooseFiles={pick}
-                            prompt={
-                                files.length
-                                    ? 'Drop more files'
-                                    : slug === 'images-to-pdf'
-                                      ? 'Drop images here'
-                                      : multiple
-                                        ? 'Drop files here'
-                                        : 'Drop a file here'
-                            }
-                            hint={`Up to ${formatImportLimit(PDF_MAX_BYTES)}${multiple ? ' total' : ''}`}
-                        />
+                                        {move && files.length > 1 && (
+                                            <>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    aria-label={'Move ' + file.name + ' earlier'}
+                                                    disabled={!index}
+                                                    onClick={() => move(index, -1)}
+                                                >
+                                                    <HugeiconsIcon icon={ArrowUp01Icon} />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    aria-label={'Move ' + file.name + ' later'}
+                                                    disabled={index === files.length - 1}
+                                                    onClick={() => move(index, 1)}
+                                                >
+                                                    <HugeiconsIcon icon={ArrowDown01Icon} />
+                                                </Button>
+                                            </>
+                                        )}
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={'Remove ' + file.name}
+                                            onClick={() => remove(index)}
+                                        >
+                                            <HugeiconsIcon icon={Cancel01Icon} />
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </InspectorSection>
+                    )
+                }
+                status={
+                    files.length > 0 && (
+                        <>
+                            <span>
+                                {files.length} {files.length === 1 ? 'file' : 'files'}
+                            </span>
+                            <StatusSpacer />
+                            <span>
+                                {sizeLabel(files.reduce((total, file) => total + file.size, 0))}
+                            </span>
+                        </>
+                    )
+                }
+            >
+                {!fullScreen && needsUpload ? (
+                    <DropArea
+                        icon={File01Icon}
+                        title={
+                            files.length
+                                ? 'Drop more files'
+                                : slug === 'images-to-pdf'
+                                  ? 'Drop images'
+                                  : multiple
+                                    ? 'Drop PDFs'
+                                    : 'Drop a PDF'
+                        }
+                        hint={`Up to ${formatImportLimit(PDF_MAX_BYTES)}${multiple ? ' in total' : ''}. Protected files ask for their password here.`}
+                        button={
+                            slug === 'images-to-pdf'
+                                ? 'Choose images'
+                                : multiple
+                                  ? 'Choose PDFs'
+                                  : 'Choose PDF'
+                        }
+                        accept={pdfAccept(slug)}
+                        multiple={multiple}
+                        onFiles={pick}
+                        paste={false}
+                    />
+                ) : (
+                    <div
+                        data-guide="pdf-result"
+                        className="flex min-h-0 flex-1 flex-col overflow-auto bg-canvas"
+                    >
+                        {!fullScreen && options}
+                        {children}
                     </div>
                 )}
-                {children}
-            </Panel>
+            </ModeLayout>
         </div>
     );
 }

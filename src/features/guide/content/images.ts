@@ -158,20 +158,20 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                 : slug === 'webcam'
                   ? 'Set the countdown and use Take photo. Stop camera turns the stream off.'
                   : slug === 'photo-editor'
-                    ? 'Use Crop for aspect ratio and framing, and Rotate & flip for orientation. Adjust changes the photo’s appearance. Overlay and Text add layers. Select Mark area to draw a crop or enter it in Area controls. Select it again to return to the result.'
+                    ? 'Pick a tool in the column on the left: Crop, Rotate, Adjust, Overlay and Text change this photo; Redact, Frame and AI open their own tools with the same image, and History in the right column keeps each step. Select Mark area to draw a crop, or enter it in the fields beside Apply area. Select it again to return to the result.'
                     : slug === 'screenshot-studio'
-                      ? 'Use Frame, Window, Text, and Markers in Result. Select Mark area and draw rectangles to add markers. Select it again to review the result.'
+                      ? 'Use Frame, Window, Text, and Markers in the strip above the image. Select Mark area and draw rectangles to add markers. Select it again to review the result.'
                       : draw
-                        ? 'Adjust the settings in Result or select Mark area to draw a rectangle. Select Mark area again to return to the result.'
+                        ? 'Adjust the settings above the image or select Mark area to draw a rectangle. Select Mark area again to return to the result.'
                         : auto
-                          ? 'Adjust the settings in Result to update the preview.'
+                          ? 'Adjust the settings above the image to update the preview. Tools that edit one photo share the column on the left, which carries the image to the next tool.'
                           : AI_ACTIONS[slug]
                             ? `Select ${AI_ACTIONS[slug]}. The first time, the button shows the model's download size.`
                             : slug === 'extract-images'
-                              ? 'Enter the optional password in Source PDF and select Extract images in Result.'
+                              ? 'Enter the optional password above the canvas and select Extract images.'
                               : slug === 'gif-maker'
-                                ? 'Set the frame delay and choose Build GIF in Result.'
-                                : 'Set any options and select Process images in the workspace header.';
+                                ? 'Set the frame delay and choose Build GIF.'
+                                : 'Set any options in the strip above the image, then select Process images.';
         const notes = ['Source files and results stay on your device.'];
         if (slug === 'extract-images')
             notes.push(
@@ -227,7 +227,7 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                     title: 'Review and download',
                     body:
                         slug === 'dimensions'
-                            ? 'Read the measurements above the image. Use Copy or Download in the toolbar to keep a text report.'
+                            ? 'Read the measurements above the image. Use Copy or Download in the strip above the image to keep a text report.'
                             : 'Review the result and use Download to save it on your device.',
                     target: tour ? 'image-result' : undefined,
                 },

@@ -1,11 +1,11 @@
 import { ImportDialog } from '@/features/json/components/import-dialog';
-import { FileDropZone, formatImportLimit } from '@/features/library/file-drop-zone';
-import { FILE_WORKSPACE, WORKSPACE_DROP_ZONE } from '@/features/security/components/layout';
+import { formatImportLimit } from '@/features/library/file-drop-zone';
 import { useIncomingFile } from '@/features/library/file-handoff';
 import { useFileRouting } from '@/features/library/file-routing';
 import {
-    ArrowDown01Icon,
-    ArrowUp01Icon,
+    Add01Icon,
+    ArrowLeft01Icon,
+    ArrowRight01Icon,
     Delete02Icon,
     File01Icon,
     RotateRight01Icon,
@@ -14,37 +14,64 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { PaneImportButton } from '@/features/json/components/editor-panel';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DownloadButton } from '@/features/json/components/download-button';
 import { FileNameDialog } from '@/features/json/download/file-name-dialog';
 import type { DownloadFormat } from '@/features/json/download/formats';
 import { useDownload } from '@/features/json/download/use-download';
 import { zip } from '@/features/image/image';
-import { NoMatches } from '@/features/json/components/result/states';
-import { ToolError } from '@/features/security/components/security-results';
-import { BarSelect, Motion, Panel } from '@/features/security/components/security-ui';
-import { WorkSkeleton } from '@/features/security/components/skeletons';
+import { BarSelect } from '@/features/security/components/security-ui';
+import { Skeleton } from '@/components/ui/feedback';
+import { VDivider } from '@/components/ui/surface';
+import {
+    Banner,
+    Canvas,
+    DropArea,
+    InspectorSection,
+    KeyValue,
+    ModeLayout,
+    StatusSpacer,
+    WorkCard,
+} from '@/components/workspace/mode';
+import { cn } from '@/lib/utils';
 
 import { buildPdf, pdfPages, readPdfSource, type PdfPage } from './pdf';
 import { PDF_MAX_BYTES, PDF_MAX_PAGES } from './limits';
 import { openPdf, renderPdfPage } from './pdf-render';
 
+/** The spec's colours that tell each source file's pages apart. */
+const SOURCE_COLOURS = ['#378add', '#1d9e75', '#d85a30'];
 const DPI = ['72', '150', '300'].map((value) => ({ value, label: value + ' DPI' }));
 const message = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 const pageFile = (index: number, extension: string) =>
     'page-' + String(index + 1).padStart(3, '0') + '.' + extension;
 
-function PagePreview({ page }: { page: PdfPage }) {
+/** A page's thumbnail, drawn once it scrolls into view. */
+function PageThumb({ page }: { page: PdfPage }) {
+    const box = useRef<HTMLDivElement>(null);
+    const [seen, setSeen] = useState(false);
     const [preview, setPreview] = useState<{ url?: string; error?: string }>();
     useEffect(() => {
+        const el = box.current;
+        if (!el) return;
+        const watch = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                setSeen(true);
+                watch.disconnect();
+            }
+        });
+        watch.observe(el);
+        return () => watch.disconnect();
+    }, []);
+    useEffect(() => {
+        if (!seen) return;
         let cancelled = false;
         let url: string | undefined;
         const draw = async () => {
             const doc = await openPdf(await buildPdf([page]));
             try {
                 if (cancelled) return;
-                const blob = await renderPdfPage(doc, 0, 'png', 96, 950);
+                const blob = await renderPdfPage(doc, 0, 'png', 72, 320);
                 if (!cancelled) {
                     url = URL.createObjectURL(blob);
                     setPreview({ url });
@@ -60,32 +87,22 @@ function PagePreview({ page }: { page: PdfPage }) {
             cancelled = true;
             if (url) URL.revokeObjectURL(url);
         };
-    }, [page]);
-
+    }, [page, seen]);
     return (
-        <Motion
-            motionKey={preview?.url ?? preview?.error ?? 'rendering'}
-            className="flex min-h-0 flex-1 flex-col"
+        <div
+            ref={box}
+            className="grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-[3px] border border-line-strong bg-white"
         >
-            {preview?.error ? (
-                <div className="p-4">
-                    <ToolError message={preview.error} />
-                </div>
-            ) : preview?.url ? (
-                <figure className="grid flex-1 content-center justify-items-center gap-2 p-4">
-                    <img
-                        alt="Selected PDF page"
-                        src={preview.url}
-                        className="max-h-[52vh] max-w-full object-contain shadow-soft"
-                    />
-                    <figcaption className="max-w-full truncate text-xs">
-                        {page.source.name} · Page {page.index + 1}
-                    </figcaption>
-                </figure>
+            {preview?.url ? (
+                <img alt="" src={preview.url} className="max-h-full max-w-full object-contain" />
+            ) : preview?.error ? (
+                <span className="p-2 text-center text-[11px] text-danger">
+                    Can’t draw this page
+                </span>
             ) : (
-                <WorkSkeleton kind="report" label="Rendering the page" />
+                <Skeleton className="size-full rounded-none" />
             )}
-        </Motion>
+        </div>
     );
 }
 
@@ -93,14 +110,12 @@ export default function PdfPage() {
     const [importOpen, setImportOpen] = useState(false);
     const redirectFile = useFileRouting();
     const [pages, setPages] = useState<PdfPage[]>([]);
-    const [focused, setFocused] = useState<string>();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [dpi, setDpi] = useState('150');
     const draggedPage = useRef<string>(null);
     const download = useDownload();
     const selected = pages.filter((page) => page.selected);
-    const preview = pages.find(({ id }) => id === focused) ?? pages[0];
 
     const add = async (files: File[]) => {
         if (!files.length) return;
@@ -123,7 +138,6 @@ export default function PdfPage() {
                     throw new Error('Use at most 250 pages at a time.');
             }
             setPages((current) => [...current, ...added]);
-            setFocused(added[0]?.id);
         } catch (cause) {
             setError(message(cause));
         } finally {
@@ -190,10 +204,12 @@ export default function PdfPage() {
         );
     }
 
+    const sources = [...new Map(pages.map(({ source }) => [source.id, source])).values()];
+    const colourOf = (id: string) => SOURCE_COLOURS[sources.findIndex((x) => x.id === id) % 3];
     return (
         <div
             data-enter-group
-            className={FILE_WORKSPACE}
+            className="flex h-full min-h-[420px] flex-col"
             onDragOver={(event) => {
                 if (event.dataTransfer.types.includes('Files')) event.preventDefault();
             }}
@@ -203,179 +219,278 @@ export default function PdfPage() {
                 void add(Array.from(event.dataTransfer.files));
             }}
         >
-            <Panel
-                fill
-                title="Preview"
-                guide="pdf-export"
-                actions={
-                    <>
-                        <PaneImportButton
-                            disabled={loading}
-                            guide="pdf-open"
-                            onClick={() => setImportOpen(true)}
-                        />
-                        {selected.length > 0 && (
-                            <DownloadButton
-                                formats={formats}
+            <ImportDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                title="Import PDFs or images"
+                into="the page list"
+                maxBytes={PDF_MAX_BYTES}
+                fileLabel="PDF and image files"
+                accept=".pdf,application/pdf,image/*"
+                multiple
+                onFiles={(files) => void add(files)}
+            />
+            <ModeLayout
+                sheet="Files and output"
+                options={
+                    pages.length > 0 && (
+                        <>
+                            <Button
+                                size="sm"
                                 disabled={loading}
-                                onPick={download.start}
-                            />
-                        )}
-                    </>
+                                data-guide="pdf-open"
+                                onClick={() => setImportOpen(true)}
+                            >
+                                <HugeiconsIcon icon={Add01Icon} />
+                                Add PDFs
+                            </Button>
+                            <VDivider />
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    setPages((all) =>
+                                        all.map((page) => ({ ...page, selected: true })),
+                                    )
+                                }
+                            >
+                                Include all
+                            </Button>
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    setPages((all) =>
+                                        all.map((page) => ({ ...page, selected: false })),
+                                    )
+                                }
+                            >
+                                Include none
+                            </Button>
+                            <span>
+                                {selected.length} of {pages.length} pages included
+                            </span>
+                        </>
+                    )
                 }
-                settings={
-                    selected.length > 0 && (
-                        <BarSelect
-                            label="Image resolution"
-                            value={dpi}
-                            onChange={setDpi}
-                            options={DPI}
-                        />
+                inspector={
+                    pages.length > 0 && (
+                        <>
+                            <InspectorSection title="Files, in order">
+                                <ul className="grid gap-1.5">
+                                    {sources.map((source) => (
+                                        <li
+                                            key={source.id}
+                                            className="flex min-w-0 items-center gap-2"
+                                        >
+                                            <span
+                                                className="size-2.5 shrink-0 rounded-[2px]"
+                                                style={{ background: colourOf(source.id) }}
+                                            />
+                                            <span
+                                                className="min-w-0 flex-1 truncate text-ink"
+                                                title={source.name}
+                                            >
+                                                {source.name}
+                                            </span>
+                                            <span className="shrink-0 text-subtle">
+                                                {
+                                                    pages.filter(
+                                                        (page) => page.source.id === source.id,
+                                                    ).length
+                                                }{' '}
+                                                pages
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </InspectorSection>
+                            <InspectorSection title="Output">
+                                <KeyValue name="Result">
+                                    {selected.length} {selected.length === 1 ? 'page' : 'pages'}
+                                </KeyValue>
+                                <BarSelect
+                                    label="Image resolution"
+                                    value={dpi}
+                                    onChange={setDpi}
+                                    options={DPI}
+                                />
+                                <span data-guide="pdf-export">
+                                    <DownloadButton
+                                        formats={formats}
+                                        disabled={loading || !selected.length}
+                                        onPick={download.start}
+                                    />
+                                </span>
+                            </InspectorSection>
+                        </>
+                    )
+                }
+                status={
+                    pages.length > 0 && (
+                        <>
+                            <span>
+                                {pages.length} pages from {sources.length}{' '}
+                                {sources.length === 1 ? 'file' : 'files'} · {selected.length}{' '}
+                                included
+                            </span>
+                            <StatusSpacer />
+                            <span>Drag pages to reorder</span>
+                        </>
                     )
                 }
             >
-                <ImportDialog
-                    open={importOpen}
-                    onOpenChange={setImportOpen}
-                    title="Import PDFs or images"
-                    into="the page list"
-                    maxBytes={PDF_MAX_BYTES}
-                    fileLabel="PDF and image files"
-                    accept=".pdf,application/pdf,image/*"
-                    multiple
-                    onFiles={(files) => void add(files)}
-                />
                 {error && (
-                    <div className="p-4">
-                        <ToolError message={error} />
-                    </div>
+                    <Banner tone="error" title="Couldn’t add those files">
+                        {error}
+                    </Banner>
                 )}
-                {loading ? (
-                    <WorkSkeleton kind="report" label="Reading files" />
+                {loading && !pages.length ? (
+                    <Canvas>
+                        <WorkCard title="Reading files" />
+                    </Canvas>
                 ) : !pages.length ? (
-                    <div data-guide="pdf-arrange" className="flex min-h-64 flex-1 items-center">
-                        <FileDropZone
-                            className={WORKSPACE_DROP_ZONE}
+                    <div data-guide="pdf-arrange" className="flex min-h-0 flex-1 flex-col">
+                        <DropArea
+                            icon={File01Icon}
+                            title="Drop PDFs or images"
+                            hint={`Up to ${formatImportLimit(PDF_MAX_BYTES)} in total. Drag pages to reorder once they open.`}
+                            button="Choose PDFs"
                             accept=".pdf,application/pdf,image/*"
                             multiple
-                            onChooseFiles={(files) => void add(files)}
-                            prompt="Drop PDFs or images here"
-                            hint={`Up to ${formatImportLimit(PDF_MAX_BYTES)} total`}
+                            paste={false}
+                            onFiles={(files) => void add(files)}
                         />
                     </div>
                 ) : (
-                    <div
-                        data-guide="pdf-arrange"
-                        className="sec-cascade max-h-52 shrink-0 overflow-y-auto border-b border-slate-200 divide-y divide-slate-200 dark:divide-white/10"
-                    >
-                        {pages.map((page, index) => (
-                            <div
-                                key={page.id}
-                                draggable
-                                onDragStart={(event) => {
-                                    draggedPage.current = page.id;
-                                    event.dataTransfer.effectAllowed = 'move';
-                                    event.dataTransfer.setData('text/x-devtools-pdf-page', page.id);
-                                }}
-                                onDragOver={(event) => {
-                                    if (draggedPage.current) event.preventDefault();
-                                }}
-                                onDrop={(event) => {
-                                    if (!draggedPage.current) return;
-                                    event.preventDefault();
-                                    const from = draggedPage.current;
-                                    draggedPage.current = null;
-                                    setPages((current) => {
-                                        const source = current.findIndex(
-                                            (item) => item.id === from,
+                    <Canvas className="items-start p-4">
+                        {!selected.length && (
+                            <Banner tone="info" title="No pages included">
+                                Include a page to download it.
+                            </Banner>
+                        )}
+                        <ol
+                            data-guide="pdf-arrange"
+                            className="sec-cascade grid w-full grid-cols-3 gap-3.5 md:grid-cols-5 lg:grid-cols-7"
+                        >
+                            {pages.map((page, index) => (
+                                <li
+                                    key={page.id}
+                                    draggable
+                                    onDragStart={(event) => {
+                                        draggedPage.current = page.id;
+                                        event.dataTransfer.effectAllowed = 'move';
+                                        event.dataTransfer.setData(
+                                            'text/x-devtools-pdf-page',
+                                            page.id,
                                         );
-                                        const target = current.findIndex(
-                                            (item) => item.id === page.id,
-                                        );
-                                        if (source < 0 || target < 0 || source === target)
-                                            return current;
-                                        const next = current.slice();
-                                        next.splice(target, 0, next.splice(source, 1)[0]);
-                                        return next;
-                                    });
-                                }}
-                                onDragEnd={() => {
-                                    draggedPage.current = null;
-                                }}
-                                className="flex flex-wrap items-center gap-2 px-3 py-2"
-                            >
-                                <Checkbox
-                                    aria-label={'Include page ' + (index + 1)}
-                                    checked={page.selected}
-                                    onCheckedChange={(value) =>
-                                        update(page.id, { selected: value === true })
-                                    }
-                                />
-                                <button
-                                    type="button"
-                                    aria-pressed={preview?.id === page.id}
-                                    onClick={() => setFocused(page.id)}
-                                    className="min-w-0 flex-1 basis-28 truncate rounded p-1 text-left text-xs aria-pressed:bg-brand-50 dark:aria-pressed:bg-brand-500/15"
-                                    title={page.source.name}
+                                    }}
+                                    onDragOver={(event) => {
+                                        if (draggedPage.current) event.preventDefault();
+                                    }}
+                                    onDrop={(event) => {
+                                        if (!draggedPage.current) return;
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        const from = draggedPage.current;
+                                        draggedPage.current = null;
+                                        setPages((current) => {
+                                            const source = current.findIndex(
+                                                (item) => item.id === from,
+                                            );
+                                            const target = current.findIndex(
+                                                (item) => item.id === page.id,
+                                            );
+                                            if (source < 0 || target < 0 || source === target)
+                                                return current;
+                                            const next = current.slice();
+                                            next.splice(target, 0, next.splice(source, 1)[0]);
+                                            return next;
+                                        });
+                                    }}
+                                    onDragEnd={() => {
+                                        draggedPage.current = null;
+                                    }}
+                                    className="group/page sec-row grid min-w-0 justify-items-center gap-1 text-[11px] text-subtle"
                                 >
-                                    {index + 1}. {page.source.name} · {page.index + 1}
-                                </button>
-                                <div className="ml-auto flex items-center gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        aria-label={'Move page ' + (index + 1) + ' up'}
-                                        disabled={!index}
-                                        onClick={() => move(index, -1)}
+                                    <div
+                                        className={cn(
+                                            'relative w-full rounded-[3px] border-t-4',
+                                            page.selected
+                                                ? 'outline-2 outline-offset-2 outline-brand'
+                                                : 'opacity-60',
+                                        )}
+                                        style={{ borderTopColor: colourOf(page.source.id) }}
                                     >
-                                        <HugeiconsIcon icon={ArrowUp01Icon} />
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        aria-label={'Move page ' + (index + 1) + ' down'}
-                                        disabled={index === pages.length - 1}
-                                        onClick={() => move(index, 1)}
+                                        <div style={{ transform: `rotate(${page.turn * 90}deg)` }}>
+                                            <PageThumb page={page} />
+                                        </div>
+                                        <span className="absolute top-1 left-1">
+                                            <Checkbox
+                                                aria-label={'Include page ' + (index + 1)}
+                                                checked={page.selected}
+                                                onCheckedChange={(value) =>
+                                                    update(page.id, { selected: value === true })
+                                                }
+                                                className="bg-surface"
+                                            />
+                                        </span>
+                                        <span className="absolute right-1 bottom-1 flex gap-1 opacity-0 transition-opacity group-focus-within/page:opacity-100 group-hover/page:opacity-100">
+                                            <Button
+                                                variant="glass"
+                                                size="icon-sm"
+                                                aria-label={'Move page ' + (index + 1) + ' earlier'}
+                                                disabled={!index}
+                                                onClick={() => move(index, -1)}
+                                            >
+                                                <HugeiconsIcon icon={ArrowLeft01Icon} />
+                                            </Button>
+                                            <Button
+                                                variant="glass"
+                                                size="icon-sm"
+                                                aria-label={'Move page ' + (index + 1) + ' later'}
+                                                disabled={index === pages.length - 1}
+                                                onClick={() => move(index, 1)}
+                                            >
+                                                <HugeiconsIcon icon={ArrowRight01Icon} />
+                                            </Button>
+                                            <Button
+                                                variant="glass"
+                                                size="icon-sm"
+                                                aria-label={'Rotate page ' + (index + 1)}
+                                                onClick={() =>
+                                                    update(page.id, { turn: (page.turn + 1) % 4 })
+                                                }
+                                            >
+                                                <HugeiconsIcon icon={RotateRight01Icon} />
+                                            </Button>
+                                            <Button
+                                                variant="glass"
+                                                size="icon-sm"
+                                                aria-label={'Remove page ' + (index + 1)}
+                                                onClick={() =>
+                                                    setPages((current) =>
+                                                        current.filter(
+                                                            (item) => item.id !== page.id,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                <HugeiconsIcon icon={Delete02Icon} />
+                                            </Button>
+                                        </span>
+                                    </div>
+                                    <span
+                                        className="max-w-full truncate"
+                                        title={page.source.name + ' · page ' + (page.index + 1)}
                                     >
-                                        <HugeiconsIcon icon={ArrowDown01Icon} />
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        aria-label={'Rotate page ' + (index + 1)}
-                                        onClick={() => {
-                                            update(page.id, { turn: (page.turn + 1) % 4 });
-                                            setFocused(page.id);
-                                        }}
-                                    >
-                                        <HugeiconsIcon icon={RotateRight01Icon} />
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        aria-label={'Remove page ' + (index + 1)}
-                                        onClick={() =>
-                                            setPages((current) =>
-                                                current.filter((item) => item.id !== page.id),
-                                            )
-                                        }
-                                    >
-                                        <HugeiconsIcon icon={Delete02Icon} />
-                                    </Button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                                        {index + 1}
+                                    </span>
+                                </li>
+                            ))}
+                        </ol>
+                        {loading && <WorkCard title="Reading files" />}
+                    </Canvas>
                 )}
-
-                {loading || !preview ? null : !selected.length ? (
-                    <NoMatches title="No pages selected">
-                        Select a page to enable downloads.
-                    </NoMatches>
-                ) : (
-                    <PagePreview key={preview.id + '-' + preview.turn} page={preview} />
-                )}
-            </Panel>
+            </ModeLayout>
             <FileNameDialog
                 request={download.pending}
                 onCancel={download.cancel}
