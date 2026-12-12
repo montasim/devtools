@@ -56,13 +56,53 @@ import {
 import { useMediaRecording } from './use-media-recording';
 import { AudioTrack, TrackSwitch, useTrackAudio } from './audio-track';
 import { processVideo } from './video-media';
+import { recordingMime } from './browser-recording';
 
 const audioTypes = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.aiff';
 const videoTypes = 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp';
+/** The trim export's bitrate: the recorder's 1800 kbps video default and about 128 kbps audio. */
+const EXPORT_KBPS = 1800 + 128;
 
 /** 1:36.0: a timeline position. */
 const clock = (seconds: number) =>
     Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(1).padStart(4, '0');
+
+/**
+ * Frames per second: the media times of a dozen frames of muted playback, rounded to the common
+ * rates. 0 when the browser can't tell.
+ */
+async function measureFps(video: HTMLVideoElement) {
+    video.muted = true;
+    const times: number[] = [];
+    try {
+        await video.play();
+        await new Promise<void>((done) => {
+            const timeout = window.setTimeout(done, 1500);
+            const step = (_: number, frame: VideoFrameCallbackMetadata) => {
+                times.push(frame.mediaTime);
+                if (times.length >= 12) {
+                    window.clearTimeout(timeout);
+                    done();
+                } else video.requestVideoFrameCallback(step);
+            };
+            video.requestVideoFrameCallback(step);
+        });
+    } catch {
+        return 0;
+    } finally {
+        video.pause();
+    }
+    const gaps = times
+        .slice(1)
+        .map((time, i) => time - times[i])
+        .filter((gap) => gap > 0);
+    if (gaps.length < 3) return 0;
+    // The median gap: steady against a dropped or doubled frame
+    const fps = 1 / gaps.sort((x, y) => x - y)[Math.floor(gaps.length / 2)];
+    const common = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 120];
+    const near = common.find((rate) => Math.abs(rate - fps) < 0.6);
+    return near ?? Math.round(fps);
+}
 
 /** A local media file's length and frame size, read from its metadata only. */
 function useMediaInfo(file?: File) {
@@ -71,19 +111,26 @@ function useMediaInfo(file?: File) {
         duration: number;
         width: number;
         height: number;
+        /** Frames per second, measured by playing a moment of the video muted (0 until known). */
+        fps: number;
     }>();
     useEffect(() => {
         if (!file) return;
         const url = URL.createObjectURL(file);
         const element = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
         element.preload = 'metadata';
-        element.onloadedmetadata = () =>
-            setInfo({
+        element.onloadedmetadata = () => {
+            const base = {
                 file,
                 duration: Number.isFinite(element.duration) ? element.duration : 0,
                 width: element instanceof HTMLVideoElement ? element.videoWidth : 0,
                 height: element instanceof HTMLVideoElement ? element.videoHeight : 0,
-            });
+                fps: 0,
+            };
+            setInfo(base);
+            if (element instanceof HTMLVideoElement && 'requestVideoFrameCallback' in element)
+                void measureFps(element).then((fps) => fps && setInfo({ ...base, fps }));
+        };
         element.src = url;
         return () => {
             element.removeAttribute('src');
@@ -478,6 +525,16 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
         setValues((current) => ({ ...current, [key]: value }));
     };
     const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    // What Trim writes: the browser's recorder at 30 fps and about 1.8 Mbps video plus its audio
+    const exportFormat = (() => {
+        try {
+            return recordingMime(String(values.format ?? 'Auto')).startsWith('video/mp4')
+                ? 'MP4'
+                : 'WebM';
+        } catch {
+            return 'Not supported here';
+        }
+    })();
     const ready = files.length >= (multi ? 2 : 1);
     const headerFile = !result && !working && files.length === 1 ? files[0] : undefined;
     function remove(index: number) {
@@ -644,6 +701,24 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                                 )}
                                 <KeyValue name="Size">{formatBytes(totalBytes)}</KeyValue>
                             </InspectorSection>
+                            {trims && videoSource && !!info?.duration && (
+                                <InspectorSection title="Export">
+                                    <KeyValue name="Format">{exportFormat}</KeyValue>
+                                    <KeyValue name="Size">
+                                        {info.width} × {info.height}
+                                    </KeyValue>
+                                    <KeyValue name="Frame rate">30 fps</KeyValue>
+                                    <KeyValue name="File (estimated)">
+                                        ≈{' '}
+                                        {formatBytes(
+                                            Math.round(
+                                                (Math.max(0, stop - start) * EXPORT_KBPS * 1000) /
+                                                    8,
+                                            ),
+                                        )}
+                                    </KeyValue>
+                                </InspectorSection>
+                            )}
                             {trims && !!info?.duration && (
                                 <InspectorSection title="Trim">
                                     <KeyValue name="Start">{clock(start)}</KeyValue>
@@ -675,6 +750,7 @@ function MediaFiles({ task, slug }: { task: MediaTask; slug: MediaWorkflow }) {
                         {!!info?.duration && (
                             <span>
                                 {info.height ? info.height + 'p · ' : ''}
+                                {info.fps ? info.fps + ' fps · ' : ''}
                                 {clock(info.duration)}
                             </span>
                         )}

@@ -176,7 +176,12 @@ export const tasks: Partial<Record<TaskId, Guide>> = Object.fromEntries(
                                 'Nothing is uploaded; takes live in this tab.',
                             ]
                           : [
-                                'The Source panel on the right shows the file’s name, length, size and, for video, its pixels.',
+                                'The Source panel on the right shows the file’s name, length, size and, for video, its pixels; the status bar adds the frame rate once a moment of the video has played muted.',
+                                ...(isVideoWorkflow(slug) && fields.some((f) => f.key === 'start')
+                                    ? [
+                                          'Export on the right says what Process writes: its format, size, 30 fps, and an estimate of the file size for the selection.',
+                                      ]
+                                    : []),
                             ]),
                       ...(slug === 'transcribe'
                           ? [
