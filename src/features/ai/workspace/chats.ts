@@ -1,3 +1,4 @@
+import type { Decision } from './decision';
 import type { Args } from '@/features/ai/file-commands/settings';
 import type { TaskId } from '@/features/json/tasks/registry';
 import type { ResultView } from '@/features/json/tasks/run-task';
@@ -27,6 +28,8 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           role: 'assistant';
           kind: 'plan';
           steps: PlannedStep[];
+          /** How it decided (one-step plans). */
+          decided?: Decision;
           /** The files the plan runs on (attached, or the last result). */
           files: File[];
           /** Tool tasks: the text input(s), from the message, a text file or the last result. */
@@ -67,6 +70,8 @@ export type Message = { at?: number; stats?: ReplyStats } & (
           role: 'assistant';
           kind: 'note';
           text: string;
+          /** How it decided, for answers that came from the ranking. */
+          decided?: Decision;
           error?: boolean;
           /** A request that came before any file: it runs once one is attached. */
           awaiting?: string;
@@ -83,6 +88,8 @@ export interface Chat {
     created: number;
     updated: number;
     messages: Message[];
+    /** Kept at the top of the history. */
+    pinned?: boolean;
 }
 
 /** Every chat, files included, stays in this browser's IndexedDB: nothing is uploaded. */
