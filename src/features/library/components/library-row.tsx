@@ -111,10 +111,23 @@ interface ItemRowProps {
     onDelete: () => void;
     picked: boolean;
     onPick: (on: boolean) => void;
+    /** Wide screens: a click previews the item beside the list, a double click opens it. */
+    onSelect?: () => void;
+    selected?: boolean;
 }
 
 /** Saved or Recent work opens from its title and preview. */
-export function ItemRow({ item, kind, onOpen, onKeep, onDelete, picked, onPick }: ItemRowProps) {
+export function ItemRow({
+    item,
+    kind,
+    onOpen,
+    onKeep,
+    onDelete,
+    picked,
+    onPick,
+    onSelect,
+    selected,
+}: ItemRowProps) {
     const tname = toolLabel(item.task);
     const when = ago(item.createdAt);
     const title = kind === 'saved' ? (item as SavedItem).title : tname;
@@ -126,6 +139,7 @@ export function ItemRow({ item, kind, onOpen, onKeep, onDelete, picked, onPick }
                 LIBRARY_ROW,
                 'hover:bg-slate-50/80 dark:hover:bg-white/[0.03]',
                 pickedRow(picked),
+                selected && 'bg-brand-soft! shadow-[inset_2px_0_0_var(--color-brand)]',
             )}
         >
             <PickBox
@@ -135,7 +149,9 @@ export function ItemRow({ item, kind, onOpen, onKeep, onDelete, picked, onPick }
             />
             <button
                 type="button"
-                onClick={onOpen}
+                aria-current={selected || undefined}
+                onClick={onSelect ?? onOpen}
+                onDoubleClick={onSelect && onOpen}
                 title={`Open in ${tname}`}
                 className="group flex min-w-0 items-center gap-3 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
             >
