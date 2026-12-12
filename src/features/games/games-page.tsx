@@ -9,7 +9,9 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import { countPlay } from './games.functions';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { Button } from '@/components/ui/button';
@@ -22,7 +24,7 @@ const CARD =
     'flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-white/10 dark:bg-zinc-900';
 
 /** /games: the games, one card each. */
-export function GamesPage() {
+export function GamesPage({ plays = {} }: { plays?: Record<string, number> }) {
     return (
         <main id="main" className="page-scroll min-h-0 flex-1 overflow-y-auto">
             <div data-enter-group>
@@ -35,7 +37,7 @@ export function GamesPage() {
                     {GAMES.map((game) => (
                         <li key={game.id} className={CARD}>
                             <Trailer game={game} />
-                            <GameDetails game={game} />
+                            <GameDetails game={game} plays={plays[game.id] ?? 0} />
                         </li>
                     ))}
                 </ul>
@@ -119,7 +121,7 @@ function IconLink({ href, label, icon }: { href: string; label: string; icon: Ic
     );
 }
 
-function GameDetails({ game }: { game: Game }) {
+function GameDetails({ game, plays }: { game: Game; plays: number }) {
     return (
         <div className="flex flex-1 flex-col gap-3 p-4">
             <div className="grid gap-1.5">
@@ -132,6 +134,11 @@ function GameDetails({ game }: { game: Game }) {
                         {game.name}
                     </Link>
                 </h2>
+                {plays > 0 && (
+                    <p className="text-xs text-subtle">
+                        {plays.toLocaleString()} {plays === 1 ? 'play' : 'plays'}
+                    </p>
+                )}
                 <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
                     {game.tags.map((tag) => (
                         <li
@@ -188,6 +195,9 @@ function GameDetails({ game }: { game: Game }) {
 /** /games/<id>: the game fills the page, with a way back and a way out to its own site. */
 export function GamePage({ game }: { game: Game }) {
     const [loaded, setLoaded] = useState(false);
+    useEffect(() => {
+        void countPlay({ data: { game: game.id } }).catch(() => undefined);
+    }, [game.id]);
     return (
         <main id="main" className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
             <div data-enter-group className="flex min-h-0 flex-1 flex-col gap-3">

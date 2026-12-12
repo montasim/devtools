@@ -106,6 +106,23 @@ const TAG: Partial<Record<ToolId, string>> = {
 export const mcpToolName = (tool: string, slug: string) => `${tool}_${slug}`.replace(/-/g, '_');
 
 /** The JSON body an endpoint takes, as JSON Schema (OpenAPI and the MCP tools share it). */
+/** The MCP server's tool list, as tools/list returns it and the MCP page downloads it. */
+export const mcpToolDefinitions = () =>
+    (Object.keys(API_ENDPOINTS) as ToolId[]).flatMap((tool) =>
+        (API_ENDPOINTS[tool] ?? []).map((endpoint) => {
+            const name = mcpToolName(tool, endpoint.slug);
+            return {
+                endpoint,
+                definition: {
+                    name,
+                    title: `${TOOLS[tool].name}: ${endpoint.summary}`,
+                    description: `${endpoint.summary}. ${endpoint.description}`,
+                    inputSchema: requestSchema(endpoint),
+                },
+            };
+        }),
+    );
+
 export function requestSchema(e: Endpoint) {
     const input =
         e.input === 'text'

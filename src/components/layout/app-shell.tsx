@@ -7,6 +7,7 @@ import { isCollectionId } from '@/features/catalog/collections';
 import { isToolId, type TaskId } from '@/features/json/tasks/registry';
 
 import { Toaster } from '@/components/ui/sonner';
+import { useApplySettings } from '@/features/settings/app-settings';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { startClock } from '@/stores/clock-store';
@@ -44,6 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
         },
     });
+    const pathname = useRouterState({ select: ({ location }) => location.pathname });
+    useApplySettings(pathname);
     const capped = useRouterState({
         select: ({ location }) => isCappedPage(location.pathname.replace(/\/$/, '')),
     });
