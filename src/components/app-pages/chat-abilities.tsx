@@ -1,0 +1,34 @@
+import { InformationCircleIcon } from '@hugeicons/core-free-icons';
+
+import { GuideStep, OverlayCallout, OverlayDialog, OverlayText } from '@/components/ui/overlays';
+
+const ABILITIES = [
+    'Say what to do in your own words, and attach or paste what to work on: photos, PDFs, text or data.',
+    'It picks the DevTools tool that fits by meaning, fills in its settings from your words and runs it. “How it decided” shows why.',
+    'It can chain steps, like removing a background and then adding a border, with progress you can pause or cancel.',
+    'Open any result in its tool beside the chat to change it by hand, or copy and download it.',
+    'Your chats stay in this browser. Pin, rename, share or delete them from the list.',
+];
+
+export function ChatAbilities({ open, onClose }: { open: boolean; onClose: () => void }) {
+    return (
+        <OverlayDialog
+            open={open}
+            onOpenChange={(next) => {
+                if (!next) onClose();
+            }}
+            title="What the chat can do"
+            width={460}
+        >
+            {ABILITIES.map((line, index) => (
+                <GuideStep key={line} number={index + 1}>
+                    {line}
+                </GuideStep>
+            ))}
+            <OverlayCallout icon={InformationCircleIcon}>
+                <OverlayText kind="strong">On this device:</OverlayText> the model and your files
+                stay here. Only web lookups go online.
+            </OverlayCallout>
+        </OverlayDialog>
+    );
+}

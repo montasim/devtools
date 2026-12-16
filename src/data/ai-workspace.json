@@ -1,0 +1,275 @@
+{
+    "img-edit": {
+        "ask": "Blur the face and crop it square for Instagram",
+        "steps": [
+            "Found 1 face and blurred it",
+            "Cropped to 1:1, kept the face centred"
+        ],
+        "tool": "Photo editor",
+        "file": "IMG_0160.png",
+        "title": "Photo editor",
+        "bar": "Ask AI to change this image…"
+    },
+    "img-batch": {
+        "ask": "Make all of these 1200 px wide WebP",
+        "steps": [
+            "Set width 1200 px, height auto",
+            "Output WebP at 82% quality"
+        ],
+        "tool": "Batch resize",
+        "file": "24 images",
+        "title": "Batch resize",
+        "bar": "Ask AI to change these images…"
+    },
+    "pdf-read": {
+        "ask": "Hide every account number in this contract",
+        "steps": [
+            "Found 3 matches on 2 pages",
+            "Marked them; nothing applied yet"
+        ],
+        "tool": "Redact PDF",
+        "file": "contract.pdf",
+        "title": "Redact PDF",
+        "bar": "Ask AI about this PDF…"
+    },
+    "pdf-org": {
+        "ask": "Merge these and drop the blank pages",
+        "steps": [
+            "Merged 3 files, 27 pages",
+            "Found 2 blank pages and selected them for deletion"
+        ],
+        "tool": "Merge PDF",
+        "file": "3 files",
+        "title": "Merge PDF",
+        "bar": "Ask AI about these pages…"
+    },
+    "media-video": {
+        "ask": "Cut the first 12 seconds and the ending after 1:48",
+        "steps": [
+            "Set trim to 0:12 – 1:48",
+            "Length 1:36, ready to export"
+        ],
+        "tool": "Trim video",
+        "file": "interview.mp4",
+        "title": "Trim video",
+        "bar": "Ask AI to edit this video…"
+    },
+    "media-audio": {
+        "ask": "Remove the silence and make it louder",
+        "steps": [
+            "Removed 9 silent gaps (18 s)",
+            "Normalized to −14 LUFS"
+        ],
+        "tool": "Audio trimmer",
+        "file": "voice-note.m4a",
+        "title": "Audio trimmer",
+        "bar": "Ask AI to edit this audio…"
+    },
+    "dev-xform": {
+        "ask": "Why does my API reject this token?",
+        "steps": [
+            "Decoded it: exp passed 9 days ago",
+            "Suggested refreshing it; nothing else is wrong"
+        ],
+        "tool": "JWT decoder",
+        "file": "",
+        "title": "JWT decoder",
+        "bar": "Ask AI about this token…"
+    },
+    "dev-ref": {
+        "ask": "What should my API return when a user hits the rate limit?",
+        "steps": [
+            "Opened 429 Too Many Requests",
+            "Suggested adding a Retry-After header"
+        ],
+        "tool": "HTTP status codes",
+        "file": "",
+        "title": "HTTP status codes",
+        "bar": "Ask AI about these codes…"
+    },
+    "data-table": {
+        "ask": "Remove duplicate orders and fill missing emails with “unknown”",
+        "steps": [
+            "Removed 3 duplicate rows",
+            "Filled 2 missing emails"
+        ],
+        "tool": "CSV cleaner",
+        "file": "orders.csv",
+        "title": "CSV cleaner",
+        "bar": "Ask AI about this data…"
+    },
+    "text-xform": {
+        "ask": "Clean this list and make it Title Case",
+        "steps": [
+            "Added Trim, Remove duplicates, Sort A–Z",
+            "Added Title Case"
+        ],
+        "tool": "Text cleaner",
+        "file": "",
+        "title": "Text cleaner",
+        "bar": "Ask AI about this text…"
+    },
+    "text-doc": {
+        "ask": "Turn these notes into a short changelog",
+        "steps": [
+            "Rewrote as 2 sections",
+            "Kept your links"
+        ],
+        "tool": "Markdown to HTML",
+        "file": "notes.md",
+        "title": "Markdown to HTML",
+        "bar": "Ask AI about this document…"
+    },
+    "text-diff": {
+        "ask": "Summarise what changed",
+        "steps": [
+            "Return window went from 14 to 30 days",
+            "Live chat added"
+        ],
+        "tool": "Text diff",
+        "file": "",
+        "title": "Text diff",
+        "bar": "Ask AI about these changes…"
+    },
+    "design-gen": {
+        "ask": "Make it softer, like Apple’s cards",
+        "steps": [
+            "Raised blur to 40 px, lowered opacity to 12%",
+            "Added a second, tighter layer"
+        ],
+        "tool": "Shadow generator",
+        "file": "",
+        "title": "Shadow generator",
+        "bar": "Ask AI to adjust this…"
+    },
+    "design-check": {
+        "ask": "Find the closest passing text colour",
+        "steps": [
+            "#64748B passes AA at 4.8 : 1"
+        ],
+        "tool": "Contrast checker",
+        "file": "",
+        "title": "Contrast checker",
+        "bar": "Ask AI about these colours…"
+    },
+    "social-design": {
+        "ask": "Make a post announcing our spring sale",
+        "steps": [
+            "Chose Instagram post 1080 × 1080",
+            "Wrote the heading and subline"
+        ],
+        "tool": "Social image maker",
+        "file": "",
+        "title": "Instagram post",
+        "bar": "Ask AI to change this design…"
+    },
+    "social-post": {
+        "ask": "Make this thread punchier",
+        "steps": [
+            "Shortened each post",
+            "Kept 3 posts"
+        ],
+        "tool": "Thread splitter",
+        "file": "",
+        "title": "Thread splitter",
+        "bar": "Ask AI about this post…"
+    },
+    "util-calc": {
+        "ask": "What if I pay it off in 20 years?",
+        "steps": [
+            "Changed term to 20 years",
+            "Monthly 1,863.93, saves 59,078 interest"
+        ],
+        "tool": "Loan calculator",
+        "file": "",
+        "title": "Loan calculator",
+        "bar": "Ask AI about this calculation…"
+    },
+    "files-browse": {
+        "ask": "Pull out only the photos from 2026",
+        "steps": [
+            "Selected 22 JPEG files in photos/2026"
+        ],
+        "tool": "ZIP extractor",
+        "file": "photos.zip",
+        "title": "ZIP extractor",
+        "bar": "Ask AI about these files…"
+    },
+    "files-hex": {
+        "ask": "What kind of file is this?",
+        "steps": [
+            "Signature 7F 45 4C 46: an ELF executable",
+            "64-bit, x86-64"
+        ],
+        "tool": "Hex viewer",
+        "file": "firmware.bin",
+        "title": "Hex viewer",
+        "bar": "Ask AI about this file…"
+    },
+    "sec-gen": {
+        "ask": "Make a passphrase I can type on a phone",
+        "steps": [
+            "Switched to Passphrase, 5 words",
+            "Lowercase, separated by hyphens"
+        ],
+        "tool": "Password generator",
+        "file": "",
+        "title": "Password generator",
+        "bar": "Ask AI…"
+    },
+    "dev-net": {
+        "ask": "Why does /v1/me return 401?",
+        "steps": [
+            "Read the response: the token expired",
+            "Suggested refreshing it; the header is otherwise right"
+        ],
+        "tool": "HTTP client",
+        "file": "",
+        "title": "HTTP client",
+        "bar": "Ask AI about this request…"
+    },
+    "dev-build": {
+        "ask": "Run it at 9 on weekdays, but not on the first of the month",
+        "steps": [
+            "Set 0 9 2-31 * 1-5",
+            "Explained how cron combines day fields"
+        ],
+        "tool": "Cron expression helper",
+        "file": "",
+        "title": "Cron expression helper",
+        "bar": "Ask AI about this schedule…"
+    },
+    "design-diagram": {
+        "ask": "Add a retry step when processing fails",
+        "steps": [
+            "Added Retry after Process",
+            "Linked it back to Process"
+        ],
+        "tool": "Mermaid renderer",
+        "file": "",
+        "title": "Mermaid renderer",
+        "bar": "Ask AI to change this diagram…"
+    },
+    "dev-code": {
+        "ask": "Make the button count down from 10 instead",
+        "steps": [
+            "Started count at 10 and counted down",
+            "Stops at 0"
+        ],
+        "tool": "Code playground",
+        "file": "",
+        "title": "HTML / CSS / JS playground",
+        "bar": "Ask AI about this code…"
+    },
+    "biz-doc": {
+        "ask": "Make an invoice to Acme for 1,200 of design work, 15% tax",
+        "steps": [
+            "Filled Bill to, 1 item and tax",
+            "Total USD 1,380.00"
+        ],
+        "tool": "Invoice generator",
+        "file": "INV-0042",
+        "title": "Invoice generator",
+        "bar": "Ask AI about this invoice…"
+    }
+}

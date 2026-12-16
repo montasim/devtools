@@ -1,0 +1,200 @@
+import { cva, type VariantProps } from 'class-variance-authority';
+import { SCROLL_FADE, useScrollFade } from '@/hooks/use-scroll-fade';
+import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
+
+type Children = { children: ReactNode };
+
+const formPanelVariants = cva('grid min-h-0 content-start overflow-auto bg-card', {
+    variants: {
+        pad: {
+            md: 'gap-3 p-4',
+            document: 'gap-3 px-4 py-3.5',
+            note: 'gap-2.5 p-4',
+            tree: 'gap-1 p-2.5',
+        },
+    },
+    defaultVariants: { pad: 'md' },
+});
+
+function FormPanel({ pad, children }: VariantProps<typeof formPanelVariants> & Children) {
+    const fade = useScrollFade<HTMLDivElement>(pad === 'document');
+    return (
+        <div
+            ref={fade}
+            className={cn(formPanelVariants({ pad }), pad === 'document' && SCROLL_FADE)}
+        >
+            {children}
+        </div>
+    );
+}
+
+function ResultPanel({ children }: Children) {
+    return (
+        <div className="grid min-h-0 min-w-0 flex-1 content-start gap-3.5 overflow-auto bg-card p-[18px]">
+            {children}
+        </div>
+    );
+}
+
+function StackedPanels({ children }: Children) {
+    return <div className="flex min-h-0 flex-1 flex-col overflow-auto *:min-h-fit">{children}</div>;
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <span className="text-muted-foreground">{label}</span>
+            <div className="text-[34px] font-bold tracking-[-0.02em]">{value}</div>
+        </div>
+    );
+}
+
+function StatGrid({ children }: Children) {
+    return <div className="grid grid-cols-2 gap-2.5">{children}</div>;
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="rounded-[10px] bg-secondary px-3 py-2.5">
+            <span className="text-xs text-muted-foreground">{label}</span>
+            <div className="text-xl font-semibold">{value}</div>
+        </div>
+    );
+}
+
+type Part = { label: string; share: number; color: string };
+
+function ShareBar({ parts }: { parts: Part[] }) {
+    return (
+        <div className="grid gap-3.5">
+            <div
+                role="img"
+                aria-label={parts.map((part) => `${part.label} ${part.share}%`).join(', ')}
+                className="flex h-3 overflow-hidden rounded-md"
+            >
+                {parts.map((part) => (
+                    <span
+                        key={part.label}
+                        style={{ width: `${part.share}%`, background: part.color }}
+                    />
+                ))}
+            </div>
+            <div className="flex gap-3.5 text-xs text-muted-foreground">
+                {parts.map((part) => (
+                    <span key={part.label}>
+                        ■ {part.label} {part.share}%
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+const ringVariants = cva('flex aspect-square items-center justify-center rounded-full', {
+    variants: { size: { lg: 'w-[280px]', sm: 'w-[220px]' } },
+    defaultVariants: { size: 'lg' },
+});
+
+function TimerRing({
+    progress,
+    time,
+    label,
+    size,
+}: { progress: number; time: string; label: string } & VariantProps<typeof ringVariants>) {
+    return (
+        <div
+            role="timer"
+            aria-label={`${time}, ${label}`}
+            className={ringVariants({ size })}
+            style={{
+                background: `conic-gradient(var(--primary) 0 ${progress}%, var(--border) 0)`,
+            }}
+        >
+            <div className="flex aspect-square w-[88%] flex-col items-center justify-center rounded-full bg-card">
+                <span className="font-mono text-[44px] leading-[1.75] font-medium">{time}</span>
+                <span className="text-muted-foreground">{label}</span>
+            </div>
+        </div>
+    );
+}
+
+function PreviewTile({ color, label }: { color: string; label: string }) {
+    return (
+        <div
+            role="img"
+            aria-label={label}
+            className="h-[110px] rounded-md"
+            style={{ background: color }}
+        />
+    );
+}
+
+const resultCardVariants = cva(
+    'grid gap-3.5 rounded-[14px] border border-border-strong bg-card p-[18px]',
+    {
+        variants: { size: { md: 'w-[560px] max-w-full', full: 'w-full' } },
+        defaultVariants: { size: 'md' },
+    },
+);
+
+function ResultCard({ size, children }: VariantProps<typeof resultCardVariants> & Children) {
+    return <div className={resultCardVariants({ size })}>{children}</div>;
+}
+
+const secretValueVariants = cva(
+    'font-mono leading-[1.75] tracking-[1px] break-all text-foreground',
+    {
+        variants: { size: { lg: 'text-[24px]', md: 'text-[18px]' } },
+        defaultVariants: { size: 'lg' },
+    },
+);
+
+function SecretValue({ size, children }: VariantProps<typeof secretValueVariants> & Children) {
+    return (
+        <output aria-label="Generated value" className={secretValueVariants({ size })}>
+            {children}
+        </output>
+    );
+}
+
+function Meter({ label, value, percent }: { label: string; value: string; percent: number }) {
+    return (
+        <div className="grid gap-1">
+            <div className="flex justify-between">
+                <span className="text-muted-foreground">{label}</span>
+                <span className="font-semibold text-primary">{value}</span>
+            </div>
+            <div
+                role="meter"
+                aria-label={label}
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-1.5 overflow-hidden rounded-full bg-secondary"
+            >
+                <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+            </div>
+        </div>
+    );
+}
+
+function ControlRow({ children }: Children) {
+    return <div className="flex gap-2">{children}</div>;
+}
+
+export {
+    ControlRow,
+    Figure,
+    FormPanel,
+    Meter,
+    PreviewTile,
+    ResultCard,
+    SecretValue,
+    ResultPanel,
+    ShareBar,
+    StackedPanels,
+    Stat,
+    StatGrid,
+    TimerRing,
+};

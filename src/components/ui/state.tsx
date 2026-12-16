@@ -1,0 +1,107 @@
+import {
+    Alert02Icon,
+    AlertCircleIcon,
+    Cancel01Icon,
+    Link01Icon,
+    Upload04Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
+
+function DropZone({
+    icon,
+    title,
+    detail,
+    action,
+    kind = 'file',
+    onChoose,
+}: {
+    icon: IconSvgElement;
+    title: string;
+    detail: string;
+    action: string;
+    kind?: 'file' | 'permission';
+    onChoose?: () => unknown;
+}) {
+    return (
+        <div className="flex min-h-0 flex-1 overflow-auto bg-canvas">
+            <div className="m-auto grid w-[min(460px,86%)] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
+                <HugeiconsIcon icon={icon} className="size-[30px] text-primary" />
+                <span className="text-lg font-semibold text-foreground">{title}</span>
+                <p className="m-0 text-sm text-muted-foreground">{detail}</p>
+                <Button variant="primary" onClick={() => void onChoose?.()}>
+                    {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
+                    {action}
+                </Button>
+                {kind === 'file' ? (
+                    <p className="m-0 text-sm text-muted-foreground">or paste with Ctrl+V</p>
+                ) : null}
+            </div>
+        </div>
+    );
+}
+
+const noticeVariants = cva(
+    'mx-3 mt-2.5 flex flex-none items-start gap-2.5 rounded-[10px] border px-3 py-2.5 text-sm [&>svg]:mt-px [&>svg]:size-[18px] [&>svg]:flex-none [&>[data-size=bare]]:mt-px [&>[data-size=bare]]:size-[18px] [&>[data-size=bare]>svg]:size-[18px]',
+    {
+        variants: {
+            tone: {
+                error: 'border-destructive/30 bg-destructive-soft text-destructive',
+                warning: 'border-warning/30 bg-warning-soft text-warning',
+                info: 'border-border bg-secondary text-muted-foreground',
+            },
+        },
+        defaultVariants: { tone: 'info' },
+    },
+);
+
+const NOTICE_ICONS = { error: AlertCircleIcon, warning: Alert02Icon, info: Link01Icon };
+
+function Notice({
+    tone = 'info',
+    title,
+    detail,
+    action,
+    onAction,
+    onDismiss,
+}: VariantProps<typeof noticeVariants> & {
+    title: string;
+    detail: string;
+    action?: string;
+    onAction?: () => void;
+    onDismiss?: () => void;
+}) {
+    return (
+        <div role={tone === 'error' ? 'alert' : 'status'} className={noticeVariants({ tone })}>
+            <HugeiconsIcon icon={NOTICE_ICONS[tone ?? 'info']} />
+            <div className="grid flex-1 gap-0.5">
+                <b className="font-semibold text-inherit">{title}</b>
+                <span>{detail}</span>
+            </div>
+            {action ? (
+                <Button size="sm" onClick={onAction}>
+                    {action}
+                </Button>
+            ) : null}
+            {onDismiss ? (
+                <Button variant="ghost" size="bare" aria-label="Dismiss" onClick={onDismiss}>
+                    <HugeiconsIcon icon={Cancel01Icon} />
+                </Button>
+            ) : null}
+        </div>
+    );
+}
+
+function NoticeLayout({ notice, children }: { notice: ReactNode; children: ReactNode }) {
+    return (
+        <div className="flex min-h-0 flex-1 flex-col bg-canvas">
+            {notice}
+            <div className="mt-2.5 flex min-h-0 flex-1 flex-col">{children}</div>
+        </div>
+    );
+}
+
+export { DropZone, Notice, NoticeLayout };

@@ -1,0 +1,645 @@
+import {
+    Add01Icon,
+    ArrowRight01Icon,
+    ArrowUp02Icon,
+    Mic01Icon,
+    Copy01Icon,
+    MoreHorizontalIcon,
+    PinIcon,
+    Search01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+
+type Children = { children?: ReactNode };
+
+const chatLayoutVariants = cva('min-w-0', {
+    variants: {
+        kind: {
+            page: 'flex min-h-0 flex-1 flex-col overflow-hidden bg-card',
+            split: 'flex min-h-0 flex-1',
+            main: 'flex min-w-0 flex-1 flex-col',
+            'side-chat': 'flex min-h-0 w-[380px] flex-none flex-col border-r border-border',
+            messages:
+                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-[max(14px,calc((100%-720px)/2))] py-4',
+            'messages-phone':
+                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-3 py-4',
+            empty: 'flex flex-1 flex-col items-center justify-center gap-3 p-5',
+            starters: 'grid w-[min(460px,100%)] gap-1.5',
+            loading: 'grid gap-3 p-5',
+            row: 'flex items-center gap-2',
+            'row-wide': 'flex items-center gap-2.5',
+            actions: 'flex flex-wrap gap-2',
+            thumbs: 'flex gap-2',
+            detail: 'grid flex-1 gap-0.5',
+        },
+    },
+    defaultVariants: { kind: 'row' },
+});
+
+const NEAR_BOTTOM = 80;
+
+function followNewest(node: HTMLDivElement | null) {
+    if (!node) return;
+    let pinned = true;
+    const toBottom = () => {
+        if (pinned) node.scrollTop = node.scrollHeight;
+    };
+    const onScroll = () => {
+        pinned = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM;
+    };
+    const observer = new ResizeObserver(toBottom);
+    for (const child of node.children) observer.observe(child);
+    const mutations = new MutationObserver(() => {
+        for (const child of node.children) observer.observe(child);
+        toBottom();
+    });
+    mutations.observe(node, { childList: true });
+    node.addEventListener('scroll', onScroll, { passive: true });
+    toBottom();
+    return () => {
+        observer.disconnect();
+        mutations.disconnect();
+        node.removeEventListener('scroll', onScroll);
+    };
+}
+
+function ChatLayout({ kind, children }: VariantProps<typeof chatLayoutVariants> & Children) {
+    const follows = kind === 'messages' || kind === 'messages-phone';
+    return (
+        <div ref={follows ? followNewest : undefined} className={chatLayoutVariants({ kind })}>
+            {children}
+        </div>
+    );
+}
+
+const chatTextVariants = cva('min-w-0', {
+    variants: {
+        kind: {
+            plain: '',
+            strong: 'font-semibold',
+            muted: 'text-muted-foreground',
+            'muted-xs': 'text-xs text-muted-foreground',
+            'muted-sm': 'text-sm text-muted-foreground',
+            hero: 'text-[22px] font-semibold',
+            spacer: 'flex-1',
+            brand: 'inline-flex text-primary [&>svg]:size-[17px] [&>svg]:flex-none',
+        },
+    },
+    defaultVariants: { kind: 'plain' },
+});
+
+function ChatText({ kind, children }: VariantProps<typeof chatTextVariants> & Children) {
+    return <span className={chatTextVariants({ kind })}>{children}</span>;
+}
+
+function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {
+    return (
+        <nav
+            aria-label="Chats"
+            className="flex w-[260px] flex-none flex-col overflow-hidden border-r border-border bg-background"
+        >
+            {children}
+            <span className="flex-1" />
+            {footer ? (
+                <div className="flex-none border-t border-border px-3.5 py-2.5 text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
+                    {footer}
+                </div>
+            ) : null}
+        </nav>
+    );
+}
+
+function ChatHistoryActions({ children }: Children) {
+    return <div className="flex gap-2 p-2.5 [&>*:first-child]:flex-1">{children}</div>;
+}
+
+const chatHistoryLabelVariants = cva(
+    'flex-none text-2xs font-semibold tracking-[.05em] text-muted-foreground uppercase [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]',
+    {
+        variants: { first: { true: 'px-3.5 py-1', false: 'px-3.5 pt-2.5 pb-1' } },
+        defaultVariants: { first: false },
+    },
+);
+
+function ChatHistoryLabel({
+    icon,
+    first,
+    children,
+}: { icon?: IconSvgElement } & VariantProps<typeof chatHistoryLabelVariants> & Children) {
+    return (
+        <div className={chatHistoryLabelVariants({ first })}>
+            {icon ? (
+                <>
+                    <HugeiconsIcon icon={icon} />{' '}
+                </>
+            ) : null}
+            {children}
+        </div>
+    );
+}
+
+function ChatHistoryItem({
+    current,
+    pinned,
+    onSelect,
+    onPin,
+    menu = [],
+    children,
+}: {
+    current?: boolean;
+    pinned?: boolean;
+    onSelect?: () => void;
+    onPin?: () => void;
+    menu?: { label: string; danger?: boolean; onSelect: () => void }[];
+    children: string;
+}) {
+    return (
+        <div
+            className={cn(
+                'group/chat mx-1.5 flex min-h-8 flex-none items-center gap-0.5 overflow-hidden rounded-lg pr-1 hover:bg-secondary',
+                current && 'bg-primary-soft font-semibold text-primary-text hover:bg-primary-soft',
+            )}
+        >
+            <button
+                type="button"
+                aria-current={current ? 'page' : undefined}
+                onClick={onSelect}
+                title={children}
+                className="min-w-0 flex-1 cursor-pointer self-stretch truncate rounded-lg px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+                {children}
+            </button>
+            {onPin ? (
+                <button
+                    type="button"
+                    aria-label={pinned ? `Unpin ${children}` : `Pin ${children}`}
+                    aria-pressed={pinned}
+                    onClick={onPin}
+                    className={cn(
+                        'grid size-6 flex-none cursor-pointer place-items-center rounded-md text-muted-foreground opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 hover:bg-card hover:text-foreground focus-visible:opacity-100 aria-pressed:text-primary-text [&>svg]:size-[15px]',
+                        current && 'opacity-100',
+                    )}
+                >
+                    <HugeiconsIcon icon={PinIcon} fill={pinned ? 'currentColor' : 'none'} />
+                </button>
+            ) : null}
+            {menu.length > 0 ? (
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        aria-label={`More for ${children}`}
+                        className={cn(
+                            'grid size-6 flex-none cursor-pointer place-items-center rounded-md text-muted-foreground opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 hover:bg-card hover:text-foreground focus-visible:opacity-100 aria-expanded:opacity-100 [&>svg]:size-[15px]',
+                            current && 'opacity-100',
+                        )}
+                    >
+                        <HugeiconsIcon icon={MoreHorizontalIcon} />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" fit>
+                        {menu.map((item) => (
+                            <DropdownMenuItem
+                                key={item.label}
+                                variant={item.danger ? 'destructive' : 'default'}
+                                onSelect={item.onSelect}
+                            >
+                                {item.label}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ) : null}
+        </div>
+    );
+}
+
+function ChatHistorySearch({
+    value,
+    onValueChange,
+    onClose,
+}: {
+    value: string;
+    onValueChange: (value: string) => void;
+    onClose: () => void;
+}) {
+    return (
+        <label className="mx-2.5 mb-1.5 flex h-8 flex-none items-center gap-2 rounded-lg border border-border-strong bg-card px-2.5 text-muted-foreground focus-within:border-primary focus-within:ring-3 focus-within:ring-primary-soft motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 [&>svg]:size-[17px] [&>svg]:flex-none">
+            <HugeiconsIcon icon={Search01Icon} />
+            <input
+                type="search"
+                aria-label="Search chats"
+                placeholder="Search chats"
+                value={value}
+                onChange={(event) => onValueChange(event.target.value)}
+                onKeyDown={(event) => {
+                    if (event.key === 'Escape') onClose();
+                }}
+                className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+            />
+        </label>
+    );
+}
+
+function ChatHistoryNote({ children }: Children) {
+    return <div className="px-3.5 py-3 text-muted-foreground">{children}</div>;
+}
+
+function ChatHeader({ children }: Children) {
+    return (
+        <header className="flex h-12 flex-none items-center gap-2 border-b border-border px-3 whitespace-nowrap [&>[data-slot=button]]:shrink">
+            {children}
+        </header>
+    );
+}
+
+const chatTitleVariants = cva('min-w-0 text-md font-semibold', {
+    variants: {
+        overflow: { visible: '', ellipsis: 'truncate' },
+    },
+    defaultVariants: { overflow: 'visible' },
+});
+
+function ChatTitle({ overflow, children }: VariantProps<typeof chatTitleVariants> & Children) {
+    return <h1 className={chatTitleVariants({ overflow })}>{children}</h1>;
+}
+
+function ChatBubble({ text, time, children }: { text: string; time?: string } & Children) {
+    const [feedback, setFeedback] = useState('');
+    async function copyMessage() {
+        try {
+            await navigator.clipboard.writeText(text);
+            setFeedback('Copied');
+        } catch {
+            setFeedback('Copy failed');
+        }
+    }
+    const copy = (
+        <Button
+            size="mini"
+            variant="ghost"
+            aria-label="Copy message"
+            title="Copy message"
+            onClick={copyMessage}
+        >
+            <HugeiconsIcon icon={Copy01Icon} />
+        </Button>
+    );
+    const status = (
+        <span role="status" className="text-xs text-muted-foreground">
+            {feedback}
+        </span>
+    );
+    return (
+        <div className="grid justify-items-end gap-1">
+            <div className="max-w-[78%] rounded-xl bg-primary-soft px-3 py-[9px] text-primary-text">
+                {text}
+                {children}
+            </div>
+            <div className="flex items-center gap-1 text-muted-foreground">
+                {status}
+                {time ? <ChatTime>{time}</ChatTime> : null}
+                {copy}
+            </div>
+        </div>
+    );
+}
+
+function ChatTime({ children }: Children) {
+    return <span className="px-1 text-xs text-muted-foreground tabular-nums">{children}</span>;
+}
+
+function ChatFileChip({
+    icon,
+    spaced,
+    children,
+}: { icon: IconSvgElement; spaced?: boolean } & Children) {
+    return (
+        <span
+            className={cn(
+                'inline-flex h-[26px] flex-none items-center gap-[5px] rounded-[7px] bg-secondary px-2 text-xs [&>svg]:size-[17px]',
+                spaced && 'ml-2',
+            )}
+        >
+            <HugeiconsIcon icon={icon} />
+            {children}
+        </span>
+    );
+}
+
+function ChatCard({ children }: Children) {
+    return (
+        <div className="grid gap-2.5 rounded-xl border border-border bg-card p-3">{children}</div>
+    );
+}
+
+function ChatThumb({ label }: { label: string }) {
+    return (
+        <span
+            role="img"
+            aria-label={label}
+            className="size-[72px] rounded-lg border border-border bg-[repeating-conic-gradient(var(--secondary)_0_25%,var(--card)_0_50%)] bg-size-[12px_12px]"
+        />
+    );
+}
+
+function ChatSkeleton({ width, height }: { width: string; height: number }) {
+    return (
+        <span
+            aria-hidden
+            className="block flex-none rounded-md bg-[linear-gradient(90deg,var(--border),color-mix(in_srgb,var(--border-strong)_70%,var(--border))_50%,var(--border))]"
+            style={{ width, height }}
+        />
+    );
+}
+
+function ChatStarter({ children }: Children) {
+    return (
+        <button
+            type="button"
+            className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap"
+        >
+            {children}
+        </button>
+    );
+}
+
+const chatComposerVariants = cva('flex-none', {
+    variants: {
+        width: {
+            centered: 'px-[max(16px,calc((100%-720px)/2))] py-2.5',
+            phone: 'p-2.5',
+        },
+    },
+    defaultVariants: { width: 'centered' },
+});
+
+function ChatComposer({
+    placeholder,
+    attachment,
+    note,
+    width,
+}: {
+    placeholder: string;
+    attachment?: ReactNode;
+    note?: ReactNode;
+} & VariantProps<typeof chatComposerVariants>) {
+    return (
+        <div className={chatComposerVariants({ width })}>
+            <div className="grid gap-1.5 rounded-[20px] border border-border-strong bg-card px-3 pt-3 pb-2 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)] focus-within:border-muted-foreground/50">
+                {attachment ? <div className="flex flex-wrap gap-2">{attachment}</div> : null}
+                <textarea
+                    aria-label="Message"
+                    rows={1}
+                    placeholder={placeholder}
+                    className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-muted-foreground"
+                />
+                <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon-sm" aria-label="Add files">
+                        <HugeiconsIcon icon={Add01Icon} />
+                    </Button>
+                    <span className="flex-1" />
+                    <Button variant="ghost" size="icon-sm" aria-label="Speak instead">
+                        <HugeiconsIcon icon={Mic01Icon} />
+                    </Button>
+                    <Button variant="primary" size="icon-sm" aria-label="Send">
+                        <HugeiconsIcon icon={ArrowUp02Icon} />
+                    </Button>
+                </div>
+            </div>
+            {note ? (
+                <div className="mt-[5px] text-center text-[11.5px] text-muted-foreground">
+                    {note}
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function ChatNoteLink({ onClick, children }: { onClick?: () => void } & Children) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className="tap-area cursor-pointer underline underline-offset-2 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-primary"
+        >
+            {children}
+        </button>
+    );
+}
+
+const chatThinkVariants = cva('overflow-hidden rounded-xl border border-border bg-card text-base', {
+    variants: {
+        open: { true: '[&>:first-child]:border-b [&>:first-child]:border-border' },
+    },
+});
+
+const THINK_HEAD =
+    'flex min-h-10 w-full items-center gap-2 px-3 text-left [&>svg]:size-[17px] [&>svg:first-child]:text-primary';
+
+function ChatThink({
+    open,
+    header,
+    footer,
+    onToggle,
+    children,
+}: VariantProps<typeof chatThinkVariants> & {
+    header: ReactNode;
+    footer?: ReactNode;
+    onToggle?: () => void;
+} & Children) {
+    return (
+        <section aria-label="How it decided" className={chatThinkVariants({ open })}>
+            {onToggle ? (
+                <button
+                    type="button"
+                    aria-expanded={!!open}
+                    onClick={onToggle}
+                    className={cn(THINK_HEAD, 'cursor-pointer hover:bg-secondary/60')}
+                >
+                    {header}
+                </button>
+            ) : (
+                <div className={THINK_HEAD}>{header}</div>
+            )}
+            {open ? <ol className="relative grid px-3 pt-3 pb-1">{children}</ol> : null}
+            {footer ? (
+                <div className="flex items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground [&>svg]:size-[17px]">
+                    {footer}
+                </div>
+            ) : null}
+        </section>
+    );
+}
+
+function ChatThinkSpinner() {
+    return (
+        <span
+            aria-hidden
+            className="size-3.5 flex-none rounded-full bg-[conic-gradient(var(--primary),transparent)] motion-safe:animate-spin"
+        />
+    );
+}
+
+function ChatShimmer({ children }: Children) {
+    return (
+        <span className="bg-[linear-gradient(90deg,var(--muted-foreground)_30%,var(--foreground)_50%,var(--muted-foreground)_70%)] bg-size-[200%_100%] bg-clip-text text-transparent motion-safe:animate-work-sheen">
+            {children}
+        </span>
+    );
+}
+
+function ChatStep({
+    icon,
+    title,
+    working,
+    children,
+}: { icon: IconSvgElement; title: string; working?: boolean } & Children) {
+    return (
+        <li className="group/step relative flex gap-3 pb-3.5 not-last:before:absolute not-last:before:top-6 not-last:before:bottom-0 not-last:before:left-[11px] not-last:before:w-0.5 not-last:before:bg-border">
+            <span className="grid size-6 flex-none place-items-center rounded-full bg-secondary text-muted-foreground group-last/step:bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] group-last/step:text-primary [&>svg]:size-3.5">
+                {working ? (
+                    <span className="block size-3 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+                ) : (
+                    <HugeiconsIcon icon={icon} />
+                )}
+            </span>
+            <div className="grid min-w-0 flex-1 gap-1.5 pt-[3px]">
+                <b className="font-semibold">{title}</b>
+                {children ? (
+                    <div className="grid gap-1.5 leading-normal text-muted-foreground">
+                        {children}
+                    </div>
+                ) : null}
+            </div>
+        </li>
+    );
+}
+
+function ChatScore({
+    name,
+    score,
+    example,
+    best,
+}: {
+    name: string;
+    score: number;
+    example?: string;
+    best?: boolean;
+}) {
+    return (
+        <>
+            <div className="grid grid-cols-[minmax(0,42%)_1fr_36px] items-center gap-2.5 text-foreground">
+                <span className="truncate">{name}</span>
+                <span className="h-1.5 overflow-hidden rounded-[3px] bg-secondary">
+                    <span
+                        className={cn(
+                            'block h-full rounded-[3px]',
+                            best
+                                ? 'bg-primary'
+                                : 'bg-[color-mix(in_srgb,var(--muted-foreground)_45%,transparent)]',
+                        )}
+                        style={{ width: `${Math.round(score * 100)}%` }}
+                    />
+                </span>
+                <b className="text-right font-mono text-xs font-normal">{score.toFixed(2)}</b>
+            </div>
+            {example ? (
+                <span className="-mt-0.5 mb-1 text-xs leading-normal text-muted-foreground">
+                    closest example: “{example}”
+                </span>
+            ) : null}
+        </>
+    );
+}
+
+function ChatSetting({
+    words,
+    arrow,
+    children,
+}: { words: string; arrow: IconSvgElement } & Children) {
+    return (
+        <span className="flex flex-wrap items-center gap-2 text-foreground [&>svg]:size-[17px]">
+            <span className="rounded-[5px] bg-secondary px-1.5 py-0.5 font-mono text-xs leading-normal">
+                {words}
+            </span>
+            <HugeiconsIcon icon={arrow} />
+            {children}
+        </span>
+    );
+}
+
+function ChatToolIcon({ icon, hue }: { icon: IconSvgElement; hue: string }) {
+    return (
+        <span
+            style={{ '--hue': hue } as CSSProperties}
+            className="grid size-[34px] flex-none place-items-center rounded-[10px] bg-[linear-gradient(145deg,color-mix(in_srgb,var(--hue)_78%,#fff),var(--hue))] text-white shadow-[0_6px_14px_-6px_var(--hue),inset_0_1px_0_rgb(255_255_255/0.35)] [&>svg]:size-[52%]"
+        >
+            <HugeiconsIcon icon={icon} />
+        </span>
+    );
+}
+
+function ChatChoice({
+    title,
+    detail,
+    current,
+}: {
+    title: string;
+    detail: string;
+    current?: boolean;
+}) {
+    return (
+        <button
+            type="button"
+            className={cn(
+                'flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 py-2.5 text-left [&>svg]:size-[17px]',
+                current && 'border-primary bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]',
+            )}
+        >
+            <span className="grid flex-1 gap-0.5">
+                <b className="font-semibold">{title}</b>
+                <span className="text-sm text-muted-foreground">{detail}</span>
+            </span>
+            <HugeiconsIcon icon={ArrowRight01Icon} />
+        </button>
+    );
+}
+
+export {
+    ChatHistorySearch,
+    ChatTime,
+    ChatBubble,
+    ChatCard,
+    ChatChoice,
+    ChatComposer,
+    ChatFileChip,
+    ChatHeader,
+    ChatHistory,
+    ChatHistoryActions,
+    ChatHistoryItem,
+    ChatHistoryLabel,
+    ChatHistoryNote,
+    ChatLayout,
+    ChatNoteLink,
+    ChatScore,
+    ChatSetting,
+    ChatShimmer,
+    ChatSkeleton,
+    ChatStarter,
+    ChatStep,
+    ChatText,
+    ChatThink,
+    ChatThinkSpinner,
+    ChatThumb,
+    ChatTitle,
+    ChatToolIcon,
+};

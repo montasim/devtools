@@ -1,0 +1,18 @@
+import { HeadContent, Scripts } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+export function Document({ children }: Readonly<{ children: ReactNode }>) {
+    return (
+        <html lang="en" suppressHydrationWarning>
+            <head>
+                <HeadContent />
+            </head>
+            <body>
+                <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+                <Scripts />
+            </body>
+        </html>
+    );
+}

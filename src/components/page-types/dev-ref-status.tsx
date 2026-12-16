@@ -1,0 +1,24 @@
+import { StatusNote } from '@/components/ui/code';
+import { BarSpacer } from '@/components/ui/workspace';
+import { useRefRows } from '@/hooks/use-ref-rows';
+
+export function DevRefStatus({
+    rows: all,
+    total,
+    noun,
+}: {
+    rows: [string, string, string][];
+    total: number;
+    noun: string;
+}) {
+    const { rows, filter } = useRefRows(all);
+    return (
+        <>
+            <StatusNote>
+                {`${rows.length} of ${total.toLocaleString('en')} ${noun}${filter && filter !== 'all' ? ` · ${filter}` : ''}`}
+            </StatusNote>
+            <BarSpacer />
+            <StatusNote>Pick a row to see its details</StatusNote>
+        </>
+    );
+}

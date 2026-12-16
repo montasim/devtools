@@ -1,0 +1,304 @@
+import {
+    ArrowLeft01Icon,
+    BookOpen01Icon,
+    Cancel01Icon,
+    GameController01Icon,
+    Link01Icon,
+    LaptopIcon,
+    Moon02Icon,
+    Plug01Icon,
+    Search01Icon,
+    Settings02Icon,
+    Share08Icon,
+    LayoutLeftIcon,
+    SparklesIcon,
+    StarIcon,
+    Sun03Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+    Logo,
+    SearchTrigger,
+    Sidebar,
+    SidebarBody,
+    SidebarDivider,
+    SidebarFooter,
+    SidebarGroupHeading,
+    SidebarHeader,
+    SidebarItem,
+    SidebarLabel,
+    SidebarScroll,
+    SidebarSection,
+} from '@/components/ui/sidebar';
+import { SupportMenu } from '@/components/shell/support-menu';
+import { BarSpacer } from '@/components/ui/workspace';
+import type { Theme } from '@/hooks/use-theme';
+import { useFavourites } from '@/hooks/use-favourites';
+import { GROUPS, TOOL_TOTAL, findTool, groupIcon, toolCount } from '@/lib/catalog';
+
+const PAGES = [
+    { label: 'AI workspace', icon: SparklesIcon },
+    { label: 'Library', icon: BookOpen01Icon },
+    { label: 'Share', icon: Share08Icon },
+    { label: 'URL shortener', icon: Link01Icon },
+    { label: 'MCP', icon: Plug01Icon },
+    { label: 'Games', icon: GameController01Icon },
+];
+
+const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };
+
+const TOOLS_SHOWN = 6;
+
+type AppSidebarProps = {
+    searchKeys: string;
+    mode: 'open' | 'rail' | 'drawer';
+    groupId?: string;
+    toolId?: string;
+    page?: string;
+    level: 'home' | 'group';
+    theme: Theme;
+    onLevel: (level: 'home' | 'group', groupId?: string) => void;
+    onTool: (toolId: string, groupId: string) => void;
+    onSearch: () => void;
+    onToggle?: () => void;
+    onClose?: () => void;
+    onTheme: () => void;
+    onPage: (label: string) => void;
+    favouritesOpen: boolean;
+    onFavourites: (open: boolean) => void;
+};
+
+export function AppSidebar({
+    searchKeys,
+    mode,
+    groupId,
+    toolId,
+    page,
+    level,
+    theme,
+    onLevel,
+    onTool,
+    onSearch,
+    onToggle,
+    onClose,
+    onTheme,
+    onPage,
+    favouritesOpen: showFavourites,
+    onFavourites,
+}: AppSidebarProps) {
+    const rail = mode === 'rail';
+    const navigate = useNavigate();
+    const onFavouritesPage = useParams({ strict: false }).groupId === 'favourites';
+    const [expanded, setExpanded] = useState<string[]>([]);
+    const favourites = useFavourites().ids.flatMap((id) => findTool(id) ?? []);
+    const activePage = page;
+    const group = GROUPS.find((item) => item.id === groupId);
+    const showGroup = !rail && level === 'group' && group;
+    return (
+        <Sidebar label="Main" mode={mode}>
+            <SidebarHeader mode={mode}>
+                <Logo showName={!rail} onClick={onClose} />
+                {rail ? null : <BarSpacer />}
+                {mode === 'drawer' ? (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Close the menu"
+                        onClick={onClose}
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                    </Button>
+                ) : (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={rail ? 'Expand the sidebar' : 'Collapse the sidebar'}
+                        onClick={onToggle}
+                    >
+                        <HugeiconsIcon icon={LayoutLeftIcon} />
+                    </Button>
+                )}
+            </SidebarHeader>
+            <SidebarBody scroll={!showGroup}>
+                {rail ? (
+                    <SidebarItem icon={Search01Icon} label="Search" compact onClick={onSearch} />
+                ) : (
+                    <SearchTrigger
+                        placement="sidebar"
+                        label="Search everything"
+                        shortcut={searchKeys}
+                        onClick={onSearch}
+                    />
+                )}
+                {showGroup ? (
+                    <>
+                        <SidebarItem
+                            icon={ArrowLeft01Icon}
+                            label="All tools"
+                            tone="muted"
+                            onClick={() => onLevel('home')}
+                        />
+                        <SidebarGroupHeading
+                            icon={groupIcon(group.id)}
+                            label={group.label}
+                            count={toolCount(group)}
+                        />
+                        <SidebarScroll label={`${group.label} tools`}>
+                            {group.sections.map((section) => {
+                                const key = `${group.id}:${section.pageType}`;
+                                const open = expanded.includes(key);
+                                const current = section.tools.find((tool) => tool.id === toolId);
+                                const first = section.tools.slice(0, TOOLS_SHOWN);
+                                const shown = open
+                                    ? section.tools
+                                    : current && !first.includes(current)
+                                      ? [...first.slice(0, TOOLS_SHOWN - 1), current]
+                                      : first;
+                                const more = section.tools.length - shown.length;
+                                return (
+                                    <SidebarSection key={section.pageType}>
+                                        <SidebarLabel>
+                                            {section.name} · {section.tools.length}
+                                        </SidebarLabel>
+                                        {shown.map((tool) => (
+                                            <SidebarItem
+                                                key={tool.id}
+                                                toolId={tool.id}
+                                                label={tool.name}
+                                                indent
+                                                state={tool.id === toolId ? 'current' : 'default'}
+                                                onClick={() => onTool(tool.id, group.id)}
+                                            />
+                                        ))}
+                                        {more > 0 || open ? (
+                                            <SidebarItem
+                                                indent
+                                                tone="muted"
+                                                label={open ? 'Show fewer' : `${more} more`}
+                                                onClick={() =>
+                                                    setExpanded(
+                                                        open
+                                                            ? expanded.filter(
+                                                                  (item) => item !== key,
+                                                              )
+                                                            : [...expanded, key],
+                                                    )
+                                                }
+                                            />
+                                        ) : null}
+                                    </SidebarSection>
+                                );
+                            })}
+                        </SidebarScroll>
+                    </>
+                ) : (
+                    <>
+                        {PAGES.map((page) => (
+                            <SidebarItem
+                                key={page.label}
+                                icon={page.icon}
+                                label={page.label}
+                                compact={rail}
+                                state={page.label === activePage ? 'current' : 'default'}
+                                onClick={() => onPage(page.label)}
+                            />
+                        ))}
+                        {rail ? (
+                            <SidebarDivider />
+                        ) : (
+                            <SidebarLabel count={TOOL_TOTAL}>Tools</SidebarLabel>
+                        )}
+                        <SidebarItem
+                            icon={StarIcon}
+                            label="Favourites"
+                            count={favourites.length}
+                            chevron
+                            open={showFavourites}
+                            compact={rail}
+                            state={
+                                (showFavourites && !rail) || (rail && onFavouritesPage)
+                                    ? 'inside'
+                                    : 'default'
+                            }
+                            onClick={() => {
+                                if (rail)
+                                    void navigate({
+                                        to: '/browse/$groupId',
+                                        params: { groupId: 'favourites' },
+                                    });
+                                else onFavourites(!showFavourites);
+                            }}
+                        />
+                        {showFavourites && !rail ? (
+                            favourites.length === 0 ? (
+                                <SidebarItem
+                                    indent
+                                    tone="muted"
+                                    label="Star a tool to add it here"
+                                />
+                            ) : (
+                                favourites.map((hit) => (
+                                    <SidebarItem
+                                        key={hit.tool.id}
+                                        toolId={hit.tool.id}
+                                        label={hit.tool.name}
+                                        indent
+                                        state={hit.tool.id === toolId ? 'current' : 'default'}
+                                        onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                    />
+                                ))
+                            )
+                        ) : null}
+                        {GROUPS.map((item) => (
+                            <SidebarItem
+                                key={item.id}
+                                icon={groupIcon(item.id)}
+                                label={item.label}
+                                count={toolCount(item)}
+                                chevron
+                                compact={rail}
+                                state={
+                                    activePage === undefined && item.id === groupId
+                                        ? 'inside'
+                                        : 'default'
+                                }
+                                onClick={() => {
+                                    if (rail)
+                                        void navigate({
+                                            to: '/browse/$groupId',
+                                            params: { groupId: item.id },
+                                        });
+                                    else onLevel('group', item.id);
+                                }}
+                            />
+                        ))}
+                    </>
+                )}
+            </SidebarBody>
+            <SidebarFooter mode={mode}>
+                <SupportMenu rail={rail} />
+                {rail ? null : <BarSpacer />}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Theme: ${theme}. Switch to the next one`}
+                    onClick={onTheme}
+                >
+                    <HugeiconsIcon icon={THEME_ICONS[theme]} />
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Settings"
+                    onClick={() => onPage('Settings')}
+                >
+                    <HugeiconsIcon icon={Settings02Icon} />
+                </Button>
+            </SidebarFooter>
+        </Sidebar>
+    );
+}

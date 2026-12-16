@@ -1,0 +1,750 @@
+import { SparklesIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { ArtStage } from '@/components/ui/tool-art';
+import { cn } from '@/lib/utils';
+import type { CSSProperties, ReactNode, Ref } from 'react';
+
+type Children = { children: ReactNode };
+type Press = { onClick?: () => void };
+
+const hueStyle = (hue: string) => ({ '--h': hue }) as CSSProperties;
+
+function LauncherBody({
+    children,
+    scrollable,
+    ref,
+}: Children & { scrollable?: boolean; ref?: Ref<HTMLDivElement> }) {
+    return (
+        <div
+            ref={ref}
+            className={cn(
+                'flex min-h-0 flex-1 flex-col bg-card text-base text-foreground',
+                scrollable ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden',
+            )}
+        >
+            {children}
+        </div>
+    );
+}
+
+const homeColumnVariants = cva(
+    'mx-auto flex w-full flex-none flex-col gap-3.5 pb-6 [&>*]:flex-none',
+    {
+        variants: {
+            large: {
+                false: 'max-w-[1180px] px-7',
+                true: 'max-w-[1560px] px-10',
+            },
+        },
+        defaultVariants: { large: false },
+    },
+);
+
+function HomeColumn({ large, children }: VariantProps<typeof homeColumnVariants> & Children) {
+    return <div className={homeColumnVariants({ large })}>{children}</div>;
+}
+
+function HomeHero({ children }: Children) {
+    return (
+        <div className="relative isolate -mx-7 grid justify-items-center gap-4 overflow-hidden px-6 pt-10 pb-7 text-center before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[image:radial-gradient(60%_90%_at_50%_0%,light-dark(rgb(33_128_79/.16),rgb(76_184_128/.13)),transparent_70%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-[image:radial-gradient(var(--border-strong)_1px,transparent_1.25px)] after:[mask-image:radial-gradient(55%_80%_at_50%_25%,#000,transparent)] after:bg-size-[20px_20px] after:opacity-70 after:content-['']">
+            {children}
+        </div>
+    );
+}
+
+function HeroBadge({ icon, children }: { icon: IconSvgElement } & Children) {
+    return (
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[color:color-mix(in_oklab,var(--primary)_30%,transparent)] bg-[color:color-mix(in_oklab,var(--primary-soft)_85%,transparent)] px-3 text-xs font-medium text-primary-text backdrop-blur-[6px]">
+            <HugeiconsIcon icon={icon} className="size-[15px] flex-none text-primary" />
+            {children}
+        </span>
+    );
+}
+
+const heroTitleVariants = cva(
+    'bg-[image:linear-gradient(180deg,var(--foreground),light-dark(#3b4a42,#b9c7bf))] bg-clip-text leading-[1.1] tracking-[-.035em] text-transparent',
+    {
+        variants: {
+            size: {
+                default: 'mb-2 text-[40px] font-bold text-balance',
+                compact: '-mx-1.5 mb-1 text-[27px] font-semibold text-balance',
+            },
+        },
+        defaultVariants: { size: 'default' },
+    },
+);
+
+function HeroTitle({ size, children }: VariantProps<typeof heroTitleVariants> & Children) {
+    return <h1 className={heroTitleVariants({ size })}>{children}</h1>;
+}
+
+function CommandBar({
+    microphone,
+    icon,
+    placeholder,
+    shortcut,
+    onClick,
+    onAsk,
+}: {
+    icon: IconSvgElement;
+    placeholder: string;
+    microphone?: ReactNode;
+    shortcut?: string;
+    onClick?: () => void;
+    onAsk?: () => void;
+}) {
+    return (
+        <div className="flex h-14 w-[min(680px,100%)] items-center gap-1.5 rounded-2xl border border-border-strong bg-card pr-2 pl-[18px] text-left text-[15px] shadow-[0_1px_2px_rgb(0_0_0/.05),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] hover:border-[color:color-mix(in_oklab,var(--primary)_45%,var(--border-strong))] has-[[data-slot=command-search]:focus-visible]:border-primary has-[[data-slot=command-search]:focus-visible]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200">
+            <button
+                type="button"
+                data-slot="command-search"
+                onClick={onClick}
+                className="flex h-full min-w-0 flex-1 cursor-text items-center gap-3 text-left outline-none"
+            >
+                <HugeiconsIcon icon={icon} className="size-5 flex-none text-primary" />
+                <span className="flex-1 truncate text-muted-foreground">{placeholder}</span>
+                {shortcut ? (
+                    <kbd
+                        aria-hidden
+                        className="flex-none rounded-md border border-b-2 border-border-strong bg-secondary px-[7px] py-[2px] font-sans text-xs leading-[normal] text-muted-foreground"
+                    >
+                        {shortcut}
+                    </kbd>
+                ) : null}
+            </button>
+            {microphone}
+            {onAsk ? (
+                <>
+                    <span aria-hidden className="mx-1 h-6 w-px flex-none bg-border" />
+                    <button
+                        type="button"
+                        onClick={onAsk}
+                        title="Describe the job in your own words and AI picks the tool"
+                        className="inline-flex h-7 flex-none cursor-pointer items-center gap-1.5 rounded-lg bg-ai-soft px-2.5 text-[12.5px] font-medium text-ai outline-offset-2 hover:bg-[color:color-mix(in_oklab,var(--ai)_18%,var(--card))] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-colors [&>svg]:size-[15px]"
+                    >
+                        <HugeiconsIcon icon={SparklesIcon} />
+                        Ask AI
+                    </button>
+                </>
+            ) : null}
+        </div>
+    );
+}
+
+function HeroSuggestions({ children }: Children) {
+    return <div className="flex flex-wrap justify-center gap-2">{children}</div>;
+}
+
+function SuggestionChip({
+    icon,
+    hue,
+    onClick,
+    children,
+}: { icon: IconSvgElement; hue: string } & Press & Children) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            style={hueStyle(hue)}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-card pr-3 pl-2.5 text-sm text-foreground shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-offset-2 hover:border-[color:color-mix(in_oklab,var(--h)_50%,var(--border-strong))] hover:bg-[color:color-mix(in_oklab,var(--h)_8%,var(--card))] hover:shadow-[0_8px_18px_-10px_color-mix(in_oklab,var(--h)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[background-color,border-color,box-shadow,translate,scale] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[.97] motion-safe:active:duration-75"
+        >
+            <HugeiconsIcon icon={icon} className="size-[15px] flex-none text-(--h)" />
+            {children}
+        </button>
+    );
+}
+
+function DropHint({ icon, children }: { icon: IconSvgElement } & Children) {
+    return (
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-xs text-muted-foreground">
+            <HugeiconsIcon icon={icon} className="size-[15px] flex-none" />
+            {children}
+        </span>
+    );
+}
+
+const sectionAsideClass =
+    'tap-area ml-auto inline-flex items-center gap-0.5 text-sm text-muted-foreground';
+
+function HomeSection({
+    title,
+    aside,
+    icon,
+    onAside,
+}: {
+    title: ReactNode;
+    aside?: ReactNode;
+    icon?: IconSvgElement;
+    onAside?: () => void;
+}) {
+    const content = (
+        <>
+            {aside}
+            {icon ? <HugeiconsIcon icon={icon} className="size-[17px] flex-none" /> : null}
+        </>
+    );
+    return (
+        <div className="mt-5 flex items-baseline gap-2">
+            {title}
+            {onAside ? (
+                <button
+                    type="button"
+                    onClick={onAside}
+                    className={`${sectionAsideClass} cursor-pointer rounded-md outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring`}
+                >
+                    {content}
+                </button>
+            ) : (
+                <span className={sectionAsideClass}>{content}</span>
+            )}
+        </div>
+    );
+}
+
+function HomeSectionTitle({ children }: Children) {
+    return <h2 className="text-base font-semibold tracking-[-.015em]">{children}</h2>;
+}
+
+const recentRowVariants = cva('grid gap-3.5', {
+    variants: {
+        layout: {
+            grid: 'grid-cols-4',
+            five: 'grid-cols-5',
+            three: 'grid-cols-3',
+            two: 'grid-cols-2',
+            scroll: '-mx-1 auto-cols-[62%] grid-flow-col snap-x snap-mandatory scroll-px-1 overflow-x-auto px-1 pt-0.5 pb-1.5 [scrollbar-width:none] [&>*]:snap-start',
+        },
+    },
+    defaultVariants: { layout: 'grid' },
+});
+
+function RecentRow({ layout, children }: VariantProps<typeof recentRowVariants> & Children) {
+    return <div className={recentRowVariants({ layout })}>{children}</div>;
+}
+
+const liftCardClass =
+    'group flex cursor-pointer flex-col rounded-2xl border border-border bg-card p-1.5 text-left shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-offset-2 hover:border-border-strong hover:shadow-[0_16px_32px_-18px_rgb(0_0_0/.38)] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[border-color,box-shadow,translate] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5';
+
+const recentShellClass =
+    'flex flex-col rounded-2xl border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(0_0_0/.04)]';
+
+function CardText({ title, detail }: { title: string; detail: ReactNode }) {
+    return (
+        <span className="grid min-w-0 gap-0.5 px-2 pt-2.5 pb-1.5">
+            <b className="truncate text-[13.5px] font-semibold tracking-[-.005em]">{title}</b>
+            <span className="truncate text-xs text-muted-foreground">{detail}</span>
+        </span>
+    );
+}
+
+function RecentCard({
+    preview,
+    hue,
+    title,
+    detail,
+    onClick,
+}: {
+    preview: ReactNode;
+    hue: string;
+    title: string;
+    detail: string;
+} & Press) {
+    return (
+        <button type="button" onClick={onClick} className={liftCardClass}>
+            <ArtStage hue={hue}>{preview}</ArtStage>
+            <CardText title={title} detail={detail} />
+        </button>
+    );
+}
+
+function StarterCard({
+    art,
+    title,
+    detail,
+    action,
+    icon,
+    onClick,
+}: {
+    art: ReactNode;
+    title: string;
+    detail: string;
+    action: string;
+    icon: IconSvgElement;
+} & Press) {
+    return (
+        <button type="button" onClick={onClick} className={liftCardClass}>
+            {art}
+            <span className="grid min-w-0 gap-1 px-2 pt-2.5 pb-1.5">
+                <b className="text-[13.5px] font-semibold tracking-[-.005em]">{title}</b>
+                <span className="text-xs leading-[1.45] text-muted-foreground">{detail}</span>
+                <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary-text">
+                    {action}
+                    <HugeiconsIcon
+                        icon={icon}
+                        className="size-[17px] flex-none motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                    />
+                </span>
+            </span>
+        </button>
+    );
+}
+
+function RecentPhoto() {
+    return (
+        <span className="relative h-[76%] w-[72%] overflow-hidden rounded-md bg-[image:linear-gradient(90deg,#4a2c0a_0_22%,#58806f_22%_64%,#8a6a3c_64%)] shadow-[0_10px_20px_-10px_rgb(0_0_0/.45)] ring-1 ring-black/5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5">
+            <span className="absolute top-[18%] left-[28%] h-[64%] w-[44%] rounded-[3px] border-2 border-white bg-[image:linear-gradient(90deg,#99d9c4,#ffcf7a)] shadow-[0_0_0_999px_rgb(0_0_0/.28)]" />
+        </span>
+    );
+}
+
+function RecentCode({ lines }: { lines: ReactNode[] }) {
+    return (
+        <span className="grid h-[80%] w-[84%] content-start gap-0.5 overflow-hidden rounded-lg bg-(--art-sheet) px-3 py-2.5 font-mono text-[11px] leading-[1.5] whitespace-pre shadow-[0_10px_20px_-12px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge) motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5">
+            {lines.map((line, index) => (
+                <span key={index}>
+                    <i className="inline-block w-3.5 text-muted-foreground not-italic">
+                        {index + 1}
+                    </i>{' '}
+                    {line}
+                </span>
+            ))}
+        </span>
+    );
+}
+
+function PaperLine({ width }: { width: string }) {
+    return <span className="block h-1 rounded-xs bg-[#e3e7ee]" style={{ width }} />;
+}
+
+function RecentInvoice({ title, total }: { title: string; total: string }) {
+    return (
+        <span className="absolute inset-x-0 top-3.5 bottom-0 grid justify-items-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5">
+            <span className="grid h-full w-[58%] content-start gap-[5px] rounded-t-[4px] bg-white p-[9px] shadow-[0_6px_18px_-4px_rgb(0_0_0/.2)]">
+                <b className="text-[9px] leading-[1.4] font-semibold text-[#172033]">{title}</b>
+                <PaperLine width="70%" />
+                <PaperLine width="50%" />
+                <span className="mt-1 block h-1 w-[85%] rounded-xs bg-[#e3e7ee]" />
+                <PaperLine width="85%" />
+                <b className="justify-self-end text-[8px] leading-[1.4] font-semibold text-[#172033]">
+                    {total}
+                </b>
+            </span>
+        </span>
+    );
+}
+
+function RecentPalette({ colors }: { colors: string[] }) {
+    return (
+        <span className="grid h-[72%] w-[80%] grid-cols-5 overflow-hidden rounded-lg bg-(--art-sheet) shadow-[0_10px_20px_-12px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge) motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5">
+            {colors.map((color) => (
+                <span key={color} className="block h-full" style={{ background: color }} />
+            ))}
+        </span>
+    );
+}
+
+const PAGE_POSES = [
+    'translate(-16px,-4px) rotate(-6deg)',
+    'translate(0px,0px) rotate(0deg)',
+    'translate(16px,4px) rotate(6deg)',
+];
+
+function RecentPages() {
+    return (
+        <>
+            {PAGE_POSES.map((pose) => (
+                <span
+                    key={pose}
+                    className="absolute h-[74%] w-[36%] rounded-[3px] bg-white shadow-[0_6px_14px_-4px_rgb(0_0_0/.22)]"
+                    style={{ transform: pose }}
+                >
+                    <span className="absolute top-[16%] right-[12%] left-[12%] block h-1 rounded-xs bg-[#e3e7ee]" />
+                    <span className="absolute top-[28%] right-[30%] left-[12%] block h-1 rounded-xs bg-[#e3e7ee]" />
+                    <span className="absolute right-[12%] bottom-[14%] block h-2 w-[40%] rounded-xs border-b-2 border-[#3e63dd]" />
+                </span>
+            ))}
+        </>
+    );
+}
+
+const homeSplitVariants = cva('grid gap-4', {
+    variants: {
+        columns: { two: 'grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]', one: 'grid-cols-1' },
+    },
+    defaultVariants: { columns: 'two' },
+});
+
+function HomeSplit({ columns, children }: VariantProps<typeof homeSplitVariants> & Children) {
+    return <div className={homeSplitVariants({ columns })}>{children}</div>;
+}
+
+function HomeStack({ children }: Children) {
+    return <div className="grid grid-rows-[auto_1fr] gap-2.5">{children}</div>;
+}
+
+function HomeDock({ children }: Children) {
+    return (
+        <div className="box-border flex min-h-[72px] items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 py-3">
+            {children}
+        </div>
+    );
+}
+
+function DockItem({ glyph, label, onClick }: { glyph: ReactNode; label: string } & Press) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className="grid flex-none cursor-pointer justify-items-center gap-[5px] rounded-[14px] text-label text-muted-foreground outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-[color,translate] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5"
+        >
+            {glyph}
+            <span>{label}</span>
+        </button>
+    );
+}
+
+const dockSlotVariants = cva(
+    'grid flex-none place-items-center border-[1.5px] border-dashed border-border-strong text-muted-foreground [&>svg]:size-[17px]',
+    {
+        variants: {
+            size: { default: 'size-11 rounded-[13px]', large: 'size-12 rounded-[13px]' },
+        },
+        defaultVariants: { size: 'default' },
+    },
+);
+
+function DockSlot({
+    icon,
+    size,
+}: { icon: IconSvgElement } & VariantProps<typeof dockSlotVariants>) {
+    return (
+        <span className={dockSlotVariants({ size })}>
+            <HugeiconsIcon icon={icon} />
+        </span>
+    );
+}
+
+function DockHint({ children }: Children) {
+    return <span className="text-sm text-muted-foreground">{children}</span>;
+}
+
+function GroupGlyph({
+    icon,
+    hue,
+    size,
+    tone = 'light',
+}: {
+    icon: IconSvgElement;
+    hue: string;
+    size: number;
+    tone?: 'light' | 'muted';
+}) {
+    return (
+        <span
+            style={{
+                ...hueStyle(hue),
+                width: size,
+                height: size,
+                borderRadius: Math.round(size * 0.28),
+            }}
+            className={`grid flex-none place-items-center bg-[image:linear-gradient(145deg,color-mix(in_srgb,var(--h)_78%,#fff),var(--h))] shadow-[0_6px_14px_-6px_var(--h),0_1px_0_rgb(255_255_255/.35)_inset] [&>svg]:size-[52%] ${tone === 'muted' ? 'text-muted-foreground' : 'text-white'}`}
+        >
+            <HugeiconsIcon icon={icon} />
+        </span>
+    );
+}
+
+function AskCard({
+    glyph,
+    title,
+    detail,
+    action,
+}: {
+    glyph: ReactNode;
+    title: string;
+    detail: string;
+    action: ReactNode;
+}) {
+    return (
+        <div className="box-border flex min-h-[72px] items-center gap-3 rounded-2xl border border-border bg-[image:linear-gradient(120deg,rgb(124_92_255/.1),rgb(33_128_79/.08))] px-4 py-3.5">
+            {glyph}
+            <div className="min-w-0 flex-1">
+                <b className="block text-[13.5px] font-semibold">{title}</b>
+                <span className="text-sm text-muted-foreground">{detail}</span>
+            </div>
+            {action}
+        </div>
+    );
+}
+
+const bentoVariants = cva('grid gap-3.5', {
+    variants: { columns: { five: 'grid-cols-5', four: 'grid-cols-4', two: 'grid-cols-2' } },
+    defaultVariants: { columns: 'four' },
+});
+
+function Bento({ columns, children }: VariantProps<typeof bentoVariants> & Children) {
+    return <div className={bentoVariants({ columns })}>{children}</div>;
+}
+
+function ArtRow({ children }: Children) {
+    return <span className="flex gap-1.5">{children}</span>;
+}
+
+const groupCardVariants = cva(liftCardClass, {
+    variants: { wide: { true: 'col-span-2', false: '' } },
+    defaultVariants: { wide: false },
+});
+
+function GroupCard({
+    art,
+    glyph,
+    title,
+    count,
+    examples,
+    wide,
+    onClick,
+}: {
+    art: ReactNode;
+    glyph: ReactNode;
+    title: string;
+    count: string;
+    examples: string;
+} & VariantProps<typeof groupCardVariants> &
+    Press) {
+    return (
+        <button type="button" onClick={onClick} className={groupCardVariants({ wide })}>
+            {art}
+            <span className="flex min-w-0 items-center gap-2 px-2 pt-2.5">
+                {glyph}
+                <b className="min-w-0 truncate text-[14px] font-semibold tracking-[-.01em]">
+                    {title}
+                </b>
+                <span className="ml-auto flex-none rounded-full bg-secondary px-2 py-0.5 text-[11.5px] leading-4 text-muted-foreground tabular-nums">
+                    {count}
+                </span>
+            </span>
+            <span className="truncate px-2 pt-1 pb-1.5 text-xs text-muted-foreground">
+                {examples}
+            </span>
+        </button>
+    );
+}
+
+function Shimmer({ width, height = 12 }: { width: string; height?: number }) {
+    return (
+        <span
+            aria-hidden
+            className="block flex-none rounded-md bg-[image:linear-gradient(90deg,var(--border),color-mix(in_srgb,var(--border-strong)_70%,var(--border))_50%,var(--border))]"
+            style={{ width, height }}
+        />
+    );
+}
+
+function ShimmerRow({ children }: Children) {
+    return <div className="flex gap-2">{children}</div>;
+}
+
+function LoadingSection({ children }: Children) {
+    return <div className="mt-5 flex items-baseline gap-2 [&>*]:ml-auto">{children}</div>;
+}
+
+function RecentCardLoading() {
+    return (
+        <div role="status" aria-label="Loading" className={recentShellClass}>
+            <Shimmer width="100%" height={124} />
+            <div className="grid gap-1.5 px-2 pt-3 pb-2">
+                <Shimmer width="70%" />
+                <Shimmer width="45%" />
+            </div>
+        </div>
+    );
+}
+
+const groupCardLoadingVariants = cva(recentShellClass, {
+    variants: { wide: { true: 'col-span-2', false: '' } },
+    defaultVariants: { wide: false },
+});
+
+function GroupCardLoading({
+    wide,
+    compact,
+}: VariantProps<typeof groupCardLoadingVariants> & { compact?: boolean }) {
+    return (
+        <div aria-hidden className={groupCardLoadingVariants({ wide })}>
+            <Shimmer width="100%" height={compact ? 96 : 124} />
+            <div className="grid gap-2 px-2 pt-3 pb-2">
+                <Shimmer width="55%" height={16} />
+                <Shimmer width="85%" />
+            </div>
+        </div>
+    );
+}
+
+function GroupHeader({
+    glyph,
+    title,
+    detail,
+    children,
+}: {
+    glyph: ReactNode;
+    title: string;
+    detail: string;
+    children?: ReactNode;
+}) {
+    return (
+        <div className="flex flex-none flex-wrap items-center gap-3 border-b border-border px-5 py-3.5">
+            {glyph}
+            <div className="min-w-0 flex-[1_1_240px]">
+                <h1 className="text-[18px] leading-[1.3] font-semibold">{title}</h1>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{detail}</span>
+            </div>
+            {children}
+        </div>
+    );
+}
+
+function FilterBox({ children }: Children) {
+    return <span className="inline-flex w-[220px]">{children}</span>;
+}
+
+function ChipBar({ children }: Children) {
+    return (
+        <div className="flex flex-none [scrollbar-width:none] gap-2 overflow-x-auto overflow-y-hidden border-b border-border px-5 py-2.5">
+            {children}
+        </div>
+    );
+}
+
+function FilterChip({ on, onClick, children }: { on?: boolean } & Press & Children) {
+    return (
+        <button
+            type="button"
+            aria-pressed={on}
+            onClick={onClick}
+            className={
+                on
+                    ? 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-primary bg-primary-soft px-2.5 text-sm font-semibold whitespace-nowrap text-primary-text'
+                    : 'inline-flex h-7 flex-none cursor-pointer items-center gap-[5px] rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap'
+            }
+        >
+            {children}
+        </button>
+    );
+}
+
+const toolListVariants = cva('grid content-start gap-7 px-5 pt-4 pb-6', {
+    variants: {
+        scroll: { false: 'overflow-hidden', true: 'min-h-0 flex-1 overflow-y-auto' },
+    },
+    defaultVariants: { scroll: false },
+});
+
+function ToolList({ scroll, children }: VariantProps<typeof toolListVariants> & Children) {
+    return <div className={toolListVariants({ scroll })}>{children}</div>;
+}
+
+function ToolSection({ title, children }: { title?: string } & Children) {
+    return (
+        <section className="grid gap-3">
+            {title ? (
+                <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
+            ) : null}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-3.5">
+                {children}
+            </div>
+        </section>
+    );
+}
+
+function ToolCard({
+    art,
+    title,
+    detail,
+    onClick,
+}: {
+    art: ReactNode;
+    title: string;
+    detail: string;
+} & Press) {
+    return (
+        <button type="button" onClick={onClick} className={liftCardClass}>
+            {art}
+            <span className="grid min-w-0 gap-1 px-2 pt-2.5 pb-1.5">
+                <b className="truncate text-[13.5px] font-semibold tracking-[-.005em]">{title}</b>
+                <span className="line-clamp-2 min-h-[2.9em] text-xs leading-[1.45] text-muted-foreground">
+                    {detail}
+                </span>
+            </span>
+        </button>
+    );
+}
+
+function NoMatch({
+    icon,
+    title,
+    detail,
+    children,
+}: {
+    icon: IconSvgElement;
+    title: string;
+    detail: string;
+    children?: ReactNode;
+}) {
+    return (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
+            <span className="text-[28px] leading-[1.4] text-primary">
+                <HugeiconsIcon icon={icon} className="inline-block size-[17px] align-[-.15em]" />
+            </span>
+            <b className="text-[15px] font-semibold text-foreground">{title}</b>
+            <span className="max-w-[360px]">{detail}</span>
+            {children}
+        </div>
+    );
+}
+
+export {
+    ArtRow,
+    AskCard,
+    Bento,
+    GroupCard,
+    GroupCardLoading,
+    ChipBar,
+    CommandBar,
+    DockHint,
+    DockItem,
+    DockSlot,
+    DropHint,
+    FilterBox,
+    FilterChip,
+    GroupGlyph,
+    GroupHeader,
+    HeroBadge,
+    HeroTitle,
+    HomeColumn,
+    HomeDock,
+    HomeHero,
+    HomeSection,
+    HomeSectionTitle,
+    HomeSplit,
+    HomeStack,
+    LauncherBody,
+    LoadingSection,
+    NoMatch,
+    RecentCard,
+    RecentCardLoading,
+    RecentCode,
+    RecentInvoice,
+    RecentPages,
+    RecentPalette,
+    RecentPhoto,
+    RecentRow,
+    Shimmer,
+    ShimmerRow,
+    StarterCard,
+    SuggestionChip,
+    HeroSuggestions,
+    ToolCard,
+    ToolList,
+    ToolSection,
+};

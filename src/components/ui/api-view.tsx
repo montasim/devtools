@@ -1,0 +1,308 @@
+import {
+    ArrowTurnBackwardIcon,
+    Copy01Icon,
+    LockIcon,
+    SentIcon,
+    Tick02Icon,
+    ViewIcon,
+    ViewOffIcon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useState, type ReactNode } from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/code';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+    API_LANGUAGES,
+    apiPath,
+    bodyParameters,
+    bodySchema,
+    requestBody,
+    responseOutput,
+    snippet,
+    type ApiEndpoint,
+} from '@/lib/api-docs';
+import { cn } from '@/lib/utils';
+
+const ORIGIN = 'https://devtoolsn.vercel.app';
+
+function ApiCard({
+    title,
+    actions,
+    footer,
+    children,
+}: {
+    title: ReactNode;
+    actions?: ReactNode;
+    footer?: ReactNode;
+    children: ReactNode;
+}) {
+    return (
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+            <div className="flex h-11 flex-none items-center gap-2 border-b border-border px-3">
+                {title}
+                <span className="flex-1" />
+                {actions}
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto p-3">{children}</div>
+            {footer ? (
+                <div className="flex flex-none items-center gap-2 border-t border-border px-3 py-2">
+                    {footer}
+                </div>
+            ) : null}
+        </section>
+    );
+}
+
+function ApiCode({ grow, short, children }: { grow?: boolean; short?: boolean; children: string }) {
+    return (
+        <pre
+            className={cn(
+                'm-0 overflow-auto rounded-lg border border-border bg-muted px-3 py-2.5 font-mono text-xs leading-[1.6] whitespace-pre text-foreground',
+                grow ? 'min-h-0 flex-1' : short ? 'max-h-[90px]' : 'max-h-[190px]',
+            )}
+        >
+            {children}
+        </pre>
+    );
+}
+
+function ApiChoice({
+    label,
+    value,
+    choices,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    choices: { value: string; label: string }[];
+    onChange: (value: string) => void;
+}) {
+    return (
+        <Select value={value} onValueChange={onChange}>
+            <SelectTrigger aria-label={label} className="min-w-[170px]">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {choices.map((choice) => (
+                    <SelectItem key={choice.value} value={choice.value}>
+                        {choice.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+function ApiView({
+    tool,
+    endpoints,
+    first,
+    phone,
+}: {
+    tool: string;
+    endpoints: ApiEndpoint[];
+    first: string;
+    phone?: boolean;
+}) {
+    const [slug, setSlug] = useState(first);
+    const endpoint = endpoints.find((item) => item.slug === slug) ?? endpoints[0];
+    const [body, setBody] = useState(requestBody(endpoint));
+    const [part, setPart] = useState('body');
+    const [language, setLanguage] = useState('cURL');
+    const [key, setKey] = useState('');
+    const [shown, setShown] = useState(false);
+    const [sent, setSent] = useState(0);
+    const [view, setView] = useState('response');
+    const [pathCopied, setPathCopied] = useState(false);
+    const path = apiPath(tool, endpoint.slug);
+    const choose = (next: string) => {
+        const chosen = endpoints.find((item) => item.slug === next) ?? endpoints[0];
+        setSlug(chosen.slug);
+        setBody(requestBody(chosen));
+        setView('response');
+    };
+    const views = ['response', 'output', ...(endpoint.raws.length ? ['raw'] : []), 'schema'];
+    const shownResponse =
+        view === 'output'
+            ? responseOutput(endpoint.res)
+            : view === 'raw'
+              ? endpoint.raws.join('\n')
+              : view === 'schema'
+                ? bodySchema(endpoint.res)
+                : endpoint.res;
+    return (
+        <div
+            className={cn(
+                'flex min-h-0 flex-1 gap-3 overflow-auto bg-canvas p-3',
+                phone ? 'flex-col' : 'grid grid-cols-2',
+            )}
+        >
+            <ApiCard
+                title={<b>Request</b>}
+                actions={phone ? null : <CopyButton label="Copy all" />}
+                footer={
+                    <>
+                        <span className="text-xs text-muted-foreground">⌘ ↵ sends</span>
+                        <span className="flex-1" />
+                        <Button variant="primary" size="sm" onClick={() => setSent(sent + 1)}>
+                            <HugeiconsIcon icon={SentIcon} />
+                            Send request
+                        </Button>
+                    </>
+                }
+            >
+                <span className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+                    Task
+                    <ApiChoice
+                        label="Task"
+                        value={endpoint.slug}
+                        choices={endpoints.map((item) => ({ value: item.slug, label: item.sum }))}
+                        onChange={choose}
+                    />
+                </span>
+                <span className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-muted px-2.5 py-[7px] font-mono text-[12.5px]">
+                    <span className="rounded-[4px] bg-primary px-1.5 py-px text-[11px] font-bold text-primary-foreground">
+                        POST
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{path}</span>
+                    <Button
+                        variant="ghost"
+                        size="mini"
+                        aria-label="Copy the address"
+                        onClick={() => setPathCopied(true)}
+                    >
+                        <HugeiconsIcon icon={pathCopied ? Tick02Icon : Copy01Icon} />
+                    </Button>
+                </span>
+                <span className="text-xs text-muted-foreground">{endpoint.d}</span>
+                <span className="grid gap-1.5">
+                    <span className="text-xs font-semibold text-muted-foreground uppercase">
+                        API key
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                        <Input
+                            icon={LockIcon}
+                            tone="secret"
+                            type={shown ? 'text' : 'password'}
+                            value={key}
+                            placeholder="Your API key (dtk_…)"
+                            aria-label="API key"
+                            autoComplete="off"
+                            onChange={(event) => setKey(event.target.value)}
+                        />
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={shown ? 'Hide the key' : 'Show the key'}
+                            aria-pressed={shown}
+                            onClick={() => setShown(!shown)}
+                        >
+                            <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+                        </Button>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                        Kept only in this tab, never saved or shared.
+                    </span>
+                </span>
+                <span className="flex items-center gap-2">
+                    <ToggleGroup
+                        type="single"
+                        value={part}
+                        onValueChange={(next) => next && setPart(next)}
+                        aria-label="Request part"
+                    >
+                        <ToggleGroupItem value="body">Body</ToggleGroupItem>
+                        <ToggleGroupItem value="parameters">Parameters</ToggleGroupItem>
+                        <ToggleGroupItem value="schema">Schema</ToggleGroupItem>
+                    </ToggleGroup>
+                    <span className="flex-1" />
+                    {phone ? null : (
+                        <Button
+                            size="sm"
+                            disabled={body === requestBody(endpoint)}
+                            onClick={() => setBody(requestBody(endpoint))}
+                        >
+                            <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
+                            Example
+                        </Button>
+                    )}
+                </span>
+                {part === 'body' ? (
+                    <Textarea
+                        aria-label="Request body"
+                        spellCheck={false}
+                        value={body}
+                        onChange={(event) => setBody(event.target.value)}
+                        className="max-h-[190px] min-h-[110px] font-mono text-xs"
+                    />
+                ) : (
+                    <ApiCode>
+                        {part === 'schema'
+                            ? bodySchema(body)
+                            : bodyParameters(body).join('\n') || 'No parameters'}
+                    </ApiCode>
+                )}
+                <span className="flex items-center gap-2">
+                    <ApiChoice
+                        label="Language"
+                        value={language}
+                        choices={API_LANGUAGES.map((item) => ({ value: item, label: item }))}
+                        onChange={setLanguage}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                        {phone
+                            ? '10 languages'
+                            : 'Also JavaScript, TypeScript, Python, Go and 5 more'}
+                    </span>
+                </span>
+                <ApiCode short>{snippet(language, ORIGIN + path)}</ApiCode>
+            </ApiCard>
+            <ApiCard
+                title={
+                    <>
+                        <b>Response</b>
+                        <Badge tone="success">
+                            {sent ? `200 OK · 38 ms · sent ${sent}×` : '200 OK · 38 ms'}
+                        </Badge>
+                    </>
+                }
+                actions={<CopyButton />}
+            >
+                <ToggleGroup
+                    type="single"
+                    value={view}
+                    onValueChange={(next) => next && setView(next)}
+                    aria-label="Response view"
+                >
+                    {views.map((item) => (
+                        <ToggleGroupItem key={item} value={item}>
+                            {item[0].toUpperCase() + item.slice(1)}
+                        </ToggleGroupItem>
+                    ))}
+                </ToggleGroup>
+                {endpoint.sec ? (
+                    <span className="flex items-start gap-2 rounded-[10px] bg-warning-soft px-2.5 py-2 text-[12.5px] text-warning">
+                        <HugeiconsIcon icon={LockIcon} className="size-[17px] flex-none" />
+                        This reply holds a secret: it is shown here once and is left out of Copy
+                        all, Save and Share.
+                    </span>
+                ) : null}
+                <ApiCode grow>{shownResponse}</ApiCode>
+            </ApiCard>
+        </div>
+    );
+}
+
+export { ApiView };

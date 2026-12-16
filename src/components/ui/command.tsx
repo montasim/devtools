@@ -1,0 +1,180 @@
+import { Search01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { Command as CommandPrimitive } from 'cmdk';
+import type * as React from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
+import { cn } from '@/lib/utils';
+
+function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+    return (
+        <CommandPrimitive
+            data-slot="command"
+            className={cn('flex min-h-0 flex-col gap-3 text-base', className)}
+            {...props}
+        />
+    );
+}
+
+function CommandInput({
+    className,
+    hint,
+    action,
+    ...props
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+    hint?: string;
+    action?: { icon: IconSvgElement; label: string; active?: boolean; onClick: () => void };
+}) {
+    return (
+        <div className="flex h-11 items-center gap-2.5 border-b border-border px-1 text-lg">
+            <HugeiconsIcon icon={Search01Icon} className="size-[17px] text-muted-foreground" />
+            <CommandPrimitive.Input
+                data-slot="command-input"
+                className={cn(
+                    'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+                    className,
+                )}
+                {...props}
+            />
+            {action ? (
+                <Button
+                    variant="ghost"
+                    size="bare"
+                    aria-label={action.label}
+                    aria-pressed={action.active}
+                    title={action.label}
+                    onClick={action.onClick}
+                    className={cn('flex-none', action.active && 'text-primary')}
+                >
+                    <HugeiconsIcon icon={action.icon} className="size-[17px]" />
+                </Button>
+            ) : null}
+            {hint ? <Kbd>{hint}</Kbd> : null}
+        </div>
+    );
+}
+
+function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+    return (
+        <CommandPrimitive.List
+            data-slot="command-list"
+            className={cn('max-h-[440px] overflow-y-auto overscroll-contain', className)}
+            {...props}
+        />
+    );
+}
+
+function CommandEmpty({ title, hint }: { title: string; hint: string }) {
+    return (
+        <CommandPrimitive.Empty
+            data-slot="command-empty"
+            className="grid p-[26px] text-center text-muted-foreground"
+        >
+            <strong className="font-semibold text-foreground">{title}</strong>
+            {hint}
+        </CommandPrimitive.Empty>
+    );
+}
+
+function CommandGroup({
+    className,
+    ...props
+}: React.ComponentProps<typeof CommandPrimitive.Group>) {
+    return (
+        <CommandPrimitive.Group
+            data-slot="command-group"
+            className={cn(
+                '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:gap-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.05em] [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+function CommandItem({
+    className,
+    icon,
+    title,
+    detail,
+    shortcut,
+    stacked,
+    note,
+    ...props
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Item>, 'children' | 'title'> & {
+    icon: IconSvgElement;
+    title: string;
+    detail?: string;
+    note?: string;
+    shortcut?: string;
+    stacked?: boolean;
+}) {
+    return (
+        <CommandPrimitive.Item
+            data-slot="command-item"
+            className={cn(
+                'flex cursor-pointer gap-2.5 rounded-lg p-2 outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 data-[selected=true]:bg-primary-soft',
+                stacked ? 'items-start' : 'items-center',
+                className,
+            )}
+            {...props}
+        >
+            <HugeiconsIcon icon={icon} className="size-[17px] flex-none text-muted-foreground" />
+            <span className="min-w-0 flex-1">
+                <span className="font-medium">{title}</span>
+                {detail && stacked ? <br /> : null}
+                {detail ? (
+                    <span className="text-muted-foreground">
+                        {stacked ? '' : ' '}
+                        {detail}
+                    </span>
+                ) : null}
+                {note ? (
+                    <span className="block truncate text-xs text-muted-foreground">{note}</span>
+                ) : null}
+            </span>
+            {shortcut ? <Kbd>{shortcut}</Kbd> : null}
+        </CommandPrimitive.Item>
+    );
+}
+
+function CommandFooter({
+    hints,
+    status,
+    statusIcon,
+}: {
+    hints: string[];
+    status?: string;
+    statusIcon?: IconSvgElement;
+}) {
+    return (
+        <div className="mt-1 flex items-center gap-3.5 border-t border-border px-2.5 pt-1.5 pb-[3px] text-2xs text-muted-foreground">
+            {hints.map((hint) => (
+                <span key={hint}>{hint}</span>
+            ))}
+            <span className="flex-1" />
+            {status ? (
+                <span>
+                    {statusIcon ? (
+                        <HugeiconsIcon
+                            icon={statusIcon}
+                            className="inline-block size-[17px] align-[-2.55px]"
+                        />
+                    ) : null}{' '}
+                    {status}
+                </span>
+            ) : null}
+        </div>
+    );
+}
+
+export {
+    Command,
+    CommandEmpty,
+    CommandFooter,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+};

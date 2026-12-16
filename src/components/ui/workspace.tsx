@@ -1,0 +1,796 @@
+import {
+    Tick02Icon,
+    ArrowDown01Icon,
+    ArrowUp01Icon,
+    Cancel01Icon,
+    CodeIcon,
+    File01Icon,
+    Image01Icon,
+    MusicNote01Icon,
+    Note01Icon,
+    Pdf01Icon,
+    Table01Icon,
+    Video01Icon,
+    Zip01Icon,
+} from '@hugeicons/core-free-icons';
+import { MinusSignIcon, MoreHorizontalIcon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { useState, type ReactNode, type Ref } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { SCROLL_FADE, useScrollFade } from '@/hooks/use-scroll-fade';
+import { splitFormat } from '@/lib/file-extension';
+import { cn } from '@/lib/utils';
+import { useZoom, zoomPercent, zoomStep } from '@/hooks/use-zoom';
+
+type Children = { children: ReactNode };
+
+type MenuItem = { label: string; icon?: IconSvgElement; onSelect?: () => void };
+
+function WorkspaceFrame({ ref, children }: { ref?: Ref<HTMLDivElement> } & Children) {
+    return (
+        <div
+            ref={ref}
+            className="flex h-full min-h-0 flex-col overflow-hidden bg-card text-base text-foreground"
+        >
+            {children}
+        </div>
+    );
+}
+
+function WorkspaceBody({ children }: Children) {
+    return <div className="relative flex min-h-0 flex-1">{children}</div>;
+}
+
+function WorkspaceMain({ children }: Children) {
+    return (
+        <div data-slot="workspace-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {children}
+        </div>
+    );
+}
+
+function TaskBar({ children }: Children) {
+    return (
+        <header
+            data-slot="task-bar"
+            className="flex h-12 flex-none items-center gap-2 border-b border-border px-3 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0"
+        >
+            {children}
+        </header>
+    );
+}
+
+function BarSpacer() {
+    return <span aria-hidden className="flex-1" />;
+}
+
+function BarDivider() {
+    return <span aria-hidden className="h-[22px] w-px flex-none bg-border" />;
+}
+
+function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] }) {
+    const items = given?.filter((item) => item.onSelect || item.label === title);
+    if (!items || items.length < 2)
+        return (
+            <span data-slot="task-title" className="min-w-12 truncate text-md font-semibold">
+                {title}
+            </span>
+        );
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button
+                    type="button"
+                    className="-mx-1 flex flex-none cursor-pointer items-center gap-1 rounded-md px-1 text-md font-semibold whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                    {title}
+                    <HugeiconsIcon
+                        icon={ArrowDown01Icon}
+                        className="size-3.5 flex-none text-muted-foreground"
+                    />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                {items.map((item) => (
+                    <DropdownMenuItem key={item.label} onSelect={item.onSelect}>
+                        {item.label}
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+const fileChipVariants = cva(
+    'flex min-w-0 items-center gap-1.5 overflow-hidden text-muted-foreground',
+    {
+        variants: {
+            placement: {
+                bar: 'h-7 min-w-24 shrink-[4] rounded-md bg-secondary pr-1.5 pl-2',
+                row: 'border-b border-border px-3 py-1.5 text-xs whitespace-nowrap [&_svg]:size-[17px] [&>button]:size-[17px]',
+            },
+        },
+        defaultVariants: { placement: 'bar' },
+    },
+);
+
+function FileChip({
+    name,
+    detail,
+    icon = File01Icon,
+    onRemove,
+    placement,
+}: {
+    name: string;
+    detail?: string;
+    icon?: IconSvgElement;
+    onRemove?: () => void;
+} & VariantProps<typeof fileChipVariants>) {
+    return (
+        <div data-slot="file-chip" className={cn(fileChipVariants({ placement }))}>
+            <HugeiconsIcon icon={icon} className="size-3.5 flex-none" />
+            <span className="truncate font-medium text-foreground">{name}</span>
+            {detail ? <span className="shrink-[3] truncate">{detail}</span> : null}
+            {placement === 'row' ? <span aria-hidden className="flex-1" /> : null}
+            {onRemove ? (
+                <button
+                    type="button"
+                    aria-label={`Close ${name}`}
+                    onClick={onRemove}
+                    className="tap-area grid size-5 flex-none cursor-pointer place-items-center rounded-sm hover:bg-border hover:text-foreground"
+                >
+                    <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
+                </button>
+            ) : null}
+        </div>
+    );
+}
+
+const FORMAT_ICONS: [string[], IconSvgElement][] = [
+    [['.png', '.jpg', '.webp', '.gif', '.svg'], Image01Icon],
+    [['.pdf'], Pdf01Icon],
+    [['.zip'], Zip01Icon],
+    [['.mp3', '.wav', '.m4a'], MusicNote01Icon],
+    [['.mp4', '.webm'], Video01Icon],
+    [['.csv', '.tsv', '.xlsx'], Table01Icon],
+    [['.json', '.js', '.css', '.html', '.swift', '.sh', '.mmd', '.timer'], CodeIcon],
+    [['.txt', '.md', '.diff'], Note01Icon],
+];
+
+function formatIcon(extension?: string) {
+    return FORMAT_ICONS.find(([list]) => extension && list.includes(extension))?.[1] ?? File01Icon;
+}
+
+function SplitButton({
+    label,
+    icon,
+    onClick,
+    items,
+    menuLabel,
+    disabled,
+    variant = 'primary',
+    compact,
+}: {
+    label: string;
+    icon?: IconSvgElement;
+    onClick?: () => void;
+    items: MenuItem[];
+    menuLabel: string;
+    disabled?: boolean;
+    variant?: 'primary' | 'outline';
+    compact?: boolean;
+}) {
+    const extension = items[0] ? splitFormat(items[0].label).extension : undefined;
+    const showExtension = extension && label.toLowerCase() !== extension.slice(1);
+    const formats = items.some((item) => splitFormat(item.label).extension);
+    return (
+        <span className="inline-flex">
+            <Button
+                variant={variant}
+                size={compact ? 'icon' : 'default'}
+                aria-label={compact ? label : undefined}
+                disabled={disabled}
+                onClick={onClick}
+                className="rounded-r-none"
+            >
+                {icon ? <HugeiconsIcon icon={icon} /> : null}
+                {compact ? null : label}
+                {compact || !showExtension ? null : (
+                    <span className="font-mono text-xs font-normal opacity-80">{extension}</span>
+                )}
+            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        variant={variant}
+                        disabled={disabled}
+                        aria-label={menuLabel}
+                        className={cn(
+                            'rounded-l-none px-1.5',
+                            variant === 'primary' ? 'border-l-white/35' : '-ml-px',
+                        )}
+                    >
+                        <HugeiconsIcon icon={ArrowDown01Icon} />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-auto">
+                    {items.map((item) => (
+                        <DropdownMenuItem
+                            key={item.label}
+                            onSelect={item.onSelect}
+                            className="whitespace-nowrap"
+                        >
+                            {item.icon || formats ? (
+                                <HugeiconsIcon
+                                    icon={
+                                        item.icon ?? formatIcon(splitFormat(item.label).extension)
+                                    }
+                                />
+                            ) : null}
+                            {splitFormat(item.label).name}
+                            {splitFormat(item.label).extension ? (
+                                <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
+                                    {splitFormat(item.label).extension}
+                                </span>
+                            ) : null}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </span>
+    );
+}
+
+function OptionsStrip({ children }: Children) {
+    return (
+        <div
+            data-copy="skip"
+            data-slot="options-strip"
+            className="flex flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
+        >
+            {children}
+        </div>
+    );
+}
+
+function StripTitle({ children }: Children) {
+    return (
+        <span data-slot="strip-title" className="text-base font-semibold text-foreground">
+            {children}
+        </span>
+    );
+}
+
+function StripField({ label, children }: { label: string } & Children) {
+    return (
+        <label className="inline-flex items-center gap-1.5">
+            {label}
+            {children}
+        </label>
+    );
+}
+
+type RailItem = {
+    label: string;
+    icon: IconSvgElement;
+    active?: boolean;
+    marked?: boolean;
+    onClick?: () => void;
+};
+
+type RailPlacement = 'side' | 'bottom';
+
+const railButtonVariants = cva(
+    'relative cursor-pointer rounded-[9px] text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-text',
+    {
+        variants: {
+            placement: {
+                side: 'grid size-[38px] place-items-center hover:bg-secondary',
+                bottom: 'flex h-[50px] min-w-[46px] flex-col items-center justify-center gap-[3px] text-[10.5px]',
+            },
+        },
+    },
+);
+
+function RailButton({
+    label,
+    icon,
+    active,
+    marked,
+    onClick,
+    placement,
+}: RailItem & { placement: RailPlacement }) {
+    const button = (
+        <button
+            type="button"
+            aria-label={placement === 'side' ? label : undefined}
+            aria-pressed={active ?? false}
+            onClick={onClick}
+            className={cn(railButtonVariants({ placement }))}
+        >
+            <HugeiconsIcon icon={icon} className="size-[17px]" />
+            {placement === 'bottom' ? label : null}
+            {marked ? (
+                <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
+            ) : null}
+        </button>
+    );
+    if (placement === 'bottom') return button;
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent side="right">{label}</TooltipContent>
+        </Tooltip>
+    );
+}
+
+const toolRailVariants = cva('flex flex-none', {
+    variants: {
+        placement: {
+            side: 'w-[52px] flex-col items-center gap-1 border-r border-border py-2',
+            bottom: 'h-[60px] snap-x items-center overflow-x-auto overscroll-x-contain border-t border-border bg-card px-1 [scrollbar-width:none] [&>*]:min-w-14 [&>*]:flex-1 [&>*]:snap-start',
+        },
+    },
+});
+
+const BOTTOM_VISIBLE = 6;
+
+function RailMore({ items }: { items: RailItem[] }) {
+    const active = items.some((item) => item.active);
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button
+                    type="button"
+                    aria-pressed={active}
+                    className={cn(railButtonVariants({ placement: 'bottom' }))}
+                >
+                    <HugeiconsIcon icon={MoreHorizontalIcon} className="size-[17px]" />
+                    More
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end">
+                {items.map((item) => (
+                    <DropdownMenuItem key={item.label} onSelect={item.onClick}>
+                        <HugeiconsIcon icon={item.icon} />
+                        {item.label}
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+function ToolRail({
+    label,
+    items,
+    placement,
+}: {
+    label: string;
+    items: RailItem[];
+    placement: RailPlacement;
+}) {
+    const overflow = placement === 'bottom' && items.length > BOTTOM_VISIBLE + 1;
+    const shown = overflow ? items.slice(0, BOTTOM_VISIBLE) : items;
+    return (
+        <nav aria-label={label} className={cn(toolRailVariants({ placement }))}>
+            {shown.map((item) => (
+                <RailButton key={item.label} placement={placement} {...item} />
+            ))}
+            {overflow ? <RailMore items={items.slice(BOTTOM_VISIBLE)} /> : null}
+        </nav>
+    );
+}
+
+const canvasVariants = cva('relative flex min-h-0 flex-1 bg-canvas [scrollbar-width:none]', {
+    variants: {
+        align: {
+            center: 'items-center justify-center overflow-hidden',
+            top: 'items-start overflow-auto p-3.5',
+            document: 'items-start justify-center overflow-auto p-4',
+            sheet: 'items-start justify-center overflow-auto p-[18px]',
+            stack: 'flex-col items-stretch justify-center gap-2.5 overflow-auto p-[18px]',
+            column: 'flex-col items-center justify-center gap-3.5 overflow-auto p-4',
+        },
+        gap: { md: 'gap-4', lg: 'gap-[18px]' },
+        pad: { lg: 'p-[18px]' },
+    },
+    defaultVariants: { align: 'center' },
+});
+
+function Canvas({ align, gap, pad, children }: VariantProps<typeof canvasVariants> & Children) {
+    return <div className={cn(canvasVariants({ align, gap, pad }))}>{children}</div>;
+}
+
+const THUMB_COLOURS = ['#9fe1cb', '#fac775', '#b5d4f4', '#f4c0d1', '#c0dd97', '#cecbf6'];
+
+function ThumbGrid({
+    columns,
+    gap = 'sm',
+    spacing,
+    background,
+    children,
+}: { columns: number; gap?: 'sm' | 'md'; spacing?: number; background?: string } & Children) {
+    return (
+        <div
+            className={cn(
+                'grid w-full transition-[gap,background-color,padding] duration-200',
+                gap === 'md' ? 'gap-3.5' : 'gap-2.5',
+                background && 'rounded-md p-2',
+            )}
+            style={{
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                gap: spacing,
+                backgroundColor: background,
+            }}
+        >
+            {children}
+        </div>
+    );
+}
+
+type ThumbLook = {
+    transform?: string;
+    aspect?: string;
+    radius?: number;
+    pad?: number;
+    padColor?: string;
+    border?: number;
+    borderColor?: string;
+    shadow?: number;
+    image?: string;
+};
+
+function Thumb({
+    index,
+    caption,
+    selected,
+    onSelect,
+    look,
+}: {
+    index: number;
+    caption: string;
+    selected?: boolean;
+    onSelect: () => void;
+    look?: ThumbLook;
+}) {
+    return (
+        <button
+            type="button"
+            aria-pressed={selected}
+            onClick={onSelect}
+            className="grid cursor-pointer gap-1 text-left focus-visible:outline-primary"
+        >
+            <div
+                className="relative aspect-[4/3] rounded-md transition-[aspect-ratio,padding,transform,box-shadow] duration-200"
+                style={{
+                    background: look?.pad
+                        ? look.padColor
+                        : look?.image
+                          ? `center / contain no-repeat url("${look.image}"), var(--muted)`
+                          : THUMB_COLOURS[index % THUMB_COLOURS.length],
+                    aspectRatio: look?.aspect,
+                    padding: look?.pad,
+                    transform: look?.transform,
+                    borderRadius: look?.radius,
+                    boxShadow: look?.shadow
+                        ? `0 ${look.shadow / 6}px ${look.shadow / 2}px rgb(0 0 0 / 0.3)`
+                        : undefined,
+                }}
+            >
+                {look?.pad || look?.border ? (
+                    <span
+                        className="block size-full border-solid"
+                        style={{
+                            background: THUMB_COLOURS[index % THUMB_COLOURS.length],
+                            borderWidth: look.border,
+                            borderColor: look.borderColor,
+                            borderRadius: look.radius,
+                        }}
+                    />
+                ) : null}
+                {selected ? (
+                    <span className="absolute top-[5px] left-[5px] flex size-[18px] items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
+                        <HugeiconsIcon icon={Tick02Icon} className="size-[17px]" />
+                    </span>
+                ) : null}
+            </div>
+            {caption ? (
+                <span className="truncate text-2xs text-muted-foreground">{caption}</span>
+            ) : null}
+        </button>
+    );
+}
+
+function InspectorField({
+    label,
+    inline,
+    children,
+}: { label: string; inline?: boolean } & Children) {
+    if (inline)
+        return (
+            <label className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground [&_[data-slot=input]]:w-28! [&_[data-slot=input]]:flex-none">
+                <span>{label}</span>
+                {children}
+            </label>
+        );
+    return (
+        <label className="grid gap-1 text-muted-foreground [&_*]:text-xs [&_[data-slot=input]]:text-muted-foreground [&_[data-slot=select-value]]:text-muted-foreground">
+            <span>{label}</span>
+            {children}
+        </label>
+    );
+}
+
+const inspectorVariants = cva(
+    'flex w-[300px] flex-none flex-col overflow-y-auto border-l border-border bg-card',
+    {
+        variants: {
+            placement: {
+                docked: '',
+                overlay:
+                    'absolute top-0 right-0 bottom-0 z-5 shadow-[-12px_0_32px_-12px_rgb(0_0_0/0.25)]',
+            },
+        },
+        defaultVariants: { placement: 'docked' },
+    },
+);
+
+function Inspector({
+    label,
+    placement,
+    children,
+}: { label: string } & VariantProps<typeof inspectorVariants> & Children) {
+    const fade = useScrollFade<HTMLElement>();
+    return (
+        <aside
+            ref={fade}
+            aria-label={label}
+            data-slot="inspector"
+            className={cn(inspectorVariants({ placement }), SCROLL_FADE)}
+        >
+            {children}
+        </aside>
+    );
+}
+
+function InspectorSection({
+    title,
+    defaultOpen = true,
+    children,
+}: { title: string; defaultOpen?: boolean } & Children) {
+    return (
+        <Collapsible defaultOpen={defaultOpen} className="group/section border-b border-border">
+            <CollapsibleTrigger className="flex h-[38px] w-full cursor-pointer items-center justify-between px-3.5 text-sm font-bold outline-none focus-visible:bg-secondary">
+                {title}
+                <HugeiconsIcon
+                    icon={ArrowUp01Icon}
+                    className="size-3.5 text-muted-foreground transition-transform group-data-[state=closed]/section:rotate-180"
+                />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="grid gap-2 px-3.5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+                {children}
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
+
+function KeyValue({ label, children }: { label: string } & Children) {
+    return (
+        <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
+            <span>{label}</span>
+            <span className="text-right text-foreground">{children}</span>
+        </div>
+    );
+}
+
+const historyItemVariants = cva(
+    'flex h-[26px] items-center gap-1.5 rounded-md px-2 text-muted-foreground [&_svg]:size-[13px]',
+    {
+        variants: {
+            current: { true: 'bg-secondary font-semibold text-foreground', false: '' },
+            nested: { true: 'pl-5', false: '' },
+        },
+        defaultVariants: { current: false, nested: false },
+    },
+);
+
+function HistoryList({ label, children }: { label: string } & Children) {
+    return (
+        <ol aria-label={label} className="grid">
+            {children}
+        </ol>
+    );
+}
+
+function HistoryItem({
+    icon,
+    current,
+    nested,
+    children,
+}: { icon: IconSvgElement } & VariantProps<typeof historyItemVariants> & Children) {
+    return (
+        <li
+            aria-current={current ? 'step' : undefined}
+            className={cn(historyItemVariants({ current, nested }))}
+        >
+            <HugeiconsIcon icon={icon} />
+            {children}
+        </li>
+    );
+}
+
+const zoomPart =
+    'tap-area inline-flex h-full cursor-pointer items-center px-2 outline-none not-first:border-l not-first:border-border-strong hover:text-foreground focus-visible:bg-secondary disabled:cursor-default disabled:opacity-45 data-[on=true]:bg-primary-soft data-[on=true]:font-semibold data-[on=true]:text-primary-text [&>svg]:size-3.5';
+
+function ZoomControl() {
+    const ctx = useZoom();
+    const [own, setOwn] = useState<number | 'fit'>('fit');
+    const zoom = ctx?.zoom ?? own;
+    const setZoom = ctx?.setZoom ?? setOwn;
+    const fit = ctx?.fit;
+    const percent = zoomPercent(zoom, fit);
+    return (
+        <div
+            role="group"
+            aria-label="Zoom"
+            className="inline-flex h-6 items-center overflow-hidden rounded-lg border border-border-strong text-xs"
+        >
+            <button
+                type="button"
+                data-on={zoom === 'fit'}
+                onClick={() => setZoom('fit')}
+                className={zoomPart}
+            >
+                Fit
+            </button>
+            <button
+                type="button"
+                aria-label="Zoom out"
+                disabled={zoomStep(zoom, -1, fit) === percent}
+                onClick={() => setZoom(zoomStep(zoom, -1, fit))}
+                className={zoomPart}
+            >
+                <HugeiconsIcon icon={MinusSignIcon} />
+            </button>
+            <span
+                aria-live="polite"
+                className="inline-flex h-full w-12 items-center justify-center border-l border-border-strong text-foreground tabular-nums"
+            >
+                {percent}%
+            </span>
+            <button
+                type="button"
+                aria-label="Zoom in"
+                disabled={zoomStep(zoom, 1, fit) === percent}
+                onClick={() => setZoom(zoomStep(zoom, 1, fit))}
+                className={zoomPart}
+            >
+                <HugeiconsIcon icon={PlusSignIcon} />
+            </button>
+            <button
+                type="button"
+                data-on={zoom === 100}
+                onClick={() => setZoom(100)}
+                className={zoomPart}
+            >
+                100%
+            </button>
+        </div>
+    );
+}
+
+function StatusBar({ children }: Children) {
+    return (
+        <footer
+            data-copy="skip"
+            className="flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-3 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0"
+        >
+            {children}
+        </footer>
+    );
+}
+
+type SheetHeight = 'closed' | 'options' | 'full';
+
+const NEXT_HEIGHT: Record<SheetHeight, SheetHeight> = {
+    closed: 'options',
+    options: 'full',
+    full: 'closed',
+};
+
+function SettingsSheet({
+    title = 'Settings',
+    options,
+    details,
+}: {
+    title?: string;
+    options?: ReactNode;
+    details?: ReactNode;
+}) {
+    const [height, setHeight] = useState<SheetHeight>('options');
+    const grow = () => setHeight(NEXT_HEIGHT[height]);
+    const fade = useScrollFade<HTMLDivElement>(height !== 'closed');
+    return (
+        <section
+            aria-label={title}
+            className="flex min-h-0 flex-none flex-col rounded-t-2xl border-t border-border bg-card shadow-[0_-10px_24px_-14px_rgb(0_0_0/0.3)]"
+        >
+            <button
+                type="button"
+                onClick={grow}
+                aria-label="Resize the settings sheet"
+                className="tap-area mx-auto mt-1.5 mb-0.5 block h-4 w-11 cursor-pointer after:absolute after:inset-x-1 after:top-1.5 after:h-[5px] after:rounded-[3px] after:bg-border-strong"
+            />
+            <button
+                type="button"
+                onClick={grow}
+                aria-expanded={height !== 'closed'}
+                className="flex cursor-pointer items-center justify-between px-3.5 pb-1.5 font-semibold aria-[expanded=false]:font-medium aria-[expanded=false]:text-muted-foreground"
+            >
+                {title}
+                <HugeiconsIcon
+                    icon={height === 'full' ? ArrowDown01Icon : ArrowUp01Icon}
+                    className="size-[17px]"
+                />
+            </button>
+            {height === 'closed' ? null : (
+                <div
+                    ref={fade}
+                    className={cn(
+                        '[scrollbar-width:none] overflow-y-auto px-3.5 pb-2.5 text-sm text-muted-foreground',
+                        SCROLL_FADE,
+                        height === 'options' ? 'max-h-[120px]' : 'max-h-[360px]',
+                    )}
+                >
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-0.5 [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-2 [&>[data-slot=strip-title]]:hidden [&>label]:gap-2 [&>p]:basis-full [&>p]:text-xs">
+                        {options}
+                    </div>
+                    {height === 'full' && details ? (
+                        <div className="-mx-3.5 mt-2.5 border-t border-border">{details}</div>
+                    ) : null}
+                </div>
+            )}
+        </section>
+    );
+}
+
+export {
+    InspectorField,
+    Thumb,
+    ThumbGrid,
+    BarDivider,
+    SettingsSheet,
+    BarSpacer,
+    Canvas,
+    FileChip,
+    HistoryItem,
+    HistoryList,
+    Inspector,
+    InspectorSection,
+    KeyValue,
+    OptionsStrip,
+    SplitButton,
+    StatusBar,
+    StripField,
+    StripTitle,
+    TaskBar,
+    TaskTitle,
+    ToolRail,
+    WorkspaceBody,
+    WorkspaceFrame,
+    WorkspaceMain,
+    ZoomControl,
+};
+
+export type { ThumbLook };

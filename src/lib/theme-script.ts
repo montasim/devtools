@@ -1,0 +1,1 @@
+export const THEME_SCRIPT = `try{var s=localStorage.getItem('devtools.theme'),t=s?JSON.parse(s).state.theme:localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}`;
