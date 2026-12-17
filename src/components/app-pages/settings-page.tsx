@@ -61,9 +61,11 @@ export default function SettingsPage({ state }: { state: string }) {
           ? `${settings.modelsHere.count} of 10 on this device · ${settings.modelsHere.size} MB`
           : category.key === 'about'
             ? 'Version 2026.12.11'
-            : category.key === 'keys'
-              ? `${SHORTCUT_COUNT} shortcuts · press keys to find one`
-              : `${plural(rows.length, 'setting')}${changed ? ` · ${changed} modified` : ''}`;
+            : category.key === 'storage'
+              ? '104 MB of 2.1 GB in this browser'
+              : category.key === 'keys'
+                ? `${SHORTCUT_COUNT} shortcuts · press keys to find one`
+                : `${plural(rows.length, 'setting')}${changed ? ` · ${changed} modified` : ''}`;
     const item = (entry: SettingItem, label: string, index: number) => (
         <SettingsItem key={index} item={entry} category={label} settings={settings} />
     );

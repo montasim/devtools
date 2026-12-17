@@ -288,37 +288,6 @@ function KeepSectionLabel({
     return <div className={keepSectionLabelVariants({ inset })}>{children}</div>;
 }
 
-function KeepProgress({ percent }: { percent: number }) {
-    return (
-        <span className="block h-1.5 overflow-hidden rounded-[3px] bg-secondary">
-            <span
-                className="block h-full rounded-[3px] bg-primary"
-                style={{ width: `${percent}%` }}
-            />
-        </span>
-    );
-}
-
-function KeepStorage({
-    label,
-    detail,
-    percent,
-}: {
-    label: string;
-    detail: string;
-    percent: number;
-}) {
-    return (
-        <div className="-mb-2.5 flex h-[45px] flex-none flex-col justify-center gap-1.5 border-t border-border px-3 text-xs text-muted-foreground">
-            <span className="flex justify-between gap-2 whitespace-nowrap">
-                {label}
-                <span>{detail}</span>
-            </span>
-            <KeepProgress percent={percent} />
-        </div>
-    );
-}
-
 const keepFieldVariants = cva(
     'inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-[9px] text-sm whitespace-nowrap text-foreground [&_svg]:size-[17px] [&_svg]:flex-none',
     {
@@ -1179,11 +1148,9 @@ export {
     KeepLineBreak,
     KeepListRow,
     KeepNavItem,
-    KeepProgress,
     KeepSectionLabel,
     KeepSelectionBar,
     KeepSkeleton,
-    KeepStorage,
     KeepText,
     KeepTileIcon,
 };

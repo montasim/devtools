@@ -15,7 +15,6 @@ import {
     KeepMenuField,
     KeepNavItem,
     KeepSectionLabel,
-    KeepStorage,
     KeepText,
     KeepTileIcon,
 } from '@/components/ui/keep';
@@ -77,12 +76,6 @@ export function SettingsFrame({
                                         ))}
                                     </PrefsLayout>
                                 ))}
-                                <KeepText kind="spacer" />
-                                <KeepStorage
-                                    label="In this browser"
-                                    detail="104 MB of 2.1 GB"
-                                    percent={5}
-                                />
                             </KeepLayout>
                         )}
                         <KeepLayout kind="column">

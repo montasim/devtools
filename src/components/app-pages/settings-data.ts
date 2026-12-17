@@ -11,6 +11,7 @@ import {
     TextIcon,
     TranslateIcon,
     Database02Icon,
+    HardDriveIcon,
     InformationCircleIcon,
     Key01Icon,
     KeyboardIcon,
@@ -29,7 +30,16 @@ import { useSettingsStore, type SettingValue } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
 
 export type SettingsKey =
-    'general' | 'appear' | 'editors' | 'models' | 'aiws' | 'data' | 'keys' | 'api' | 'about';
+    | 'general'
+    | 'appear'
+    | 'editors'
+    | 'models'
+    | 'aiws'
+    | 'storage'
+    | 'data'
+    | 'keys'
+    | 'api'
+    | 'about';
 
 export const SETTINGS_CATEGORIES: {
     key: SettingsKey;
@@ -68,6 +78,13 @@ export const SETTINGS_CATEGORIES: {
     },
     { key: 'models', icon: CpuIcon, label: 'AI models', group: 'AI', hue: ART_HUES.green },
     { key: 'aiws', icon: SparklesIcon, label: 'AI workspace', group: 'AI', hue: ART_HUES.violet },
+    {
+        key: 'storage',
+        icon: HardDriveIcon,
+        label: 'Storage',
+        group: 'Data and access',
+        hue: ART_HUES.cyan,
+    },
     {
         key: 'data',
         icon: Database02Icon,
@@ -388,9 +405,9 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             NEW,
         ),
     ],
-    data: [
+    storage: [
         { type: 'data-storage' },
-        group('Your data'),
+        group('Space'),
         row(
             'Keep this data when space runs low',
             'Asks the browser not to clear your Library and models on its own.',
@@ -418,6 +435,26 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             NEW,
         ),
         row('Keep Recent for', '', select('30 days', ['7 days', '30 days', '90 days'], 110)),
+        row('AI models', '60 MB · downloaded models and their runtime', {
+            kind: 'buttons',
+            buttons: [{ label: 'Manage', href: '/settings?section=models' }],
+        }),
+        row('Chats', '8 MB · AI workspace chats and their files', {
+            kind: 'buttons',
+            buttons: [
+                {
+                    label: 'Clear…',
+                    confirmation: {
+                        title: 'Delete every chat from this browser?',
+                        action: 'Delete chats',
+                    },
+                    clearedDescription: '0 chats · 0 MB',
+                },
+            ],
+        }),
+    ],
+    data: [
+        group('Your data'),
         row(
             'Your shared links',
             '14 active, 3 with a password. Manage them in Library → Shared.',
