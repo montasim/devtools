@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ChmodGrid } from '@/components/page-types/chmod-grid';
 import { ScientificCalculator } from '@/components/page-types/scientific-calculator';
@@ -27,19 +29,69 @@ const FIELDS = [
     { label: 'Term', value: '25 years' },
 ];
 
-function fieldList(filled: boolean) {
-    return FIELDS.map((field) => (
+type Loan = { fields: string[]; period: string };
+type SetLoan = (next: Loan) => void;
+
+function fieldList(loan?: Loan, setLoan?: SetLoan) {
+    return FIELDS.map((field, index) => (
         <InspectorField key={field.label} label={field.label}>
-            <Input width="full" defaultValue={filled ? field.value : ''} aria-label={field.label} />
+            {loan && setLoan ? (
+                <Input
+                    width="full"
+                    aria-label={field.label}
+                    value={loan.fields[index]}
+                    onChange={(event) =>
+                        setLoan({
+                            ...loan,
+                            fields: loan.fields.map((old, at) =>
+                                at === index ? event.target.value : old,
+                            ),
+                        })
+                    }
+                />
+            ) : (
+                <Input width="full" aria-label={field.label} defaultValue="" />
+            )}
         </InspectorField>
     ));
+}
+
+const num = (text: string) => Number.parseFloat(text.replace(/[^\d.]/g, ''));
+const whole = (value: number) => Math.round(value).toLocaleString('en-US');
+const cents = (value: number) =>
+    value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function schedule(loan: Loan) {
+    const [principal, rate, years] = loan.fields.map(num);
+    const perYear = loan.period === 'weekly' ? 52 : 12;
+    const count = Math.round(years * perYear);
+    if (!(principal > 0) || !(rate >= 0) || !(count > 0)) return undefined;
+    const r = rate / 100 / perYear;
+    const each = r ? (principal * r) / (1 - (1 + r) ** -count) : principal / count;
+    const rows: string[][] = [];
+    let balance = principal;
+    for (let year = 1; year <= Math.min(2, Math.ceil(count / perYear)); year++) {
+        let paid = 0;
+        let interest = 0;
+        for (let i = 0; i < perYear && balance > 0.005; i++) {
+            const due = balance * r;
+            const part = Math.min(each - due, balance);
+            interest += due;
+            paid += part;
+            balance -= part;
+        }
+        rows.push([String(year), whole(paid), whole(interest), whole(balance)]);
+    }
+    const total = each * count;
+    const share = Math.round((principal / total) * 100);
+    return { each, total, interest: total - principal, share, rows };
 }
 
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
             <Pane width="form">
-                <FormPanel>{fieldList(false)}</FormPanel>
+                <FormPanel>{fieldList()}</FormPanel>
             </Pane>
             <Placeholder tone="centered">
                 Enter an amount, rate and term to see the monthly payment
@@ -67,40 +119,53 @@ const OWN_STATES: ToolStates = {
     },
 };
 
-const FORM = (
-    <FormPanel>
-        {fieldList(true)}
-        <InspectorField label="Payments">
-            <ToggleGroup type="single" defaultValue="monthly" aria-label="Payments">
-                <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
-                <ToggleGroupItem value="weekly">Weekly</ToggleGroupItem>
-            </ToggleGroup>
-        </InspectorField>
-    </FormPanel>
-);
+function form(loan: Loan, setLoan: SetLoan) {
+    return (
+        <FormPanel>
+            {fieldList(loan, setLoan)}
+            <InspectorField label="Payments">
+                <ToggleGroup
+                    type="single"
+                    value={loan.period}
+                    onValueChange={(period) => setLoan({ ...loan, period })}
+                    aria-label="Payments"
+                >
+                    <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
+                    <ToggleGroupItem value="weekly">Weekly</ToggleGroupItem>
+                </ToggleGroup>
+            </InspectorField>
+        </FormPanel>
+    );
+}
 
-function result(withTable: boolean) {
+function result(loan: Loan, withTable: boolean) {
+    const plan = schedule(loan);
+    const label = loan.period === 'weekly' ? 'Weekly payment' : 'Monthly payment';
+    if (!plan) {
+        return (
+            <Placeholder tone="centered">
+                Enter an amount, rate and term to see the {label.toLowerCase()}
+            </Placeholder>
+        );
+    }
     return (
         <ResultPanel>
-            <Figure label="Monthly payment" value="1,688.02" />
+            <Figure label={label} value={cents(plan.each)} />
             <StatGrid>
-                <Stat label="Total interest" value="256,406" />
-                <Stat label="Total paid" value="506,406" />
+                <Stat label="Total interest" value={whole(plan.interest)} />
+                <Stat label="Total paid" value={whole(plan.total)} />
             </StatGrid>
             <ShareBar
                 parts={[
-                    { label: 'Principal', share: 49, color: '#85b7eb' },
-                    { label: 'Interest', share: 51, color: '#ef9f27' },
+                    { label: 'Principal', share: plan.share, color: '#85b7eb' },
+                    { label: 'Interest', share: 100 - plan.share, color: '#ef9f27' },
                 ]}
             />
             {withTable ? (
                 <DataTable
                     separated
                     columns={['Year', 'Principal', 'Interest', 'Balance']}
-                    rows={[
-                        ['1', '4,111', '16,145', '245,889'],
-                        ['2', '4,387', '15,869', '241,502'],
-                    ]}
+                    rows={plan.rows}
                 />
             ) : null}
         </ResultPanel>
@@ -118,6 +183,10 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
     const identity = useToolIdentity();
     const example = !identity || identity.id === EXAMPLE_TOOLS['util-calc'];
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
+    const [loan, setLoan] = useState<Loan>({
+        fields: FIELDS.map((field) => field.value),
+        period: 'monthly',
+    });
     return (
         <ToolWorkspace
             history={
@@ -171,13 +240,13 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
             main={(size) =>
                 size === 'phone' ? (
                     <StackedPanels>
-                        {result(false)}
-                        {FORM}
+                        {result(loan, false)}
+                        {form(loan, setLoan)}
                     </StackedPanels>
                 ) : (
                     <PaneRow>
-                        <Pane width="form">{FORM}</Pane>
-                        {result(size === 'desktop')}
+                        <Pane width="form">{form(loan, setLoan)}</Pane>
+                        {result(loan, size === 'desktop')}
                     </PaneRow>
                 )
             }

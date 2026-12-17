@@ -2,6 +2,9 @@ import {
     Add01Icon,
     ArrowRight01Icon,
     ArrowUp02Icon,
+    Cancel01Icon,
+    File01Icon,
+    Image01Icon,
     Mic01Icon,
     Copy01Icon,
     MoreHorizontalIcon,
@@ -320,17 +323,28 @@ function ChatTime({ children }: Children) {
 function ChatFileChip({
     icon,
     spaced,
+    onRemove,
     children,
-}: { icon: IconSvgElement; spaced?: boolean } & Children) {
+}: { icon: IconSvgElement; spaced?: boolean; onRemove?: () => void } & Children) {
     return (
         <span
             className={cn(
-                'inline-flex h-[26px] flex-none items-center gap-[5px] rounded-[7px] bg-secondary px-2 text-xs [&>svg]:size-[17px]',
+                'inline-flex h-[26px] max-w-full min-w-0 flex-none items-center gap-[5px] rounded-[7px] bg-secondary px-2 text-xs [&>svg]:size-[17px] [&>svg]:flex-none',
                 spaced && 'ml-2',
             )}
         >
             <HugeiconsIcon icon={icon} />
-            {children}
+            <span className="truncate">{children}</span>
+            {onRemove ? (
+                <button
+                    type="button"
+                    aria-label={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
+                    onClick={onRemove}
+                    className="tap-area -mr-1 inline-flex size-5 flex-none cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-border hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary [&>svg]:size-[15px]"
+                >
+                    <HugeiconsIcon icon={Cancel01Icon} />
+                </button>
+            ) : null}
         </span>
     );
 }
@@ -382,20 +396,59 @@ const chatComposerVariants = cva('flex-none', {
     defaultVariants: { width: 'centered' },
 });
 
+type ChatAttachment = { id: string; label: string; image: boolean };
+
+function pickFiles(): Promise<File[]> {
+    return new Promise((resolve) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.multiple = true;
+        input.addEventListener('cancel', () => resolve([]));
+        input.addEventListener('change', () => resolve(Array.from(input.files ?? [])));
+        input.click();
+    });
+}
+
 function ChatComposer({
     placeholder,
-    attachment,
+    files = [],
     note,
     width,
 }: {
     placeholder: string;
-    attachment?: ReactNode;
+    files?: ChatAttachment[];
     note?: ReactNode;
 } & VariantProps<typeof chatComposerVariants>) {
+    const [attached, setAttached] = useState(files);
+    const add = () =>
+        void pickFiles().then((picked) =>
+            setAttached((old) => [
+                ...old,
+                ...picked.map((file) => ({
+                    id: crypto.randomUUID(),
+                    label: file.name,
+                    image: file.type.startsWith('image/'),
+                })),
+            ]),
+        );
     return (
         <div className={chatComposerVariants({ width })}>
             <div className="grid gap-1.5 rounded-[20px] border border-border-strong bg-card px-3 pt-3 pb-2 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)] focus-within:border-muted-foreground/50">
-                {attachment ? <div className="flex flex-wrap gap-2">{attachment}</div> : null}
+                {attached.length ? (
+                    <div className="flex flex-wrap gap-2">
+                        {attached.map((file) => (
+                            <ChatFileChip
+                                key={file.id}
+                                icon={file.image ? Image01Icon : File01Icon}
+                                onRemove={() =>
+                                    setAttached((old) => old.filter((item) => item !== file))
+                                }
+                            >
+                                {file.label}
+                            </ChatFileChip>
+                        ))}
+                    </div>
+                ) : null}
                 <textarea
                     aria-label="Message"
                     rows={1}
@@ -403,7 +456,7 @@ function ChatComposer({
                     className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-muted-foreground"
                 />
                 <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon-sm" aria-label="Add files">
+                    <Button variant="ghost" size="icon-sm" aria-label="Add files" onClick={add}>
                         <HugeiconsIcon icon={Add01Icon} />
                     </Button>
                     <span className="flex-1" />

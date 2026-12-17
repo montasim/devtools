@@ -176,7 +176,7 @@ function RangeControl({ field, min, max }: { field: SettingField; min: number; m
                 max={max}
                 value={[at]}
                 onValueChange={(next) => move(next[0] ?? min)}
-                className="w-auto flex-1"
+                className="w-auto min-w-[90px] flex-1"
             />
             <Input
                 aria-label={`${field.l} value`}

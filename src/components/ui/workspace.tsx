@@ -631,7 +631,7 @@ function HistoryItem({
 }
 
 const zoomPart =
-    'tap-area inline-flex h-full cursor-pointer items-center px-2 outline-none not-first:border-l not-first:border-border-strong hover:text-foreground focus-visible:bg-secondary disabled:cursor-default disabled:opacity-45 data-[on=true]:bg-primary-soft data-[on=true]:font-semibold data-[on=true]:text-primary-text [&>svg]:size-3.5';
+    'tap-area inline-flex h-full cursor-pointer items-center px-2 outline-none first:rounded-l-[7px] last:rounded-r-[7px] not-first:border-l not-first:border-border-strong hover:text-foreground focus-visible:bg-secondary disabled:cursor-default disabled:opacity-45 data-[on=true]:bg-primary-soft data-[on=true]:font-semibold data-[on=true]:text-primary-text [&>svg]:size-3.5';
 
 function ZoomControl() {
     const ctx = useZoom();
@@ -644,7 +644,7 @@ function ZoomControl() {
         <div
             role="group"
             aria-label="Zoom"
-            className="inline-flex h-6 items-center overflow-hidden rounded-lg border border-border-strong text-xs"
+            className="inline-flex h-6 items-center rounded-lg border border-border-strong text-xs"
         >
             <button
                 type="button"

@@ -5,7 +5,6 @@ import {
     LinkSquare02Icon,
     MoreHorizontalIcon,
     Download04Icon,
-    Image01Icon,
     PinIcon,
     SidebarLeft01Icon,
     Share08Icon,
@@ -26,7 +25,6 @@ import {
     ChatBubble,
     ChatCard,
     ChatComposer,
-    ChatFileChip,
     ChatHeader,
     ChatHistory,
     ChatHistoryActions,
@@ -417,11 +415,8 @@ export default function AiPage({ state }: { state: string }) {
                                     ? 'Say what to do, and attach or paste what to work on…'
                                     : 'Say what to do next…'
                             }
-                            attachment={
-                                empty ? undefined : (
-                                    <ChatFileChip icon={Image01Icon}>3 photos</ChatFileChip>
-                                )
-                            }
+                            key={empty ? 'new' : 'chat'}
+                            files={empty ? [] : [{ id: 'photos', label: '3 photos', image: true }]}
                             note={
                                 <>
                                     Runs on this device, except web lookups ·{' '}
