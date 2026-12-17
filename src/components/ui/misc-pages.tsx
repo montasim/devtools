@@ -378,7 +378,7 @@ function LegalArticle({
     const scroller = (body: ReactNode) => (
         <div
             data-slot="legal-scroll"
-            className="flex min-h-0 min-w-0 flex-1 justify-center overflow-y-auto scroll-smooth"
+            className="flex min-h-0 min-w-0 flex-1 [scrollbar-gutter:stable] justify-center overflow-y-auto scroll-smooth"
             onScroll={(event) => {
                 const box = event.currentTarget;
                 const room = box.scrollHeight - box.clientHeight;
@@ -397,8 +397,8 @@ function LegalArticle({
         );
     return (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex flex-none justify-center px-9 pt-8">
-                <div className={column}>{header}</div>
+            <div className="flex flex-none [scrollbar-gutter:stable] justify-center overflow-y-hidden">
+                <div className={cn(column, 'px-9 pt-8')}>{header}</div>
             </div>
             {scroller(<article className={cn(column, 'px-9 pt-[18px] pb-8')}>{children}</article>)}
         </div>
