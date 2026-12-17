@@ -5,12 +5,13 @@ import {
     ComputerTerminal01Icon,
     LeftToRightListBulletIcon,
     Link01Icon,
+    Tick02Icon,
     Mail01Icon,
     RefreshIcon,
     Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -254,14 +255,22 @@ function LegalPhoneBar({
     title,
     open,
     progress,
+    onClick,
 }: {
     position: string;
     title: string;
     open?: boolean;
     progress: number;
+    onClick?: () => void;
 }) {
     return (
-        <div className="relative flex flex-none items-center gap-2 border-b border-border bg-card px-3.5 py-2.5 text-sm">
+        <button
+            type="button"
+            aria-expanded={open}
+            aria-label="Contents"
+            onClick={onClick}
+            className="relative flex w-full flex-none cursor-pointer items-center gap-2 border-b border-border bg-card px-3.5 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
             <span className="absolute -bottom-px left-0 h-0.5 w-full overflow-hidden bg-secondary">
                 <span
                     className="block h-full rounded-[3px] bg-primary"
@@ -277,7 +286,7 @@ function LegalPhoneBar({
                 icon={open ? ArrowUp01Icon : ArrowDown01Icon}
                 className="size-[17px] flex-none"
             />
-        </div>
+        </button>
     );
 }
 
@@ -305,16 +314,20 @@ function LegalContentsRow({
     number,
     title,
     state,
+    onClick,
 }: {
     number: number;
     title: string;
     state?: 'current' | 'read';
+    onClick?: () => void;
 }) {
     return (
-        <div
+        <button
+            type="button"
+            onClick={onClick}
             aria-current={state === 'current' ? 'location' : undefined}
             className={cn(
-                'flex items-baseline gap-2.5 rounded-[7px] px-2 py-[5px] text-sm leading-[1.35] text-muted-foreground',
+                'flex cursor-pointer items-baseline gap-2.5 rounded-[7px] px-2 py-[5px] text-left text-sm leading-[1.35] text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
                 state === 'current' && 'bg-primary-soft font-semibold text-primary-text',
             )}
         >
@@ -324,7 +337,7 @@ function LegalContentsRow({
                 {number}
             </span>
             {title}
-        </div>
+        </button>
     );
 }
 
@@ -341,7 +354,7 @@ function LegalHelpCard({ onContact }: { onContact?: () => void }) {
         <div className="mt-4 flex flex-col gap-2 rounded-[10px] border border-border bg-card p-3">
             <b className="text-sm font-semibold">Questions?</b>
             <span className="text-xs text-muted-foreground">
-                Write to us; we answer within a week.
+                Ask the maintainer about privacy, the terms or abuse.
             </span>
             <Button size="sm" className="text-muted-foreground" onClick={onContact}>
                 <HugeiconsIcon icon={Mail01Icon} />
@@ -351,17 +364,43 @@ function LegalHelpCard({ onContact }: { onContact?: () => void }) {
     );
 }
 
-function LegalArticle({ compact, children }: { compact?: boolean } & Children) {
-    return (
-        <div className="flex min-w-0 flex-1 justify-center overflow-hidden">
-            <article
-                className={cn(
-                    'grid w-[min(700px,100%)] content-start gap-[18px]',
-                    compact ? 'p-4' : 'px-9 py-8',
-                )}
-            >
+function LegalArticle({
+    compact,
+    header,
+    onScroll,
+    children,
+}: {
+    compact?: boolean;
+    header: ReactNode;
+    onScroll?: (progress: number, top: number) => void;
+} & Children) {
+    const column = 'grid w-[min(700px,100%)] content-start gap-[18px]';
+    const scroller = (body: ReactNode) => (
+        <div
+            data-slot="legal-scroll"
+            className="flex min-h-0 min-w-0 flex-1 justify-center overflow-y-auto scroll-smooth"
+            onScroll={(event) => {
+                const box = event.currentTarget;
+                const room = box.scrollHeight - box.clientHeight;
+                onScroll?.(room > 0 ? (box.scrollTop / room) * 100 : 100, box.scrollTop);
+            }}
+        >
+            {body}
+        </div>
+    );
+    if (compact)
+        return scroller(
+            <article className={cn(column, 'p-4')}>
+                {header}
                 {children}
-            </article>
+            </article>,
+        );
+    return (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="flex flex-none justify-center px-9 pt-8">
+                <div className={column}>{header}</div>
+            </div>
+            {scroller(<article className={cn(column, 'px-9 pt-[18px] pb-8')}>{children}</article>)}
         </div>
     );
 }
@@ -380,8 +419,12 @@ function LegalHeader({
     compact,
     switcher,
     actions,
+    updated,
+    minutes,
 }: {
     title: string;
+    updated: string;
+    minutes: number;
     compact?: boolean;
     switcher?: ReactNode;
     actions?: ReactNode;
@@ -398,11 +441,9 @@ function LegalHeader({
                 {title}
             </h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>Updated 6 Dec 2026</span>
+                <span>Updated {updated}</span>
                 <span>·</span>
-                <span>7 min read</span>
-                <span>·</span>
-                <u>What changed</u>
+                <span>{minutes} min read</span>
                 <span aria-hidden className="flex-1" />
                 {actions}
             </div>
@@ -433,14 +474,40 @@ function LegalGlance({
     );
 }
 
+function SectionLinkButton({ id, title }: { id: string; title: string }) {
+    const [copied, setCopied] = useState(false);
+    return (
+        <Button
+            variant="ghost"
+            size="mini"
+            className="self-center text-muted-foreground"
+            aria-label={copied ? `Link to ${title} copied` : `Copy link to ${title}`}
+            title={copied ? 'Link copied' : 'Copy link to this section'}
+            onClick={() => {
+                const url = new URL(window.location.href);
+                url.hash = id;
+                void navigator.clipboard.writeText(url.toString()).then(() => {
+                    window.history.replaceState(null, '', url);
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1600);
+                });
+            }}
+        >
+            <HugeiconsIcon icon={copied ? Tick02Icon : Link01Icon} />
+        </Button>
+    );
+}
+
 function LegalSection({
     number,
     title,
     summary,
     compact,
     highlight,
+    id,
     children,
 }: {
+    id: string;
     number: number;
     title: string;
     summary: string;
@@ -449,8 +516,9 @@ function LegalSection({
 } & Children) {
     return (
         <section
+            id={id}
             className={cn(
-                'grid gap-2',
+                'grid scroll-mt-4 gap-2',
                 highlight
                     ? '-mx-3 rounded-[10px] bg-[color-mix(in_srgb,var(--primary-soft)_55%,transparent)] p-3'
                     : 'py-1',
@@ -461,18 +529,45 @@ function LegalSection({
                 <h2 className={cn('m-0 font-semibold', compact ? 'text-[17px]' : 'text-[19px]')}>
                     {title}
                 </h2>
-                <span className="text-muted-foreground">
-                    <HugeiconsIcon
-                        icon={Link01Icon}
-                        className="inline-block size-[17px] align-[-2.55px]"
-                    />
-                </span>
+                <SectionLinkButton id={id} title={title} />
             </div>
-            <div className="rounded-r-lg border-l-[3px] border-primary bg-secondary px-3 py-2 text-base">
+            <div className="rounded-lg bg-secondary px-3 py-2 text-base">
                 <b className="font-semibold">In short:</b> {summary}
             </div>
-            <p className="m-0 text-[13.5px] leading-[1.6] text-muted-foreground">{children}</p>
+            <div className="grid gap-2.5 text-[13.5px] leading-[1.6] text-muted-foreground">
+                {children}
+            </div>
         </section>
+    );
+}
+
+function LegalParagraph({ children }: Children) {
+    return <p className="m-0">{children}</p>;
+}
+
+function LegalSubheading({ children }: Children) {
+    return <h3 className="m-0 mt-1 text-sm font-semibold text-foreground">{children}</h3>;
+}
+
+function LegalList({ children }: Children) {
+    return <ul className="m-0 grid list-disc gap-1.5 pl-5">{children}</ul>;
+}
+
+function LegalListItem({ children }: Children) {
+    return <li>{children}</li>;
+}
+
+function LegalLink({ href, children }: { href: string } & Children) {
+    const external = /^https?:/.test(href);
+    return (
+        <a
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noreferrer' : undefined}
+            className="font-medium text-primary-text underline underline-offset-2"
+        >
+            {children}
+        </a>
     );
 }
 
@@ -498,6 +593,11 @@ export {
     LegalGlance,
     LegalHeader,
     LegalHelpCard,
+    LegalLink,
+    LegalList,
+    LegalListItem,
+    LegalParagraph,
+    LegalSubheading,
     LegalPhoneBar,
     LegalProgress,
     LegalSection,
