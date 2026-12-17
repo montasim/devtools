@@ -8,7 +8,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { useZoomScale } from '@/hooks/use-zoom';
 import { scene, type PhotoSvg, type SceneBlock } from '@/lib/photo-effects';
@@ -657,15 +657,27 @@ function RecorderControls({ children }: Children) {
     return <div className="flex items-center gap-3.5">{children}</div>;
 }
 
-function RecordButton({ label, onClick }: { label: string; onClick?: () => void }) {
-    const [recording, setRecording] = useState(false);
+function RecordButton({
+    label,
+    onClick,
+    recording: shown,
+    busy,
+}: {
+    label: string;
+    onClick?: () => void;
+    recording?: boolean;
+    busy?: boolean;
+}) {
+    const [pressed, setPressed] = useState(false);
+    const recording = shown ?? pressed;
     return (
         <button
             type="button"
             aria-label={recording ? 'Stop recording' : label}
             aria-pressed={recording}
+            disabled={busy}
             onClick={() => {
-                setRecording(!recording);
+                if (shown === undefined) setPressed(!pressed);
                 onClick?.();
             }}
             className="grid size-[58px] cursor-pointer place-items-center rounded-full border-4 border-card bg-[#e5484d] shadow-[0_0_0_2px_#e5484d] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary aria-pressed:bg-card"
@@ -709,17 +721,46 @@ function TakeList({ children }: Children) {
     return <div className="grid gap-1.5">{children}</div>;
 }
 
-function TakeItem({ label }: { label: string }) {
+function TakeItem({
+    label,
+    url,
+    audio,
+    onDownload,
+    onDelete,
+}: {
+    label: string;
+    url?: string;
+    audio?: boolean;
+    onDownload?: () => void;
+    onDelete?: () => void;
+}) {
     const [playing, setPlaying] = useState(false);
     const [saved, setSaved] = useState(false);
+    const player = useRef<HTMLAudioElement | null>(null);
+    useEffect(() => () => player.current?.pause(), []);
+    const play = () => {
+        if (url && !audio) {
+            window.open(url, '_blank', 'noopener');
+            return;
+        }
+        if (url && !player.current) {
+            player.current = new Audio(url);
+            player.current.addEventListener('ended', () => setPlaying(false));
+        }
+        if (player.current) {
+            if (playing) player.current.pause();
+            else void player.current.play();
+        }
+        setPlaying(!playing);
+    };
     return (
         <div className={cn('flex items-center gap-2 text-foreground')}>
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`${playing ? 'Pause' : 'Play'} ${label}`}
+                aria-label={`${playing ? 'Pause' : url && !audio ? 'Open' : 'Play'} ${label}`}
                 aria-pressed={playing}
-                onClick={() => setPlaying(!playing)}
+                onClick={play}
             >
                 <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} />
             </Button>
@@ -728,7 +769,10 @@ function TakeItem({ label }: { label: string }) {
                 variant="ghost"
                 size="icon"
                 aria-label={saved ? `Downloaded ${label}` : `Download ${label}`}
-                onClick={() => setSaved(true)}
+                onClick={() => {
+                    onDownload?.();
+                    setSaved(true);
+                }}
             >
                 <HugeiconsIcon icon={saved ? Tick02Icon : Download04Icon} />
             </Button>
@@ -737,6 +781,7 @@ function TakeItem({ label }: { label: string }) {
                 variant="outline-danger"
                 size="icon"
                 aria-label={`Delete ${label}`}
+                onClick={onDelete}
             >
                 <HugeiconsIcon icon={Delete02Icon} />
             </ConfirmButton>
@@ -744,7 +789,39 @@ function TakeItem({ label }: { label: string }) {
     );
 }
 
+function CapturePreview({
+    stream,
+    size,
+    mirrored,
+    children,
+}: VariantProps<typeof screenPreviewVariants> & {
+    stream: MediaStream | null;
+    mirrored?: boolean;
+    children?: ReactNode;
+}) {
+    const video = useRef<HTMLVideoElement | null>(null);
+    useEffect(() => {
+        if (video.current) video.current.srcObject = stream;
+    }, [stream]);
+    if (!stream || stream.getVideoTracks().length === 0)
+        return <ScreenPreview size={size}>{children}</ScreenPreview>;
+    return (
+        <video
+            ref={video}
+            autoPlay
+            muted
+            playsInline
+            className={cn(
+                screenPreviewVariants({ size }),
+                'bg-black object-contain',
+                mirrored && '-scale-x-100',
+            )}
+        />
+    );
+}
+
 export {
+    CapturePreview,
     PhotoPreview,
     IconSlider,
     LevelMeter,

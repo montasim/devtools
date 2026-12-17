@@ -7,25 +7,33 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { SignalPlot, type SignalKind } from '@/components/ui/signal-plot';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import {
-    LevelMeter,
-    RecordButton,
-    RecorderControls,
-    ScreenPreview,
-    TakeItem,
-    TakeList,
-    Timecode,
-    Track,
-    Waveform,
-} from '@/components/ui/media';
+import { TakeItem, TakeList } from '@/components/ui/media';
 import { DropZone } from '@/components/ui/state';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import type { HistorySeed } from '@/lib/tool-history';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
+import { downloadBlob } from '@/lib/download';
+import { uniqueNames, zip } from '@/lib/file-formats';
+import type { CaptureKind } from '@/lib/recording';
+import { useRecordings, type Take } from '@/stores/recordings';
+import { MediaRecordStage } from '@/components/page-types/media-record-stage';
 
 const SCREEN = 'media-workflow-screen-recorder';
+const NO_TAKES: Take[] = [];
+
+async function takesZip(takes: Take[]) {
+    const names = uniqueNames(takes.map((take) => take.file));
+    return zip(
+        await Promise.all(
+            takes.map(async (take, index) => ({
+                name: names[index] ?? take.file,
+                data: new Uint8Array(await take.blob.arrayBuffer()),
+            })),
+        ),
+    );
+}
 const VOICE = 'media-workflow-voice-recorder';
 
 const SIGNALS: Record<string, SignalKind> = {
@@ -51,7 +59,6 @@ type Capture = {
     status: string;
     history: HistorySeed[];
     states: ToolStates;
-    takes: string[];
     takesTitle: string;
     items: { label: string }[];
     guide: { steps: string[]; tip?: string };
@@ -95,7 +102,6 @@ const SCREEN_CAPTURE: Capture = {
             detail: '12 minutes so far, 410 MB. Takes are kept in memory; download it before it reaches about 2 GB.',
         },
     },
-    takes: ['Take 2 · 0:48 · 31 MB', 'Take 1 · 1:12 · 44 MB'],
     takesTitle: 'Takes',
     items: [{ label: 'Latest take' }, { label: 'All takes' }],
     guide: {
@@ -146,7 +152,6 @@ const CAPTURES: Record<string, Capture> = {
                 detail: 'Close the other app or pick another camera, then try again.',
             },
         },
-        takes: ['Take 2 · 0:22 · 9 MB', 'Take 1 · 0:35 · 14 MB'],
         takesTitle: 'Takes',
         items: [{ label: 'Latest take' }, { label: 'All takes' }],
         guide: {
@@ -194,7 +199,6 @@ const CAPTURES: Record<string, Capture> = {
                 detail: 'An hour so far. Takes are kept in memory; download it before closing the tab.',
             },
         },
-        takes: ['Take 2 · 0:48', 'Take 1 · 1:05'],
         takesTitle: 'Takes',
         items: [{ label: 'Latest take' }, { label: 'All takes' }],
         guide: {
@@ -241,7 +245,6 @@ const CAPTURES: Record<string, Capture> = {
                 detail: 'Close the other app or pick another camera, then try again.',
             },
         },
-        takes: ['Photo 2 · 1280 × 720 · 240 KB', 'Photo 1 · 1280 × 720 · 236 KB'],
         takesTitle: 'Photos',
         items: [{ label: 'Latest photo' }, { label: 'All photos' }],
         guide: {
@@ -261,6 +264,29 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
     const capture = CAPTURES[id] ?? SCREEN_CAPTURE;
     const example = !identity || !settingsFor(identity.id, identity.pageType);
     const fields = example ? ownFields(id) : undefined;
+    const takes = useRecordings((store) => store.takes[id]) ?? NO_TAKES;
+    const remove = useRecordings((store) => store.remove);
+    const latest = takes[0];
+    const kind: CaptureKind =
+        id === VOICE
+            ? 'voice'
+            : id === 'image-workflow-webcam'
+              ? 'photo'
+              : id === SCREEN
+                ? 'screen'
+                : 'camera';
+    const downloads = latest
+        ? capture.items.map((item, index) => ({
+              label: item.label,
+              onSelect:
+                  index === 0
+                      ? () => downloadBlob(latest.file, latest.blob)
+                      : () =>
+                            void takesZip(takes).then((blob) =>
+                                downloadBlob(`${kind === 'photo' ? 'photos' : 'takes'}.zip`, blob),
+                            ),
+          }))
+        : capture.items;
     return (
         <ToolWorkspace
             history={
@@ -276,7 +302,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: signal ? [{ label: 'WAV' }] : capture.items,
+                items: signal ? [{ label: 'WAV' }] : downloads,
             }}
             fields={fields}
             guide={signal ? SIGNAL_GUIDE : capture.guide}
@@ -294,26 +320,16 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                 <Canvas align="column">
                     {signal ? (
                         <SignalPlot kind={signal} phone={size === 'phone'} />
-                    ) : id === VOICE ? (
-                        <Track kind="level">
-                            <Waveform
-                                bars={size === 'phone' ? 70 : 180}
-                                seed={3}
-                                levels={Array.from({ length: 180 }, () => 0.12)}
-                            />
-                        </Track>
                     ) : (
-                        <ScreenPreview size={size}>{capture.preview}</ScreenPreview>
+                        <MediaRecordStage
+                            tool={id}
+                            kind={kind}
+                            label={capture.button}
+                            idle={capture.preview}
+                            size={size}
+                        />
                     )}
-                    {signal ? (
-                        <SignalPlayer kind={signal} part="controls" />
-                    ) : (
-                        <RecorderControls>
-                            <RecordButton label={capture.button} />
-                            <Timecode size="lg">00:00</Timecode>
-                            <LevelMeter levels={[8, 14, 20, 12, 22, 16, 9]} />
-                        </RecorderControls>
-                    )}
+                    {signal ? <SignalPlayer kind={signal} part="controls" /> : null}
                 </Canvas>
             )}
             status={
@@ -335,11 +351,26 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
                     <SignalPlayer kind={signal} part="side" />
                 ) : (
                     <InspectorSection title={capture.takesTitle}>
-                        <TakeList>
-                            {capture.takes.map((take) => (
-                                <TakeItem key={take} label={take} />
-                            ))}
-                        </TakeList>
+                        {takes.length ? (
+                            <TakeList>
+                                {takes.map((take) => (
+                                    <TakeItem
+                                        key={take.name}
+                                        label={`${take.name} · ${take.detail}`}
+                                        url={take.url}
+                                        audio={take.kind === 'audio'}
+                                        onDownload={() => downloadBlob(take.file, take.blob)}
+                                        onDelete={() => remove(id, take.name)}
+                                    />
+                                ))}
+                            </TakeList>
+                        ) : (
+                            <Text size="inherit" tone="muted">
+                                {kind === 'photo'
+                                    ? 'No photos yet. Press the button to take one.'
+                                    : 'No takes yet. Press the red button to record.'}
+                            </Text>
+                        )}
                     </InspectorSection>
                 )
             }

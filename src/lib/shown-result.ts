@@ -1,14 +1,5 @@
 import { downloadBlob, downloadText } from '@/lib/download';
-import {
-    csvFromRows,
-    docx,
-    ico,
-    pdf,
-    uniqueNames,
-    wav,
-    zip,
-    type PdfPage,
-} from '@/lib/file-formats';
+import { csvFromRows, docx, ico, pdf, uniqueNames, zip, type PdfPage } from '@/lib/file-formats';
 
 const EXTENSIONS: [RegExp, string][] = [
     [/\(\.(\w+)\)$/, '$1'],
@@ -223,76 +214,6 @@ const thumbs = (main: HTMLElement) =>
         picture: thumb.querySelector<HTMLElement>('[data-slot=thumb-picture]') ?? thumb,
     }));
 
-const TAKE = /^(Take|Photo) (\d+) · (?:(\d+):(\d+))?/;
-
-function takes(): { name: string; seconds: number }[] {
-    const found = [...document.querySelectorAll<HTMLElement>('[data-slot=inspector] *')]
-        .filter((node) => node.children.length === 0)
-        .map((node) => (node.textContent ?? '').trim().match(TAKE))
-        .filter((match): match is RegExpMatchArray => match !== null)
-        .map((match) => ({
-            name: `${match[1] ?? 'Take'} ${match[2] ?? '1'}`,
-            seconds: Number(match[3] ?? 0) * 60 + Number(match[4] ?? 1),
-        }));
-    return found.length ? found : [{ name: 'Take 1', seconds: 1 }];
-}
-
-console.assert('Take 2 · 0:48 · 31 MB'.match(TAKE)?.[4] === '48', 'takes read their length');
-
-function quietAudio(seconds: number): Promise<Blob | null> {
-    if (typeof MediaRecorder === 'undefined' || typeof AudioContext === 'undefined')
-        return Promise.resolve(null);
-    const context = new AudioContext();
-    const target = context.createMediaStreamDestination();
-    const tone = context.createOscillator();
-    const volume = context.createGain();
-    volume.gain.value = 0;
-    tone.connect(volume).connect(target);
-    tone.start();
-    return new Promise((resolve) => {
-        const recorder = new MediaRecorder(target.stream, { mimeType: 'audio/webm' });
-        const chunks: Blob[] = [];
-        recorder.ondataavailable = (event) => chunks.push(event.data);
-        recorder.onstop = () => {
-            tone.stop();
-            void context.close();
-            resolve(new Blob(chunks, { type: 'audio/webm' }));
-        };
-        recorder.start();
-        setTimeout(() => recorder.stop(), Math.min(seconds, 2) * 1000);
-    });
-}
-
-function stillVideo(picture: Blob, seconds: number): Promise<Blob | null> {
-    if (typeof MediaRecorder === 'undefined') return Promise.resolve(null);
-    return createImageBitmap(picture).then(
-        (bitmap) =>
-            new Promise((resolve) => {
-                const canvas = document.createElement('canvas');
-                canvas.width = bitmap.width;
-                canvas.height = bitmap.height;
-                const context = canvas.getContext('2d');
-                const draw = () => context?.drawImage(bitmap, 0, 0);
-                draw();
-                const recorder = new MediaRecorder(canvas.captureStream(10), {
-                    mimeType: 'video/webm',
-                });
-                const chunks: Blob[] = [];
-                recorder.ondataavailable = (event) => chunks.push(event.data);
-                recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
-                const timer = setInterval(draw, 100);
-                recorder.start();
-                setTimeout(
-                    () => {
-                        clearInterval(timer);
-                        recorder.stop();
-                    },
-                    Math.min(seconds, 2) * 1000,
-                );
-            }),
-    );
-}
-
 async function jpegPage(element: HTMLElement) {
     const blob = await snapshot(element, 'image/jpeg');
     if (!blob) return null;
@@ -356,60 +277,6 @@ console.assert(
 );
 console.assert(kindFor('Word') === 'docx', 'Word makes a .docx');
 
-async function takeFile(name: string, take: { name: string; seconds: number }, stage: HTMLElement) {
-    const base = fileNameFor(take.name, 'x').slice(0, -2);
-    if (/^photo/i.test(take.name)) {
-        const blob = await snapshot(stage, 'image/png');
-        return blob && { name: `${base}.png`, blob };
-    }
-    if (/voice|audio|sound/i.test(name)) {
-        const audio = await quietAudio(take.seconds);
-        return audio
-            ? { name: `${base}.webm`, blob: audio }
-            : { name: `${base}.wav`, blob: wav(take.seconds) };
-    }
-    const still = await snapshot(stage, 'image/png');
-    const video = still && (await stillVideo(still, take.seconds));
-    return video && { name: `${base}.webm`, blob: video };
-}
-
-function textPage(lines: string[]): Promise<PdfPage | null> {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1240;
-    canvas.height = 1754;
-    const context = canvas.getContext('2d');
-    if (!context) return Promise.resolve(null);
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#111827';
-    context.font = '32px sans-serif';
-    lines.forEach((line, index) => context.fillText(line, 110, 160 + index * 52));
-    return new Promise((resolve) =>
-        canvas.toBlob(async (blob) => {
-            if (!blob) return resolve(null);
-            resolve({
-                jpeg: new Uint8Array(await blob.arrayBuffer()),
-                width: canvas.width,
-                height: canvas.height,
-            });
-        }, 'image/jpeg'),
-    );
-}
-
-async function attachment(file: string, from: string) {
-    const lines = [
-        file,
-        `Sample attachment from ${from}.`,
-        'Open your own message to get its real attachments.',
-    ];
-    if (/\.pdf$/i.test(file)) {
-        const page = await textPage(lines);
-        return page ? pdf([page]) : null;
-    }
-    if (/\.docx$/i.test(file)) return docx(lines);
-    return new Blob([`${lines.join('\n')}\n`], { type: 'text/plain' });
-}
-
 async function zipOf(files: { name: string; blob: Blob }[]) {
     const names = uniqueNames(files.map((file) => file.name));
     return zip(
@@ -462,33 +329,7 @@ export async function downloadShownResult(name: string, label: string) {
         downloadBlob(fileNameFor(name, 'ico'), ico(new Uint8Array(await png.arrayBuffer())));
         return true;
     }
-    if (kind === 'attachments') {
-        const names = [
-            ...new Set(
-                document.body.innerText.match(
-                    /[\w-]+\.(?:pdf|docx|xlsx|pptx|png|jpe?g|zip|txt|csv)\b/gi,
-                ) ?? [],
-            ),
-        ];
-        const files = (
-            await Promise.all(
-                names.map(async (file) => ({ name: file, blob: await attachment(file, name) })),
-            )
-        ).filter((file): file is { name: string; blob: Blob } => file.blob !== null);
-        if (files.length === 0) return false;
-        downloadBlob(
-            fileNameFor(`${name.replace(/\.\w+$/, '')} attachments`, 'zip'),
-            await zipOf(files),
-        );
-        return true;
-    }
-    if (kind === 'attachment') {
-        const file = label.replace(/^attachment /i, '').trim();
-        const blob = await attachment(file, name);
-        if (!blob) return false;
-        downloadBlob(file, blob);
-        return true;
-    }
+    if (kind === 'attachments' || kind === 'attachment') return false;
     if (kind === 'zip' || kind === 'each') {
         const files = await thumbFiles(main, false);
         if (files.length === 0) {
@@ -500,18 +341,7 @@ export async function downloadShownResult(name: string, label: string) {
         else downloadBlob(fileNameFor(name, 'zip'), await zipOf(files));
         return true;
     }
-    if (kind === 'take' || kind === 'all-takes') {
-        const list = takes();
-        const chosen = kind === 'take' ? list.slice(0, 1) : list;
-        const files = (await Promise.all(chosen.map((take) => takeFile(name, take, stage)))).filter(
-            (file): file is { name: string; blob: Blob } => Boolean(file),
-        );
-        if (files.length === 0) return false;
-        const first = files[0];
-        if (kind === 'take' && first) downloadBlob(first.name, first.blob);
-        else downloadBlob(fileNameFor(name, 'zip'), await zipOf(files));
-        return true;
-    }
+    if (kind === 'take' || kind === 'all-takes') return false;
     if (kind === 'pdf') {
         const picked = thumbs(main).filter((thumb) => !/only/i.test(label) || thumb.picked);
         const elements = picked.length ? picked.map((thumb) => thumb.picture) : [stage];

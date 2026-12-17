@@ -26,7 +26,10 @@ import {
     InspectorSection,
     KeyValue,
 } from '@/components/ui/workspace';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { downloadBlob } from '@/lib/download';
+import { chosenZip, zipFiles } from '@/lib/zip-create';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -74,9 +77,12 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
     const [checked, setChecked] = useState(CHECKED);
     const [extracted, setExtracted] = useState<string | null>(null);
     const [query, setQuery] = useState('');
+    const chosen = useOpenedFiles(identity?.id ?? 'files');
     if (identity?.id === 'mail-read')
         return <MailReaderPage title={title} tasks={tasks} state={state} />;
-    const own = identity ? FILES_BROWSE_TOOLS[identity.id] : undefined;
+    const listed = identity ? FILES_BROWSE_TOOLS[identity.id] : undefined;
+    const real = identity?.id === 'zip-create' && chosen.length > 0;
+    const own = listed && real ? chosenZip(listed, chosen) : listed;
     if (own)
         return (
             <ToolWorkspace
@@ -94,7 +100,17 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                 mainAction={{
                     label: 'Download',
                     menuLabel: 'Download options',
-                    items: own.downloads.map((label) => ({ label })),
+                    items: real
+                        ? [
+                              {
+                                  label: 'ZIP archive (.zip)',
+                                  onSelect: () =>
+                                      void zipFiles(chosen).then((blob) =>
+                                          downloadBlob('archive.zip', blob),
+                                      ),
+                              },
+                          ]
+                        : own.downloads.map((label) => ({ label })),
                 }}
                 main={(size) => <FilesBrowseTable tool={own} phone={size === 'phone'} />}
                 status={<FilesBrowseStatus tool={own} />}

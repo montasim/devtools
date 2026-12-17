@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ArrowLeft01Icon,
     ArrowRight01Icon,
@@ -20,6 +20,11 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfDocumentView } from '@/components/page-types/pdf-document-view';
 import { findInPages } from '@/lib/pdf-sample-text';
+import { pdfPageTexts } from '@/lib/pdf-text';
+import { bytesText } from '@/lib/recording';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
+import { useChosenFiles } from '@/stores/chosen-files';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { PDF_READ_DEFAULT, PDF_READ_TOOLS } from '@/components/page-types/pdf-read-tools';
 import { PdfReadNote } from '@/components/page-types/pdf-read-note';
 import { PdfReportView } from '@/components/page-types/pdf-report-view';
@@ -75,11 +80,29 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const [page, setPage] = useState(3);
     const [marks, setMarks] = useState(4);
     const [scrub, setScrub] = useState(true);
-    const [found, setFound] = useState<number[] | null>(null);
-    const foundTotal = found?.reduce((sum, count) => sum + count, 0) ?? 0;
+    const [search, setFound] = useState<{ file?: File; hits: number[] } | null>(null);
     const [query, setQuery] = useState('Account no.');
     const [pageText, setPageText] = useState<string>();
     const [presenting, setPresenting] = useState(false);
+    const toolId = identity?.id ?? 'pdf-read';
+    const opened = useOpenedFiles(toolId)[0];
+    const [read, setRead] = useState<{ file: File; texts: string[] | null }>();
+    useEffect(() => {
+        if (!opened) return;
+        let current = true;
+        void pdfPageTexts(opened).then(
+            (texts) => current && setRead({ file: opened, texts }),
+            () => current && setRead({ file: opened, texts: null }),
+        );
+        return () => {
+            current = false;
+        };
+    }, [opened]);
+    const found = search && search.file === opened ? search.hits : null;
+    const foundTotal = found?.reduce((sum, count) => sum + count, 0) ?? 0;
+    const reading = Boolean(opened) && read?.file !== opened;
+    const unreadable = Boolean(opened) && read?.file === opened && read.texts === null;
+    const texts = opened && read?.file === opened ? read.texts : undefined;
     const [section, setSection] = useState('Redact');
     const rail = RAIL.map((item) => ({
         ...item,
@@ -92,7 +115,14 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
             title: 'Drop a PDF',
             detail: 'Up to 80 MB. Password-protected files ask for the password here.',
             action: 'Choose PDF',
-            onChoose: run.open,
+            onChoose: () =>
+                new Promise<boolean>((resolve) =>
+                    pickFile((files) => {
+                        useChosenFiles.getState().choose(toolId, files);
+                        run.open();
+                        resolve(true);
+                    }),
+                ),
         },
         work: {
             title: tool.work,
@@ -104,11 +134,18 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                   ]
                 : REDACT_STEPS,
         },
-        error: {
-            title: 'This PDF needs a password',
-            detail: 'contract.pdf is protected. Enter its password to open it; it never leaves this device.',
-            action: 'Enter password',
-        },
+        error: unreadable
+            ? {
+                  title: 'This PDF can’t be read',
+                  detail: `${opened?.name ?? 'The file'} is damaged or password-protected. Try another copy of it.`,
+                  action: 'Choose another',
+                  onAction: run.open,
+              }
+            : {
+                  title: 'This PDF needs a password',
+                  detail: 'contract.pdf is protected. Enter its password to open it; it never leaves this device.',
+                  action: 'Enter password',
+              },
         warning: {
             title: 'Scanned pages',
             detail: 'Pages 4 to 6 are pictures of text, so their words can’t be selected or searched.',
@@ -129,13 +166,17 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
         <ToolWorkspace
             fitPercent={75}
             history={history}
-            state={run.state}
+            state={unreadable ? 'error' : run.state}
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             file={{
-                name: 'contract.pdf',
-                detail: tool.detail ?? `${PAGES} pages · 2.4 MB`,
+                name: opened?.name ?? 'contract.pdf',
+                detail: opened
+                    ? texts
+                        ? `${texts.length} pages · ${bytesText(opened.size)}`
+                        : bytesText(opened.size)
+                    : (tool.detail ?? `${PAGES} pages · 2.4 MB`),
                 icon: Pdf01Icon,
                 onRemove: run.close,
             }}
@@ -175,14 +216,14 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     </StripField>
                     <Button
                         size="sm"
-                        disabled={Boolean(found) || !query.trim()}
+                        disabled={Boolean(found) || !query.trim() || reading}
                         onClick={() => {
-                            const hits = findInPages(query);
+                            const hits = findInPages(query, texts ?? undefined);
                             const total = hits.reduce((sum, count) => sum + count, 0);
-                            setFound(hits);
+                            setFound({ file: opened, hits });
                             setMarks(marks + total);
                             const first = hits.findIndex((count) => count > 0);
-                            if (first >= 0) setPage(first + 1);
+                            if (first >= 0) setPage(Math.min(PAGES, first + 1));
                         }}
                     >
                         {found ? (foundTotal ? `${foundTotal} found` : 'Not found') : 'Find all'}

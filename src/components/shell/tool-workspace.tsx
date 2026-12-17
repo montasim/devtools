@@ -74,6 +74,7 @@ import { libraryItemFor } from '@/lib/library-item';
 import { downloadChoices } from '@/lib/download-choices';
 import { sizeText } from '@/lib/files-browse';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { useLibraryStore } from '@/stores/library';
 import { useToolValuesStore } from '@/stores/tool-values';
 
@@ -365,17 +366,26 @@ export function ToolWorkspace({
     const empty = state === 'empty';
     const readOnly = state === 'readonly';
     const busy = empty || (state === 'work' && !work.dismissed);
-    const open = (chosen: File) => {
-        setPicked({ name: chosen.name, detail: sizeText(chosen.size / 1e6) });
+    const open = (chosen: File[]) => {
+        const name = chosen.length > 1 ? `${chosen.length} files` : (chosen[0]?.name ?? 'File');
+        const bytes = chosen.reduce((sum, one) => sum + one.size, 0);
+        useChosenFiles.getState().choose(toolKey, chosen);
+        setPicked({ name, detail: sizeText(bytes / 1e6) });
         setClosed(false);
-        tell(`Opened ${chosen.name}`, 'The result still shows the sample for now');
+        tell(
+            `Opened ${name}`,
+            useChosenFiles.getState().readers[toolKey]
+                ? sizeText(bytes / 1e6)
+                : 'The result still shows the sample for now',
+        );
     };
+    const multiple = MULTIPLE.has(identity?.pageType ?? '');
     const pick = () =>
         new Promise<boolean>((resolve) =>
             pickFile((chosen) => {
                 open(chosen);
                 resolve(true);
-            }),
+            }, multiple),
         );
     const shownFile = empty
         ? undefined
@@ -390,6 +400,7 @@ export function ToolWorkspace({
             file.onRemove && canClose
                 ? () => {
                       file.onRemove?.();
+                      useChosenFiles.getState().choose(toolKey, []);
                       setPicked(null);
                       setClosed(true);
                       tell('File closed', 'Choose another file to start again');
@@ -424,7 +435,11 @@ export function ToolWorkspace({
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
     ];
-    const choices = downloadChoices(own?.out ?? []);
+    const pageDownloads = taskBar.mainAction.items;
+    const choices =
+        pageDownloads.length > 0 && pageDownloads.every((item) => item.onSelect)
+            ? []
+            : downloadChoices(own?.out ?? []);
     const shownAction = withNotice(
         choices.length
             ? {
@@ -704,6 +719,8 @@ export function ToolWorkspace({
     );
 }
 
+const MULTIPLE = new Set(['img-batch', 'files-browse']);
+
 const CLOUDS = {
     'google-drive': { name: 'Google Drive', url: 'https://drive.google.com/drive/my-drive' },
     onedrive: { name: 'OneDrive', url: 'https://onedrive.live.com/' },
@@ -725,7 +742,10 @@ function withNotice(
         );
     return {
         ...action,
-        onClick: action.onClick ?? fallback(action.items[0]?.label ?? action.label, name),
+        onClick:
+            action.onClick ??
+            action.items[0]?.onSelect ??
+            fallback(action.items[0]?.label ?? action.label, name),
         items: action.items.map((item) => ({
             ...item,
             onSelect: item.onSelect ?? fallback(item.label, `${name} · ${item.label}`),

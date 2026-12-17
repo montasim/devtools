@@ -13,7 +13,12 @@ import {
     Video01Icon,
     Zip01Icon,
 } from '@hugeicons/core-free-icons';
-import { MinusSignIcon, MoreHorizontalIcon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import {
+    Download04Icon,
+    MinusSignIcon,
+    MoreHorizontalIcon,
+    PlusSignIcon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { useState, type ReactNode, type Ref } from 'react';
@@ -639,15 +644,25 @@ function HistoryItem({
     icon,
     current,
     nested,
+    action,
+    onAction,
     children,
-}: { icon: IconSvgElement } & VariantProps<typeof historyItemVariants> & Children) {
+}: { icon: IconSvgElement; action?: string; onAction?: () => void } & VariantProps<
+    typeof historyItemVariants
+> &
+    Children) {
     return (
         <li
             aria-current={current ? 'step' : undefined}
             className={cn(historyItemVariants({ current, nested }))}
         >
             <HugeiconsIcon icon={icon} />
-            {children}
+            <span className="min-w-0 flex-1 truncate">{children}</span>
+            {action ? (
+                <Button variant="ghost" size="mini" aria-label={action} onClick={onAction}>
+                    <HugeiconsIcon icon={Download04Icon} />
+                </Button>
+            ) : null}
         </li>
     );
 }
