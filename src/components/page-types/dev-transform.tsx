@@ -7,6 +7,7 @@ import { ImageTransformPage } from '@/components/page-types/image-transform';
 import { DataXformCode } from '@/components/page-types/data-xform-code';
 import { DataXformStatus } from '@/components/page-types/data-xform-status';
 import { DataXformTitle } from '@/components/page-types/data-xform-title';
+import { DevTransformOutput } from '@/components/page-types/dev-transform-output';
 import { DATA_XFORM_TOOLS } from '@/components/page-types/data-xform-tools';
 import { DEV_XFORM_TOOLS } from '@/components/page-types/dev-xform-tools';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -28,6 +29,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { convert } from '@/lib/data-convert';
+import { jwtJson } from '@/lib/output-views';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -54,6 +56,9 @@ const STATES: ToolStates = {
         detail: 'exp is 3 Dec 2026, 9 days ago. Decoding still works.',
     },
 };
+
+const TOKEN =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0IiwibmFtZSI6IkFkYSIsImV4cCI6MTc2NzIyNTYwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
 
 const INPUT = [
     <>
@@ -111,16 +116,25 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
     const identity = useToolIdentity();
     const [input, setInput] = useState<'sample' | 'pasted' | 'empty'>('sample');
     const [phoneSide, setPhoneSide] = useState('output');
+    const [mode, setMode] = useState('decode');
+    const [view, setView] = useState('tree');
     const imageMode = identity ? IMAGE_MODES[identity.id] : undefined;
     if (imageMode) return <ImageTransformPage title={title} state={state} mode={imageMode} />;
     const data = identity
         ? (DATA_XFORM_TOOLS[identity.id] ?? DEV_XFORM_TOOLS[identity.id])
         : undefined;
     const live = Boolean(identity && convert(identity.id, () => undefined));
-    const inputLines = data?.from ?? INPUT;
-    const outputLines = data?.to ?? OUTPUT;
-    const inputTitle = data?.input ?? 'Token';
-    const outputTitle = data?.output ?? 'Decoded';
+    const swapped = mode === 'encode';
+    const fromTree = data?.from ?? INPUT;
+    const toTree = data?.to ?? OUTPUT;
+    const fromText = data?.from ?? TOKEN.split(/(?<=\.)/);
+    const toText = data?.to ?? jwtJson(TOKEN);
+    const inputLines = swapped ? toTree : fromTree;
+    const inSide = swapped ? 'to' : 'from';
+    const outSide = swapped ? 'from' : 'to';
+    const [inputTitle, outputTitle] = swapped
+        ? [data?.output ?? 'Decoded', data?.input ?? 'Token']
+        : [data?.input ?? 'Token', data?.output ?? 'Decoded'];
     const states: ToolStates = data
         ? {
               ...STATES,
@@ -153,7 +167,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
     const filled = input !== 'empty';
     const inputPane =
         filled && live ? (
-            <DataXformCode side="from" />
+            <DataXformCode side={inSide} />
         ) : filled ? (
             <CodeSurface>
                 <CodeBlock lines={inputLines} />
@@ -165,11 +179,13 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
         identity?.id === 'svg-optimize' ? (
             <SvgOptimizeResult />
         ) : live ? (
-            <DataXformCode side="to" />
+            <DevTransformOutput side={outSide} lines={[]} view={view} />
         ) : (
-            <CodeSurface>
-                <CodeBlock lines={outputLines} />
-            </CodeSurface>
+            <DevTransformOutput
+                lines={swapped ? fromText : toText}
+                tree={swapped ? fromTree : toTree}
+                view={view}
+            />
         )
     ) : (
         <Placeholder tone="muted">The result will appear here</Placeholder>
@@ -190,13 +206,23 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
             }}
             options={
                 <>
-                    <ToggleGroup type="single" defaultValue="decode" aria-label="Mode">
+                    <ToggleGroup
+                        type="single"
+                        value={mode}
+                        onValueChange={(next) => next && setMode(next)}
+                        aria-label="Mode"
+                    >
                         <ToggleGroupItem value="decode">Decode</ToggleGroupItem>
                         <ToggleGroupItem value="encode">Encode</ToggleGroupItem>
                         <ToggleGroupItem value="verify">Verify</ToggleGroupItem>
                     </ToggleGroup>
                     <BarSpacer />
-                    <ToggleGroup type="single" defaultValue="tree" aria-label="View">
+                    <ToggleGroup
+                        type="single"
+                        value={view}
+                        onValueChange={(next) => next && setView(next)}
+                        aria-label="View"
+                    >
                         <ToggleGroupItem value="tree">Tree</ToggleGroupItem>
                         <ToggleGroupItem value="raw">Raw</ToggleGroupItem>
                         <ToggleGroupItem value="table">Table</ToggleGroupItem>
@@ -225,7 +251,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
                 ) : (
                     <PaneRow>
                         <Pane
-                            title={<DataXformTitle side="from" fallback={inputTitle} />}
+                            title={<DataXformTitle side={inSide} fallback={inputTitle} />}
                             titleSize="xs"
                             actions={
                                 <>
@@ -256,7 +282,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
                             {inputPane}
                         </Pane>
                         <Pane
-                            title={<DataXformTitle side="to" fallback={outputTitle} />}
+                            title={<DataXformTitle side={outSide} fallback={outputTitle} />}
                             titleSize="xs"
                             actions={<CopyButton />}
                         >
@@ -277,7 +303,9 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
                             {input === 'pasted'
                                 ? `Pasted from the clipboard · ${inputLines.length} lines`
                                 : (data?.detail ??
-                                  'Signature not checked · add a secret in Verify')}
+                                  (mode === 'verify'
+                                      ? 'Signature not checked · no secret given for HS256'
+                                      : 'Signature not checked · add a secret in Verify'))}
                         </StatusNote>
                         <BarSpacer />
                         <StatusNote>{data?.size ?? 'UTF-8 · 172 B'}</StatusNote>

@@ -10,6 +10,8 @@ import { useState } from 'react';
 
 import { DataJsonCode } from '@/components/page-types/data-json-code';
 import { DataJsonFacts } from '@/components/page-types/data-json-facts';
+import { DataJsonFound } from '@/components/page-types/data-json-found';
+import { DataJsonFoundStatus } from '@/components/page-types/data-json-found-status';
 import { DataJsonStatus } from '@/components/page-types/data-json-status';
 import { DATA_JSON_TOOLS } from '@/components/page-types/data-json-tools';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -21,13 +23,18 @@ import {
     CodeText,
     CopyButton,
     Match,
+    Placeholder,
     StatusNote,
     Token,
 } from '@/components/ui/code';
+import { DataTable } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { jsonPath, type Json } from '@/lib/json-query';
+import { countOf } from '@/lib/text-tools';
+import { linesMatching, rowsMatching } from '@/lib/text-find';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -104,13 +111,41 @@ const HISTORY: HistorySeed[] = [
     { label: 'Fix trailing comma', kind: 'edit', minutesAgo: 3 },
 ];
 
+const ORDERS = [
+    { id: 'A1', customer: 'Rahim', total: 120 },
+    { id: 'A2', customer: 'Lena', total: 85.5 },
+    { id: 'A3', customer: 'Kofi', total: 240 },
+];
+
+const DOC: Json = { status: 'ok', data: { count: 3, orders: ORDERS } };
+
+const RAW = JSON.stringify(DOC, null, 2).split('\n');
+
+const queryText = (path: string) => {
+    const run = jsonPath(DOC, path);
+    return run.error ?? `[${run.matches.map((match) => match.value).join(', ')}]`;
+};
+
+console.assert(queryText('$.data.orders[*].total') === '[120, 85.5, 240]', 'json page query');
+console.assert(queryText('$.data.count') === '[3]', 'json page single match');
+
 const FOLDED = [TREE[0], TREE[1], '  ▸ data: { count, orders }', '}'];
 
 export function DataJsonPage({ title = 'JSON viewer', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const [folded, setFolded] = useState(false);
+    const [view, setView] = useState('tree');
+    const [query, setQuery] = useState('$.data.orders[*].total');
     const tool = identity ? DATA_JSON_TOOLS[identity.id] : undefined;
-    const lines = folded ? FOLDED : TREE;
+    const [find, setFind] = useState('');
+    const finding = Boolean(find.trim());
+    const lines = view === 'raw' ? RAW : folded ? FOLDED : TREE;
+    const hits = linesMatching(lines, find);
+    const rows = rowsMatching(
+        ORDERS.map((order) => [order.id, order.customer, String(order.total)]),
+        find,
+    );
+    const found = view === 'table' ? rows.length : hits.filter(Boolean).length;
     const history: HistorySeed[] = tool
         ? [
               { label: `Open ${tool.file}`, kind: 'open', minutesAgo: 9 },
@@ -146,8 +181,15 @@ export function DataJsonPage({ title = 'JSON viewer', tasks, state }: PageTypePr
                         width="wide"
                         placeholder="Find key or value"
                         aria-label="Find key or value"
+                        value={find}
+                        onChange={(event) => setFind(event.target.value)}
                     />
-                    <ToggleGroup type="single" defaultValue="tree" aria-label="View">
+                    <ToggleGroup
+                        type="single"
+                        value={view}
+                        onValueChange={(next) => next && setView(next)}
+                        aria-label="View"
+                    >
                         <ToggleGroupItem value="tree">Tree</ToggleGroupItem>
                         <ToggleGroupItem value="raw">Raw</ToggleGroupItem>
                         <ToggleGroupItem value="table">Table</ToggleGroupItem>
@@ -176,22 +218,57 @@ export function DataJsonPage({ title = 'JSON viewer', tasks, state }: PageTypePr
             }
             main={
                 tool ? (
-                    <DataJsonCode tool={tool} />
+                    finding ? (
+                        <DataJsonFound tool={tool} find={find} />
+                    ) : (
+                        <DataJsonCode tool={tool} />
+                    )
+                ) : view === 'table' ? (
+                    rows.length ? (
+                        <DataTable
+                            columns={['id', 'customer', 'total']}
+                            rows={rows}
+                            selectedColumn="total"
+                            selectedRow={finding ? undefined : 2}
+                        />
+                    ) : (
+                        <Placeholder tone="centered">
+                            Nothing matches “{find.trim()}”. Try an id, a name or a number.
+                        </Placeholder>
+                    )
                 ) : (
                     <CodeSurface>
-                        <CodeBlock lines={lines} />
+                        <CodeBlock
+                            lines={lines}
+                            tones={hits.map((hit) => (hit ? 'added' : undefined))}
+                        />
                     </CodeSurface>
                 )
             }
             status={
                 tool ? (
-                    <DataJsonStatus tool={tool} />
+                    finding ? (
+                        <>
+                            <DataJsonStatus tool={tool} />
+                            <DataJsonFoundStatus tool={tool} find={find} />
+                        </>
+                    ) : (
+                        <DataJsonStatus tool={tool} />
+                    )
                 ) : (
                     <>
                         <StatusNote tone="success" icon={CheckmarkCircle02Icon}>
                             Valid JSON
                         </StatusNote>
-                        <StatusNote>3 levels · 21 values</StatusNote>
+                        {finding ? (
+                            <StatusNote tone={found ? undefined : 'warning'}>
+                                {found
+                                    ? `“${find.trim()}” on ${countOf(found, view === 'table' ? 'row' : 'line')}`
+                                    : `Nothing matches “${find.trim()}”`}
+                            </StatusNote>
+                        ) : (
+                            <StatusNote>3 levels · 21 values</StatusNote>
+                        )}
                         <BarSpacer />
                         <StatusNote>48 KB</StatusNote>
                     </>
@@ -210,8 +287,12 @@ export function DataJsonPage({ title = 'JSON viewer', tasks, state }: PageTypePr
                             <CopyButton label="Copy path" text="$.data.orders[2].total" />
                         </InspectorSection>
                         <InspectorSection title="Query">
-                            <Input defaultValue="$.data.orders[*].total" aria-label="Query" />
-                            <CodeText>[120, 85.5, 240]</CodeText>
+                            <Input
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                aria-label="Query"
+                            />
+                            <CodeText>{queryText(query)}</CodeText>
                         </InspectorSection>
                     </>
                 )

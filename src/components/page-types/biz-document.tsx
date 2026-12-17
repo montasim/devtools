@@ -1,5 +1,6 @@
 import { AlertCircleIcon, Invoice01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useState } from 'react';
 
 import { BizDocStatus } from '@/components/page-types/biz-doc-status';
 import { BizInvoiceForm } from '@/components/page-types/biz-invoice-form';
@@ -28,6 +29,13 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, StripField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import {
+    INVOICE_DRAFT,
+    invoiceMissing,
+    invoiceMoney,
+    invoiceTotals,
+    type InvoiceDraft,
+} from '@/lib/invoice-draft';
 import type { HistorySeed } from '@/lib/tool-history';
 import { settingsFor } from '@/lib/tool-settings';
 
@@ -73,24 +81,58 @@ const SETTINGS = [
     { label: 'Paper', value: 'a4', items: ['A4', 'Letter'] },
 ];
 
-function paper(size: 'sheet' | 'sheet-sm') {
+const PAPER: Record<string, string> = { a4: 'A4 · 210 × 297 mm', letter: 'Letter · 8.5 × 11 in' };
+
+type Chosen = Record<string, string>;
+
+function paper(size: 'sheet' | 'sheet-sm', draft: InvoiceDraft, chosen: Chosen) {
+    const { lines, rate, tax, total } = invoiceTotals(draft);
+    const template = chosen.Template;
     return (
         <Canvas align="sheet">
             <DocumentPage size={size}>
                 <DocumentLine
-                    label={<DocumentTitle size="lg">Invoice</DocumentTitle>}
-                    value="INV-0042 · 12 Dec 2026"
+                    label={
+                        <DocumentTitle size={template === 'classic' ? 'md' : 'lg'}>
+                            Invoice
+                        </DocumentTitle>
+                    }
+                    value={[draft.number, draft.date].filter((part) => part.trim()).join(' · ')}
                 />
                 <Text size="inherit" tone="inherit">
-                    From: Your business
+                    From: {draft.from}
                 </Text>
-                <MissingMark>Bill to: needed</MissingMark>
+                {draft.to.trim() ? (
+                    <Text size="inherit" tone="inherit">
+                        Bill to: {draft.to}
+                    </Text>
+                ) : (
+                    <MissingMark>Bill to: needed</MissingMark>
+                )}
                 <DocumentLines>
-                    <DocumentLine label="Design work" value="1,200.00" />
-                    <DocumentLine label="Hosting × 12" value="180.00" />
-                    <DocumentLine label="Tax 15%" value="207.00" />
-                    <DocumentLine label="Total" value="USD 1,587.00" total />
+                    {lines.map((line) => (
+                        <DocumentLine
+                            key={line.id}
+                            label={line.label}
+                            value={invoiceMoney(line.amount)}
+                        />
+                    ))}
+                    {draft.tax ? (
+                        <DocumentLine
+                            label={`Tax ${rate}%${draft.taxMode === 'inclusive' ? ' included' : ''}`}
+                            value={invoiceMoney(tax)}
+                        />
+                    ) : null}
+                    <DocumentLine
+                        label="Total"
+                        value={`${chosen.Currency?.toUpperCase()} ${invoiceMoney(total)}`}
+                        total
+                        ink={template === 'bold' ? { size: 16, color: '#534ab7' } : undefined}
+                    />
                 </DocumentLines>
+                <Text size="inherit" tone="muted">
+                    {PAPER[chosen.Paper ?? 'a4']}
+                </Text>
             </DocumentPage>
         </Canvas>
     );
@@ -115,6 +157,15 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
         .filter((field) => !field.view)
         .map((field) => field.l);
     const docName = own?.n.replace(/ (Generator|Maker|Builder)$/, '') ?? title;
+    const [draft, setDraft] = useState(INVOICE_DRAFT);
+    const [chosen, setChosen] = useState<Chosen>(
+        Object.fromEntries(SETTINGS.map((setting) => [setting.label, setting.value])),
+    );
+    const [phoneView, setPhoneView] = useState('edit');
+    const missing = invoiceMissing(draft);
+    const needed = `${missing.length} thing${missing.length === 1 ? '' : 's'} needed`;
+    const totalText = `${chosen.Currency?.toUpperCase()} ${invoiceMoney(invoiceTotals(draft).total)}`;
+    const form = <BizInvoiceForm draft={draft} onChange={setDraft} />;
     return (
         <ToolWorkspace
             history={
@@ -169,7 +220,12 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                 <>
                     {SETTINGS.map((setting) => (
                         <StripField key={setting.label} label={setting.label}>
-                            <Select defaultValue={setting.value}>
+                            <Select
+                                value={chosen[setting.label]}
+                                onValueChange={(value) =>
+                                    setChosen({ ...chosen, [setting.label]: value })
+                                }
+                            >
                                 <SelectTrigger aria-label={setting.label}>
                                     <SelectValue />
                                 </SelectTrigger>
@@ -184,9 +240,12 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                         </StripField>
                     ))}
                     <BarSpacer />
-                    <Badge tone="warning">
-                        <HugeiconsIcon icon={AlertCircleIcon} />1 thing needed
-                    </Badge>
+                    {missing.length ? (
+                        <Badge tone="warning">
+                            <HugeiconsIcon icon={AlertCircleIcon} />
+                            {needed}
+                        </Badge>
+                    ) : null}
                 </>
             }
             main={(size) =>
@@ -196,21 +255,22 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                             <ToggleGroup
                                 type="single"
                                 width="full"
-                                defaultValue="edit"
+                                value={phoneView}
+                                onValueChange={(view) => view && setPhoneView(view)}
                                 aria-label="Show"
                             >
-                                <ToggleGroupItem value="edit">Edit · 1 needed</ToggleGroupItem>
+                                <ToggleGroupItem value="edit">
+                                    {missing.length ? `Edit · ${missing.length} needed` : 'Edit'}
+                                </ToggleGroupItem>
                                 <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        <BizInvoiceForm />
+                        {phoneView === 'preview' ? paper('sheet-sm', draft, chosen) : form}
                     </Pane>
                 ) : (
                     <PaneRow>
-                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>
-                            <BizInvoiceForm />
-                        </Pane>
-                        {paper(size === 'tablet' ? 'sheet-sm' : 'sheet')}
+                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{form}</Pane>
+                        {paper(size === 'tablet' ? 'sheet-sm' : 'sheet', draft, chosen)}
                     </PaneRow>
                 )
             }
@@ -219,11 +279,13 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                     <BizDocStatus fallbackName={number} />
                 ) : (
                     <>
-                        <StatusNote tone="warning">
-                            1 thing needed before the PDF: Bill to
+                        <StatusNote tone={missing.length ? 'warning' : undefined}>
+                            {missing.length
+                                ? `${needed} before the PDF: ${missing.join(', ')}`
+                                : `Ready: ${draft.number.replace(/[^\w.-]+/g, '-')}.pdf`}
                         </StatusNote>
                         <BarSpacer />
-                        <StatusNote>Draft kept in this browser · Total USD 1,587.00</StatusNote>
+                        <StatusNote>Draft kept in this browser · Total {totalText}</StatusNote>
                     </>
                 )
             }

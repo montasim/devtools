@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { playRegex } from '@/lib/regex-playground';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -56,21 +57,10 @@ const STATES: ToolStates = {
     },
 };
 
-const TEXT = [
-    <>
-        Call <Match>555-0172</Match> or <Match>555-0199</Match> before Friday.
-    </>,
-    'Fax 555 0100 is no longer used.',
-    <>
-        Office: <Match>555-0143</Match>
-    </>,
-];
-
-const MATCHES = [
-    { value: '555-0172', line: 1 },
-    { value: '555-0199', line: 1 },
-    { value: '555-0143', line: 3 },
-];
+const TEXT =
+    'Call 555-0172 or 555-0199 before Friday.\nFax 555 0100 is no longer used.\nOffice: 555-0143';
+const PATTERN = '(\\d{3})-(\\d{4})';
+const FLAGS = ['g', 'i', 'm', 's', 'u'];
 
 const VARIANTS = new Set(['developer-split', 'developer-extract']);
 
@@ -104,6 +94,9 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
     const identity = useToolIdentity();
     const [replacing, setReplacing] = useState(false);
     const [reference, setReference] = useState(false);
+    const [flags, setFlags] = useState(['g']);
+    const [replacement, setReplacement] = useState('($1) $2');
+    const [phoneView, setPhoneView] = useState('text');
     const query = identity ? DATA_QUERY_TOOLS[identity.id] : undefined;
     if (query) return <DataQueryPage title={title} tasks={tasks} state={state} />;
     if (identity && VARIANTS.has(identity.id)) {
@@ -136,10 +129,24 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
             />
         );
     }
-    const items = MATCHES.map((match) => ({
+    const flagText = FLAGS.filter((flag) => flags.includes(flag)).join('');
+    const run = playRegex(TEXT, PATTERN, flagText, replacement);
+    const items = run.matches.map((match) => ({
         value: match.value,
-        detail: `Line ${match.line} · group 1: ${match.value.slice(0, 3)} · group 2: ${match.value.slice(4)}`,
+        detail: [
+            `Line ${match.line}`,
+            ...match.groups.map((group, i) => `group ${i + 1}: ${group}`),
+        ].join(' · '),
     }));
+    const matchList = items.length ? (
+        <MatchList>
+            {items.map((item, i) => (
+                <MatchItem key={i} value={item.value} detail={item.detail} />
+            ))}
+        </MatchList>
+    ) : (
+        <Placeholder tone="muted">No matches with these flags</Placeholder>
+    );
     return (
         <ToolWorkspace
             history={HISTORY}
@@ -161,10 +168,15 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
                         <Token kind="keyword">
                             (\d{'{3}'})-(\d{'{4}'})
                         </Token>
-                        /<Token kind="string">g</Token>
+                        /<Token kind="string">{flagText}</Token>
                     </PatternField>
-                    <ToggleGroup type="multiple" defaultValue={['g']} aria-label="Flags">
-                        {['g', 'i', 'm', 's', 'u'].map((flag) => (
+                    <ToggleGroup
+                        type="multiple"
+                        value={flags}
+                        onValueChange={setFlags}
+                        aria-label="Flags"
+                    >
+                        {FLAGS.map((flag) => (
                             <ToggleGroupItem key={flag} value={flag}>
                                 {flag}
                             </ToggleGroupItem>
@@ -188,22 +200,41 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
                             <ToggleGroup
                                 type="single"
                                 width="full"
-                                defaultValue="text"
+                                value={phoneView}
+                                onValueChange={(next) => next && setPhoneView(next)}
                                 aria-label="Show"
                             >
                                 <ToggleGroupItem value="text">Text</ToggleGroupItem>
-                                <ToggleGroupItem value="matches">{'Matches · 3'}</ToggleGroupItem>
+                                <ToggleGroupItem value="matches">{`Matches · ${items.length}`}</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
                     ) : null}
-                    <CodeSurface pad="md">
-                        <CodeBlock lines={TEXT} wrap numbered={false} />
-                    </CodeSurface>
+                    {size === 'phone' && phoneView === 'matches' ? (
+                        matchList
+                    ) : (
+                        <CodeSurface pad="md">
+                            <CodeBlock
+                                wrap
+                                numbered={false}
+                                lines={run.lines.map((line) => (
+                                    <>
+                                        {line.map((part, i) =>
+                                            part.match ? (
+                                                <Match key={i}>{part.text}</Match>
+                                            ) : (
+                                                part.text
+                                            ),
+                                        )}
+                                    </>
+                                ))}
+                            />
+                        </CodeSurface>
+                    )}
                 </Pane>
             )}
             status={
                 <>
-                    <StatusNote>3 matches · 2 groups</StatusNote>
+                    <StatusNote>{`${items.length} matches · ${run.groups} groups`}</StatusNote>
                     <StatusNote>0.2 ms</StatusNote>
                     <BarSpacer />
                     <Button
@@ -220,16 +251,8 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
             inspectorLabel="Matches"
             inspector={
                 <>
-                    <InspectorSection title={'Matches · 3'}>
-                        <MatchList>
-                            {items.map((item) => (
-                                <MatchItem
-                                    key={item.value}
-                                    value={item.value}
-                                    detail={item.detail}
-                                />
-                            ))}
-                        </MatchList>
+                    <InspectorSection title={`Matches · ${items.length}`}>
+                        {matchList}
                     </InspectorSection>
                     {reference ? (
                         <InspectorSection title="Pattern reference">
@@ -241,11 +264,15 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
                             <InspectorField label="Replace with">
                                 <Input
                                     width="full"
-                                    defaultValue="($1) $2"
+                                    value={replacement}
+                                    onChange={(event) => setReplacement(event.target.value)}
                                     aria-label="Replace with"
                                 />
                             </InspectorField>
-                            <CodeText>(555) 0172 · (555) 0199 · (555) 0143</CodeText>
+                            <CodeText>
+                                {run.matches.map((match) => match.replaced).join(' · ') ||
+                                    'Nothing to replace'}
+                            </CodeText>
                         </InspectorSection>
                     ) : null}
                     <InspectorSection title="Explanation">

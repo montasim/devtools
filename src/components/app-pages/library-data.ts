@@ -12,7 +12,9 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 
 import { artFor } from '@/components/app-pages/home-data';
+import { findToolByName } from '@/lib/catalog';
 import { ART_HUES } from '@/lib/tool-art';
+import { TOOL_ICONS } from '@/lib/tool-icons';
 
 export type Preview = 'code' | 'invoice' | 'photo' | 'pages' | 'palette';
 
@@ -142,9 +144,10 @@ const TOOLS: Record<string, { id: string; icon: IconSvgElement }> = {
     'URL shortener': { id: 'url-shorten', icon: Link01Icon },
 };
 
-export const toolIdOf = (tool: string) => TOOLS[tool]?.id;
+export const toolIdOf = (tool: string) => TOOLS[tool]?.id ?? findToolByName(tool)?.tool.id;
 
-export const iconFor = (tool: string) => TOOLS[tool]?.icon ?? Share08Icon;
+export const iconFor = (tool: string) =>
+    TOOLS[tool]?.icon ?? TOOL_ICONS[toolIdOf(tool) ?? ''] ?? Share08Icon;
 
 export const artOf = (tool: string) => artFor(toolIdOf(tool) ?? '');
 

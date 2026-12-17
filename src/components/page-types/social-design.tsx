@@ -39,8 +39,11 @@ import {
     StripTitle,
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { ToolValuesContext, useToolValues } from '@/hooks/use-tool-values';
 import type { HistorySeed } from '@/lib/tool-history';
 import { settingsFor } from '@/lib/tool-settings';
+
+const FONTS: Record<string, string> = { serif: 'georgia', mono: 'monospace' };
 
 const SIZES = ['1080 × 1080', '1080 × 1350', '1080 × 1920'];
 
@@ -97,6 +100,13 @@ export function SocialDesignPage({ title = 'Instagram post', tasks, state }: Pag
     const [bold, setBold] = useState(true);
     const [centred, setCentred] = useState(false);
     const [sizeIndex, setSizeIndex] = useState(0);
+    const [font, setFont] = useState<string>();
+    const [fontSize, setFontSize] = useState<string>();
+    const values = useToolValues();
+    const typed = {
+        ...(font ? { font: FONTS[font] ?? '' } : {}),
+        ...(Number(fontSize) > 0 ? { scale: (Number(fontSize) * 38) / 64 / 4.2 } : {}),
+    };
     const pixels = own?.pixels ?? SIZES[sizeIndex % SIZES.length];
     const width = pixels.split(' × ')[0] ?? '1080';
     const states: ToolStates = own
@@ -172,7 +182,7 @@ export function SocialDesignPage({ title = 'Instagram post', tasks, state }: Pag
                 <>
                     <StripTitle>{section}</StripTitle>
                     <StripField label="Font">
-                        <Select defaultValue="inter">
+                        <Select value={font ?? 'inter'} onValueChange={setFont}>
                             <SelectTrigger aria-label="Font">
                                 <SelectValue />
                             </SelectTrigger>
@@ -185,7 +195,8 @@ export function SocialDesignPage({ title = 'Instagram post', tasks, state }: Pag
                     </StripField>
                     <Input
                         width="fit"
-                        defaultValue="64"
+                        value={fontSize ?? '64'}
+                        onChange={(event) => setFontSize(event.target.value)}
                         inputMode="numeric"
                         aria-label="Font size"
                     />
@@ -213,7 +224,16 @@ export function SocialDesignPage({ title = 'Instagram post', tasks, state }: Pag
             }
             main={(size) => (
                 <Canvas>
-                    <SocialArtboard size={size} heading={heading} text={text} pixels={pixels} />
+                    <ToolValuesContext.Provider
+                        value={{
+                            fields: values?.fields ?? [],
+                            set: values?.set ?? (() => undefined),
+                            ...values,
+                            values: { ...values?.values, ...typed },
+                        }}
+                    >
+                        <SocialArtboard size={size} heading={heading} text={text} pixels={pixels} />
+                    </ToolValuesContext.Provider>
                 </Canvas>
             )}
             status={

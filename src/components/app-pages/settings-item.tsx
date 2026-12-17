@@ -111,7 +111,9 @@ export function SettingsItem({
                                   ? item.control.buttons.find((button) => button.clearedDescription)
                                         ?.clearedDescription
                                   : undefined
-                            : undefined) ?? item.description
+                            : undefined) ??
+                        settings.live(key) ??
+                        item.description
                     }
                 >
                     <SettingsControl

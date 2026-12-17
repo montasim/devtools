@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import {
     CodeBlock,
     CodeSurface,
+    CodeText,
     Pane,
     PaneRow,
     PaneToolbar,
@@ -88,23 +89,140 @@ const BODY = [
     '}',
 ];
 
-const RESPONSE = (
-    <Pane>
-        <PaneToolbar>
-            <Badge tone="success">200 OK</Badge>
-            <StatusNote>182 ms · 4.1 KB</StatusNote>
-            <BarSpacer />
-            <ToggleGroup type="single" defaultValue="body" aria-label="Response view">
-                <ToggleGroupItem value="body">Body</ToggleGroupItem>
-                <ToggleGroupItem value="headers">Headers · 9</ToggleGroupItem>
-                <ToggleGroupItem value="timing">Timing</ToggleGroupItem>
-            </ToggleGroup>
-        </PaneToolbar>
-        <CodeSurface>
-            <CodeBlock lines={BODY} />
-        </CodeSurface>
-    </Pane>
+const CREATED = [
+    '{',
+    <>
+        {'  '}
+        {key('id')}: <Token kind="string">"A3"</Token>,
+    </>,
+    <>
+        {'  '}
+        {key('total')}: <Token kind="number">240</Token>
+    </>,
+    '}',
+];
+
+const REPLIES: Record<string, { status: string; size: string; body: typeof BODY }> = {
+    get: { status: '200 OK', size: '4.1 KB', body: BODY },
+    post: { status: '201 Created', size: '0.1 KB', body: CREATED },
+    put: { status: '200 OK', size: '0.1 KB', body: CREATED },
+    delete: { status: '204 No Content', size: '0 KB', body: [] },
+};
+
+const RESPONSE_HEADERS = [
+    ['Content-Type', 'application/json; charset=utf-8'],
+    ['Content-Length', '4198'],
+    ['Cache-Control', 'no-cache'],
+    ['Date', 'Mon, 14 Dec 2026 12:04:00 GMT'],
+    ['ETag', 'W/"1066-9f2c"'],
+    ['Server', 'nginx'],
+    ['Vary', 'Accept-Encoding'],
+    ['X-Request-Id', 'b7e1c9a2'],
+    ['X-RateLimit-Remaining', '58'],
+];
+
+const TIMING = [
+    ['DNS lookup', '12 ms'],
+    ['Connect', '24 ms'],
+    ['TLS handshake', '31 ms'],
+    ['Waiting for the server', '98 ms'],
+    ['Download', '17 ms'],
+    ['Total', '182 ms'],
+];
+
+console.assert(RESPONSE_HEADERS.length === 9, 'Headers · 9 matches the list');
+console.assert(
+    TIMING.slice(0, -1).reduce((sum, row) => sum + parseInt(row[1] ?? '0', 10), 0) === 182,
+    'timing phases add up to the total',
 );
+
+const methodName = (method: string) => method.toUpperCase();
+const hasBody = (method: string) => method === 'post' || method === 'put';
+
+function response(method: string, view: string, onView: (next: string) => void) {
+    const reply = REPLIES[method] ?? (REPLIES['get'] as (typeof REPLIES)[string]);
+    return (
+        <Pane>
+            <PaneToolbar>
+                <Badge tone="success">{reply.status}</Badge>
+                <StatusNote>182 ms · {reply.size}</StatusNote>
+                <BarSpacer />
+                <ToggleGroup
+                    type="single"
+                    value={view}
+                    onValueChange={(next) => next && onView(next)}
+                    aria-label="Response view"
+                >
+                    <ToggleGroupItem value="body">Body</ToggleGroupItem>
+                    <ToggleGroupItem value="headers">Headers · 9</ToggleGroupItem>
+                    <ToggleGroupItem value="timing">Timing</ToggleGroupItem>
+                </ToggleGroup>
+            </PaneToolbar>
+            {view === 'headers' ? (
+                <DataTable columns={['Header', 'Value']} rows={RESPONSE_HEADERS} />
+            ) : view === 'timing' ? (
+                <DataTable columns={['Phase', 'Time']} rows={TIMING} />
+            ) : reply.body.length ? (
+                <CodeSurface>
+                    <CodeBlock lines={reply.body} />
+                </CodeSurface>
+            ) : (
+                <Placeholder tone="muted">{reply.status}: the server sent no body</Placeholder>
+            )}
+        </Pane>
+    );
+}
+
+function request(method: string, part: string, onPart: (next: string) => void) {
+    return (
+        <Pane>
+            <PaneToolbar size="compact">
+                <ToggleGroup
+                    type="single"
+                    value={part}
+                    onValueChange={(next) => next && onPart(next)}
+                    aria-label="Request part"
+                >
+                    <ToggleGroupItem value="params">Params · 1</ToggleGroupItem>
+                    <ToggleGroupItem value="headers">Headers · 2</ToggleGroupItem>
+                    <ToggleGroupItem value="body">Body</ToggleGroupItem>
+                    <ToggleGroupItem value="auth">Auth</ToggleGroupItem>
+                </ToggleGroup>
+                <BarSpacer />
+                <CodeText>{methodName(method)} /v1/orders?limit=3 HTTP/1.1</CodeText>
+            </PaneToolbar>
+            {part === 'params' ? (
+                <DataTable
+                    columns={['Param', 'Value']}
+                    rows={[['limit', '3']]}
+                    addRow="Add param"
+                />
+            ) : part === 'body' ? (
+                hasBody(method) ? (
+                    <CodeSurface>
+                        <CodeBlock lines={CREATED} />
+                    </CodeSurface>
+                ) : (
+                    <Placeholder tone="muted">
+                        A {methodName(method)} request sends no body. Switch to POST or PUT to add
+                        one.
+                    </Placeholder>
+                )
+            ) : part === 'auth' ? (
+                <DataTable columns={['Type', 'Token']} rows={[['Bearer token', '••••••••']]} />
+            ) : (
+                <DataTable
+                    columns={['Header', 'Value']}
+                    rows={[
+                        ['Accept', 'application/json'],
+                        ['Authorization', 'Bearer ••••••••'],
+                    ]}
+                    addRow="Add header"
+                />
+            )}
+        </Pane>
+    );
+}
 
 const SEND_MS = (STATES.work?.steps ?? []).reduce((sum, step) => sum + step.seconds, 0) * 1000;
 
@@ -121,6 +239,12 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
     const tool = identity ? DEV_NET_TOOLS[identity.id] : undefined;
     const [runs, setRuns] = useState(0);
     const [sending, setSending] = useState(false);
+    const [method, setMethod] = useState('get');
+    const [view, setView] = useState('body');
+    const [part, setPart] = useState('headers');
+    const [phoneView, setPhoneView] = useState('response');
+    const shownResponse = response(method, view, setView);
+    const shownRequest = request(method, part, setPart);
     useEffect(() => {
         if (!sending) return;
         const done = window.setTimeout(() => setSending(false), SEND_MS);
@@ -187,7 +311,12 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
             sheetTitle="History and variables"
             options={
                 <>
-                    <ToggleGroup type="single" defaultValue="get" aria-label="Method">
+                    <ToggleGroup
+                        type="single"
+                        value={method}
+                        onValueChange={(next) => next && setMethod(next)}
+                        aria-label="Method"
+                    >
                         {['GET', 'POST', 'PUT', 'DELETE'].map((method) => (
                             <ToggleGroupItem key={method} value={method.toLowerCase()}>
                                 {method}
@@ -215,40 +344,22 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
                             <ToggleGroup
                                 type="single"
                                 width="full"
-                                defaultValue="response"
+                                value={phoneView}
+                                onValueChange={(next) => next && setPhoneView(next)}
                                 aria-label="Show"
                             >
                                 <ToggleGroupItem value="request">Request</ToggleGroupItem>
-                                <ToggleGroupItem value="response">Response · 200</ToggleGroupItem>
+                                <ToggleGroupItem value="response">
+                                    Response · {(REPLIES[method]?.status ?? '200').split(' ')[0]}
+                                </ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        {RESPONSE}
+                        {phoneView === 'request' ? shownRequest : shownResponse}
                     </Pane>
                 ) : (
                     <PaneRow>
-                        <Pane>
-                            <PaneToolbar size="compact">
-                                <ToggleGroup
-                                    type="single"
-                                    defaultValue="headers"
-                                    aria-label="Request part"
-                                >
-                                    <ToggleGroupItem value="params">Params · 1</ToggleGroupItem>
-                                    <ToggleGroupItem value="headers">Headers · 2</ToggleGroupItem>
-                                    <ToggleGroupItem value="body">Body</ToggleGroupItem>
-                                    <ToggleGroupItem value="auth">Auth</ToggleGroupItem>
-                                </ToggleGroup>
-                            </PaneToolbar>
-                            <DataTable
-                                columns={['Header', 'Value']}
-                                rows={[
-                                    ['Accept', 'application/json'],
-                                    ['Authorization', 'Bearer ••••••••'],
-                                ]}
-                                addRow="Add header"
-                            />
-                        </Pane>
-                        {RESPONSE}
+                        {shownRequest}
+                        {shownResponse}
                     </PaneRow>
                 )
             }
@@ -265,7 +376,8 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
                     <InspectorSection title="History">
                         <HistoryList label="History">
                             <HistoryItem icon={CircleIcon} current>
-                                GET /v1/orders · 200
+                                {methodName(method)} /v1/orders ·{' '}
+                                {(REPLIES[method]?.status ?? '200').split(' ')[0]}
                             </HistoryItem>
                             <HistoryItem icon={CircleIcon}>POST /v1/orders · 201</HistoryItem>
                             <HistoryItem icon={CircleIcon}>GET /v1/me · 401</HistoryItem>

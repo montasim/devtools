@@ -4,13 +4,14 @@ import { useState } from 'react';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextXformMain } from '@/components/page-types/text-xform-main';
 import { TextXformStatus } from '@/components/page-types/text-xform-status';
-import { TEXT_XFORM_TOOLS } from '@/components/page-types/text-xform-tools';
+import { TEXT_XFORM_TOOLS, type TextXformTool } from '@/components/page-types/text-xform-tools';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Badge } from '@/components/ui/badge';
 import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
 import { Input } from '@/components/ui/input';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { runSteps, stepsMatching } from '@/lib/text-steps';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -40,9 +41,7 @@ const STATES: ToolStates = {
 };
 
 const INPUT = ['pear  ', 'apple', 'pear', '  fig', 'apple'];
-const RESULT = ['apple', 'fig', 'pear'];
 const STEPS = ['Sort A–Z', 'Remove duplicates', 'Trim'];
-const FALLBACK = { input: INPUT, result: RESULT, resultTitle: 'Result', summary: '5 lines → 3' };
 
 const HISTORY: HistorySeed[] = [
     { label: 'Paste 2.1 million lines', kind: 'open', minutesAgo: 21 },
@@ -55,7 +54,27 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
     const identity = useToolIdentity();
     const [pasted, setPasted] = useState(false);
     const [steps, setSteps] = useState(STEPS);
-    const tool = identity ? TEXT_XFORM_TOOLS[identity.id] : undefined;
+    const [adding, setAdding] = useState('');
+    const matches = adding.trim() ? stepsMatching(adding, steps) : [];
+    const result = runSteps(INPUT, steps);
+    const summary = `${INPUT.length} lines → ${result.length}`;
+    const fallback = { input: INPUT, result, resultTitle: 'Result', summary };
+    const words = result.join(' ').split(/\s+/).filter(Boolean).length;
+    const listed = identity ? TEXT_XFORM_TOOLS[identity.id] : undefined;
+    const tool: TextXformTool | undefined =
+        listed && identity?.id === 'text-clean'
+            ? {
+                  ...listed,
+                  run: (input) => {
+                      const lines = input ?? listed.input;
+                      const cleaned = runSteps(lines, steps);
+                      return {
+                          result: cleaned,
+                          summary: `${lines.length} lines → ${cleaned.length} · ${steps.join(', ') || 'no steps'}`,
+                      };
+                  },
+              }
+            : listed;
     const states: ToolStates = {
         ...STATES,
         empty: tool?.waiting ? (
@@ -118,6 +137,17 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                         width="wide"
                         placeholder="Add a transform"
                         aria-label="Add a transform"
+                        value={adding}
+                        onChange={(event) => setAdding(event.target.value)}
+                        aria-invalid={Boolean(adding.trim()) && !matches.length}
+                        onKeyDown={(event) => {
+                            const first = matches[0];
+                            if (event.key === 'Enter' && first) {
+                                setSteps([...steps, first]);
+                                setAdding('');
+                            }
+                            if (event.key === 'Escape') setAdding('');
+                        }}
                     />
                     {steps.map((step) => (
                         <Badge
@@ -129,26 +159,33 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                             {step}
                         </Badge>
                     ))}
+                    {adding.trim() && !matches.length ? (
+                        <Badge tone="warning">No transform matches “{adding.trim()}”</Badge>
+                    ) : (
+                        matches
+                            .slice(0, 3)
+                            .map((name, index) => (
+                                <Badge key={name}>{index ? name : `↵ ${name}`}</Badge>
+                            ))
+                    )}
                 </>
             }
             main={(size) => (
                 <TextXformMain
                     size={size}
                     tool={tool}
-                    fallback={FALLBACK}
+                    fallback={fallback}
                     pasted={pasted}
                     onPaste={() => setPasted(true)}
                 />
             )}
             status={
                 tool ? (
-                    <TextXformStatus tool={tool} fallback={FALLBACK} pasted={pasted} />
+                    <TextXformStatus tool={tool} fallback={fallback} pasted={pasted} />
                 ) : (
                     <>
-                        <StatusNote>
-                            {pasted ? 'Pasted from the clipboard' : '5 lines → 3'}
-                        </StatusNote>
-                        <StatusNote>3 words</StatusNote>
+                        <StatusNote>{pasted ? 'Pasted from the clipboard' : summary}</StatusNote>
+                        <StatusNote>{words === 1 ? '1 word' : `${words} words`}</StatusNote>
                         <StatusNote>Reading time 1 s</StatusNote>
                         <BarSpacer />
                         <StatusNote>Ln 2, Col 4</StatusNote>

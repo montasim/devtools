@@ -27,6 +27,7 @@ import type { IconSvgElement } from '@hugeicons/react';
 import { type Theme, useTheme } from '@/hooks/use-theme';
 import { ART_HUES } from '@/lib/tool-art';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
+import { useLibraryStore } from '@/stores/library';
 import { useToolValuesStore } from '@/stores/tool-values';
 
 export type SettingsKey =
@@ -108,7 +109,8 @@ export const SETTINGS_CATEGORIES: {
     },
 ];
 
-export type SettingAction = 'export-library' | 'import-library' | 'clear-chats' | 'openapi';
+export type SettingAction =
+    'export-library' | 'import-library' | 'clear-library' | 'clear-chats' | 'openapi';
 
 export type SegOption = string | { label: string; icon: IconSvgElement };
 
@@ -431,6 +433,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                             title: 'Clear all items from your Library?',
                             action: 'Clear Library',
                         },
+                        action: 'clear-library',
                         clearedDescription: '0 items · 0 MB',
                     },
                 ],
@@ -621,6 +624,7 @@ export function useSettings() {
     const current = useSettingsStore((state) => state.changes);
     const patch = useSettingsStore((state) => state.patch);
     const savedTools = useToolValuesStore((state) => Object.keys(state.tools).length);
+    const libraryCount = useLibraryStore((state) => state.saved.length + state.recent.length);
     const { theme, set: applyTheme } = useTheme();
     const get = (key: string): SettingValue | undefined =>
         key === THEME_KEY ? THEME_LABELS[theme] : key in current ? current[key] : INITIAL[key];
@@ -642,6 +646,10 @@ export function useSettings() {
             setTheme(DEFAULTS[THEME_KEY]);
         },
         isModified,
+        live: (key: string) =>
+            key === settingKey('Storage', 'Library')
+                ? `${libraryCount} ${libraryCount === 1 ? 'item' : 'items'} · saved and recent`
+                : undefined,
         modifiedCount: Object.keys(DEFAULTS).filter(isModified).length + savedTools,
         modelStatus,
         setModelStatus: (name: string, status: ModelStatus) => patch({ [`model:${name}`]: status }),

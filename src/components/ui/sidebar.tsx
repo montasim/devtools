@@ -324,13 +324,21 @@ function Breadcrumb({ parent, current }: { parent?: string; current: string }) {
 function AppFrame({
     ref,
     onContextMenu,
+    measured = true,
     children,
-}: { ref?: Ref<HTMLDivElement>; onContextMenu?: (event: MouseEvent) => void } & Children) {
+}: {
+    ref?: Ref<HTMLDivElement>;
+    onContextMenu?: (event: MouseEvent) => void;
+    measured?: boolean;
+} & Children) {
     return (
         <div
             ref={ref}
             onContextMenu={onContextMenu}
-            className="@container/app relative flex h-dvh min-h-0 overflow-hidden bg-background text-base text-foreground"
+            className={cn(
+                '@container/app relative flex h-dvh min-h-0 overflow-hidden bg-background text-base text-foreground',
+                !measured && 'max-lg:invisible',
+            )}
         >
             {children}
         </div>

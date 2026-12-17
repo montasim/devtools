@@ -64,7 +64,7 @@ export function AppShell({
         setSearch(false);
         if (isPageLabel(label)) void navigate({ to: PAGE_PATHS[label] });
     };
-    const [ref, size] = useWorkspaceSize<HTMLDivElement>(shellSizeFor);
+    const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>(shellSizeFor);
     const { theme, cycle } = useTheme();
     const collapsed = useShellStore((state) => state.collapsed);
     const setCollapsed = useShellStore((state) => state.setCollapsed);
@@ -176,6 +176,7 @@ export function AppShell({
         <OpenSearchContext.Provider value={openSearchOrVoice}>
             <AppFrame
                 ref={ref}
+                measured={measured}
                 onContextMenu={
                     overlay
                         ? undefined

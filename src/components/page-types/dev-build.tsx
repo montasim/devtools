@@ -1,4 +1,4 @@
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
+import { AlertCircleIcon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 
 import { DevBuildOutput } from '@/components/page-types/dev-build-output';
@@ -18,6 +18,7 @@ import { BarSpacer, InspectorField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { MOCK_TOOLS } from '@/hooks/use-mock-data';
 import { EXAMPLE_TOOLS } from '@/lib/tool-settings';
+import { cronSchedule, WEEK_DAYS, type CronSchedule } from '@/lib/cron-schedule';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -41,75 +42,62 @@ const STATES: ToolStates = {
 
 const PRESETS = ['Every hour', 'Weekdays 9:00', 'Every 15 min', 'Monthly'];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const WEEK = DAYS.map((day) => day.toLowerCase());
 
-type Schedule = {
-    cron: string;
-    systemd: string;
-    words: string;
-    fields: string[];
-    days: string[];
-    runs: string[];
-};
+type Preset = { fields: string[]; days: string[] };
 
-const SCHEDULES: Record<string, Schedule> = {
-    'Every hour': {
-        cron: '0 * * * *',
-        systemd: 'OnCalendar=*-*-* *:00:00',
-        words: 'At minute 0 of every hour',
-        fields: ['0', 'Every hour', 'Every day', 'Every month'],
-        days: WEEK,
-        runs: ['Mon 14 Dec 2026 10:00', 'Mon 14 Dec 2026 11:00', 'Mon 14 Dec 2026 12:00'],
-    },
+const SCHEDULES: Record<string, Preset> = {
+    'Every hour': { fields: ['0', 'Every hour', 'Every day', 'Every month'], days: WEEK_DAYS },
     'Weekdays 9:00': {
-        cron: '0 9 * * 1-5',
-        systemd: 'OnCalendar=Mon..Fri *-*-* 09:00:00',
-        words: 'At 09:00, Monday to Friday',
         fields: ['0', '9', 'Every day', 'Every month'],
-        days: WEEK.slice(0, 5),
-        runs: ['Mon 14 Dec 2026 09:00', 'Tue 15 Dec 2026 09:00', 'Wed 16 Dec 2026 09:00'],
+        days: WEEK_DAYS.slice(0, 5),
     },
     'Every 15 min': {
-        cron: '*/15 * * * *',
-        systemd: 'OnCalendar=*:0/15',
-        words: 'Every 15 minutes',
         fields: ['Every 15', 'Every hour', 'Every day', 'Every month'],
-        days: WEEK,
-        runs: ['Mon 14 Dec 2026 09:15', 'Mon 14 Dec 2026 09:30', 'Mon 14 Dec 2026 09:45'],
+        days: WEEK_DAYS,
     },
-    Monthly: {
-        cron: '0 0 1 * *',
-        systemd: 'OnCalendar=*-*-01 00:00:00',
-        words: 'At 00:00 on day 1 of every month',
-        fields: ['0', '0', '1', 'Every month'],
-        days: WEEK,
-        runs: ['Fri 1 Jan 2027 00:00', 'Mon 1 Feb 2027 00:00', 'Mon 1 Mar 2027 00:00'],
-    },
+    Monthly: { fields: ['0', '0', '1', 'Every month'], days: WEEK_DAYS },
 };
 
 const FIELD_LABELS = ['Minute', 'Hour', 'Day of month', 'Month'];
 
-function scheduleLines(schedule: Schedule, format: string) {
+function scheduleLines(schedule: CronSchedule, format: string) {
+    if ('error' in schedule) return [];
     if (format === 'systemd') return ['[Timer]', schedule.systemd, 'Persistent=true'];
     if (format === 'github') return ['on:', '  schedule:', `    - cron: '${schedule.cron}'`];
     return [schedule.cron];
 }
 
 console.assert(
-    scheduleLines(SCHEDULES['Monthly'] as Schedule, 'github')[2] === "    - cron: '0 0 1 * *'",
+    scheduleLines(cronSchedule(['0', '0', '1', 'Every month'], WEEK_DAYS), 'github')[2] ===
+        "    - cron: '0 0 1 * *'",
     'GitHub Actions wraps the cron line in a schedule',
 );
 
-function form(schedule: Schedule, key: string) {
+function form(
+    fields: string[],
+    days: string[],
+    onField: (index: number, value: string) => void,
+    onDays: (next: string[]) => void,
+) {
     return (
-        <FormPanel key={key}>
+        <FormPanel>
             {FIELD_LABELS.map((label, index) => (
                 <InspectorField key={label} label={label}>
-                    <Input width="full" defaultValue={schedule.fields[index]} aria-label={label} />
+                    <Input
+                        width="full"
+                        value={fields[index] ?? ''}
+                        onChange={(event) => onField(index, event.target.value)}
+                        aria-label={label}
+                    />
                 </InspectorField>
             ))}
             <InspectorField label="Day of week">
-                <ToggleGroup type="multiple" defaultValue={schedule.days} aria-label="Day of week">
+                <ToggleGroup
+                    type="multiple"
+                    value={days}
+                    onValueChange={onDays}
+                    aria-label="Day of week"
+                >
                     {DAYS.map((day) => (
                         <ToggleGroupItem key={day} value={day.toLowerCase()}>
                             {day}
@@ -121,8 +109,9 @@ function form(schedule: Schedule, key: string) {
     );
 }
 
-function output(schedule: Schedule, format: string, onFormat: (next: string) => void) {
+function output(schedule: CronSchedule, format: string, onFormat: (next: string) => void) {
     const lines = scheduleLines(schedule, format);
+    const runs = 'runs' in schedule ? schedule.runs : [];
     return (
         <ResultPanel>
             {lines.map((line) => (
@@ -130,11 +119,15 @@ function output(schedule: Schedule, format: string, onFormat: (next: string) => 
                     {line}
                 </CodeText>
             ))}
-            <Text size="lg">{schedule.words}</Text>
+            <Text size="lg">{'error' in schedule ? schedule.error : schedule.words}</Text>
             <InspectorField label="Next runs, your time zone">
-                {schedule.runs.map((run) => (
-                    <CodeText key={run}>{run}</CodeText>
-                ))}
+                {runs.length ? (
+                    runs.map((run) => <CodeText key={run}>{run}</CodeText>)
+                ) : (
+                    <Text tone="muted">
+                        {'error' in schedule ? 'Fix the field above' : 'No run in the next 5 years'}
+                    </Text>
+                )}
             </InspectorField>
             <ControlRow>
                 <ToggleGroup
@@ -183,8 +176,26 @@ const HISTORY: HistorySeed[] = [
 export function DevBuildPage({ title = 'Cron expression helper', tasks, state }: PageTypeProps) {
     const [preset, setPreset] = useState('Weekdays 9:00');
     const [format, setFormat] = useState('cron');
-    const schedule = SCHEDULES[preset] ?? (SCHEDULES['Weekdays 9:00'] as Schedule);
-    const shownForm = form(schedule, preset);
+    const [fields, setFields] = useState(SCHEDULES['Weekdays 9:00']?.fields ?? []);
+    const [days, setDays] = useState(SCHEDULES['Weekdays 9:00']?.days ?? []);
+    const schedule = cronSchedule(fields, days);
+    const choose = (choice: string) => {
+        setPreset(choice);
+        setFields(SCHEDULES[choice]?.fields ?? fields);
+        setDays(SCHEDULES[choice]?.days ?? days);
+    };
+    const shownForm = form(
+        fields,
+        days,
+        (index, value) => {
+            setPreset('');
+            setFields(fields.map((field, at) => (at === index ? value : field)));
+        },
+        (next) => {
+            setPreset('');
+            setDays(next);
+        },
+    );
     const shownOutput = output(schedule, format, setFormat);
     const identity = useToolIdentity();
     const lines = identity ? DEV_BUILD_TOOLS[identity.id] : undefined;
@@ -219,7 +230,7 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
                             key={choice}
                             size="field"
                             aria-pressed={choice === preset}
-                            onClick={() => setPreset(choice)}
+                            onClick={() => choose(choice)}
                         >
                             {choice}
                         </Button>
@@ -246,10 +257,18 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
                     <DevBuildStatus />
                 ) : (
                     <>
-                        <StatusNote tone="success" icon={CheckmarkCircle02Icon}>
-                            Valid
-                        </StatusNote>
-                        <StatusNote>Next run in 14 h</StatusNote>
+                        {'error' in schedule ? (
+                            <StatusNote tone="danger" icon={AlertCircleIcon}>
+                                Check the fields
+                            </StatusNote>
+                        ) : (
+                            <StatusNote tone="success" icon={CheckmarkCircle02Icon}>
+                                Valid
+                            </StatusNote>
+                        )}
+                        {'nextIn' in schedule && schedule.nextIn ? (
+                            <StatusNote>Next run in {schedule.nextIn}</StatusNote>
+                        ) : null}
                         <BarSpacer />
                         <StatusNote>Updates as you change it</StatusNote>
                     </>

@@ -22,12 +22,14 @@ export function TextDocMain({
     view,
     example,
     added = [],
+    resultOnly,
 }: {
     own?: TextDocTool;
     size: WorkspaceSize;
     view: string;
     example: ReactNode[];
     added?: string[];
+    resultOnly?: boolean;
 }) {
     const own = useTextDoc(given);
     const [tab, setTab] = useState('write');
@@ -63,6 +65,7 @@ export function TextDocMain({
                 </ProseParagraph>
             </Prose>
         );
+    if (resultOnly && size !== 'phone') return <Pane>{result}</Pane>;
     if (size === 'phone')
         return (
             <Pane>

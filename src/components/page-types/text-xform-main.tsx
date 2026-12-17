@@ -1,5 +1,6 @@
 import { ClipboardIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useState } from 'react';
 
 import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
 import { Button } from '@/components/ui/button';
@@ -22,17 +23,24 @@ export function TextXformMain({
     onPaste: () => void;
 }) {
     const shown = useTextXform(tool, fallback);
+    const [side, setSide] = useState('result');
     if (size === 'phone')
         return (
             <Pane>
                 <PhoneTabs>
-                    <ToggleGroup type="single" width="full" defaultValue="result" aria-label="Show">
+                    <ToggleGroup
+                        type="single"
+                        width="full"
+                        value={side}
+                        onValueChange={(next) => next && setSide(next)}
+                        aria-label="Show"
+                    >
                         <ToggleGroupItem value="input">Input</ToggleGroupItem>
                         <ToggleGroupItem value="result">Result</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
                 <CodeSurface>
-                    <CodeBlock lines={shown.result} />
+                    <CodeBlock lines={side === 'input' ? shown.input : shown.result} />
                 </CodeSurface>
             </Pane>
         );

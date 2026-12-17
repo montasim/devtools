@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { rowsMatching } from '@/lib/text-find';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -61,7 +62,8 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
     const tool = identity ? DEV_REF_TOOLS[identity.id] : undefined;
     const [group, setGroup] = useState('4xx');
     const codes = CODES.filter(([code]) => group === 'All' || code[0] === group[0]);
-    const rows = tool?.rows ?? codes;
+    const [search, setSearch] = useState('');
+    const rows = rowsMatching(tool?.rows ?? codes, search);
     const first =
         (tool?.rows[tool.selected] ?? CODES.find(([code]) => code === '401'))?.join('|') ?? '';
     const [picked, setPicked] = useState(first);
@@ -125,6 +127,8 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                         width="wide"
                         placeholder="Search codes and meanings"
                         aria-label="Search codes and meanings"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
                     />
                     <ToggleGroup
                         type="single"
@@ -146,6 +150,12 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
             inspector={
                 tool ? (
                     <DevRefDetails tool={tool} picked={picked} />
+                ) : !row ? (
+                    <InspectorSection title="Nothing selected">
+                        <Text size="inherit">
+                            No {noun} match “{search.trim()}”.
+                        </Text>
+                    </InspectorSection>
                 ) : (
                     <>
                         <InspectorSection title={`${row?.[0]} ${row?.[1]}`}>

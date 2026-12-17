@@ -73,7 +73,10 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const run = usePdfRun(state);
     const [page, setPage] = useState(3);
     const [marks, setMarks] = useState(4);
+    const [scrub, setScrub] = useState(true);
     const [found, setFound] = useState(false);
+    const [query, setQuery] = useState('Account no.');
+    const [pageText, setPageText] = useState<string>();
     const [presenting, setPresenting] = useState(false);
     const [section, setSection] = useState('Redact');
     const rail = RAIL.map((item) => ({
@@ -115,7 +118,11 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
               { label: tool.work, kind: 'run', minutesAgo: 7 },
           ]
         : REDACT_HISTORY;
-    const turn = (step: number) => setPage(Math.min(PAGES, Math.max(1, page + step)));
+    const goTo = (target: number) => {
+        setPageText(undefined);
+        if (Number.isFinite(target)) setPage(Math.min(PAGES, Math.max(1, Math.round(target))));
+    };
+    const turn = (step: number) => goTo(page + step);
     return (
         <ToolWorkspace
             fitPercent={75}
@@ -154,11 +161,19 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                 <>
                     <StripTitle>{section}</StripTitle>
                     <StripField label="Find">
-                        <Input icon={Search01Icon} width="wide" defaultValue="Account no." />
+                        <Input
+                            icon={Search01Icon}
+                            width="wide"
+                            value={query}
+                            onChange={(event) => {
+                                setQuery(event.target.value);
+                                setFound(false);
+                            }}
+                        />
                     </StripField>
                     <Button
                         size="sm"
-                        disabled={found}
+                        disabled={found || !query.trim()}
                         onClick={() => {
                             setFound(true);
                             setMarks(marks + 3);
@@ -181,9 +196,16 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         <HugeiconsIcon icon={ArrowLeft01Icon} />
                     </Button>
                     <Input
-                        key={page}
                         width="fit"
-                        defaultValue={`${page} / ${PAGES}`}
+                        value={pageText ?? `${page} / ${PAGES}`}
+                        onChange={(event) => setPageText(event.target.value)}
+                        onFocus={(event) => event.target.select()}
+                        onBlur={() => goTo(Number.parseInt(pageText ?? String(page), 10))}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter')
+                                goTo(Number.parseInt(pageText ?? String(page), 10));
+                            if (event.key === 'Escape') setPageText(undefined);
+                        }}
                         aria-label="Page"
                     />
                     <Button
@@ -244,9 +266,15 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         <InspectorSection title="Redact">
                             <KeyValue label="Marked">{marks} areas</KeyValue>
                             <Label kind="inline">
-                                <Checkbox defaultChecked />
+                                <Checkbox
+                                    checked={scrub}
+                                    onCheckedChange={(next) => setScrub(next === true)}
+                                />
                                 Remove hidden text and metadata
                             </Label>
+                            <KeyValue label="Hidden text, metadata">
+                                {scrub ? 'Removed when saved' : 'Kept in the saved PDF'}
+                            </KeyValue>
                             <Button size="sm" disabled={!marks} onClick={() => setMarks(0)}>
                                 Clear marks
                             </Button>

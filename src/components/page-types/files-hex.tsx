@@ -1,4 +1,5 @@
 import { BinaryIcon, Search01Icon } from '@hugeicons/core-free-icons';
+import { useState } from 'react';
 
 import { FileDigestPane } from '@/components/page-types/file-digest-pane';
 import { FileDigestStatus } from '@/components/page-types/file-digest-status';
@@ -26,6 +27,8 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSection, KeyValue, StripField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { hexRows, parseOffset } from '@/lib/hex-dump';
+import { findBytes } from '@/lib/hex-find';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -53,32 +56,14 @@ const STATES: ToolStates = {
     },
 };
 
-const ROWS = [
-    <>
-        <Token kind="muted">00000000</Token>
-        {'  '}
-        <Token kind="number">7F 45 4C 46</Token>
-        {' 02 01 01 00  00 00 00 00 00 00 00 00   '}
-        <Token kind="muted">.ELF............</Token>
-    </>,
-    <>
-        <Token kind="muted">00000010</Token>
-        {'  02 00 3E 00 01 00 00 00  '}
-        <Match selection="flat">C0 34 40 00</Match>
-        {' 00 00 00 00   '}
-        <Token kind="muted">..&gt;......4@.....</Token>
-    </>,
-    <>
-        <Token kind="muted">00000020</Token>
-        {'  40 00 00 00 00 00 00 00  E8 1A 00 00 00 00 00 00   '}
-        <Token kind="muted">@...............</Token>
-    </>,
-    <>
-        <Token kind="muted">00000030</Token>
-        {'  00 00 00 00 40 00 38 00  09 00 40 00 1D 00 1C 00   '}
-        <Token kind="muted">....@.8...@.....</Token>
-    </>,
+const BYTES = [
+    0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x02, 0x00, 0x3e, 0x00, 0x01, 0x00, 0x00, 0x00, 0xc0, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe8, 0x1a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x38, 0x00, 0x09, 0x00, 0x40, 0x00, 0x1d, 0x00, 0x1c, 0x00,
 ];
+
+const SELECTED: [number, number] = [0x18, 0x1c];
 
 const HISTORY: HistorySeed[] = [
     { label: 'Open logo.png', kind: 'open', minutesAgo: 23 },
@@ -90,6 +75,47 @@ const HISTORY: HistorySeed[] = [
 export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const own = identity ? FILES_HEX_TOOLS[identity.id] : undefined;
+    const [goTo, setGoTo] = useState('0x0000');
+    const [show, setShow] = useState('hex');
+    const [width, setWidth] = useState('16');
+    const [find, setFind] = useState('');
+    const perRow = Number(width);
+    const offset = parseOffset(goTo);
+    const search = findBytes(BYTES, find);
+    const first = search.hits[0];
+    const selected: [number, number] =
+        first === undefined ? SELECTED : [first, first + search.needle.length];
+    const picked = BYTES.slice(...selected);
+    const hex = (value: number) => `0x${value.toString(16).toUpperCase().padStart(2, '0')}`;
+    const rows = hexRows(BYTES, perRow, selected);
+    const hitRows = new Set(
+        search.hits.flatMap((at) => [
+            Math.floor(at / perRow),
+            Math.floor((at + search.needle.length - 1) / perRow),
+        ]),
+    );
+    const target = offset === undefined ? -1 : Math.floor(offset / perRow);
+    const lines = rows.map((row) => (
+        <>
+            <Token kind="muted">{row.label}</Token>
+            {'  '}
+            {(show === 'hex' ? row.hex : row.text).map((part, i) =>
+                part.match ? (
+                    <Match key={i} selection="flat">
+                        {part.text}
+                    </Match>
+                ) : (
+                    part.text
+                ),
+            )}
+            {show === 'hex' ? (
+                <>
+                    {'   '}
+                    <Token kind="muted">{row.ascii}</Token>
+                </>
+            ) : null}
+        </>
+    ));
     if (own)
         return (
             <ToolWorkspace
@@ -187,16 +213,30 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
                         width="wide"
                         placeholder="Find bytes or text"
                         aria-label="Find bytes or text"
+                        value={find}
+                        onChange={(event) => setFind(event.target.value)}
+                        aria-invalid={Boolean(find.trim()) && !search.hits.length}
                     />
                     <StripField label="Go to">
-                        <Input width="fit" defaultValue="0x0000" aria-label="Go to offset" />
+                        <Input
+                            width="fit"
+                            value={goTo}
+                            onChange={(event) => setGoTo(event.target.value)}
+                            aria-invalid={offset === undefined}
+                            aria-label="Go to offset"
+                        />
                     </StripField>
-                    <ToggleGroup type="single" defaultValue="hex" aria-label="Show">
+                    <ToggleGroup
+                        type="single"
+                        value={show}
+                        onValueChange={(next) => next && setShow(next)}
+                        aria-label="Show"
+                    >
                         <ToggleGroupItem value="hex">Hex</ToggleGroupItem>
                         <ToggleGroupItem value="text">Text</ToggleGroupItem>
                     </ToggleGroup>
                     <StripField label="Width">
-                        <Select defaultValue="16">
+                        <Select value={width} onValueChange={setWidth}>
                             <SelectTrigger aria-label="Bytes per row">
                                 <SelectValue />
                             </SelectTrigger>
@@ -211,12 +251,34 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
             }
             main={
                 <CodeSurface overflow="clip">
-                    <CodeBlock lines={ROWS} />
+                    <CodeBlock
+                        lines={lines}
+                        tones={rows.map((_, i) =>
+                            i === target || hitRows.has(i) ? 'added' : undefined,
+                        )}
+                    />
                 </CodeSurface>
             }
             status={
                 <>
-                    <StatusNote>Offset 0x18 · 4 bytes selected</StatusNote>
+                    {find.trim() && !search.hits.length ? (
+                        <StatusNote tone="warning">{`“${find.trim()}” is not in the ${BYTES.length} bytes shown`}</StatusNote>
+                    ) : (
+                        <StatusNote>
+                            {search.hits.length > 1
+                                ? `Found ${search.hits.length} times · first at ${hex(selected[0])}`
+                                : `Offset ${hex(selected[0])} · ${picked.length} bytes selected`}
+                        </StatusNote>
+                    )}
+                    {offset === undefined ? (
+                        <StatusNote tone="danger">
+                            Go to needs an offset like 0x0010 or 16
+                        </StatusNote>
+                    ) : target >= rows.length ? (
+                        <StatusNote tone="warning">
+                            {`0x${offset.toString(16).toUpperCase()} is past the ${BYTES.length} bytes shown`}
+                        </StatusNote>
+                    ) : null}
                     <BarSpacer />
                     <StatusNote>512 KB</StatusNote>
                 </>
@@ -224,10 +286,18 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
             inspectorLabel="Selection"
             inspector={
                 <>
-                    <InspectorSection title="Selection · 4 bytes">
-                        <KeyValue label="Offset">0x18</KeyValue>
-                        <KeyValue label="Int32 LE">4,207,808</KeyValue>
-                        <KeyValue label="Hex">C0 34 40 00</KeyValue>
+                    <InspectorSection title={`Selection · ${picked.length} bytes`}>
+                        <KeyValue label="Offset">{hex(selected[0])}</KeyValue>
+                        {picked.length === 4 ? (
+                            <KeyValue label="Int32 LE">
+                                {new DataView(Uint8Array.from(picked).buffer)
+                                    .getInt32(0, true)
+                                    .toLocaleString('en')}
+                            </KeyValue>
+                        ) : null}
+                        <KeyValue label="Hex">
+                            {picked.map((byte) => hex(byte).slice(2)).join(' ')}
+                        </KeyValue>
                     </InspectorSection>
                     <InspectorSection title="File">
                         <KeyValue label="Type">ELF 64-bit executable</KeyValue>

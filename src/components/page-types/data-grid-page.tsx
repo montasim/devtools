@@ -11,6 +11,8 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
+import { DataGridFound } from '@/components/page-types/data-grid-found';
+import { DataGridFoundStatus } from '@/components/page-types/data-grid-found-status';
 import { DataTableDetails } from '@/components/page-types/data-table-details';
 import { DataTableMain } from '@/components/page-types/data-table-main';
 import { DataTableStatus } from '@/components/page-types/data-table-status';
@@ -20,7 +22,7 @@ import { DATA_TABLE_TOOLS } from '@/components/page-types/data-table-tools';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
-import { StatusNote } from '@/components/ui/code';
+import { Placeholder, StatusNote } from '@/components/ui/code';
 import { DataTable, MiniHistogram } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import {
@@ -32,6 +34,7 @@ import {
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { TABLE_TOOL_IDS, tableView } from '@/lib/csv-tools';
+import { rowsMatching } from '@/lib/text-find';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -92,6 +95,9 @@ export function DataTablePage({ title = 'CSV cleaner', tasks, state }: PageTypeP
     const identity = useToolIdentity();
     const [action, setAction] = useState('Clean');
     const [added, setAdded] = useState(0);
+    const [search, setSearch] = useState('');
+    const searching = Boolean(search.trim());
+    const found = rowsMatching(ROWS, search, true);
     const tool = identity ? DATA_TABLE_TOOLS[identity.id] : undefined;
     const csv = identity && TABLE_TOOL_IDS.has(identity.id) ? identity.id : undefined;
     const opened = csv ? tableView(csv, () => undefined).file : tool?.file;
@@ -144,6 +150,8 @@ export function DataTablePage({ title = 'CSV cleaner', tasks, state }: PageTypeP
                         width="wide"
                         placeholder="Search rows"
                         aria-label="Search rows"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
                     />
                     {ACTIONS.map((item) => (
                         <Button
@@ -161,32 +169,44 @@ export function DataTablePage({ title = 'CSV cleaner', tasks, state }: PageTypeP
                 </>
             }
             main={(size) =>
-                csv ? (
+                searching && (csv || tool) ? (
+                    <DataGridFound query={search} tool={tool} />
+                ) : searching && !found.length ? (
+                    <Placeholder tone="centered">
+                        Nothing matches “{search.trim()}”. Try part of a name, a number or a date.
+                    </Placeholder>
+                ) : csv ? (
                     <DataTableMain />
                 ) : tool ? (
                     <DataToolTable tool={tool} />
                 ) : size === 'phone' ? (
                     <DataTable
                         columns={PHONE_COLUMNS.map((index) => COLUMNS[index] ?? '')}
-                        rows={ROWS.map((row) => PHONE_COLUMNS.map((index) => row[index] ?? ''))}
+                        rows={found.map((row) => PHONE_COLUMNS.map((index) => row[index] ?? ''))}
                         selectedColumn="total"
                     />
                 ) : (
-                    <DataTable columns={COLUMNS} rows={ROWS} selectedColumn="total" />
+                    <DataTable columns={COLUMNS} rows={found} selectedColumn="total" />
                 )
             }
             status={
-                csv ? (
+                searching && (csv || tool) ? (
+                    <DataGridFoundStatus query={search} tool={tool} />
+                ) : csv ? (
                     <DataTableStatus />
                 ) : (
                     <>
                         {tool ? (
                             <DataToolStatus tool={tool} />
                         ) : (
-                            <StatusNote>1,204 rows · 8 columns · UTF-8 · comma</StatusNote>
+                            <StatusNote tone={found.length ? undefined : 'warning'}>
+                                {searching
+                                    ? `${found.length} of ${ROWS.length} rows match “${search.trim()}”`
+                                    : '1,204 rows · 8 columns · UTF-8 · comma'}
+                            </StatusNote>
                         )}
                         <BarSpacer />
-                        {tool ? null : <StatusNote>Row 1–8</StatusNote>}
+                        {tool || searching ? null : <StatusNote>Row 1–8</StatusNote>}
                     </>
                 )
             }

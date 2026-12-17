@@ -28,10 +28,14 @@ const SIZE_CHANGED = 'workspace-size-changed';
 export function useWorkspaceSize<T extends HTMLElement>(sizeFor = workspaceSizeFor) {
     const ref = useRef<T>(null);
     const [size, setSize] = useState<WorkspaceSize>('desktop');
+    const [measured, setMeasured] = useState(false);
     useLayoutEffect(() => {
         const element = ref.current;
         if (!element) return;
-        const measure = () => setSize(sizeFor(element.getBoundingClientRect().width));
+        const measure = () => {
+            setSize(sizeFor(element.getBoundingClientRect().width));
+            setMeasured(true);
+        };
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(element);
@@ -44,5 +48,5 @@ export function useWorkspaceSize<T extends HTMLElement>(sizeFor = workspaceSizeF
     useLayoutEffect(() => {
         window.dispatchEvent(new Event(SIZE_CHANGED));
     }, [size]);
-    return [ref, size] as const;
+    return [ref, size, measured] as const;
 }

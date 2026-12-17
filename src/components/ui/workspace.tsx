@@ -36,11 +36,18 @@ type Children = { children: ReactNode };
 
 type MenuItem = { label: string; icon?: IconSvgElement; onSelect?: () => void };
 
-function WorkspaceFrame({ ref, children }: { ref?: Ref<HTMLDivElement> } & Children) {
+function WorkspaceFrame({
+    ref,
+    measured = true,
+    children,
+}: { ref?: Ref<HTMLDivElement>; measured?: boolean } & Children) {
     return (
         <div
             ref={ref}
-            className="flex h-full min-h-0 flex-col overflow-hidden bg-card text-base text-foreground"
+            className={cn(
+                '@container flex h-full min-h-0 flex-col overflow-hidden bg-card text-base text-foreground',
+                !measured && '@max-[899px]:*:invisible',
+            )}
         >
             {children}
         </div>
@@ -469,6 +476,8 @@ function Thumb({
     return (
         <button
             type="button"
+            data-slot="thumb"
+            data-name={caption}
             aria-pressed={selected}
             onClick={onSelect}
             className={cn(
@@ -477,6 +486,7 @@ function Thumb({
             )}
         >
             <div
+                data-slot="thumb-picture"
                 className={cn(
                     'relative aspect-[4/3] rounded-md transition-[aspect-ratio,padding,transform,box-shadow] duration-200',
                     row && 'w-16 shrink-0',

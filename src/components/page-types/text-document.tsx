@@ -88,6 +88,16 @@ const FORMAT = [
     { icon: SourceCodeIcon, label: 'Code', md: '`code`', tex: '\\texttt{code}' },
 ];
 
+const EXPORTS: Record<string, string> = { html: 'HTML', pdf: 'PDF', docx: 'Word' };
+
+const exportFirst = (first: string) => [
+    first,
+    ...['HTML', 'Markdown', 'PDF'].filter((label) => label !== first),
+];
+
+console.assert(exportFirst('PDF').join() === 'PDF,HTML,Markdown', 'chosen export leads');
+console.assert(exportFirst('Word').join() === 'Word,HTML,Markdown,PDF', 'Word is added first');
+
 const HISTORY: HistorySeed[] = [
     { label: 'Open thesis.tex', kind: 'open', minutesAgo: 5800 },
     { label: 'Edit chapter 2', kind: 'edit', minutesAgo: 60 },
@@ -101,6 +111,8 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const own = identity ? TEXT_DOC_TOOLS[identity.id] : undefined;
     const [view, setView] = useState('preview');
     const [added, setAdded] = useState<string[]>([]);
+    const [layout, setLayout] = useState('split');
+    const [exportAs, setExportAs] = useState('html');
     const latex = identity?.id === 'latex-compile';
     const states: ToolStates = latex
         ? STATES
@@ -153,7 +165,9 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: (own?.downloads ?? ['HTML', 'Markdown', 'PDF']).map((label) => ({ label })),
+                items: (own?.downloads ?? exportFirst(EXPORTS[exportAs] ?? 'HTML')).map(
+                    (label) => ({ label }),
+                ),
             }}
             sheetTitle="Outline and export"
             options={
@@ -182,7 +196,12 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                         <ToggleGroupItem value="html">HTML</ToggleGroupItem>
                     </ToggleGroup>
                     <BarSpacer />
-                    <ToggleGroup type="single" defaultValue="split" aria-label="Layout">
+                    <ToggleGroup
+                        type="single"
+                        value={layout}
+                        onValueChange={(next) => next && setLayout(next)}
+                        aria-label="Layout"
+                    >
                         <ToggleGroupItem value="split" aria-label="Side by side">
                             <HugeiconsIcon icon={LayoutTwoColumnIcon} />
                         </ToggleGroupItem>
@@ -193,7 +212,14 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                 </>
             }
             main={(size) => (
-                <TextDocMain own={own} size={size} view={view} example={SOURCE} added={added} />
+                <TextDocMain
+                    own={own}
+                    size={size}
+                    view={view}
+                    example={SOURCE}
+                    added={added}
+                    resultOnly={layout === 'preview'}
+                />
             )}
             status={
                 <>
@@ -209,7 +235,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     {own ? null : (
                         <InspectorSection title="Export">
                             <InspectorField label="As">
-                                <Select defaultValue="html">
+                                <Select value={exportAs} onValueChange={setExportAs}>
                                     <SelectTrigger width="full" aria-label="Export as">
                                         <SelectValue />
                                     </SelectTrigger>

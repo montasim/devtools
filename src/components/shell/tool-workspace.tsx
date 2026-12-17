@@ -7,7 +7,7 @@ import { ToolTour } from '@/components/shell/tool-tour';
 import { ToolNotice } from '@/components/shell/tool-notice';
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import { GoToLineDialog } from '@/components/shell/go-to-line-dialog';
-import { useToolShortcuts } from '@/hooks/use-tool-shortcuts';
+import { pickFile, useToolShortcuts } from '@/hooks/use-tool-shortcuts';
 import { ToolTaskBar } from '@/components/shell/tool-task-bar';
 import { AiBar } from '@/components/ui/ai-dock';
 import { useChatLink } from '@/hooks/use-chat-link';
@@ -70,6 +70,11 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-work-progress';
 import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
+import { libraryItemFor } from '@/lib/library-item';
+import { downloadChoices } from '@/lib/download-choices';
+import { sizeText } from '@/lib/files-browse';
+import { downloadShownResult, kindFor } from '@/lib/shown-result';
+import { useLibraryStore } from '@/stores/library';
 import { useToolValuesStore } from '@/stores/tool-values';
 
 export type ToolState = 'ready' | 'empty' | 'work' | 'error' | 'warning' | 'readonly';
@@ -189,9 +194,10 @@ export function ToolWorkspace({
     guide,
     ...taskBar
 }: ToolWorkspaceProps) {
-    const [ref, size] = useWorkspaceSize<HTMLDivElement>();
+    const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const [inspectorOpen, setInspectorOpen] = useState(false);
     const [closed, setClosed] = useState(false);
+    const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
     const state: ToolState = closed && (states?.drop || states?.empty) ? 'empty' : givenState;
     const [zoom, setZoom] = useState<Zoom>('fit');
     const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
@@ -359,11 +365,24 @@ export function ToolWorkspace({
     const empty = state === 'empty';
     const readOnly = state === 'readonly';
     const busy = empty || (state === 'work' && !work.dismissed);
-    const file = empty
+    const open = (chosen: File) => {
+        setPicked({ name: chosen.name, detail: sizeText(chosen.size / 1e6) });
+        setClosed(false);
+        tell(`Opened ${chosen.name}`, 'The result still shows the sample for now');
+    };
+    const pick = () =>
+        new Promise<boolean>((resolve) =>
+            pickFile((chosen) => {
+                open(chosen);
+                resolve(true);
+            }),
+        );
+    const shownFile = empty
         ? undefined
         : chat?.file && taskBar.file
           ? { ...taskBar.file, ...chat.file }
           : taskBar.file;
+    const file = shownFile && picked ? { ...shownFile, ...picked } : shownFile;
     const canClose = Boolean(states?.drop || states?.empty);
     const closable = file && {
         ...file,
@@ -371,6 +390,7 @@ export function ToolWorkspace({
             file.onRemove && canClose
                 ? () => {
                       file.onRemove?.();
+                      setPicked(null);
                       setClosed(true);
                       tell('File closed', 'Choose another file to start again');
                   }
@@ -404,18 +424,29 @@ export function ToolWorkspace({
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
     ];
+    const choices = downloadChoices(own?.out ?? []);
     const shownAction = withNotice(
-        own?.out?.length
+        choices.length
             ? {
                   ...taskBar.mainAction,
                   label: 'Download',
-                  items: own.out.map((label) => ({ label })),
+                  items: choices.map((choice) => ({
+                      label: choice.label,
+                      onSelect: taskBar.mainAction.items.find(
+                          (item) => item.label === choice.label || item.label === choice.raw,
+                      )?.onSelect,
+                  })),
               }
             : taskBar.mainAction,
         file?.name ?? taskBar.title,
         tell,
     );
-    const save = () => tell('Saved to Library', taskBar.title);
+    const save = () => {
+        useLibraryStore
+            .getState()
+            .save(libraryItemFor(taskBar.title, file?.name, saved, new Date()));
+        tell('Saved to Library', taskBar.title);
+    };
     const editable = historySeeds && !readOnly ? history : undefined;
     const { lineCount, goToLine } = useToolShortcuts({
         frame: ref,
@@ -431,8 +462,12 @@ export function ToolWorkspace({
             readOnly || !states?.drop
                 ? undefined
                 : (states.drop.onChoose ??
-                  (state === 'empty' ? () => setClosed(false) : undefined)),
-        onFile: (name) => tell('Opened', name),
+                  (states.drop.kind === 'permission'
+                      ? state === 'empty'
+                          ? () => setClosed(false)
+                          : undefined
+                      : () => void pick())),
+        onFile: open,
         undo: editable
             ? { run: editable.undo, can: editable.canUndo }
             : taskBar.onUndo
@@ -460,7 +495,7 @@ export function ToolWorkspace({
             }}
         >
             <ZoomContext.Provider value={{ zoom, setZoom, fit: fitPercent }}>
-                <WorkspaceFrame ref={ref}>
+                <WorkspaceFrame ref={ref} measured={measured}>
                     <ToolTaskBar
                         size={size}
                         inspectorOpen={inspectorOpen}
@@ -473,12 +508,23 @@ export function ToolWorkspace({
                         apiOpen={apiOpen}
                         onShare={() => setPanel('share')}
                         onSave={save}
-                        onSaveTo={(place) =>
-                            tell(
-                                `Saved to ${place === 'google-drive' ? 'Google Drive' : place === 'onedrive' ? 'OneDrive' : 'Dropbox'}`,
-                                taskBar.title,
-                            )
-                        }
+                        onSaveTo={(place) => {
+                            const cloud = CLOUDS[place];
+                            window.open(cloud.url, '_blank', 'noopener');
+                            void downloadShownResult(
+                                file?.name ?? taskBar.title,
+                                shownAction.items[0]?.label ?? shownAction.label,
+                            ).then((done) =>
+                                tell(
+                                    done
+                                        ? `Downloaded for ${cloud.name}`
+                                        : 'Nothing to download yet',
+                                    done
+                                        ? `Upload the file in the ${cloud.name} tab that opened`
+                                        : 'Add something to work on first',
+                                ),
+                            );
+                        }}
                         {...taskBar}
                         mainAction={shownAction}
                         file={closable}
@@ -518,7 +564,14 @@ export function ToolWorkspace({
                                     ) : null}
                                     {stateMain(
                                         state,
-                                        states,
+                                        states?.drop &&
+                                            !states.drop.onChoose &&
+                                            states.drop.kind !== 'permission'
+                                            ? {
+                                                  ...states,
+                                                  drop: { ...states.drop, onChoose: pick },
+                                              }
+                                            : states,
                                         typeof chosenMain === 'function'
                                             ? chosenMain(size)
                                             : chosenMain,
@@ -651,18 +704,31 @@ export function ToolWorkspace({
     );
 }
 
+const CLOUDS = {
+    'google-drive': { name: 'Google Drive', url: 'https://drive.google.com/drive/my-drive' },
+    onedrive: { name: 'OneDrive', url: 'https://onedrive.live.com/' },
+    dropbox: { name: 'Dropbox', url: 'https://www.dropbox.com/home' },
+} as const;
+
 function withNotice(
     action: ToolWorkspaceProps['mainAction'],
     name: string,
     tell: (title: string, detail?: string) => void,
 ): ToolWorkspaceProps['mainAction'] {
+    const fallback = (label: string, detail: string) => () =>
+        void downloadShownResult(name, label).then((done) =>
+            done
+                ? kindFor(label) === 'print'
+                    ? undefined
+                    : tell(`${action.label === 'Export' ? 'Exported' : 'Downloaded'}`, detail)
+                : tell('Nothing to download yet', 'Add something to work on first'),
+        );
     return {
         ...action,
-        onClick: action.onClick ?? (() => tell(`${action.label} ready`, name)),
+        onClick: action.onClick ?? fallback(action.items[0]?.label ?? action.label, name),
         items: action.items.map((item) => ({
             ...item,
-            onSelect:
-                item.onSelect ?? (() => tell(`${action.label} ready`, `${name} · ${item.label}`)),
+            onSelect: item.onSelect ?? fallback(item.label, `${name} · ${item.label}`),
         })),
     };
 }

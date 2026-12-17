@@ -21,6 +21,7 @@ import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { compareLines } from '@/lib/text-compare';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -49,42 +50,15 @@ const STATES: ToolStates = {
     },
 };
 
-const ORIGINAL = ['Shipping takes 3 days.', '− Returns within 14 days.', 'Support by email.'];
+const ORIGINAL = ['Shipping takes 3 days.', 'Returns within 14 days.', 'Support by email.'];
 const CHANGED = [
-    'Shipping takes 3 days.',
-    '+ Returns within 30 days.',
-    'Support by email.',
-    '+ Live chat on weekdays.',
+    'Shipping takes 3 Days.',
+    'Returns within 30 days.',
+    'Support by  email.',
+    'Live chat on weekdays.',
 ];
-const UNIFIED = [ORIGINAL[0], ORIGINAL[1], CHANGED[1], ORIGINAL[2], CHANGED[3]];
 
-type Tone = 'added' | 'removed';
-
-const SAMPLES: Record<
-    string,
-    {
-        left: string[];
-        right: string[];
-        leftTones: (Tone | undefined)[];
-        rightTones: (Tone | undefined)[];
-        downloads: string[];
-    }
-> = {
-    compare: {
-        left: ['{', '  "id": "A1",', '−  "total": 120,', '  "status": "paid"', '}'],
-        right: [
-            '{',
-            '  "id": "A1",',
-            '+  "total": 135,',
-            '  "status": "paid",',
-            '+  "coupon": "WINTER"',
-            '}',
-        ],
-        leftTones: [undefined, undefined, 'removed'],
-        rightTones: [undefined, undefined, 'added', undefined, 'added'],
-        downloads: ['JSON Patch', 'HTML report'],
-    },
-};
+const DOWNLOADS: Record<string, string[]> = { compare: ['JSON Patch', 'HTML report'] };
 
 const HISTORY: HistorySeed[] = [
     { label: 'Paste the original', kind: 'open', minutesAgo: 27 },
@@ -95,12 +69,13 @@ const HISTORY: HistorySeed[] = [
 
 export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const sample = identity ? SAMPLES[identity.id] : undefined;
-    const left = sample?.left ?? ORIGINAL;
-    const right = sample?.right ?? CHANGED;
-    const leftTones = sample?.leftTones ?? [undefined, 'removed'];
-    const rightTones = sample?.rightTones ?? [undefined, 'added', undefined, 'added'];
-    const [change, setChange] = useState(1);
+    const [space, setSpace] = useState(true);
+    const [fold, setFold] = useState(false);
+    const diff = compareLines(ORIGINAL, CHANGED, { space, fold });
+    const total = diff.removed + diff.added;
+    const [picked, setChange] = useState(1);
+    const change = Math.min(picked, Math.max(total, 1));
+    const [view, setView] = useState('side');
     const json = identity?.id === 'compare';
     const markdown = identity?.id === 'md-compare';
     const live = json || markdown;
@@ -132,22 +107,35 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: (sample?.downloads ?? ['Patch (.diff)', 'HTML report']).map((label) => ({
+                items: (
+                    (identity && DOWNLOADS[identity.id]) ?? ['Patch (.diff)', 'HTML report']
+                ).map((label) => ({
                     label,
                 })),
             }}
             options={
                 <>
-                    <ToggleGroup type="single" defaultValue="side" aria-label="View">
+                    <ToggleGroup
+                        type="single"
+                        value={view}
+                        onValueChange={(next) => next && setView(next)}
+                        aria-label="View"
+                    >
                         <ToggleGroupItem value="side">Side by side</ToggleGroupItem>
                         <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
                     </ToggleGroup>
                     <Label kind="inline">
-                        <Checkbox defaultChecked />
+                        <Checkbox
+                            checked={space}
+                            onCheckedChange={(next) => setSpace(next === true)}
+                        />
                         Ignore whitespace
                     </Label>
                     <Label kind="inline">
-                        <Checkbox />
+                        <Checkbox
+                            checked={fold}
+                            onCheckedChange={(next) => setFold(next === true)}
+                        />
                         Ignore case
                     </Label>
                     <BarSpacer />
@@ -155,7 +143,7 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Previous change"
-                        disabled={change === 1}
+                        disabled={change <= 1}
                         onClick={() => setChange(change - 1)}
                     >
                         <HugeiconsIcon icon={ArrowUp02Icon} />
@@ -164,40 +152,33 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Next change"
-                        disabled={change === 3}
+                        disabled={change >= total}
                         onClick={() => setChange(change + 1)}
                     >
                         <HugeiconsIcon icon={ArrowDown01Icon} />
                     </Button>
-                    <StatusNote>Change {change} of 3</StatusNote>
+                    <StatusNote>{total ? `Change ${change} of ${total}` : 'No changes'}</StatusNote>
                 </>
             }
             main={(size) =>
                 live ? (
-                    <JsonDiffMain phone={size === 'phone'} />
-                ) : size === 'phone' ? (
+                    <JsonDiffMain phone={size === 'phone' || view === 'unified'} />
+                ) : size === 'phone' || view === 'unified' ? (
                     <Pane>
                         <CodeSurface>
-                            <CodeBlock
-                                lines={sample ? right : UNIFIED}
-                                tones={
-                                    sample
-                                        ? rightTones
-                                        : [undefined, 'removed', 'added', undefined, 'added']
-                                }
-                            />
+                            <CodeBlock lines={diff.unified.lines} tones={diff.unified.tones} />
                         </CodeSurface>
                     </Pane>
                 ) : (
                     <PaneRow>
                         <Pane>
                             <CodeSurface>
-                                <CodeBlock lines={left} tones={leftTones} />
+                                <CodeBlock lines={diff.left.lines} tones={diff.left.tones} />
                             </CodeSurface>
                         </Pane>
                         <Pane>
                             <CodeSurface>
-                                <CodeBlock lines={right} tones={rightTones} />
+                                <CodeBlock lines={diff.right.lines} tones={diff.right.tones} />
                             </CodeSurface>
                         </Pane>
                     </PaneRow>
@@ -208,10 +189,14 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                     <JsonDiffStatus />
                 ) : (
                     <>
-                        <StatusNote tone="danger">1 removed</StatusNote>
-                        <StatusNote tone="success">2 added</StatusNote>
+                        <StatusNote tone="danger">{diff.removed} removed</StatusNote>
+                        <StatusNote tone="success">{diff.added} added</StatusNote>
                         <BarSpacer />
-                        <StatusNote>3 changes</StatusNote>
+                        <StatusNote>
+                            {total
+                                ? `${total} ${total === 1 ? 'change' : 'changes'}`
+                                : 'No differences'}
+                        </StatusNote>
                     </>
                 )
             }

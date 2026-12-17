@@ -1,7 +1,6 @@
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 
-import { DbDiagramCanvas } from '@/components/page-types/db-diagram-canvas';
 import { DbDiagramExport } from '@/components/page-types/db-diagram-export';
 import { DbDiagramSource } from '@/components/page-types/db-diagram-source';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -35,7 +34,9 @@ import {
     StripField,
     ZoomControl,
 } from '@/components/ui/workspace';
+import { useSchemaExport } from '@/hooks/use-schema-export';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { TABLES } from '@/lib/db-schema';
 import type { HistorySeed } from '@/lib/tool-history';
 
 const STATES: ToolStates = {
@@ -66,25 +67,25 @@ const STATES: ToolStates = {
     },
 };
 
-function source(direction: string) {
+function source(direction: string, label: string) {
     return [
         <>
             <Token kind="keyword">flowchart</Token> {direction}
         </>,
-        '  A[Upload] --> B{Valid?}',
+        `  A[Upload] --> B{${label}}`,
         '  B -- yes --> C[Process]',
         '  B -- no --> D[Show error]',
         '  C --> E[Download]',
     ];
 }
 
-function flowchart(vertical: boolean, theme: string) {
+function flowchart(vertical: boolean, theme: string, label: string) {
     const tone = (wanted: 'decision' | 'error') => (theme === 'neutral' ? 'step' : wanted);
     return (
         <DiagramCanvas vertical={vertical} theme={theme === 'dark' ? 'dark' : undefined}>
             <DiagramNode>Upload</DiagramNode>
             <DiagramArrow vertical={vertical} />
-            <DiagramNode tone={tone('decision')}>Valid?</DiagramNode>
+            <DiagramNode tone={tone('decision')}>{label}</DiagramNode>
             <DiagramArrow vertical={vertical} />
             <DiagramBranch vertical={vertical}>
                 <DiagramNode>Process</DiagramNode>
@@ -92,6 +93,22 @@ function flowchart(vertical: boolean, theme: string) {
             </DiagramBranch>
             <DiagramArrow vertical={vertical} />
             <DiagramNode>Download</DiagramNode>
+        </DiagramCanvas>
+    );
+}
+
+function dbCanvas(selected: string, theme: 'light' | 'dark') {
+    return (
+        <DiagramCanvas theme={theme}>
+            {TABLES.flatMap((table, index) => [
+                ...(index ? [<DiagramArrow key={`${table.name}-link`} />] : []),
+                <DiagramBranch key={table.name}>
+                    <DiagramNode>{table.name === 'orders' ? selected : table.name}</DiagramNode>
+                    <DiagramNode tone="decision">
+                        {table.columns.map((column) => column.name).join(' · ')}
+                    </DiagramNode>
+                </DiagramBranch>,
+            ])}
         </DiagramCanvas>
     );
 }
@@ -108,7 +125,20 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
     const [editing, setEditing] = useState(false);
     const [direction, setDirection] = useState('LR');
     const [theme, setTheme] = useState('default');
-    const diagram = db ? <DbDiagramCanvas /> : flowchart(direction === 'TB', theme);
+    const schema = useSchemaExport();
+    const [label, setLabel] = useState<string>();
+    const [phoneView, setPhoneView] = useState('diagram');
+    const selected = label ?? (db ? 'orders' : 'Valid?');
+    const diagram = db
+        ? dbCanvas(selected, schema.theme)
+        : flowchart(direction === 'TB', theme, selected);
+    const sourcePane = db ? (
+        <DbDiagramSource />
+    ) : (
+        <CodeSurface>
+            <CodeBlock lines={source(direction, selected)} />
+        </CodeSurface>
+    );
     return (
         <ToolWorkspace
             fitPercent={100}
@@ -170,26 +200,19 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
                             <ToggleGroup
                                 type="single"
                                 width="full"
-                                defaultValue="diagram"
+                                value={phoneView}
+                                onValueChange={(next) => next && setPhoneView(next)}
                                 aria-label="Show"
                             >
                                 <ToggleGroupItem value="source">Source</ToggleGroupItem>
                                 <ToggleGroupItem value="diagram">Diagram</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        {diagram}
+                        {phoneView === 'source' ? sourcePane : diagram}
                     </Pane>
                 ) : (
                     <PaneRow>
-                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>
-                            {db ? (
-                                <DbDiagramSource />
-                            ) : (
-                                <CodeSurface>
-                                    <CodeBlock lines={source(direction)} />
-                                </CodeSurface>
-                            )}
-                        </Pane>
+                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{sourcePane}</Pane>
                         {diagram}
                     </PaneRow>
                 )
@@ -208,7 +231,7 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
             keepInspector={db}
             inspector={
                 <>
-                    <InspectorSection title={db ? 'Selected: orders' : 'Selected: Valid?'}>
+                    <InspectorSection title={`Selected: ${selected}`}>
                         <KeyValue label={db ? 'Columns' : 'Shape'}>
                             {db ? '3' : 'Decision'}
                         </KeyValue>
@@ -219,7 +242,8 @@ export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: 
                             <InspectorField label="Label">
                                 <Input
                                     width="full"
-                                    defaultValue={db ? 'orders' : 'Valid?'}
+                                    value={selected}
+                                    onChange={(event) => setLabel(event.target.value)}
                                     aria-label="Label"
                                 />
                             </InspectorField>

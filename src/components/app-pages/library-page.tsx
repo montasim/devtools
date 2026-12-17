@@ -1,4 +1,5 @@
-import { useSettings } from '@/components/app-pages/settings-data';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useLibraryStore } from '@/stores/library';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -221,13 +222,19 @@ export default function LibraryPage({
     initialView?: View;
 }) {
     const navigate = useNavigate();
-    const settings = useSettings();
-    const cleared = settings.get(settings.key('Data and privacy', 'Library')) === true;
     const sample = state === 'ready';
-    const blank = state === 'empty' || cleared;
+    const blank = state === 'empty';
+    const live = state === 'live';
+    const hydrated = useHydrated();
+    const loading = state === 'load' || (live && !hydrated);
     const [view, setView] = useState<View>(initialView);
-    const [saved, setSaved] = useState<LibraryItem[]>(blank ? [] : SAVED_ITEMS);
-    const [recent, setRecent] = useState<LibraryItem[]>(blank ? [] : RECENT_ITEMS);
+    const [localSaved, setLocalSaved] = useState<LibraryItem[]>(blank ? [] : SAVED_ITEMS);
+    const [localRecent, setLocalRecent] = useState<LibraryItem[]>(blank ? [] : RECENT_ITEMS);
+    const stored = useLibraryStore();
+    const saved = live ? stored.saved : localSaved;
+    const recent = live ? stored.recent : localRecent;
+    const setSaved = live ? stored.setSaved : setLocalSaved;
+    const setRecent = live ? stored.setRecent : setLocalRecent;
     const [shared, setShared] = useState<SharedLink[]>(state === 'empty' ? [] : SHARED_LINKS);
     const [short, setShort] = useState<ShortLink[]>(state === 'empty' ? [] : SHORT_LINKS);
     const [query, setQuery] = useState('');
@@ -563,7 +570,7 @@ export default function LibraryPage({
                 const toggle = (key: string, on: boolean) =>
                     setChecked(on ? [...selection, key] : selection.filter((one) => one !== key));
                 const inspector =
-                    !desktop || state === 'load' || !inspectedEntry
+                    !desktop || loading || !inspectedEntry
                         ? null
                         : linkView
                           ? linkInspector(inspectedEntry)
@@ -612,7 +619,7 @@ export default function LibraryPage({
                                     <KeepLayout kind="library-title">
                                         <KeepHeading size="title">{meta.label}</KeepHeading>
                                         <KeepText kind="muted-sm">
-                                            {state === 'load' ? '' : countText}
+                                            {loading ? '' : countText}
                                         </KeepText>
                                     </KeepLayout>
                                 )}
@@ -648,7 +655,7 @@ export default function LibraryPage({
                                     )}
                                 </KeepLayout>
                             </KeepLayout>
-                            {state === 'load' ? (
+                            {loading ? (
                                 <KeepLayout kind="library-skeletons">
                                     {[0, 1, 2, 3, 4].map((index) => (
                                         <KeepSkeleton key={index} width="100%" height={46} />

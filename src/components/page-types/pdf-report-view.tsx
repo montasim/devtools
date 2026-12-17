@@ -13,9 +13,17 @@ import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 
 export function PdfReportView({ size, report: base }: { size: WorkspaceSize; report: PdfReport }) {
     const values = useToolValues();
-    const report = base.permissions
+    const [edits, setEdits] = useState<Record<string, string>>({});
+    const live = base.permissions
         ? { ...base, ...permissionReport(base.permissions, (key) => settingOf(values, key)) }
         : base;
+    const report = {
+        ...live,
+        rows: live.rows.map(([field = '', ...cells]) => {
+            const edited = edits[field];
+            return edited === undefined ? [field, ...cells] : [field, edited, ...cells.slice(1)];
+        }),
+    };
     const [checked, setChecked] = useState(() => report.rows.map(() => true));
     const writing = report.editable && settingOf(values, 'metadataAction') === 'Write';
     const count = checked.filter(Boolean).length;
@@ -32,7 +40,14 @@ export function PdfReportView({ size, report: base }: { size: WorkspaceSize; rep
                         .filter(([field]) => report.editable?.includes(field ?? ''))
                         .map(([field, value]) => (
                             <FormField key={field} label={field}>
-                                <Input aria-label={field} defaultValue={value} width="full" />
+                                <Input
+                                    aria-label={field}
+                                    value={value}
+                                    onChange={(event) =>
+                                        setEdits({ ...edits, [field ?? '']: event.target.value })
+                                    }
+                                    width="full"
+                                />
                             </FormField>
                         ))
                 ) : (

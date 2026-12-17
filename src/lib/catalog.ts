@@ -100,6 +100,11 @@ export function findTool(id: string): ToolHit | undefined {
     return ALL_TOOLS.find((hit) => hit.tool.id === id);
 }
 
+export function findToolByName(name: string): ToolHit | undefined {
+    const wanted = name.toLowerCase();
+    return ALL_TOOLS.find((hit) => hit.tool.name.toLowerCase() === wanted);
+}
+
 export const PAGE_TYPE_NAMES: Record<string, { group: string; name: string }> = catalog.pageTypes;
 
 const DESCRIPTIONS: Record<string, string> = descriptions;

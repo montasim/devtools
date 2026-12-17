@@ -32,26 +32,22 @@ const FIELDS = [
 type Loan = { fields: string[]; period: string };
 type SetLoan = (next: Loan) => void;
 
-function fieldList(loan?: Loan, setLoan?: SetLoan) {
+function fieldList(loan: Loan, setLoan: SetLoan) {
     return FIELDS.map((field, index) => (
         <InspectorField key={field.label} label={field.label}>
-            {loan && setLoan ? (
-                <Input
-                    width="full"
-                    aria-label={field.label}
-                    value={loan.fields[index]}
-                    onChange={(event) =>
-                        setLoan({
-                            ...loan,
-                            fields: loan.fields.map((old, at) =>
-                                at === index ? event.target.value : old,
-                            ),
-                        })
-                    }
-                />
-            ) : (
-                <Input width="full" aria-label={field.label} defaultValue="" />
-            )}
+            <Input
+                width="full"
+                aria-label={field.label}
+                value={loan.fields[index]}
+                onChange={(event) =>
+                    setLoan({
+                        ...loan,
+                        fields: loan.fields.map((old, at) =>
+                            at === index ? event.target.value : old,
+                        ),
+                    })
+                }
+            />
         </InspectorField>
     ));
 }
@@ -99,17 +95,18 @@ function summary(loan: Loan) {
     ].join('\n');
 }
 
-const STATES: ToolStates = {
-    empty: (
+function blankState(blank: Loan, setBlank: SetLoan) {
+    return (
         <PaneRow>
             <Pane width="form">
-                <FormPanel>{fieldList()}</FormPanel>
+                <FormPanel>{fieldList(blank, setBlank)}</FormPanel>
             </Pane>
-            <Placeholder tone="centered">
-                Enter an amount, rate and term to see the monthly payment
-            </Placeholder>
+            {result(blank, false)}
         </PaneRow>
-    ),
+    );
+}
+
+const STATES: ToolStates = {
     work: {
         title: 'Building the schedule',
         steps: [{ label: 'Work out 360 payments', seconds: 1, total: 360, unit: 'payments' }],
@@ -199,13 +196,14 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
         fields: FIELDS.map((field) => field.value),
         period: 'monthly',
     });
+    const [blank, setBlank] = useState<Loan>({ fields: FIELDS.map(() => ''), period: 'monthly' });
     return (
         <ToolWorkspace
             history={
                 example ? HISTORY : [{ label: 'Enter the values', kind: 'edit', minutesAgo: 3 }]
             }
             state={state}
-            states={example ? STATES : OWN_STATES}
+            states={example ? { ...STATES, empty: blankState(blank, setBlank) } : OWN_STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo

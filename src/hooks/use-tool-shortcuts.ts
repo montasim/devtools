@@ -18,7 +18,7 @@ export type ToolShortcutActions = {
     onGuide: () => void;
     onGoToLine: () => void;
     onImport?: () => void;
-    onFile: (name: string) => void;
+    onFile: (file: File) => void;
     undo?: { run: () => void; can: boolean };
     redo?: { run: () => void; can: boolean };
     tell: (title: string, detail?: string) => void;
@@ -64,12 +64,12 @@ export function resultText(main: HTMLElement) {
     return text;
 }
 
-function pickFile(onFile: (name: string) => void) {
+export function pickFile(onFile: (file: File) => void) {
     const input = document.createElement('input');
     input.type = 'file';
     input.addEventListener('change', () => {
         const file = input.files?.[0];
-        if (file) onFile(file.name);
+        if (file) onFile(file);
     });
     input.click();
 }
