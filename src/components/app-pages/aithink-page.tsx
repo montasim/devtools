@@ -20,6 +20,7 @@ import {
     ThumbsUpIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
@@ -44,6 +45,13 @@ import {
     ChatTitle,
     ChatToolIcon,
 } from '@/components/ui/chat';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { openAssistant } from '@/lib/share-actions';
 
 const TRACES = {
     match: {
@@ -97,7 +105,16 @@ const CHOICES = [
     ['Image cropper', 'Pick the part to keep'],
 ];
 
+const TOOL_IDS: Record<string, string> = {
+    'Image resizer': 'image-resize',
+    'Image cropper': 'image-workflow-crop',
+};
+
 export default function AithinkPage({ state }: { state: string }) {
+    const navigate = useNavigate();
+    const [verdict, setVerdict] = useState<'right' | 'wrong' | null>(null);
+    const openTool = (toolId: string) =>
+        void navigate({ to: '/tools/$toolId', params: { toolId } });
     const kind = state === 'choose' ? 'choose' : state === 'none' ? 'none' : 'match';
     const trace = TRACES[kind];
     const live = state === 'thinking';
@@ -113,15 +130,38 @@ export default function AithinkPage({ state }: { state: string }) {
                         <ChatLayout kind="main">
                             <ChatHeader>
                                 {phone ? (
-                                    <Button variant="ghost" size="sm" aria-label="Chats">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-label="Chats"
+                                        onClick={() => void navigate({ to: '/ai' })}
+                                    >
                                         <HugeiconsIcon icon={HistoryIcon} />
                                     </Button>
                                 ) : null}
                                 <ChatTitle overflow="ellipsis">{trace.request}</ChatTitle>
                                 <ChatText kind="spacer" />
-                                <Button variant="ghost" size="sm" aria-label="More">
-                                    <HugeiconsIcon icon={MoreHorizontalIcon} />
-                                </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="sm" aria-label="More">
+                                            <HugeiconsIcon icon={MoreHorizontalIcon} />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" fit>
+                                        <DropdownMenuItem
+                                            onSelect={() =>
+                                                void navigator.clipboard.writeText(trace.request)
+                                            }
+                                        >
+                                            Copy the request
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            onSelect={() => void navigate({ to: '/ai' })}
+                                        >
+                                            Open the AI workspace
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </ChatHeader>
                             <ChatLayout kind={phone ? 'messages-phone' : 'messages'}>
                                 <ChatBubble text={trace.request}>
@@ -186,12 +226,18 @@ export default function AithinkPage({ state }: { state: string }) {
                                                         nothing you typed left this device
                                                     </ChatText>
                                                     {phone ? null : (
-                                                        <ChatText>Right tool?</ChatText>
+                                                        <ChatText>
+                                                            {verdict
+                                                                ? 'Thanks, remembered'
+                                                                : 'Right tool?'}
+                                                        </ChatText>
                                                     )}
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
                                                         aria-label="Right tool"
+                                                        aria-pressed={verdict === 'right'}
+                                                        onClick={() => setVerdict('right')}
                                                     >
                                                         <HugeiconsIcon icon={ThumbsUpIcon} />
                                                     </Button>
@@ -199,6 +245,8 @@ export default function AithinkPage({ state }: { state: string }) {
                                                         variant="ghost"
                                                         size="sm"
                                                         aria-label="Wrong tool"
+                                                        aria-pressed={verdict === 'wrong'}
+                                                        onClick={() => setVerdict('wrong')}
                                                     >
                                                         <HugeiconsIcon icon={ThumbsDownIcon} />
                                                     </Button>
@@ -297,17 +345,33 @@ export default function AithinkPage({ state }: { state: string }) {
                                                     Target size 1 MB · keeps the size in pixels
                                                 </ChatText>
                                             </ChatLayout>
-                                            <Button variant="primary" size="sm">
+                                            <Button
+                                                variant="primary"
+                                                size="sm"
+                                                onClick={() => openTool('image-compress')}
+                                            >
                                                 <HugeiconsIcon icon={PlayIcon} />
                                                 Run
                                             </Button>
                                         </ChatLayout>
                                         <ChatLayout kind="actions">
-                                            <Button size="sm">
+                                            <Button
+                                                size="sm"
+                                                onClick={() => openTool('image-compress')}
+                                            >
                                                 <HugeiconsIcon icon={SlidersHorizontalIcon} />
                                                 Settings
                                             </Button>
-                                            <Button size="sm">
+                                            <Button
+                                                size="sm"
+                                                onClick={() =>
+                                                    void navigate({
+                                                        to: '/design/pages/$pageId',
+                                                        params: { pageId: 'aithink' },
+                                                        search: { state: 'choose' },
+                                                    })
+                                                }
+                                            >
                                                 <HugeiconsIcon
                                                     icon={ArrowDataTransferHorizontalIcon}
                                                 />
@@ -327,6 +391,9 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 title={title}
                                                 detail={detail}
                                                 current={index === 0}
+                                                onSelect={() =>
+                                                    openTool(TOOL_IDS[title] ?? 'image-resize')
+                                                }
                                             />
                                         ))}
                                     </ChatCard>
@@ -341,11 +408,16 @@ export default function AithinkPage({ state }: { state: string }) {
                                             contract’s text with it.
                                         </ChatText>
                                         <ChatLayout kind="actions">
-                                            <Button size="sm">
+                                            <Button
+                                                size="sm"
+                                                onClick={() =>
+                                                    openAssistant('Claude', trace.request, '')
+                                                }
+                                            >
                                                 <HugeiconsIcon icon={ChatBotIcon} />
                                                 Work with Claude
                                             </Button>
-                                            <Button size="sm">
+                                            <Button size="sm" onClick={() => openTool('mail-read')}>
                                                 <HugeiconsIcon icon={File01Icon} />
                                                 Open in Email reader
                                             </Button>

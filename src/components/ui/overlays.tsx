@@ -246,7 +246,9 @@ function OverlayInput({
             <textarea
                 aria-label={label}
                 placeholder={placeholder}
-                defaultValue={value}
+                {...(onChange
+                    ? { value: value ?? '', onChange: (event) => onChange(event.target.value) }
+                    : { defaultValue: value })}
                 className={overlayInputVariants({ kind })}
             />
         );

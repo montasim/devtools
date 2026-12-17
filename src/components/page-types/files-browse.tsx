@@ -72,6 +72,7 @@ const HISTORY: HistorySeed[] = [
 export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const [checked, setChecked] = useState(CHECKED);
+    const [extracted, setExtracted] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     if (identity?.id === 'mail-read')
         return <MailReaderPage title={title} tasks={tasks} state={state} />;
@@ -156,7 +157,15 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                         onChange={(event) => setQuery(event.target.value)}
                     />
                     <BarSpacer />
-                    <Button size="sm" disabled={!count}>
+                    <Button
+                        size="sm"
+                        disabled={!count}
+                        onClick={() =>
+                            setExtracted(
+                                `Extracted ${count} ${count === 1 ? 'file' : 'files'} · ${megabytes.toFixed(1)} MB`,
+                            )
+                        }
+                    >
                         <HugeiconsIcon icon={FileExportIcon} />
                         Extract selected
                     </Button>
@@ -212,7 +221,7 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
             )}
             status={
                 <>
-                    <StatusNote>48 files · 4 folders</StatusNote>
+                    <StatusNote>{extracted ?? '48 files · 4 folders'}</StatusNote>
                     <BarSpacer />
                     <StatusNote>
                         {count} selected · {megabytes.toFixed(1)} MB

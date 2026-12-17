@@ -457,22 +457,30 @@ function Thumb({
     selected,
     onSelect,
     look,
+    row,
 }: {
     index: number;
     caption: string;
     selected?: boolean;
     onSelect: () => void;
     look?: ThumbLook;
+    row?: boolean;
 }) {
     return (
         <button
             type="button"
             aria-pressed={selected}
             onClick={onSelect}
-            className="grid cursor-pointer gap-1 text-left focus-visible:outline-primary"
+            className={cn(
+                'cursor-pointer text-left focus-visible:outline-primary',
+                row ? 'flex items-center gap-3' : 'grid gap-1',
+            )}
         >
             <div
-                className="relative aspect-[4/3] rounded-md transition-[aspect-ratio,padding,transform,box-shadow] duration-200"
+                className={cn(
+                    'relative aspect-[4/3] rounded-md transition-[aspect-ratio,padding,transform,box-shadow] duration-200',
+                    row && 'w-16 shrink-0',
+                )}
                 style={{
                     background: look?.pad
                         ? look.padColor
@@ -506,7 +514,11 @@ function Thumb({
                 ) : null}
             </div>
             {caption ? (
-                <span className="truncate text-2xs text-muted-foreground">{caption}</span>
+                <span
+                    className={cn('truncate text-muted-foreground', row ? 'text-sm' : 'text-2xs')}
+                >
+                    {caption}
+                </span>
             ) : null}
         </button>
     );

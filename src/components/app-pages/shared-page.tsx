@@ -110,6 +110,10 @@ export default function SharedPage({ state }: { state: string }) {
     const navigate = useNavigate();
     const [view, setView] = useState<string | null>(null);
     const [plain, setPlain] = useState(false);
+    const [password, setPassword] = useState('');
+    const [tries, setTries] = useState(0);
+    const [unlocked, setUnlocked] = useState(false);
+    const shown = state === 'lock' && unlocked ? 'ready' : state;
     const openTool = () => {
         const toolId = toolIdFor('JSON studio');
         if (toolId) void navigate({ to: '/tools/$toolId', params: { toolId } });
@@ -119,7 +123,7 @@ export default function SharedPage({ state }: { state: string }) {
         <AppShell toolName="Opened share link" bare>
             {(size) => {
                 const phone = size === 'phone';
-                const opened = state === 'ready' || state === 'doc';
+                const opened = shown === 'ready' || shown === 'doc';
                 const shownView = view ?? (phone ? 'result' : 'side');
                 const top = (
                     <KeepLayout kind="top-bar">
@@ -143,20 +147,20 @@ export default function SharedPage({ state }: { state: string }) {
                                 <Button
                                     variant="primary"
                                     onClick={
-                                        state === 'doc'
+                                        shown === 'doc'
                                             ? () => void navigate({ to: '/share' })
                                             : openTool
                                     }
                                 >
                                     <HugeiconsIcon icon={Edit02Icon} />
-                                    {state === 'doc'
+                                    {shown === 'doc'
                                         ? 'Edit a copy'
                                         : phone
                                           ? 'Open'
                                           : 'Open in JSON formatter'}
                                 </Button>
                             </>
-                        ) : state === 'load' ? null : (
+                        ) : shown === 'load' ? null : (
                             <Button onClick={home}>Open DevTools</Button>
                         )}
                     </KeepLayout>
@@ -184,7 +188,7 @@ export default function SharedPage({ state }: { state: string }) {
                         </KeepCard>
                     </KeepLayout>
                 );
-                if (state === 'load') {
+                if (shown === 'load') {
                     return (
                         <>
                             {top}
@@ -201,7 +205,7 @@ export default function SharedPage({ state }: { state: string }) {
                         </>
                     );
                 }
-                if (state === 'lock') {
+                if (shown === 'lock') {
                     return (
                         <>
                             {top}
@@ -230,17 +234,30 @@ export default function SharedPage({ state }: { state: string }) {
                                             <KeepText kind="label">Password</KeepText>
                                             <KeepField
                                                 width="full"
-                                                tone="invalid"
-                                                trailing={ViewIcon}
+                                                tone={tries > 0 ? 'invalid' : undefined}
+                                                label="Password"
+                                                secret
+                                                value={password}
+                                                onValueChange={setPassword}
                                             >
-                                                •••••••••
+                                                Password
                                             </KeepField>
-                                            <KeepErrorLine icon={AlertCircleIcon} size="xs">
-                                                That password isn’t right. 4 tries left before a
-                                                short wait.
-                                            </KeepErrorLine>
+                                            {tries > 0 ? (
+                                                <KeepErrorLine icon={AlertCircleIcon} size="xs">
+                                                    {tries >= 5
+                                                        ? 'Too many tries. Wait a minute, then try again.'
+                                                        : `That password isn’t right. ${5 - tries} ${5 - tries === 1 ? 'try' : 'tries'} left before a short wait.`}
+                                                </KeepErrorLine>
+                                            ) : null}
                                         </KeepLayout>
-                                        <Button variant="primary">
+                                        <Button
+                                            variant="primary"
+                                            disabled={!password || tries >= 5}
+                                            onClick={() => {
+                                                if (password.length >= 4) setUnlocked(true);
+                                                else setTries(tries + 1);
+                                            }}
+                                        >
                                             <HugeiconsIcon icon={SquareLock02Icon} />
                                             Unlock
                                         </Button>
@@ -257,7 +274,7 @@ export default function SharedPage({ state }: { state: string }) {
                         </>
                     );
                 }
-                if (state === 'gone') {
+                if (shown === 'gone') {
                     return (
                         <>
                             {top}
@@ -326,7 +343,7 @@ export default function SharedPage({ state }: { state: string }) {
                         </KeepText>
                     </KeepLayout>
                 );
-                if (state === 'doc') {
+                if (shown === 'doc') {
                     return (
                         <>
                             {top}

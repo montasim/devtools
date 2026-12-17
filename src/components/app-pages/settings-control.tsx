@@ -2,6 +2,7 @@ import { Copy01Icon, Delete02Icon, Download04Icon, Upload04Icon } from '@hugeico
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 
+import { runSettingAction } from '@/components/app-pages/setting-actions';
 import type { SettingControl, SettingValue } from '@/components/app-pages/settings-data';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { ConnAddress, ConnBox, ConnCheck, ConnSelect, ConnSwatches } from '@/components/ui/conn';
@@ -108,13 +109,15 @@ export function SettingsControl({
                     variant={button.confirmation ? 'outline-danger' : 'outline'}
                     size="sm"
                     onClick={
-                        button.href
-                            ? () => void navigate({ href: button.href })
-                            : button.reset
-                              ? onReset
-                              : button.clearedDescription
-                                ? () => onChange(true)
-                                : undefined
+                        button.action
+                            ? () => runSettingAction(button.action, onChange)
+                            : button.href
+                              ? () => void navigate({ href: button.href })
+                              : button.reset
+                                ? onReset
+                                : button.clearedDescription
+                                  ? () => onChange(true)
+                                  : undefined
                     }
                 >
                     {button.icon ? <HugeiconsIcon icon={ICONS[button.icon]} /> : null}

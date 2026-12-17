@@ -93,6 +93,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     const [selected, setSelected] = useState<number[]>([]);
     const [source, setSource] = useState<BatchSource>();
     const [unreadable, setUnreadable] = useState(false);
+    const [view, setView] = useState('grid');
     const identity = useToolIdentity();
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const kind = batchKind(identity?.id ?? 'image-workflow-batch-resize');
@@ -153,7 +154,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 sheetTitle="Resize and export"
                 options={
                     <>
-                        <Button size="sm">
+                        <Button size="sm" onClick={() => void choose()}>
                             <HugeiconsIcon icon={Add01Icon} />
                             Add images
                         </Button>
@@ -161,7 +162,14 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                             Select images to remove or reorder them
                         </Text>
                         <BarSpacer />
-                        <ToggleGroup type="single" defaultValue="grid" aria-label="View">
+                        <ToggleGroup
+                            type="single"
+                            value={view}
+                            aria-label="View"
+                            onValueChange={(next) => {
+                                if (next) setView(next);
+                            }}
+                        >
                             <ToggleGroupItem value="grid" aria-label="Grid">
                                 <HugeiconsIcon icon={GridViewIcon} />
                             </ToggleGroupItem>
@@ -174,7 +182,8 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 main={(size) => (
                     <Canvas align="top">
                         <BatchThumbs
-                            columns={LAYOUT[size].columns}
+                            columns={view === 'list' ? 1 : LAYOUT[size].columns}
+                            list={view === 'list'}
                             selected={selected}
                             onSelect={(index) =>
                                 setSelected((current) =>

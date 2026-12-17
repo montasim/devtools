@@ -39,6 +39,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import type { Theme } from '@/hooks/use-theme';
 import { useFavourites } from '@/hooks/use-favourites';
 import { GROUPS, TOOL_TOTAL, findTool, groupIcon, toolCount } from '@/lib/catalog';
+import { toolLook } from '@/lib/tool-look';
 
 const PAGES = [
     { label: 'AI workspace', icon: SparklesIcon },
@@ -170,6 +171,7 @@ export function AppSidebar({
                                             <SidebarItem
                                                 key={tool.id}
                                                 toolId={tool.id}
+                                                {...toolLook(tool, group.id, section.name)}
                                                 label={tool.name}
                                                 indent
                                                 state={tool.id === toolId ? 'current' : 'default'}
@@ -248,6 +250,7 @@ export function AppSidebar({
                                     <SidebarItem
                                         key={hit.tool.id}
                                         toolId={hit.tool.id}
+                                        {...toolLook(hit.tool, hit.group.id, hit.section.name)}
                                         label={hit.tool.name}
                                         indent
                                         state={hit.tool.id === toolId ? 'current' : 'default'}

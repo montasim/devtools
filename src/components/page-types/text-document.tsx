@@ -76,11 +76,16 @@ const SOURCE = [
 const fileExtension = (file = 'notes.md') => file.slice(file.lastIndexOf('.'));
 
 const FORMAT = [
-    { icon: TextBoldIcon, label: 'Bold' },
-    { icon: TextItalicIcon, label: 'Italic' },
-    { icon: Link01Icon, label: 'Link' },
-    { icon: ListViewIcon, label: 'List' },
-    { icon: SourceCodeIcon, label: 'Code' },
+    { icon: TextBoldIcon, label: 'Bold', md: '**bold text**', tex: '\\textbf{bold text}' },
+    { icon: TextItalicIcon, label: 'Italic', md: '_italic text_', tex: '\\textit{italic text}' },
+    {
+        icon: Link01Icon,
+        label: 'Link',
+        md: '[link text](https://example.com)',
+        tex: '\\href{https://example.com}{link text}',
+    },
+    { icon: ListViewIcon, label: 'List', md: '- list item', tex: '\\item list item' },
+    { icon: SourceCodeIcon, label: 'Code', md: '`code`', tex: '\\texttt{code}' },
 ];
 
 const HISTORY: HistorySeed[] = [
@@ -95,6 +100,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const identity = useToolIdentity();
     const own = identity ? TEXT_DOC_TOOLS[identity.id] : undefined;
     const [view, setView] = useState('preview');
+    const [added, setAdded] = useState<string[]>([]);
     const latex = identity?.id === 'latex-compile';
     const states: ToolStates = latex
         ? STATES
@@ -158,6 +164,9 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                             variant="ghost"
                             size="icon-sm"
                             aria-label={item.label}
+                            onClick={() =>
+                                setAdded((lines) => [...lines, latex ? item.tex : item.md])
+                            }
                         >
                             <HugeiconsIcon icon={item.icon} />
                         </Button>
@@ -183,7 +192,9 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     </ToggleGroup>
                 </>
             }
-            main={(size) => <TextDocMain own={own} size={size} view={view} example={SOURCE} />}
+            main={(size) => (
+                <TextDocMain own={own} size={size} view={view} example={SOURCE} added={added} />
+            )}
             status={
                 <>
                     <TextDocStatus own={own} />

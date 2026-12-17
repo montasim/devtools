@@ -108,6 +108,8 @@ export const SETTINGS_CATEGORIES: {
     },
 ];
 
+export type SettingAction = 'export-library' | 'import-library' | 'clear-chats' | 'openapi';
+
 export type SegOption = string | { label: string; icon: IconSvgElement };
 
 export type SettingControl =
@@ -125,6 +127,7 @@ export type SettingControl =
               clearedDescription?: string;
               href?: string;
               reset?: boolean;
+              action?: SettingAction;
           }[];
       }
     | { kind: 'address'; value: string };
@@ -420,8 +423,8 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             {
                 kind: 'buttons',
                 buttons: [
-                    { label: 'Export', icon: 'download' },
-                    { label: 'Import', icon: 'upload' },
+                    { label: 'Export', icon: 'download', action: 'export-library' },
+                    { label: 'Import', icon: 'upload', action: 'import-library' },
                     {
                         label: 'Clear…',
                         confirmation: {
@@ -448,6 +451,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                         title: 'Delete every chat from this browser?',
                         action: 'Delete chats',
                     },
+                    action: 'clear-chats',
                     clearedDescription: '0 chats · 0 MB',
                 },
             ],
@@ -539,7 +543,10 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         group('Connect'),
         row('REST API', 'Every tool with an API, its examples and the OpenAPI file.', {
             kind: 'buttons',
-            buttons: [{ label: 'openapi.json', icon: 'download' }, { label: 'Docs' }],
+            buttons: [
+                { label: 'openapi.json', icon: 'download', action: 'openapi' },
+                { label: 'Docs', href: '/tools/format?api=1' },
+            ],
         }),
         row('MCP server', 'The same tools for Claude, Cursor and VS Code, with the same key.', {
             kind: 'buttons',

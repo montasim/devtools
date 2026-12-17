@@ -1,5 +1,6 @@
 import { ChatGptIcon, ClaudeIcon, GoogleGeminiIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -14,8 +15,10 @@ import {
     OverlayText,
     ShareLinkPreview,
 } from '@/components/ui/overlays';
+import { openAssistant, openEmail } from '@/lib/share-actions';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
+const LINK = 'https://devtoolsn.vercel.app/k3Lm9';
 const ASKS: Record<string, string> = {
     'Explain this': 'Explain this result step by step',
     'Find problems': 'Find problems or mistakes in this result',
@@ -43,6 +46,9 @@ export function ToolShareDialog({
     const [prompt, setPrompt] = useState(ASKS['Explain this'] ?? '');
     const [locked, setLocked] = useState(false);
     const [password, setPassword] = useState('');
+    const [to, setTo] = useState('');
+    const [message, setMessage] = useState('');
+    const navigate = useNavigate();
     return (
         <OverlayDialog
             open={open}
@@ -73,7 +79,10 @@ export function ToolShareDialog({
                             <Button
                                 key={assistant.name}
                                 disabled={!prompt.trim()}
-                                onClick={onClose}
+                                onClick={() => {
+                                    openAssistant(assistant.name, prompt, LINK);
+                                    onClose();
+                                }}
                             >
                                 <HugeiconsIcon icon={assistant.icon} />
                                 {assistant.name}
@@ -88,6 +97,8 @@ export function ToolShareDialog({
                             label="Email address"
                             type="email"
                             placeholder="name@example.com"
+                            value={to}
+                            onChange={setTo}
                         />
                     </OverlayField>
                     <OverlayField label="Message (optional)">
@@ -95,12 +106,25 @@ export function ToolShareDialog({
                             kind="area"
                             label="Message"
                             placeholder={`Here is the ${title} result.`}
+                            value={message}
+                            onChange={setMessage}
                         />
                     </OverlayField>
                     <OverlayLayout>
                         <OverlayText kind="muted-xs">Sends a link, never the file</OverlayText>
                         <OverlayText kind="spacer" />
-                        <Button variant="primary" onClick={onClose}>
+                        <Button
+                            variant="primary"
+                            disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())}
+                            onClick={() => {
+                                openEmail(
+                                    to,
+                                    `${title} result`,
+                                    `${message.trim() || `Here is the ${title} result.`}\n\n${LINK}`,
+                                );
+                                onClose();
+                            }}
+                        >
                             Send
                         </Button>
                     </OverlayLayout>
@@ -127,7 +151,13 @@ export function ToolShareDialog({
                         />
                     ) : null}
                     <OverlayLayout>
-                        <Button variant="ghost" onClick={onClose}>
+                        <Button
+                            variant="ghost"
+                            onClick={() => {
+                                onClose();
+                                void navigate({ to: '/library' });
+                            }}
+                        >
                             View in Library
                         </Button>
                         <OverlayText kind="spacer" />

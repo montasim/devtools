@@ -201,7 +201,7 @@ export function AppShell({
                             />
                             {phone ? menu : null}
                             {phone || page !== undefined ? null : (
-                                <Button variant="ghost">
+                                <Button variant="ghost" onClick={() => openPage('Library')}>
                                     <HugeiconsIcon icon={BookOpen01Icon} />
                                     Library
                                 </Button>

@@ -56,6 +56,7 @@ import {
 import { AiDecision, type DecisionTrace } from '@/components/app-pages/ai-decision';
 import { ChatAbilities } from '@/components/app-pages/chat-abilities';
 import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
+import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
@@ -156,6 +157,7 @@ export default function AiPage({ state }: { state: string }) {
     const [current, setCurrent] = useState<string | null>(state === 'empty' ? null : CURRENT);
     const renamed = useChatsStore((store) => store.renamed);
     const deleted = useChatsStore((store) => store.hidden);
+    const [sharing, setSharing] = useState(false);
     const renameChat = useChatsStore((store) => store.rename);
     const hideChat = useChatsStore((store) => store.hide);
     const [toolOpen, setBeside] = useState<boolean | null>(null);
@@ -453,7 +455,11 @@ export default function AiPage({ state }: { state: string }) {
                             </ChatTitle>
                             <ChatText kind="spacer" />
                             {phone || tool ? null : (
-                                <Button variant="ghost" aria-label="Share">
+                                <Button
+                                    variant="ghost"
+                                    aria-label="Share"
+                                    onClick={() => setSharing(true)}
+                                >
                                     <HugeiconsIcon icon={Share08Icon} />
                                 </Button>
                             )}
@@ -577,6 +583,12 @@ export default function AiPage({ state }: { state: string }) {
                             {tool && !docked ? null : chat}
                             {tool}
                             <ChatAbilities open={abilities} onClose={() => setAbilities(false)} />
+                            <ToolShareDialog
+                                title={current ? name(current) : 'this chat'}
+                                phone={phone}
+                                open={sharing}
+                                onClose={() => setSharing(false)}
+                            />
                         </ChatLayout>
                     </ChatLayout>
                 );

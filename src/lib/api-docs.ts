@@ -35,6 +35,38 @@ export function apiFor(id: string) {
     return { tool, endpoints, first: first.slug };
 }
 
+export function openApiDocument() {
+    const paths = Object.fromEntries(
+        Object.entries(API).flatMap(([tool, endpoints]) =>
+            endpoints.map((endpoint) => [
+                apiPath(tool, endpoint.slug),
+                {
+                    post: {
+                        summary: endpoint.sum,
+                        description: endpoint.d,
+                        requestBody: {
+                            content: {
+                                'application/json': { example: parsed(requestBody(endpoint)) },
+                            },
+                        },
+                        responses: { '200': { description: 'The result' } },
+                    },
+                },
+            ]),
+        ),
+    );
+    return {
+        openapi: '3.1.0',
+        info: { title: 'DevTools API', version: '1' },
+        servers: [{ url: 'https://devtoolsn.vercel.app' }],
+        components: {
+            securitySchemes: { key: { type: 'http', scheme: 'bearer' } },
+        },
+        security: [{ key: [] }],
+        paths,
+    };
+}
+
 export function apiPath(tool: string, slug: string) {
     return `/api/v1/tools/${tool}/${slug}`;
 }

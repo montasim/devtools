@@ -22,7 +22,8 @@ import {
 } from '@/components/ui/overlays';
 import { useFavourites } from '@/hooks/use-favourites';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
-import { findTool, groupIcon } from '@/lib/catalog';
+import { findTool } from '@/lib/catalog';
+import { toolLook } from '@/lib/tool-look';
 
 export type ContextTarget =
     | { kind: 'selection'; text: string; x: number; y: number }
@@ -147,7 +148,7 @@ export function AppContextMenu({
             favouriteTools.length === 0
                 ? [{ heading: 'Star a tool to add it here' }]
                 : favouriteTools.map((hit) => ({
-                      icon: groupIcon(hit.group.id),
+                      icon: toolLook(hit.tool, hit.group.id, hit.section.name).icon,
                       label: hit.tool.name,
                       onSelect: () => openTool(hit.tool.id),
                   })),

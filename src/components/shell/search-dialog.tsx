@@ -23,11 +23,13 @@ import {
     CommandList,
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { groupIcon, searchTools, toolDescription } from '@/lib/catalog';
+import { searchTools, toolDescription } from '@/lib/catalog';
+import { toolLook } from '@/lib/tool-look';
 
 export type SearchRow = {
     id: string;
     icon: IconSvgElement;
+    hue?: string;
     title: string;
     detail?: string;
     note?: string;
@@ -64,6 +66,7 @@ function rows(list: SearchRow[]) {
             key={row.id}
             value={row.id}
             icon={row.icon}
+            hue={row.hue}
             title={row.title}
             detail={row.detail}
             note={row.note}
@@ -102,7 +105,7 @@ export function SearchDialog({
         tools ??
         searchTools(query).map(({ tool, group, section }) => ({
             id: tool.id,
-            icon: groupIcon(group.id),
+            ...toolLook(tool, group.id, section.name),
             title: tool.name,
             detail: `${group.label} · ${section.name}`,
             note: toolDescription(tool.id),

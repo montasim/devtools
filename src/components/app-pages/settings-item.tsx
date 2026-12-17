@@ -104,9 +104,13 @@ export function SettingsItem({
                     isNew={item.isNew}
                     modified={settings.isModified(key)}
                     description={
-                        (settings.get(key) === true && item.control.kind === 'buttons'
-                            ? item.control.buttons.find((button) => button.clearedDescription)
-                                  ?.clearedDescription
+                        (item.control.kind === 'buttons'
+                            ? typeof settings.get(key) === 'string'
+                                ? String(settings.get(key))
+                                : settings.get(key) === true
+                                  ? item.control.buttons.find((button) => button.clearedDescription)
+                                        ?.clearedDescription
+                                  : undefined
                             : undefined) ?? item.description
                     }
                 >

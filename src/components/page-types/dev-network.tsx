@@ -1,6 +1,6 @@
 import { CircleIcon, SentIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { DevNetResult } from '@/components/page-types/dev-net-result';
 import { DevNetSummary } from '@/components/page-types/dev-net-summary';
@@ -106,6 +106,8 @@ const RESPONSE = (
     </Pane>
 );
 
+const SEND_MS = (STATES.work?.steps ?? []).reduce((sum, step) => sum + step.seconds, 0) * 1000;
+
 const HISTORY: HistorySeed[] = [
     { label: 'GET /v1/orders', kind: 'open', minutesAgo: 3000 },
     { label: 'Add Accept header', kind: 'setting', minutesAgo: 2990 },
@@ -118,6 +120,12 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
     const identity = useToolIdentity();
     const tool = identity ? DEV_NET_TOOLS[identity.id] : undefined;
     const [runs, setRuns] = useState(0);
+    const [sending, setSending] = useState(false);
+    useEffect(() => {
+        if (!sending) return;
+        const done = window.setTimeout(() => setSending(false), SEND_MS);
+        return () => window.clearTimeout(done);
+    }, [sending]);
     if (tool)
         return (
             <ToolWorkspace
@@ -166,7 +174,7 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
     return (
         <ToolWorkspace
             history={HISTORY}
-            state={state}
+            state={sending ? 'work' : state}
             states={STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
@@ -189,7 +197,12 @@ export function DevNetworkPage({ title = 'HTTP client', tasks, state }: PageType
                     <PatternField label="URL">
                         https://api.example.com/v1/orders?limit=3
                     </PatternField>
-                    <Button variant="primary" size="sm">
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={sending}
+                        onClick={() => setSending(true)}
+                    >
                         <HugeiconsIcon icon={SentIcon} />
                         Send
                     </Button>

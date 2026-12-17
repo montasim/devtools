@@ -6,6 +6,7 @@ import type { MouseEvent, ReactNode, Ref } from 'react';
 
 import { Kbd } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ToolGlyph } from '@/components/ui/tool-glyph';
 import { cn } from '@/lib/utils';
 
 type Children = { children: ReactNode };
@@ -156,9 +157,11 @@ function SidebarItem({
     compact,
     indent,
     toolId,
+    hue,
     onClick,
 }: {
     icon?: IconSvgElement;
+    hue?: string;
     toolId?: string;
     label: string;
     count?: number;
@@ -175,7 +178,11 @@ function SidebarItem({
             onClick={onClick}
             className={cn(sidebarItemVariants({ state, tone, compact, indent }))}
         >
-            {icon ? <HugeiconsIcon icon={icon} /> : null}
+            {icon && hue ? (
+                <ToolGlyph icon={icon} hue={hue} />
+            ) : icon ? (
+                <HugeiconsIcon icon={icon} />
+            ) : null}
             {compact ? null : <span className="truncate">{label}</span>}
             {!compact && count !== undefined ? (
                 <span className="ml-auto text-label font-normal text-muted-foreground">

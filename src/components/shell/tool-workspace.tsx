@@ -1,4 +1,5 @@
 import { useStillPreview } from '@/hooks/use-still-preview';
+import { useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 import { ToolGuideDialog } from '@/components/shell/tool-guide-dialog';
@@ -195,7 +196,8 @@ export function ToolWorkspace({
     const [zoom, setZoom] = useState<Zoom>('fit');
     const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
     const [panel, setPanel] = useState<'guide' | 'share' | 'line' | 'tour' | null>(null);
-    const [apiOpen, setApiOpen] = useState(false);
+    const asked: Record<string, unknown> = useSearch({ strict: false });
+    const [apiOpen, setApiOpen] = useState(() => 'api' in asked);
     const [note, setNote] = useState<{ title: string; detail?: string; at: number } | null>(null);
     useEffect(() => {
         if (!note) return;

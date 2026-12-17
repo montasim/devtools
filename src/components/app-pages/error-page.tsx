@@ -52,6 +52,26 @@ const SUGGESTIONS: Suggestion[] = [
     { id: 'schema', icon: CodeIcon, title: 'JSON Schema validator', detail: 'Developer' },
 ];
 
+const ISSUES = 'https://github.com/montasim/devtools/issues/new';
+const SAMPLE_INPUT = '{"orders":[{"id":"A1","total":120},{"id":"A2","total":85.5}]}';
+
+function report(title: string, lines: string[]) {
+    const body = `What I was doing:\n\n\n${lines.join('\n')}`;
+    window.open(
+        `${ISSUES}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`,
+        '_blank',
+        'noopener',
+    );
+}
+
+function startWithoutSavedData() {
+    for (const key of Object.keys(localStorage).filter((name) => name.startsWith('devtools.'))) {
+        localStorage.setItem(`devtools-backup:${key}`, localStorage.getItem(key) ?? '');
+        localStorage.removeItem(key);
+    }
+    window.location.assign('/');
+}
+
 const POPULAR = ['format', 'image-compress', 'pdf-workflow-merge'];
 
 const ERROR_LINES = {
@@ -160,11 +180,20 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                             <HugeiconsIcon icon={RefreshIcon} />
                                             Reload
                                         </Button>
-                                        <Button>Start without saved data</Button>
+                                        <Button onClick={startWithoutSavedData}>
+                                            Start without saved data
+                                        </Button>
                                     </Row>
                                     <FaultDetails lines={ERROR_LINES.app} />
                                     <FaultNote>
-                                        Still broken? <FaultLink>Report it on GitHub</FaultLink>{' '}
+                                        Still broken?{' '}
+                                        <FaultLink
+                                            onClick={() =>
+                                                report('DevTools couldn’t start', ERROR_LINES.app)
+                                            }
+                                        >
+                                            Report it on GitHub
+                                        </FaultLink>{' '}
                                         with the error ID.
                                     </FaultNote>
                                 </FaultCard>
@@ -179,7 +208,17 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                 <TaskTitle title="JSON formatter" />
                                 <FileChip name="orders.json" />
                                 <BarSpacer />
-                                <Button variant="ghost" aria-label="Guide">
+                                <Button
+                                    variant="ghost"
+                                    aria-label="Guide"
+                                    onClick={() =>
+                                        void navigate({
+                                            to: '/design/pages/$pageId',
+                                            params: { pageId: 'guide' },
+                                            search: { state: 'ready' },
+                                        })
+                                    }
+                                >
                                     <HugeiconsIcon icon={HelpCircleIcon} />
                                     {phone ? null : 'Guide'}
                                 </Button>
@@ -200,7 +239,11 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                             <HugeiconsIcon icon={RefreshIcon} />
                                             Restart the tool
                                         </Button>
-                                        <Button>
+                                        <Button
+                                            onClick={() =>
+                                                void navigator.clipboard.writeText(SAMPLE_INPUT)
+                                            }
+                                        >
                                             <HugeiconsIcon icon={Copy01Icon} />
                                             Copy my input
                                         </Button>
@@ -217,7 +260,17 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                             <HugeiconsIcon icon={Copy01Icon} />
                                             Copy details
                                         </Button>
-                                        <Button size="sm">Report on GitHub</Button>
+                                        <Button
+                                            size="sm"
+                                            onClick={() =>
+                                                report(
+                                                    'The JSON formatter stopped',
+                                                    ERROR_LINES.err,
+                                                )
+                                            }
+                                        >
+                                            Report on GitHub
+                                        </Button>
                                     </FaultDetails>
                                 </FaultCard>
                             </FaultCentre>
@@ -261,7 +314,16 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                 <Button onClick={() => void navigate({ to: '/' })}>Home</Button>
                                 <BarSpacer />
                                 <FaultNote>
-                                    Came from a link on our site? <FaultLink>Tell us</FaultLink>
+                                    Came from a link on our site?{' '}
+                                    <FaultLink
+                                        onClick={() =>
+                                            report(`Broken link to ${address}`, [
+                                                `Address: ${address}`,
+                                            ])
+                                        }
+                                    >
+                                        Tell us
+                                    </FaultLink>
                                 </FaultNote>
                             </Row>
                         </NotFoundColumn>

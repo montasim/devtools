@@ -21,11 +21,13 @@ export function TextDocMain({
     size,
     view,
     example,
+    added = [],
 }: {
     own?: TextDocTool;
     size: WorkspaceSize;
     view: string;
     example: ReactNode[];
+    added?: string[];
 }) {
     const own = useTextDoc(given);
     const [tab, setTab] = useState('write');
@@ -34,7 +36,7 @@ export function TextDocMain({
         <TextDocProse lines={own.sourcePage} />
     ) : (
         <CodeSurface pad="md">
-            <CodeBlock lines={own?.source ?? example} />
+            <CodeBlock lines={[...(own?.source ?? example), ...added]} />
         </CodeSurface>
     );
     const result =

@@ -1,10 +1,11 @@
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { createLink } from '@tanstack/react-router';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
     Fragment,
+    useState,
     type ComponentProps,
     type CSSProperties,
     type DragEvent,
@@ -320,6 +321,7 @@ function KeepField({
     onValueChange,
     onClick,
     label,
+    secret,
     children,
 }: VariantProps<typeof keepFieldVariants> & {
     icon?: IconSvgElement;
@@ -329,13 +331,15 @@ function KeepField({
     onValueChange?: (value: string) => void;
     onClick?: () => void;
     label?: string;
+    secret?: boolean;
 } & Children) {
+    const [shown, setShown] = useState(false);
     const parts = (
         <>
             {icon ? <HugeiconsIcon icon={icon} /> : null}
             {onValueChange ? (
                 <input
-                    type="search"
+                    type={secret ? (shown ? 'text' : 'password') : 'search'}
                     aria-label={label}
                     value={value}
                     placeholder={typeof children === 'string' ? children : undefined}
@@ -346,7 +350,19 @@ function KeepField({
                 children
             )}
             {menu ? <HugeiconsIcon icon={ArrowDown01Icon} /> : null}
-            {trailing ? <HugeiconsIcon icon={trailing} /> : null}
+            {secret ? (
+                <button
+                    type="button"
+                    aria-label={shown ? 'Hide the password' : 'Show the password'}
+                    aria-pressed={shown}
+                    onClick={() => setShown(!shown)}
+                    className="tap-area flex cursor-pointer items-center text-muted-foreground hover:text-foreground"
+                >
+                    <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+                </button>
+            ) : trailing ? (
+                <HugeiconsIcon icon={trailing} />
+            ) : null}
         </>
     );
     if (onClick) {

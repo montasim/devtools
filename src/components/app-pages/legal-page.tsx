@@ -10,7 +10,8 @@ import {
     Sun03Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import type { ReactNode } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useState, type ReactNode } from 'react';
 
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import {
     PlainPageBody,
 } from '@/components/ui/misc-pages';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useTheme } from '@/hooks/use-theme';
 
 const SECTIONS = {
     privacy: [
@@ -81,7 +83,10 @@ const GLANCE = [
 ];
 
 export default function LegalPage({ state }: { state: string }) {
-    const doc = state === 'terms' || state === 'terms-document' ? 'terms' : 'privacy';
+    const navigate = useNavigate();
+    const { cycle } = useTheme();
+    const [picked, setPicked] = useState<'privacy' | 'terms' | null>(null);
+    const doc = picked ?? (state === 'terms' || state === 'terms-document' ? 'terms' : 'privacy');
     const sections = SECTIONS[doc];
     const current = doc === 'terms' ? 4 : 1;
     const rows = sections.map((title, index) => (
@@ -93,7 +98,15 @@ export default function LegalPage({ state }: { state: string }) {
         />
     ));
     const switcher = (
-        <ToggleGroup type="single" width="stretch" value={doc} aria-label="Document">
+        <ToggleGroup
+            type="single"
+            width="stretch"
+            value={doc}
+            aria-label="Document"
+            onValueChange={(next) => {
+                if (next === 'privacy' || next === 'terms') setPicked(next);
+            }}
+        >
             <ToggleGroupItem value="privacy">Privacy</ToggleGroupItem>
             <ToggleGroupItem value="terms">Terms</ToggleGroupItem>
         </ToggleGroup>
@@ -113,11 +126,11 @@ export default function LegalPage({ state }: { state: string }) {
                 actions={
                     compact ? null : (
                         <>
-                            <Button size="sm">
+                            <Button size="sm" onClick={() => window.print()}>
                                 <HugeiconsIcon icon={Download04Icon} />
                                 PDF
                             </Button>
-                            <Button size="sm">
+                            <Button size="sm" onClick={() => window.print()}>
                                 <HugeiconsIcon icon={File01Icon} />
                                 Print
                             </Button>
@@ -180,12 +193,12 @@ export default function LegalPage({ state }: { state: string }) {
                     <PlainPageBody>
                         <BareTopBar>
                             {phone ? null : (
-                                <Button variant="ghost">
+                                <Button variant="ghost" onClick={() => void navigate({ to: '/' })}>
                                     <HugeiconsIcon icon={ArrowLeft02Icon} />
                                     Back to the tools
                                 </Button>
                             )}
-                            <Button variant="ghost" aria-label="Switch theme">
+                            <Button variant="ghost" aria-label="Switch theme" onClick={cycle}>
                                 <HugeiconsIcon icon={Sun03Icon} />
                             </Button>
                         </BareTopBar>

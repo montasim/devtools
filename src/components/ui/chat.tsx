@@ -698,14 +698,17 @@ function ChatChoice({
     title,
     detail,
     current,
+    onSelect,
 }: {
     title: string;
     detail: string;
     current?: boolean;
+    onSelect?: () => void;
 }) {
     return (
         <button
             type="button"
+            onClick={onSelect}
             className={cn(
                 'flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border px-3 py-2.5 text-left [&>svg]:size-[17px]',
                 current && 'border-primary bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]',

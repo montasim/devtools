@@ -1,3 +1,6 @@
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+
 import { ToolBackdrop } from '@/components/app-pages/tool-backdrop';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
@@ -12,15 +15,31 @@ import {
     OverlayText,
     ShareLinkPreview,
 } from '@/components/ui/overlays';
+import { openAssistant, openEmail } from '@/lib/share-actions';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
 const EXPIRY = ['1 hour', '1 day', '7 days', '30 days', 'Never'];
-const ASKS = ['Explain this', 'Find problems', 'Summarize it', 'Suggest improvements'];
+const ASKS: Record<string, string> = {
+    'Explain this': 'Explain this JSON',
+    'Find problems': 'Find problems in this JSON',
+    'Summarize it': 'Summarize this JSON',
+    'Suggest improvements': 'Suggest improvements to this JSON',
+};
 const ASSISTANTS = ['ChatGPT', 'Claude', 'Gemini'];
+const LINK = 'https://devtoolsn.vercel.app/k3Lm9';
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SavePage({ state }: { state: string }) {
-    const ai = state === 'err';
-    const form = state === 'empty';
+    const navigate = useNavigate();
+    const [way, setWay] = useState(state === 'err' ? 'Work with AI' : 'Link');
+    const [ask, setAsk] = useState('Find problems in this JSON');
+    const [to, setTo] = useState('');
+    const [title, setTitle] = useState('orders-api-response');
+    const [expiry, setExpiry] = useState('7 days');
+    const [locked, setLocked] = useState(false);
+    const ai = way === 'Work with AI';
+    const form = state === 'empty' && way === 'Link';
+    const terms = `Anyone with the link · ${expiry === 'Never' ? 'never expires' : `expires in ${expiry}`}${locked ? ' · password needed' : ''}`;
     return (
         <AppShell
             toolName="Save and Share"
@@ -35,24 +54,33 @@ export default function SavePage({ state }: { state: string }) {
                     <OverlaySegments
                         label="How to share"
                         options={WAYS}
-                        value={ai ? 'Work with AI' : 'Link'}
+                        value={way}
+                        onChange={setWay}
                     />
                     {ai ? (
                         <>
                             <OverlayText kind="strong">What should the AI do?</OverlayText>
                             <OverlayInput
                                 label="What should the AI do?"
-                                value="Find problems in this JSON"
+                                value={ask}
+                                onChange={setAsk}
                             />
                             <OverlayPills
                                 label="Suggestions"
-                                options={ASKS}
+                                options={Object.keys(ASKS)}
                                 value="Find problems"
+                                onChange={(next) => setAsk(ASKS[next] ?? next)}
                             />
                             <OverlayText kind="strong">Open in</OverlayText>
                             <OverlayLayout kind="grow">
                                 {ASSISTANTS.map((name) => (
-                                    <Button key={name}>{name}</Button>
+                                    <Button
+                                        key={name}
+                                        disabled={!ask.trim()}
+                                        onClick={() => openAssistant(name, ask, LINK)}
+                                    >
+                                        {name}
+                                    </Button>
                                 ))}
                             </OverlayLayout>
                         </>
@@ -60,7 +88,7 @@ export default function SavePage({ state }: { state: string }) {
                         <>
                             <OverlayLayout kind="stack">
                                 <OverlayField label="Title">
-                                    <OverlayInput label="Title" value="orders-api-response" />
+                                    <OverlayInput label="Title" value={title} onChange={setTitle} />
                                 </OverlayField>
                                 <OverlayField label="Description (optional)">
                                     <OverlayInput
@@ -73,25 +101,37 @@ export default function SavePage({ state }: { state: string }) {
                                 <OverlaySegments
                                     label="Link expires"
                                     options={EXPIRY}
-                                    value="7 days"
+                                    value={expiry}
+                                    onChange={setExpiry}
                                 />
-                                <OverlaySwitch label="Require a password" />
+                                <OverlaySwitch label="Require a password" onChange={setLocked} />
                             </OverlayLayout>
                             <OverlayLayout>
-                                <OverlayText kind="muted-xs">
-                                    Anyone with the link · expires in 7 days
-                                </OverlayText>
+                                <OverlayText kind="muted-xs">{terms}</OverlayText>
                                 <OverlayText kind="spacer" />
-                                <Button variant="primary">Create link</Button>
+                                <Button
+                                    variant="primary"
+                                    onClick={() =>
+                                        void navigate({
+                                            to: '/design/pages/$pageId',
+                                            params: { pageId: 'save' },
+                                            search: { state: 'ready' },
+                                        })
+                                    }
+                                >
+                                    Create link
+                                </Button>
                             </OverlayLayout>
                         </>
                     ) : (
                         <>
-                            <ShareLinkPreview
-                                url="devtoolsn.vercel.app/k3Lm9"
-                                note="Copied · anyone with the link · expires in 7 days"
-                                change="Change"
-                            />
+                            {way === 'Email' ? null : (
+                                <ShareLinkPreview
+                                    url="devtoolsn.vercel.app/k3Lm9"
+                                    note={`Copied · ${terms.replace('Anyone', 'anyone')}`}
+                                    change="Change"
+                                />
+                            )}
                             <OverlayLayout kind="section">
                                 <OverlayText kind="strong-sm">Email this link</OverlayText>
                                 <OverlayLayout kind="field">
@@ -99,14 +139,42 @@ export default function SavePage({ state }: { state: string }) {
                                         label="Email address"
                                         placeholder="name@example.com"
                                         kind="prompt"
+                                        value={to}
+                                        onChange={setTo}
                                     />
-                                    <Button>Send</Button>
+                                    <Button
+                                        disabled={!EMAIL.test(to.trim())}
+                                        onClick={() =>
+                                            openEmail(
+                                                to,
+                                                title,
+                                                `Here is the JSON formatter result.\n\n${LINK}`,
+                                            )
+                                        }
+                                    >
+                                        Send
+                                    </Button>
                                 </OverlayLayout>
                             </OverlayLayout>
                             <OverlayLayout>
-                                <Button variant="ghost">View in Library</Button>
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => void navigate({ to: '/library' })}
+                                >
+                                    View in Library
+                                </Button>
                                 <OverlayText kind="spacer" />
-                                <Button variant="primary">Done</Button>
+                                <Button
+                                    variant="primary"
+                                    onClick={() =>
+                                        void navigate({
+                                            to: '/tools/$toolId',
+                                            params: { toolId: 'format' },
+                                        })
+                                    }
+                                >
+                                    Done
+                                </Button>
                             </OverlayLayout>
                         </>
                     )}

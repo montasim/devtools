@@ -5,6 +5,7 @@ import type * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
+import { ToolGlyph } from '@/components/ui/tool-glyph';
 import { cn } from '@/lib/utils';
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
@@ -101,9 +102,11 @@ function CommandItem({
     shortcut,
     stacked,
     note,
+    hue,
     ...props
 }: Omit<React.ComponentProps<typeof CommandPrimitive.Item>, 'children' | 'title'> & {
     icon: IconSvgElement;
+    hue?: string;
     title: string;
     detail?: string;
     note?: string;
@@ -120,7 +123,14 @@ function CommandItem({
             )}
             {...props}
         >
-            <HugeiconsIcon icon={icon} className="size-[17px] flex-none text-muted-foreground" />
+            {hue ? (
+                <ToolGlyph icon={icon} hue={hue} />
+            ) : (
+                <HugeiconsIcon
+                    icon={icon}
+                    className="size-[17px] flex-none text-muted-foreground"
+                />
+            )}
             <span className="min-w-0 flex-1">
                 <span className="font-medium">{title}</span>
                 {detail && stacked ? <br /> : null}

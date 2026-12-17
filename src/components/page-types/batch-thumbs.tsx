@@ -7,7 +7,9 @@ export function BatchThumbs({
     columns,
     selected,
     onSelect,
+    list,
 }: {
+    list?: boolean;
     columns: number;
     selected: number[];
     onSelect: (index: number) => void;
@@ -31,6 +33,7 @@ export function BatchThumbs({
                             index={plan.same ? 0 : index}
                             caption={caption}
                             look={plan.thumb}
+                            row={list}
                             selected={selected.includes(index)}
                             onSelect={() => onSelect(index)}
                         />

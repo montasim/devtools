@@ -266,7 +266,12 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
         );
     const min = Number(field.min);
     const max = Number(field.max);
-    const range = field.k === 'number' && Number.isFinite(min) && Number.isFinite(max) && max > min;
+    const range =
+        field.k === 'number' &&
+        Number.isFinite(min) &&
+        Number.isFinite(max) &&
+        max > min &&
+        max - min <= 1000;
     const tall = ['multiline', 'list', 'file', 'textarea'].includes(field.k);
     if (place === 'panel' && !range && !tall && !isSegmented(field))
         return (

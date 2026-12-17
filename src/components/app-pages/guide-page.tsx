@@ -1,5 +1,7 @@
 import { InformationCircleIcon, PlayIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { ToolBackdrop } from '@/components/app-pages/tool-backdrop';
 import { AppShell } from '@/components/shell/app-shell';
@@ -20,7 +22,38 @@ const STEPS = [
     'Copy or download the result',
 ];
 
+const TOUR = [
+    {
+        title: 'Put your JSON in',
+        text: 'Paste JSON or drop a file on the left. The formatted result appears on the right as you type.',
+    },
+    {
+        title: 'Keep it or send it',
+        text: 'Save keeps the result in your Library. Share makes a link, an email or a prompt for an AI.',
+    },
+    {
+        title: 'Tune the output',
+        text: 'Pick an indent, sort keys, or turn on Repair to fix trailing commas and quotes.',
+    },
+    { title: 'Take the result', text: 'Copy or download the result. ⌘⇧C copies it from anywhere.' },
+    {
+        title: 'Find help again',
+        text: 'Guide in the task bar opens these steps, the settings and tips whenever you need them.',
+    },
+];
+
 export default function GuidePage({ state }: { state: string }) {
+    const navigate = useNavigate();
+    const [step, setStep] = useState(1);
+    const show = (next: string) =>
+        void navigate({
+            to: '/design/pages/$pageId',
+            params: { pageId: 'guide' },
+            search: { state: next },
+        });
+    const leave = () => void navigate({ to: '/tools/$toolId', params: { toolId: 'format' } });
+    const last = step === TOUR.length - 1;
+    const current = TOUR[step] ?? TOUR[0];
     return (
         <AppShell
             toolName="Guide and tour"
@@ -30,18 +63,24 @@ export default function GuidePage({ state }: { state: string }) {
                 state === 'empty' ? (
                     <TourCard
                         placement={size === 'phone' ? 'phone' : 'anchored'}
-                        step="Step 2 of 5 · ● ● ○ ○ ○"
-                        title="Keep it or send it"
+                        step={`Step ${step + 1} of ${TOUR.length} · ${TOUR.map((_, index) => (index <= step ? '●' : '○')).join(' ')}`}
+                        title={current.title}
                     >
-                        <OverlayText kind="muted">
-                            Save keeps the result in your Library. Share makes a link, an email or a
-                            prompt for an AI.
-                        </OverlayText>
+                        <OverlayText kind="muted">{current.text}</OverlayText>
                         <OverlayLayout>
-                            <Button variant="ghost">Skip the tour</Button>
+                            <Button variant="ghost" onClick={leave}>
+                                Skip the tour
+                            </Button>
                             <OverlayText kind="spacer" />
-                            <Button>Back</Button>
-                            <Button variant="primary">Next</Button>
+                            <Button disabled={step === 0} onClick={() => setStep(step - 1)}>
+                                Back
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={() => (last ? leave() : setStep(step + 1))}
+                            >
+                                {last ? 'Done' : 'Next'}
+                            </Button>
                         </OverlayLayout>
                     </TourCard>
                 ) : (
@@ -53,7 +92,13 @@ export default function GuidePage({ state }: { state: string }) {
                             Make JSON readable, check it’s valid, and fix common mistakes.
                         </OverlayText>
                         <OverlayLayout>
-                            <Button variant="primary">
+                            <Button
+                                variant="primary"
+                                onClick={() => {
+                                    setStep(0);
+                                    show('empty');
+                                }}
+                            >
                                 <HugeiconsIcon icon={PlayIcon} />
                                 Take the tour
                             </Button>

@@ -40,53 +40,120 @@ const STATES: ToolStates = {
 };
 
 const PRESETS = ['Every hour', 'Weekdays 9:00', 'Every 15 min', 'Monthly'];
-const FIELDS = [
-    ['Minute', '0'],
-    ['Hour', '9'],
-    ['Day of month', 'Every day'],
-    ['Month', 'Every month'],
-];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const RUNS = ['Mon 14 Dec 2026 09:00', 'Tue 15 Dec 2026 09:00', 'Wed 16 Dec 2026 09:00'];
+const WEEK = DAYS.map((day) => day.toLowerCase());
 
-const FORM = (
-    <FormPanel>
-        {FIELDS.map(([label, value]) => (
-            <InspectorField key={label} label={label ?? ''}>
-                <Input width="full" defaultValue={value} aria-label={label} />
-            </InspectorField>
-        ))}
-        <InspectorField label="Day of week">
-            <ToggleGroup type="multiple" defaultValue={['mon']} aria-label="Day of week">
-                {DAYS.map((day) => (
-                    <ToggleGroupItem key={day} value={day.toLowerCase()}>
-                        {day}
-                    </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
-        </InspectorField>
-    </FormPanel>
+type Schedule = {
+    cron: string;
+    systemd: string;
+    words: string;
+    fields: string[];
+    days: string[];
+    runs: string[];
+};
+
+const SCHEDULES: Record<string, Schedule> = {
+    'Every hour': {
+        cron: '0 * * * *',
+        systemd: 'OnCalendar=*-*-* *:00:00',
+        words: 'At minute 0 of every hour',
+        fields: ['0', 'Every hour', 'Every day', 'Every month'],
+        days: WEEK,
+        runs: ['Mon 14 Dec 2026 10:00', 'Mon 14 Dec 2026 11:00', 'Mon 14 Dec 2026 12:00'],
+    },
+    'Weekdays 9:00': {
+        cron: '0 9 * * 1-5',
+        systemd: 'OnCalendar=Mon..Fri *-*-* 09:00:00',
+        words: 'At 09:00, Monday to Friday',
+        fields: ['0', '9', 'Every day', 'Every month'],
+        days: WEEK.slice(0, 5),
+        runs: ['Mon 14 Dec 2026 09:00', 'Tue 15 Dec 2026 09:00', 'Wed 16 Dec 2026 09:00'],
+    },
+    'Every 15 min': {
+        cron: '*/15 * * * *',
+        systemd: 'OnCalendar=*:0/15',
+        words: 'Every 15 minutes',
+        fields: ['Every 15', 'Every hour', 'Every day', 'Every month'],
+        days: WEEK,
+        runs: ['Mon 14 Dec 2026 09:15', 'Mon 14 Dec 2026 09:30', 'Mon 14 Dec 2026 09:45'],
+    },
+    Monthly: {
+        cron: '0 0 1 * *',
+        systemd: 'OnCalendar=*-*-01 00:00:00',
+        words: 'At 00:00 on day 1 of every month',
+        fields: ['0', '0', '1', 'Every month'],
+        days: WEEK,
+        runs: ['Fri 1 Jan 2027 00:00', 'Mon 1 Feb 2027 00:00', 'Mon 1 Mar 2027 00:00'],
+    },
+};
+
+const FIELD_LABELS = ['Minute', 'Hour', 'Day of month', 'Month'];
+
+function scheduleLines(schedule: Schedule, format: string) {
+    if (format === 'systemd') return ['[Timer]', schedule.systemd, 'Persistent=true'];
+    if (format === 'github') return ['on:', '  schedule:', `    - cron: '${schedule.cron}'`];
+    return [schedule.cron];
+}
+
+console.assert(
+    scheduleLines(SCHEDULES['Monthly'] as Schedule, 'github')[2] === "    - cron: '0 0 1 * *'",
+    'GitHub Actions wraps the cron line in a schedule',
 );
 
-const OUTPUT = (
-    <ResultPanel>
-        <CodeText size="lg">0 9 * * 1-5</CodeText>
-        <Text size="lg">At 09:00, Monday to Friday</Text>
-        <InspectorField label="Next runs, your time zone">
-            {RUNS.map((run) => (
-                <CodeText key={run}>{run}</CodeText>
+function form(schedule: Schedule, key: string) {
+    return (
+        <FormPanel key={key}>
+            {FIELD_LABELS.map((label, index) => (
+                <InspectorField key={label} label={label}>
+                    <Input width="full" defaultValue={schedule.fields[index]} aria-label={label} />
+                </InspectorField>
             ))}
-        </InspectorField>
-        <ControlRow>
-            <ToggleGroup type="single" defaultValue="cron" aria-label="Format">
-                <ToggleGroupItem value="cron">Cron</ToggleGroupItem>
-                <ToggleGroupItem value="systemd">systemd</ToggleGroupItem>
-                <ToggleGroupItem value="github">GitHub Actions</ToggleGroupItem>
-            </ToggleGroup>
-            <CopyButton text="0 9 * * 1-5" />
-        </ControlRow>
-    </ResultPanel>
-);
+            <InspectorField label="Day of week">
+                <ToggleGroup type="multiple" defaultValue={schedule.days} aria-label="Day of week">
+                    {DAYS.map((day) => (
+                        <ToggleGroupItem key={day} value={day.toLowerCase()}>
+                            {day}
+                        </ToggleGroupItem>
+                    ))}
+                </ToggleGroup>
+            </InspectorField>
+        </FormPanel>
+    );
+}
+
+function output(schedule: Schedule, format: string, onFormat: (next: string) => void) {
+    const lines = scheduleLines(schedule, format);
+    return (
+        <ResultPanel>
+            {lines.map((line) => (
+                <CodeText key={line} size={lines.length === 1 ? 'lg' : undefined}>
+                    {line}
+                </CodeText>
+            ))}
+            <Text size="lg">{schedule.words}</Text>
+            <InspectorField label="Next runs, your time zone">
+                {schedule.runs.map((run) => (
+                    <CodeText key={run}>{run}</CodeText>
+                ))}
+            </InspectorField>
+            <ControlRow>
+                <ToggleGroup
+                    type="single"
+                    value={format}
+                    aria-label="Format"
+                    onValueChange={(next) => {
+                        if (next) onFormat(next);
+                    }}
+                >
+                    <ToggleGroupItem value="cron">Cron</ToggleGroupItem>
+                    <ToggleGroupItem value="systemd">systemd</ToggleGroupItem>
+                    <ToggleGroupItem value="github">GitHub Actions</ToggleGroupItem>
+                </ToggleGroup>
+                <CopyButton text={lines.join('\n')} />
+            </ControlRow>
+        </ResultPanel>
+    );
+}
 
 const OWN_STATES: ToolStates = {
     work: { title: 'Building the result', steps: [{ label: 'Apply the settings', seconds: 1 }] },
@@ -115,6 +182,10 @@ const HISTORY: HistorySeed[] = [
 
 export function DevBuildPage({ title = 'Cron expression helper', tasks, state }: PageTypeProps) {
     const [preset, setPreset] = useState('Weekdays 9:00');
+    const [format, setFormat] = useState('cron');
+    const schedule = SCHEDULES[preset] ?? (SCHEDULES['Weekdays 9:00'] as Schedule);
+    const shownForm = form(schedule, preset);
+    const shownOutput = output(schedule, format, setFormat);
     const identity = useToolIdentity();
     const lines = identity ? DEV_BUILD_TOOLS[identity.id] : undefined;
     const example = !identity || identity.id === EXAMPLE_TOOLS['dev-build'];
@@ -158,13 +229,13 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
             main={(size) =>
                 size === 'phone' ? (
                     <StackedPanels>
-                        {OUTPUT}
-                        {FORM}
+                        {shownOutput}
+                        {shownForm}
                     </StackedPanels>
                 ) : (
                     <PaneRow>
-                        <Pane width="form-lg">{FORM}</Pane>
-                        {OUTPUT}
+                        <Pane width="form-lg">{shownForm}</Pane>
+                        {shownOutput}
                     </PaneRow>
                 )
             }

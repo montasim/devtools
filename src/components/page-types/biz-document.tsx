@@ -1,29 +1,15 @@
-import { ConfirmButton } from '@/components/ui/confirm-button';
-import {
-    Add01Icon,
-    AlertCircleIcon,
-    Cancel01Icon,
-    Invoice01Icon,
-} from '@hugeicons/core-free-icons';
+import { AlertCircleIcon, Invoice01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import { BizDocStatus } from '@/components/page-types/biz-doc-status';
+import { BizInvoiceForm } from '@/components/page-types/biz-invoice-form';
 import { BIZ_DOC_NUMBERS } from '@/components/page-types/biz-doc-tools';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Pane, PaneRow, PhoneTabs, StatusNote } from '@/components/ui/code';
-import { ChipRow } from '@/components/ui/design';
 import { FormPanel } from '@/components/ui/figures';
-import {
-    ColumnLabel,
-    FieldGrid,
-    FormField,
-    FormGroup,
-    FormHeading,
-} from '@/components/ui/form-fields';
-import { Input } from '@/components/ui/input';
+import { FormHeading } from '@/components/ui/form-fields';
 import {
     DocumentLine,
     DocumentLines,
@@ -86,92 +72,6 @@ const SETTINGS = [
     { label: 'Currency', value: 'usd', items: ['USD', 'EUR', 'GBP'] },
     { label: 'Paper', value: 'a4', items: ['A4', 'Letter'] },
 ];
-
-const ITEMS = [
-    ['Design work', '1', '1,200.00'],
-    ['Hosting', '12', '15.00'],
-];
-
-const OPTIONAL = ['Due date', 'Reference / PO', 'Discount', 'Shipping', 'Notes', 'Logo'];
-
-const FORM = (
-    <FormPanel pad="document">
-        <FormHeading title="Needed" detail="4 of 5 done" progress={80} />
-        <FieldGrid>
-            <FormField label="Invoice number" hint="next after 0041">
-                <Input defaultValue="INV-0042" aria-label="Invoice number" />
-            </FormField>
-            <FormField label="Date" hint="today">
-                <Input defaultValue="12 Dec 2026" aria-label="Date" />
-            </FormField>
-        </FieldGrid>
-        <FormField label="From" hint="remembered">
-            <Input defaultValue="Your business · 12 High St" aria-label="From" />
-        </FormField>
-        <FormField label="Bill to" missing="Needed: who the invoice is for">
-            <Input tone="missing" aria-label="Bill to" aria-invalid />
-        </FormField>
-        <FormField label="Items">
-            <FieldGrid columns="items">
-                <ColumnLabel>Description</ColumnLabel>
-                <ColumnLabel>Qty</ColumnLabel>
-                <ColumnLabel>Price</ColumnLabel>
-                {ITEMS.map(([description, quantity, price]) => [
-                    <Input
-                        key={`${description}-d`}
-                        defaultValue={description}
-                        aria-label="Description"
-                    />,
-                    <Input
-                        key={`${description}-q`}
-                        defaultValue={quantity}
-                        aria-label="Quantity"
-                    />,
-                    <Input key={`${description}-p`} defaultValue={price} aria-label="Price" />,
-                ])}
-            </FieldGrid>
-            <ChipRow align="start">
-                <Button size="sm">
-                    <HugeiconsIcon icon={Add01Icon} />
-                    Add item
-                </Button>
-            </ChipRow>
-        </FormField>
-        <FormGroup>
-            <FormHeading title="Optional" detail="add only what you need" />
-            <FormField label="Tax">
-                <ChipRow align="start">
-                    <Input width="fit" defaultValue="15%" aria-label="Tax rate" />
-                    <Select defaultValue="exclusive">
-                        <SelectTrigger aria-label="Tax type">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="exclusive">Exclusive</SelectItem>
-                            <SelectItem value="inclusive">Inclusive</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <ConfirmButton
-                        confirmation={{ title: 'Remove tax from this document?', action: 'Remove' }}
-                        variant="outline-danger"
-                        size="icon-sm"
-                        aria-label="Remove tax"
-                    >
-                        <HugeiconsIcon icon={Cancel01Icon} />
-                    </ConfirmButton>
-                </ChipRow>
-            </FormField>
-            <ChipRow align="start">
-                {OPTIONAL.map((field) => (
-                    <Button key={field} variant="dashed" size="field">
-                        <HugeiconsIcon icon={Add01Icon} />
-                        {field}
-                    </Button>
-                ))}
-            </ChipRow>
-        </FormGroup>
-    </FormPanel>
-);
 
 function paper(size: 'sheet' | 'sheet-sm') {
     return (
@@ -303,11 +203,13 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                                 <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
                             </ToggleGroup>
                         </PhoneTabs>
-                        {FORM}
+                        <BizInvoiceForm />
                     </Pane>
                 ) : (
                     <PaneRow>
-                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{FORM}</Pane>
+                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>
+                            <BizInvoiceForm />
+                        </Pane>
                         {paper(size === 'tablet' ? 'sheet-sm' : 'sheet')}
                     </PaneRow>
                 )

@@ -2,10 +2,20 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { deviceStorage, followOtherTabs } from '@/stores/device-storage';
+import { useSettingsStore } from '@/stores/settings';
 
 const NAME = 'devtools.chats';
 const MAX_CHATS = 50;
 const MAX_MESSAGES = 100;
+const CLEARED = 'Storage: Chats';
+
+function forgetCleared() {
+    const { changes } = useSettingsStore.getState();
+    if (!(CLEARED in changes)) return;
+    useSettingsStore.setState({
+        changes: Object.fromEntries(Object.entries(changes).filter(([key]) => key !== CLEARED)),
+    });
+}
 
 export type StoredMessage = {
     id: string;
@@ -24,6 +34,7 @@ type ChatsState = {
     hide: (chat: string) => void;
     add: (chat: string, message: StoredMessage, fresh: boolean) => void;
     remove: (chat: string) => void;
+    clear: () => void;
 };
 
 export const useChatsStore = create<ChatsState>()(
@@ -42,7 +53,8 @@ export const useChatsStore = create<ChatsState>()(
                         Object.entries(state.threads).filter(([key]) => key !== chat),
                     ),
                 })),
-            add: (chat, message, fresh) =>
+            add: (chat, message, fresh) => {
+                if (fresh) forgetCleared();
                 set((state) => ({
                     started: fresh
                         ? [chat, ...state.started.filter((item) => item !== chat)].slice(
@@ -54,7 +66,9 @@ export const useChatsStore = create<ChatsState>()(
                         ...state.threads,
                         [chat]: [...(state.threads[chat] ?? []), message].slice(-MAX_MESSAGES),
                     },
-                })),
+                }));
+            },
+            clear: () => set({ started: [], threads: {}, renamed: {} }),
             remove: (chat) =>
                 set((state) => ({
                     renamed: Object.fromEntries(
