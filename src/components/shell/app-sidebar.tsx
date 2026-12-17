@@ -16,6 +16,8 @@ import {
     Sun03Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { GROUP_HUES } from '@/components/app-pages/home-data';
+import { ART_HUES } from '@/lib/tool-art';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
@@ -42,12 +44,12 @@ import { GROUPS, TOOL_TOTAL, findTool, groupIcon, toolCount } from '@/lib/catalo
 import { toolLook } from '@/lib/tool-look';
 
 const PAGES = [
-    { label: 'AI workspace', icon: SparklesIcon },
-    { label: 'Library', icon: BookOpen01Icon },
-    { label: 'Share', icon: Share08Icon },
-    { label: 'URL shortener', icon: Link01Icon },
-    { label: 'MCP', icon: Plug01Icon },
-    { label: 'Games', icon: GameController01Icon },
+    { label: 'AI workspace', icon: SparklesIcon, hue: GROUP_HUES.ai },
+    { label: 'Library', icon: BookOpen01Icon, hue: ART_HUES.amber },
+    { label: 'Share', icon: Share08Icon, hue: ART_HUES.sky },
+    { label: 'URL shortener', icon: Link01Icon, hue: ART_HUES.cyan },
+    { label: 'MCP', icon: Plug01Icon, hue: ART_HUES.indigo },
+    { label: 'Games', icon: GameController01Icon, hue: ART_HUES.olive },
 ];
 
 const THEME_ICONS = { light: Sun03Icon, dark: Moon02Icon, system: LaptopIcon };
@@ -147,6 +149,7 @@ export function AppSidebar({
                         />
                         <SidebarGroupHeading
                             icon={groupIcon(group.id)}
+                            hue={GROUP_HUES[group.id]}
                             label={group.label}
                             count={toolCount(group)}
                         />
@@ -205,6 +208,7 @@ export function AppSidebar({
                             <SidebarItem
                                 key={page.label}
                                 icon={page.icon}
+                                hue={page.hue}
                                 label={page.label}
                                 compact={rail}
                                 state={page.label === activePage ? 'current' : 'default'}
@@ -218,6 +222,7 @@ export function AppSidebar({
                         )}
                         <SidebarItem
                             icon={StarIcon}
+                            hue={ART_HUES.orange}
                             label="Favourites"
                             count={favourites.length}
                             chevron
@@ -263,6 +268,7 @@ export function AppSidebar({
                             <SidebarItem
                                 key={item.id}
                                 icon={groupIcon(item.id)}
+                                hue={GROUP_HUES[item.id]}
                                 label={item.label}
                                 count={toolCount(item)}
                                 chevron

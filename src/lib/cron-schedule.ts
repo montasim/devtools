@@ -90,7 +90,7 @@ function after(minutes: number) {
     return `${Math.round(minutes / 1440)} days`;
 }
 
-export function cronSchedule(fields: string[], days: string[]): CronSchedule {
+export function cronSchedule(fields: string[], days: string[], now = NOW): CronSchedule {
     const tokens = FIELDS.map((_, index) => token(fields[index] ?? '', index));
     const bad = tokens.findIndex((value) => value === undefined);
     if (bad >= 0) {
@@ -130,7 +130,7 @@ export function cronSchedule(fields: string[], days: string[]): CronSchedule {
     const weekdays = new Set(anyDay ? [0, 1, 2, 3, 4, 5, 6] : cronDays);
     const found: Date[] = [];
     for (let offset = 0; offset < 366 * 5 && found.length < 3; offset += 1) {
-        const day = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + offset);
+        const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
         const dateOk = dates.has(day.getDate());
         const weekOk = weekdays.has(day.getDay());
         const dayOk = dom === '*' ? weekOk : anyDay ? dateOk : dateOk || weekOk;
@@ -138,7 +138,7 @@ export function cronSchedule(fields: string[], days: string[]): CronSchedule {
         for (const h of hours)
             for (const m of minutes) {
                 const run = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
-                if (run > NOW && found.length < 3) found.push(run);
+                if (run > now && found.length < 3) found.push(run);
             }
     }
     const first = found[0];
@@ -147,7 +147,7 @@ export function cronSchedule(fields: string[], days: string[]): CronSchedule {
         systemd: `OnCalendar=${anyDay ? '' : `${named.map((part) => part.short).join(',')} `}*-${calendar(month)}-${calendar(dom)} ${calendar(hour)}:${calendar(minute)}:00`,
         words: timeWords(minute, hour) + dayWords,
         runs: found.map(stamp),
-        nextIn: first ? after(Math.round((first.getTime() - NOW.getTime()) / 60000)) : '',
+        nextIn: first ? after(Math.round((first.getTime() - now.getTime()) / 60000)) : '',
     };
 }
 

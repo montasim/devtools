@@ -436,6 +436,17 @@ async function thumbFiles(main: HTMLElement, onlyPicked: boolean) {
     return files.filter((file): file is { name: string; blob: Blob } => file !== null);
 }
 
+const CODE_FILES = new Set(['css', 'js', 'ts', 'json', 'html', 'xml', 'yaml', 'sql', 'swift']);
+
+function sideCode(main: HTMLElement) {
+    if (main.querySelector('[data-copy-source]')) return '';
+    const sources = document.querySelectorAll<HTMLElement>(
+        '[data-slot=inspector] [data-copy-source]',
+    );
+    const only = sources.length === 1 ? sources[0] : undefined;
+    return only ? shownText(only) : '';
+}
+
 export async function downloadShownResult(name: string, label: string) {
     const main = document.querySelector<HTMLElement>('[data-slot=workspace-main]');
     if (!main) return false;
@@ -543,7 +554,7 @@ export async function downloadShownResult(name: string, label: string) {
             return true;
         }
     }
-    const text = shownText(main);
+    const text = (CODE_FILES.has(extension) && sideCode(main)) || shownText(main);
     if (!text) return false;
     downloadText(PICTURES.has(extension) ? fileNameFor(name, 'txt') : file, `${text}\n`);
     return true;

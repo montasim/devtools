@@ -18,6 +18,7 @@ import { BarSpacer, InspectorField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { MOCK_TOOLS } from '@/hooks/use-mock-data';
 import { EXAMPLE_TOOLS } from '@/lib/tool-settings';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { cronSchedule, WEEK_DAYS, type CronSchedule } from '@/lib/cron-schedule';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -178,7 +179,8 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
     const [format, setFormat] = useState('cron');
     const [fields, setFields] = useState(SCHEDULES['Weekdays 9:00']?.fields ?? []);
     const [days, setDays] = useState(SCHEDULES['Weekdays 9:00']?.days ?? []);
-    const schedule = cronSchedule(fields, days);
+    const hydrated = useHydrated();
+    const schedule = cronSchedule(fields, days, hydrated ? new Date() : undefined);
     const choose = (choice: string) => {
         setPreset(choice);
         setFields(SCHEDULES[choice]?.fields ?? fields);

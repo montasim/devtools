@@ -19,6 +19,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfDocumentView } from '@/components/page-types/pdf-document-view';
+import { findInPages } from '@/lib/pdf-sample-text';
 import { PDF_READ_DEFAULT, PDF_READ_TOOLS } from '@/components/page-types/pdf-read-tools';
 import { PdfReadNote } from '@/components/page-types/pdf-read-note';
 import { PdfReportView } from '@/components/page-types/pdf-report-view';
@@ -74,7 +75,8 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const [page, setPage] = useState(3);
     const [marks, setMarks] = useState(4);
     const [scrub, setScrub] = useState(true);
-    const [found, setFound] = useState(false);
+    const [found, setFound] = useState<number[] | null>(null);
+    const foundTotal = found?.reduce((sum, count) => sum + count, 0) ?? 0;
     const [query, setQuery] = useState('Account no.');
     const [pageText, setPageText] = useState<string>();
     const [presenting, setPresenting] = useState(false);
@@ -167,19 +169,23 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                             value={query}
                             onChange={(event) => {
                                 setQuery(event.target.value);
-                                setFound(false);
+                                setFound(null);
                             }}
                         />
                     </StripField>
                     <Button
                         size="sm"
-                        disabled={found || !query.trim()}
+                        disabled={Boolean(found) || !query.trim()}
                         onClick={() => {
-                            setFound(true);
-                            setMarks(marks + 3);
+                            const hits = findInPages(query);
+                            const total = hits.reduce((sum, count) => sum + count, 0);
+                            setFound(hits);
+                            setMarks(marks + total);
+                            const first = hits.findIndex((count) => count > 0);
+                            if (first >= 0) setPage(first + 1);
                         }}
                     >
-                        {found ? '3 found' : 'Find all'}
+                        {found ? (foundTotal ? `${foundTotal} found` : 'Not found') : 'Find all'}
                     </Button>
                     <Button size="sm" onClick={() => setMarks(marks + 2)}>
                         <HugeiconsIcon icon={UserIcon} />
@@ -232,6 +238,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         onPage={setPage}
                         stamp={tool.stamp}
                         strip={!presenting}
+                        hits={found ?? undefined}
                     />
                 )
             }

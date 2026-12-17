@@ -4,10 +4,18 @@ import { useToolValues } from '@/hooks/use-tool-values';
 import { jsonDiff } from '@/lib/json-diff';
 import { mdDiff } from '@/lib/md-diff';
 
-export function useJsonDiff() {
+export type DiffIgnore = { space: boolean; fold: boolean };
+
+export function useJsonDiff(ignore?: DiffIgnore) {
     const values = useToolValues();
     const identity = useToolIdentity();
-    const get = (key: string) => settingOf(values, key);
+    const own = (key: string) => values?.fields.some((field) => field.key === key);
+    const get = (key: string) =>
+        ignore && key === 'ignoreSpace' && !own(key)
+            ? ignore.space
+            : ignore && key === 'ignoreCase' && !own(key)
+              ? ignore.fold
+              : settingOf(values, key);
     return {
         ...(identity?.id === 'md-compare' ? mdDiff(get) : jsonDiff(get)),
         sideBySide: get('list-side-by-side') === 'Side by side',

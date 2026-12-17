@@ -1,8 +1,8 @@
 import { StatusNote } from '@/components/ui/code';
-import { useJsonDiff } from '@/hooks/use-json-diff';
+import { useJsonDiff, type DiffIgnore } from '@/hooks/use-json-diff';
 
-export function JsonDiffStatus() {
-    const diff = useJsonDiff();
+export function JsonDiffStatus({ ignore }: { ignore?: DiffIgnore }) {
+    const diff = useJsonDiff(ignore);
     const count = (kind: string) => diff.changes.filter((change) => change.kind === kind).length;
     return (
         <>

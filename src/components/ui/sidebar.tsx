@@ -238,14 +238,20 @@ function SidebarGroupHeading({
     icon,
     label,
     count,
+    hue,
 }: {
     icon: IconSvgElement;
     label: string;
     count: number;
+    hue?: string;
 }) {
     return (
         <span className="flex flex-none items-center gap-[9px] px-2.5 pt-1.5 pb-0.5 text-lg font-semibold">
-            <HugeiconsIcon icon={icon} className="size-[19px] text-primary" />
+            {hue ? (
+                <ToolGlyph icon={icon} hue={hue} />
+            ) : (
+                <HugeiconsIcon icon={icon} className="size-[19px] text-primary" />
+            )}
             {label}
             <span className="ml-auto text-label font-normal text-muted-foreground">
                 {count} tools

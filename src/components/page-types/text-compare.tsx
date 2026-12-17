@@ -162,7 +162,10 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             }
             main={(size) =>
                 live ? (
-                    <JsonDiffMain phone={size === 'phone' || view === 'unified'} />
+                    <JsonDiffMain
+                        phone={size === 'phone' || view === 'unified'}
+                        ignore={{ space, fold }}
+                    />
                 ) : size === 'phone' || view === 'unified' ? (
                     <Pane>
                         <CodeSurface>
@@ -186,7 +189,7 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             }
             status={
                 live ? (
-                    <JsonDiffStatus />
+                    <JsonDiffStatus ignore={{ space, fold }} />
                 ) : (
                     <>
                         <StatusNote tone="danger">{diff.removed} removed</StatusNote>

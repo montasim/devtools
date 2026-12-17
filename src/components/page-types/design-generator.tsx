@@ -44,9 +44,7 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: code
-                    ? [{ label: 'CSS' }, { label: 'Tailwind' }, { label: 'SwiftUI' }]
-                    : [{ label: 'CSS' }],
+                items: code ? [{ label: 'SVG' }, { label: 'PNG' }] : [{ label: 'CSS' }],
             }}
             main={(size) => (
                 <Canvas>

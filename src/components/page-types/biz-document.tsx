@@ -88,9 +88,15 @@ type Chosen = Record<string, string>;
 function paper(size: 'sheet' | 'sheet-sm', draft: InvoiceDraft, chosen: Chosen) {
     const { lines, rate, tax, total } = invoiceTotals(draft);
     const template = chosen.Template;
+    const extra = (field: string) => draft.extras[field]?.trim() ?? '';
+    const details = [
+        extra('Due date') && `Due ${extra('Due date')}`,
+        extra('Reference / PO') && `Ref ${extra('Reference / PO')}`,
+    ].filter(Boolean);
     return (
         <Canvas align="sheet">
             <DocumentPage size={size}>
+                {extra('Logo') ? <DocumentTitle size="md">{extra('Logo')}</DocumentTitle> : null}
                 <DocumentLine
                     label={
                         <DocumentTitle size={template === 'classic' ? 'md' : 'lg'}>
@@ -99,6 +105,11 @@ function paper(size: 'sheet' | 'sheet-sm', draft: InvoiceDraft, chosen: Chosen) 
                     }
                     value={[draft.number, draft.date].filter((part) => part.trim()).join(' · ')}
                 />
+                {details.length ? (
+                    <Text size="inherit" tone="inherit">
+                        {details.join(' · ')}
+                    </Text>
+                ) : null}
                 <Text size="inherit" tone="inherit">
                     From: {draft.from}
                 </Text>
@@ -130,6 +141,11 @@ function paper(size: 'sheet' | 'sheet-sm', draft: InvoiceDraft, chosen: Chosen) 
                         ink={template === 'bold' ? { size: 16, color: '#534ab7' } : undefined}
                     />
                 </DocumentLines>
+                {extra('Notes') ? (
+                    <Text size="inherit" tone="inherit">
+                        Notes: {extra('Notes')}
+                    </Text>
+                ) : null}
                 <Text size="inherit" tone="muted">
                     {PAPER[chosen.Paper ?? 'a4']}
                 </Text>

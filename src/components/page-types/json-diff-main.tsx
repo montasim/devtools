@@ -1,5 +1,5 @@
 import { CodeBlock, CodeSurface, Pane, PaneRow } from '@/components/ui/code';
-import { useJsonDiff } from '@/hooks/use-json-diff';
+import { useJsonDiff, type DiffIgnore } from '@/hooks/use-json-diff';
 import type { DiffLine } from '@/lib/json-diff';
 
 function block(lines: DiffLine[], wrap: boolean) {
@@ -14,8 +14,8 @@ function block(lines: DiffLine[], wrap: boolean) {
     );
 }
 
-export function JsonDiffMain({ phone }: { phone: boolean }) {
-    const diff = useJsonDiff();
+export function JsonDiffMain({ phone, ignore }: { phone: boolean; ignore?: DiffIgnore }) {
+    const diff = useJsonDiff(ignore);
     if (!diff.sideBySide || phone)
         return (
             <Pane title="Changes" titleSize="xs">

@@ -26,6 +26,7 @@ export function PdfDocumentView({
     onPage,
     stamp: base = {},
     strip = true,
+    hits = [],
 }: {
     size: WorkspaceSize;
     page: number;
@@ -33,6 +34,7 @@ export function PdfDocumentView({
     onPage: (page: number) => void;
     stamp?: PdfStamp;
     strip?: boolean;
+    hits?: number[];
 }) {
     const thumb = size === 'tablet' ? 'sm' : 'md';
     const identity = useToolIdentity();
@@ -48,7 +50,7 @@ export function PdfDocumentView({
                             number={number}
                             size={thumb}
                             selected={number === page}
-                            marked={stamp.redacted && number === 3}
+                            marked={(stamp.redacted && number === 3) || (hits[number - 1] ?? 0) > 0}
                             onSelect={() => onPage(number)}
                         />
                     ))}
@@ -68,6 +70,9 @@ export function PdfDocumentView({
                         <DocumentLine key={label} label={label} value={value} />
                     ))}
                     {stamp.area ? <MarkedArea /> : null}
+                    {Array.from({ length: Math.min(hits[page - 1] ?? 0, 4) }, (_, index) => (
+                        <MarkedArea key={index} />
+                    ))}
                     {stamp.mark ? (
                         <MissingMark color={stamp.markColor}>{stamp.mark}</MissingMark>
                     ) : null}
