@@ -511,19 +511,19 @@ export function urlShorten(base: DevNetTool, get: Get): DevNetTool {
 }
 
 const RUNS: Record<string, (base: DevNetTool, get: Get) => DevNetTool> = {
-    'url-shorten': urlShorten,
-    'ws-test': wsTest,
-    'cors-check': corsCheck,
+    'url-shortener': urlShorten,
+    'websocket-tester': wsTest,
+    'cors-checker': corsCheck,
     'dns-lookup': dnsLookup,
-    'ip-analyze': ipAnalyze,
-    'stun-check': stunCheck,
-    'rss-analyze': rssAnalyze,
-    'ssl-check': sslCheck,
+    'ip-tools': ipAnalyze,
+    'stun-turn-tester': stunCheck,
+    'rss-feed-viewer': rssAnalyze,
+    'ssl-tls-checker': sslCheck,
     'whois-lookup': whoisLookup,
-    'og-preview': ogPreview,
-    'robots-check': robotsCheck,
-    'temp-email-check': (base, get) => emailCheck(base, get, false),
-    'free-email-check': (base, get) => emailCheck(base, get, true),
+    'link-preview': ogPreview,
+    'robots-txt-checker': robotsCheck,
+    'temp-email-checker': (base, get) => emailCheck(base, get, false),
+    'free-email-checker': (base, get) => emailCheck(base, get, true),
 };
 
 export function netTool(id: string, base: DevNetTool, get: Get) {

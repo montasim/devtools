@@ -35,10 +35,10 @@ function withUrl(source: string, fallback: string) {
 }
 
 const HTTP_LANGUAGES: Record<string, string> = {
-    'developer-generate': 'curl',
-    'developer-fetch': 'fetch',
-    'developer-axios': 'axios',
-    'developer-httpie': 'httpie',
+    'curl-generator': 'curl',
+    'fetch-code-generator': 'fetch',
+    'axios-code-generator': 'axios',
+    'httpie-command-generator': 'httpie',
 };
 
 const GITIGNORE: Record<string, string[]> = {
@@ -70,7 +70,7 @@ const sqlValue = (value: string | number) =>
     typeof value === 'number' ? String(value) : `'${value.replace(/'/g, "''")}'`;
 
 const RUNS: Record<string, (get: Get) => BuildResult> = {
-    'lorem-generate': (get) => {
+    'lorem-ipsum': (get) => {
         const unit = typed(get, 'unit', 'paragraphs');
         const format = typed(get, 'format', 'plain').toLowerCase();
         const amount = Math.max(1, Math.min(2000, Math.round(Number(get('count') ?? 3)) || 1));
@@ -91,7 +91,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: `${count(words, 'word')} · ${format === 'plain' ? 'plain text' : format === 'html' ? 'HTML' : 'Markdown'}`,
         };
     },
-    'developer-query-build': (get) => {
+    'query-string-builder': (get) => {
         const { url, note } = withUrl(
             typed(get, 'base', 'https://shop.example.com/search'),
             'https://shop.example.com/search',
@@ -119,7 +119,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: `${count(pairs.length, 'parameter')} · repeated keys kept${note}`,
         };
     },
-    'social-utm': (get) => {
+    'utm-link-builder': (get) => {
         const { url, note } = withUrl(
             typed(get, 'url', 'https://example.com/pricing'),
             'https://example.com/pricing',
@@ -173,7 +173,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             },
         ]),
     ),
-    'gitignore-generate': (get) => {
+    'gitignore-generator': (get) => {
         const chosen = listOf(get('templates') ?? '["Node","macOS","VS Code"]');
         const known = chosen.filter((name) => GITIGNORE[name.toLowerCase()]);
         const unknown = chosen.filter((name) => !GITIGNORE[name.toLowerCase()]);
@@ -186,7 +186,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: `${count(known.length, 'template')}${unknown.length ? ` · no template for ${unknown.join(', ')}` : ''}`,
         };
     },
-    'developer-conventional-commit': (get) => {
+    'conventional-commit': (get) => {
         const type = typed(get, 'type', 'feat');
         const scope = given(get, 'scope', 'auth');
         const description = typed(get, 'description', 'sign in with a passkey');
@@ -205,7 +205,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: `Header ${header.length} characters${header.length > 72 ? ' · over 72, shorten it' : ''}`,
         };
     },
-    'git-branch-name': (get) => {
+    'git-branch-name-generator': (get) => {
         const type = typed(get, 'type', 'feature');
         const ticket = typed(get, 'ticket-id', 'PROJ-482').replace(/\s+/g, '-');
         const name = [ticket, slug(typed(get, 'title', 'Sign in with a passkey'))]
@@ -214,7 +214,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
         const out = type === 'none' ? name : `${type}/${name}`;
         return { lines: [out], summary: `${out.length} characters` };
     },
-    'developer-insert': (get) => {
+    'sql-insert-generator': (get) => {
         const dialect = typed(get, 'dialect', 'PostgreSQL');
         const table = typed(get, 'table', 'items');
         const create = text(get('create')) === 'Yes';
@@ -247,7 +247,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: `${ROWS.length} rows read as ${text(get('source')) || 'CSV'} · ${count(groups.length, 'statement')} of up to ${batch} rows`,
         };
     },
-    'developer-in-clause': (get) => {
+    'sql-in-clause-generator': (get) => {
         const dialect = typed(get, 'dialect', 'PostgreSQL');
         const type = typed(get, 'type', 'Text');
         const unique = text(get('unique')) !== 'No';
@@ -271,7 +271,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             summary: notes.join(' · '),
         };
     },
-    'jwt-sign': (get) => {
+    'jwt-generator': (get) => {
         const alg = typed(get, 'alg', 'HS256');
         const ttl = Math.round(Number(get('ttl') ?? 3600)) || 0;
         const iat = 1767225600;
@@ -313,7 +313,7 @@ const RUNS: Record<string, (get: Get) => BuildResult> = {
             ].join(' · '),
         };
     },
-    'html-head-generate': (get) => {
+    'html-head-generator': (get) => {
         const title = typed(get, 'title', 'Pricing · Example');
         const description = typed(get, 'description', 'Plans for teams of every size.');
         const robots = typed(get, 'robots', 'default');
@@ -360,23 +360,25 @@ export function buildResult(id: string, get: Get): BuildResult | undefined {
 
 const get = (values: Record<string, unknown>) => (key: string) => values[key];
 console.assert(
-    buildResult('git-branch-name', get({ type: 'fix', 'ticket-id': 'A-1', title: 'Fix the bug!' }))
-        ?.lines[0] === 'fix/A-1-fix-the-bug',
+    buildResult(
+        'git-branch-name-generator',
+        get({ type: 'fix', 'ticket-id': 'A-1', title: 'Fix the bug!' }),
+    )?.lines[0] === 'fix/A-1-fix-the-bug',
     'branch name',
 );
 console.assert(
-    buildResult('developer-insert', get({ batch: 2 }))?.lines.filter((line) =>
+    buildResult('sql-insert-generator', get({ batch: 2 }))?.lines.filter((line) =>
         line.startsWith('INSERT'),
     ).length === 2,
     'insert batches',
 );
 console.assert(
-    buildResult('developer-in-clause', get({ type: 'Number' }))?.lines[0] ===
+    buildResult('sql-in-clause-generator', get({ type: 'Number' }))?.lines[0] ===
         'WHERE "id" IN (1042, 1043, 1050)',
     'in clause numbers',
 );
 console.assert(
-    !buildResult('jwt-sign', get({ key: 'secret' }))
+    !buildResult('jwt-generator', get({ key: 'secret' }))
         ?.lines.join('')
         .includes('secret'),
     'jwt never shows the key',

@@ -11,8 +11,8 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { videoResult } from '@/lib/media-edit';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
 
-const TRIM = 'media-workflow-video-trim';
-const METADATA = 'media-workflow-video-metadata';
+const TRIM = 'trim-video';
+const METADATA = 'video-metadata';
 
 export function MediaVideoPage({ title = 'Trim video', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();

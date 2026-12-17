@@ -78,15 +78,23 @@ function CommandEmpty({ title, hint }: { title: string; hint: string }) {
     );
 }
 
+const GROUP_SCROLL = {
+    short: '[&_[cmdk-group-items]]:max-h-[190px]',
+    tall: '[&_[cmdk-group-items]]:max-h-[352px]',
+};
+
 function CommandGroup({
     className,
+    scroll,
     ...props
-}: React.ComponentProps<typeof CommandPrimitive.Group>) {
+}: React.ComponentProps<typeof CommandPrimitive.Group> & { scroll?: keyof typeof GROUP_SCROLL }) {
     return (
         <CommandPrimitive.Group
             data-slot="command-group"
             className={cn(
                 '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:gap-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.05em] [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase',
+                scroll &&
+                    `${GROUP_SCROLL[scroll]} [&_[cmdk-group-items]]:overflow-y-auto [&_[cmdk-group-items]]:overscroll-contain`,
                 className,
             )}
             {...props}

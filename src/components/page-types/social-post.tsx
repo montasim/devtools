@@ -8,11 +8,11 @@ import { SettingControl } from '@/components/ui/tool-settings';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
 
-const THREAD_FIELDS: SettingField[] = SETTINGS['social-thread'].f;
+const THREAD_FIELDS: SettingField[] = SETTINGS['thread-splitter'].f;
 
 export function SocialPostPage({ title = 'Thread splitter', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const tool = SOCIAL_POST_TOOLS[identity?.id ?? ''] ?? SOCIAL_POST_TOOLS['social-thread'];
+    const tool = SOCIAL_POST_TOOLS[identity?.id ?? ''] ?? SOCIAL_POST_TOOLS['thread-splitter'];
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     if (!tool) return null;
     return (

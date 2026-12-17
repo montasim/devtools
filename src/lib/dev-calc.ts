@@ -244,7 +244,7 @@ const group = (text: string, size: number) =>
     text.replace(new RegExp(`\\B(?=(.{${size}})+$)`, 'g'), ' ');
 
 export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
-    'ip-cidr': (v) => {
+    'subnet-calculator': (v) => {
         const c = cidr(s(v.cidr));
         if (!c)
             return { value: '—', detail: `“${s(v.cidr)}” isn’t an IPv4 CIDR like 192.168.10.0/24` };
@@ -263,7 +263,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             ],
         };
     },
-    'developer-split-subnet': (v) => {
+    'subnet-splitter': (v) => {
         const c = cidr(s(v.network));
         if (!c)
             return { value: '—', detail: `“${s(v.network)}” isn’t an IPv4 CIDR like 10.0.0.0/24` };
@@ -288,7 +288,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             rows,
         };
     },
-    'developer-range-to-cidr': (v) => {
+    'ip-range-to-cidr': (v) => {
         const ends = s(v.range).split(/\s*[-–]\s*|\s+/);
         const [a = '', b = a] = ends;
         const start = ends.length > 2 ? NaN : ipv4(a);
@@ -305,7 +305,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             }),
         };
     },
-    'developer-convert': (v) => {
+    'ip-address-converter': (v) => {
         const text = s(v.address);
         const ip =
             /^\d+$/.test(text) && +text < 2 ** 32
@@ -334,7 +334,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             ],
         };
     },
-    'semver-check': (v) => {
+    'semver-calculator': (v) => {
         const version = semver(s(v.version));
         if (!version) return { value: '—', detail: `“${s(v.version)}” isn’t a version like 1.4.2` };
         const preid = s(v.preid);
@@ -350,7 +350,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
                 .map((kind) => [kind, show(bump(version, kind, preid))]),
         };
     },
-    'chmod-calc': (v) => {
+    'chmod-calculator': (v) => {
         const { mode, from, problems } = chmodMode(v);
         const file = s(v.file) || 'file';
         return {
@@ -360,7 +360,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
                 : `${symbolicOf(mode)} · from ${from.toLowerCase()}`,
         };
     },
-    'number-base-convert': (v) => {
+    'number-base-converter': (v) => {
         const base = { binary: 2, octal: 8, decimal: 10, hex: 16 }[s(v.readAs)] ?? 10;
         const parsed = parseBig(s(v.value), base);
         if (parsed === undefined)
@@ -388,7 +388,7 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
             ],
         };
     },
-    'css-unit-convert': (v) => {
+    'px-to-rem': (v) => {
         const root = n(v.rootFontSize);
         const vw = n(v.viewportWidth);
         const vh = n(v.viewportHeight);
@@ -419,22 +419,22 @@ export const DEV_CALCS: Record<string, (v: Values) => DevCalcResult> = {
 
 const get = (values: Values) => (id: string) => DEV_CALCS[id]?.(values);
 console.assert(
-    get({ cidr: '192.168.10.77/26' })('ip-cidr')?.value === '192.168.10.64/26',
+    get({ cidr: '192.168.10.77/26' })('subnet-calculator')?.value === '192.168.10.64/26',
     'cidr network',
 );
 console.assert(
-    get({ range: '10.0.0.1 - 10.0.0.6' })('developer-range-to-cidr')
+    get({ range: '10.0.0.1 - 10.0.0.6' })('ip-range-to-cidr')
         ?.rows?.map((r) => r[0])
         .join(' ') === '10.0.0.1/32 10.0.0.2/31 10.0.0.4/31 10.0.0.6/32',
     'range cover',
 );
 console.assert(
-    get({ version: '1.4.2', kind: 'minor' })('semver-check')?.value === '1.5.0',
+    get({ version: '1.4.2', kind: 'minor' })('semver-calculator')?.value === '1.5.0',
     'minor bump',
 );
 console.assert(
-    get({ version: '1.4.2-beta.1', kind: 'prerelease', preid: 'beta' })('semver-check')?.value ===
-        '1.4.2-beta.2',
+    get({ version: '1.4.2-beta.1', kind: 'prerelease', preid: 'beta' })('semver-calculator')
+        ?.value === '1.4.2-beta.2',
     'prerelease bump',
 );
 console.assert(
@@ -449,7 +449,7 @@ console.assert(
 );
 console.assert(chmodMode({ symbolic: 'rwsr-xr-x' }).mode === 0o4755, 'setuid symbolic');
 console.assert(
-    get({ value: 'ff', readAs: 'hex', bits: 8, signed: true })('number-base-convert')?.value ===
+    get({ value: 'ff', readAs: 'hex', bits: 8, signed: true })('number-base-converter')?.value ===
         '-1',
     'signed byte',
 );

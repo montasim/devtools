@@ -214,17 +214,25 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 {
                     icon: GitCompareIcon,
                     label: 'Compare with the input',
-                    onSelect: tool('compare'),
+                    onSelect: tool('json-diff'),
                 },
                 'separator',
                 { icon: SparklesIcon, label: 'Work with AI', submenu: true, items: assistants },
             ],
             submenu: [
                 { heading: 'The result becomes its input' },
-                { icon: Table01Icon, label: 'JSON to CSV', onSelect: tool('csv') },
-                { icon: HierarchyIcon, label: 'JSON to schema', onSelect: tool('schema') },
-                { icon: GitCompareIcon, label: 'JSON diff', onSelect: tool('compare') },
-                { icon: CodeIcon, label: 'JSON to TypeScript', onSelect: tool('typescript') },
+                { icon: Table01Icon, label: 'JSON to CSV', onSelect: tool('json-to-csv') },
+                {
+                    icon: HierarchyIcon,
+                    label: 'JSON to schema',
+                    onSelect: tool('json-schema-generator'),
+                },
+                { icon: GitCompareIcon, label: 'JSON diff', onSelect: tool('json-diff') },
+                {
+                    icon: CodeIcon,
+                    label: 'JSON to TypeScript',
+                    onSelect: tool('json-to-typescript'),
+                },
                 'separator',
                 {
                     icon: Search01Icon,
@@ -243,7 +251,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                     icon: SparklesIcon,
                     smart: 'Looks like a JWT',
                     detail: 'Decode it in the JWT decoder',
-                    onSelect: tool('jwt-decode'),
+                    onSelect: tool('jwt-decoder'),
                 },
                 {
                     icon: Copy01Icon,
@@ -261,7 +269,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 {
                     icon: RulerIcon,
                     label: 'Count characters and words',
-                    onSelect: tool('text-character-count'),
+                    onSelect: tool('character-counter'),
                 },
                 'separator',
                 {
@@ -305,18 +313,26 @@ function buildMenus(act: Actions): Record<string, Menu> {
             ],
             submenu: [
                 { heading: 'The edited image goes with it' },
-                { icon: ImageDownload02Icon, label: 'Compress', onSelect: tool('image-compress') },
+                {
+                    icon: ImageDownload02Icon,
+                    label: 'Compress',
+                    onSelect: tool('image-compressor'),
+                },
                 {
                     icon: ScanFaceIcon,
                     label: 'Remove the background',
-                    onSelect: tool('image-workflow-cutout'),
+                    onSelect: tool('remove-background'),
                 },
                 {
                     icon: Maximize01Icon,
                     label: 'Upscale 2×',
-                    onSelect: tool('image-workflow-upscale'),
+                    onSelect: tool('upscale-image'),
                 },
-                { icon: PaintBoardIcon, label: 'Extract colours', onSelect: tool('image-palette') },
+                {
+                    icon: PaintBoardIcon,
+                    label: 'Extract colours',
+                    onSelect: tool('image-color-extractor'),
+                },
             ],
         },
         sidebar: {
@@ -327,7 +343,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                     icon: LinkSquare02Icon,
                     label: 'Open in a new tab',
                     shortcut: '⌘ ↵',
-                    onSelect: () => window.open('/tools/format', '_blank', 'noopener'),
+                    onSelect: () => window.open('/tools/json-studio', '_blank', 'noopener'),
                 },
                 'separator',
                 { icon: PinIcon, label: 'Pin to Your toolkit' },
@@ -336,7 +352,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 {
                     icon: Link01Icon,
                     label: 'Copy link',
-                    onSelect: () => copyText(`${window.location.origin}/tools/format`),
+                    onSelect: () => copyText(`${window.location.origin}/tools/json-studio`),
                 },
                 { icon: HelpCircleIcon, label: 'Open its guide' },
                 { icon: CodeIcon, label: 'Open its API' },

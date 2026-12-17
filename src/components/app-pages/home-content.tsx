@@ -8,22 +8,16 @@ import { DropOverlay } from '@/components/ui/drop-overlay';
 import { HomeColumn, LauncherBody } from '@/components/ui/launcher';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import { dropQuery } from '@/lib/drop-query';
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
 
-export function HomeContent({
-    state,
-    size,
-    onSearch,
-}: {
-    state: string;
-    size: WorkspaceSize;
-    onSearch: (query?: string) => void;
-}) {
-    const dropFile = useCallback(
-        (file: File) => onSearch(dropQuery(file.name, file.type)),
-        [onSearch],
-    );
+export function HomeContent({ state, size }: { state: string; size: WorkspaceSize }) {
+    const [query, setQuery] = useState('');
+    const input = useRef<HTMLInputElement>(null);
+    const dropFile = useCallback((file: File) => {
+        setQuery(dropQuery(file.name, file.type));
+        input.current?.focus();
+    }, []);
     const dragging = useFileDrop(dropFile);
     const [ref, screen] = useWorkspaceSize<HTMLDivElement>(largeScreenFor);
     const first = state === 'empty';
@@ -35,7 +29,14 @@ export function HomeContent({
                 <HomeLoading phone={phone} large={large} />
             ) : (
                 <HomeColumn large={large}>
-                    <HomeHeroSection phone={phone} first={first} />
+                    <HomeHeroSection
+                        phone={phone}
+                        first={first}
+                        query={query}
+                        onQuery={setQuery}
+                        inputRef={input}
+                        onFile={dropFile}
+                    />
                     <HomeRecentSection phone={phone} large={large} first={first} />
                     <HomeToolkitSection size={size} large={large} first={first} />
                     <HomeExploreSection phone={phone} large={large} />

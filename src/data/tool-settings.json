@@ -1,5 +1,5 @@
 {
-    "image-workflow-photo-editor": {
+    "photo-editor": {
         "n": "Photo Editor",
         "f": [
             {
@@ -196,7 +196,7 @@
             }
         ]
     },
-    "image-workflow-screenshot-studio": {
+    "screenshot-studio": {
         "n": "Screenshot Studio",
         "f": [
             {
@@ -364,7 +364,7 @@
             }
         ]
     },
-    "image-compress": {
+    "image-compressor": {
         "n": "Image Compressor",
         "f": [
             {
@@ -402,7 +402,7 @@
             "AVIF"
         ]
     },
-    "image-convert": {
+    "image-converter": {
         "n": "Image Converter",
         "f": [
             {
@@ -431,7 +431,7 @@
             "AVIF"
         ]
     },
-    "image-resize": {
+    "image-resizer": {
         "n": "Image Resizer",
         "f": [
             {
@@ -506,7 +506,7 @@
             "AVIF"
         ]
     },
-    "image-workflow-crop": {
+    "image-cropper": {
         "n": "Image Cropper",
         "f": [
             {
@@ -552,7 +552,7 @@
             }
         ]
     },
-    "image-workflow-rotate": {
+    "image-rotator": {
         "n": "Image Rotator",
         "f": [
             {
@@ -585,7 +585,7 @@
             }
         ]
     },
-    "image-exif": {
+    "exif-viewer": {
         "n": "Image Metadata",
         "f": [
             {
@@ -599,7 +599,7 @@
             "Tags (JSON) \"<name>-metadata.json\""
         ]
     },
-    "image-metadata-clean": {
+    "exif-remover": {
         "n": "Remove Metadata",
         "f": [
             {
@@ -651,11 +651,11 @@
             "All clean images (clean-images.zip, when 2+ cleaned)"
         ]
     },
-    "image-workflow-optimize": {
+    "image-optimizer": {
         "n": "Image Optimizer",
         "f": []
     },
-    "image-workflow-batch-resize": {
+    "batch-resize": {
         "n": "Batch Resize",
         "f": [
             {
@@ -706,7 +706,7 @@
             }
         ]
     },
-    "image-workflow-batch-convert": {
+    "batch-converter": {
         "n": "Batch Converter",
         "f": [
             {
@@ -732,7 +732,7 @@
             }
         ]
     },
-    "image-workflow-batch-compress": {
+    "batch-compressor": {
         "n": "Batch Compressor",
         "f": [
             {
@@ -758,7 +758,7 @@
             }
         ]
     },
-    "image-redact": {
+    "blur-and-redact": {
         "n": "Blur & Redact",
         "f": [
             {
@@ -813,7 +813,7 @@
             "PNG (\"<name>-redacted.png\")"
         ]
     },
-    "image-workflow-pixelate-region": {
+    "pixelate-area": {
         "n": "Image Pixelate",
         "f": [
             {
@@ -836,7 +836,7 @@
             }
         ]
     },
-    "image-workflow-split": {
+    "image-splitter": {
         "n": "Image Splitter",
         "f": [
             {
@@ -857,7 +857,7 @@
             }
         ]
     },
-    "image-workflow-combine": {
+    "image-combiner": {
         "n": "Image Combiner",
         "f": [
             {
@@ -886,7 +886,7 @@
             }
         ]
     },
-    "image-contact-sheet": {
+    "contact-sheet": {
         "n": "Contact Sheet",
         "f": [
             {
@@ -937,7 +937,7 @@
             "contact-sheet.jpg"
         ]
     },
-    "image-palette": {
+    "image-color-extractor": {
         "n": "Color Extractor",
         "f": [
             {
@@ -979,11 +979,11 @@
             "JSON (palette.json)"
         ]
     },
-    "image-workflow-dimensions": {
+    "image-dimensions": {
         "n": "Image Dimensions",
         "f": []
     },
-    "image-workflow-compare": {
+    "image-compare": {
         "n": "Image Compare",
         "f": [
             {
@@ -1006,7 +1006,7 @@
             }
         ]
     },
-    "image-workflow-watermark": {
+    "image-watermark": {
         "n": "Image Watermark",
         "f": [
             {
@@ -1065,7 +1065,7 @@
             }
         ]
     },
-    "image-workflow-filters": {
+    "image-filters": {
         "n": "Image Filters",
         "f": [
             {
@@ -1085,7 +1085,7 @@
             }
         ]
     },
-    "image-workflow-effects": {
+    "image-effects": {
         "n": "Image Effects",
         "f": [
             {
@@ -1191,7 +1191,7 @@
             }
         ]
     },
-    "image-workflow-grayscale": {
+    "grayscale-image": {
         "n": "Grayscale Image",
         "f": [
             {
@@ -1204,7 +1204,7 @@
             }
         ]
     },
-    "image-workflow-sepia": {
+    "sepia-filter": {
         "n": "Sepia Filter",
         "f": [
             {
@@ -1217,7 +1217,7 @@
             }
         ]
     },
-    "image-workflow-invert": {
+    "invert-colors": {
         "n": "Invert Colors",
         "f": [
             {
@@ -1230,7 +1230,7 @@
             }
         ]
     },
-    "image-workflow-duotone": {
+    "duotone-effect": {
         "n": "Duotone Effect",
         "f": [
             {
@@ -1247,7 +1247,7 @@
             }
         ]
     },
-    "image-workflow-posterize": {
+    "posterize-image": {
         "n": "Posterize Image",
         "f": [
             {
@@ -1260,7 +1260,7 @@
             }
         ]
     },
-    "image-workflow-threshold": {
+    "black-and-white-threshold": {
         "n": "Black & White Threshold",
         "f": [
             {
@@ -1273,7 +1273,7 @@
             }
         ]
     },
-    "image-workflow-emboss": {
+    "emboss-effect": {
         "n": "Emboss Effect",
         "f": [
             {
@@ -1286,7 +1286,7 @@
             }
         ]
     },
-    "image-workflow-edges": {
+    "edge-detection": {
         "n": "Edge Detection",
         "f": [
             {
@@ -1299,7 +1299,7 @@
             }
         ]
     },
-    "image-workflow-sketch": {
+    "photo-to-pencil-sketch": {
         "n": "Photo to Pencil Sketch",
         "f": [
             {
@@ -1312,7 +1312,7 @@
             }
         ]
     },
-    "image-workflow-halftone": {
+    "halftone-generator": {
         "n": "Halftone Generator",
         "f": [
             {
@@ -1331,7 +1331,7 @@
             }
         ]
     },
-    "image-workflow-pixelate": {
+    "pixelate-image": {
         "n": "Pixelate Image",
         "f": [
             {
@@ -1344,7 +1344,7 @@
             }
         ]
     },
-    "image-workflow-colorize": {
+    "colorize-image": {
         "n": "Colorize Image",
         "f": [
             {
@@ -1363,7 +1363,7 @@
             }
         ]
     },
-    "image-workflow-vignette": {
+    "vignette": {
         "n": "Vignette",
         "f": [
             {
@@ -1376,7 +1376,7 @@
             }
         ]
     },
-    "image-workflow-grain": {
+    "film-grain": {
         "n": "Film Grain",
         "f": [
             {
@@ -1397,7 +1397,7 @@
             }
         ]
     },
-    "image-workflow-blur": {
+    "blur-image": {
         "n": "Blur Image",
         "f": [
             {
@@ -1410,7 +1410,7 @@
             }
         ]
     },
-    "image-workflow-sharpen": {
+    "sharpen-image": {
         "n": "Sharpen Image",
         "f": [
             {
@@ -1423,7 +1423,7 @@
             }
         ]
     },
-    "image-workflow-gamma": {
+    "gamma-correction": {
         "n": "Gamma Correction",
         "f": [
             {
@@ -1436,7 +1436,7 @@
             }
         ]
     },
-    "image-workflow-hue": {
+    "hue-shift": {
         "n": "Hue Shift",
         "f": [
             {
@@ -1449,7 +1449,7 @@
             }
         ]
     },
-    "image-workflow-solarize": {
+    "solarize": {
         "n": "Solarize",
         "f": [
             {
@@ -1462,7 +1462,7 @@
             }
         ]
     },
-    "design-color-blindness": {
+    "color-blindness-simulator": {
         "n": "Color Blindness Check (Image)",
         "f": [
             {
@@ -1493,7 +1493,7 @@
             }
         ]
     },
-    "image-workflow-viewer": {
+    "image-viewer": {
         "n": "Image Viewer",
         "f": [
             {
@@ -1504,7 +1504,7 @@
             }
         ]
     },
-    "image-workflow-batch-transform": {
+    "batch-rotate-flip-crop": {
         "n": "Rotate, Flip & Crop (Batch)",
         "f": [
             {
@@ -1612,7 +1612,7 @@
             }
         ]
     },
-    "image-workflow-flip": {
+    "image-flipper": {
         "n": "Image Flipper",
         "f": [
             {
@@ -1637,7 +1637,7 @@
             }
         ]
     },
-    "image-workflow-batch-rotate": {
+    "batch-rotate": {
         "n": "Batch Rotate",
         "f": [
             {
@@ -1670,7 +1670,7 @@
             }
         ]
     },
-    "image-workflow-batch-crop": {
+    "batch-crop-to-ratio": {
         "n": "Batch Crop to Ratio",
         "f": [
             {
@@ -1706,7 +1706,7 @@
             }
         ]
     },
-    "image-workflow-frame": {
+    "add-border-and-frame": {
         "n": "Add Border & Frame",
         "f": [
             {
@@ -1755,7 +1755,7 @@
             }
         ]
     },
-    "image-workflow-rounded": {
+    "rounded-corners": {
         "n": "Rounded Corners",
         "f": [
             {
@@ -1768,7 +1768,7 @@
             }
         ]
     },
-    "image-workflow-circle": {
+    "circle-crop": {
         "n": "Circle Crop",
         "f": [
             {
@@ -1789,7 +1789,7 @@
             }
         ]
     },
-    "image-workflow-stitch-vertical": {
+    "stitch-screenshots": {
         "n": "Stitch Screenshots (Vertical)",
         "f": [
             {
@@ -1808,7 +1808,7 @@
             }
         ]
     },
-    "image-workflow-stitch-horizontal": {
+    "stitch-images-side-by-side": {
         "n": "Stitch Images (Side by Side)",
         "f": [
             {
@@ -1827,7 +1827,7 @@
             }
         ]
     },
-    "image-workflow-browser-frame": {
+    "browser-mockup": {
         "n": "Browser Mockup",
         "f": [
             {
@@ -1888,7 +1888,7 @@
             }
         ]
     },
-    "image-workflow-macos-frame": {
+    "macos-window-frame": {
         "n": "macOS Window Frame",
         "f": [
             {
@@ -1943,7 +1943,7 @@
             }
         ]
     },
-    "image-workflow-windows-frame": {
+    "windows-window-frame": {
         "n": "Windows Window Frame",
         "f": [
             {
@@ -1998,7 +1998,7 @@
             }
         ]
     },
-    "image-workflow-phone-frame": {
+    "phone-mockup": {
         "n": "Phone Mockup",
         "f": [
             {
@@ -2027,7 +2027,7 @@
             }
         ]
     },
-    "image-workflow-laptop-frame": {
+    "laptop-mockup": {
         "n": "Laptop Mockup",
         "f": [
             {
@@ -2056,11 +2056,11 @@
             }
         ]
     },
-    "image-workflow-jpg-to-png": {
+    "jpg-to-png": {
         "n": "JPG to PNG",
         "f": []
     },
-    "image-workflow-png-to-jpg": {
+    "png-to-jpg": {
         "n": "PNG to JPG",
         "f": [
             {
@@ -2073,7 +2073,7 @@
             }
         ]
     },
-    "image-workflow-jpg-to-webp": {
+    "jpg-to-webp": {
         "n": "JPG to WebP",
         "f": [
             {
@@ -2086,7 +2086,7 @@
             }
         ]
     },
-    "image-workflow-png-to-webp": {
+    "png-to-webp": {
         "n": "PNG to WebP",
         "f": [
             {
@@ -2099,7 +2099,7 @@
             }
         ]
     },
-    "image-workflow-webp-to-jpg": {
+    "webp-to-jpg": {
         "n": "WebP to JPG",
         "f": [
             {
@@ -2112,11 +2112,11 @@
             }
         ]
     },
-    "image-workflow-webp-to-png": {
+    "webp-to-png": {
         "n": "WebP to PNG",
         "f": []
     },
-    "image-workflow-avif-to-jpg": {
+    "avif-to-jpg": {
         "n": "AVIF to JPG",
         "f": [
             {
@@ -2129,19 +2129,19 @@
             }
         ]
     },
-    "image-workflow-avif-to-png": {
+    "avif-to-png": {
         "n": "AVIF to PNG",
         "f": []
     },
-    "image-workflow-bmp-to-png": {
+    "bmp-to-png": {
         "n": "BMP to PNG",
         "f": []
     },
-    "image-workflow-gif-to-png": {
+    "gif-to-png": {
         "n": "GIF to PNG",
         "f": []
     },
-    "image-workflow-gif-maker": {
+    "gif-maker": {
         "n": "GIF Maker",
         "f": [
             {
@@ -2178,7 +2178,7 @@
             }
         ]
     },
-    "image-favicon": {
+    "favicon-generator": {
         "n": "Favicon Generator",
         "f": [
             {
@@ -2203,7 +2203,7 @@
             "favicon.ico (16, 32, 48 px)"
         ]
     },
-    "design-letter-favicon": {
+    "letter-emoji-favicon": {
         "n": "Letter / Emoji Favicon",
         "f": [
             {
@@ -2242,23 +2242,23 @@
             }
         ]
     },
-    "image-workflow-ico": {
+    "image-to-ico": {
         "n": "Image to ICO",
         "f": []
     },
-    "image-workflow-app-icons": {
+    "app-icon-generator": {
         "n": "App Icon Generator",
         "f": []
     },
-    "image-workflow-cutout": {
+    "remove-background": {
         "n": "Remove Background",
         "f": []
     },
-    "image-workflow-upscale": {
+    "upscale-image": {
         "n": "Upscale Image 2×",
         "f": []
     },
-    "image-workflow-portrait-blur": {
+    "portrait-background-blur": {
         "n": "Portrait Background Blur",
         "f": [
             {
@@ -2279,7 +2279,7 @@
             }
         ]
     },
-    "image-workflow-ocr": {
+    "image-to-text": {
         "n": "Image to Text (OCR)",
         "f": [],
         "out": [
@@ -2287,7 +2287,7 @@
             "Markdown <name>.md"
         ]
     },
-    "image-workflow-remove-background": {
+    "remove-solid-background": {
         "n": "Remove Solid Background",
         "f": [
             {
@@ -2324,7 +2324,7 @@
             }
         ]
     },
-    "image-workflow-remove-white": {
+    "remove-white-background": {
         "n": "Remove White Background",
         "f": [
             {
@@ -2345,7 +2345,7 @@
             }
         ]
     },
-    "image-workflow-signature": {
+    "signature-extractor": {
         "n": "Signature Extractor",
         "f": [
             {
@@ -2364,7 +2364,7 @@
             }
         ]
     },
-    "image-workflow-green-screen": {
+    "green-screen-remover": {
         "n": "Green Screen Remover",
         "f": [
             {
@@ -2403,7 +2403,7 @@
             }
         ]
     },
-    "social-meme": {
+    "meme-generator": {
         "n": "Meme Generator",
         "f": [
             {
@@ -2486,7 +2486,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-caption-image": {
+    "add-caption-to-image": {
         "n": "Add Caption to Image",
         "f": [
             {
@@ -2573,7 +2573,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "image-workflow-add-text": {
+    "add-text-to-image": {
         "n": "Add Text to Image",
         "f": [
             {
@@ -2646,7 +2646,7 @@
             }
         ]
     },
-    "image-to-ascii": {
+    "image-to-ascii-art": {
         "n": "Image to ASCII Art",
         "f": [
             {
@@ -2694,7 +2694,7 @@
             "Text file (.txt)"
         ]
     },
-    "design-sprite-sheet": {
+    "sprite-sheet-generator": {
         "n": "Sprite Sheet Generator",
         "f": [
             {
@@ -2715,7 +2715,7 @@
             }
         ]
     },
-    "design-placeholder": {
+    "placeholder-image": {
         "n": "Placeholder Image Generator",
         "f": [
             {
@@ -2761,7 +2761,7 @@
             }
         ]
     },
-    "b64-from-file": {
+    "image-to-base64": {
         "n": "Image to Base64",
         "f": [
             {
@@ -2790,7 +2790,7 @@
             "base64.txt (Base64 or data URL text)"
         ]
     },
-    "image-batch": {
+    "batch-image-processor": {
         "n": "Batch Image Processor",
         "f": [
             {
@@ -2857,7 +2857,7 @@
             "processed-images.zip"
         ]
     },
-    "pdf-workflow-images-to-pdf": {
+    "images-to-pdf": {
         "n": "Images to PDF",
         "f": [
             {
@@ -2895,7 +2895,34 @@
             }
         ]
     },
-    "pdf-pages": {
+    "pdf-to-images": {
+        "n": "Reorder Pages",
+        "f": [
+            {
+                "key": "import",
+                "l": "Import — \"Import PDFs or images\" dialog, multiple",
+                "k": "button"
+            },
+            {
+                "key": "dpi",
+                "l": "Image resolution",
+                "k": "choice",
+                "i": "150 DPI",
+                "c": [
+                    "72 DPI",
+                    "150 DPI",
+                    "300 DPI"
+                ],
+                "when": "at least one page selected"
+            }
+        ],
+        "out": [
+            "PDF pages.pdf",
+            "ZIP split-pages.zip (one PDF per page)",
+            "PNG selected pages",
+            "JPG selected pages"
+        ]
+    }, "reorder-pdf-pages": {
         "n": "Reorder Pages",
         "f": [
             {
@@ -2923,11 +2950,11 @@
             "JPG selected pages"
         ]
     },
-    "image-workflow-extract-images": {
+    "extract-pdf-images": {
         "n": "Extract PDF Images",
         "f": []
     },
-    "design-svg-to-png": {
+    "svg-to-png": {
         "n": "SVG to PNG",
         "f": [
             {
@@ -2963,7 +2990,7 @@
             }
         ]
     },
-    "design-background": {
+    "background-generator": {
         "n": "Background Generator",
         "f": [
             {
@@ -3066,7 +3093,7 @@
             }
         ]
     },
-    "design-mesh-gradient": {
+    "mesh-gradient-generator": {
         "n": "Mesh Gradient Generator",
         "f": [
             {
@@ -3127,7 +3154,7 @@
             }
         ]
     },
-    "design-pattern": {
+    "pattern-generator": {
         "n": "Pattern Generator",
         "f": [
             {
@@ -3198,7 +3225,7 @@
             }
         ]
     },
-    "design-noise-texture": {
+    "noise-texture-generator": {
         "n": "Noise Texture Generator",
         "f": [
             {
@@ -3249,7 +3276,7 @@
             }
         ]
     },
-    "design-css-pattern": {
+    "css-pattern-generator": {
         "n": "CSS Pattern Generator",
         "f": [
             {
@@ -3304,11 +3331,11 @@
             }
         ]
     },
-    "image-workflow-gif-frames": {
+    "gif-frame-extractor": {
         "n": "GIF Frame Extractor",
         "f": []
     },
-    "image-workflow-webcam": {
+    "webcam-photo": {
         "n": "Webcam Photo",
         "f": [
             {
@@ -3331,7 +3358,7 @@
             }
         ]
     },
-    "image-edit": {
+    "edit-image": {
         "n": "Edit image",
         "f": [
             {
@@ -3426,7 +3453,7 @@
             "AVIF (quality 0.9)"
         ]
     },
-    "pdf-workflow-editor": {
+    "pdf-editor": {
         "n": "PDF Editor",
         "f": [
             {
@@ -3629,7 +3656,7 @@
             "ZIP edited-pdf-pages.zip (Split edited pages)"
         ]
     },
-    "pdf-workflow-studio": {
+    "pdf-studio": {
         "n": "PDF Studio",
         "f": [
             {
@@ -3832,7 +3859,7 @@
             "ZIP edited-pdf-pages.zip (Split edited pages)"
         ]
     },
-    "pdf-workflow-viewer": {
+    "pdf-viewer": {
         "n": "PDF Viewer",
         "f": [
             {
@@ -3858,7 +3885,7 @@
             }
         ]
     },
-    "pdf-workflow-compress": {
+    "compress-pdf": {
         "n": "Compress PDF",
         "f": [
             {
@@ -3906,7 +3933,7 @@
             }
         ]
     },
-    "pdf-workflow-rasterize": {
+    "rasterize-pdf": {
         "n": "Rasterize PDF",
         "f": [
             {
@@ -3938,7 +3965,7 @@
             }
         ]
     },
-    "pdf-workflow-grayscale": {
+    "pdf-to-black-and-white": {
         "n": "PDF to Black & White",
         "f": [
             {
@@ -3970,14 +3997,14 @@
             }
         ]
     },
-    "pdf-workflow-merge": {
+    "merge-pdf": {
         "n": "Merge PDF",
         "f": [],
         "out": [
             "PDF <first>-merge.pdf"
         ]
     },
-    "pdf-workflow-split": {
+    "split-pdf": {
         "n": "Split PDF",
         "f": [
             {
@@ -4007,7 +4034,7 @@
             }
         ]
     },
-    "pdf-workflow-extract-pages": {
+    "extract-pages": {
         "n": "Extract Pages",
         "f": [
             {
@@ -4017,7 +4044,7 @@
             }
         ]
     },
-    "pdf-workflow-delete-pages": {
+    "delete-pages": {
         "n": "Delete Pages",
         "f": [
             {
@@ -4027,7 +4054,7 @@
             }
         ]
     },
-    "pdf-workflow-duplicate-pages": {
+    "duplicate-pages": {
         "n": "Duplicate Pages",
         "f": [
             {
@@ -4037,14 +4064,14 @@
             }
         ]
     },
-    "pdf-workflow-reverse-pages": {
+    "reverse-pages": {
         "n": "Reverse Pages",
         "f": [],
         "out": [
             "PDF <name>-reverse-pages.pdf"
         ]
     },
-    "pdf-workflow-annotator": {
+    "pdf-annotator": {
         "n": "PDF Annotator",
         "f": [
             {
@@ -4134,7 +4161,7 @@
             "PDF (annotated)"
         ]
     },
-    "pdf-workflow-sign": {
+    "sign-pdf": {
         "n": "Sign PDF",
         "f": [
             {
@@ -4161,7 +4188,7 @@
             "TXT <name>.txt"
         ]
     },
-    "pdf-workflow-metadata-info": {
+    "pdf-metadata-viewer": {
         "n": "PDF Metadata",
         "f": [
             {
@@ -4176,14 +4203,14 @@
             }
         ]
     },
-    "pdf-metadata": {
+    "remove-pdf-metadata": {
         "n": "Remove PDF Metadata",
         "f": [],
         "out": [
             "PDF <name>-remove-metadata.pdf"
         ]
     },
-    "pdf-workflow-size-analyzer": {
+    "pdf-size-analyzer": {
         "n": "PDF Size Analyzer",
         "f": [],
         "out": [
@@ -4191,7 +4218,7 @@
             "JSON size-analyzer.json"
         ]
     },
-    "pdf-workflow-watermark": {
+    "add-watermark": {
         "n": "Add Watermark",
         "f": [
             {
@@ -4265,7 +4292,7 @@
             }
         ]
     },
-    "pdf-workflow-page-numbers": {
+    "add-page-numbers": {
         "n": "Add Page Numbers",
         "f": [
             {
@@ -4317,7 +4344,7 @@
             }
         ]
     },
-    "pdf-workflow-screenshot": {
+    "pdf-screenshot": {
         "n": "PDF Screenshot",
         "f": [
             {
@@ -4349,7 +4376,7 @@
             "PNG page-N-capture.png"
         ]
     },
-    "pdf-workflow-remove-range": {
+    "remove-pages-by-range": {
         "n": "Remove Pages by Range",
         "f": [
             {
@@ -4359,7 +4386,7 @@
             }
         ]
     },
-    "pdf-workflow-compare": {
+    "compare-pdfs": {
         "n": "Compare PDFs",
         "f": [
             {
@@ -4406,7 +4433,7 @@
             "CSV pdf-comparison.csv (Page, Changed pixels (%))"
         ]
     },
-    "pdf-redact": {
+    "redact-pdf": {
         "n": "Redact PDF (secure)",
         "f": [
             {
@@ -4471,7 +4498,7 @@
             "PDF <name>-redacted.pdf (pages flattened with black boxes)"
         ]
     },
-    "pdf-workflow-header-footer": {
+    "pdf-header-and-footer": {
         "n": "PDF Header & Footer",
         "f": [
             {
@@ -4507,7 +4534,7 @@
             }
         ]
     },
-    "pdf-workflow-add-date": {
+    "add-date-to-pdf": {
         "n": "Add Date to PDF",
         "f": [
             {
@@ -4550,7 +4577,7 @@
             }
         ]
     },
-    "pdf-workflow-bates": {
+    "bates-numbering": {
         "n": "Bates Numbering",
         "f": [
             {
@@ -4615,14 +4642,14 @@
             }
         ]
     },
-    "pdf-workflow-flatten-form": {
+    "flatten-pdf-form": {
         "n": "Flatten PDF Form",
         "f": [],
         "out": [
             "PDF <name>-flattened.pdf"
         ]
     },
-    "pdf-workflow-structure": {
+    "pdf-structure-inspector": {
         "n": "PDF Structure Inspector",
         "f": [],
         "out": [
@@ -4630,7 +4657,7 @@
             "JSON structure.json"
         ]
     },
-    "pdf-workflow-page-count": {
+    "pdf-page-counter": {
         "n": "PDF Page Counter",
         "f": [],
         "out": [
@@ -4638,7 +4665,7 @@
             "JSON page-count.json"
         ]
     },
-    "pdf-workflow-page-size": {
+    "pdf-page-size": {
         "n": "PDF Page Size & Orientation",
         "f": [],
         "out": [
@@ -4646,7 +4673,7 @@
             "JSON page-size.json"
         ]
     },
-    "pdf-workflow-version": {
+    "pdf-version-checker": {
         "n": "PDF Version Checker",
         "f": [],
         "out": [
@@ -4654,7 +4681,7 @@
             "JSON version.json"
         ]
     },
-    "pdf-workflow-fonts": {
+    "pdf-font-inspector": {
         "n": "PDF Font Inspector",
         "f": [],
         "out": [
@@ -4662,7 +4689,7 @@
             "JSON fonts.json"
         ]
     },
-    "pdf-workflow-attachments": {
+    "pdf-attachment-extractor": {
         "n": "PDF Attachment Extractor",
         "f": [],
         "out": [
@@ -4670,7 +4697,7 @@
             "Each file on its own"
         ]
     },
-    "pdf-workflow-color-spaces": {
+    "pdf-color-space-inspector": {
         "n": "PDF Color Space Inspector",
         "f": [],
         "out": [
@@ -4686,14 +4713,14 @@
             "Print / Save as PDF (browser print dialog)"
         ]
     },
-    "md-to-pdf": {
+    "markdown-to-pdf": {
         "n": "Markdown to PDF",
         "f": [],
         "out": [
             "Print / Save as PDF (browser print dialog, document.pdf)"
         ]
     },
-    "md-to-word": {
+    "markdown-to-word": {
         "n": "Markdown to Word",
         "f": [],
         "out": [
@@ -4701,14 +4728,14 @@
             "Print / Save as PDF (document.pdf)"
         ]
     },
-    "pdf-workflow-word-to-pdf": {
+    "word-to-pdf": {
         "n": "Word to PDF",
         "f": [],
         "out": [
             "PDF via browser print (document.pdf)"
         ]
     },
-    "pdf-workflow-excel-to-pdf": {
+    "excel-to-pdf": {
         "n": "Excel to PDF",
         "f": [
             {
@@ -4723,21 +4750,21 @@
             }
         ]
     },
-    "pdf-workflow-word-to-markdown": {
+    "word-to-markdown": {
         "n": "Word to Markdown",
         "f": [],
         "out": [
             "MD <name>.md"
         ]
     },
-    "pdf-workflow-powerpoint-to-pdf": {
+    "powerpoint-to-pdf": {
         "n": "PowerPoint to PDF",
         "f": [],
         "out": [
             "PDF via browser print (document.pdf)"
         ]
     },
-    "pdf-workflow-html-to-pdf": {
+    "html-to-pdf": {
         "n": "HTML to PDF",
         "f": [
             {
@@ -4751,7 +4778,7 @@
             "PDF via browser print (document.pdf)"
         ]
     },
-    "pdf-workflow-word-count": {
+    "pdf-word-counter": {
         "n": "PDF Word Counter",
         "f": [],
         "out": [
@@ -4759,21 +4786,21 @@
             "JSON word-count.json"
         ]
     },
-    "pdf-workflow-to-html": {
+    "pdf-to-html": {
         "n": "PDF to HTML",
         "f": [],
         "out": [
             "HTML pdf-text.html (one section per page)"
         ]
     },
-    "pdf-workflow-to-markdown": {
+    "pdf-to-markdown": {
         "n": "PDF to Markdown",
         "f": [],
         "out": [
             "MD <name>.md"
         ]
     },
-    "pdf-workflow-presentation": {
+    "pdf-presentation-mode": {
         "n": "PDF Presentation Mode",
         "f": [
             {
@@ -4788,7 +4815,7 @@
             }
         ]
     },
-    "pdf-workflow-to-webp": {
+    "pdf-to-webp": {
         "n": "PDF to WebP",
         "f": [
             {
@@ -4814,7 +4841,7 @@
             }
         ]
     },
-    "pdf-workflow-to-jpg": {
+    "pdf-to-jpg": {
         "n": "PDF to JPG",
         "f": [
             {
@@ -4840,7 +4867,7 @@
             }
         ]
     },
-    "pdf-workflow-to-png": {
+    "pdf-to-png": {
         "n": "PDF to PNG",
         "f": [
             {
@@ -4858,7 +4885,7 @@
             }
         ]
     },
-    "pdf-workflow-odd-even": {
+    "extract-odd-or-even-pages": {
         "n": "Extract Odd or Even Pages",
         "f": [
             {
@@ -4873,7 +4900,7 @@
             }
         ]
     },
-    "pdf-unlock": {
+    "unlock-pdf": {
         "n": "Unlock PDF",
         "f": [
             {
@@ -4886,7 +4913,7 @@
             "PDF <name>-unlock.pdf"
         ]
     },
-    "pdf-protect": {
+    "protect-pdf": {
         "n": "Protect PDF",
         "f": [
             {
@@ -4922,7 +4949,7 @@
             "PDF <name>-protect.pdf"
         ]
     },
-    "pdf-change-password": {
+    "change-pdf-password": {
         "n": "Change PDF Password",
         "f": [
             {
@@ -4963,7 +4990,7 @@
             "PDF <name>-change-password.pdf"
         ]
     },
-    "pdf-restrict": {
+    "restrict-pdf-permissions": {
         "n": "Restrict PDF Permissions",
         "f": [
             {
@@ -4994,7 +5021,7 @@
             "PDF <name>-restrict.pdf"
         ]
     },
-    "pdf-workflow-n-up": {
+    "n-up-pdf": {
         "n": "N-up PDF (Pages per Sheet)",
         "f": [
             {
@@ -5043,7 +5070,7 @@
             }
         ]
     },
-    "pdf-workflow-booklet": {
+    "pdf-booklet-maker": {
         "n": "PDF Booklet Maker",
         "f": [
             {
@@ -5079,7 +5106,7 @@
             }
         ]
     },
-    "pdf-workflow-crop": {
+    "crop-pdf": {
         "n": "Crop PDF",
         "f": [
             {
@@ -5135,7 +5162,7 @@
             }
         ]
     },
-    "pdf-workflow-resize": {
+    "resize-pdf-pages": {
         "n": "Resize PDF Pages",
         "f": [
             {
@@ -5178,7 +5205,7 @@
             }
         ]
     },
-    "pdf-workflow-margins": {
+    "add-margins-to-pdf": {
         "n": "Add Margins to PDF",
         "f": [
             {
@@ -5220,7 +5247,7 @@
             }
         ]
     },
-    "pdf-workflow-interleave": {
+    "merge-front-and-back-scans": {
         "n": "Merge Front & Back Scans",
         "f": [
             {
@@ -5235,7 +5262,7 @@
             }
         ]
     },
-    "latex-compile": {
+    "latex-editor": {
         "n": "LaTeX Editor",
         "f": [
             {
@@ -5468,7 +5495,7 @@
             }
         ]
     },
-    "format": {
+    "json-studio": {
         "n": "JSON Studio",
         "f": [
             {
@@ -5492,7 +5519,7 @@
             }
         ]
     },
-    "csv-analyze": {
+    "csv-analyzer": {
         "n": "CSV Analyzer",
         "f": [
             {
@@ -5515,7 +5542,7 @@
             }
         ]
     },
-    "csv-clean": {
+    "csv-cleaner": {
         "n": "CSV Cleaner",
         "f": [
             {
@@ -5660,7 +5687,7 @@
             }
         ]
     },
-    "csv-duplicates": {
+    "duplicate-row-finder": {
         "n": "Duplicate Row Finder",
         "f": [
             {
@@ -5696,7 +5723,7 @@
             }
         ]
     },
-    "csv-missing": {
+    "missing-value-analyzer": {
         "n": "Missing Value Analyzer",
         "f": [
             {
@@ -5719,7 +5746,7 @@
             }
         ]
     },
-    "csv-split": {
+    "csv-column-splitter": {
         "n": "CSV Column Splitter",
         "f": [
             {
@@ -5772,7 +5799,7 @@
             }
         ]
     },
-    "csv-merge": {
+    "csv-column-merger": {
         "n": "CSV Column Merger",
         "f": [
             {
@@ -5825,7 +5852,7 @@
             }
         ]
     },
-    "csv-sort-filter": {
+    "sort-and-filter-data": {
         "n": "Sort & Filter Data",
         "f": [
             {
@@ -5928,7 +5955,7 @@
             }
         ]
     },
-    "csv": {
+    "json-to-csv": {
         "n": "JSON to CSV",
         "f": [
             {
@@ -5939,7 +5966,7 @@
             }
         ]
     },
-    "validate": {
+    "json-validator": {
         "n": "JSON Validator",
         "f": [
             {
@@ -5950,7 +5977,7 @@
             }
         ]
     },
-    "tree": {
+    "json-viewer": {
         "n": "JSON Viewer",
         "f": [
             {
@@ -5972,7 +5999,7 @@
             }
         ]
     },
-    "schema": {
+    "json-schema-generator": {
         "n": "JSON Schema Generator",
         "f": [
             {
@@ -5987,7 +6014,7 @@
             }
         ]
     },
-    "compare": {
+    "json-diff": {
         "n": "JSON Diff",
         "f": [
             {
@@ -6021,7 +6048,7 @@
             }
         ]
     },
-    "csv-from-tsv": {
+    "tsv-to-csv": {
         "n": "TSV to CSV",
         "f": []
     },
@@ -6043,7 +6070,7 @@
             }
         ]
     },
-    "csv-format": {
+    "csv-delimiter-converter": {
         "n": "CSV Delimiter Converter",
         "f": [
             {
@@ -6089,7 +6116,7 @@
             }
         ]
     },
-    "csv-validate": {
+    "csv-validator": {
         "n": "CSV Validator",
         "f": [
             {
@@ -6113,7 +6140,7 @@
             }
         ]
     },
-    "stats-summary": {
+    "statistics-calculator": {
         "n": "Statistics Calculator",
         "f": [
             {
@@ -6124,7 +6151,7 @@
             }
         ]
     },
-    "stats-deviation": {
+    "standard-deviation": {
         "n": "Standard Deviation Calculator",
         "f": [
             {
@@ -6144,7 +6171,7 @@
             }
         ]
     },
-    "stats-percentile": {
+    "percentile-calculator": {
         "n": "Percentile Calculator",
         "f": [
             {
@@ -6190,7 +6217,7 @@
             }
         ]
     },
-    "minify": {
+    "json-minifier": {
         "n": "JSON Minifier",
         "f": [
             {
@@ -6237,7 +6264,7 @@
             }
         ]
     },
-    "escape": {
+    "json-escape": {
         "n": "JSON Escape",
         "f": [
             {
@@ -6248,7 +6275,7 @@
             }
         ]
     },
-    "unescape": {
+    "json-unescape": {
         "n": "JSON Unescape",
         "f": [
             {
@@ -6259,7 +6286,7 @@
             }
         ]
     },
-    "json-query": {
+    "jsonpath-tester": {
         "n": "JSONPath Tester",
         "f": [
             {
@@ -6270,7 +6297,7 @@
             }
         ]
     },
-    "typescript": {
+    "json-to-typescript": {
         "n": "JSON to TypeScript",
         "f": [
             {
@@ -6287,7 +6314,7 @@
             }
         ]
     },
-    "csv-to-sql": {
+    "csv-to-sql-insert": {
         "n": "CSV to SQL INSERT",
         "f": [
             {
@@ -6349,7 +6376,7 @@
             }
         ]
     },
-    "json-to-sql": {
+    "json-to-sql-insert": {
         "n": "JSON to SQL INSERT",
         "f": [
             {
@@ -6386,7 +6413,7 @@
             }
         ]
     },
-    "sample-generate": {
+    "mock-data-generator": {
         "n": "Mock Data Generator",
         "f": [
             {
@@ -6459,7 +6486,7 @@
             }
         ]
     },
-    "sample-mock-csv": {
+    "mock-csv-generator": {
         "n": "Mock CSV Generator",
         "f": [
             {
@@ -6492,7 +6519,7 @@
             }
         ]
     },
-    "db-diagram-edit": {
+    "db-diagram": {
         "n": "DB diagram",
         "f": [
             {
@@ -6547,7 +6574,7 @@
             }
         ]
     },
-    "csv-table": {
+    "csv-viewer": {
         "n": "CSV",
         "f": [
             {
@@ -6571,7 +6598,7 @@
             }
         ]
     },
-    "jq-run": {
+    "jq-playground": {
         "n": "jq playground",
         "f": [
             {
@@ -6594,7 +6621,7 @@
             }
         ]
     },
-    "toml-format": {
+    "toml-formatter": {
         "n": "TOML",
         "f": [
             {
@@ -6617,7 +6644,47 @@
             }
         ]
     },
-    "regex-test": {
+    "regex-tester": {
+        "n": "Regex Tester",
+        "f": [
+            {
+                "key": "pattern",
+                "l": "Pattern",
+                "k": "text"
+            },
+            {
+                "key": "literal",
+                "l": "Literal",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "deleteMatches",
+                "l": "Delete matches",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "flags",
+                "l": "Flags",
+                "k": "choice",
+                "i": "g",
+                "c": [
+                    "g",
+                    "i",
+                    "m",
+                    "s",
+                    "u",
+                    "y"
+                ]
+            },
+            {
+                "key": "replace",
+                "l": "Replace",
+                "k": "text"
+            }
+        ]
+    }, "find-and-replace": {
         "n": "Regex Tester",
         "f": [
             {
@@ -6658,7 +6725,7 @@
             }
         ]
     },
-    "developer-patterns": {
+    "regex-patterns": {
         "n": "Regex Patterns",
         "f": []
     },
@@ -6701,7 +6768,7 @@
             }
         ]
     },
-    "jwt-decode": {
+    "jwt-decoder": {
         "n": "JWT Decoder",
         "f": [
             {
@@ -6738,7 +6805,7 @@
             }
         ]
     },
-    "b64-encode": {
+    "base64-encoder": {
         "n": "Base64 Encoder",
         "f": [
             {
@@ -6749,11 +6816,11 @@
             }
         ]
     },
-    "b64-decode": {
+    "base64-decoder": {
         "n": "Base64 Decoder",
         "f": []
     },
-    "url-encode": {
+    "url-encoder": {
         "n": "URL Encoder",
         "f": [
             {
@@ -6768,11 +6835,11 @@
             }
         ]
     },
-    "url-decode": {
+    "url-decoder": {
         "n": "URL Decoder",
         "f": []
     },
-    "html-encode": {
+    "html-encoder": {
         "n": "HTML Encoder",
         "f": [
             {
@@ -6788,15 +6855,15 @@
             }
         ]
     },
-    "html-decode": {
+    "html-decoder": {
         "n": "HTML Decoder",
         "f": []
     },
-    "hash-generate": {
+    "hash-generator": {
         "n": "Hash Generator",
         "f": []
     },
-    "id-uuid": {
+    "uuid-generator": {
         "n": "UUID Generator",
         "f": [
             {
@@ -6820,7 +6887,7 @@
             }
         ]
     },
-    "id-nanoid": {
+    "nano-id-generator": {
         "n": "Nano ID Generator",
         "f": [
             {
@@ -6855,7 +6922,7 @@
             }
         ]
     },
-    "timestamp-convert": {
+    "timestamp-converter": {
         "n": "Timestamp Converter",
         "f": [
             {
@@ -6873,7 +6940,7 @@
             }
         ]
     },
-    "sql-format": {
+    "sql-formatter": {
         "n": "SQL Formatter",
         "f": [
             {
@@ -6923,7 +6990,7 @@
             }
         ]
     },
-    "sql-minify": {
+    "sql-minifier": {
         "n": "SQL Minifier",
         "f": [
             {
@@ -6953,7 +7020,7 @@
             }
         ]
     },
-    "yaml-format": {
+    "yaml-formatter": {
         "n": "YAML Formatter",
         "f": [
             {
@@ -6973,7 +7040,7 @@
             }
         ]
     },
-    "xml-format": {
+    "xml-formatter": {
         "n": "XML Formatter",
         "f": [
             {
@@ -6993,7 +7060,7 @@
             }
         ]
     },
-    "xml-validate": {
+    "xml-validator": {
         "n": "XML Validator",
         "f": [
             {
@@ -7004,7 +7071,7 @@
             }
         ]
     },
-    "cron-build": {
+    "cron-expression-helper": {
         "n": "Cron Expression Helper",
         "f": [
             {
@@ -7302,7 +7369,7 @@
             }
         ]
     },
-    "http-status-ref": {
+    "http-status-codes": {
         "n": "HTTP Status Codes",
         "f": [
             {
@@ -7321,7 +7388,7 @@
             }
         ]
     },
-    "mime-ref": {
+    "mime-type-lookup": {
         "n": "MIME Type Lookup",
         "f": [
             {
@@ -7342,18 +7409,18 @@
             }
         ]
     },
-    "ua-analyze": {
+    "user-agent-inspector": {
         "n": "User-Agent Inspector",
         "f": []
     },
-    "developer-browser": {
+    "browser-info": {
         "n": "Browser Info",
         "f": [],
         "out": [
             "browser.txt (Label: value lines)"
         ]
     },
-    "developer-keyboard": {
+    "keyboard-inspector": {
         "n": "Keyboard Inspector",
         "f": [
             {
@@ -7366,15 +7433,15 @@
             "keyboard.txt (Label: value lines)"
         ]
     },
-    "developer-hex-encode": {
+    "hex-encoder": {
         "n": "Hex Encoder",
         "f": []
     },
-    "developer-hex-decode": {
+    "hex-decoder": {
         "n": "Hex Decoder",
         "f": []
     },
-    "developer-binary": {
+    "text-to-binary": {
         "n": "Text ⇄ Binary",
         "f": [
             {
@@ -7389,7 +7456,7 @@
             }
         ]
     },
-    "developer-ascii": {
+    "text-to-ascii": {
         "n": "Text ⇄ ASCII Codes",
         "f": [
             {
@@ -7404,7 +7471,7 @@
             }
         ]
     },
-    "developer-octal": {
+    "text-to-octal": {
         "n": "Text ⇄ Octal",
         "f": [
             {
@@ -7419,7 +7486,7 @@
             }
         ]
     },
-    "developer-unicode-escape": {
+    "unicode-escape-converter": {
         "n": "Unicode Escape Converter",
         "f": [
             {
@@ -7434,7 +7501,7 @@
             }
         ]
     },
-    "developer-code-points": {
+    "text-to-code-points": {
         "n": "Text ⇄ Unicode Code Points",
         "f": [
             {
@@ -7449,7 +7516,7 @@
             }
         ]
     },
-    "developer-base32": {
+    "base32": {
         "n": "Base32 Encode / Decode",
         "f": [
             {
@@ -7464,11 +7531,11 @@
             }
         ]
     },
-    "developer-rot13": {
+    "rot13": {
         "n": "ROT13",
         "f": []
     },
-    "developer-morse": {
+    "morse-code-translator": {
         "n": "Morse Code Translator",
         "f": [
             {
@@ -7483,15 +7550,15 @@
             }
         ]
     },
-    "uni-inspect": {
+    "unicode-inspector": {
         "n": "Unicode Character Inspector",
         "f": []
     },
-    "developer-parse": {
+    "url-parser": {
         "n": "URL Parser",
         "f": []
     },
-    "social-url-cleaner": {
+    "url-cleaner": {
         "n": "URL Cleaner",
         "f": [
             {
@@ -7508,11 +7575,11 @@
             }
         ]
     },
-    "developer-clean-utm": {
+    "utm-cleaner": {
         "n": "UTM Cleaner",
         "f": []
     },
-    "developer-query-build": {
+    "query-string-builder": {
         "n": "Query String Builder",
         "f": [
             {
@@ -7527,11 +7594,11 @@
             }
         ]
     },
-    "developer-query-parse": {
+    "query-string-parser": {
         "n": "Query String Parser",
         "f": []
     },
-    "social-utm": {
+    "utm-link-builder": {
         "n": "UTM Link Builder",
         "f": [
             {
@@ -7571,7 +7638,7 @@
             }
         ]
     },
-    "api-request": {
+    "http-client": {
         "n": "HTTP Client",
         "f": [
             {
@@ -7644,7 +7711,7 @@
             }
         ]
     },
-    "curl-convert": {
+    "curl-converter": {
         "n": "cURL Converter",
         "f": [
             {
@@ -7673,7 +7740,7 @@
             }
         ]
     },
-    "developer-generate": {
+    "curl-generator": {
         "n": "cURL Generator",
         "f": [
             {
@@ -7708,7 +7775,7 @@
             }
         ]
     },
-    "developer-fetch": {
+    "fetch-code-generator": {
         "n": "fetch() Code Generator",
         "f": [
             {
@@ -7743,7 +7810,7 @@
             }
         ]
     },
-    "developer-axios": {
+    "axios-code-generator": {
         "n": "Axios Code Generator",
         "f": [
             {
@@ -7778,7 +7845,7 @@
             }
         ]
     },
-    "developer-httpie": {
+    "httpie-command-generator": {
         "n": "HTTPie Command Generator",
         "f": [
             {
@@ -7813,15 +7880,15 @@
             }
         ]
     },
-    "developer-reference": {
+    "http-headers-reference": {
         "n": "HTTP Headers Reference",
         "f": []
     },
-    "developer-git-reference": {
+    "git-command-reference": {
         "n": "Git Command Reference",
         "f": []
     },
-    "ascii-ref": {
+    "ascii-table": {
         "n": "ASCII Table",
         "f": [
             {
@@ -7838,7 +7905,7 @@
             }
         ]
     },
-    "gitignore-generate": {
+    "gitignore-generator": {
         "n": "Gitignore Generator",
         "f": [
             {
@@ -7849,7 +7916,7 @@
             }
         ]
     },
-    "developer-conventional-commit": {
+    "conventional-commit": {
         "n": "Conventional Commit Builder",
         "f": [
             {
@@ -7898,7 +7965,7 @@
             }
         ]
     },
-    "git-branch-name": {
+    "git-branch-name-generator": {
         "n": "Git Branch Name Generator",
         "f": [
             {
@@ -7932,7 +7999,7 @@
             }
         ]
     },
-    "semver-check": {
+    "semver-calculator": {
         "n": "SemVer Calculator",
         "f": [
             {
@@ -7969,7 +8036,7 @@
             }
         ]
     },
-    "developer-github-url": {
+    "github-url-parser": {
         "n": "GitHub URL Parser",
         "f": [
             {
@@ -7979,7 +8046,7 @@
             }
         ]
     },
-    "developer-insert": {
+    "sql-insert-generator": {
         "n": "SQL INSERT Generator",
         "f": [
             {
@@ -8030,7 +8097,7 @@
             }
         ]
     },
-    "developer-in-clause": {
+    "sql-in-clause-generator": {
         "n": "SQL IN Clause Generator",
         "f": [
             {
@@ -8079,7 +8146,7 @@
             }
         ]
     },
-    "developer-mock-json": {
+    "mock-json-generator": {
         "n": "Mock JSON Generator",
         "f": [
             {
@@ -8100,7 +8167,7 @@
             }
         ]
     },
-    "html-format": {
+    "html-formatter": {
         "n": "HTML Formatter",
         "f": [
             {
@@ -8120,7 +8187,7 @@
             }
         ]
     },
-    "html-minify": {
+    "html-minifier": {
         "n": "HTML Minifier",
         "f": [
             {
@@ -8131,7 +8198,7 @@
             }
         ]
     },
-    "css-format": {
+    "css-formatter": {
         "n": "CSS Formatter",
         "f": [
             {
@@ -8151,7 +8218,7 @@
             }
         ]
     },
-    "css-minify": {
+    "css-minifier": {
         "n": "CSS Minifier",
         "f": [
             {
@@ -8162,7 +8229,7 @@
             }
         ]
     },
-    "web-live": {
+    "html-css-js-playground": {
         "n": "HTML / CSS / JS Playground",
         "f": [
             {
@@ -8193,7 +8260,7 @@
             "Markdown / HTML page / PDF / Word / image via DownloadAction text formats"
         ]
     },
-    "web-run-js": {
+    "javascript-playground": {
         "n": "JavaScript Playground",
         "f": [],
         "out": [
@@ -8215,7 +8282,7 @@
             }
         ]
     },
-    "developer-split": {
+    "regex-splitter": {
         "n": "Regex Splitter",
         "f": [
             {
@@ -8232,7 +8299,7 @@
             }
         ]
     },
-    "developer-extract": {
+    "regex-match-extractor": {
         "n": "Regex Match Extractor",
         "f": [
             {
@@ -8255,7 +8322,7 @@
             }
         ]
     },
-    "jwt-sign": {
+    "jwt-generator": {
         "n": "JWT Generator / Signer",
         "f": [
             {
@@ -8306,7 +8373,7 @@
             }
         ]
     },
-    "ip-cidr": {
+    "subnet-calculator": {
         "n": "Subnet / CIDR Calculator",
         "f": [
             {
@@ -8317,7 +8384,7 @@
             }
         ]
     },
-    "developer-split-subnet": {
+    "subnet-splitter": {
         "n": "Subnet Splitter",
         "f": [
             {
@@ -8336,7 +8403,7 @@
             }
         ]
     },
-    "developer-range-to-cidr": {
+    "ip-range-to-cidr": {
         "n": "IP Range to CIDR",
         "f": [
             {
@@ -8347,7 +8414,7 @@
             }
         ]
     },
-    "developer-convert": {
+    "ip-address-converter": {
         "n": "IP Address Converter",
         "f": [
             {
@@ -8358,7 +8425,7 @@
             }
         ]
     },
-    "chmod-calc": {
+    "chmod-calculator": {
         "n": "chmod Calculator",
         "f": [
             {
@@ -8389,7 +8456,7 @@
             }
         ]
     },
-    "design-code-image": {
+    "code-to-image": {
         "n": "Code to Image",
         "f": [
             {
@@ -8437,55 +8504,55 @@
             "SVG <name>.svg"
         ]
     },
-    "text-camel-case": {
+    "camel-case": {
         "n": "camelCase",
         "f": []
     },
-    "text-pascal-case": {
+    "pascal-case": {
         "n": "PascalCase",
         "f": []
     },
-    "text-snake-case": {
+    "snake-case": {
         "n": "snake_case",
         "f": []
     },
-    "text-kebab-case": {
+    "kebab-case": {
         "n": "kebab-case",
         "f": []
     },
-    "text-slug": {
+    "slug-generator": {
         "n": "Slug Generator",
         "f": []
     },
-    "text-whitespace": {
+    "whitespace-visualizer": {
         "n": "Whitespace Visualizer",
         "f": []
     },
-    "text-constant-case": {
+    "constant-case": {
         "n": "CONSTANT_CASE",
         "f": []
     },
-    "text-dot-case": {
+    "dot-case": {
         "n": "dot.case",
         "f": []
     },
-    "text-path-case": {
+    "path-case": {
         "n": "path/case",
         "f": []
     },
-    "text-lowercase": {
+    "lowercase": {
         "n": "lowercase",
         "f": []
     },
-    "text-uppercase": {
+    "uppercase": {
         "n": "UPPERCASE",
         "f": []
     },
-    "text-title-case": {
+    "title-case": {
         "n": "Title Case",
         "f": []
     },
-    "text-sentence-case": {
+    "sentence-case": {
         "n": "Sentence case",
         "f": []
     },
@@ -8513,7 +8580,7 @@
             }
         ]
     },
-    "design-contrast": {
+    "contrast-checker": {
         "n": "Contrast Checker",
         "f": [
             {
@@ -8548,7 +8615,7 @@
             }
         ]
     },
-    "design-clamp": {
+    "css-clamp-generator": {
         "n": "CSS clamp() Generator",
         "f": [
             {
@@ -8593,7 +8660,7 @@
             }
         ]
     },
-    "file-hex": {
+    "hex-viewer": {
         "n": "Hex Viewer",
         "f": [
             {
@@ -8641,7 +8708,7 @@
             "hex-page.txt (current 256-byte page)"
         ]
     },
-    "css-unit-convert": {
+    "px-to-rem": {
         "n": "px ⇄ rem / em Converter",
         "f": [
             {
@@ -8690,7 +8757,7 @@
             }
         ]
     },
-    "design-grid": {
+    "8px-grid-calculator": {
         "n": "8px Grid Calculator",
         "f": [
             {
@@ -8719,7 +8786,7 @@
             }
         ]
     },
-    "design-golden-ratio": {
+    "golden-ratio-calculator": {
         "n": "Golden Ratio Calculator",
         "f": [
             {
@@ -8740,7 +8807,7 @@
             }
         ]
     },
-    "number-base-convert": {
+    "number-base-converter": {
         "n": "Number Base Converter",
         "f": [
             {
@@ -8784,7 +8851,7 @@
             }
         ]
     },
-    "random-string": {
+    "random-string-generator": {
         "n": "Random String Generator",
         "f": [
             {
@@ -8803,7 +8870,7 @@
             }
         ]
     },
-    "random-key": {
+    "secret-key-generator": {
         "n": "Secret Key Generator",
         "f": [
             {
@@ -8828,7 +8895,7 @@
             }
         ]
     },
-    "hash-file": {
+    "file-checksum": {
         "n": "File Hash / Checksum",
         "f": [
             {
@@ -8860,7 +8927,7 @@
             "checksum.txt"
         ]
     },
-    "totp-code": {
+    "totp-generator": {
         "n": "2FA Code Generator (TOTP)",
         "f": [
             {
@@ -8900,7 +8967,7 @@
             }
         ]
     },
-    "keys-generate": {
+    "key-pair-generator": {
         "n": "Key Pair Generator",
         "f": [
             {
@@ -8917,7 +8984,7 @@
             }
         ]
     },
-    "ssh-generate": {
+    "ssh-key-generator": {
         "n": "SSH Key Generator",
         "f": [
             {
@@ -8948,7 +9015,7 @@
             }
         ]
     },
-    "rsa-generate": {
+    "rsa-key-generator": {
         "n": "RSA Key Generator",
         "f": [
             {
@@ -8974,7 +9041,7 @@
             }
         ]
     },
-    "social-open-graph": {
+    "open-graph-image": {
         "n": "Open Graph Image (1200×630)",
         "f": [
             {
@@ -9147,7 +9214,7 @@
             "open-graph.webp"
         ]
     },
-    "env-check": {
+    "env-files": {
         "n": ".env files",
         "f": [
             {
@@ -9158,7 +9225,7 @@
             }
         ]
     },
-    "uni-lookup": {
+    "unicode-lookup": {
         "n": "Unicode",
         "f": [
             {
@@ -9181,7 +9248,7 @@
             }
         ]
     },
-    "har-view": {
+    "har-viewer": {
         "n": "HAR viewer",
         "f": [
             {
@@ -9199,7 +9266,7 @@
             "timing-only.har (plus report text formats via ReportDownload)"
         ]
     },
-    "ws-test": {
+    "websocket-tester": {
         "n": "WebSocket tester",
         "f": [
             {
@@ -9222,7 +9289,7 @@
         "n": "Webhook inbox",
         "f": []
     },
-    "cors-check": {
+    "cors-checker": {
         "n": "CORS checker",
         "f": [
             {
@@ -9294,7 +9361,7 @@
             }
         ]
     },
-    "ip-analyze": {
+    "ip-tools": {
         "n": "IP tools",
         "f": [
             {
@@ -9305,11 +9372,11 @@
             }
         ]
     },
-    "headers-parse": {
+    "http-headers": {
         "n": "HTTP headers",
         "f": []
     },
-    "stun-check": {
+    "stun-turn-tester": {
         "n": "STUN / TURN",
         "f": [
             {
@@ -9322,7 +9389,7 @@
             "stun-check.txt (report text formats)"
         ]
     },
-    "rss-analyze": {
+    "rss-feed-viewer": {
         "n": "RSS",
         "f": [
             {
@@ -9333,7 +9400,7 @@
             }
         ]
     },
-    "ssl-check": {
+    "ssl-tls-checker": {
         "n": "SSL/TLS checker",
         "f": [
             {
@@ -9363,7 +9430,7 @@
             }
         ]
     },
-    "og-preview": {
+    "link-preview": {
         "n": "Link preview (Open Graph)",
         "f": [
             {
@@ -9374,7 +9441,7 @@
             }
         ]
     },
-    "html-head-generate": {
+    "html-head-generator": {
         "n": "HTML head generator",
         "f": [
             {
@@ -9427,7 +9494,7 @@
             }
         ]
     },
-    "robots-check": {
+    "robots-txt-checker": {
         "n": "robots.txt & sitemap checker",
         "f": [
             {
@@ -9457,7 +9524,7 @@
             }
         ]
     },
-    "web-playground": {
+    "code-playground": {
         "n": "Code Playground",
         "f": [
             {
@@ -9472,7 +9539,7 @@
             "Markdown / HTML page / PDF / Word / image via DownloadAction text formats"
         ]
     },
-    "js-format": {
+    "javascript-formatter": {
         "n": "JavaScript",
         "f": [
             {
@@ -9492,7 +9559,7 @@
             }
         ]
     },
-    "msgpack-decode": {
+    "msgpack-cbor-protobuf": {
         "n": "MessagePack, CBOR & Protobuf",
         "f": [
             {
@@ -9508,11 +9575,11 @@
             }
         ]
     },
-    "docker-to-compose": {
+    "docker-run-to-compose": {
         "n": "Docker run ↔ Compose",
         "f": []
     },
-    "graphql-format": {
+    "graphql-formatter": {
         "n": "GraphQL",
         "f": [
             {
@@ -9526,7 +9593,7 @@
             }
         ]
     },
-    "content-type-ref": {
+    "content-types": {
         "n": "Content types",
         "f": [
             {
@@ -9554,7 +9621,7 @@
             }
         ]
     },
-    "mail-read": {
+    "email-reader": {
         "n": "Email reader",
         "f": [
             {
@@ -9581,11 +9648,11 @@
             "attachments as original files"
         ]
     },
-    "mail-analyze": {
+    "email-header-analyzer": {
         "n": "Email header analyzer",
         "f": []
     },
-    "temp-email-check": {
+    "temp-email-checker": {
         "n": "Temp email checker",
         "f": [
             {
@@ -9595,7 +9662,7 @@
             }
         ]
     },
-    "free-email-check": {
+    "free-email-checker": {
         "n": "Free email checker",
         "f": [
             {
@@ -9605,15 +9672,15 @@
             }
         ]
     },
-    "spam-check": {
+    "spam-words": {
         "n": "Spam words",
         "f": []
     },
-    "md-preview": {
+    "markdown-editor": {
         "n": "Markdown Editor",
         "f": []
     },
-    "text-clean": {
+    "text-cleaner": {
         "n": "Text Cleaner",
         "f": [
             {
@@ -9634,7 +9701,7 @@
             }
         ]
     },
-    "text-analyze": {
+    "text-analyzer": {
         "n": "Text Analyzer",
         "f": [
             {
@@ -9655,7 +9722,7 @@
             }
         ]
     },
-    "text-meaning-group": {
+    "group-lines-by-meaning": {
         "n": "Group Lines by Meaning",
         "f": [
             {
@@ -9679,7 +9746,7 @@
             "meaning-group.txt (report text formats)"
         ]
     },
-    "text-meaning-similar": {
+    "find-similar-lines": {
         "n": "Find Similar Lines",
         "f": [
             {
@@ -9703,7 +9770,7 @@
             "meaning-similar.txt (report text formats)"
         ]
     },
-    "text-meaning-phrases": {
+    "key-phrase-extractor": {
         "n": "Key Phrase Extractor",
         "f": [
             {
@@ -9727,7 +9794,7 @@
             "meaning-phrases.txt (report text formats)"
         ]
     },
-    "text-translate": {
+    "translator": {
         "n": "Translator",
         "f": [
             {
@@ -9834,15 +9901,15 @@
             "translation.txt (report text formats)"
         ]
     },
-    "text-word-count": {
+    "word-counter": {
         "n": "Word Counter",
         "f": []
     },
-    "text-character-count": {
+    "character-counter": {
         "n": "Character Counter",
         "f": []
     },
-    "text-reading-time": {
+    "reading-time": {
         "n": "Reading Time",
         "f": [
             {
@@ -9863,11 +9930,11 @@
             }
         ]
     },
-    "text-duplicate-lines": {
+    "remove-duplicate-lines": {
         "n": "Remove Duplicate Lines",
         "f": []
     },
-    "text-sort-lines": {
+    "sort-lines": {
         "n": "Sort Lines",
         "f": [
             {
@@ -9889,31 +9956,31 @@
             }
         ]
     },
-    "text-reverse-lines": {
+    "reverse-lines": {
         "n": "Reverse Lines",
         "f": []
     },
-    "text-empty-lines": {
+    "remove-empty-lines": {
         "n": "Remove Empty Lines",
         "f": []
     },
-    "text-extract-urls": {
+    "extract-urls": {
         "n": "Extract URLs",
         "f": []
     },
-    "text-extract-emails": {
+    "extract-emails": {
         "n": "Extract Emails",
         "f": []
     },
-    "text-extract-hashtags": {
+    "extract-hashtags": {
         "n": "Extract Hashtags",
         "f": []
     },
-    "text-extract-mentions": {
+    "extract-mentions": {
         "n": "Extract Mentions",
         "f": []
     },
-    "text-case": {
+    "case-converter": {
         "n": "Case Converter",
         "f": [
             {
@@ -9939,7 +10006,7 @@
             }
         ]
     },
-    "lorem-generate": {
+    "lorem-ipsum": {
         "n": "Lorem Ipsum",
         "f": [
             {
@@ -9989,35 +10056,35 @@
             }
         ]
     },
-    "text-add-line-numbers": {
+    "line-numbers": {
         "n": "Line Numbers",
         "f": []
     },
-    "md-to-html": {
+    "markdown-to-html": {
         "n": "Markdown to HTML",
         "f": []
     },
-    "md-from-html": {
+    "html-to-markdown": {
         "n": "HTML to Markdown",
         "f": []
     },
-    "md-toc": {
+    "markdown-toc-generator": {
         "n": "Markdown TOC Generator",
         "f": []
     },
-    "md-links": {
+    "markdown-link-extractor": {
         "n": "Markdown Link Extractor",
         "f": []
     },
-    "md-format": {
+    "markdown-formatter": {
         "n": "Markdown Formatter",
         "f": []
     },
-    "text-duplicate-words": {
+    "duplicate-word-finder": {
         "n": "Duplicate Word Finder",
         "f": []
     },
-    "text-repeated-phrases": {
+    "repeated-phrase-finder": {
         "n": "Repeated Phrase Finder",
         "f": [
             {
@@ -10030,7 +10097,7 @@
             }
         ]
     },
-    "text-shuffle-lines": {
+    "shuffle-lines": {
         "n": "Shuffle Lines",
         "f": [
             {
@@ -10043,43 +10110,43 @@
             }
         ]
     },
-    "text-trim-whitespace": {
+    "trim-whitespace": {
         "n": "Trim Whitespace",
         "f": []
     },
-    "text-extra-spaces": {
+    "remove-extra-spaces": {
         "n": "Remove Extra Spaces",
         "f": []
     },
-    "text-strip-tags": {
+    "strip-html-tags": {
         "n": "Strip HTML Tags",
         "f": []
     },
-    "text-straight-quotes": {
+    "smart-quotes-to-straight": {
         "n": "Smart Quotes to Straight",
         "f": []
     },
-    "text-extract-numbers": {
+    "extract-numbers": {
         "n": "Extract Numbers",
         "f": []
     },
-    "text-extract-phones": {
+    "extract-phone-numbers": {
         "n": "Extract Phone Numbers",
         "f": []
     },
-    "text-sentence-count": {
+    "sentence-counter": {
         "n": "Sentence Counter",
         "f": []
     },
-    "text-paragraph-count": {
+    "paragraph-counter": {
         "n": "Paragraph Counter",
         "f": []
     },
-    "text-line-count": {
+    "line-counter": {
         "n": "Line Counter",
         "f": []
     },
-    "md-compare": {
+    "markdown-diff": {
         "n": "Markdown Diff",
         "f": [
             {
@@ -10113,7 +10180,7 @@
             }
         ]
     },
-    "fancy-generate": {
+    "fancy-text-generator": {
         "n": "Fancy Text Generator",
         "f": [
             {
@@ -10134,11 +10201,11 @@
             }
         ]
     },
-    "fancy-decode": {
+    "fancy-text-to-plain-text": {
         "n": "Fancy Text to Plain Text",
         "f": []
     },
-    "redact-text": {
+    "text-redactor": {
         "n": "Text Redactor",
         "f": [
             {
@@ -10165,7 +10232,7 @@
             }
         ]
     },
-    "aes-encrypt": {
+    "encrypt-text": {
         "n": "Encrypt Text",
         "f": [
             {
@@ -10187,7 +10254,7 @@
             }
         ]
     },
-    "aes-decrypt": {
+    "decrypt-text": {
         "n": "Decrypt Text",
         "f": [
             {
@@ -10197,7 +10264,7 @@
             }
         ]
     },
-    "emoji-browse": {
+    "emoji": {
         "n": "Emoji",
         "f": [
             {
@@ -10234,7 +10301,7 @@
             }
         ]
     },
-    "leet-encode": {
+    "leet-text": {
         "n": "Leet text",
         "f": [
             {
@@ -10251,7 +10318,7 @@
             }
         ]
     },
-    "art-generate": {
+    "text-art": {
         "n": "Text art",
         "f": [
             {
@@ -10269,7 +10336,7 @@
             }
         ]
     },
-    "token-count": {
+    "token-counter": {
         "n": "Token counter",
         "f": [
             {
@@ -10290,7 +10357,7 @@
             }
         ]
     },
-    "color-palette": {
+    "palette-generator": {
         "n": "Palette Generator",
         "f": [
             {
@@ -10317,7 +10384,7 @@
             }
         ]
     },
-    "design-gradient": {
+    "gradient-generator": {
         "n": "Gradient Generator",
         "f": [
             {
@@ -10383,7 +10450,7 @@
             }
         ]
     },
-    "design-shadow": {
+    "shadow-generator": {
         "n": "Shadow Generator",
         "f": [
             {
@@ -10452,7 +10519,7 @@
             }
         ]
     },
-    "design-border-radius": {
+    "border-radius": {
         "n": "Border Radius",
         "f": [
             {
@@ -10505,7 +10572,7 @@
             }
         ]
     },
-    "design-type-scale": {
+    "type-scale": {
         "n": "Type Scale",
         "f": [
             {
@@ -10548,7 +10615,7 @@
             }
         ]
     },
-    "design-font-pairing": {
+    "font-pairing": {
         "n": "Font Pairing",
         "f": [
             {
@@ -10615,7 +10682,7 @@
             }
         ]
     },
-    "design-font-preview": {
+    "font-preview": {
         "n": "Font Preview",
         "f": [
             {
@@ -10646,7 +10713,7 @@
             }
         ]
     },
-    "design-bangla-fonts": {
+    "bangla-fonts": {
         "n": "Bangla Fonts",
         "f": [
             {
@@ -10697,7 +10764,7 @@
             }
         ]
     },
-    "svg-preview": {
+    "svg-viewer": {
         "n": "SVG Viewer",
         "f": [
             {
@@ -10729,7 +10796,7 @@
             "PNG image (2× size, at least 512 px wide)"
         ]
     },
-    "svg-optimize": {
+    "svg-optimizer": {
         "n": "SVG Optimizer",
         "f": [
             {
@@ -10809,7 +10876,7 @@
             "optimized.svg"
         ]
     },
-    "design-svg-inspector": {
+    "svg-inspector": {
         "n": "SVG Inspector",
         "f": [
             {
@@ -10819,7 +10886,7 @@
             }
         ]
     },
-    "design-spacing": {
+    "spacing-calculator": {
         "n": "Spacing Calculator",
         "f": [
             {
@@ -10866,7 +10933,7 @@
             }
         ]
     },
-    "design-text-shadow": {
+    "text-shadow-generator": {
         "n": "Text Shadow Generator",
         "f": [
             {
@@ -10948,7 +11015,7 @@
             }
         ]
     },
-    "design-glassmorphism": {
+    "glassmorphism-generator": {
         "n": "Glassmorphism Generator",
         "f": [
             {
@@ -11003,7 +11070,7 @@
             }
         ]
     },
-    "design-neumorphism": {
+    "neumorphism-generator": {
         "n": "Neumorphism Generator",
         "f": [
             {
@@ -11058,7 +11125,7 @@
             }
         ]
     },
-    "design-neo-brutalism": {
+    "neo-brutalism-generator": {
         "n": "Neo-Brutalism Generator",
         "f": [
             {
@@ -11105,7 +11172,7 @@
             }
         ]
     },
-    "design-button": {
+    "css-button-generator": {
         "n": "CSS Button Generator",
         "f": [
             {
@@ -11164,7 +11231,7 @@
             }
         ]
     },
-    "design-blob": {
+    "css-blob-generator": {
         "n": "CSS Blob Generator",
         "f": [
             {
@@ -11239,7 +11306,7 @@
             }
         ]
     },
-    "design-css-noise": {
+    "css-noise-generator": {
         "n": "CSS Noise Generator",
         "f": [
             {
@@ -11274,7 +11341,7 @@
             }
         ]
     },
-    "design-responsive-font": {
+    "responsive-font-calculator": {
         "n": "Responsive Font Calculator",
         "f": [
             {
@@ -11333,7 +11400,7 @@
             }
         ]
     },
-    "design-aspect-ratio": {
+    "aspect-ratio-calculator": {
         "n": "Aspect Ratio Calculator",
         "f": [
             {
@@ -11372,7 +11439,7 @@
             }
         ]
     },
-    "design-dpi": {
+    "dpi-and-print-size": {
         "n": "DPI & Print Size",
         "f": [
             {
@@ -11443,7 +11510,7 @@
             }
         ]
     },
-    "mermaid-render": {
+    "mermaid-renderer": {
         "n": "Mermaid renderer",
         "f": [
             {
@@ -11474,7 +11541,7 @@
             }
         ]
     },
-    "inspect-file": {
+    "file-inspector": {
         "n": "File Inspector",
         "f": [
             {
@@ -11487,7 +11554,7 @@
             "file-report.txt"
         ]
     },
-    "zip-extract": {
+    "zip-extractor": {
         "n": "ZIP Extractor",
         "f": [
             {
@@ -11521,7 +11588,7 @@
             "several entries: <zip name>-selected.zip (max 160 MB uncompressed per extract)"
         ]
     },
-    "zip-create": {
+    "zip-creator": {
         "n": "ZIP Creator",
         "f": [
             {
@@ -11559,7 +11626,7 @@
             "<archive name>.zip"
         ]
     },
-    "file-type": {
+    "file-type-detector": {
         "n": "File Type Detector",
         "f": [
             {
@@ -11572,7 +11639,7 @@
             "file-report.txt"
         ]
     },
-    "file-sizes": {
+    "file-size-analyzer": {
         "n": "File Size Analyzer",
         "f": [
             {
@@ -11596,7 +11663,7 @@
             "file-report.txt"
         ]
     },
-    "file-rename": {
+    "batch-rename": {
         "n": "Batch Rename",
         "f": [
             {
@@ -11669,7 +11736,7 @@
             "renamed-files.zip"
         ]
     },
-    "file-duplicates": {
+    "duplicate-file-finder": {
         "n": "Duplicate File Finder",
         "f": [
             {
@@ -11711,7 +11778,7 @@
             "file-report.txt"
         ]
     },
-    "file-folder": {
+    "folder-overview": {
         "n": "Folder Overview",
         "f": [
             {
@@ -11735,7 +11802,7 @@
             "file-report.txt"
         ]
     },
-    "zip-browse": {
+    "archive-browser": {
         "n": "Archive Browser",
         "f": [
             {
@@ -11754,7 +11821,7 @@
             "zip-entries.tsv (Path, Bytes, Compressed bytes)"
         ]
     },
-    "aes-file-encrypt": {
+    "encrypt-file": {
         "n": "Encrypt File",
         "f": [
             {
@@ -11773,7 +11840,7 @@
             "<name>.enc (AES-256-GCM)"
         ]
     },
-    "aes-file-decrypt": {
+    "decrypt-file": {
         "n": "Decrypt File",
         "f": [
             {
@@ -11792,7 +11859,7 @@
             "original file (name without .enc, or 'decrypted-<name>')"
         ]
     },
-    "utility-scientific": {
+    "scientific-calculator": {
         "n": "Scientific Calculator Pro",
         "f": [
             {
@@ -11830,7 +11897,7 @@
             }
         ]
     },
-    "utility-measure": {
+    "unit-converter": {
         "n": "Unit Converter",
         "f": [
             {
@@ -11983,7 +12050,7 @@
             }
         ]
     },
-    "utility-length": {
+    "length-converter": {
         "n": "Length Converter",
         "f": [
             {
@@ -12030,7 +12097,7 @@
             }
         ]
     },
-    "utility-weight": {
+    "weight-converter": {
         "n": "Weight Converter",
         "f": [
             {
@@ -12075,7 +12142,7 @@
             }
         ]
     },
-    "utility-temperature": {
+    "temperature-converter": {
         "n": "Temperature Converter",
         "f": [
             {
@@ -12110,7 +12177,7 @@
             }
         ]
     },
-    "utility-speed": {
+    "speed-converter": {
         "n": "Speed Converter",
         "f": [
             {
@@ -12149,7 +12216,7 @@
             }
         ]
     },
-    "utility-area": {
+    "area-converter": {
         "n": "Area Converter",
         "f": [
             {
@@ -12196,7 +12263,7 @@
             }
         ]
     },
-    "utility-volume": {
+    "volume-converter": {
         "n": "Volume Converter",
         "f": [
             {
@@ -12245,7 +12312,7 @@
             }
         ]
     },
-    "unit-data": {
+    "bytes-converter": {
         "n": "Bytes Converter",
         "f": [
             {
@@ -12287,7 +12354,7 @@
             }
         ]
     },
-    "utility-percentage": {
+    "percentage-calculator": {
         "n": "Percentage Calculator",
         "f": [
             {
@@ -12320,7 +12387,7 @@
             }
         ]
     },
-    "utility-percent-change": {
+    "percentage-change": {
         "n": "Percentage Change",
         "f": [
             {
@@ -12341,7 +12408,7 @@
             }
         ]
     },
-    "utility-ratio": {
+    "ratio-calculator": {
         "n": "Ratio Calculator",
         "f": [
             {
@@ -12367,7 +12434,7 @@
             }
         ]
     },
-    "utility-compound": {
+    "compound-interest": {
         "n": "Compound Interest",
         "f": [
             {
@@ -12416,7 +12483,7 @@
             }
         ]
     },
-    "utility-cagr": {
+    "cagr-calculator": {
         "n": "CAGR Calculator",
         "f": [
             {
@@ -12445,7 +12512,7 @@
             }
         ]
     },
-    "utility-loan": {
+    "loan-calculator": {
         "n": "Loan Calculator",
         "f": [
             {
@@ -12474,7 +12541,7 @@
             }
         ]
     },
-    "utility-emi": {
+    "emi-calculator": {
         "n": "EMI Calculator",
         "f": [
             {
@@ -12503,7 +12570,7 @@
             }
         ]
     },
-    "utility-discount": {
+    "discount-calculator": {
         "n": "Discount Calculator",
         "f": [
             {
@@ -12532,7 +12599,7 @@
             }
         ]
     },
-    "utility-tip": {
+    "tip-calculator": {
         "n": "Tip Calculator",
         "f": [
             {
@@ -12561,7 +12628,7 @@
             }
         ]
     },
-    "utility-time-calculator": {
+    "time-calculator": {
         "n": "Time Calculator",
         "f": [
             {
@@ -12590,7 +12657,7 @@
             }
         ]
     },
-    "timestamp-diff": {
+    "date-difference": {
         "n": "Date Difference",
         "f": [
             {
@@ -12619,7 +12686,7 @@
             }
         ]
     },
-    "unit-timezone": {
+    "time-zone-converter": {
         "n": "Time Zone Converter",
         "f": [
             {
@@ -12642,7 +12709,7 @@
             }
         ]
     },
-    "utility-resolution": {
+    "resolution-calculator": {
         "n": "Resolution Calculator",
         "f": [
             {
@@ -12671,7 +12738,7 @@
             }
         ]
     },
-    "utility-simple-interest": {
+    "simple-interest": {
         "n": "Simple Interest",
         "f": [
             {
@@ -12700,7 +12767,7 @@
             }
         ]
     },
-    "utility-sip": {
+    "sip-calculator": {
         "n": "SIP Calculator",
         "f": [
             {
@@ -12739,7 +12806,7 @@
             }
         ]
     },
-    "utility-inflation": {
+    "inflation-calculator": {
         "n": "Inflation Calculator",
         "f": [
             {
@@ -12768,7 +12835,7 @@
             }
         ]
     },
-    "utility-savings-goal": {
+    "savings-goal-calculator": {
         "n": "Savings Goal Calculator",
         "f": [
             {
@@ -12813,7 +12880,7 @@
             }
         ]
     },
-    "utility-rule-of-72": {
+    "rule-of-72": {
         "n": "Rule of 72",
         "f": [
             {
@@ -12826,7 +12893,7 @@
             }
         ]
     },
-    "utility-unit-price": {
+    "unit-price-comparison": {
         "n": "Unit Price Comparison",
         "f": [
             {
@@ -12895,7 +12962,7 @@
             }
         ]
     },
-    "utility-sales-tax": {
+    "sales-tax-calculator": {
         "n": "VAT / GST / Sales Tax",
         "f": [
             {
@@ -12926,7 +12993,7 @@
             }
         ]
     },
-    "utility-average": {
+    "average-calculator": {
         "n": "Average Calculator",
         "f": [
             {
@@ -12938,7 +13005,7 @@
             }
         ]
     },
-    "utility-weighted-average": {
+    "weighted-average": {
         "n": "Weighted Average",
         "f": [
             {
@@ -12950,7 +13017,7 @@
             }
         ]
     },
-    "utility-prime": {
+    "prime-number-checker": {
         "n": "Prime Number Checker",
         "f": [
             {
@@ -12963,7 +13030,7 @@
             }
         ]
     },
-    "utility-gcd-lcm": {
+    "gcd-and-lcm-calculator": {
         "n": "GCD & LCM Calculator",
         "f": [
             {
@@ -12982,7 +13049,7 @@
             }
         ]
     },
-    "utility-factorial": {
+    "factorial-calculator": {
         "n": "Factorial Calculator",
         "f": [
             {
@@ -12995,7 +13062,7 @@
             }
         ]
     },
-    "utility-power-root": {
+    "exponent-calculator": {
         "n": "Exponent & Root Calculator",
         "f": [
             {
@@ -13026,7 +13093,7 @@
             }
         ]
     },
-    "utility-logarithm": {
+    "logarithm-calculator": {
         "n": "Logarithm Calculator",
         "f": [
             {
@@ -13047,7 +13114,7 @@
             }
         ]
     },
-    "utility-modulo": {
+    "modulo-calculator": {
         "n": "Modulo Calculator",
         "f": [
             {
@@ -13066,7 +13133,7 @@
             }
         ]
     },
-    "utility-quadratic": {
+    "quadratic-equation-solver": {
         "n": "Quadratic Equation Solver",
         "f": [
             {
@@ -13095,7 +13162,7 @@
             }
         ]
     },
-    "utility-fraction": {
+    "fraction-calculator": {
         "n": "Fraction Calculator",
         "f": [
             {
@@ -13126,7 +13193,7 @@
             }
         ]
     },
-    "utility-split-bill": {
+    "split-bill-calculator": {
         "n": "Split Bill Calculator",
         "f": [
             {
@@ -13155,7 +13222,7 @@
             }
         ]
     },
-    "utility-proportion": {
+    "proportion-calculator": {
         "n": "Proportion Calculator",
         "f": [
             {
@@ -13181,7 +13248,7 @@
             }
         ]
     },
-    "utility-mortgage": {
+    "mortgage-calculator": {
         "n": "Mortgage Calculator",
         "f": [
             {
@@ -13234,7 +13301,7 @@
             }
         ]
     },
-    "tz-world-clock": {
+    "world-clock": {
         "n": "World Clock",
         "f": [
             {
@@ -13266,7 +13333,7 @@
             }
         ]
     },
-    "qr-create": {
+    "qr-code-generator": {
         "n": "QR Code Generator",
         "f": [
             {
@@ -13336,7 +13403,7 @@
             "PNG <name>.png"
         ]
     },
-    "qr-read": {
+    "qr-code-scanner": {
         "n": "Image QR Code Scanner",
         "f": [
             {
@@ -13354,7 +13421,7 @@
             "TXT <name>.txt"
         ]
     },
-    "utility-barcode": {
+    "barcode-generator": {
         "n": "Barcode Generator",
         "f": [
             {
@@ -13393,7 +13460,7 @@
             "PNG <name>.png"
         ]
     },
-    "utility-ean-13": {
+    "ean-13-barcode": {
         "n": "EAN-13 Barcode",
         "f": [
             {
@@ -13419,7 +13486,7 @@
             "PNG <name>.png"
         ]
     },
-    "utility-upc-a": {
+    "upc-a-barcode": {
         "n": "UPC-A Barcode",
         "f": [
             {
@@ -13445,7 +13512,7 @@
             "PNG <name>.png"
         ]
     },
-    "utility-week-number": {
+    "week-number": {
         "n": "Week Number",
         "f": [
             {
@@ -13457,7 +13524,7 @@
             }
         ]
     },
-    "utility-relative-time": {
+    "relative-time": {
         "n": "Relative Time",
         "f": [
             {
@@ -13487,7 +13554,7 @@
             }
         ]
     },
-    "utility-countdown": {
+    "countdown": {
         "n": "Countdown",
         "f": [
             {
@@ -13500,7 +13567,7 @@
             "live readout only (no download)"
         ]
     },
-    "utility-duration": {
+    "duration-calculator": {
         "n": "Duration Calculator",
         "f": [
             {
@@ -13512,7 +13579,7 @@
             }
         ]
     },
-    "utility-working-days": {
+    "working-days-calculator": {
         "n": "Working Days Calculator",
         "f": [
             {
@@ -13547,7 +13614,7 @@
             }
         ]
     },
-    "timestamp-add": {
+    "add-subtract-days": {
         "n": "Add / Subtract Days",
         "f": [
             {
@@ -13585,7 +13652,7 @@
             }
         ]
     },
-    "utility-random-number": {
+    "random-number-generator": {
         "n": "Random Number Generator",
         "f": [
             {
@@ -13635,7 +13702,7 @@
             }
         ]
     },
-    "utility-random-color": {
+    "random-color-generator": {
         "n": "Random Color Generator",
         "f": [
             {
@@ -13648,7 +13715,7 @@
             }
         ]
     },
-    "utility-random-name": {
+    "random-name-generator": {
         "n": "Random Name Generator",
         "f": [
             {
@@ -13671,7 +13738,7 @@
             }
         ]
     },
-    "utility-random-picker": {
+    "random-picker": {
         "n": "Random Picker",
         "f": [
             {
@@ -13702,7 +13769,7 @@
             }
         ]
     },
-    "utility-dice": {
+    "dice-roller": {
         "n": "Dice Roller & Coin Flip",
         "f": [
             {
@@ -13734,7 +13801,7 @@
             }
         ]
     },
-    "utility-roman": {
+    "roman-numeral-converter": {
         "n": "Roman Numeral Converter",
         "f": [
             {
@@ -13746,7 +13813,7 @@
             }
         ]
     },
-    "utility-number-words": {
+    "number-to-words": {
         "n": "Number to Words",
         "f": [
             {
@@ -13758,7 +13825,7 @@
             }
         ]
     },
-    "utility-amount-words": {
+    "amount-in-words": {
         "n": "Amount in Words (Cheque Writer)",
         "f": [
             {
@@ -13783,7 +13850,7 @@
             }
         ]
     },
-    "time-stopwatch": {
+    "stopwatch": {
         "n": "Stopwatch",
         "f": [
             {
@@ -13835,7 +13902,7 @@
             "laps.csv (Lap, Split, Total)"
         ]
     },
-    "utility-pomodoro": {
+    "pomodoro-timer": {
         "n": "Pomodoro Timer",
         "f": [
             {
@@ -13879,7 +13946,7 @@
             "live readout only"
         ]
     },
-    "utility-bmi": {
+    "bmi-calculator": {
         "n": "BMI Calculator",
         "f": [
             {
@@ -13910,7 +13977,7 @@
             }
         ]
     },
-    "utility-tdee": {
+    "tdee-calculator": {
         "n": "Calorie Calculator (TDEE)",
         "f": [
             {
@@ -13980,7 +14047,7 @@
             }
         ]
     },
-    "utility-age": {
+    "age-calculator": {
         "n": "Age Calculator",
         "f": [
             {
@@ -13999,7 +14066,7 @@
             }
         ]
     },
-    "utility-fuel": {
+    "fuel-cost-calculator": {
         "n": "Fuel Cost Calculator",
         "f": [
             {
@@ -14057,7 +14124,7 @@
             }
         ]
     },
-    "utility-electricity": {
+    "electricity-cost": {
         "n": "Electricity Cost Calculator",
         "f": [
             {
@@ -14102,7 +14169,7 @@
             }
         ]
     },
-    "utility-running-pace": {
+    "running-pace-calculator": {
         "n": "Running Pace Calculator",
         "f": [
             {
@@ -14153,7 +14220,7 @@
             }
         ]
     },
-    "media-workflow-tone": {
+    "tone-generator": {
         "n": "Tone Generator",
         "f": [
             {
@@ -14194,7 +14261,7 @@
             }
         ]
     },
-    "media-workflow-noise": {
+    "white-noise-generator": {
         "n": "White / Pink / Brown Noise",
         "f": [
             {
@@ -14234,7 +14301,7 @@
             }
         ]
     },
-    "media-workflow-metronome": {
+    "metronome": {
         "n": "Metronome",
         "f": [
             {
@@ -14281,7 +14348,7 @@
             }
         ]
     },
-    "utility-salary": {
+    "salary-converter": {
         "n": "Hourly ↔ Annual Salary",
         "f": [
             {
@@ -14322,7 +14389,7 @@
             }
         ]
     },
-    "utility-roi": {
+    "roi-calculator": {
         "n": "ROI Calculator",
         "f": [
             {
@@ -14351,7 +14418,7 @@
             }
         ]
     },
-    "utility-freelance": {
+    "freelance-rate-calculator": {
         "n": "Freelance Rate Calculator",
         "f": [
             {
@@ -14404,7 +14471,7 @@
             }
         ]
     },
-    "business-invoice": {
+    "invoice-generator": {
         "n": "Invoice Generator",
         "f": [
             {
@@ -14513,7 +14580,7 @@
             }
         ]
     },
-    "business-receipt": {
+    "receipt-generator": {
         "n": "Receipt Generator",
         "f": [
             {
@@ -14622,7 +14689,7 @@
             }
         ]
     },
-    "business-quote": {
+    "quote-generator": {
         "n": "Quote / Estimate Generator",
         "f": [
             {
@@ -14731,7 +14798,7 @@
             }
         ]
     },
-    "business-bill": {
+    "simple-bill-generator": {
         "n": "Simple Bill Generator",
         "f": [
             {
@@ -14840,7 +14907,7 @@
             }
         ]
     },
-    "business-expense": {
+    "expense-report": {
         "n": "Expense Report",
         "f": [
             {
@@ -14955,7 +15022,7 @@
             }
         ]
     },
-    "business-packing": {
+    "packing-slip": {
         "n": "Packing Slip",
         "f": [
             {
@@ -15059,7 +15126,7 @@
             }
         ]
     },
-    "utility-margin": {
+    "profit-margin-calculator": {
         "n": "Profit Margin Calculator",
         "f": [
             {
@@ -15080,7 +15147,7 @@
             }
         ]
     },
-    "utility-markup": {
+    "markup-calculator": {
         "n": "Markup Calculator",
         "f": [
             {
@@ -15101,7 +15168,7 @@
             }
         ]
     },
-    "utility-break-even": {
+    "break-even-calculator": {
         "n": "Break-even Calculator",
         "f": [
             {
@@ -15130,7 +15197,7 @@
             }
         ]
     },
-    "utility-revenue": {
+    "revenue-calculator": {
         "n": "Revenue Calculator",
         "f": [
             {
@@ -15167,7 +15234,7 @@
             }
         ]
     },
-    "utility-commission": {
+    "commission-calculator": {
         "n": "Commission Calculator",
         "f": [
             {
@@ -15196,7 +15263,7 @@
             }
         ]
     },
-    "utility-roas": {
+    "roas-calculator": {
         "n": "ROAS Calculator",
         "f": [
             {
@@ -15217,7 +15284,7 @@
             }
         ]
     },
-    "utility-conversion-rate": {
+    "conversion-rate-calculator": {
         "n": "Conversion Rate Calculator",
         "f": [
             {
@@ -15238,7 +15305,7 @@
             }
         ]
     },
-    "utility-ctr": {
+    "ctr-calculator": {
         "n": "CTR Calculator",
         "f": [
             {
@@ -15259,7 +15326,7 @@
             }
         ]
     },
-    "utility-cpm": {
+    "cpm-calculator": {
         "n": "CPM Calculator",
         "f": [
             {
@@ -15280,7 +15347,7 @@
             }
         ]
     },
-    "utility-cpc": {
+    "cpc-calculator": {
         "n": "CPC Calculator",
         "f": [
             {
@@ -15301,7 +15368,7 @@
             }
         ]
     },
-    "business-timesheet": {
+    "timesheet-to-invoice": {
         "n": "Timesheet to Invoice",
         "f": [
             {
@@ -15415,7 +15482,7 @@
             }
         ]
     },
-    "business-purchase": {
+    "purchase-order-generator": {
         "n": "Purchase Order Generator",
         "f": [
             {
@@ -15524,7 +15591,7 @@
             }
         ]
     },
-    "business-proforma": {
+    "proforma-invoice": {
         "n": "Proforma Invoice",
         "f": [
             {
@@ -15633,7 +15700,7 @@
             }
         ]
     },
-    "business-credit": {
+    "credit-note": {
         "n": "Credit Note",
         "f": [
             {
@@ -16077,7 +16144,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-instagram-post": {
+    "instagram-post": {
         "n": "Instagram Post",
         "f": [
             {
@@ -16263,7 +16330,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-instagram-story": {
+    "instagram-story": {
         "n": "Instagram Story",
         "f": [
             {
@@ -16450,7 +16517,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-x-post": {
+    "x-post": {
         "n": "X Post",
         "f": [
             {
@@ -16636,7 +16703,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-x-header": {
+    "x-header": {
         "n": "X Header",
         "f": [
             {
@@ -16823,7 +16890,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-linkedin-post": {
+    "linkedin-post": {
         "n": "LinkedIn Post",
         "f": [
             {
@@ -17009,7 +17076,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-linkedin-banner": {
+    "linkedin-banner": {
         "n": "LinkedIn Banner",
         "f": [
             {
@@ -17196,7 +17263,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-youtube-thumbnail": {
+    "youtube-thumbnail": {
         "n": "YouTube Thumbnail",
         "f": [
             {
@@ -17382,7 +17449,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-youtube-banner": {
+    "youtube-banner": {
         "n": "YouTube Banner",
         "f": [
             {
@@ -17569,7 +17636,7 @@
             "WebP (at full output dimensions, file \"<slug>.<ext>\")"
         ]
     },
-    "social-profile-picture": {
+    "profile-picture-maker": {
         "n": "Profile Picture Maker",
         "f": [
             {
@@ -17682,7 +17749,7 @@
         "n": "Social Character Counter",
         "f": []
     },
-    "social-caption": {
+    "caption-formatter": {
         "n": "Caption Formatter",
         "f": [
             {
@@ -17729,7 +17796,7 @@
             }
         ]
     },
-    "social-line-breaks": {
+    "line-break-formatter": {
         "n": "Line Break Formatter",
         "f": [
             {
@@ -17776,7 +17843,7 @@
             }
         ]
     },
-    "social-hashtags": {
+    "hashtag-formatter": {
         "n": "Hashtag Formatter",
         "f": [
             {
@@ -17806,7 +17873,7 @@
             }
         ]
     },
-    "social-thread": {
+    "thread-splitter": {
         "n": "Thread Splitter",
         "f": [
             {
@@ -17835,7 +17902,7 @@
             }
         ]
     },
-    "url-shorten": {
+    "url-shortener": {
         "n": "URL shortener",
         "f": [
             {
@@ -17857,7 +17924,7 @@
             }
         ]
     },
-    "text-share": {
+    "share-text": {
         "n": "Share",
         "f": [
             {
@@ -17904,7 +17971,7 @@
             }
         ]
     },
-    "password-generate": {
+    "password-generator": {
         "n": "Password Generator",
         "f": [
             {
@@ -18027,7 +18094,7 @@
             }
         ]
     },
-    "passphrase-generate": {
+    "passphrase-generator": {
         "n": "Passphrase Generator",
         "f": [
             {
@@ -18077,7 +18144,7 @@
             }
         ]
     },
-    "random-hex": {
+    "random-hex-generator": {
         "n": "Random Hex Generator",
         "f": [
             {
@@ -18090,7 +18157,7 @@
             }
         ]
     },
-    "random-pin": {
+    "pin-generator": {
         "n": "PIN Generator",
         "f": [
             {
@@ -18103,7 +18170,7 @@
             }
         ]
     },
-    "check-crc": {
+    "checksum": {
         "n": "Checksum",
         "f": [
             {
@@ -18132,7 +18199,7 @@
             }
         ]
     },
-    "asn-inspect": {
+    "asn-1-inspector": {
         "n": "ASN.1 inspector",
         "f": [
             {
@@ -18148,15 +18215,15 @@
             }
         ]
     },
-    "cert-details": {
+    "certificate-decoder": {
         "n": "Certificate decoder",
         "f": []
     },
-    "media-workflow-audio-inspector": {
+    "audio-inspector": {
         "n": "Audio Inspector",
         "f": []
     },
-    "media-workflow-transcribe": {
+    "speech-to-text": {
         "n": "Speech to Text",
         "f": [
             {
@@ -18192,7 +18259,7 @@
             "VTT <name>.vtt"
         ]
     },
-    "media-workflow-waveform": {
+    "waveform-viewer": {
         "n": "Waveform Viewer",
         "f": [
             {
@@ -18225,7 +18292,7 @@
             }
         ]
     },
-    "media-workflow-audio-trim": {
+    "audio-trimmer": {
         "n": "Audio Trimmer",
         "f": [
             {
@@ -18246,11 +18313,11 @@
             }
         ]
     },
-    "media-workflow-video-metadata": {
+    "video-metadata": {
         "n": "Video Metadata",
         "f": []
     },
-    "media-workflow-video-frames": {
+    "video-frame-extractor": {
         "n": "Video Frame Extractor",
         "f": [
             {
@@ -18299,7 +18366,7 @@
             }
         ]
     },
-    "media-workflow-video-thumbnails": {
+    "video-thumbnails": {
         "n": "Video Thumbnails",
         "f": [
             {
@@ -18346,7 +18413,7 @@
             }
         ]
     },
-    "media-workflow-video-to-gif": {
+    "video-to-gif": {
         "n": "Video to GIF",
         "f": [
             {
@@ -18393,7 +18460,7 @@
             }
         ]
     },
-    "media-workflow-spectrogram": {
+    "audio-spectrogram": {
         "n": "Audio Spectrogram",
         "f": [
             {
@@ -18429,7 +18496,7 @@
             }
         ]
     },
-    "media-workflow-extract-audio": {
+    "extract-audio-from-video": {
         "n": "Extract Audio from Video",
         "f": [
             {
@@ -18466,7 +18533,7 @@
             }
         ]
     },
-    "media-workflow-audio-volume": {
+    "change-audio-volume": {
         "n": "Change Audio Volume",
         "f": [
             {
@@ -18495,7 +18562,7 @@
             }
         ]
     },
-    "media-workflow-audio-fade": {
+    "audio-fade": {
         "n": "Audio Fade In / Out",
         "f": [
             {
@@ -18526,7 +18593,7 @@
             }
         ]
     },
-    "media-workflow-video-trim": {
+    "trim-video": {
         "n": "Trim Video",
         "f": [
             {
@@ -18558,7 +18625,7 @@
             }
         ]
     },
-    "media-workflow-video-crop": {
+    "crop-video": {
         "n": "Crop Video",
         "f": [
             {
@@ -18602,7 +18669,7 @@
             }
         ]
     },
-    "media-workflow-video-compress": {
+    "compress-video": {
         "n": "Compress Video",
         "f": [
             {
@@ -18642,7 +18709,7 @@
             }
         ]
     },
-    "media-workflow-video-resize": {
+    "resize-video": {
         "n": "Resize Video",
         "f": [
             {
@@ -18684,7 +18751,7 @@
             }
         ]
     },
-    "media-workflow-video-mute": {
+    "remove-audio-from-video": {
         "n": "Remove Audio from Video",
         "f": [
             {
@@ -18700,7 +18767,7 @@
             }
         ]
     },
-    "media-workflow-screen-recorder": {
+    "screen-recorder": {
         "n": "Screen Recorder",
         "f": [
             {
@@ -18736,7 +18803,7 @@
             }
         ]
     },
-    "media-workflow-webcam-recorder": {
+    "webcam-recorder": {
         "n": "Webcam Recorder",
         "f": [
             {
@@ -18762,7 +18829,7 @@
             }
         ]
     },
-    "media-workflow-voice-recorder": {
+    "voice-recorder": {
         "n": "Voice Recorder",
         "f": [
             {
@@ -18778,7 +18845,7 @@
             }
         ]
     },
-    "media-workflow-audio-speed": {
+    "change-audio-speed": {
         "n": "Change Audio Speed",
         "f": [
             {
@@ -18791,7 +18858,7 @@
             }
         ]
     },
-    "media-workflow-tempo": {
+    "change-tempo": {
         "n": "Change Tempo (Keep Pitch)",
         "f": [
             {
@@ -18804,7 +18871,7 @@
             }
         ]
     },
-    "media-workflow-pitch": {
+    "pitch-shifter": {
         "n": "Pitch Shifter",
         "f": [
             {
@@ -18817,11 +18884,11 @@
             }
         ]
     },
-    "media-workflow-audio-reverse": {
+    "reverse-audio": {
         "n": "Reverse Audio",
         "f": []
     },
-    "media-workflow-normalize": {
+    "normalize-audio": {
         "n": "Normalize Audio",
         "f": [
             {
@@ -18834,7 +18901,7 @@
             }
         ]
     },
-    "media-workflow-remove-silence": {
+    "remove-silence": {
         "n": "Remove Silence",
         "f": [
             {
@@ -18873,7 +18940,7 @@
             }
         ]
     },
-    "media-workflow-channels": {
+    "stereo-to-mono": {
         "n": "Stereo ↔ Mono",
         "f": [
             {
@@ -18891,7 +18958,7 @@
             }
         ]
     },
-    "media-workflow-audio-to-wav": {
+    "audio-to-wav-converter": {
         "n": "Audio to WAV Converter",
         "f": [
             {
@@ -18915,7 +18982,7 @@
             }
         ]
     },
-    "media-workflow-audio-join": {
+    "audio-joiner": {
         "n": "Audio Joiner",
         "f": [
             {
@@ -18936,7 +19003,7 @@
             }
         ]
     },
-    "media-workflow-sweep": {
+    "frequency-sweep": {
         "n": "Frequency Sweep",
         "f": [
             {
@@ -18983,7 +19050,7 @@
             }
         ]
     },
-    "media-workflow-binaural": {
+    "binaural-beats": {
         "n": "Binaural Beats",
         "f": [
             {
@@ -19020,7 +19087,7 @@
             }
         ]
     },
-    "media-workflow-dtmf": {
+    "dtmf-tone-generator": {
         "n": "DTMF Tone Generator",
         "f": [
             {
@@ -19055,7 +19122,7 @@
             }
         ]
     },
-    "media-workflow-video-rotate": {
+    "rotate-video": {
         "n": "Rotate / Flip Video",
         "f": [
             {
@@ -19103,7 +19170,7 @@
             }
         ]
     },
-    "media-workflow-video-speed": {
+    "change-video-speed": {
         "n": "Change Video Speed",
         "f": [
             {
@@ -19127,7 +19194,7 @@
             }
         ]
     },
-    "media-workflow-video-convert": {
+    "video-converter": {
         "n": "Video Converter (WebM / MP4)",
         "f": [
             {
@@ -19150,7 +19217,7 @@
             }
         ]
     },
-    "video-clean": {
+    "video-metadata-cleaner": {
         "n": "Video metadata cleaner",
         "f": [
             {

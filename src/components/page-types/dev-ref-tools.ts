@@ -8,7 +8,7 @@ export type DevRefTool = {
 };
 
 export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
-    'developer-patterns': {
+    'regex-patterns': {
         noun: 'patterns',
         total: 42,
         rows: [
@@ -32,7 +32,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Pattern',
     },
-    'mime-ref': {
+    'mime-type-lookup': {
         noun: 'types',
         total: 286,
         rows: [
@@ -59,7 +59,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Header',
     },
-    'developer-browser': {
+    'browser-info': {
         noun: 'facts',
         total: 38,
         rows: [
@@ -82,7 +82,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
             ],
         },
     },
-    'developer-keyboard': {
+    'keyboard-inspector': {
         noun: 'key events',
         total: 7,
         rows: [
@@ -108,7 +108,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Check in code',
     },
-    'developer-reference': {
+    'http-headers-reference': {
         noun: 'headers',
         total: 94,
         rows: [
@@ -132,7 +132,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Example',
     },
-    'developer-git-reference': {
+    'git-command-reference': {
         noun: 'commands',
         total: 120,
         rows: [
@@ -156,7 +156,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Example',
     },
-    'ascii-ref': {
+    'ascii-table': {
         noun: 'characters',
         total: 256,
         rows: [
@@ -183,7 +183,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
             ],
         },
     },
-    'uni-lookup': {
+    'unicode-lookup': {
         noun: 'characters',
         total: 155063,
         rows: [
@@ -213,7 +213,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
             ],
         },
     },
-    'content-type-ref': {
+    'content-types': {
         noun: 'content types',
         total: 64,
         rows: [
@@ -247,7 +247,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
         },
         exampleTitle: 'Request',
     },
-    'emoji-browse': {
+    emoji: {
         noun: 'emoji',
         total: 1872,
         rows: [

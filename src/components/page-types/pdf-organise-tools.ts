@@ -25,7 +25,7 @@ const range = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_, index) => from + index - 1);
 
 export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
-    'pdf-workflow-images-to-pdf': {
+    'images-to-pdf': {
         name: '6 images',
         detail: 'JPG and PNG · 14 MB',
         source: 'images',
@@ -34,7 +34,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Place the images',
         status: '{total} images · {paper} · {setting.margin} pt margin · {selected} selected',
     },
-    'pdf-workflow-compress': {
+    'compress-pdf': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -42,7 +42,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Shrink the pages',
         status: '8.6 MB now · {compressed} after',
     },
-    'pdf-workflow-rasterize': {
+    'rasterize-pdf': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -50,7 +50,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Render the pages',
         status: '{total} pages become {setting.format} images · {image} · about {all} in all · text can’t be selected after',
     },
-    'pdf-workflow-grayscale': {
+    'pdf-to-black-and-white': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -58,7 +58,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Convert the pages',
         status: '{total} pages to {tone} at {setting.dpi} DPI',
     },
-    'pdf-workflow-split': {
+    'split-pdf': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -67,7 +67,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Write the parts',
         status: 'Makes {groups} files: {parts}',
     },
-    'pdf-workflow-extract-pages': {
+    'extract-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -76,7 +76,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Copy the pages',
         status: '{selected} pages go into the new PDF',
     },
-    'pdf-workflow-delete-pages': {
+    'delete-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -85,7 +85,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Rewrite the PDF',
         status: '{selected} pages will be deleted · {rest} stay',
     },
-    'pdf-pages': {
+    'reorder-pdf-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -94,7 +94,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Rewrite the PDF',
         status: 'Drag pages to reorder · {selected} selected · images at {dpi}',
     },
-    'pdf-workflow-duplicate-pages': {
+    'duplicate-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -103,7 +103,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Copy the pages',
         status: '{selected} pages will be copied in place',
     },
-    'pdf-workflow-reverse-pages': {
+    'reverse-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -112,7 +112,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Rewrite the PDF',
         status: 'Pages run from {total} to 1',
     },
-    'pdf-workflow-remove-range': {
+    'remove-pages-by-range': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -121,7 +121,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Rewrite the PDF',
         status: '{selected} pages will be removed · {rest} stay',
     },
-    'pdf-workflow-word-to-pdf': {
+    'word-to-pdf': {
         name: 'proposal.docx',
         detail: 'Word · 6 pages',
         source: 'document',
@@ -130,7 +130,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Lay out the pages',
         status: '{total} pages · A4 portrait',
     },
-    'pdf-workflow-excel-to-pdf': {
+    'excel-to-pdf': {
         name: 'rates.xlsx',
         detail: 'Excel · 3 sheets',
         source: 'document',
@@ -139,7 +139,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Lay out the sheets',
         status: 'One page per sheet · A4 {orientation}',
     },
-    'pdf-workflow-powerpoint-to-pdf': {
+    'powerpoint-to-pdf': {
         name: 'pitch.pptx',
         detail: 'PowerPoint · 14 slides',
         source: 'document',
@@ -148,7 +148,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Lay out the slides',
         status: 'One page per slide',
     },
-    'pdf-workflow-html-to-pdf': {
+    'html-to-pdf': {
         name: 'page.html',
         detail: 'HTML · 18 KB',
         source: 'document',
@@ -157,7 +157,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Print the page',
         status: '{total} pages · A4 portrait · from {source}',
     },
-    'pdf-workflow-to-webp': {
+    'pdf-to-webp': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -167,7 +167,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Render the pages',
         status: '{selected} pages become WebP images · {image} · about {each} each',
     },
-    'pdf-workflow-to-jpg': {
+    'pdf-to-jpg': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -177,7 +177,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Render the pages',
         status: '{selected} pages become JPG images · {image} · about {each} each',
     },
-    'pdf-workflow-to-png': {
+    'pdf-to-png': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -187,7 +187,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Render the pages',
         status: '{selected} pages become PNG images · {image} · about {each} each',
     },
-    'pdf-workflow-odd-even': {
+    'extract-odd-or-even-pages': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -196,7 +196,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Copy the pages',
         status: '{selected} pages kept · {rest} left out',
     },
-    'pdf-workflow-n-up': {
+    'n-up-pdf': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -205,7 +205,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Lay out the sheets',
         status: '{total} pages on {groups} {paper} sheets · {setting.gap} pt gap',
     },
-    'pdf-workflow-booklet': {
+    'pdf-booklet-maker': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -214,7 +214,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Impose the sheets',
         status: 'Prints on {groups} {paper} sheets, both sides · {setting.gap} pt gutter · binds on the {binding}',
     },
-    'pdf-workflow-resize': {
+    'resize-pdf-pages': {
         name: 'report.pdf',
         detail: '12 pages · mixed sizes',
         pages: 12,
@@ -223,7 +223,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Scale the pages',
         status: '{selected} pages change to {paper} · {fit}',
     },
-    'pdf-workflow-margins': {
+    'add-margins-to-pdf': {
         name: 'report.pdf',
         detail: '12 pages · 8.6 MB',
         pages: 12,
@@ -232,7 +232,7 @@ export const PDF_ORGANISE_TOOLS: Record<string, PdfOrganiseTool> = {
         verb: 'Grow the pages',
         status: '{selected} pages get {margins} margins',
     },
-    'pdf-workflow-interleave': {
+    'merge-front-and-back-scans': {
         name: 'fronts.pdf + backs.pdf',
         detail: '6 + 6 pages',
         pages: 12,

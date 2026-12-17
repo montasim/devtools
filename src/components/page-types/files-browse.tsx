@@ -78,10 +78,10 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
     const [extracted, setExtracted] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     const chosen = useOpenedFiles(identity?.id ?? 'files');
-    if (identity?.id === 'mail-read')
+    if (identity?.id === 'email-reader')
         return <MailReaderPage title={title} tasks={tasks} state={state} />;
     const listed = identity ? FILES_BROWSE_TOOLS[identity.id] : undefined;
-    const real = identity?.id === 'zip-create' && chosen.length > 0;
+    const real = identity?.id === 'zip-creator' && chosen.length > 0;
     const own = listed && real ? chosenZip(listed, chosen) : listed;
     if (own)
         return (
@@ -93,7 +93,7 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                 tasks={tasks ?? [{ label: title }]}
                 file={{
                     ...own.file,
-                    icon: identity?.id === 'zip-browse' ? Zip01Icon : Folder01Icon,
+                    icon: identity?.id === 'archive-browser' ? Zip01Icon : Folder01Icon,
                     onRemove: () => undefined,
                 }}
                 canUndo

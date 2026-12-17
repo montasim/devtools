@@ -103,7 +103,7 @@ export function generate(
     pool?: Uint8Array,
 ): Generated | undefined {
     const next = pool ? fromPool(pool) : stream(round + 1);
-    if (id === 'id-uuid') {
+    if (id === 'uuid-generator') {
         const version = s(v.version) || 'v4';
         const count = clamp(v.count, 1, 100, 5);
         return {
@@ -112,7 +112,7 @@ export function generate(
             detail: `${count} ${count === 1 ? 'value' : 'values'} · ${UUID_KIND[version] ?? version}`,
         };
     }
-    if (id === 'id-nanoid') {
+    if (id === 'nano-id-generator') {
         const size = clamp(v.size, 2, 64, 21);
         const count = clamp(v.count, 1, 100, 5);
         const name = s(v.alphabet) || 'default';
@@ -123,7 +123,7 @@ export function generate(
             detail: `${count} values · ${size} characters · ~${bitsOf(alphabet.length, size)} bits each`,
         };
     }
-    if (id === 'random-string') {
+    if (id === 'random-string-generator') {
         const size = clamp(v.size, 1, 256, 16);
         const charset = [...new Set(s(v.charset))].join('');
         if (!charset)
@@ -136,7 +136,7 @@ export function generate(
             meter: strength(bits),
         };
     }
-    if (id === 'random-key') {
+    if (id === 'secret-key-generator') {
         const size = clamp(v.size, 8, 128, 32);
         const encoding = s(v.encoding) || 'base64url';
         const bytes = bytesOf(next, size);
@@ -147,7 +147,7 @@ export function generate(
             meter: strength(size * 8),
         };
     }
-    if (id === 'utility-random-color') {
+    if (id === 'random-color-generator') {
         const count = clamp(v.count, 1, 100, 5);
         return {
             lines: Array.from({ length: count }, () => `#${hex(bytesOf(next, 3)).toUpperCase()}`),
@@ -155,7 +155,7 @@ export function generate(
             detail: 'HEX · any hue',
         };
     }
-    if (id === 'utility-random-name') {
+    if (id === 'random-name-generator') {
         const count = clamp(v.count, 1, 100, 5);
         const user = s(v.format) === 'Username';
         const one = () => {
@@ -171,7 +171,7 @@ export function generate(
             detail: 'Made-up names for test data',
         };
     }
-    if (id === 'utility-random-picker') {
+    if (id === 'random-picker') {
         const entries = s(v.entries)
             .split('\n')
             .map((x) => x.trim())
@@ -200,7 +200,7 @@ export function generate(
             detail: 'Each entry can win once',
         };
     }
-    if (id === 'utility-dice') {
+    if (id === 'dice-roller') {
         const count = clamp(v.count, 1, 1000, 2);
         const draw = (size: number) => below(next, size);
         if (s(v.mode) === 'Coins') {
@@ -225,7 +225,7 @@ export function generate(
             detail: `Total ${total} · average ${(total / count).toFixed(2)}`,
         };
     }
-    if (id === 'password-generate') {
+    if (id === 'password-generator') {
         const size = clamp(v.length, 4, 128, 16);
         const look = v.noLookAlikes === true ? /[Il1O0o]/g : /(?!)/g;
         const alphabet = [
@@ -250,7 +250,7 @@ export function generate(
             meter: strength(bits),
         };
     }
-    if (id === 'passphrase-generate') {
+    if (id === 'passphrase-generator') {
         const count = clamp(v.count, 1, 50, 5);
         const size = clamp(v.words, 3, 12, 4);
         const style = s(v.case) || 'lower';
@@ -275,7 +275,7 @@ export function generate(
             meter: strength(bits),
         };
     }
-    if (id === 'random-hex') {
+    if (id === 'random-hex-generator') {
         const size = clamp(v.size, 1, 1024, 16);
         return {
             lines: [hex(bytesOf(next, size))],
@@ -284,7 +284,7 @@ export function generate(
             meter: strength(size * 8),
         };
     }
-    if (id === 'random-pin') {
+    if (id === 'pin-generator') {
         const size = clamp(v.size, 1, 1024, 6);
         const bits = bitsOf(10, size);
         return {
@@ -404,41 +404,44 @@ const LAST = [
 const values = (v: Values) => v;
 console.assert(base64([77, 97, 110, 77]) === 'TWFuTQ==', 'base64 pads');
 console.assert(
-    generate('id-uuid', values({ version: 'v7', count: 2 }), 0)?.lines[0]?.[14] === '7',
+    generate('uuid-generator', values({ version: 'v7', count: 2 }), 0)?.lines[0]?.[14] === '7',
     'v7 version digit',
 );
 console.assert(
-    generate('random-key', values({ size: 16, encoding: 'hex' }), 0)?.lines[0]?.length === 32,
+    generate('secret-key-generator', values({ size: 16, encoding: 'hex' }), 0)?.lines[0]?.length ===
+        32,
     '16 bytes is 32 hex digits',
 );
 console.assert(
-    generate('id-nanoid', values({ size: 10, count: 3, alphabet: 'numbers' }), 0)?.lines.every(
-        (line) => /^\d{10}$/.test(line),
-    ) === true,
+    generate(
+        'nano-id-generator',
+        values({ size: 10, count: 3, alphabet: 'numbers' }),
+        0,
+    )?.lines.every((line) => /^\d{10}$/.test(line)) === true,
     'nanoid alphabet and size',
 );
 console.assert(
-    generate('utility-random-picker', values({ entries: 'a\nb\nc', mode: 'Shuffle' }), 0)
+    generate('random-picker', values({ entries: 'a\nb\nc', mode: 'Shuffle' }), 0)
         ?.lines.slice()
         .sort()
         .join() === 'a,b,c',
     'shuffle keeps every entry',
 );
 console.assert(
-    generate('utility-dice', values({ mode: 'Dice', sides: 1, count: 3 }), 0)?.lines[0] ===
+    generate('dice-roller', values({ mode: 'Dice', sides: 1, count: 3 }), 0)?.lines[0] ===
         '1 + 1 + 1 = 3',
     'three one-sided dice total 3',
 );
 console.assert(
     /^#[0-9A-F]{6}$/.test(
-        generate('utility-random-color', values({ count: 1 }), 0)?.lines[0] ?? '',
+        generate('random-color-generator', values({ count: 1 }), 0)?.lines[0] ?? '',
     ),
     'colors are hex',
 );
 console.assert(
     /^[A-Z]{12}$/.test(
         generate(
-            'password-generate',
+            'password-generator',
             values({ length: 12, lowercase: false, numbers: false, symbols: false }),
             0,
         )?.lines[0] ?? '',
@@ -447,20 +450,22 @@ console.assert(
 );
 console.assert(
     !/[Il1O0o]/.test(
-        generate('password-generate', values({ length: 128, noLookAlikes: true }), 0)?.lines[0] ??
+        generate('password-generator', values({ length: 128, noLookAlikes: true }), 0)?.lines[0] ??
             'I',
     ),
     'no look-alikes',
 );
 console.assert(
-    generate('passphrase-generate', values({ count: 3, words: 5, separator: '.' }), 0)?.lines.every(
-        (line) => line.split('.').length === 5,
-    ) === true,
+    generate(
+        'passphrase-generator',
+        values({ count: 3, words: 5, separator: '.' }),
+        0,
+    )?.lines.every((line) => line.split('.').length === 5) === true,
     'passphrase count, words and separator',
 );
 console.assert(
-    generate('random-hex', values({ size: 8 }), 0)?.lines[0]?.length === 16 &&
-        /^\d{9}$/.test(generate('random-pin', values({ size: 9 }), 0)?.lines[0] ?? ''),
+    generate('random-hex-generator', values({ size: 8 }), 0)?.lines[0]?.length === 16 &&
+        /^\d{9}$/.test(generate('pin-generator', values({ size: 9 }), 0)?.lines[0] ?? ''),
     'hex bytes and PIN digits',
 );
 

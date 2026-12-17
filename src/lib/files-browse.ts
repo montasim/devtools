@@ -149,9 +149,9 @@ function fileRename(table: BrowseTable, get: Get): BrowseTable {
 
 export function browseView(id: string, table: BrowseTable, get: Get): BrowseView {
     const shaped =
-        id === 'zip-create'
+        id === 'zip-creator'
             ? zipCreate(table, get)
-            : id === 'file-rename'
+            : id === 'batch-rename'
               ? fileRename(table, get)
               : table;
     const query = text(get, 'query').trim().toLowerCase();
@@ -178,11 +178,11 @@ const SAMPLE: BrowseTable = {
     status: ['', ''],
 };
 const values: Record<string, unknown> = { pattern: 'trip-{n}{dotext}', letterCase: 'Uppercase' };
-const renamed = browseView('file-rename', SAMPLE, (key) => values[key]);
+const renamed = browseView('batch-rename', SAMPLE, (key) => values[key]);
 console.assert(renamed.rows[0][1] === 'TRIP-01.JPG', 'pattern, number and case');
 console.assert(renamed.rows[1][1] === 'TRIP-02.TXT', 'numbers count up');
 console.assert(
-    browseView('file-rename', SAMPLE, (key) => ({ query: 'notes' })[key]).rows.length === 1,
+    browseView('batch-rename', SAMPLE, (key) => ({ query: 'notes' })[key]).rows.length === 1,
     'query filters rows',
 );
 console.assert(megabytes('2 KB') === 0.002 && sizeText(0.0008) === '0.8 KB', 'size units');

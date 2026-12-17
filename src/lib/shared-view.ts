@@ -1,0 +1,73 @@
+import { findTool } from '@/lib/catalog';
+import type { SharedView } from '@/server/share.functions';
+import { idleContext, optionsOf } from '@/tools/define';
+import { currentToolId } from '@/lib/tool-renames';
+import { TOOLS } from '@/tools/index';
+
+type OpenView = Extract<SharedView, { status: 'open' }>;
+
+const DAY = 86_400_000;
+
+export function ago(from: Date, now: Date) {
+    const minutes = Math.round((now.getTime() - from.getTime()) / 60_000);
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+export function expiresIn(at: string | null, now: Date) {
+    if (!at) return 'never expires';
+    const left = new Date(at).getTime() - now.getTime();
+    if (left < DAY) return `expires in ${Math.max(1, Math.round(left / 3_600_000))} h`;
+    const days = Math.round(left / DAY);
+    return `expires in ${days} day${days === 1 ? '' : 's'}`;
+}
+
+console.assert(ago(new Date(0), new Date(2 * 3_600_000)) === '2 hours ago', 'hours ago');
+console.assert(expiresIn(null, new Date()) === 'never expires', 'no expiry');
+
+export function sharedContent(view: OpenView, now = new Date()) {
+    const toolId = currentToolId(view.tool);
+    const tool = TOOLS[toolId];
+    const name = findTool(toolId)?.tool.name ?? view.title ?? 'DevTools';
+    const options = tool ? optionsOf(tool.options, view.options) : {};
+    let result = view.content;
+    try {
+        if (tool) result = String(tool.run(view.content, options, idleContext()));
+    } catch {
+        result = view.content;
+    }
+    return {
+        toolId,
+        name,
+        title: view.title ?? name,
+        input: view.content.split('\n'),
+        result: result.split('\n'),
+        resultText: result,
+        meta: `Shared ${ago(new Date(view.createdAt), now)} · ${view.views} view${view.views === 1 ? '' : 's'} · ${expiresIn(view.expiresAt, now)}`,
+        expires: view.expiresAt
+            ? `Expires ${new Date(view.expiresAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}`
+            : 'Never expires',
+        values: { text: view.content, ...options } as Record<string, string | number | boolean>,
+    };
+}
+
+export function goneText(status: 'not-found' | 'expired' | 'revoked') {
+    return status === 'expired'
+        ? {
+              title: 'This link has expired',
+              detail: 'The sender set it to stop working after a while. Only they can share it again.',
+          }
+        : status === 'revoked'
+          ? {
+                title: 'This link was stopped',
+                detail: 'The sender stopped sharing it. Only they can share it again.',
+            }
+          : {
+                title: 'This link doesn’t exist',
+                detail: 'Check that the address was copied in full, or ask the sender for it again.',
+            };
+}

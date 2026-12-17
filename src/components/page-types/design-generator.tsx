@@ -22,11 +22,11 @@ const STATES: ToolStates = {
 };
 
 const CODES: Record<string, CodeGraphicKind> = {
-    'design-code-image': 'shot',
-    'qr-create': 'qr',
-    'utility-barcode': 'barcode',
-    'utility-ean-13': 'ean',
-    'utility-upc-a': 'upc',
+    'code-to-image': 'shot',
+    'qr-code-generator': 'qr',
+    'barcode-generator': 'barcode',
+    'ean-13-barcode': 'ean',
+    'upc-a-barcode': 'upc',
 };
 
 export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }: PageTypeProps) {

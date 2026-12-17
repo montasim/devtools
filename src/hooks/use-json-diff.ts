@@ -17,7 +17,7 @@ export function useJsonDiff(ignore?: DiffIgnore) {
               ? ignore.fold
               : settingOf(values, key);
     return {
-        ...(identity?.id === 'md-compare' ? mdDiff(get) : jsonDiff(get)),
+        ...(identity?.id === 'markdown-diff' ? mdDiff(get) : jsonDiff(get)),
         sideBySide: get('list-side-by-side') === 'Side by side',
         wrap: get('wrap-lines') === true,
     };

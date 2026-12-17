@@ -15,14 +15,14 @@ export const QUERY_INPUT = [
 ];
 
 export const DATA_QUERY_TOOLS: Record<string, DataQueryTool> = {
-    'json-query': {
+    'jsonpath-tester': {
         downloads: ['Result as JSON', 'Paths as text'],
         error: {
             title: 'Path can’t run',
             detail: 'Position 9: “[” has no closing “]”. Paths look like $.orders[0].total.',
         },
     },
-    'jq-run': {
+    'jq-playground': {
         downloads: ['Output as JSON', 'Output as text'],
         error: {
             title: 'Filter can’t compile',

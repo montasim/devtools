@@ -114,12 +114,12 @@ const MORSE: Record<string, string> = {
 };
 
 const ENCODERS: Record<string, (value: string) => string> = {
-    'developer-binary': (value) =>
+    'text-to-binary': (value) =>
         [...utf8(value)].map((byte) => byte.toString(2).padStart(8, '0')).join(' '),
-    'developer-ascii': (value) => [...value].map((char) => char.codePointAt(0)).join(' '),
-    'developer-octal': (value) =>
+    'text-to-ascii': (value) => [...value].map((char) => char.codePointAt(0)).join(' '),
+    'text-to-octal': (value) =>
         [...utf8(value)].map((byte) => byte.toString(8).padStart(3, '0')).join(' '),
-    'developer-unicode-escape': (value) =>
+    'unicode-escape-converter': (value) =>
         [...value]
             .map((char) =>
                 /[\x20-\x7e]/.test(char)
@@ -132,15 +132,15 @@ const ENCODERS: Record<string, (value: string) => string> = {
                           .join(''),
             )
             .join(''),
-    'developer-code-points': (value) =>
+    'text-to-code-points': (value) =>
         [...value]
             .map(
                 (char) =>
                     `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`,
             )
             .join(' '),
-    'developer-base32': (value) => base32(utf8(value)),
-    'developer-morse': (value) =>
+    base32: (value) => base32(utf8(value)),
+    'morse-code-translator': (value) =>
         value
             .toUpperCase()
             .split(/\s+/)
@@ -288,17 +288,17 @@ const hexDigits = (value: number, width: number) =>
         .padStart(width / 4, '0');
 
 const RUNS: Record<string, (get: Get) => Conversion> = {
-    'check-crc': (get) => {
-        const plain = (sample('check-crc')?.from ?? []).join('\n');
+    checksum: (get) => {
+        const plain = (sample('checksum')?.from ?? []).join('\n');
         const bytes = utf8(plain);
         const name = text(get('preset')) || 'CRC-32/ISO-HDLC';
         const preset = CRC_PRESETS[name] ?? CRC_PRESETS['CRC-32/ISO-HDLC'];
         const asHex = text(get('encoding')) === 'hex';
-        if (!preset) return base('check-crc', [plain], []);
+        if (!preset) return base('checksum', [plain], []);
         const value = crc(bytes, preset);
         return {
             ...base(
-                'check-crc',
+                'checksum',
                 [asHex ? hexBytes(bytes) : plain],
                 [`Hex      ${hexDigits(value, preset.width)}`, `Decimal  ${value}`],
                 name,
@@ -308,8 +308,8 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             size: `${asHex ? 'Hex' : 'UTF-8'} · ${bytes.length} B`,
         };
     },
-    'asn-inspect': (get) => {
-        const tool = sample('asn-inspect');
+    'asn-1-inspector': (get) => {
+        const tool = sample('asn-1-inspector');
         const hex = (tool?.from ?? []).join(' ');
         const bytes = Uint8Array.from(hex.split(/\s+/).map((pair) => parseInt(pair, 16)));
         const format = text(get('format')) || 'hex';
@@ -325,7 +325,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
                   : [hex];
         return {
             ...base(
-                'asn-inspect',
+                'asn-1-inspector',
                 from,
                 tool?.to ?? [],
                 'Valid DER',
@@ -335,7 +335,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             size: `DER · ${bytes.length} B`,
         };
     },
-    'svg-optimize': (get) => {
+    'svg-optimizer': (get) => {
         const svg = text(get('svg')).trim() || SAMPLE_EXPORT;
         const on = (key: string) => get(key) !== false;
         const removed = (
@@ -365,28 +365,28 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
         const after = utf8(to.join('\n')).length;
         if (!/<svg[\s>]/.test(svg))
             return base(
-                'svg-optimize',
+                'svg-optimizer',
                 svg.split('\n'),
                 [],
                 'Not SVG',
                 'There is no <svg> element',
             );
         return base(
-            'svg-optimize',
+            'svg-optimizer',
             svg.split('\n'),
             to,
             `${Math.max(0, Math.round((1 - after / before) * 100))}% smaller · ${after.toLocaleString('en-GB')} B`,
             `${removed.length ? 'Removed ' + removed.join(', ') : 'Nothing removed'} · ${Number.isFinite(precision) ? precision : 2} decimals`,
         );
     },
-    'aes-encrypt': (get) => {
-        const plain = (sample('aes-encrypt')?.from ?? []).join('\n');
+    'encrypt-text': (get) => {
+        const plain = (sample('encrypt-text')?.from ?? []).join('\n');
         const cipher = (text(get('cipher')) || 'gcm').toLowerCase();
         const password = text(get('password'));
         const name = CIPHER_NAMES[cipher] ?? cipher;
         return {
             ...base(
-                'aes-encrypt',
+                'encrypt-text',
                 [plain],
                 password ? [] : ['Enter a password in the settings to encrypt the text.'],
                 `${name} · new salt and IV each time`,
@@ -398,13 +398,13 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             secret: password ? { mode: 'encrypt', text: plain, password, cipher } : undefined,
         };
     },
-    'aes-decrypt': (get) => {
-        const sealed = (sample('aes-decrypt')?.from ?? []).join('');
+    'decrypt-text': (get) => {
+        const sealed = (sample('decrypt-text')?.from ?? []).join('');
         const cipher = sealedCipher(sealed);
         const password = text(get('password'));
         return {
             ...base(
-                'aes-decrypt',
+                'decrypt-text',
                 [sealed],
                 password ? [] : ['Enter the password in the settings to decrypt the text.'],
                 cipher
@@ -419,8 +419,8 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
                     : undefined,
         };
     },
-    'b64-encode': (get) => {
-        const tool = sample('b64-encode');
+    'base64-encoder': (get) => {
+        const tool = sample('base64-encoder');
         const plain = (tool?.from ?? []).join('\n');
         const safe = get('urlSafe') === true;
         const standard = base64(utf8(plain));
@@ -428,19 +428,19 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             ? standard.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
             : standard;
         return base(
-            'b64-encode',
+            'base64-encoder',
             [plain],
             [out],
             `${utf8(plain).length} bytes → ${out.length} characters`,
             safe ? 'URL-safe alphabet (- and _) · no padding' : 'Standard alphabet · padded with =',
         );
     },
-    'url-encode': (get) => {
-        const plain = (sample('url-encode')?.from ?? []).join('\n');
+    'url-encoder': (get) => {
+        const plain = (sample('url-encoder')?.from ?? []).join('\n');
         const full = text(get('mode')) === 'Full URL';
         const out = full ? encodeURI(plain) : encodeURIComponent(plain);
         return base(
-            'url-encode',
+            'url-encoder',
             [plain],
             [out],
             `${(out.match(/%[0-9A-F]{2}/g) ?? []).length} escapes`,
@@ -449,61 +449,61 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
                 : 'Component mode: every reserved character is escaped',
         );
     },
-    'html-encode': (get) => {
-        const plain = (sample('html-encode')?.from ?? []).join('\n');
+    'html-encoder': (get) => {
+        const plain = (sample('html-encoder')?.from ?? []).join('\n');
         const mode = text(get('mode')) || 'Named';
         const out = htmlEncode(plain, mode);
         return base(
-            'html-encode',
+            'html-encoder',
             [plain],
             [out],
             `${(out.match(/&[^;]+;/g) ?? []).length} characters escaped`,
             mode === 'Named' ? 'Named entities where they exist' : `${mode} character references`,
         );
     },
-    'sql-format': (get) => {
-        const tool = sample('sql-format');
+    'sql-formatter': (get) => {
+        const tool = sample('sql-formatter');
         const mode = text(get('keywordCase')) || 'upper';
         const indent = indentOf(get);
         const dialect = DIALECTS[text(get('dialect')) || 'sql'] ?? 'Standard SQL';
         return base(
-            'sql-format',
+            'sql-formatter',
             tool?.from ?? [],
             reindent(tool?.to ?? [], indent).map((line) => keywordCase(line, mode)),
             `1 statement · ${dialect}`,
             `Keywords ${mode === 'preserve' ? 'as typed' : `in ${mode} case`} · ${indent ? `${indent}-space indent` : 'no indent'}`,
         );
     },
-    'sql-minify': (get) => {
-        const tool = sample('sql-minify');
+    'sql-minifier': (get) => {
+        const tool = sample('sql-minifier');
         const dialect = DIALECTS[text(get('dialect')) || 'sql'] ?? 'Standard SQL';
         const out = (tool?.to ?? []).join('\n');
         return base(
-            'sql-minify',
+            'sql-minifier',
             tool?.from ?? [],
             tool?.to ?? [],
             `1 statement · ${dialect}`,
             `${utf8((tool?.from ?? []).join('\n')).length} B → ${utf8(out).length} B`,
         );
     },
-    'yaml-format': formatted('yaml-format', 'flow lists expanded', true),
-    'xml-format': formatted('xml-format', '7 elements'),
-    'html-format': formatted('html-format', 'inline tags kept on their line'),
-    'css-format': formatted('css-format', '3 rules · 1 media query'),
-    'js-format': formatted('js-format', 'semicolons added'),
-    'graphql-format': formatted('graphql-format', '1 operation'),
-    'xml-validate': unwrapped('xml-validate'),
-    'html-minify': unwrapped('html-minify'),
-    'css-minify': unwrapped('css-minify'),
+    'yaml-formatter': formatted('yaml-formatter', 'flow lists expanded', true),
+    'xml-formatter': formatted('xml-formatter', '7 elements'),
+    'html-formatter': formatted('html-formatter', 'inline tags kept on their line'),
+    'css-formatter': formatted('css-formatter', '3 rules · 1 media query'),
+    'javascript-formatter': formatted('javascript-formatter', 'semicolons added'),
+    'graphql-formatter': formatted('graphql-formatter', '1 operation'),
+    'xml-validator': unwrapped('xml-validator'),
+    'html-minifier': unwrapped('html-minifier'),
+    'css-minifier': unwrapped('css-minifier'),
     ...Object.fromEntries(Object.entries(ENCODERS).map(([id, encode]) => [id, twoWay(id, encode)])),
     'regex-escape': twoWay('regex-escape', (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-    'social-url-cleaner': (get) => {
-        const source = (sample('social-url-cleaner')?.from ?? []).join('');
+    'url-cleaner': (get) => {
+        const source = (sample('url-cleaner')?.from ?? []).join('');
         const all = get('allParams') === true;
         const fragment = get('removeFragment') === true;
         const clean = cleanUrl(source, all, fragment);
         return base(
-            'social-url-cleaner',
+            'url-cleaner',
             [source],
             [clean.url],
             `${clean.removed} ${all ? '' : 'tracking '}parameters removed`,
@@ -513,14 +513,14 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             ].join(' · '),
         );
     },
-    'curl-convert': (get) => {
+    'curl-converter': (get) => {
         const language = text(get('language')) || 'fetch';
         const out = snippet(language, SAMPLE_REQUEST, get('rustAsync') === true);
         const name = LANGUAGE_NAMES[language] ?? language;
         return {
             ...base(
-                'curl-convert',
-                sample('curl-convert')?.from ?? [],
+                'curl-converter',
+                sample('curl-converter')?.from ?? [],
                 out,
                 `Parsed · ${SAMPLE_REQUEST.method} with ${SAMPLE_REQUEST.headers.length} headers`,
                 `Written as ${name}`,
@@ -528,12 +528,12 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             output: name,
         };
     },
-    'developer-github-url': (get) => {
-        const tool = sample('developer-github-url');
+    'github-url-parser': (get) => {
+        const tool = sample('github-url-parser');
         const ref = text(get('ref')).trim() || 'canary';
         const path = 'packages/next/src/server/config.ts';
         return base(
-            'developer-github-url',
+            'github-url-parser',
             tool?.from ?? [],
             [
                 'owner     vercel',
@@ -550,8 +550,8 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             ref === 'canary' ? 'Ref from the link' : `Ref replaced with ${ref}`,
         );
     },
-    'env-check': (get) => {
-        const tool = sample('env-check');
+    'env-files': (get) => {
+        const tool = sample('env-files');
         const show = get('include-the-values') === true;
         const values: Record<string, string> = {
             API_URL: 'https://api.example.com',
@@ -565,22 +565,22 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             return show && name && values[name] ? `${line}  = ${values[name]}` : line;
         });
         return base(
-            'env-check',
+            'env-files',
             tool?.from ?? [],
             out,
             tool?.valid,
             show ? 'Values shown · secrets stay masked' : 'Keys only · values hidden',
         );
     },
-    'msgpack-decode': (get) => {
-        const tool = sample('msgpack-decode');
+    'msgpack-cbor-protobuf': (get) => {
+        const tool = sample('msgpack-cbor-protobuf');
         const hex = (tool?.from ?? []).join(' ');
         const bytes = Uint8Array.from(hex.split(/\s+/).map((pair) => parseInt(pair, 16)));
         const as = text(get('as')) || 'auto';
         const shown = as === 'base64' ? base64(bytes) : hex;
         return {
             ...base(
-                'msgpack-decode',
+                'msgpack-cbor-protobuf',
                 [shown],
                 tool?.to ?? [],
                 `MessagePack · ${bytes.length} bytes`,
@@ -599,16 +599,19 @@ export function devConvert(id: string, get: Get) {
 
 const get = (values: Record<string, unknown>) => (key: string) => values[key];
 console.assert(base32(utf8('Hi Ada')) === 'JBUSAQLEME======', 'base32');
-console.assert(ENCODERS['developer-morse']?.('SOS ADA') === '... --- ... / .- -.. .-', 'morse');
-console.assert(ENCODERS['developer-unicode-escape']?.('é😀') === '\\u00E9\\uD83D\\uDE00', 'escape');
+console.assert(
+    ENCODERS['morse-code-translator']?.('SOS ADA') === '... --- ... / .- -.. .-',
+    'morse',
+);
+console.assert(ENCODERS['unicode-escape-converter']?.('é😀') === '\\u00E9\\uD83D\\uDE00', 'escape');
 console.assert(htmlEncode('<&>', 'Hex') === '&#x3C;&#x26;&#x3E;', 'hex entities');
 console.assert(
-    devConvert('yaml-format', get({ indent: 4 }))?.to[4] === '      value: "8080"',
+    devConvert('yaml-formatter', get({ indent: 4 }))?.to[4] === '      value: "8080"',
     'yaml list items keep their keys aligned',
 );
 console.assert(reindent(['a', '  b', '    c'], 4).join('|') === 'a|    b|        c', 'reindent');
 console.assert(
-    devConvert('developer-binary', get({ direction: 'Decode' }))?.to[0] === 'Hi Ada',
+    devConvert('text-to-binary', get({ direction: 'Decode' }))?.to[0] === 'Hi Ada',
     'decode swaps',
 );
 console.assert(

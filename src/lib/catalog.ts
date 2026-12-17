@@ -65,12 +65,13 @@ const ALL_TOOLS: ToolHit[] = [
 
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
-export function searchTools(query: string, limit = 8): ToolHit[] {
+export function searchTools(query: string, limit = Infinity): ToolHit[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) return [];
-    return ALL_TOOLS.filter(({ tool }) =>
-        words.every((word) => tool.name.toLowerCase().includes(word)),
-    )
+    return ALL_TOOLS.filter(({ tool }) => {
+        const known = `${tool.name.toLowerCase()} ${tool.id.replaceAll('-', ' ')}`;
+        return words.every((word) => known.includes(word));
+    })
         .sort((a, b) => {
             const first = words[0] ?? '';
             return (
@@ -83,17 +84,25 @@ export function searchTools(query: string, limit = 8): ToolHit[] {
 }
 
 console.assert(
-    GROUPS.length === 13 && ALL_TOOLS.length === 575,
-    'the catalogue must hold 13 groups and all 575 tools',
+    searchTools('image').length > 8,
+    'a search lists every matching tool unless a limit is given',
 );
 console.assert(
-    findTool('validate')?.group.id === 'data',
+    GROUPS.length === 13 && ALL_TOOLS.length === 577,
+    'the catalogue must hold 13 groups and all 577 tools',
+);
+console.assert(
+    findTool('json-validator')?.group.id === 'data',
     'a tool in two groups opens in its first group',
 );
 console.assert(
     searchTools('json valid').length === 1 &&
         searchTools('json valid')[0]?.tool.name.toLowerCase() === 'json validator',
     'search must find tools by name',
+);
+console.assert(
+    searchTools('find and replace')[0]?.tool.id === 'find-and-replace',
+    'search reads & as and',
 );
 
 export function findTool(id: string): ToolHit | undefined {

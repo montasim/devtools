@@ -9,13 +9,13 @@ export type SecGenTool = {
 };
 
 export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
-    'password-generate': {
+    'password-generator': {
         kind: 'single',
         label: 'Password',
         values: [['k7#Rv9qT!m2&Lp4x']],
         detail: '16 characters',
     },
-    'id-uuid': {
+    'uuid-generator': {
         kind: 'list',
         label: 'UUID v4',
         values: [
@@ -36,7 +36,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: '5 values · version 4 (random)',
     },
-    'id-nanoid': {
+    'nano-id-generator': {
         kind: 'list',
         label: 'Nano ID',
         values: [
@@ -57,14 +57,14 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: '5 values · 21 characters · ~126 bits each',
     },
-    'random-string': {
+    'random-string-generator': {
         kind: 'single',
         label: 'Random string',
         values: [['4OSG8MrDIsS37TUX'], ['ikVLuq9djBjfRPTb']],
         detail: '16 characters from A–Z, a–z, 0–9 · 95 bits',
         meter: 76,
     },
-    'random-key': {
+    'secret-key-generator': {
         kind: 'single',
         label: 'Secret key',
         values: [
@@ -74,13 +74,13 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         detail: '32 bytes · base64url · 256 bits',
         meter: 100,
     },
-    'totp-code': {
+    'totp-generator': {
         kind: 'otp',
         label: 'Current code',
         values: [['481 096'], ['730 512']],
         detail: '6 digits · SHA1 · new code every 30 s',
     },
-    'keys-generate': {
+    'key-pair-generator': {
         kind: 'keypair',
         label: 'Ed25519 key pair',
         values: [
@@ -97,7 +97,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: 'Ed25519 · PEM (SPKI and PKCS #8)',
     },
-    'ssh-generate': {
+    'ssh-key-generator': {
         kind: 'keypair',
         label: 'SSH key pair',
         values: [
@@ -106,7 +106,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: 'ed25519 · OpenSSH format · comment',
     },
-    'rsa-generate': {
+    'rsa-key-generator': {
         kind: 'keypair',
         label: 'RSA key pair',
         values: [
@@ -135,7 +135,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: '2048 bits · PEM',
     },
-    'utility-random-number': {
+    'random-number-generator': {
         shareable: true,
         numbers: true,
         kind: 'list',
@@ -146,7 +146,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: 'Duplicates allowed · in the order drawn',
     },
-    'utility-random-color': {
+    'random-color-generator': {
         shareable: true,
         kind: 'list',
         label: '5 colors',
@@ -156,7 +156,7 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: 'HEX · any hue',
     },
-    'utility-random-name': {
+    'random-name-generator': {
         shareable: true,
         kind: 'list',
         label: '5 full names',
@@ -166,35 +166,35 @@ export const SEC_GEN_TOOLS: Record<string, SecGenTool> = {
         ],
         detail: 'Made-up names for test data',
     },
-    'utility-random-picker': {
+    'random-picker': {
         shareable: true,
         kind: 'list',
         label: '1 winner from 6 entries',
         values: [['Priya'], ['Jonas'], ['Elena']],
         detail: 'Picked fairly with crypto.getRandomValues',
     },
-    'utility-dice': {
+    'dice-roller': {
         shareable: true,
         kind: 'single',
         label: '2 × d6',
         values: [['⚂ 3 + ⚄ 5 = 8'], ['⚀ 1 + ⚅ 6 = 7'], ['⚃ 4 + ⚃ 4 = 8']],
         detail: 'Each roll is independent',
     },
-    'passphrase-generate': {
+    'passphrase-generator': {
         kind: 'list',
         label: 'Passphrase',
         values: [['maple-orbit-quiet-lantern-fjord'], ['copper-violet-harbor-mint-glide']],
         detail: '5 words from 7,776 · 64 bits',
         meter: 70,
     },
-    'random-hex': {
+    'random-hex-generator': {
         kind: 'single',
         label: '16 random bytes · hex',
         values: [['9f3c1a7e04b2d85c6e1f0a93b7d4c215'], ['2e8b0c47f19a6d35c0b4e7a1f5d9328c']],
         detail: '16 bytes · 128 bits',
         meter: 84,
     },
-    'random-pin': {
+    'pin-generator': {
         kind: 'single',
         label: '6-digit PIN',
         values: [['482 917'], ['305 618']],

@@ -17,7 +17,7 @@ export type PhotoEditorTool = {
 };
 
 export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
-    'image-workflow-cutout': {
+    'remove-background': {
         drop: {
             title: 'Drop a photo to remove its background',
             detail: 'The subject is cut out on this device. JPG, PNG, WebP, HEIC up to 30 MB.',
@@ -39,7 +39,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
         result: '1290 × 2796 · 2.4 MB',
         look: { ai: 'Remove background' },
     },
-    'image-workflow-portrait-blur': {
+    'portrait-background-blur': {
         status: (setting) =>
             `Background blur ${String(setting('blur'))} px · subject depth ${String(setting('focus'))}%`,
         result: '1290 × 2796 · 3.4 MB',
@@ -61,7 +61,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
             { label: 'Subject depth 50%', kind: 'setting', minutesAgo: 35 },
         ],
     },
-    'image-workflow-upscale': {
+    'upscale-image': {
         drop: {
             title: 'Drop an image to upscale',
             detail: 'Doubles the width and height on this device. JPG, PNG, WebP up to 30 MB.',
@@ -81,7 +81,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
         status: 'Result 2580 × 5592 px · 2×',
         result: '2580 × 5592 · 9.8 MB',
     },
-    'image-workflow-ocr': {
+    'image-to-text': {
         drop: {
             title: 'Drop an image with text',
             detail: 'Photos, scans and screenshots. The text is read on this device.',
@@ -108,14 +108,14 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
             'Total           6.30',
         ],
     },
-    'qr-read': {
+    'qr-code-scanner': {
         status: '1 QR code found · URL',
         textTitle: 'Decoded',
         result: 'QR · version 2 · error correction M',
         text: ['https://example.com/menu'],
     },
 
-    'image-exif': {
+    'exif-viewer': {
         status: '24 fields · GPS location included',
         textTitle: 'Metadata',
         result: 'Read only · nothing changed',
@@ -128,7 +128,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
         ],
     },
 
-    'image-redact': {
+    'blur-and-redact': {
         drop: {
             title: 'Drop a photo to redact',
             detail: 'Find faces or drag boxes over what to hide. Nothing leaves this device.',

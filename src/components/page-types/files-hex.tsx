@@ -151,7 +151,7 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
                 }
             />
         );
-    if (identity?.id === 'hash-file')
+    if (identity?.id === 'file-checksum')
         return (
             <ToolWorkspace
                 history={[

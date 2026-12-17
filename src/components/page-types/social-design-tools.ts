@@ -11,7 +11,7 @@ export type SocialDesignTool = {
 };
 
 export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
-    'social-profile-picture': {
+    'profile-picture-maker': {
         drop: {
             title: 'Add a photo to start',
             detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
@@ -29,7 +29,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
         pixels: '800 × 800',
         note: 'Background removed',
     },
-    'social-youtube-thumbnail': {
+    'youtube-thumbnail': {
         drop: {
             title: 'Add a photo to start',
             detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
@@ -61,7 +61,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
         pixels: '1080 × 1080',
         note: 'Safe area shown',
     },
-    'social-meme': {
+    'meme-generator': {
         drop: {
             title: 'Add a photo for the meme',
             detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
@@ -78,7 +78,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
         pixels: '1080 × 1080',
         note: 'Top and bottom text',
     },
-    'social-caption-image': {
+    'add-caption-to-image': {
         drop: {
             title: 'Add a photo to caption',
             detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
@@ -112,56 +112,56 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
         pixels: '1080 × 1080',
         note: 'Safe area shown',
     },
-    'social-instagram-post': {
+    'instagram-post': {
         heading: 'New menu is live',
         text: 'Order from 11 am',
         platform: 'Instagram post',
         pixels: '1080 × 1350',
         note: 'Safe area shown',
     },
-    'social-instagram-story': {
+    'instagram-story': {
         heading: 'Swipe up',
         text: 'Tickets on sale now',
         platform: 'Instagram story',
         pixels: '1080 × 1920',
         note: 'Safe area shown',
     },
-    'social-x-post': {
+    'x-post': {
         heading: 'We just shipped v2',
         text: 'Faster, lighter, yours',
         platform: 'X post',
         pixels: '1600 × 900',
         note: 'Safe area shown',
     },
-    'social-x-header': {
+    'x-header': {
         heading: 'Northwind Studio',
         text: 'Design · Code · Coffee',
         platform: 'X header',
         pixels: '1500 × 500',
         note: 'Safe area shown',
     },
-    'social-linkedin-post': {
+    'linkedin-post': {
         heading: 'We are hiring',
         text: 'Senior designer · Vienna',
         platform: 'LinkedIn post',
         pixels: '1200 × 1200',
         note: 'Safe area shown',
     },
-    'social-linkedin-banner': {
+    'linkedin-banner': {
         heading: 'Northwind Studio',
         text: 'Product design for small teams',
         platform: 'LinkedIn banner',
         pixels: '1584 × 396',
         note: 'Safe area shown',
     },
-    'social-youtube-banner': {
+    'youtube-banner': {
         heading: 'Weekly builds',
         text: 'New video every Friday',
         platform: 'YouTube banner',
         pixels: '2560 × 1440',
         note: 'Safe area shown',
     },
-    'social-open-graph': {
+    'open-graph-image': {
         heading: 'How we rebuilt our tools',
         text: 'northwind.io/blog',
         platform: 'Open Graph image',

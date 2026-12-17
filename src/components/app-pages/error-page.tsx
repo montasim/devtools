@@ -43,13 +43,18 @@ const SAMPLE_PATH = '/tools/jsno';
 
 const SUGGESTIONS: Suggestion[] = [
     {
-        id: 'format',
+        id: 'json-studio',
         icon: BracesIcon,
         title: 'JSON formatter',
         detail: 'Data · Format and validate',
     },
-    { id: 'csv', icon: BracesIcon, title: 'JSON to CSV', detail: 'Data · Convert' },
-    { id: 'schema', icon: CodeIcon, title: 'JSON Schema validator', detail: 'Developer' },
+    { id: 'json-to-csv', icon: BracesIcon, title: 'JSON to CSV', detail: 'Data · Convert' },
+    {
+        id: 'json-schema-generator',
+        icon: CodeIcon,
+        title: 'JSON Schema validator',
+        detail: 'Developer',
+    },
 ];
 
 const ISSUES = 'https://github.com/montasim/devtools/issues/new';
@@ -72,7 +77,7 @@ function startWithoutSavedData() {
     window.location.assign('/');
 }
 
-const POPULAR = ['format', 'image-compress', 'pdf-workflow-merge'];
+const POPULAR = ['json-studio', 'image-compressor', 'merge-pdf'];
 
 const ERROR_LINES = {
     app: [

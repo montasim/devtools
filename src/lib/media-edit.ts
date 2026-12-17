@@ -120,14 +120,14 @@ function videoBase(id: string, values: MediaValues): MediaResult {
     const kind = container(values);
     const base = { length: whole, at: start / whole, levels: flat, density: 1 };
     const file = (suffix: string, ext = kind.ext) => `${VIDEO.name}-${suffix}.${ext}`;
-    if (id === 'media-workflow-video-metadata')
+    if (id === 'video-metadata')
         return {
             ...base,
             status: 'Read on this device · the file is not changed',
             file: `${VIDEO.name}.mp4`,
             look: frameLook(),
         };
-    if (id === 'media-workflow-video-frames') {
+    if (id === 'video-frame-extractor') {
         const format = String(values.imageFormat ?? 'PNG');
         const ext = format === 'JPEG' ? 'jpg' : 'png';
         if (values.mode === 'Every interval') {
@@ -148,7 +148,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: { ...frameLook(), label: format },
         };
     }
-    if (id === 'media-workflow-video-thumbnails') {
+    if (id === 'video-thumbnails') {
         const count = Math.round(clamp(num(values, 'frames', 12), 2, 48));
         const columns = Math.round(clamp(num(values, 'columns', 4), 1, 8));
         const rows = Math.ceil(count / columns);
@@ -165,7 +165,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             },
         };
     }
-    if (id === 'media-workflow-video-to-gif') {
+    if (id === 'video-to-gif') {
         const width = Math.round(clamp(num(values, 'width', 360), 64, 800));
         const height = even((width * 9) / 16);
         const fps = Math.round(clamp(num(values, 'fps', 8), 2, 20));
@@ -179,7 +179,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: { ...frameLook(), label: `${width} × ${height}` },
         };
     }
-    if (id === 'media-workflow-extract-audio') {
+    if (id === 'extract-audio-from-video') {
         const fade = fades(values, length);
         return {
             ...base,
@@ -193,7 +193,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: frameLook(),
         };
     }
-    if (id === 'media-workflow-video-crop') {
+    if (id === 'crop-video') {
         const ratio = String(values.ratio ?? '9:16');
         const [rw = 9, rh = 16] = ratio.split(':').map(Number);
         const wide = rw / rh >= VIDEO.width / VIDEO.height;
@@ -220,10 +220,10 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             },
         };
     }
-    if (id === 'media-workflow-video-compress' || id === 'media-workflow-video-resize') {
+    if (id === 'compress-video' || id === 'resize-video') {
         const givenW = Math.round(clamp(num(values, 'width', 960), 0, 2560));
         const givenH = Math.round(clamp(num(values, 'height', 0), 0, 1440));
-        const lock = id === 'media-workflow-video-resize' && on(values, 'lock', true);
+        const lock = id === 'resize-video' && on(values, 'lock', true);
         const fit = lock && givenW && givenH ? Math.min(givenW / 1920, givenH / 1080) : 0;
         const width = fit
             ? even(VIDEO.width * fit)
@@ -234,7 +234,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
               ? even((givenW * 9) / 16)
               : givenH || VIDEO.height;
         const size = `${width} × ${height}`;
-        if (id === 'media-workflow-video-resize') {
+        if (id === 'resize-video') {
             const scale = (width * height) / (VIDEO.width * VIDEO.height);
             return {
                 ...base,
@@ -256,7 +256,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             },
         };
     }
-    if (id === 'media-workflow-video-mute')
+    if (id === 'remove-audio-from-video')
         return {
             ...base,
             levels: () => 0,
@@ -264,7 +264,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             file: file('muted'),
             look: frameLook(),
         };
-    if (id === 'media-workflow-video-rotate') {
+    if (id === 'rotate-video') {
         const rotate = parseInt(String(values.rotation ?? '90°'), 10) || 0;
         const flipX = on(values, 'mirrorX');
         const flipY = on(values, 'mirrorY');
@@ -285,7 +285,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: { ...frameLook(w / h), rotate, flipX, flipY },
         };
     }
-    if (id === 'media-workflow-video-speed') {
+    if (id === 'change-video-speed') {
         const speed = clamp(num(values, 'speed', 1.5), 0.5, 2);
         const out = whole / speed;
         return {
@@ -298,7 +298,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: { ...frameLook(), label: `${speed}×` },
         };
     }
-    if (id === 'media-workflow-video-convert') {
+    if (id === 'video-converter') {
         const webm = String(values.format ?? 'WebM') === 'WebM';
         const bitrate = Math.round(clamp(num(values, 'bitrate', 1800), 150, 16000));
         return {
@@ -308,7 +308,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             look: frameLook(),
         };
     }
-    if (id === 'video-clean') {
+    if (id === 'video-metadata-cleaner') {
         const removed = ['GPS location', 'device make', 'device model', 'software'];
         if (on(values, 'clearDates', true)) removed.push('created date', 'modified date');
         const tracks = on(values, 'removeMetadataTracks', true);
@@ -353,13 +353,13 @@ function audioBase(id: string, values: MediaValues): MediaResult {
     const base = { length: whole, at: 0.38, levels: flat, density: 1 };
     const mp3 = (seconds: number) => megabytes((seconds * AUDIO.kbps * 1000) / 8);
     const file = (suffix: string, ext = 'mp3') => `${AUDIO.name}-${suffix}.${ext}`;
-    if (id === 'media-workflow-audio-inspector' || id === 'media-workflow-transcribe')
+    if (id === 'audio-inspector' || id === 'speech-to-text')
         return {
             ...base,
             status: 'Read on this device · the file is not changed',
             file: `${AUDIO.name}.m4a`,
         };
-    if (id === 'media-workflow-waveform') {
+    if (id === 'waveform-viewer') {
         const width = Math.round(clamp(num(values, 'width', 1200), 320, 2400));
         const height = Math.round(clamp(num(values, 'height', 360), 120, 900));
         return {
@@ -370,7 +370,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             ground: String(values.background ?? '#152138'),
         };
     }
-    if (id === 'media-workflow-spectrogram') {
+    if (id === 'audio-spectrogram') {
         const fft = Number(values.fft ?? 1024) || 1024;
         const top = clamp(num(values, 'maxFrequency', 8000), 100, 24000);
         const shown = Math.min(22050, top);
@@ -381,7 +381,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             spectrum: spectrum(values),
         };
     }
-    if (id === 'media-workflow-audio-volume') {
+    if (id === 'change-audio-volume') {
         const gain = clamp(num(values, 'gain', 6), -60, 24);
         const fade = fades(values, whole);
         const peak = AUDIO.peak + gain;
@@ -392,7 +392,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file('louder'),
         };
     }
-    if (id === 'media-workflow-audio-fade') {
+    if (id === 'audio-fade') {
         const curve = String(values.curve ?? 'Linear');
         const fade = fades(values, whole, curve);
         return {
@@ -402,10 +402,10 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file('faded'),
         };
     }
-    if (id === 'media-workflow-audio-speed' || id === 'media-workflow-tempo') {
+    if (id === 'change-audio-speed' || id === 'change-tempo') {
         const speed = clamp(num(values, 'speed', 1.25), 0.25, 4);
         const out = whole / speed;
-        const tempo = id === 'media-workflow-tempo';
+        const tempo = id === 'change-tempo';
         return {
             ...base,
             length: out,
@@ -414,7 +414,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file(`${speed}x`),
         };
     }
-    if (id === 'media-workflow-pitch') {
+    if (id === 'pitch-shifter') {
         const steps = Math.round(clamp(num(values, 'semitones', 3), -12, 12));
         const ratio = 2 ** (steps / 12);
         return {
@@ -424,7 +424,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file('pitched'),
         };
     }
-    if (id === 'media-workflow-audio-reverse')
+    if (id === 'reverse-audio')
         return {
             ...base,
             at: 0.62,
@@ -432,7 +432,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             status: `Reversed · ${clock(whole)} · ${mp3(whole)}`,
             file: file('reversed'),
         };
-    if (id === 'media-workflow-normalize') {
+    if (id === 'normalize-audio') {
         const target = clamp(num(values, 'target', -1), -40, 0);
         const gain = target - AUDIO.peak;
         return {
@@ -442,7 +442,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file('normalized'),
         };
     }
-    if (id === 'media-workflow-remove-silence') {
+    if (id === 'remove-silence') {
         const threshold = clamp(num(values, 'threshold', -42), -75, -10);
         const minimum = clamp(num(values, 'minimum', 0.45), 0.05, 10);
         const padding = clamp(num(values, 'padding', 0.04), 0, 1);
@@ -470,7 +470,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file('tight'),
         };
     }
-    if (id === 'media-workflow-channels') {
+    if (id === 'stereo-to-mono') {
         const mode = String(values.mode ?? 'Mix to mono');
         const text: Record<string, string> = {
             'Mix to mono': 'Stereo → mono · left and right averaged',
@@ -486,7 +486,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: file(stereo ? 'stereo' : 'mono'),
         };
     }
-    if (id === 'media-workflow-audio-to-wav') {
+    if (id === 'audio-to-wav-converter') {
         const rate = Math.round(clamp(num(values, 'sampleRate', 44100), 8000, 192000));
         const depth = String(values.depth ?? '16-bit PCM');
         const bytes = depth.startsWith('24') ? 3 : depth.startsWith('32') ? 4 : 2;
@@ -496,7 +496,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             file: `${AUDIO.name}.wav`,
         };
     }
-    if (id === 'media-workflow-audio-join') {
+    if (id === 'audio-joiner') {
         const gap = clamp(num(values, 'gap', 0), 0, 10);
         const crossfade = clamp(num(values, 'crossfade', 0), 0, 5);
         const total = JOINED.reduce((sum, part) => sum + part, 0) + 2 * gap - 2 * crossfade;
@@ -538,18 +538,18 @@ export function audioResult(id: string, values: MediaValues): MediaResult {
 
 console.assert(clock(65.5, 1) === '1:05.5' && clock(134) === '2:14', 'clock formats minutes');
 console.assert(
-    videoResult('media-workflow-video-crop', { ratio: '1:1' }).status.includes('1080 × 1080'),
+    videoResult('crop-video', { ratio: '1:1' }).status.includes('1080 × 1080'),
     'square crop of 1080p is 1080 square',
 );
 console.assert(
-    videoResult('media-workflow-video-rotate', { rotation: '90°' }).status.includes('1080 × 1920'),
+    videoResult('rotate-video', { rotation: '90°' }).status.includes('1080 × 1920'),
     'quarter turn swaps the size',
 );
 console.assert(
-    audioResult('media-workflow-audio-to-wav', {}).status.includes('16 MB'),
+    audioResult('audio-to-wav-converter', {}).status.includes('16 MB'),
     'three minutes of 16-bit 44.1 kHz mono is about 16 MB',
 );
 console.assert(
-    audioResult('media-workflow-remove-silence', { threshold: -75 }).status.startsWith('Nothing'),
+    audioResult('remove-silence', { threshold: -75 }).status.startsWith('Nothing'),
     'nothing is quieter than the lowest threshold',
 );

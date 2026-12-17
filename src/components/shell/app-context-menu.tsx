@@ -52,11 +52,11 @@ export function contextTarget(event: {
 
 export function suggestTool(text: string) {
     if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(text))
-        return { label: 'Looks like a JWT', tool: 'jwt-decode' };
+        return { label: 'Looks like a JWT', tool: 'jwt-decoder' };
     if (/^[[{]/.test(text)) {
         try {
             JSON.parse(text);
-            return { label: 'Looks like JSON', tool: 'format' };
+            return { label: 'Looks like JSON', tool: 'json-studio' };
         } catch {
             return undefined;
         }
@@ -187,12 +187,12 @@ export function AppContextMenu({
                         shortcut: '⌘ K',
                         onSelect: () => openSearch(text.slice(0, 60)),
                     },
-                    ...(findTool('text-character-count')
+                    ...(findTool('character-counter')
                         ? [
                               {
                                   icon: RulerIcon,
                                   label: 'Count characters and words',
-                                  onSelect: () => openTool('text-character-count'),
+                                  onSelect: () => openTool('character-counter'),
                               },
                           ]
                         : []),
@@ -300,8 +300,8 @@ export function AppContextMenu({
 }
 
 console.assert(
-    suggestTool('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig')?.tool === 'jwt-decode',
+    suggestTool('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig')?.tool === 'jwt-decoder',
     'JWTs are spotted',
 );
-console.assert(suggestTool('{"a":1}')?.tool === 'format', 'JSON is spotted');
+console.assert(suggestTool('{"a":1}')?.tool === 'json-studio', 'JSON is spotted');
 console.assert(suggestTool('{oops') === undefined, 'broken JSON is not suggested');

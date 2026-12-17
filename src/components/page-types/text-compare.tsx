@@ -76,10 +76,10 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
     const [picked, setChange] = useState(1);
     const change = Math.min(picked, Math.max(total, 1));
     const [view, setView] = useState('side');
-    const json = identity?.id === 'compare';
-    const markdown = identity?.id === 'md-compare';
+    const json = identity?.id === 'json-diff';
+    const markdown = identity?.id === 'markdown-diff';
     const live = json || markdown;
-    if (identity?.id === 'pdf-workflow-compare')
+    if (identity?.id === 'compare-pdfs')
         return <PdfComparePage title={title} tasks={tasks} state={state} />;
     return (
         <ToolWorkspace

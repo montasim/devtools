@@ -113,7 +113,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const [added, setAdded] = useState<string[]>([]);
     const [layout, setLayout] = useState('split');
     const [exportAs, setExportAs] = useState('html');
-    const latex = identity?.id === 'latex-compile';
+    const latex = identity?.id === 'latex-editor';
     const states: ToolStates = latex
         ? STATES
         : {

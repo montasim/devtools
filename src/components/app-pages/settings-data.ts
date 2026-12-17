@@ -548,7 +548,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             kind: 'buttons',
             buttons: [
                 { label: 'openapi.json', icon: 'download', action: 'openapi' },
-                { label: 'Docs', href: '/tools/format?api=1' },
+                { label: 'Docs', href: '/tools/json-studio?api=1' },
             ],
         }),
         row('MCP server', 'The same tools for Claude, Cursor and VS Code, with the same key.', {

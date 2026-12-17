@@ -6,7 +6,7 @@ import { useToolValues } from '@/hooks/use-tool-values';
 export function useTextDoc(own: TextDocTool | undefined) {
     const identity = useToolIdentity();
     const values = useToolValues();
-    return own && identity?.id === 'latex-compile'
+    return own && identity?.id === 'latex-editor'
         ? latexDocument(own, (key) => settingOf(values, key))
         : own;
 }

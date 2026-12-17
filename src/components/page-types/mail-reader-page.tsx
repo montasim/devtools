@@ -73,7 +73,7 @@ function check(headers: string[], name: string) {
 }
 
 export function MailReaderPage({ title = 'Email reader', tasks, state }: PageTypeProps) {
-    const id = useToolIdentity()?.id ?? 'mail-read';
+    const id = useToolIdentity()?.id ?? 'email-reader';
     const file = useOpenedFiles(id)[0];
     const [read, setRead] = useState<Read>({ file: undefined, mail: SAMPLE, outlook: false });
     useEffect(() => {

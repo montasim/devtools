@@ -207,9 +207,11 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
-            formless={identity?.id === 'utility-scientific' || identity?.id === 'chmod-calc'}
+            formless={
+                identity?.id === 'scientific-calculator' || identity?.id === 'chmod-calculator'
+            }
             guide={
-                identity?.id === 'utility-scientific'
+                identity?.id === 'scientific-calculator'
                     ? {
                           steps: [
                               'Type an expression, or press the keys',
@@ -219,7 +221,7 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
                           ],
                           tip: 'Enter is =, Backspace deletes the last key and Esc clears.',
                       }
-                    : own && identity?.id !== 'chmod-calc'
+                    : own && identity?.id !== 'chmod-calculator'
                       ? {
                             steps: [
                                 `Enter ${own.f.map((field) => field.l.toLowerCase()).join(', ')}`,
@@ -230,9 +232,9 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
                       : undefined
             }
             formResult={
-                identity?.id === 'utility-scientific'
+                identity?.id === 'scientific-calculator'
                     ? (size) => <ScientificCalculator phone={size === 'phone'} />
-                    : identity?.id === 'chmod-calc'
+                    : identity?.id === 'chmod-calculator'
                       ? (size) => (
                             <FormResult phone={size === 'phone'}>
                                 <ChmodGrid />

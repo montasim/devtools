@@ -4,7 +4,16 @@ import { useState } from 'react';
 
 import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
 import { Button } from '@/components/ui/button';
-import { CodeBlock, CodeSurface, CopyButton, Pane, PaneRow, PhoneTabs } from '@/components/ui/code';
+import {
+    CodeBlock,
+    CodeInput,
+    CodeSurface,
+    CopyButton,
+    Pane,
+    PaneRow,
+    PhoneTabs,
+    Placeholder,
+} from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useTextXform } from '@/hooks/use-text-xform';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
@@ -15,15 +24,41 @@ export function TextXformMain({
     fallback,
     pasted,
     onPaste,
+    editor,
 }: {
     size: WorkspaceSize;
     tool?: TextXformTool;
     fallback: TextXformOutput;
     pasted: boolean;
     onPaste: () => void;
+    editor?: { value: string; onChange: (value: string) => void; waiting: string };
 }) {
     const shown = useTextXform(tool, fallback);
-    const [side, setSide] = useState('result');
+    const [side, setSide] = useState(editor ? 'input' : 'result');
+    const inputView = editor ? (
+        <CodeInput
+            label="Input"
+            value={editor.value}
+            placeholder="Paste or type text, one item per line"
+            onChange={editor.onChange}
+        />
+    ) : (
+        <CodeBlock lines={shown.input} />
+    );
+    const resultView =
+        editor && !editor.value.trim() ? (
+            <Placeholder tone="muted">{editor.waiting}</Placeholder>
+        ) : (
+            <CodeBlock lines={shown.result} />
+        );
+    const paste = () => {
+        onPaste();
+        if (editor)
+            void navigator.clipboard
+                .readText()
+                .then(editor.onChange)
+                .catch(() => undefined);
+    };
     if (size === 'phone')
         return (
             <Pane>
@@ -39,9 +74,7 @@ export function TextXformMain({
                         <ToggleGroupItem value="result">Result</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
-                <CodeSurface>
-                    <CodeBlock lines={side === 'input' ? shown.input : shown.result} />
-                </CodeSurface>
+                <CodeSurface>{side === 'input' ? inputView : resultView}</CodeSurface>
             </Pane>
         );
     return (
@@ -49,20 +82,16 @@ export function TextXformMain({
             <Pane
                 title="Input"
                 actions={
-                    <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={onPaste}>
+                    <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
                         <HugeiconsIcon icon={ClipboardIcon} />
                         Paste
                     </Button>
                 }
             >
-                <CodeSurface>
-                    <CodeBlock lines={shown.input} />
-                </CodeSurface>
+                <CodeSurface>{inputView}</CodeSurface>
             </Pane>
             <Pane title={shown.resultTitle} actions={<CopyButton />}>
-                <CodeSurface>
-                    <CodeBlock lines={shown.result} />
-                </CodeSurface>
+                <CodeSurface>{resultView}</CodeSurface>
             </Pane>
         </PaneRow>
     );

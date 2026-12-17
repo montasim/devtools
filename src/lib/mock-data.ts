@@ -132,8 +132,8 @@ export function mockData(id: string, get: Get) {
     const total = Math.min(1000, Math.max(1, Math.round(Number(get('count') ?? 25)) || 25));
     const seed = Math.round(Number(get('seed') ?? 1)) || 0;
     const next = random(seed);
-    const csvOnly = id === 'sample-mock-csv';
-    const users = id === 'developer-mock-json';
+    const csvOnly = id === 'mock-csv-generator';
+    const users = id === 'mock-json-generator';
     const dataset = csvOnly ? 'people' : String(get('dataset') ?? 'people');
     const rows = Array.from({ length: total }, (_, index) => record(dataset, index, next));
     const available = Object.keys(rows[0] ?? {});
@@ -189,16 +189,16 @@ export function mockData(id: string, get: Get) {
 
 const get = (values: Record<string, unknown>) => (key: string) => values[key];
 console.assert(
-    mockData('sample-generate', get({ seed: 7, count: 3 })).lines.join() ===
-        mockData('sample-generate', get({ seed: 7, count: 3 })).lines.join(),
+    mockData('mock-data-generator', get({ seed: 7, count: 3 })).lines.join() ===
+        mockData('mock-data-generator', get({ seed: 7, count: 3 })).lines.join(),
     'same seed, same rows',
 );
 console.assert(
-    mockData('sample-mock-csv', get({ count: 2, delimiter: ';' })).lines[0] ===
+    mockData('mock-csv-generator', get({ count: 2, delimiter: ';' })).lines[0] ===
         'id;fullName;email;city',
     'csv header',
 );
 console.assert(
-    mockData('sample-generate', get({ format: 'sql', count: 1 })).lines.length === 2,
+    mockData('mock-data-generator', get({ format: 'sql', count: 1 })).lines.length === 2,
     'sql insert',
 );

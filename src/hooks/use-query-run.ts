@@ -10,7 +10,7 @@ export function useQueryRun() {
     const identity = useToolIdentity();
     const values = useToolValues();
     const get = (key: string) => settingOf(values, key);
-    if (identity?.id === 'jq-run') {
+    if (identity?.id === 'jq-playground') {
         const filter = String(get('filter') ?? '');
         return { ...jq(DOC, filter, get), explain: explainJq(filter) };
     }

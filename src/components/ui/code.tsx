@@ -132,6 +132,29 @@ function CodeSurface({
     return <div className={codeSurfaceVariants({ pad, overflow })}>{children}</div>;
 }
 
+function CodeInput({
+    label,
+    value,
+    placeholder,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    placeholder?: string;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <textarea
+            aria-label={label}
+            value={value}
+            placeholder={placeholder}
+            spellCheck={false}
+            onChange={(event) => onChange(event.target.value)}
+            className="block h-full min-h-40 w-full resize-none bg-transparent font-mono text-xs leading-[1.75] text-foreground outline-none placeholder:text-muted-foreground"
+        />
+    );
+}
+
 function PaneRow({ children }: Children) {
     return (
         <div className="flex min-h-0 flex-1 [&>*+*]:border-l [&>*+*]:border-border">{children}</div>
@@ -382,6 +405,7 @@ function CopyButton({ label = 'Copy', text }: { label?: string; text?: string })
 }
 
 export {
+    CodeInput,
     CopyButton,
     Dock,
     CodeBlock,

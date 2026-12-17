@@ -96,7 +96,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     const [view, setView] = useState('grid');
     const identity = useToolIdentity();
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
-    const kind = batchKind(identity?.id ?? 'image-workflow-batch-resize');
+    const kind = batchKind(identity?.id ?? 'batch-resize');
     const plan = batchPlan(kind, own?.f ?? FIELDS, {}, source);
     const single = plan.action === 'Download';
     const oneFile = !/^\d/.test(plan.files);

@@ -82,42 +82,42 @@ export const EXPLORE_GROUPS = [
 ];
 
 export const TOOLKIT = [
-    { icon: BracesIcon, hue: ART_HUES.amber, label: 'JSON', tool: 'format' },
-    { icon: RegexIcon, hue: ART_HUES.indigo, label: 'Regex', tool: 'regex-test' },
-    { icon: ArrowShrink02Icon, hue: ART_HUES.pink, label: 'Compress', tool: 'image-compress' },
-    { icon: LockPasswordIcon, hue: ART_HUES.green, label: 'Password', tool: 'password-generate' },
-    { icon: MergeIcon, hue: ART_HUES.red, label: 'Merge', tool: 'pdf-workflow-merge' },
-    { icon: Key01Icon, hue: ART_HUES.violet, label: 'JWT', tool: 'jwt-decode' },
+    { icon: BracesIcon, hue: ART_HUES.amber, label: 'JSON', tool: 'json-studio' },
+    { icon: RegexIcon, hue: ART_HUES.indigo, label: 'Regex', tool: 'regex-tester' },
+    { icon: ArrowShrink02Icon, hue: ART_HUES.pink, label: 'Compress', tool: 'image-compressor' },
+    { icon: LockPasswordIcon, hue: ART_HUES.green, label: 'Password', tool: 'password-generator' },
+    { icon: MergeIcon, hue: ART_HUES.red, label: 'Merge', tool: 'merge-pdf' },
+    { icon: Key01Icon, hue: ART_HUES.violet, label: 'JWT', tool: 'jwt-decoder' },
     { icon: FileDiffIcon, hue: ART_HUES.cyan, label: 'Diff', tool: 'text-diff' },
-    { icon: BinaryCodeIcon, hue: ART_HUES.blue, label: 'Base64', tool: 'b64-encode' },
-    { icon: QrCodeIcon, hue: ART_HUES.slate, label: 'QR code', tool: 'qr-create' },
+    { icon: BinaryCodeIcon, hue: ART_HUES.blue, label: 'Base64', tool: 'base64-encoder' },
+    { icon: QrCodeIcon, hue: ART_HUES.slate, label: 'QR code', tool: 'qr-code-generator' },
 ];
 
 export const STARTERS = [
     {
         group: 'images',
-        tool: 'image-workflow-batch-compress',
+        tool: 'batch-compressor',
         title: 'Shrink photos for email',
         detail: 'Drop photos · pick a size · download a ZIP',
     },
     {
         group: 'pdf',
-        tool: 'pdf-workflow-sign',
+        tool: 'sign-pdf',
         title: 'Sign a PDF',
         detail: 'Open a PDF · draw or type a signature · place it',
     },
     {
         group: 'data',
-        tool: 'format',
+        tool: 'json-studio',
         title: 'Clean up JSON',
         detail: 'Paste JSON · fix mistakes · copy it back',
     },
 ];
 
 export const RECENT_TOOLS = {
-    photo: 'image-workflow-photo-editor',
-    json: 'format',
-    invoice: 'business-invoice',
-    pdf: 'pdf-workflow-editor',
-    palette: 'color-palette',
+    photo: 'photo-editor',
+    json: 'json-studio',
+    invoice: 'invoice-generator',
+    pdf: 'pdf-editor',
+    palette: 'palette-generator',
 };

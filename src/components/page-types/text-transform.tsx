@@ -13,6 +13,11 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { runSteps, stepsMatching } from '@/lib/text-steps';
 import type { HistorySeed } from '@/lib/tool-history';
+import { downloadText } from '@/lib/download';
+import { extensionFor, fileNameFor } from '@/lib/shown-result';
+import { useToolRun } from '@/hooks/use-tool-run';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { toolDefinition } from '@/tools/index';
 
 const STATES: ToolStates = {
     empty: (
@@ -50,8 +55,17 @@ const HISTORY: HistorySeed[] = [
     { label: 'Trim each line', kind: 'setting', minutesAgo: 4 },
 ];
 
+const NO_VALUES: Record<string, ToolValue> = {};
+
 export function TextTransformPage({ title = 'Text cleaner', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
+    const definition = toolDefinition(identity?.id);
+    const values = useToolValuesStore((store) =>
+        definition ? (store.tools[definition.id] ?? NO_VALUES) : NO_VALUES,
+    );
+    const remember = useToolValuesStore((store) => store.set);
+    const typed = typeof values.text === 'string' ? values.text : '';
+    const run = useToolRun(definition, typed, values);
     const [pasted, setPasted] = useState(false);
     const [steps, setSteps] = useState(STEPS);
     const [adding, setAdding] = useState('');
@@ -60,9 +74,22 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
     const summary = `${INPUT.length} lines → ${result.length}`;
     const fallback = { input: INPUT, result, resultTitle: 'Result', summary };
     const words = result.join(' ').split(/\s+/).filter(Boolean).length;
-    const listed = identity ? TEXT_XFORM_TOOLS[identity.id] : undefined;
+    const known = identity ? TEXT_XFORM_TOOLS[identity.id] : undefined;
+    const listed: TextXformTool | undefined =
+        definition && known
+            ? {
+                  ...known,
+                  input: typed.split('\n'),
+                  result: run.status === 'ready' ? String(run.result).split('\n') : [],
+                  resultTitle:
+                      known.run?.(['x'], (key) => run.options[key] as ToolValue).resultTitle ||
+                      'Result',
+                  summary: run.summary.join(' · ') || 'Paste or type text',
+                  run: undefined,
+              }
+            : known;
     const tool: TextXformTool | undefined =
-        listed && identity?.id === 'text-clean'
+        listed && identity?.id === 'text-cleaner'
             ? {
                   ...listed,
                   run: (input) => {
@@ -120,15 +147,39 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                       ]
                     : HISTORY)
             }
-            state={state}
-            states={states}
+            run={run}
+            state={
+                definition && (!state || state === 'ready')
+                    ? run.status === 'error'
+                        ? 'error'
+                        : run.status === 'work'
+                          ? 'work'
+                          : 'ready'
+                    : state
+            }
+            states={
+                definition && run.error
+                    ? { ...states, error: { title: run.error.title, detail: run.error.detail } }
+                    : states
+            }
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'Text' }, { label: 'Markdown' }],
+                items: definition
+                    ? definition.downloads.map((label) => ({
+                          label,
+                          onSelect: () =>
+                              run.status === 'ready'
+                                  ? downloadText(
+                                        fileNameFor(title, extensionFor(label)),
+                                        definition.emailText(run.result),
+                                    )
+                                  : undefined,
+                      }))
+                    : [{ label: 'Text' }, { label: 'Markdown' }],
             }}
             options={
                 <>
@@ -177,6 +228,15 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     fallback={fallback}
                     pasted={pasted}
                     onPaste={() => setPasted(true)}
+                    editor={
+                        definition && identity
+                            ? {
+                                  value: typed,
+                                  onChange: (text) => remember(identity.id, 'text', text),
+                                  waiting: `The ${tool?.resultTitle.toLowerCase() || 'result'} will appear here`,
+                              }
+                            : undefined
+                    }
                 />
             )}
             status={

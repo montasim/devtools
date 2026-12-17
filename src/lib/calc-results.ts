@@ -266,21 +266,21 @@ const ACTIVITY: Record<string, number> = {
 };
 
 const CALCS: Record<string, (v: Values) => CalcResult> = {
-    'utility-margin': (v) => {
+    'profit-margin-calculator': (v) => {
         const profit = n(v.price) - n(v.cost);
         return {
             value: `${fmt((profit / n(v.price)) * 100)}% margin`,
             detail: `Profit ${money(profit)} · markup ${fmt((profit / n(v.cost)) * 100)}%`,
         };
     },
-    'utility-markup': (v) => {
+    'markup-calculator': (v) => {
         const price = n(v.cost) * (1 + n(v.markup) / 100);
         return {
             value: money(price),
             detail: `Profit ${money(price - n(v.cost))} · margin ${fmt(((price - n(v.cost)) / price) * 100)}%`,
         };
     },
-    'utility-break-even': (v) => {
+    'break-even-calculator': (v) => {
         const exact = n(v.fixed) / (n(v.price) - n(v.cost));
         const units = Math.ceil(exact);
         const sales = `${money(units * n(v.price))} in sales`;
@@ -289,7 +289,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: exact === units ? sales : `${fmt(exact)} rounded up · ${sales}`,
         };
     },
-    'utility-revenue': (v) => {
+    'revenue-calculator': (v) => {
         const g = 1 + n(v.growth) / 100;
         const first = n(v.units) * n(v.price);
         const total = g === 1 ? first * n(v.months) : (first * (g ** n(v.months) - 1)) / (g - 1);
@@ -298,34 +298,34 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Month ${fmt(n(v.months), 0)}: ${money(first * g ** (n(v.months) - 1))}`,
         };
     },
-    'utility-commission': (v) => {
+    'commission-calculator': (v) => {
         const commission = (n(v.sales) * n(v.rate)) / 100;
         return {
             value: money(n(v.base) + commission),
             detail: `Commission ${money(commission)} + base ${money(n(v.base))}`,
         };
     },
-    'utility-roas': (v) => ({
+    'roas-calculator': (v) => ({
         value: `${fmt(n(v.revenue) / n(v.spend))}×`,
         detail: `${fmt((n(v.revenue) / n(v.spend)) * 100, 0)}% · ${money(n(v.revenue) - n(v.spend))} after ad spend`,
     }),
-    'utility-conversion-rate': (v) => ({
+    'conversion-rate-calculator': (v) => ({
         value: `${fmt((n(v.conversions) / n(v.visitors)) * 100)}%`,
         detail: `${fmt(n(v.conversions), 0)} of ${fmt(n(v.visitors), 0)} visitors`,
     }),
-    'utility-ctr': (v) => ({
+    'ctr-calculator': (v) => ({
         value: `${fmt((n(v.clicks) / n(v.impressions)) * 100)}%`,
         detail: `${fmt(n(v.clicks), 0)} clicks from ${fmt(n(v.impressions), 0)} impressions`,
     }),
-    'utility-cpm': (v) => ({
+    'cpm-calculator': (v) => ({
         value: `${money((n(v.spend) / n(v.impressions)) * 1000)} CPM`,
         detail: 'Cost per 1,000 impressions',
     }),
-    'utility-cpc': (v) => ({
+    'cpc-calculator': (v) => ({
         value: `${money(n(v.spend) / n(v.clicks))} per click`,
         detail: `${money(n(v.spend))} over ${fmt(n(v.clicks), 0)} clicks`,
     }),
-    'timestamp-convert': (v) => {
+    'timestamp-converter': (v) => {
         const raw = n(v.value);
         const d = new Date(raw > 1e11 ? raw : raw * 1000);
         return Number.isNaN(d.getTime())
@@ -335,7 +335,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                   detail: zoned(d, s(v.zone).trim() || 'UTC'),
               };
     },
-    'design-aspect-ratio': (v) => {
+    'aspect-ratio-calculator': (v) => {
         const w = n(v.width),
             h = n(v.height),
             g = gcd(w, h);
@@ -351,7 +351,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                     : `${other} × ${fmt(n(v.target))}`,
         };
     },
-    'utility-scientific': (v) => {
+    'scientific-calculator': (v) => {
         const outcome = evaluate(s(v.expression), {
             degrees: s(v.angle) !== 'Radians',
             ans: n(v.answer) || 0,
@@ -362,7 +362,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             ? { value: displayNumber(outcome.value), detail: s(v.expression) }
             : { value: '—', detail: outcome.error };
     },
-    'utility-measure': (v) => {
+    'unit-converter': (v) => {
         const quantity = s(v.category) || 'Length';
         if (quantity === 'Temperature') {
             const units = Object.keys(toKelvin);
@@ -388,19 +388,19 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                   detail: `${out.detail} · pick ${quantity.toLowerCase()} units in From and To`,
               };
     },
-    'utility-length': (v) => convert(v, LENGTH),
-    'utility-weight': (v) => convert(v, MASS),
-    'utility-speed': (v) => convert(v, SPEED),
-    'utility-area': (v) => convert(v, AREA),
-    'utility-volume': (v) => convert(v, VOLUME),
-    'utility-temperature': (v) => {
+    'length-converter': (v) => convert(v, LENGTH),
+    'weight-converter': (v) => convert(v, MASS),
+    'speed-converter': (v) => convert(v, SPEED),
+    'area-converter': (v) => convert(v, AREA),
+    'volume-converter': (v) => convert(v, VOLUME),
+    'temperature-converter': (v) => {
         const out = fromKelvin[s(v.to)](toKelvin[s(v.from)](n(v.value)));
         return {
             value: `${fmt(out, 2)} ° ${s(v.to)}`,
             detail: `${fmt(n(v.value))} ° ${s(v.from)}`,
         };
     },
-    'unit-data': (v) => {
+    'bytes-converter': (v) => {
         const units = ['b', 'kb', 'mb', 'gb', 'tb', 'pb', 'eb'];
         const unit = s(v.unit);
         const binary = unit.includes('i') || s(v.system) === 'binary';
@@ -411,7 +411,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(bytes / 1024 ** 3, 3)} GiB · ${fmt(bytes / 1e9, 3)} GB`,
         };
     },
-    'utility-percentage': (v) => {
+    'percentage-calculator': (v) => {
         const a = n(v.a),
             b = n(v.b);
         const mode = s(v.mode);
@@ -429,19 +429,19 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             };
         return { value: fmt((a / 100) * b), detail: `${fmt(a)}% of ${fmt(b)}` };
     },
-    'utility-percent-change': (v) => ({
+    'percentage-change': (v) => ({
         value: `${fmt(((n(v.b) - n(v.a)) / n(v.a)) * 100)}%`,
         detail: `${fmt(n(v.a))} → ${fmt(n(v.b))} · ${fmt(n(v.b) - n(v.a))} difference`,
     }),
-    'utility-ratio': (v) => ({
+    'ratio-calculator': (v) => ({
         value: fmt((n(v.b) * n(v.c)) / n(v.a), 4),
         detail: `${s(v.a)} : ${s(v.b)} = ${s(v.c)} : x`,
     }),
-    'utility-proportion': (v) => ({
+    'proportion-calculator': (v) => ({
         value: fmt((n(v.b) * n(v.c)) / n(v.a), 4),
         detail: `${s(v.a)} / ${s(v.b)} = ${s(v.c)} / x`,
     }),
-    'utility-compound': (v) => {
+    'compound-interest': (v) => {
         const per = { Monthly: 12, Quarterly: 4, Annually: 1, Daily: 365 }[s(v.frequency)] ?? 12;
         const r = n(v.rate) / 100 / per,
             k = per * n(v.years);
@@ -453,33 +453,33 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${money(paid)} paid in · ${money(total - paid)} interest`,
         };
     },
-    'utility-simple-interest': (v) => {
+    'simple-interest': (v) => {
         const interest = (n(v.principal) * n(v.rate) * n(v.years)) / 100;
         return { value: money(n(v.principal) + interest), detail: `${money(interest)} interest` };
     },
-    'utility-cagr': (v) => ({
+    'cagr-calculator': (v) => ({
         value: `${fmt(((n(v.end) / n(v.principal)) ** (1 / n(v.years)) - 1) * 100)}% a year`,
         detail: `${fmt(n(v.principal))} → ${fmt(n(v.end))} in ${fmt(n(v.years))} years`,
     }),
-    'utility-roi': (v) => ({
+    'roi-calculator': (v) => ({
         value: `${fmt(((n(v.end) - n(v.principal)) / n(v.principal)) * 100)}%`,
         detail: `${fmt(((n(v.end) / n(v.principal)) ** (1 / n(v.years)) - 1) * 100)}% a year`,
     }),
-    'utility-loan': (v) => {
+    'loan-calculator': (v) => {
         const m = payment(n(v.principal), n(v.rate), n(v.months));
         return {
             value: `${money(m)} a month`,
             detail: `${money(m * n(v.months))} in total · ${money(m * n(v.months) - n(v.principal))} interest`,
         };
     },
-    'utility-emi': (v) => {
+    'emi-calculator': (v) => {
         const m = payment(n(v.principal), n(v.rate), n(v.months));
         return {
             value: `${money(m)} EMI`,
             detail: `${money(m * n(v.months) - n(v.principal))} interest over ${fmt(n(v.months))} months`,
         };
     },
-    'utility-mortgage': (v) => {
+    'mortgage-calculator': (v) => {
         const loan = n(v.price) - n(v.down);
         const m = payment(loan, n(v.rate), n(v.years) * 12) + (n(v.tax) + n(v.insurance)) / 12;
         return {
@@ -487,35 +487,35 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Loan ${money(loan)} · ${fmt(n(v.years))} years`,
         };
     },
-    'utility-discount': (v) => {
+    'discount-calculator': (v) => {
         const out = n(v.price) * (1 - n(v.discount) / 100) * (1 - n(v.second) / 100);
         return {
             value: money(out),
             detail: `You save ${money(n(v.price) - out)} · ${fmt((1 - out / n(v.price)) * 100)}% off`,
         };
     },
-    'utility-tip': (v) => {
+    'tip-calculator': (v) => {
         const total = n(v.price) * (1 + n(v.tip) / 100);
         return {
             value: `${money(total / n(v.people))} each`,
             detail: `Tip ${money(total - n(v.price))} · total ${money(total)}`,
         };
     },
-    'utility-split-bill': (v) => {
+    'split-bill-calculator': (v) => {
         const total = n(v.price) * (1 + n(v.tip) / 100);
         return {
             value: `${money(total / n(v.people))} each`,
             detail: `${money(total)} split ${fmt(n(v.people))} ways`,
         };
     },
-    'utility-time-calculator': (v) => {
+    'time-calculator': (v) => {
         const sign = s(v.mode) === 'Subtract' ? -1 : 1;
         return {
             value: clock(seconds(s(v.first)) + sign * seconds(s(v.second))),
             detail: `${s(v.first)} ${sign > 0 ? '+' : '−'} ${s(v.second)}`,
         };
     },
-    'timestamp-diff': (v) => {
+    'date-difference': (v) => {
         const wrong = checkDates(v, { start: 'Start', end: 'End' }, 'holidays');
         if (wrong) return wrong;
         const { days: off } = dateList(v.holidays);
@@ -538,7 +538,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(ms / 3_600_000, 1)} hours · ${fmt(days / 7, 1)} weeks · ${working} working days${skipped ? ` (${skipped} holidays left out)` : ''}`,
         };
     },
-    'unit-timezone': (v) => {
+    'time-zone-converter': (v) => {
         const zoneOk = (zone: string) => {
             try {
                 new Intl.DateTimeFormat('en', { timeZone: zone });
@@ -565,7 +565,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             d.toLocaleString('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' });
         return { value: fmtIn(s(v.to)), detail: `${fmtIn(s(v.from))} in ${s(v.from)}` };
     },
-    'timestamp-add': (v) => {
+    'add-subtract-days': (v) => {
         const wrong = checkDates(v, { start: 'Start' }, 'holidays');
         if (wrong) return wrong;
         const { days: off } = dateList(v.holidays);
@@ -588,7 +588,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             : '';
         return { value: dateText(d), detail: `${s(v.start)} + ${fmt(amount)} ${unit}${note}` };
     },
-    'design-dpi': (v) => {
+    'dpi-and-print-size': (v) => {
         const inch = s(v.unit) === 'cm' ? 2.54 : 1;
         const mode = s(v.mode).toLowerCase();
         if (mode === 'pixels')
@@ -610,7 +610,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `At ${fmt(n(v.dpi))} DPI`,
         };
     },
-    'utility-resolution': (v) => {
+    'resolution-calculator': (v) => {
         const ppi = Math.hypot(n(v.width), n(v.height)) / n(v.diagonal);
         const g = gcd(n(v.width), n(v.height));
         return {
@@ -618,7 +618,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${n(v.width) / g} : ${n(v.height) / g} · ${fmt((n(v.width) * n(v.height)) / 1e6, 2)} MP`,
         };
     },
-    'utility-sip': (v) => {
+    'sip-calculator': (v) => {
         const r = n(v.rate) / 1200,
             k = n(v.years) * 12;
         const total =
@@ -629,11 +629,11 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${money(n(v.deposit) * k)} invested · ${money(total - n(v.deposit) * k)} gain`,
         };
     },
-    'utility-inflation': (v) => ({
+    'inflation-calculator': (v) => ({
         value: money(n(v.price) * (1 + n(v.rate) / 100) ** n(v.years)),
         detail: `What ${money(n(v.price))} costs in ${fmt(n(v.years))} years`,
     }),
-    'utility-savings-goal': (v) => {
+    'savings-goal-calculator': (v) => {
         const r = n(v.rate) / 1200,
             k = n(v.years) * 12;
         const total =
@@ -644,11 +644,11 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${money(total)} saved in ${fmt(n(v.years))} years`,
         };
     },
-    'utility-rule-of-72': (v) => ({
+    'rule-of-72': (v) => ({
         value: `${fmt(72 / n(v.rate), 1)} years`,
         detail: `Exact: ${fmt(Math.log(2) / Math.log(1 + n(v.rate) / 100), 2)} years`,
     }),
-    'utility-unit-price': (v) => {
+    'unit-price-comparison': (v) => {
         const kind = UNIT_KIND[s(v.ua)];
         if (kind !== UNIT_KIND[s(v.ub)])
             return {
@@ -663,20 +663,20 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `A ${money(a)} · B ${money(b)} per ${per}`,
         };
     },
-    'utility-sales-tax': (v) => {
+    'sales-tax-calculator': (v) => {
         const add = s(v.mode) === 'Add tax';
         const total = add ? n(v.price) * (1 + n(v.rate) / 100) : n(v.price);
         const net = add ? n(v.price) : n(v.price) / (1 + n(v.rate) / 100);
         return { value: money(add ? total : net), detail: `Tax ${money(total - net)}` };
     },
-    'utility-average': (v) => {
+    'average-calculator': (v) => {
         const list = nums(v.list);
         return {
             value: fmt(list.reduce((a, b) => a + b, 0) / list.length, 4),
             detail: `${list.length} numbers · sum ${fmt(list.reduce((a, b) => a + b, 0))}`,
         };
     },
-    'utility-weighted-average': (v) => {
+    'weighted-average': (v) => {
         const pairs = s(v.pairs)
             .split('\n')
             .map((line) => line.split(',').map(Number))
@@ -687,7 +687,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${pairs.length} values · total weight ${fmt(weight)}`,
         };
     },
-    'utility-prime': (v) => {
+    'prime-number-checker': (v) => {
         const x = Math.floor(n(v.value));
         let f = 2;
         while (f * f <= x && x % f) f++;
@@ -701,14 +701,14 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                   : 'Primes start at 2',
         };
     },
-    'utility-gcd-lcm': (v) => {
+    'gcd-and-lcm-calculator': (v) => {
         const g = gcd(n(v.a), n(v.b));
         return {
             value: `GCD ${fmt(g, 0)}`,
             detail: `LCM ${fmt(Math.abs(n(v.a) * n(v.b)) / g, 0)}`,
         };
     },
-    'utility-factorial': (v) => {
+    'factorial-calculator': (v) => {
         const x = Math.floor(n(v.value));
         let out = 1n;
         for (let i = 2n; i <= BigInt(Math.max(0, Math.min(x, 500))); i++) out *= i;
@@ -721,7 +721,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${x}! · ${text.length} digits`,
         };
     },
-    'utility-power-root': (v) => {
+    'exponent-calculator': (v) => {
         const root = s(v.mode) === 'Root';
         return {
             value: fmt(root ? n(v.a) ** (1 / n(v.b)) : n(v.a) ** n(v.b), 6),
@@ -730,11 +730,11 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 : `${fmt(n(v.a))} to the power ${fmt(n(v.b))}`,
         };
     },
-    'utility-logarithm': (v) => ({
+    'logarithm-calculator': (v) => ({
         value: fmt(Math.log(n(v.a)) / Math.log(n(v.b)), 6),
         detail: `log base ${fmt(n(v.b))} of ${fmt(n(v.a))}`,
     }),
-    'utility-modulo': (v) => {
+    'modulo-calculator': (v) => {
         const a = n(v.a),
             b = n(v.b);
         return {
@@ -742,7 +742,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Remainder ${fmt(a % b, 0)} · quotient ${fmt(Math.floor(a / b), 0)}`,
         };
     },
-    'utility-quadratic': (v) => {
+    'quadratic-equation-solver': (v) => {
         const a = n(v.a),
             b = n(v.b),
             c = n(v.c),
@@ -755,7 +755,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Discriminant ${fmt(disc)}`,
         };
     },
-    'utility-fraction': (v) => {
+    'fraction-calculator': (v) => {
         const bad = [s(v.a), s(v.b)].filter(
             (x) => !/^\s*-?\d+(\.\d+)?\s*(\/\s*-?\d+(\.\d+)?)?\s*$/.test(x),
         );
@@ -775,7 +775,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(p / q, 6)} as a decimal`,
         };
     },
-    'utility-week-number': (v) => {
+    'week-number': (v) => {
         const d = date(v.date);
         const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
@@ -785,7 +785,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `ISO ${t.getUTCFullYear()}-W${String(week).padStart(2, '0')}`,
         };
     },
-    'utility-relative-time': (v) => {
+    'relative-time': (v) => {
         const wrong = checkDates(v, { date: 'Date and time', reference: 'Reference time' });
         if (wrong) return wrong;
         const ms = date(v.date).getTime() - date(v.reference).getTime();
@@ -802,14 +802,14 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(ms / day, 1)} days`,
         };
     },
-    'utility-duration': (v) => {
+    'duration-calculator': (v) => {
         const list = s(v.durations).split('\n').filter(Boolean).map(seconds);
         return {
             value: clock(list.reduce((a, b) => a + b, 0)),
             detail: `${list.length} durations`,
         };
     },
-    'utility-working-days': (v) => {
+    'working-days-calculator': (v) => {
         const wrong = checkDates(v, { start: 'Start date', end: 'End date' }, 'holidays');
         if (wrong) return wrong;
         const start = date(v.start),
@@ -824,7 +824,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             if (d.getDay() % 6 && !holidays.has(isoDay(d))) count++;
         return { value: `${count} working days`, detail: `${dateText(start)} – ${dateText(end)}` };
     },
-    'utility-roman': (v) => {
+    'roman-numeral-converter': (v) => {
         const raw = s(v.number).trim().toUpperCase();
         if (/^\d+$/.test(raw)) {
             let x = +raw,
@@ -844,7 +844,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         }
         return { value: fmt(total, 0), detail: `${raw} as a number` };
     },
-    'utility-number-words': (v) => {
+    'number-to-words': (v) => {
         const [whole, part = ''] = s(v.number).split('.');
         const text = words(Math.floor(n(whole)));
         return {
@@ -852,7 +852,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: s(v.number),
         };
     },
-    'utility-amount-words': (v) => {
+    'amount-in-words': (v) => {
         const [major, minor] = CURRENCY[s(v.currency)] ?? ['units', 'hundredths'];
         const x = n(v.number);
         const cents = Math.round((x % 1) * 100);
@@ -861,7 +861,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${s(v.currency)} ${money(x)}`,
         };
     },
-    'utility-age': (v) => {
+    'age-calculator': (v) => {
         const wrong = checkDates(v, { birth: 'Birth date', asOf: 'As of' });
         if (wrong) return wrong;
         const b = date(v.birth),
@@ -878,7 +878,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt((a.getTime() - b.getTime()) / day, 0)} days`,
         };
     },
-    'utility-bmi': (v) => {
+    'bmi-calculator': (v) => {
         const metric = s(v.units).startsWith('Metric');
         const bmi = metric
             ? n(v.weight) / (n(v.height) / 100) ** 2
@@ -905,7 +905,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${band} · healthy range ${fmt(low, 1)}–${fmt(high, 1)} ${unit}${gap}`,
         };
     },
-    'utility-tdee': (v) => {
+    'tdee-calculator': (v) => {
         const metric = s(v.units).startsWith('Metric');
         const kg = metric ? n(v.weight) : n(v.weight) * 0.453592,
             cm = metric ? n(v.height) : n(v.height) * 2.54;
@@ -913,7 +913,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         const tdee = bmr * (ACTIVITY[s(v.activity)] ?? 1.2) + n(v.adjustment);
         return { value: `${fmt(tdee, 0)} kcal a day`, detail: `BMR ${fmt(bmr, 0)} kcal` };
     },
-    'utility-fuel': (v) => {
+    'fuel-cost-calculator': (v) => {
         const km = s(v.units) === 'Miles' ? n(v.distance) * 1.609344 : n(v.distance);
         const unit = s(v.economyUnit);
         const litres =
@@ -928,14 +928,14 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(litres, 1)} L · ${money(cost / n(v.people))} each`,
         };
     },
-    'utility-electricity': (v) => {
+    'electricity-cost': (v) => {
         const kwh = (n(v.watts) * n(v.hours) * n(v.count) * n(v.days)) / 1000;
         return {
             value: money(kwh * n(v.price)),
             detail: `${fmt(kwh, 1)} kWh over ${fmt(n(v.days))} days`,
         };
     },
-    'utility-running-pace': (v) => {
+    'running-pace-calculator': (v) => {
         const unit = s(v.units) === 'Miles' ? 'mi' : 'km';
         const mode = s(v.mode);
         if (mode === 'Elapsed time')
@@ -954,7 +954,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${fmt(3600 / pace, 1)} ${unit}/h`,
         };
     },
-    'stats-summary': (v) => {
+    'statistics-calculator': (v) => {
         const list = nums(v.numbers).sort((a, b) => a - b);
         if (!list.length) return { value: '—', detail: 'Enter some numbers' };
         const mean = list.reduce((a, b) => a + b, 0) / list.length;
@@ -966,7 +966,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `Median ${fmt(median)} · SD ${fmt(sd, 3)} · range ${fmt(list[0])}–${fmt(list[list.length - 1])}`,
         };
     },
-    'stats-deviation': (v) => {
+    'standard-deviation': (v) => {
         const list = nums(v.numbers);
         const sample = s(v.kind) !== 'Population';
         if (!list.length)
@@ -984,7 +984,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${sample ? 'Sample' : 'Population'} · variance ${fmt(variance, 4)} · mean ${fmt(mean, 3)} · n ${list.length}`,
         };
     },
-    'stats-percentile': (v) => {
+    'percentile-calculator': (v) => {
         const list = nums(v.numbers).sort((a, b) => a - b);
         const p = Math.min(100, Math.max(0, n(v.percentile)));
         if (!list.length || !Number.isFinite(p))
@@ -998,7 +998,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${list.filter((x) => x <= value).length} of ${list.length} values at or below · linear interpolation`,
         };
     },
-    'design-grid': (v) => {
+    '8px-grid-calculator': (v) => {
         const base = n(v.base);
         const down = Math.floor(n(v.value) / base) * base;
         return {
@@ -1010,13 +1010,13 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
                 .join(', ')}`,
         };
     },
-    'design-golden-ratio': (v) => ({
+    'golden-ratio-calculator': (v) => ({
         value: `${fmt(n(v.base) * 1.618, 2)}px`,
         detail: Array.from({ length: n(v.steps) }, (_, i) => fmt(n(v.base) * 1.618 ** i, 1)).join(
             ' · ',
         ),
     }),
-    'utility-salary': (v) => {
+    'salary-converter': (v) => {
         const yearly =
             {
                 Hourly: n(v.pay) * n(v.hours) * n(v.weeks),
@@ -1029,7 +1029,7 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
             detail: `${money(yearly / 12)} a month · ${money(yearly / n(v.weeks) / n(v.hours))} an hour`,
         };
     },
-    'utility-freelance': (v) => {
+    'freelance-rate-calculator': (v) => {
         const gross = (n(v.income) + n(v.cost)) / (1 - n(v.rate) / 100);
         const hours = n(v.weeks) * n(v.hours);
         return {
@@ -1050,46 +1050,47 @@ export function calcResult(id: string, values: Values): CalcResult | undefined {
 }
 
 console.assert(
-    calcResult('utility-temperature', { value: 100, from: 'Celsius', to: 'Fahrenheit' })?.value ===
-        '212 ° Fahrenheit',
+    calcResult('temperature-converter', { value: 100, from: 'Celsius', to: 'Fahrenheit' })
+        ?.value === '212 ° Fahrenheit',
     '100 °C is 212 °F',
 );
 console.assert(
-    calcResult('utility-gcd-lcm', { a: '48', b: '18' })?.value === 'GCD 6',
+    calcResult('gcd-and-lcm-calculator', { a: '48', b: '18' })?.value === 'GCD 6',
     'gcd of 48 and 18 is 6',
 );
 console.assert(
-    calcResult('utility-roman', { number: 'MMXXVI' })?.value === '2,026',
+    calcResult('roman-numeral-converter', { number: 'MMXXVI' })?.value === '2,026',
     'MMXXVI is 2026',
 );
 console.assert(
-    calcResult('utility-quadratic', { a: 1, b: -3, c: 2 })?.value === 'x = 2, x = 1',
+    calcResult('quadratic-equation-solver', { a: 1, b: -3, c: 2 })?.value === 'x = 2, x = 1',
     'x² − 3x + 2 has roots 2 and 1',
 );
 console.assert(
-    calcResult('utility-fraction', { a: '1/3', b: '1/6', mode: 'Add' })?.value === '1/2',
+    calcResult('fraction-calculator', { a: '1/3', b: '1/6', mode: 'Add' })?.value === '1/2',
     '1/3 + 1/6 is 1/2',
 );
 console.assert(
-    calcResult('utility-scientific', { expression: 'sin(30) + 2^3', angle: 'Degrees' })?.value ===
-        '8.5',
+    calcResult('scientific-calculator', { expression: 'sin(30) + 2^3', angle: 'Degrees' })
+        ?.value === '8.5',
     'sin 30° + 2³ is 8.5',
 );
 console.assert(
-    calcResult('utility-margin', { cost: 60, price: 100 })?.value === '40% margin',
+    calcResult('profit-margin-calculator', { cost: 60, price: 100 })?.value === '40% margin',
     'cost 60, price 100 is a 40% margin',
 );
 console.assert(
-    calcResult('utility-break-even', { fixed: 1000, price: 100, cost: 60 })?.value === '25 units',
+    calcResult('break-even-calculator', { fixed: 1000, price: 100, cost: 60 })?.value ===
+        '25 units',
     'break-even is 25 units',
 );
 console.assert(
-    calcResult('timestamp-convert', { value: '0', zone: 'Asia/Dhaka' })?.detail?.includes(
+    calcResult('timestamp-converter', { value: '0', zone: 'Asia/Dhaka' })?.detail?.includes(
         '06:00',
     ) === true,
     'epoch in Dhaka is 06:00',
 );
-console.assert(calcResult('utility-prime', { value: 97 })?.value === 'Prime', '97 is prime');
+console.assert(calcResult('prime-number-checker', { value: 97 })?.value === 'Prime', '97 is prime');
 
 export function randomNumbers(values: Values, round: number, pool?: Uint8Array) {
     const min = Math.ceil(n(values.min ?? 1));
@@ -1115,9 +1116,9 @@ console.assert(
 );
 
 console.assert(
-    calcResult('stats-deviation', { numbers: '2 4 4 4 5 5 7 9', kind: 'Population' })?.value ===
+    calcResult('standard-deviation', { numbers: '2 4 4 4 5 5 7 9', kind: 'Population' })?.value ===
         'SD 2' &&
-        calcResult('stats-percentile', { numbers: '1 2 3 4 5', percentile: 50 })?.value ===
+        calcResult('percentile-calculator', { numbers: '1 2 3 4 5', percentile: 50 })?.value ===
             'P50 = 3',
     'deviation and percentile',
 );

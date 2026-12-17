@@ -210,7 +210,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
         };
     };
     switch (id) {
-        case 'design-letter-favicon':
+        case 'letter-emoji-favicon':
             return {
                 box: {
                     width: 160,
@@ -226,7 +226,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 },
                 text: text('label', 'DT'),
             };
-        case 'design-placeholder':
+        case 'placeholder-image':
             return {
                 box: {
                     ...wide,
@@ -239,9 +239,9 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 },
                 text: text('label', `${num('width', 1200)} × ${num('height', 630)}`),
             };
-        case 'design-mesh-gradient':
-        case 'design-background':
-            if (id === 'design-background' && text('style', 'mesh') === 'pattern') {
+        case 'mesh-gradient-generator':
+        case 'background-generator':
+            if (id === 'background-generator' && text('style', 'mesh') === 'pattern') {
                 return {
                     box: {
                         ...wide,
@@ -257,8 +257,8 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                     backgroundImage: `radial-gradient(at 15% 20%, ${middle} 0, transparent 55%), radial-gradient(at 85% 25%, ${secondary} 0, transparent 55%), radial-gradient(at 70% 90%, ${text('fourth', primary)} 0, transparent 60%)`,
                 },
             };
-        case 'design-pattern':
-        case 'design-css-pattern':
+        case 'pattern-generator':
+        case 'css-pattern-generator':
             return {
                 box: {
                     ...wide,
@@ -273,8 +273,8 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                     ),
                 },
             };
-        case 'design-noise-texture':
-        case 'design-css-noise': {
+        case 'noise-texture-generator':
+        case 'css-noise-generator': {
             const box: CSSProperties = {
                 ...wide,
                 backgroundColor: text('background', '#ffffff'),
@@ -284,12 +284,12 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             return {
                 box,
                 css:
-                    id === 'design-css-noise'
+                    id === 'css-noise-generator'
                         ? cssLines(box, ['backgroundColor', 'backgroundImage'])
                         : undefined,
             };
         }
-        case 'design-code-image': {
+        case 'code-to-image': {
             const dark = text('theme', 'light') === 'dark';
             return {
                 box: {
@@ -328,7 +328,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                         : formats,
             };
         }
-        case 'color-palette': {
+        case 'palette-generator': {
             const swatches = palette(primary, text('mode', 'shades'));
             return {
                 box: {
@@ -342,7 +342,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 css: swatches.map((color, index) => `--palette-${index + 1}: ${color};`),
             };
         }
-        case 'design-gradient': {
+        case 'gradient-generator': {
             const stops = `${primary}, ${text('middle', '#8b5cf6')} ${num('midpoint', 50)}%, ${secondary}`;
             const box: CSSProperties = {
                 ...wide,
@@ -355,7 +355,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
             return { box, css: cssLines(box, ['backgroundImage']) };
         }
-        case 'design-border-radius': {
+        case 'border-radius': {
             const unit = text('unit', 'px');
             const box: CSSProperties = {
                 width: 220,
@@ -367,7 +367,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
             return { box, css: cssLines(box, ['borderRadius']) };
         }
-        case 'design-type-scale': {
+        case 'type-scale': {
             const base = num('base', 16);
             const step = num('ratio', 1.25);
             const root = num('root', 16) || 16;
@@ -393,7 +393,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 ),
             };
         }
-        case 'design-spacing': {
+        case 'spacing-calculator': {
             const base = num('base', 4);
             const root = num('root', 16) || 16;
             const value = num('value', 16);
@@ -420,7 +420,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 ],
             };
         }
-        case 'design-shadow': {
+        case 'shadow-generator': {
             const count = Math.round(Math.min(12, Math.max(1, num('layers', 2))));
             const inset = text('placement', 'outside') === 'inset' ? 'inset ' : '';
             const ink = hexAlpha(text('ink', '#0f172a'), num('opacity', 25) / count);
@@ -438,7 +438,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
             return { box, css: cssLines(box, ['boxShadow']) };
         }
-        case 'design-text-shadow': {
+        case 'text-shadow-generator': {
             const count = Math.round(Math.min(12, Math.max(1, num('layers', 2))));
             const style = text('style', 'layered');
             const x = num('x', 0);
@@ -470,7 +470,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 css: cssLines(box, ['color', 'fontSize', 'fontWeight', 'textShadow']),
             };
         }
-        case 'design-glassmorphism': {
+        case 'glassmorphism-generator': {
             const box: CSSProperties = {
                 width: 260,
                 height: 160,
@@ -489,7 +489,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 css: cssLines(box, ['background', 'backdropFilter', 'border', 'borderRadius']),
             };
         }
-        case 'design-neumorphism': {
+        case 'neumorphism-generator': {
             const surface = text('surface', '#e2e8f0');
             const distance = num('distance', 12);
             const blur = num('blur', 24);
@@ -516,7 +516,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 css: cssLines(box, ['borderRadius', 'background', 'boxShadow']),
             };
         }
-        case 'design-neo-brutalism': {
+        case 'neo-brutalism-generator': {
             const box: CSSProperties = {
                 padding: '14px 28px',
                 fontWeight: 700,
@@ -541,7 +541,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 ]),
             };
         }
-        case 'design-button': {
+        case 'css-button-generator': {
             const style = text('style', 'solid');
             const color = text('primary', '#4338ca');
             const box: CSSProperties = {
@@ -580,7 +580,7 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
                 ]),
             };
         }
-        case 'design-blob': {
+        case 'css-blob-generator': {
             const radii = Array.from({ length: 8 }, (_, index) => num(`radius${index}`, 50));
             const box: CSSProperties = {
                 width: 220,
@@ -590,26 +590,26 @@ export function designLook(id: string, get: Get): DesignLook | undefined {
             };
             return { box, css: cssLines(box, ['borderRadius', 'background']) };
         }
-        case 'design-clamp':
+        case 'css-clamp-generator':
             return fluid('Fluid text');
-        case 'design-responsive-font':
+        case 'responsive-font-calculator':
             return fluid(SAMPLE);
         default:
             return undefined;
     }
 }
 
-const sample = designLook('design-gradient', (key) => ({ angle: 90, kind: 'linear' })[key]);
+const sample = designLook('gradient-generator', (key) => ({ angle: 90, kind: 'linear' })[key]);
 console.assert(
     String(sample?.box.backgroundImage).startsWith('linear-gradient(90deg, #6366f1'),
     'gradient reads the angle and the default colours',
 );
 console.assert(
-    designLook('design-letter-favicon', () => undefined)?.text === 'DT',
+    designLook('letter-emoji-favicon', () => undefined)?.text === 'DT',
     'favicon falls back to its default label',
 );
 console.assert(
-    designLook('qr-create', () => undefined) === undefined,
+    designLook('qr-code-generator', () => undefined) === undefined,
     'codes keep their own graphic',
 );
 console.assert(
@@ -618,17 +618,17 @@ console.assert(
     'hsl red is #ff0000',
 );
 console.assert(
-    designLook('design-clamp', () => undefined)?.css?.[0] ===
+    designLook('css-clamp-generator', () => undefined)?.css?.[0] ===
         'font-size: clamp(1rem, 0.714rem + 1.429vw, 2rem);',
     'clamp formula',
 );
 console.assert(
-    designLook('design-shadow', (key) => ({ layers: 1, x: 2, y: 4, blur: 6, spread: 1 })[key])
+    designLook('shadow-generator', (key) => ({ layers: 1, x: 2, y: 4, blur: 6, spread: 1 })[key])
         ?.css?.[0] === 'box-shadow: 2px 4px 6px 1px #0f172a40;',
     'one shadow layer',
 );
 console.assert(
-    designLook('color-palette', (key) => ({ primary: '#ff0000', mode: 'complementary' })[key])
+    designLook('palette-generator', (key) => ({ primary: '#ff0000', mode: 'complementary' })[key])
         ?.swatches?.[1] === '#00ffff',
     'complement of red is cyan',
 );

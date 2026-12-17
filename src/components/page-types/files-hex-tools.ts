@@ -30,7 +30,7 @@ const LARGE = {
 };
 
 export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
-    'inspect-file': {
+    'file-inspector': {
         file: { name: 'report.docx', detail: '48 KB' },
         paneTitle: 'Inside the file',
         lines: [
@@ -70,7 +70,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
             warning: LARGE,
         },
     },
-    'file-type': {
+    'file-type-detector': {
         file: { name: 'download', detail: '2.3 MB · no extension' },
         paneTitle: 'Detected type',
         lines: [
@@ -149,7 +149,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
             },
         },
     },
-    'aes-file-encrypt': {
+    'encrypt-file': {
         file: { name: 'tax-return.pdf', detail: '1.4 MB' },
         paneTitle: 'Encrypted file',
         lines: [
@@ -190,7 +190,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
             warning: LARGE,
         },
     },
-    'aes-file-decrypt': {
+    'decrypt-file': {
         file: { name: 'tax-return.pdf.enc', detail: '1.4 MB' },
         paneTitle: 'Decrypted file',
         lines: [

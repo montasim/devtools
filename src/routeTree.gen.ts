@@ -31,6 +31,7 @@ import { Route as ToolsToolIdRouteImport } from './routes/tools/$toolId'
 import { Route as DesignPagesPageIdRouteImport } from './routes/design/pages/$pageId'
 import { Route as DesignToolsIndexRouteImport } from './routes/design/tools/index'
 import { Route as DesignToolsToolIdRouteImport } from './routes/design/tools/$toolId'
+import { Route as ApiV1ToolsToolSlugRouteImport } from './routes/api/v1/tools/$tool/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -142,6 +143,11 @@ const DesignToolsToolIdRoute = DesignToolsToolIdRouteImport.update({
   path: '/design/tools/$toolId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1ToolsToolSlugRoute = ApiV1ToolsToolSlugRouteImport.update({
+  id: '/api/v1/tools/$tool/$slug',
+  path: '/api/v1/tools/$tool/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools/': typeof DesignToolsIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools': typeof DesignToolsIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/design/pages/$pageId': typeof DesignPagesPageIdRoute
   '/design/tools/$toolId': typeof DesignToolsToolIdRoute
   '/design/tools/': typeof DesignToolsIndexRoute
+  '/api/v1/tools/$tool/$slug': typeof ApiV1ToolsToolSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools/'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools'
+    | '/api/v1/tools/$tool/$slug'
   id:
     | '__root__'
     | '/'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/design/pages/$pageId'
     | '/design/tools/$toolId'
     | '/design/tools/'
+    | '/api/v1/tools/$tool/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -314,6 +326,7 @@ export interface RootRouteChildren {
   DesignPagesPageIdRoute: typeof DesignPagesPageIdRoute
   DesignToolsToolIdRoute: typeof DesignToolsToolIdRoute
   DesignToolsIndexRoute: typeof DesignToolsIndexRoute
+  ApiV1ToolsToolSlugRoute: typeof ApiV1ToolsToolSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -472,6 +485,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignToolsToolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/tools/$tool/$slug': {
+      id: '/api/v1/tools/$tool/$slug'
+      path: '/api/v1/tools/$tool/$slug'
+      fullPath: '/api/v1/tools/$tool/$slug'
+      preLoaderRoute: typeof ApiV1ToolsToolSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -498,6 +518,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignPagesPageIdRoute: DesignPagesPageIdRoute,
   DesignToolsToolIdRoute: DesignToolsToolIdRoute,
   DesignToolsIndexRoute: DesignToolsIndexRoute,
+  ApiV1ToolsToolSlugRoute: ApiV1ToolsToolSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

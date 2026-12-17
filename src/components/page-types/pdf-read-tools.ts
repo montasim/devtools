@@ -64,23 +64,23 @@ const PERMISSIONS = (now: string, after: string) => [
 ];
 
 export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
-    'pdf-workflow-editor': {
+    'pdf-editor': {
         work: 'Saving your edits',
         verb: 'Write the edits',
         stamp: { mark: 'Text box · Inter 12 pt' },
     },
-    'pdf-workflow-studio': {
+    'pdf-studio': {
         work: 'Saving your edits',
         verb: 'Write the edits',
         stamp: { mark: 'Image · logo.png', area: true },
     },
-    'pdf-workflow-viewer': { work: 'Preparing the download', verb: 'Copy the pages' },
-    'pdf-workflow-annotator': {
+    'pdf-viewer': { work: 'Preparing the download', verb: 'Copy the pages' },
+    'pdf-annotator': {
         work: 'Adding annotations',
         verb: 'Add the marks',
         stamp: { mark: 'Highlight · “30 days”', area: true },
     },
-    'pdf-workflow-sign': {
+    'sign-pdf': {
         work: 'Signing the PDF',
         verb: 'Place the signature',
         stamp: { mark: 'Signature · J. Rivera', fields: [['Signed', '16 Dec 2026']] },
@@ -90,7 +90,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
         verb: 'Read the text',
         text: { name: 'contract.txt', lines: BODY },
     },
-    'pdf-workflow-metadata-info': {
+    'pdf-metadata-viewer': {
         work: 'Writing metadata',
         verb: 'Update the fields',
         report: {
@@ -113,7 +113,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-metadata': {
+    'remove-pdf-metadata': {
         work: 'Removing metadata',
         verb: 'Clear the fields',
         report: {
@@ -135,7 +135,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             pick: 'removed',
         },
     },
-    'pdf-workflow-size-analyzer': {
+    'pdf-size-analyzer': {
         work: 'Writing the size report',
         verb: 'Measure each part',
         report: {
@@ -153,37 +153,37 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-watermark': {
+    'add-watermark': {
         work: 'Adding the watermark',
         verb: 'Stamp the pages',
         stamp: {},
     },
-    'pdf-workflow-page-numbers': {
+    'add-page-numbers': {
         work: 'Numbering pages',
         verb: 'Number the pages',
         stamp: { bottom: ['', '{page} / {total}'] },
     },
-    'pdf-workflow-screenshot': {
+    'pdf-screenshot': {
         work: 'Capturing the page',
         verb: 'Render the page',
         stamp: { area: true },
     },
-    'pdf-workflow-header-footer': {
+    'pdf-header-and-footer': {
         work: 'Adding header and footer',
         verb: 'Stamp the pages',
         stamp: { top: ['contract.pdf', ''], bottom: ['16 Dec 2026', '{page} / {total}'] },
     },
-    'pdf-workflow-add-date': {
+    'add-date-to-pdf': {
         work: 'Adding the date',
         verb: 'Stamp the pages',
         stamp: { bottom: ['', '16 Dec 2026'] },
     },
-    'pdf-workflow-bates': {
+    'bates-numbering': {
         work: 'Adding Bates numbers',
         verb: 'Number the pages',
         stamp: { bottom: ['', 'ACME-00000{page}'] },
     },
-    'pdf-workflow-flatten-form': {
+    'flatten-pdf-form': {
         work: 'Flattening the form',
         verb: 'Merge the fields',
         stamp: {
@@ -194,7 +194,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-structure': {
+    'pdf-structure-inspector': {
         work: 'Writing the structure report',
         verb: 'Walk the objects',
         report: {
@@ -215,7 +215,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-page-count': {
+    'pdf-page-counter': {
         work: 'Writing the page count',
         verb: 'Count the pages',
         report: {
@@ -232,7 +232,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-page-size': {
+    'pdf-page-size': {
         work: 'Writing the size report',
         verb: 'Measure the pages',
         report: {
@@ -249,7 +249,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-version': {
+    'pdf-version-checker': {
         work: 'Writing the version report',
         verb: 'Read the header',
         report: {
@@ -269,7 +269,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-fonts': {
+    'pdf-font-inspector': {
         work: 'Writing the font report',
         verb: 'List the fonts',
         report: {
@@ -287,7 +287,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-attachments': {
+    'pdf-attachment-extractor': {
         work: 'Extracting attachments',
         verb: 'Copy the files',
         report: {
@@ -305,7 +305,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             pick: 'extracted',
         },
     },
-    'pdf-workflow-color-spaces': {
+    'pdf-color-space-inspector': {
         work: 'Writing the colour report',
         verb: 'Read the colour spaces',
         report: {
@@ -322,7 +322,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-word-count': {
+    'pdf-word-counter': {
         work: 'Writing the word count',
         verb: 'Count the words',
         report: {
@@ -340,7 +340,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-to-html': {
+    'pdf-to-html': {
         work: 'Converting to HTML',
         verb: 'Write the HTML',
         text: {
@@ -356,7 +356,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-to-markdown': {
+    'pdf-to-markdown': {
         work: 'Converting to Markdown',
         verb: 'Write the Markdown',
         text: {
@@ -375,12 +375,12 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-presentation': {
+    'pdf-presentation-mode': {
         work: 'Starting the presentation',
         verb: 'Open full screen',
         present: true,
     },
-    'pdf-unlock': {
+    'unlock-pdf': {
         work: 'Removing the password',
         verb: 'Decrypt the pages',
         detail: '12 pages · protected',
@@ -395,7 +395,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             rows: PERMISSIONS('Blocked', 'Allowed'),
         },
     },
-    'pdf-protect': {
+    'protect-pdf': {
         work: 'Protecting the PDF',
         verb: 'Encrypt the pages',
         report: {
@@ -409,7 +409,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             rows: PERMISSIONS('Allowed', 'Allowed'),
         },
     },
-    'pdf-change-password': {
+    'change-pdf-password': {
         work: 'Changing the password',
         verb: 'Re-encrypt the pages',
         detail: '12 pages · protected',
@@ -424,7 +424,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             rows: PERMISSIONS('Blocked', 'Allowed'),
         },
     },
-    'pdf-restrict': {
+    'restrict-pdf-permissions': {
         work: 'Restricting permissions',
         verb: 'Set the permissions',
         report: {
@@ -442,7 +442,7 @@ export const PDF_READ_TOOLS: Record<string, PdfReadTool> = {
             ],
         },
     },
-    'pdf-workflow-crop': {
+    'crop-pdf': {
         work: 'Cropping pages',
         verb: 'Set the crop box',
         stamp: { mark: 'Crop box · 18 pt from each edge', area: true },
@@ -470,19 +470,15 @@ const MARKS: Record<string, (text: string) => PdfStamp> = {
     Redact: () => ({ mark: 'Redaction', redacted: true }),
 };
 
-const MARKING_TOOLS = new Set([
-    'pdf-workflow-editor',
-    'pdf-workflow-studio',
-    'pdf-workflow-annotator',
-]);
+const MARKING_TOOLS = new Set(['pdf-editor', 'pdf-studio', 'pdf-annotator']);
 
 const STAMPING_TOOLS = new Set([
-    'pdf-workflow-watermark',
-    'pdf-workflow-page-numbers',
-    'pdf-workflow-header-footer',
-    'pdf-workflow-add-date',
-    'pdf-workflow-bates',
-    'pdf-workflow-crop',
+    'add-watermark',
+    'add-page-numbers',
+    'pdf-header-and-footer',
+    'add-date-to-pdf',
+    'bates-numbering',
+    'crop-pdf',
 ]);
 
 export function liveStamp(
@@ -525,7 +521,7 @@ export function liveStamp(
         if (range && 'error' in range) return `every page · page list ignored: ${range.error}`;
         return range ? `pages ${rangeLabel(range.pages)}` : 'every page';
     })();
-    if (id === 'pdf-workflow-watermark')
+    if (id === 'add-watermark')
         return {
             watermark:
                 setting('kind') === 'Image'
@@ -545,25 +541,25 @@ export function liveStamp(
                       },
             note: `Watermark on ${scope}`,
         };
-    if (id === 'pdf-workflow-page-numbers')
+    if (id === 'add-page-numbers')
         return { ...place(fill(text('text', '{page} / {total}'))), note: `Numbers on ${scope}` };
-    if (id === 'pdf-workflow-add-date')
+    if (id === 'add-date-to-pdf')
         return { ...place(text('date', '16 Dec 2026')), note: `Date on ${scope}` };
-    if (id === 'pdf-workflow-bates')
+    if (id === 'bates-numbering')
         return {
             ...place(
                 `${text('prefix', '')}${String(shown).padStart(number('digits', 6), '0')}${text('suffix', '')}`,
             ),
             note: `Bates numbers on ${scope}`,
         };
-    if (id === 'pdf-workflow-header-footer')
+    if (id === 'pdf-header-and-footer')
         return {
             top: [fill(text('header', '{file}')), ''],
             bottom: [fill(text('footer', '{date} · {page} / {total}')), ''],
             ink,
             note: `Header and footer on ${scope}`,
         };
-    if (id === 'pdf-workflow-crop')
+    if (id === 'crop-pdf')
         return {
             area: true,
             mark:
@@ -590,7 +586,7 @@ export function liveStamp(
             note: crop ? `Page ${page} is cropped to the marked area` : undefined,
         };
     }
-    if (id === 'pdf-workflow-viewer') {
+    if (id === 'pdf-viewer') {
         const query = text('query', '').trim();
         const found = textMatches(BODY, query);
         return {
@@ -601,7 +597,7 @@ export function liveStamp(
                 : undefined,
         };
     }
-    if (id === 'pdf-workflow-screenshot') {
+    if (id === 'pdf-screenshot') {
         const dpi = number('dpi', 144);
         const [width, height] = pagePixels(dpi);
         return {
@@ -667,17 +663,12 @@ console.assert(
     'blocked print',
 );
 console.assert(
-    liveStamp(
-        'pdf-workflow-page-numbers',
-        {},
-        (key) => (key === 'range' ? '1-2' : undefined),
-        3,
-        12,
-    ).bottom === undefined,
+    liveStamp('add-page-numbers', {}, (key) => (key === 'range' ? '1-2' : undefined), 3, 12)
+        .bottom === undefined,
     'page outside the range is not stamped',
 );
 console.assert(
-    liveStamp('pdf-workflow-bates', {}, (key) => (key === 'digits' ? 3 : undefined), 4, 12)
+    liveStamp('bates-numbering', {}, (key) => (key === 'digits' ? 3 : undefined), 4, 12)
         .bottom?.[1] === '004',
     'bates digits',
 );

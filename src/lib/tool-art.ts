@@ -807,8 +807,7 @@ function fallback(tool: CatalogTool, groupId: string) {
 }
 
 console.assert(
-    toolArt({ id: 'image-workflow-crop', name: 'Image cropper' }, 'images', 'Photo editor').fx ===
-        'crop',
+    toolArt({ id: 'image-cropper', name: 'Image cropper' }, 'images', 'Photo editor').fx === 'crop',
     'the cropper draws a crop frame',
 );
 console.assert(

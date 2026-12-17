@@ -30,7 +30,9 @@ import {
     bodySchema,
     requestBody,
     responseOutput,
+    sendApiRequest,
     snippet,
+    type ApiAnswer,
     type ApiEndpoint,
 } from '@/lib/api-docs';
 import { cn } from '@/lib/utils';
@@ -123,7 +125,8 @@ function ApiView({
     const [language, setLanguage] = useState('cURL');
     const [key, setKey] = useState('');
     const [shown, setShown] = useState(false);
-    const [sent, setSent] = useState(0);
+    const [answer, setAnswer] = useState<ApiAnswer | null>(null);
+    const [sending, setSending] = useState(false);
     const [view, setView] = useState('response');
     const [pathCopied, setPathCopied] = useState(false);
     const path = apiPath(tool, endpoint.slug);
@@ -132,16 +135,26 @@ function ApiView({
         setSlug(chosen.slug);
         setBody(requestBody(chosen));
         setView('response');
+        setAnswer(null);
     };
+    const send = () => {
+        if (sending) return;
+        setSending(true);
+        void sendApiRequest(path, body, key).then((next) => {
+            setAnswer(next);
+            setSending(false);
+        });
+    };
+    const reply = answer?.text ?? endpoint.res;
     const views = ['response', 'output', ...(endpoint.raws.length ? ['raw'] : []), 'schema'];
     const shownResponse =
         view === 'output'
-            ? responseOutput(endpoint.res)
+            ? responseOutput(reply)
             : view === 'raw'
               ? endpoint.raws.join('\n')
               : view === 'schema'
-                ? bodySchema(endpoint.res)
-                : endpoint.res;
+                ? bodySchema(reply)
+                : reply;
     return (
         <div
             className={cn(
@@ -163,9 +176,9 @@ function ApiView({
                     <>
                         <span className="text-xs text-muted-foreground">⌘ ↵ sends</span>
                         <span className="flex-1" />
-                        <Button variant="primary" size="sm" onClick={() => setSent(sent + 1)}>
+                        <Button variant="primary" size="sm" disabled={sending} onClick={send}>
                             <HugeiconsIcon icon={SentIcon} />
-                            Send request
+                            {sending ? 'Sending…' : 'Send request'}
                         </Button>
                     </>
                 }
@@ -256,6 +269,12 @@ function ApiView({
                         spellCheck={false}
                         value={body}
                         onChange={(event) => setBody(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                                event.preventDefault();
+                                send();
+                            }
+                        }}
                         className="max-h-[190px] min-h-[110px] font-mono text-xs"
                     />
                 ) : (
@@ -284,8 +303,18 @@ function ApiView({
                 title={
                     <>
                         <b>Response</b>
-                        <Badge tone="success">
-                            {sent ? `200 OK · 38 ms · sent ${sent}×` : '200 OK · 38 ms'}
+                        <Badge
+                            tone={
+                                !answer || answer.ok
+                                    ? 'success'
+                                    : answer.status >= 500 || !answer.status
+                                      ? 'danger'
+                                      : 'warning'
+                            }
+                        >
+                            {answer
+                                ? `${answer.status || 'No reply'} · ${answer.ms} ms`
+                                : 'Example · 200 OK'}
                         </Badge>
                     </>
                 }

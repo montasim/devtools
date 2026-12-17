@@ -4,8 +4,8 @@ import { useToolValues } from '@/hooks/use-tool-values';
 import { runRegex } from '@/lib/regex-run';
 
 export const REGEX_SAMPLES: Record<string, string> = {
-    'developer-split': 'apple,banana,cherry,date',
-    'developer-extract': 'Order 1042 shipped 3 items.\nInvoice 77 is due on 17 Dec.',
+    'regex-splitter': 'apple,banana,cherry,date',
+    'regex-match-extractor': 'Order 1042 shipped 3 items.\nInvoice 77 is due on 17 Dec.',
 };
 
 export function useRegexRun() {
@@ -14,7 +14,7 @@ export function useRegexRun() {
     const id = identity?.id ?? '';
     const text = (key: string) => String(settingOf(values, key) ?? '');
     return runRegex(
-        id === 'developer-split' ? 'split' : 'extract',
+        id === 'regex-splitter' ? 'split' : 'extract',
         REGEX_SAMPLES[id] ?? '',
         text('pattern'),
         text('flags'),

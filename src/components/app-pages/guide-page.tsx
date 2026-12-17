@@ -51,7 +51,7 @@ export default function GuidePage({ state }: { state: string }) {
             params: { pageId: 'guide' },
             search: { state: next },
         });
-    const leave = () => void navigate({ to: '/tools/$toolId', params: { toolId: 'format' } });
+    const leave = () => void navigate({ to: '/tools/$toolId', params: { toolId: 'json-studio' } });
     const last = step === TOUR.length - 1;
     const current = TOUR[step] ?? TOUR[0];
     return (

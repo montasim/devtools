@@ -162,9 +162,9 @@ const OWN_STATES: ToolStates = {
 };
 
 const MOCK_DOWNLOADS: Record<string, string[]> = {
-    'sample-generate': ['JSON', 'CSV', 'SQL', 'TypeScript'],
-    'sample-mock-csv': ['CSV'],
-    'developer-mock-json': ['JSON'],
+    'mock-data-generator': ['JSON', 'CSV', 'SQL', 'TypeScript'],
+    'mock-csv-generator': ['CSV'],
+    'mock-json-generator': ['JSON'],
 };
 
 const HISTORY: HistorySeed[] = [

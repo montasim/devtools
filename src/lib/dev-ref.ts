@@ -170,16 +170,16 @@ export function refRows(
     const category = text(get, 'category') || 'all';
     const pick = (test: (row: Row) => boolean) =>
         category === 'all' ? rows : rows.filter((row) => test(row));
-    if (id === 'mime-ref')
+    if (id === 'mime-type-lookup')
         return { rows: pick(([, type]) => type.startsWith(`${category}/`)), filter: category };
-    if (id === 'ascii-ref')
+    if (id === 'ascii-table')
         return {
             rows: pick(([code]) => asciiCategory(Number(code)) === category),
             filter: category,
         };
-    if (id === 'uni-lookup')
+    if (id === 'unicode-lookup')
         return { rows: pick(([, code]) => unicodeCategory(code) === category), filter: category };
-    if (id === 'content-type-ref') {
+    if (id === 'content-types') {
         const common = get('commonOnly') === true;
         const shown = pick(([, type]) => type.startsWith(`${category}/`)).filter(
             ([, type]) => !common || COMMON_TYPES.has(type),
@@ -191,8 +191,8 @@ export function refRows(
                 .join(' · '),
         };
     }
-    if (id === 'emoji-browse') return emoji(rows, category, text(get, 'skinTone') || 'default');
-    if (id === 'developer-keyboard') return keyboard(text(get, 'capture')) ?? { rows };
+    if (id === 'emoji') return emoji(rows, category, text(get, 'skinTone') || 'default');
+    if (id === 'keyboard-inspector') return keyboard(text(get, 'capture')) ?? { rows };
     return { rows };
 }
 
@@ -207,15 +207,15 @@ console.assert(
 console.assert(keyFacts('A').code === 'KeyA' && keyFacts('A').shift, 'capital needs shift');
 console.assert(keyFacts('!').code === 'Digit1', 'shifted digit');
 console.assert(
-    refRows('mime-ref', [['.png', 'image/png', '']], (key) =>
+    refRows('mime-type-lookup', [['.png', 'image/png', '']], (key) =>
         key === 'category' ? 'text' : undefined,
     ).rows.length === 0,
     'category filters',
 );
 console.assert(
-    refRows('emoji-browse', [['👍', 'Thumbs up', 'U+1F44D · People & Body']], (key) =>
+    refRows('emoji', [['👍', 'Thumbs up', 'U+1F44D · People & Body']], (key) =>
         key === 'skinTone' ? 'dark' : undefined,
     ).rows[0]?.[2] === 'U+1F44D U+1F3FF · People & Body',
     'skin tone on people emoji',
 );
-console.assert(refRows('developer-keyboard', [], none).rows.length === 0, 'no capture keeps rows');
+console.assert(refRows('keyboard-inspector', [], none).rows.length === 0, 'no capture keeps rows');

@@ -53,9 +53,9 @@ const OWN_STATES: ToolStates = {
 };
 
 const OWN_DOWNLOADS: Record<string, string[]> = {
-    'design-font-pairing': ['CSS'],
-    'design-font-preview': ['CSS'],
-    'design-svg-inspector': ['Report (.txt)'],
+    'font-pairing': ['CSS'],
+    'font-preview': ['CSS'],
+    'svg-inspector': ['Report (.txt)'],
 };
 
 const BANGLA_GUIDE = {
@@ -89,7 +89,7 @@ export function DesignCheckerPage({ title = 'Contrast checker', tasks, state }: 
     const [text, setText] = useState('#475569');
     const [background, setBackground] = useState('#f1f5f9');
     const [pinned, setPinned] = useState<string[]>([]);
-    const bangla = identity?.id === 'design-bangla-fonts';
+    const bangla = identity?.id === 'bangla-fonts';
     const ratio = contrastRatio(text, background);
     const suggestion =
         ratio >= 7

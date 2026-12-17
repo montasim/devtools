@@ -26,6 +26,23 @@ const local = { rules: { 'no-comments': noComments } };
 
 const PRIMITIVES = ['src/components/ui/**'];
 
+const BASE_PATHS = [
+    { name: 'lucide-react', message: 'Icons come from Hugeicons.' },
+    { name: 'cn', message: 'Use cn from @/lib/utils.' },
+];
+const OLD_APP = {
+    group: ['**/devtools/**', '**/devtools/src/**'],
+    message: 'Nothing comes from the old app. Build it here.',
+};
+const SERVER_ONLY = {
+    group: ['@/server/*.server', '@/server/db/*'],
+    message: 'Server-only code: call it through a server function or an API route.',
+};
+const restrictImports = (paths, patterns) => [
+    'error',
+    { paths: [...BASE_PATHS, ...paths], patterns: [OLD_APP, ...patterns] },
+];
+
 export default tseslint.config(
     { ignores: ['dist', '.output', '.tanstack', 'reference', 'src/routeTree.gen.ts'] },
     js.configs.recommended,
@@ -39,21 +56,7 @@ export default tseslint.config(
         rules: {
             'local/no-comments': 'error',
             ...reactHooks.configs.recommended.rules,
-            'no-restricted-imports': [
-                'error',
-                {
-                    paths: [
-                        { name: 'lucide-react', message: 'Icons come from Hugeicons.' },
-                        { name: 'cn', message: 'Use cn from @/lib/utils.' },
-                    ],
-                    patterns: [
-                        {
-                            group: ['**/devtools/**', '**/devtools/src/**'],
-                            message: 'Nothing comes from the old app. Build it here.',
-                        },
-                    ],
-                },
-            ],
+            'no-restricted-imports': restrictImports([], []),
         },
     },
     {
@@ -94,6 +97,29 @@ export default tseslint.config(
                     message: 'Components live only in src/components.',
                 },
             ],
+        },
+    },
+    {
+        files: ['src/components/**', 'src/hooks/**', 'src/stores/**', 'src/lib/**'],
+        rules: { 'no-restricted-imports': restrictImports([], [SERVER_ONLY]) },
+    },
+    {
+        files: ['src/tools/**'],
+        rules: {
+            'no-restricted-imports': restrictImports(
+                [
+                    { name: 'react', message: 'Engines are pure functions: no React.' },
+                    { name: 'zustand', message: 'Engines are pure functions: no stores.' },
+                ],
+                [
+                    SERVER_ONLY,
+                    {
+                        group: ['@/components/*', '@/hooks/*', '@/stores/*', '@/routes/*'],
+                        message:
+                            'Engines never import the UI. Pages reach engines through useToolRun.',
+                    },
+                ],
+            ),
         },
     },
     prettier,

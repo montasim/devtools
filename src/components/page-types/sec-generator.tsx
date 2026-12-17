@@ -59,7 +59,7 @@ const HISTORY: HistorySeed[] = [
 ];
 
 const GUIDES: Record<string, { steps: string[]; tip: string }> = {
-    'password-generate': {
+    'password-generator': {
         steps: [
             'Set the length and the kinds of characters in Options',
             'Press New for another password',
@@ -67,7 +67,7 @@ const GUIDES: Record<string, { steps: string[]; tip: string }> = {
         ],
         tip: 'Passwords are made on this device and are never saved, shared or kept in history.',
     },
-    'passphrase-generate': {
+    'passphrase-generator': {
         steps: [
             'Set how many words, the separator and the case',
             'Set Count for how many passphrases to make',
@@ -75,7 +75,7 @@ const GUIDES: Record<string, { steps: string[]; tip: string }> = {
         ],
         tip: 'More words add more strength than a number or capitals do.',
     },
-    'random-hex': {
+    'random-hex-generator': {
         steps: [
             'Set Length to the number of random bytes',
             'Press New for another value',
@@ -83,7 +83,7 @@ const GUIDES: Record<string, { steps: string[]; tip: string }> = {
         ],
         tip: 'Each byte is two hex digits: 16 bytes give 32 digits and 128 bits.',
     },
-    'random-pin': {
+    'pin-generator': {
         steps: [
             'Set Length to the number of digits',
             'Press New for another PIN',
@@ -95,9 +95,9 @@ const GUIDES: Record<string, { steps: string[]; tip: string }> = {
 
 export function SecGeneratorPage({ title = 'Password generator', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const id = identity?.id ?? 'password-generate';
-    const example = id === 'password-generate';
-    const tool = SEC_GEN_TOOLS[id] ?? SEC_GEN_TOOLS['password-generate'];
+    const id = identity?.id ?? 'password-generator';
+    const example = id === 'password-generator';
+    const tool = SEC_GEN_TOOLS[id] ?? SEC_GEN_TOOLS['password-generator'];
     return (
         <ToolWorkspace
             history={example ? HISTORY : [{ label: 'Generate', kind: 'run', minutesAgo: 2 }]}

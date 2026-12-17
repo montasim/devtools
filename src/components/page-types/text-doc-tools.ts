@@ -11,7 +11,7 @@ export type TextDocTool = {
 };
 
 export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
-    'md-preview': {
+    'markdown-editor': {
         file: 'trip.md',
         source: [
             '# Trip checklist',
@@ -37,7 +37,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         status: '28 words · 1 list',
         downloads: ['Markdown', 'HTML'],
     },
-    'md-to-html': {
+    'markdown-to-html': {
         file: 'notes.md',
         output: [
             '<h1>Release notes</h1>',
@@ -52,7 +52,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         downloads: ['HTML'],
         preview: true,
     },
-    'md-from-html': {
+    'html-to-markdown': {
         file: 'page.html',
         source: [
             '<h1>Pricing</h1>',
@@ -70,7 +70,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         status: '3 elements converted',
         downloads: ['Markdown'],
     },
-    'md-toc': {
+    'markdown-toc-generator': {
         file: 'guide.md',
         source: ['# Guide', '## Install', '## Configure', '### Environment', '## Deploy'],
         output: [
@@ -82,7 +82,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         status: '4 headings · 2 levels',
         downloads: ['Markdown'],
     },
-    'md-format': {
+    'markdown-formatter': {
         file: 'meeting.md',
         source: [
             '#Meeting notes',
@@ -112,7 +112,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
             detail: 'Some characters need a system font. Use Print / Save as PDF for this text.',
         },
     },
-    'md-to-pdf': {
+    'markdown-to-pdf': {
         file: 'report.md',
         source: [
             '# Quarterly report',
@@ -135,7 +135,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         status: 'A4 · 1 page · prints with the browser',
         downloads: ['Print / Save as PDF'],
     },
-    'md-to-word': {
+    'markdown-to-word': {
         file: 'minutes.md',
         source: [
             '# Team meeting',
@@ -150,7 +150,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
         status: '1 heading · 1 table · 1 link',
         downloads: ['Word (.docx)', 'Print / Save as PDF'],
     },
-    'pdf-workflow-word-to-markdown': {
+    'word-to-markdown': {
         file: 'proposal.docx',
         sourcePage: [
             '# Website proposal',
@@ -176,7 +176,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
             detail: 'They are left out of the Markdown.',
         },
     },
-    'latex-compile': {
+    'latex-editor': {
         file: 'paper.tex',
         source: [
             '\\documentclass{article}',
@@ -246,7 +246,7 @@ export function outlineOf(tool: TextDocTool) {
 }
 
 console.assert(
-    latexDocument(TEXT_DOC_TOOLS['latex-compile'] as TextDocTool, (key) =>
+    latexDocument(TEXT_DOC_TOOLS['latex-editor'] as TextDocTool, (key) =>
         key === 'project' ? 'Thesis' : key === 'engine' ? 'XeLaTeX' : undefined,
     ).status === 'Compiled with XeLaTeX · 1 page · 0 warnings · thesis.pdf',
     'latex project and engine',

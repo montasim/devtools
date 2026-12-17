@@ -1,5 +1,6 @@
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useLibraryStore } from '@/stores/library';
+import { useToolValuesStore } from '@/stores/tool-values';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -63,6 +64,7 @@ import {
     RecentPhoto,
 } from '@/components/ui/launcher';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { currentToolId } from '@/lib/tool-renames';
 import { ArtStage, ToolArt } from '@/components/ui/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
@@ -144,6 +146,7 @@ type Entry = {
     words: string;
     ended: boolean;
     locked: boolean;
+    reopen?: LibraryItem['reopen'];
 };
 
 const itemEntry = (item: LibraryItem): Entry => ({
@@ -157,6 +160,7 @@ const itemEntry = (item: LibraryItem): Entry => ({
     words: [item.title, item.tool, item.detail, ...item.preview].join(' '),
     ended: false,
     locked: false,
+    reopen: item.reopen,
 });
 
 const works = (expiry: string) => (expiry === 'Always' ? 'never expires' : `works ${expiry}`);
@@ -269,8 +273,13 @@ export default function LibraryPage({
         setChecked([]);
         setFocus(null);
     };
-    const openTool = (name: string) => {
-        const toolId = toolIdOf(name);
+    const openTool = (name: string, reopen?: LibraryItem['reopen']) => {
+        if (reopen) {
+            const { set } = useToolValuesStore.getState();
+            for (const [key, value] of Object.entries(reopen.values))
+                set(currentToolId(reopen.toolId), key, value);
+        }
+        const toolId = reopen ? currentToolId(reopen.toolId) : toolIdOf(name);
         if (toolId) void navigate({ to: '/tools/$toolId', params: { toolId } });
     };
     const openShared = (id: string) => void navigate({ to: '/s/$id', params: { id } });
@@ -349,7 +358,7 @@ export default function LibraryPage({
                         variant="ghost"
                         size="icon-sm"
                         aria-label={`Open ${entry.title} in ${entry.tool}`}
-                        onClick={() => openTool(entry.tool)}
+                        onClick={() => openTool(entry.tool, entry.reopen)}
                     >
                         <HugeiconsIcon icon={LinkSquare02Icon} />
                     </Button>
@@ -428,7 +437,7 @@ export default function LibraryPage({
                 </KeepTextButton>
             </KeepText>
             <KeepLayout kind="library-actions">
-                <Button variant="primary" onClick={() => openTool(item.tool)}>
+                <Button variant="primary" onClick={() => openTool(item.tool, item.reopen)}>
                     <HugeiconsIcon icon={LinkSquare02Icon} />
                     Open in {item.tool}
                 </Button>
@@ -791,7 +800,10 @@ export default function LibraryPage({
                                                             onOpen={() =>
                                                                 linkView
                                                                     ? openLink(entry.key)
-                                                                    : openTool(entry.tool)
+                                                                    : openTool(
+                                                                          entry.tool,
+                                                                          entry.reopen,
+                                                                      )
                                                             }
                                                             check={
                                                                 phone ? undefined : (

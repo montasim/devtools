@@ -81,7 +81,7 @@ export function SecGenResult({ tool, size }: { tool: SecGenTool; size: Workspace
                 {tool.kind === 'list' || tool.kind === 'keypair' ? (
                     <CodeBlock
                         lines={
-                            id === 'utility-random-color'
+                            id === 'random-color-generator'
                                 ? lines.map((color) => (
                                       <ColorValue key={color} color={color}>
                                           {color}
@@ -91,7 +91,7 @@ export function SecGenResult({ tool, size }: { tool: SecGenTool; size: Workspace
                         }
                         boxed
                         wrap
-                        numbered={tool.kind === 'list' && id !== 'utility-random-color'}
+                        numbered={tool.kind === 'list' && id !== 'random-color-generator'}
                     />
                 ) : (
                     <SecretValue size={phone || tool.kind !== 'otp' ? 'md' : 'lg'}>

@@ -44,6 +44,10 @@ import {
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
+import { goneText, sharedContent } from '@/lib/shared-view';
+import { fileNameFor } from '@/lib/shown-result';
+import { unlockShare, type SharedView } from '@/server/share.functions';
+import { useToolValuesStore } from '@/stores/tool-values';
 
 const RESULT = [
     '{',
@@ -102,19 +106,45 @@ function download(name: string, type: string, text: string) {
     URL.revokeObjectURL(url);
 }
 
+const askAgain = (link?: SharedView) =>
+    link
+        ? `Hi, the link you sent me (${typeof window === 'undefined' ? '' : window.location.href}) doesn’t work any more. Could you share it again?`
+        : EXPIRED_MESSAGE;
+
 function copyText(text: string) {
     void navigator.clipboard.writeText(text);
 }
 
-export default function SharedPage({ state }: { state: string }) {
+export default function SharedPage({ state, link: given }: { state: string; link?: SharedView }) {
     const navigate = useNavigate();
+    const [link, setLink] = useState(given);
+    const real = link?.status === 'open' ? sharedContent(link) : undefined;
+    const gone =
+        link && link.status !== 'open' && link.status !== 'locked'
+            ? goneText(link.status)
+            : undefined;
+    const toolName = real?.name ?? 'JSON formatter';
     const [view, setView] = useState<string | null>(null);
     const [plain, setPlain] = useState(false);
     const [password, setPassword] = useState('');
     const [tries, setTries] = useState(0);
     const [unlocked, setUnlocked] = useState(false);
-    const shown = state === 'lock' && unlocked ? 'ready' : state;
+    const shown = link
+        ? link.status === 'open'
+            ? 'ready'
+            : link.status === 'locked'
+              ? 'lock'
+              : 'gone'
+        : state === 'lock' && unlocked
+          ? 'ready'
+          : state;
     const openTool = () => {
+        if (real) {
+            const { set } = useToolValuesStore.getState();
+            for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
+            void navigate({ to: '/tools/$toolId', params: { toolId: real.toolId } });
+            return;
+        }
         const toolId = toolIdFor('JSON studio');
         if (toolId) void navigate({ to: '/tools/$toolId', params: { toolId } });
     };
@@ -157,7 +187,7 @@ export default function SharedPage({ state }: { state: string }) {
                                         ? 'Edit a copy'
                                         : phone
                                           ? 'Open'
-                                          : 'Open in JSON formatter'}
+                                          : `Open in ${toolName}`}
                                 </Button>
                             </>
                         ) : shown === 'load' ? null : (
@@ -177,7 +207,8 @@ export default function SharedPage({ state }: { state: string }) {
                             <HugeiconsIcon icon={File01Icon} /> Shared text
                         </Badge>
                         <Badge>
-                            <HugeiconsIcon icon={Clock01Icon} /> Expires 19 Dec
+                            <HugeiconsIcon icon={Clock01Icon} />{' '}
+                            {link ? 'Password protected' : 'Expires 19 Dec'}
                         </Badge>
                     </KeepLayout>
                 );
@@ -254,6 +285,16 @@ export default function SharedPage({ state }: { state: string }) {
                                             variant="primary"
                                             disabled={!password || tries >= 5}
                                             onClick={() => {
+                                                if (link?.status === 'locked') {
+                                                    void unlockShare({
+                                                        data: { code: link.code, password },
+                                                    }).then((answer) =>
+                                                        answer.ok
+                                                            ? setLink(answer.view)
+                                                            : setTries(tries + 1),
+                                                    );
+                                                    return;
+                                                }
                                                 if (password.length >= 4) setUnlocked(true);
                                                 else setTries(tries + 1);
                                             }}
@@ -285,30 +326,34 @@ export default function SharedPage({ state }: { state: string }) {
                                     <>
                                         <KeepTileIcon icon={Clock01Icon} size="lg" tone="grey" />
                                         <KeepHeading size="notice">
-                                            This link has expired
+                                            {gone?.title ?? 'This link has expired'}
                                         </KeepHeading>
                                         <KeepText kind="muted">
-                                            The sender set it to work for 7 days. What it shared is
-                                            no longer kept, so only they can send it again.
+                                            {gone?.detail ??
+                                                'The sender set it to work for 7 days. What it shared is no longer kept, so only they can send it again.'}
                                         </KeepText>
-                                        <KeepStats
-                                            columns={2}
-                                            value="base"
-                                            items={[
-                                                { label: 'Expired', value: '5 Dec, after 7 days' },
-                                                { label: 'Opened', value: '14 times before then' },
-                                            ]}
-                                        />
+                                        {gone ? null : (
+                                            <KeepStats
+                                                columns={2}
+                                                value="base"
+                                                items={[
+                                                    {
+                                                        label: 'Expired',
+                                                        value: '5 Dec, after 7 days',
+                                                    },
+                                                    {
+                                                        label: 'Opened',
+                                                        value: '14 times before then',
+                                                    },
+                                                ]}
+                                            />
+                                        )}
                                         <KeepLayout kind="ask-box">
                                             <KeepText kind="label">Ask for a new one</KeepText>
-                                            <KeepText kind="sm">
-                                                “Hi, the link you sent me
-                                                (devtoolsn.vercel.app/k3Lm9) has expired. Could you
-                                                share it again?”
-                                            </KeepText>
+                                            <KeepText kind="sm">“{askAgain(link)}”</KeepText>
                                             <Button
                                                 size="sm"
-                                                onClick={() => copyText(EXPIRED_MESSAGE)}
+                                                onClick={() => copyText(askAgain(link))}
                                             >
                                                 <HugeiconsIcon icon={Copy01Icon} />
                                                 Copy this message
@@ -339,7 +384,7 @@ export default function SharedPage({ state }: { state: string }) {
                         <KeepLayout kind="badge-row">{kinds}</KeepLayout>
                         <KeepHeading size={phone ? 'page-phone' : 'page'}>{title}</KeepHeading>
                         <KeepText kind="muted-sm">
-                            Shared 2 hours ago · 14 views · expires in 6 days
+                            {real?.meta ?? 'Shared 2 hours ago · 14 views · expires in 6 days'}
                         </KeepText>
                     </KeepLayout>
                 );
@@ -429,11 +474,11 @@ export default function SharedPage({ state }: { state: string }) {
                         <KeepLayout kind="doc-scroll">
                             <KeepLayout kind={phone ? 'result-column-phone' : 'result-column'}>
                                 {meta(
-                                    'orders-api-response',
+                                    real?.title ?? 'orders-api-response',
                                     <>
                                         <Badge>
-                                            <HugeiconsIcon icon={BracesIcon} /> JSON formatter ·
-                                            Format
+                                            <HugeiconsIcon icon={BracesIcon} />{' '}
+                                            {real?.name ?? 'JSON formatter · Format'}
                                         </Badge>
                                         <Badge>
                                             <HugeiconsIcon icon={ViewIcon} /> Read-only
@@ -463,8 +508,8 @@ export default function SharedPage({ state }: { state: string }) {
                                         onClick={() =>
                                             copyText(
                                                 shownView === 'input'
-                                                    ? INPUT.join('')
-                                                    : RESULT_TEXT,
+                                                    ? (real?.input.join('\n') ?? INPUT.join(''))
+                                                    : (real?.resultText ?? RESULT_TEXT),
                                             )
                                         }
                                     >
@@ -475,11 +520,17 @@ export default function SharedPage({ state }: { state: string }) {
                                         size="sm"
                                         aria-label="Download"
                                         onClick={() =>
-                                            download(
-                                                'orders-api-response.json',
-                                                'application/json',
-                                                RESULT_TEXT,
-                                            )
+                                            real
+                                                ? download(
+                                                      fileNameFor(real.title, 'txt'),
+                                                      'text/plain',
+                                                      real.resultText,
+                                                  )
+                                                : download(
+                                                      'orders-api-response.json',
+                                                      'application/json',
+                                                      RESULT_TEXT,
+                                                  )
                                         }
                                     >
                                         <HugeiconsIcon icon={Download04Icon} />
@@ -489,13 +540,13 @@ export default function SharedPage({ state }: { state: string }) {
                                     {shownView === 'input' ? null : (
                                         <KeepCard kind="pane">
                                             <KeepText kind="label">Result</KeepText>
-                                            <CodeBlock lines={RESULT} />
+                                            <CodeBlock lines={real?.result ?? RESULT} />
                                         </KeepCard>
                                     )}
                                     {shownView === 'result' ? null : (
                                         <KeepCard kind="pane-muted">
                                             <KeepText kind="label">Input</KeepText>
-                                            <CodeBlock lines={INPUT} />
+                                            <CodeBlock lines={real?.input ?? INPUT} />
                                         </KeepCard>
                                     )}
                                 </KeepLayout>
@@ -503,13 +554,13 @@ export default function SharedPage({ state }: { state: string }) {
                                     <KeepTileIcon icon={BracesIcon} tone="quiet" />
                                     <KeepText kind="grow">
                                         <KeepText kind="strong-ink">
-                                            Made with the JSON formatter.
+                                            Made with the {toolName}.
                                         </KeepText>{' '}
                                         Open it with this input to change the settings or try your
-                                        own JSON.
+                                        own.
                                     </KeepText>
                                     {phone ? null : (
-                                        <Button onClick={openTool}>Open in JSON formatter</Button>
+                                        <Button onClick={openTool}>Open in {toolName}</Button>
                                     )}
                                 </KeepCard>
                             </KeepLayout>

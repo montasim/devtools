@@ -73,6 +73,7 @@ import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size
 import { libraryItemFor } from '@/lib/library-item';
 import { downloadChoices } from '@/lib/download-choices';
 import { sizeText } from '@/lib/files-browse';
+import type { ToolRun } from '@/hooks/use-tool-run';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
 import { useChosenFiles } from '@/stores/chosen-files';
 import { useLibraryStore } from '@/stores/library';
@@ -112,6 +113,7 @@ type ToolWorkspaceProps = Omit<
     formResult?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     formless?: boolean;
     guide?: { steps: string[]; tip?: string };
+    run?: ToolRun;
 };
 
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -193,6 +195,7 @@ export function ToolWorkspace({
     formResult,
     formless,
     guide,
+    run,
     ...taskBar
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
@@ -459,7 +462,17 @@ export function ToolWorkspace({
     const save = () => {
         useLibraryStore
             .getState()
-            .save(libraryItemFor(taskBar.title, file?.name, saved, new Date()));
+            .save(
+                libraryItemFor(
+                    taskBar.title,
+                    file?.name,
+                    saved,
+                    new Date(),
+                    run?.tool && run.status === 'ready' && run.tool.effects !== 'secret'
+                        ? { toolId: run.tool.id, lines: String(run.result).split('\n') }
+                        : undefined,
+                ),
+            );
         tell('Saved to Library', taskBar.title);
     };
     const editable = historySeeds && !readOnly ? history : undefined;
@@ -703,6 +716,7 @@ export function ToolWorkspace({
                         onClose={() => setPanel(null)}
                         phone={phone}
                         title={taskBar.title}
+                        run={run}
                     />
                     {note ? (
                         <ToolNotice

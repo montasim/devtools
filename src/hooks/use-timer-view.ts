@@ -57,15 +57,15 @@ function useNow(every: number) {
 }
 
 const SIG_KEYS: Record<string, string[]> = {
-    'time-stopwatch': ['mode', 'preset', 'minutes', 'seconds'],
-    'utility-pomodoro': ['focus', 'short', 'long', 'rounds'],
-    'media-workflow-metronome': ['bpm', 'beats'],
+    stopwatch: ['mode', 'preset', 'minutes', 'seconds'],
+    'pomodoro-timer': ['focus', 'short', 'long', 'rounds'],
+    metronome: ['bpm', 'beats'],
 };
 
 export type TimerClock = { now: number; stored: Run; setRun: (run: Run) => void };
 
 export function useTimerClock(id: string): TimerClock {
-    const now = useNow(id === 'tz-world-clock' || id === 'utility-countdown' ? 1000 : 50);
+    const now = useNow(id === 'world-clock' || id === 'countdown' ? 1000 : 50);
     const [stored, setRun] = useState<Run>(() => fresh(''));
     return { now, stored, setRun };
 }
@@ -102,8 +102,7 @@ export function useTimerView(
     const bars = Math.min(4, Math.max(1, Math.round(Number(values.bars) || 2)));
     const accent = values.accent !== 'Off' && values.accent !== false;
     const volume = Math.min(100, Math.max(1, Number(values.volume) || 30));
-    const metronome =
-        id === 'media-workflow-metronome' ? beatAt(elapsed, bpm, beats, bars) : undefined;
+    const metronome = id === 'metronome' ? beatAt(elapsed, bpm, beats, bars) : undefined;
     const clicks = audible && running && metronome ? metronome.count : -1;
     const click = useRef(() => {});
     useEffect(() => {
@@ -114,16 +113,16 @@ export function useTimerView(
         if (clicks >= 0) click.current();
     }, [clicks]);
 
-    const pomodoro = id === 'utility-pomodoro' ? pomodoroAt(values, elapsed + run.skip) : undefined;
+    const pomodoro = id === 'pomodoro-timer' ? pomodoroAt(values, elapsed + run.skip) : undefined;
     const phaseStep = audible && running && pomodoro ? pomodoro.step : -1;
     const timerLeft = timerLength(values) - elapsed;
-    const timesUp = id === 'time-stopwatch' && values.mode === 'Timer' && running && timerLeft <= 0;
+    const timesUp = id === 'stopwatch' && values.mode === 'Timer' && running && timerLeft <= 0;
     const ring = phaseStep > 0 || (audible && timesUp);
     useEffect(() => {
         if (ring) chime();
     }, [phaseStep, ring]);
 
-    if (id === 'tz-world-clock') {
+    if (id === 'world-clock') {
         const at = parseMoment(values.at);
         const moment = at ?? (now ? new Date(now) : undefined);
         const zones = parseZones(values.zones);
@@ -166,7 +165,7 @@ export function useTimerView(
         };
     }
 
-    if (id === 'utility-countdown') {
+    if (id === 'countdown') {
         const target = parseMoment(values.target);
         const left = target && now ? target.getTime() - now : 0;
         return {
@@ -197,7 +196,7 @@ export function useTimerView(
         };
     }
 
-    if (id === 'time-stopwatch') {
+    if (id === 'stopwatch') {
         if (values.mode === 'Timer') {
             const length = timerLength(values);
             const left = Math.max(0, length - elapsed);

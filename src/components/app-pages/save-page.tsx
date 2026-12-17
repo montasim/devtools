@@ -169,7 +169,7 @@ export default function SavePage({ state }: { state: string }) {
                                     onClick={() =>
                                         void navigate({
                                             to: '/tools/$toolId',
-                                            params: { toolId: 'format' },
+                                            params: { toolId: 'json-studio' },
                                         })
                                     }
                                 >

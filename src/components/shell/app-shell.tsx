@@ -244,7 +244,6 @@ export function AppShell({
                     phone={phone}
                     onOpenChange={setSearch}
                     onTool={openTool}
-                    onTheme={cycle}
                     onPage={openPage}
                 />
             </AppFrame>

@@ -121,7 +121,7 @@ type Variant = {
 };
 
 const VARIANTS: Record<string, Variant> = {
-    'web-run-js': {
+    'javascript-playground': {
         files: [{ name: 'script.js', color: '#d4a72c' }],
         path: 'script.js › total',
         lines: [
@@ -142,7 +142,7 @@ const VARIANTS: Record<string, Variant> = {
         console: ['Total: 40.5', '┌ (index) │ Values ┐', '│ 0 │ 12 │ 1 │ 8.5 │ 2 │ 20 │'],
         language: 'JavaScript',
     },
-    'web-playground': {
+    'code-playground': {
         files: [{ name: 'index.html', color: '#e34c26' }],
         path: 'index.html › body › button',
         lines: [
@@ -539,7 +539,7 @@ export function DevCodePage({ title = 'HTML / CSS / JS playground', tasks, state
                     <StatusNote icon={CheckmarkCircle02Icon}>No problems</StatusNote>
                     <StatusNote>{variant?.language ?? 'JavaScript'}</StatusNote>
                     <BarSpacer />
-                    {identity?.id === 'web-playground' ? <RunModeNote /> : null}
+                    {identity?.id === 'code-playground' ? <RunModeNote /> : null}
                     <StatusNote>
                         {runs ? `Ran ${runs} times` : variant ? 'Ln 1, Col 1' : 'Ln 6, Col 31'}
                     </StatusNote>

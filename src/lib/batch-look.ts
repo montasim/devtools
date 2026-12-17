@@ -184,7 +184,7 @@ export function batchPlan(
     }
     switch (kind) {
         case 'batch-resize':
-        case 'image-batch': {
+        case 'batch-image-processor': {
             const width = num('width', kind === 'batch-resize' ? 1200 : 0) || undefined;
             const height = num('height') || undefined;
             const format = text(kind === 'batch-resize' ? 'format' : 'type', 'PNG');
@@ -217,11 +217,11 @@ export function batchPlan(
             return many('JPEG', [SOURCE.width, SOURCE.height], 'jpg', {
                 summary: '86 MB → ≈ 61 MB · metadata removed · same size and format',
             });
-        case 'image-compress':
+        case 'image-compressor':
             return pair(text('type', 'WebP'), [source.width, source.height]);
-        case 'image-convert':
+        case 'image-converter':
             return pair(text('type', 'WebP'), [source.width, source.height]);
-        case 'image-resize': {
+        case 'image-resizer': {
             const percent = text('unit', 'Pixels') === 'Percent';
             const scale = num('percent', 50) / 100;
             const size: [number, number] = percent
@@ -306,7 +306,7 @@ export function batchPlan(
                 action: 'Download',
             };
         }
-        case 'image-contact-sheet': {
+        case 'contact-sheet': {
             const columns = Math.min(Math.max(Math.round(num('columns', 4)), 1), 12);
             const tile = num('tile', 180);
             const rows = Math.ceil(SOURCE.count / columns);
@@ -409,7 +409,7 @@ export function batchPlan(
                 ],
                 action: 'Export 24',
             };
-        case 'image-favicon':
+        case 'favicon-generator':
         case 'ico':
         case 'app-icons': {
             const sizes =
@@ -426,7 +426,7 @@ export function batchPlan(
                       : size === 180
                         ? 'apple-touch-icon.png'
                         : `favicon-${size}x${size}.png`;
-            const html = kind === 'image-favicon' && text('view', 'Icons') === 'HTML';
+            const html = kind === 'favicon-generator' && text('view', 'Icons') === 'HTML';
             return {
                 files: 'logo.png',
                 filesDetail: '1024 × 1024 · 210 KB',
@@ -457,7 +457,7 @@ export function batchPlan(
                 action: 'Download',
             };
         }
-        case 'design-sprite-sheet': {
+        case 'sprite-sheet-generator': {
             const columns = Math.min(Math.max(Math.round(num('columns', 4)), 1), 32);
             const padding = num('padding', 2);
             const count = 12;
@@ -500,7 +500,7 @@ export function batchPlan(
                 ],
                 action: 'Export 18',
             };
-        case 'design-svg-to-png': {
+        case 'svg-to-png': {
             const width = num('width', 1024);
             const height = num('height', 1024);
             const source = text('source').trim();
@@ -608,7 +608,7 @@ console.assert(
 
 console.assert(
     batchPlan(
-        'image-resize',
+        'image-resizer',
         [{ key: 'keep', l: 'Keep ratio', k: 'switch', i: true }],
         { width: 100 },
         { name: 'a.png', width: 1000, height: 500, bytes: 1000 },

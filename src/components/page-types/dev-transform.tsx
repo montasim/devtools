@@ -108,8 +108,8 @@ const HISTORY: HistorySeed[] = [
 ];
 
 const IMAGE_MODES: Record<string, 'ascii' | 'base64'> = {
-    'image-to-ascii': 'ascii',
-    'b64-from-file': 'base64',
+    'image-to-ascii-art': 'ascii',
+    'image-to-base64': 'base64',
 };
 
 export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTypeProps) {
@@ -176,7 +176,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
             <Placeholder>Paste {inputTitle}, or drop a file</Placeholder>
         );
     const outputPane = filled ? (
-        identity?.id === 'svg-optimize' ? (
+        identity?.id === 'svg-optimizer' ? (
             <SvgOptimizeResult />
         ) : live ? (
             <DevTransformOutput side={outSide} lines={[]} view={view} />

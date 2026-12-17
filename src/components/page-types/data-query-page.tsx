@@ -28,7 +28,8 @@ export function DataQueryPage({ title = 'JSONPath tester', tasks, state }: PageT
     const identity = useToolIdentity();
     const [view, setView] = useState('values');
     const [phoneTab, setPhoneTab] = useState('output');
-    const tool = DATA_QUERY_TOOLS[identity?.id ?? 'json-query'] ?? DATA_QUERY_TOOLS['json-query'];
+    const tool =
+        DATA_QUERY_TOOLS[identity?.id ?? 'jsonpath-tester'] ?? DATA_QUERY_TOOLS['jsonpath-tester'];
     if (!tool) return null;
     const states: ToolStates = {
         empty: (

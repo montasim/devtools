@@ -62,7 +62,7 @@ const TEXT =
 const PATTERN = '(\\d{3})-(\\d{4})';
 const FLAGS = ['g', 'i', 'm', 's', 'u'];
 
-const VARIANTS = new Set(['developer-split', 'developer-extract']);
+const VARIANTS = new Set(['regex-splitter', 'regex-match-extractor']);
 
 const VARIANT_STATES: ToolStates = {
     work: { title: 'Matching', steps: [{ label: 'Run the pattern', seconds: 0.3 }] },
@@ -100,7 +100,7 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
     const query = identity ? DATA_QUERY_TOOLS[identity.id] : undefined;
     if (query) return <DataQueryPage title={title} tasks={tasks} state={state} />;
     if (identity && VARIANTS.has(identity.id)) {
-        const split = identity.id === 'developer-split';
+        const split = identity.id === 'regex-splitter';
         return (
             <ToolWorkspace
                 history={[{ label: 'Edit the pattern', kind: 'edit', minutesAgo: 3 }]}

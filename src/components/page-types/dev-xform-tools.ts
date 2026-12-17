@@ -2,7 +2,7 @@ import type { DataXformTool } from '@/components/page-types/data-xform-tools';
 import { SAMPLE_EXPORT } from '@/lib/svg-optimize';
 
 export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
-    'b64-encode': {
+    'base64-encoder': {
         input: 'Text',
         output: 'Base64',
         from: ['Hello, Ada! Ünïcode ✓'],
@@ -16,7 +16,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input is empty. Paste text or drop a file.',
         },
     },
-    'b64-decode': {
+    'base64-decoder': {
         input: 'Base64',
         output: 'Text',
         from: ['SGVsbG8sIEFkYSEgw5xuw69jb2RlIOKckw=='],
@@ -30,7 +30,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Character 18 is “#”, which Base64 never uses. Remove it or switch to URL-safe.',
         },
     },
-    'url-encode': {
+    'url-encoder': {
         input: 'Text',
         output: 'Encoded',
         from: ['https://shop.example.com/search?q=red shoes&size=42 EU&sort=price↑'],
@@ -46,7 +46,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input is empty. Paste a URL or any text.',
         },
     },
-    'url-decode': {
+    'url-decoder': {
         input: 'Encoded',
         output: 'Text',
         from: ['https%3A%2F%2Fshop.example.com%2Fsearch%3Fq%3Dred%20shoes%26size%3D42%20EU'],
@@ -60,7 +60,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Position 38: “%2” is not followed by a second hex digit.',
         },
     },
-    'html-encode': {
+    'html-encoder': {
         input: 'HTML',
         output: 'Encoded',
         from: ['<p class="note">Tom & Jerry say "hi" — 5 < 6</p>'],
@@ -73,7 +73,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text', 'HTML'],
         error: { title: 'Nothing to encode', detail: 'The input is empty. Paste HTML or text.' },
     },
-    'html-decode': {
+    'html-decoder': {
         input: 'Encoded',
         output: 'HTML',
         from: [
@@ -89,7 +89,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: '“&nbps;” at position 12 isn’t an HTML entity. Did you mean &nbsp;?',
         },
     },
-    'hash-generate': {
+    'hash-generator': {
         input: 'Text',
         output: 'Hashes',
         from: ['Hello, Ada! Ünïcode ✓'],
@@ -108,7 +108,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input is empty. Paste text or drop a file.',
         },
     },
-    'sql-format': {
+    'sql-formatter': {
         input: 'SQL',
         output: 'Formatted',
         from: [
@@ -142,7 +142,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 41: “FORM” isn’t a keyword. Did you mean FROM?',
         },
     },
-    'sql-minify': {
+    'sql-minifier': {
         input: 'SQL',
         output: 'Minified',
         from: [
@@ -176,7 +176,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 41: “FORM” isn’t a keyword. Did you mean FROM?',
         },
     },
-    'yaml-format': {
+    'yaml-formatter': {
         input: 'YAML',
         output: 'Formatted',
         from: [
@@ -210,7 +210,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 4: mixed indentation. The list item uses 1 space where the parent uses 2.',
         },
     },
-    'xml-format': {
+    'xml-formatter': {
         input: 'XML',
         output: 'Formatted',
         from: [
@@ -238,7 +238,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 88: </titel> doesn’t close <title>.',
         },
     },
-    'xml-validate': {
+    'xml-validator': {
         input: 'XML',
         output: 'Report',
         from: [
@@ -271,7 +271,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 88: </titel> doesn’t close <title>.',
         },
     },
-    'ua-analyze': {
+    'user-agent-inspector': {
         input: 'User-Agent',
         output: 'Details',
         from: [
@@ -294,7 +294,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'No product token like “Mozilla/5.0” was found.',
         },
     },
-    'developer-hex-encode': {
+    'hex-encoder': {
         input: 'Text',
         output: 'Hex',
         from: ['Hi Ada'],
@@ -305,7 +305,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Nothing to encode', detail: 'The input is empty.' },
     },
-    'developer-hex-decode': {
+    'hex-decoder': {
         input: 'Hex',
         output: 'Text',
         from: ['48 69 20 41 64 61'],
@@ -319,7 +319,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Hex needs pairs; the last “4” has no partner.',
         },
     },
-    'developer-binary': {
+    'text-to-binary': {
         input: 'Text',
         output: 'Binary',
         from: ['Hi Ada'],
@@ -330,7 +330,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Not binary', detail: 'Group 3 has a “2”; binary uses only 0 and 1.' },
     },
-    'developer-ascii': {
+    'text-to-ascii': {
         input: 'Text',
         output: 'ASCII codes',
         from: ['Hi Ada'],
@@ -344,7 +344,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: '“é” is code 233, above 127. Use Text ⇄ Unicode code points.',
         },
     },
-    'developer-octal': {
+    'text-to-octal': {
         input: 'Text',
         output: 'Octal',
         from: ['Hi Ada'],
@@ -355,7 +355,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Not octal', detail: 'Group 2 has an “8”; octal digits go from 0 to 7.' },
     },
-    'developer-unicode-escape': {
+    'unicode-escape-converter': {
         input: 'Text',
         output: 'Escaped',
         from: ['Café ✓ 😀'],
@@ -366,7 +366,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Broken escape', detail: '“\\u00E” at position 4 needs four hex digits.' },
     },
-    'developer-code-points': {
+    'text-to-code-points': {
         input: 'Text',
         output: 'Code points',
         from: ['Café ✓ 😀'],
@@ -380,7 +380,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: '“U+11FFFF” is above U+10FFFF, the last valid code point.',
         },
     },
-    'developer-base32': {
+    base32: {
         input: 'Text',
         output: 'Base32',
         from: ['Hi Ada'],
@@ -394,7 +394,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: '“1” and “8” aren’t in the Base32 alphabet (A–Z, 2–7).',
         },
     },
-    'developer-rot13': {
+    rot13: {
         input: 'Text',
         output: 'ROT13',
         from: ['Meet Ada at the Old Pier at nine.'],
@@ -405,7 +405,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Nothing to change', detail: 'The input has no letters A–Z.' },
     },
-    'developer-morse': {
+    'morse-code-translator': {
         input: 'Text',
         output: 'Morse',
         from: ['SOS ADA'],
@@ -419,7 +419,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Character 4 has no Morse code. It is skipped.',
         },
     },
-    'uni-inspect': {
+    'unicode-inspector': {
         input: 'Text',
         output: 'Characters',
         from: ['é✓😀'],
@@ -437,7 +437,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input is empty. Paste one or more characters.',
         },
     },
-    'developer-parse': {
+    'url-parser': {
         input: 'URL',
         output: 'Parts',
         from: [
@@ -463,7 +463,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'No scheme like https:// at the start. Add one, or set a base URL.',
         },
     },
-    'social-url-cleaner': {
+    'url-cleaner': {
         input: 'URL',
         output: 'Clean URL',
         from: [
@@ -479,7 +479,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Paste a full address starting with http:// or https://.',
         },
     },
-    'developer-clean-utm': {
+    'utm-cleaner': {
         input: 'URL',
         output: 'Without UTM',
         from: [
@@ -495,7 +495,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Paste a full address starting with http:// or https://.',
         },
     },
-    'developer-query-parse': {
+    'query-string-parser': {
         input: 'Query string',
         output: 'Parameters',
         from: ['?q=red+shoes&size=42&tag=sale&tag=new&sort=price%E2%86%91'],
@@ -513,7 +513,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['JSON', 'CSV'],
         error: { title: 'Nothing to parse', detail: 'The input has no key=value pairs.' },
     },
-    'curl-convert': {
+    'curl-converter': {
         input: 'cURL',
         output: 'fetch',
         from: [
@@ -542,7 +542,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input doesn’t start with “curl”. Paste the whole command.',
         },
     },
-    'developer-github-url': {
+    'github-url-parser': {
         input: 'GitHub URL',
         output: 'Parts',
         from: [
@@ -567,7 +567,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The host isn’t github.com or raw.githubusercontent.com.',
         },
     },
-    'html-format': {
+    'html-formatter': {
         input: 'HTML',
         output: 'Formatted',
         from: [
@@ -600,7 +600,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 7: <nav> opens but never closes. The rest is formatted as if it did.',
         },
     },
-    'html-minify': {
+    'html-minifier': {
         input: 'HTML',
         output: 'Minified',
         from: [
@@ -633,7 +633,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 7: <nav> opens but never closes. The rest is formatted as if it did.',
         },
     },
-    'css-format': {
+    'css-formatter': {
         input: 'CSS',
         output: 'Formatted',
         from: [
@@ -666,7 +666,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 12: “{” after @media has no matching “}”.',
         },
     },
-    'css-minify': {
+    'css-minifier': {
         input: 'CSS',
         output: 'Minified',
         from: [
@@ -710,7 +710,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: { title: 'Nothing to escape', detail: 'The input is empty.' },
     },
-    'env-check': {
+    'env-files': {
         input: '.env',
         output: 'Check',
         from: [
@@ -739,7 +739,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'A line needs KEY=value. “export” prefixes are fine; this line has no “=”.',
         },
     },
-    'headers-parse': {
+    'http-headers': {
         input: 'Headers',
         output: 'Parsed',
         from: [
@@ -769,7 +769,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'A header needs “name: value”. This line has no colon.',
         },
     },
-    'js-format': {
+    'javascript-formatter': {
         input: 'JavaScript',
         output: 'Formatted',
         from: [
@@ -795,7 +795,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 74: unexpected “}”. A bracket is probably missing before it.',
         },
     },
-    'msgpack-decode': {
+    'msgpack-cbor-protobuf': {
         input: 'MessagePack (hex)',
         output: 'JSON',
         from: ['83 A2 69 64 A2 41 31 A3 71 74 79 02 A5 74 61 67 73 92 A3 6E 65 77 A4 73 61 6C 65'],
@@ -809,7 +809,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Byte 24 starts a 4-character string but only 2 bytes are left.',
         },
     },
-    'docker-to-compose': {
+    'docker-run-to-compose': {
         input: 'docker run',
         output: 'Compose',
         from: [
@@ -839,7 +839,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The input doesn’t start with “docker run”.',
         },
     },
-    'graphql-format': {
+    'graphql-formatter': {
         input: 'GraphQL',
         output: 'Formatted',
         from: [
@@ -869,7 +869,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 1, column 58: expected “}” before the end of the document.',
         },
     },
-    'mail-analyze': {
+    'email-header-analyzer': {
         input: 'Headers',
         output: 'Analysis',
         from: [
@@ -897,7 +897,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Paste the raw headers, starting at “Received:” or “From:”.',
         },
     },
-    'aes-encrypt': {
+    'encrypt-text': {
         input: 'Plain text',
         output: 'Encrypted',
         from: ['Meet at the north gate at 9.'],
@@ -911,7 +911,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Enter a password or key to encrypt with. It is never saved or shared.',
         },
     },
-    'aes-decrypt': {
+    'decrypt-text': {
         input: 'Encrypted',
         output: 'Plain text',
         from: [
@@ -927,7 +927,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'The authentication tag didn’t match. Check the password and that the text is complete.',
         },
     },
-    'check-crc': {
+    checksum: {
         input: 'Text',
         output: 'Checksum',
         from: ['The quick brown fox jumps over the lazy dog'],
@@ -938,7 +938,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['JSON'],
         error: { title: 'Not valid hex', detail: 'Hex input needs pairs of 0–9 and A–F.' },
     },
-    'asn-inspect': {
+    'asn-1-inspector': {
         input: 'DER (hex)',
         output: 'ASN.1 tree',
         from: ['30 0D 06 09 2A 86 48 86 F7 0D 01 01 0B 05 00'],
@@ -957,7 +957,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'A length byte says more data follows than the input holds.',
         },
     },
-    'cert-details': {
+    'certificate-decoder': {
         input: 'Certificate (PEM)',
         output: 'Details',
         from: [
@@ -990,7 +990,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
             tip: 'Only the public certificate is read. Never paste a private key here.',
         },
     },
-    'svg-optimize': {
+    'svg-optimizer': {
         input: 'SVG',
         output: 'Optimized SVG',
         from: SAMPLE_EXPORT.split('\n'),

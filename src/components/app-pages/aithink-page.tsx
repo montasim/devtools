@@ -106,8 +106,8 @@ const CHOICES = [
 ];
 
 const TOOL_IDS: Record<string, string> = {
-    'Image resizer': 'image-resize',
-    'Image cropper': 'image-workflow-crop',
+    'Image resizer': 'image-resizer',
+    'Image cropper': 'image-cropper',
 };
 
 export default function AithinkPage({ state }: { state: string }) {
@@ -348,7 +348,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                             <Button
                                                 variant="primary"
                                                 size="sm"
-                                                onClick={() => openTool('image-compress')}
+                                                onClick={() => openTool('image-compressor')}
                                             >
                                                 <HugeiconsIcon icon={PlayIcon} />
                                                 Run
@@ -357,7 +357,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                         <ChatLayout kind="actions">
                                             <Button
                                                 size="sm"
-                                                onClick={() => openTool('image-compress')}
+                                                onClick={() => openTool('image-compressor')}
                                             >
                                                 <HugeiconsIcon icon={SlidersHorizontalIcon} />
                                                 Settings
@@ -392,7 +392,7 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 detail={detail}
                                                 current={index === 0}
                                                 onSelect={() =>
-                                                    openTool(TOOL_IDS[title] ?? 'image-resize')
+                                                    openTool(TOOL_IDS[title] ?? 'image-resizer')
                                                 }
                                             />
                                         ))}
@@ -417,7 +417,10 @@ export default function AithinkPage({ state }: { state: string }) {
                                                 <HugeiconsIcon icon={ChatBotIcon} />
                                                 Work with Claude
                                             </Button>
-                                            <Button size="sm" onClick={() => openTool('mail-read')}>
+                                            <Button
+                                                size="sm"
+                                                onClick={() => openTool('email-reader')}
+                                            >
                                                 <HugeiconsIcon icon={File01Icon} />
                                                 Open in Email reader
                                             </Button>

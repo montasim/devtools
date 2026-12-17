@@ -257,7 +257,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `Read ${read.note} · header row used as keys`,
         );
     },
-    csv: () => {
+    'json-to-csv': () => {
         const rows = ROWS as Record<string, Json>[];
         const columns = Object.keys(rows[0] ?? {});
         const out = [columns, ...rows.map((row) => columns.map((column) => text(row[column])))]
@@ -270,7 +270,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             'Keys from every object become columns',
         );
     },
-    schema: (get) => {
+    'json-schema-generator': (get) => {
         const schema = {
             $schema: 'https://json-schema.org/draft/2020-12/schema',
             ...(schemaOf(ROWS) as object),
@@ -299,7 +299,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `Draft 2020-12 · ${bytes(out)} B`,
         );
     },
-    'csv-from-tsv': () => {
+    'tsv-to-csv': () => {
         const read = readGrid(CSV.replace(/,/g, '\t'), '\t');
         const out = [read.grid.columns, ...read.grid.rows]
             .map((row) => csvLine(row, ','))
@@ -321,7 +321,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `Read ${read.note}`,
         );
     },
-    'csv-format': (get) => {
+    'csv-delimiter-converter': (get) => {
         const read = readGrid(CSV, get('delimiter'));
         const to = text(get('outputDelimiter')) || ',';
         const trim = get('trim') !== false;
@@ -354,7 +354,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             output: toJson ? 'JSON' : 'YAML',
         };
     },
-    minify: () => {
+    'json-minifier': () => {
         const source = json(NESTED, 2);
         const out = JSON.stringify(NESTED);
         return report(
@@ -390,7 +390,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `${Object.keys(flat).length} keys → 3 levels, split on “.”`,
         );
     },
-    escape: () => {
+    'json-escape': () => {
         const source = json(NOTE, 2);
         const out = JSON.stringify(source);
         return report(
@@ -401,11 +401,11 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `1 line · ${bytes(out)} B`,
         );
     },
-    unescape: () => {
+    'json-unescape': () => {
         const out = json(NOTE, 2);
         return report(JSON.stringify(out), out, 'Valid JSON', 'Unescaped and formatted');
     },
-    typescript: (get) => {
+    'json-to-typescript': (get) => {
         const out = typescript(NESTED, typeName(text(get('rootName')).trim() || 'Root'));
         return report(
             json(NESTED, 2),
@@ -415,7 +415,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             `TypeScript · ${bytes(out)} B`,
         );
     },
-    'csv-to-sql': (get) => {
+    'csv-to-sql-insert': (get) => {
         const read = csvRecords(SQL_CSV, get('delimiter'));
         const typed = get('inferTypes') !== false;
         const records = typed
@@ -434,7 +434,7 @@ const RUNS: Record<string, (get: Get) => Conversion> = {
             size: `Read ${read.note} · ${bytes(sql.out.join('\n'))} B`,
         };
     },
-    'json-to-sql': (get) => {
+    'json-to-sql-insert': (get) => {
         const sql = sqlInserts(ROWS as Record<string, Json>[], get, true, true);
         return report(
             json(ROWS, 2),
@@ -457,13 +457,13 @@ console.assert(
     'unflatten undoes flatten',
 );
 console.assert(
-    convert('csv-to-sql', get({ batchSize: 2, createTable: false }))?.to.filter((line) =>
+    convert('csv-to-sql-insert', get({ batchSize: 2, createTable: false }))?.to.filter((line) =>
         line.startsWith('INSERT'),
     ).length === 2,
     'batches split inserts',
 );
 console.assert(
-    convert('typescript', get({ rootName: 'order item' }))?.to[0] ===
+    convert('json-to-typescript', get({ rootName: 'order item' }))?.to[0] ===
         'export interface OrderItem {',
     'root name',
 );
@@ -521,7 +521,7 @@ function depthOf(value: Json): number {
 
 export function jsonDocument(id: string, get: Get): JsonDocument | undefined {
     const indent = indentOf(get);
-    if (id === 'format') {
+    if (id === 'json-studio') {
         const value = get('sortKeys') === true ? sortKeys(RESPONSE) : RESPONSE;
         const out = json(value, indent);
         const keys = Object.keys(flatten(RESPONSE)).length;
@@ -539,7 +539,7 @@ export function jsonDocument(id: string, get: Get): JsonDocument | undefined {
             ],
         };
     }
-    if (id === 'toml-format') {
+    if (id === 'toml-formatter') {
         const pad = ' '.repeat(indent);
         const folded = text(get('expand-collapse')) === 'Collapse';
         const out = CARGO.flatMap(([table, entries], index) => [
@@ -561,8 +561,11 @@ export function jsonDocument(id: string, get: Get): JsonDocument | undefined {
     return undefined;
 }
 
-console.assert(jsonDocument('format', get({ indent: 0 }))?.lines.length === 1, 'indent 0 minifies');
 console.assert(
-    jsonDocument('toml-format', get({ indent: 4 }))?.lines[1] === '    name = "devtools"',
+    jsonDocument('json-studio', get({ indent: 0 }))?.lines.length === 1,
+    'indent 0 minifies',
+);
+console.assert(
+    jsonDocument('toml-formatter', get({ indent: 4 }))?.lines[1] === '    name = "devtools"',
     'toml entries indented',
 );

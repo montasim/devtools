@@ -91,50 +91,50 @@ const naming = (result: string[]): TextXformTool => ({
 });
 
 export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
-    'text-camel-case': naming(['userProfileId', 'orderTotalEur', 'isAdminFlag']),
-    'text-pascal-case': naming(['UserProfileId', 'OrderTotalEur', 'IsAdminFlag']),
-    'text-snake-case': naming(['user_profile_id', 'order_total_eur', 'is_admin_flag']),
-    'text-kebab-case': naming(['user-profile-id', 'order-total-eur', 'is-admin-flag']),
-    'text-constant-case': naming(['USER_PROFILE_ID', 'ORDER_TOTAL_EUR', 'IS_ADMIN_FLAG']),
-    'text-dot-case': naming(['user.profile.id', 'order.total.eur', 'is.admin.flag']),
-    'text-path-case': naming(['user/profile/id', 'order/total/eur', 'is/admin/flag']),
-    'text-slug': {
+    'camel-case': naming(['userProfileId', 'orderTotalEur', 'isAdminFlag']),
+    'pascal-case': naming(['UserProfileId', 'OrderTotalEur', 'IsAdminFlag']),
+    'snake-case': naming(['user_profile_id', 'order_total_eur', 'is_admin_flag']),
+    'kebab-case': naming(['user-profile-id', 'order-total-eur', 'is-admin-flag']),
+    'constant-case': naming(['USER_PROFILE_ID', 'ORDER_TOTAL_EUR', 'IS_ADMIN_FLAG']),
+    'dot-case': naming(['user.profile.id', 'order.total.eur', 'is.admin.flag']),
+    'path-case': naming(['user/profile/id', 'order/total/eur', 'is/admin/flag']),
+    'slug-generator': {
         input: ['Crème Brûlée: 10 Tips & Tricks!', 'What’s new in 2027?'],
         result: ['creme-brulee-10-tips-tricks', 'whats-new-in-2027'],
         resultTitle: 'Slug',
         summary: '2 slugs · accents removed',
     },
-    'text-whitespace': {
+    'whitespace-visualizer': {
         input: ['name:\tAda  ', '  city: Dhaka', 'zip: 1207'],
         result: ['name:→Ada··¶', '··city:·Dhaka¶', 'zip:⍽1207'],
         resultTitle: 'Visible',
         summary: '1 tab · 1 no-break space · 2 trailing spaces',
     },
-    'text-lowercase': {
+    lowercase: {
         input: SENTENCES,
         result: ['the quick brown fox. it jumps over the lazy dog!', 'a new release is out today.'],
         resultTitle: 'Result',
         summary: '2 lines · 6 letters changed',
     },
-    'text-uppercase': {
+    uppercase: {
         input: SENTENCES,
         result: ['THE QUICK BROWN FOX. IT JUMPS OVER THE LAZY DOG!', 'A NEW RELEASE IS OUT TODAY.'],
         resultTitle: 'Result',
         summary: '2 lines · 49 letters changed',
     },
-    'text-title-case': {
+    'title-case': {
         input: SENTENCES,
         result: ['The Quick Brown Fox. It Jumps Over the Lazy Dog!', 'A New Release Is Out Today.'],
         resultTitle: 'Result',
         summary: '2 lines · small words kept lower case',
     },
-    'text-sentence-case': {
+    'sentence-case': {
         input: SENTENCES,
         result: ['The quick brown fox. It jumps over the lazy dog!', 'A new release is out today.'],
         resultTitle: 'Result',
         summary: '3 sentences',
     },
-    'spam-check': {
+    'spam-words': {
         input: [
             'Subject: ACT NOW – 100% FREE gift inside!!!',
             'Dear friend, you have been selected. Click here to claim your prize.',
@@ -151,7 +151,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         resultTitle: 'Spam words',
         summary: '6 trigger phrases · 3 categories',
     },
-    'text-meaning-group': {
+    'group-lines-by-meaning': {
         input: FEEDBACK,
         result: [
             'Delivery · 2',
@@ -184,7 +184,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             { label: 'Group by meaning · 3 groups', kind: 'ai', minutesAgo: 13 },
         ],
     },
-    'text-meaning-similar': {
+    'find-similar-lines': {
         input: FEEDBACK,
         result: [
             '92%  The parcel arrived three days late.',
@@ -217,7 +217,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             { label: 'Find similar lines · 2 pairs', kind: 'ai', minutesAgo: 8 },
         ],
     },
-    'text-meaning-phrases': {
+    'key-phrase-extractor': {
         input: FEEDBACK,
         result: [
             'late delivery        2',
@@ -246,7 +246,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             { label: 'Key phrases · 10', kind: 'ai', minutesAgo: 29 },
         ],
     },
-    'text-translate': {
+    translator: {
         input: [
             'Your order has shipped.',
             'It should arrive on Friday.',
@@ -298,13 +298,13 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             { label: 'English → Spanish', kind: 'setting', minutesAgo: 5 },
         ],
     },
-    'text-clean': {
+    'text-cleaner': {
         input: ['pear  ', 'apple', 'pear', '  fig', 'apple'],
         result: ['apple', 'fig', 'pear'],
         resultTitle: 'Result',
         summary: '5 lines → 3 · sorted, trimmed, duplicates removed',
     },
-    'text-analyze': {
+    'text-analyzer': {
         input: NOTE,
         result: [],
         resultTitle: 'Analysis',
@@ -325,7 +325,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-word-count': {
+    'word-counter': {
         input: NOTE,
         result: [],
         resultTitle: 'Words',
@@ -338,7 +338,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-character-count': {
+    'character-counter': {
         input: NOTE,
         result: [],
         resultTitle: 'Characters',
@@ -355,7 +355,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-reading-time': {
+    'reading-time': {
         input: NOTE,
         result: [],
         resultTitle: 'Time',
@@ -373,13 +373,13 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-duplicate-lines': {
+    'remove-duplicate-lines': {
         input: ['red', 'green', 'red', 'blue', 'green'],
         result: ['red', 'green', 'blue'],
         resultTitle: 'Result',
         summary: '2 duplicates removed',
     },
-    'text-sort-lines': {
+    'sort-lines': {
         input: SORTABLE,
         result: [],
         resultTitle: 'Sorted',
@@ -402,43 +402,43 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-reverse-lines': {
+    'reverse-lines': {
         input: ['first', 'second', 'third'],
         result: ['third', 'second', 'first'],
         resultTitle: 'Reversed',
         summary: '3 lines reversed',
     },
-    'text-empty-lines': {
+    'remove-empty-lines': {
         input: ['Intro', '', '', 'Body', '', 'Outro'],
         result: ['Intro', 'Body', 'Outro'],
         resultTitle: 'Result',
         summary: '3 empty lines removed',
     },
-    'text-extract-urls': {
+    'extract-urls': {
         input: NOTE,
         result: ['https://northwind.io/docs'],
         resultTitle: 'URLs',
         summary: '1 URL',
     },
-    'text-extract-emails': {
+    'extract-emails': {
         input: NOTE,
         result: ['ana@northwind.io'],
         resultTitle: 'Emails',
         summary: '1 email',
     },
-    'text-extract-hashtags': {
+    'extract-hashtags': {
         input: NOTE,
         result: ['#launch'],
         resultTitle: 'Hashtags',
         summary: '1 hashtag',
     },
-    'text-extract-mentions': {
+    'extract-mentions': {
         input: NOTE,
         result: ['@sam'],
         resultTitle: 'Mentions',
         summary: '1 mention',
     },
-    'text-case': {
+    'case-converter': {
         input: CASES,
         result: [],
         resultTitle: '',
@@ -453,25 +453,25 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-add-line-numbers': {
+    'line-numbers': {
         input: ['alpha', 'beta', 'gamma'],
         result: ['1. alpha', '2. beta', '3. gamma'],
         resultTitle: 'Numbered',
         summary: '3 lines numbered',
     },
-    'md-links': {
+    'markdown-link-extractor': {
         input: ['See [the docs](https://northwind.io/docs) and [pricing](/pricing).'],
         result: ['the docs   https://northwind.io/docs', 'pricing    /pricing'],
         resultTitle: 'Links',
         summary: '2 links · 1 relative',
     },
-    'text-duplicate-words': {
+    'duplicate-word-finder': {
         input: ['It was the the best of of times.'],
         result: ['the   ×2  at word 3', 'of    ×2  at word 6'],
         resultTitle: 'Repeated words',
         summary: '2 repeated words',
     },
-    'text-repeated-phrases': {
+    'repeated-phrase-finder': {
         input: PHRASES,
         result: [],
         resultTitle: 'Phrases',
@@ -488,7 +488,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-shuffle-lines': {
+    'shuffle-lines': {
         input: SHUFFLE,
         result: [],
         resultTitle: 'Shuffled',
@@ -502,43 +502,43 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-trim-whitespace': {
+    'trim-whitespace': {
         input: ['   padded left', 'padded right   ', '  both  '],
         result: ['padded left', 'padded right', 'both'],
         resultTitle: 'Result',
         summary: '3 lines trimmed',
     },
-    'text-extra-spaces': {
+    'remove-extra-spaces': {
         input: ['too    many   spaces', 'here  too'],
         result: ['too many spaces', 'here too'],
         resultTitle: 'Result',
         summary: '6 extra spaces removed',
     },
-    'text-strip-tags': {
+    'strip-html-tags': {
         input: ['<p>Hello <b>world</b>!</p>', '<a href="/x">Link</a>'],
         result: ['Hello world!', 'Link'],
         resultTitle: 'Plain text',
         summary: '4 tags removed',
     },
-    'text-straight-quotes': {
+    'smart-quotes-to-straight': {
         input: ['“Smart” quotes and ‘apostrophes’ — it’s done.'],
         result: ["\"Smart\" quotes and 'apostrophes' — it's done."],
         resultTitle: 'Result',
         summary: '5 quotes straightened',
     },
-    'text-extract-numbers': {
+    'extract-numbers': {
         input: ['Order 1204 cost €38.50 on 2027-03-14.'],
         result: ['1204', '38.50', '2027', '03', '14'],
         resultTitle: 'Numbers',
         summary: '5 numbers',
     },
-    'text-extract-phones': {
+    'extract-phone-numbers': {
         input: ['Call +44 20 7946 0958 or 555-0172 after 5.'],
         result: ['+44 20 7946 0958', '555-0172'],
         resultTitle: 'Phone numbers',
         summary: '2 phone numbers',
     },
-    'text-sentence-count': {
+    'sentence-counter': {
         input: NOTE,
         result: [],
         resultTitle: 'Sentences',
@@ -554,7 +554,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-paragraph-count': {
+    'paragraph-counter': {
         input: PARAGRAPHS,
         result: [],
         resultTitle: 'Paragraphs',
@@ -567,7 +567,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'text-line-count': {
+    'line-counter': {
         input: LINES,
         result: [],
         resultTitle: 'Lines',
@@ -580,7 +580,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'fancy-generate': {
+    'fancy-text-generator': {
         input: ['Hello'],
         result: [],
         resultTitle: 'Styles',
@@ -598,7 +598,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'fancy-decode': {
+    'fancy-text-to-plain-text': {
         input: FANCY,
         result: [],
         resultTitle: 'Plain text',
@@ -616,7 +616,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             return { result, summary: `${countOf(changed, 'character')} converted` };
         },
     },
-    'redact-text': {
+    'text-redactor': {
         input: PERSONAL,
         result: [],
         resultTitle: 'Redacted',
@@ -640,7 +640,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'leet-encode': {
+    'leet-text': {
         input: ['elite hacker'],
         result: [],
         resultTitle: 'Leet',
@@ -655,7 +655,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'art-generate': {
+    'text-art': {
         input: ['HI'],
         result: [],
         resultTitle: 'Text art',
@@ -676,7 +676,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
     },
-    'token-count': {
+    'token-counter': {
         input: NOTE,
         result: [],
         resultTitle: 'Tokens',

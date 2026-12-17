@@ -1,26 +1,26 @@
 export const DEV_BUILD_TOOLS: Record<string, string[]> = {
-    'lorem-generate': [
+    'lorem-ipsum': [
         'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         '',
         'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
         '',
         'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
     ],
-    'developer-query-build': [
+    'query-string-builder': [
         'https://shop.example.com/search?q=red%20shoes&size=42&tag=sale&tag=new',
         '',
         '4 parameters · repeated keys kept',
     ],
-    'social-utm': [
+    'utm-link-builder': [
         'https://example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale',
     ],
-    'developer-generate': [
+    'curl-generator': [
         'curl -X POST https://api.example.com/v1/orders \\',
         "  -H 'Content-Type: application/json' \\",
         '  -H "Authorization: Bearer $TOKEN" \\',
         '  --data \'{"item":"A1","qty":2}\'',
     ],
-    'developer-fetch': [
+    'fetch-code-generator': [
         "const res = await fetch('https://api.example.com/v1/orders', {",
         "    method: 'POST',",
         '    headers: {',
@@ -31,7 +31,7 @@ export const DEV_BUILD_TOOLS: Record<string, string[]> = {
         '});',
         'const data = await res.json();',
     ],
-    'developer-axios': [
+    'axios-code-generator': [
         "import axios from 'axios';",
         '',
         'const { data } = await axios.post(',
@@ -40,12 +40,12 @@ export const DEV_BUILD_TOOLS: Record<string, string[]> = {
         "    { headers: { Authorization: 'Bearer ' + token } },",
         ');',
     ],
-    'developer-httpie': [
+    'httpie-command-generator': [
         'http POST https://api.example.com/v1/orders \\',
         '  Authorization:"Bearer $TOKEN" \\',
         '  item=A1 qty:=2',
     ],
-    'gitignore-generate': [
+    'gitignore-generator': [
         '# Node',
         'node_modules/',
         'npm-debug.log*',
@@ -60,7 +60,7 @@ export const DEV_BUILD_TOOLS: Record<string, string[]> = {
         '.vscode/*',
         '!.vscode/extensions.json',
     ],
-    'developer-conventional-commit': [
+    'conventional-commit': [
         'feat(auth): sign in with a passkey',
         '',
         'Adds WebAuthn sign-in next to the password form.',
@@ -68,31 +68,31 @@ export const DEV_BUILD_TOOLS: Record<string, string[]> = {
         'BREAKING CHANGE: the /login endpoint now expects JSON.',
         'Refs: #482',
     ],
-    'git-branch-name': ['feature/PROJ-482-sign-in-with-a-passkey'],
-    'developer-insert': [
+    'git-branch-name-generator': ['feature/PROJ-482-sign-in-with-a-passkey'],
+    'sql-insert-generator': [
         'INSERT INTO customers (id, name, city) VALUES',
         "  (1, 'Ada', 'Dhaka'),",
         "  (2, 'Lena', 'Berlin'),",
         "  (3, 'Kofi', 'Accra');",
     ],
-    'developer-in-clause': [
+    'sql-in-clause-generator': [
         "WHERE id IN ('A1', 'A2', 'A3', 'B7', 'C9')",
         '',
         '5 values · 1 duplicate dropped',
     ],
-    'developer-mock-json': [
+    'mock-json-generator': [
         '[',
         '  { "id": "u_01", "name": "Ada", "active": true, "score": 87 },',
         '  { "id": "u_02", "name": "Lena", "active": false, "score": 64 },',
         '  { "id": "u_03", "name": "Kofi", "active": true, "score": 92 }',
         ']',
     ],
-    'jwt-sign': [
+    'jwt-generator': [
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.',
         'eyJzdWIiOiIxMjM0IiwibmFtZSI6IkFkYSIsImV4cCI6MTc2NzIyNTYwMH0.',
         '•••••••• signature hidden until you copy it',
     ],
-    'html-head-generate': [
+    'html-head-generator': [
         '<meta charset="utf-8" />',
         '<meta name="viewport" content="width=device-width, initial-scale=1" />',
         '<title>Pricing · Example</title>',

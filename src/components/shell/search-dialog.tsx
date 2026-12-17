@@ -2,10 +2,8 @@ import {
     Mic01Icon,
     BookOpen01Icon,
     CpuIcon,
-    KeyboardIcon,
     Settings02Icon,
     SparklesIcon,
-    Sun03Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import { useImperativeHandle, useState, type Ref } from 'react';
@@ -23,7 +21,9 @@ import {
     CommandList,
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { searchTools, toolDescription } from '@/lib/catalog';
+import { ART_HUES } from '@/lib/tool-art';
 import { toolLook } from '@/lib/tool-look';
 
 export type SearchRow = {
@@ -51,16 +51,24 @@ type SearchDialogProps = {
     onOpenChange: (open: boolean) => void;
     onTool: (toolId: string, groupId: string) => void;
     onPage?: (label: string) => void;
-    onTheme: () => void;
     initialQuery?: string;
     tools?: SearchRow[];
     extras?: SearchExtras;
     meaning?: boolean;
 };
 
-const ROWS_SHOWN = 3;
+export function toolRows(query: string, onOpen: (toolId: string, groupId: string) => void) {
+    return searchTools(query).map(({ tool, group, section }) => ({
+        id: tool.id,
+        ...toolLook(tool, group.id, section.name),
+        title: tool.name,
+        detail: `${group.label} · ${section.name}`,
+        note: toolDescription(tool.id),
+        onSelect: () => onOpen(tool.id, group.id),
+    }));
+}
 
-function rows(list: SearchRow[]) {
+export function rows(list: SearchRow[]) {
     return list.map((row) => (
         <CommandItem
             key={row.id}
@@ -82,7 +90,6 @@ export function SearchDialog({
     onOpenChange,
     onTool,
     onPage,
-    onTheme,
     voiceTrigger,
     initialQuery = '',
     tools,
@@ -101,20 +108,12 @@ export function SearchDialog({
         onOpenChange(false);
         setQuery('');
     };
-    const found: SearchRow[] = (
+    const found: SearchRow[] =
         tools ??
-        searchTools(query).map(({ tool, group, section }) => ({
-            id: tool.id,
-            ...toolLook(tool, group.id, section.name),
-            title: tool.name,
-            detail: `${group.label} · ${section.name}`,
-            note: toolDescription(tool.id),
-            onSelect: () => {
-                onTool(tool.id, group.id);
-                close();
-            },
-        }))
-    ).slice(0, ROWS_SHOWN);
+        toolRows(query, (toolId, groupId) => {
+            onTool(toolId, groupId);
+            close();
+        });
     const shown = typed ? found : [];
     const hits = shown.length > 0;
     return (
@@ -150,7 +149,11 @@ export function SearchDialog({
                                 hint="Try a tool name like “resize”, or describe what you want to do."
                             />
                         ) : null}
-                        {hits ? <CommandGroup heading="Tools">{rows(shown)}</CommandGroup> : null}
+                        {hits ? (
+                            <CommandGroup heading={`Tools · ${shown.length}`} scroll="short">
+                                {rows(shown)}
+                            </CommandGroup>
+                        ) : null}
                         {hits && extras.saved?.length ? (
                             <CommandGroup heading="Saved">{rows(extras.saved)}</CommandGroup>
                         ) : null}
@@ -187,39 +190,26 @@ export function SearchDialog({
                                 <CommandItem
                                     value="ai"
                                     icon={SparklesIcon}
+                                    hue={GROUP_HUES.ai}
                                     title="AI workspace"
                                     onSelect={() => onPage?.('AI workspace')}
                                 />
                                 <CommandItem
                                     value="library"
                                     icon={BookOpen01Icon}
+                                    hue={ART_HUES.amber}
                                     title="Library"
                                     onSelect={() => onPage?.('Library')}
                                 />
                                 <CommandItem
                                     value="settings"
                                     icon={Settings02Icon}
+                                    hue={ART_HUES.slate}
                                     title="Settings"
                                     onSelect={() => onPage?.('Settings')}
                                 />
                             </CommandGroup>
                         )}
-                        {hits ? (
-                            <CommandGroup heading="Actions">
-                                <CommandItem
-                                    value="theme"
-                                    icon={Sun03Icon}
-                                    title="Switch theme"
-                                    onSelect={onTheme}
-                                />
-                                <CommandItem
-                                    value="shortcuts"
-                                    icon={KeyboardIcon}
-                                    title="Keyboard shortcuts"
-                                    shortcut="?"
-                                />
-                            </CommandGroup>
-                        ) : null}
                     </CommandList>
                     <CommandFooter
                         hints={['↑↓ move', '↵ open', '⌘↵ open in a new tab']}

@@ -10,7 +10,7 @@ export type DevNetTool = {
 };
 
 export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
-    'ws-test': {
+    'websocket-tester': {
         action: 'Connect',
         tone: 'success',
         verdict: 'Connected',
@@ -49,7 +49,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Replied', '200 OK'],
         ],
     },
-    'cors-check': {
+    'cors-checker': {
         action: 'Check',
         tone: 'warning',
         verdict: 'Blocked with credentials',
@@ -91,7 +91,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['IPv6', 'Yes'],
         ],
     },
-    'ip-analyze': {
+    'ip-tools': {
         action: 'Look up',
         tone: 'neutral',
         verdict: 'Documentation range',
@@ -113,7 +113,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Hosts', '254'],
         ],
     },
-    'stun-check': {
+    'stun-turn-tester': {
         action: 'Test',
         tone: 'success',
         verdict: 'Reachable',
@@ -130,7 +130,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['TURN relay', 'Not tested · no credentials'],
         ],
     },
-    'rss-analyze': {
+    'rss-feed-viewer': {
         action: 'Fetch',
         tone: 'success',
         verdict: 'Valid RSS 2.0',
@@ -150,7 +150,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Images', '10 of 12 items'],
         ],
     },
-    'ssl-check': {
+    'ssl-tls-checker': {
         action: 'Check',
         tone: 'success',
         verdict: 'Valid · 74 days left',
@@ -194,7 +194,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Owner', 'Redacted for privacy'],
         ],
     },
-    'og-preview': {
+    'link-preview': {
         action: 'Fetch',
         tone: 'warning',
         verdict: '1 tag missing',
@@ -216,7 +216,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Alt text', 'Missing'],
         ],
     },
-    'robots-check': {
+    'robots-txt-checker': {
         action: 'Test',
         tone: 'danger',
         verdict: 'Blocked',
@@ -236,7 +236,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Blocked by robots', '3'],
         ],
     },
-    'temp-email-check': {
+    'temp-email-checker': {
         action: 'Check',
         tone: 'warning',
         verdict: '2 of 5 disposable',
@@ -256,7 +256,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['List updated', '1 Dec 2026'],
         ],
     },
-    'free-email-check': {
+    'free-email-checker': {
         action: 'Check',
         tone: 'neutral',
         verdict: '2 of 5 free providers',
@@ -276,7 +276,7 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Own domains', '3'],
         ],
     },
-    'url-shorten': {
+    'url-shortener': {
         action: 'Shorten',
         tone: 'success',
         verdict: 'Short link ready',

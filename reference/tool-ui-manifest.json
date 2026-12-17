@@ -2,200 +2,200 @@
  "about": "Every DevTools tool and its settings, read from the code on main (251d6c8). Keys are task ids. n name, src where the settings were read, f fields {key,l label,k kind,i initial,c choices,min,max,u unit,when,d guide text}, tl tools inside an editor, in inputs, out outputs, act buttons, gx settings named in the guide but not matched, no notes.",
  "groups": {
   "images": [
-   "image-workflow-photo-editor",
-   "image-workflow-screenshot-studio",
-   "image-compress",
-   "image-convert",
-   "image-resize",
-   "image-workflow-crop",
-   "image-workflow-rotate",
-   "image-exif",
-   "image-metadata-clean",
-   "image-workflow-optimize",
-   "image-workflow-batch-resize",
-   "image-workflow-batch-convert",
-   "image-workflow-batch-compress",
-   "image-redact",
-   "image-workflow-pixelate-region",
-   "image-workflow-split",
-   "image-workflow-combine",
-   "image-contact-sheet",
-   "image-palette",
-   "image-workflow-dimensions",
-   "image-workflow-compare",
-   "image-workflow-watermark",
-   "image-workflow-filters",
-   "image-workflow-effects",
-   "image-workflow-grayscale",
-   "image-workflow-sepia",
-   "image-workflow-invert",
-   "image-workflow-duotone",
-   "image-workflow-posterize",
-   "image-workflow-threshold",
-   "image-workflow-emboss",
-   "image-workflow-edges",
-   "image-workflow-sketch",
-   "image-workflow-halftone",
-   "image-workflow-pixelate",
-   "image-workflow-colorize",
-   "image-workflow-vignette",
-   "image-workflow-grain",
-   "image-workflow-blur",
-   "image-workflow-sharpen",
-   "image-workflow-gamma",
-   "image-workflow-hue",
-   "image-workflow-solarize",
-   "design-color-blindness",
-   "image-workflow-viewer",
-   "image-workflow-batch-transform",
-   "image-workflow-flip",
-   "image-workflow-batch-rotate",
-   "image-workflow-batch-crop",
-   "image-workflow-frame",
-   "image-workflow-rounded",
-   "image-workflow-circle",
-   "image-workflow-stitch-vertical",
-   "image-workflow-stitch-horizontal",
-   "image-workflow-browser-frame",
-   "image-workflow-macos-frame",
-   "image-workflow-windows-frame",
-   "image-workflow-phone-frame",
-   "image-workflow-laptop-frame",
-   "image-workflow-jpg-to-png",
-   "image-workflow-png-to-jpg",
-   "image-workflow-jpg-to-webp",
-   "image-workflow-png-to-webp",
-   "image-workflow-webp-to-jpg",
-   "image-workflow-webp-to-png",
-   "image-workflow-avif-to-jpg",
-   "image-workflow-avif-to-png",
-   "image-workflow-bmp-to-png",
-   "image-workflow-gif-to-png",
-   "image-workflow-gif-maker",
-   "image-favicon",
-   "design-letter-favicon",
-   "image-workflow-ico",
-   "image-workflow-app-icons",
-   "image-workflow-cutout",
-   "image-workflow-upscale",
-   "image-workflow-portrait-blur",
-   "image-workflow-ocr",
-   "image-workflow-remove-background",
-   "image-workflow-remove-white",
-   "image-workflow-signature",
-   "image-workflow-green-screen",
-   "social-meme",
-   "social-caption-image",
-   "image-workflow-add-text",
-   "image-to-ascii",
-   "design-sprite-sheet",
-   "design-placeholder",
-   "b64-from-file",
-   "image-batch",
-   "pdf-workflow-images-to-pdf",
-   "pdf-pages",
-   "image-workflow-extract-images",
-   "design-svg-to-png",
-   "design-background",
-   "design-mesh-gradient",
-   "design-pattern",
-   "design-noise-texture",
-   "design-css-pattern",
-   "image-workflow-gif-frames",
-   "image-workflow-webcam",
-   "image-edit"
+   "photo-editor",
+   "screenshot-studio",
+   "image-compressor",
+   "image-converter",
+   "image-resizer",
+   "image-cropper",
+   "image-rotator",
+   "exif-viewer",
+   "exif-remover",
+   "image-optimizer",
+   "batch-resize",
+   "batch-converter",
+   "batch-compressor",
+   "blur-and-redact",
+   "pixelate-area",
+   "image-splitter",
+   "image-combiner",
+   "contact-sheet",
+   "image-color-extractor",
+   "image-dimensions",
+   "image-compare",
+   "image-watermark",
+   "image-filters",
+   "image-effects",
+   "grayscale-image",
+   "sepia-filter",
+   "invert-colors",
+   "duotone-effect",
+   "posterize-image",
+   "black-and-white-threshold",
+   "emboss-effect",
+   "edge-detection",
+   "photo-to-pencil-sketch",
+   "halftone-generator",
+   "pixelate-image",
+   "colorize-image",
+   "vignette",
+   "film-grain",
+   "blur-image",
+   "sharpen-image",
+   "gamma-correction",
+   "hue-shift",
+   "solarize",
+   "color-blindness-simulator",
+   "image-viewer",
+   "batch-rotate-flip-crop",
+   "image-flipper",
+   "batch-rotate",
+   "batch-crop-to-ratio",
+   "add-border-and-frame",
+   "rounded-corners",
+   "circle-crop",
+   "stitch-screenshots",
+   "stitch-images-side-by-side",
+   "browser-mockup",
+   "macos-window-frame",
+   "windows-window-frame",
+   "phone-mockup",
+   "laptop-mockup",
+   "jpg-to-png",
+   "png-to-jpg",
+   "jpg-to-webp",
+   "png-to-webp",
+   "webp-to-jpg",
+   "webp-to-png",
+   "avif-to-jpg",
+   "avif-to-png",
+   "bmp-to-png",
+   "gif-to-png",
+   "gif-maker",
+   "favicon-generator",
+   "letter-emoji-favicon",
+   "image-to-ico",
+   "app-icon-generator",
+   "remove-background",
+   "upscale-image",
+   "portrait-background-blur",
+   "image-to-text",
+   "remove-solid-background",
+   "remove-white-background",
+   "signature-extractor",
+   "green-screen-remover",
+   "meme-generator",
+   "add-caption-to-image",
+   "add-text-to-image",
+   "image-to-ascii-art",
+   "sprite-sheet-generator",
+   "placeholder-image",
+   "image-to-base64",
+   "batch-image-processor",
+   "images-to-pdf",
+   "reorder-pdf-pages",
+   "extract-pdf-images",
+   "svg-to-png",
+   "background-generator",
+   "mesh-gradient-generator",
+   "pattern-generator",
+   "noise-texture-generator",
+   "css-pattern-generator",
+   "gif-frame-extractor",
+   "webcam-photo",
+   "edit-image"
   ],
   "pdf": [
-   "pdf-workflow-images-to-pdf",
-   "pdf-workflow-editor",
-   "pdf-workflow-studio",
-   "pdf-workflow-viewer",
-   "pdf-workflow-compress",
-   "pdf-workflow-rasterize",
-   "pdf-workflow-grayscale",
-   "pdf-workflow-merge",
-   "pdf-workflow-split",
-   "pdf-workflow-extract-pages",
-   "pdf-workflow-delete-pages",
-   "pdf-pages",
-   "pdf-workflow-duplicate-pages",
-   "pdf-workflow-reverse-pages",
-   "pdf-workflow-annotator",
-   "pdf-workflow-sign",
+   "images-to-pdf",
+   "pdf-editor",
+   "pdf-studio",
+   "pdf-viewer",
+   "compress-pdf",
+   "rasterize-pdf",
+   "pdf-to-black-and-white",
+   "merge-pdf",
+   "split-pdf",
+   "extract-pages",
+   "delete-pages",
+   "reorder-pdf-pages",
+   "duplicate-pages",
+   "reverse-pages",
+   "pdf-annotator",
+   "sign-pdf",
    "pdf-to-text",
-   "pdf-workflow-metadata-info",
-   "pdf-metadata",
-   "pdf-workflow-size-analyzer",
-   "pdf-workflow-watermark",
-   "pdf-workflow-page-numbers",
-   "image-workflow-extract-images",
-   "pdf-workflow-screenshot",
-   "pdf-workflow-remove-range",
-   "pdf-workflow-compare",
-   "pdf-redact",
-   "pdf-workflow-header-footer",
-   "pdf-workflow-add-date",
-   "pdf-workflow-bates",
-   "pdf-workflow-flatten-form",
-   "pdf-workflow-structure",
-   "pdf-workflow-page-count",
-   "pdf-workflow-page-size",
-   "pdf-workflow-version",
-   "pdf-workflow-fonts",
-   "pdf-workflow-attachments",
-   "pdf-workflow-color-spaces",
+   "pdf-metadata-viewer",
+   "remove-pdf-metadata",
+   "pdf-size-analyzer",
+   "add-watermark",
+   "add-page-numbers",
+   "extract-pdf-images",
+   "pdf-screenshot",
+   "remove-pages-by-range",
+   "compare-pdfs",
+   "redact-pdf",
+   "pdf-header-and-footer",
+   "add-date-to-pdf",
+   "bates-numbering",
+   "flatten-pdf-form",
+   "pdf-structure-inspector",
+   "pdf-page-counter",
+   "pdf-page-size",
+   "pdf-version-checker",
+   "pdf-font-inspector",
+   "pdf-attachment-extractor",
+   "pdf-color-space-inspector",
    "text-to-pdf",
-   "md-to-pdf",
-   "md-to-word",
-   "pdf-workflow-word-to-pdf",
-   "pdf-workflow-excel-to-pdf",
-   "pdf-workflow-word-to-markdown",
-   "pdf-workflow-powerpoint-to-pdf",
-   "pdf-workflow-html-to-pdf",
-   "pdf-workflow-word-count",
-   "pdf-workflow-to-html",
-   "pdf-workflow-to-markdown",
-   "pdf-workflow-presentation",
-   "pdf-workflow-to-webp",
-   "pdf-workflow-to-jpg",
-   "pdf-workflow-to-png",
-   "pdf-workflow-odd-even",
-   "pdf-unlock",
-   "pdf-protect",
-   "pdf-change-password",
-   "pdf-restrict",
-   "pdf-workflow-n-up",
-   "pdf-workflow-booklet",
-   "pdf-workflow-crop",
-   "pdf-workflow-resize",
-   "pdf-workflow-margins",
-   "pdf-workflow-interleave",
-   "latex-compile"
+   "markdown-to-pdf",
+   "markdown-to-word",
+   "word-to-pdf",
+   "excel-to-pdf",
+   "word-to-markdown",
+   "powerpoint-to-pdf",
+   "html-to-pdf",
+   "pdf-word-counter",
+   "pdf-to-html",
+   "pdf-to-markdown",
+   "pdf-presentation-mode",
+   "pdf-to-webp",
+   "pdf-to-jpg",
+   "pdf-to-png",
+   "extract-odd-or-even-pages",
+   "unlock-pdf",
+   "protect-pdf",
+   "change-pdf-password",
+   "restrict-pdf-permissions",
+   "n-up-pdf",
+   "pdf-booklet-maker",
+   "crop-pdf",
+   "resize-pdf-pages",
+   "add-margins-to-pdf",
+   "merge-front-and-back-scans",
+   "latex-editor"
   ],
   "data": [
    "csv-studio",
    "format",
-   "csv-analyze",
-   "csv-clean",
+   "csv-analyzer",
+   "csv-cleaner",
    "csv-charts",
-   "csv-duplicates",
-   "csv-missing",
-   "csv-split",
-   "csv-merge",
-   "csv-sort-filter",
+   "duplicate-row-finder",
+   "missing-value-analyzer",
+   "csv-column-splitter",
+   "csv-column-merger",
+   "sort-and-filter-data",
    "csv-to-json",
    "csv",
    "validate",
    "tree",
    "schema",
    "compare",
-   "csv-from-tsv",
+   "tsv-to-csv",
    "csv-to-tsv",
-   "csv-format",
-   "csv-validate",
-   "stats-summary",
-   "stats-deviation",
-   "stats-percentile",
+   "csv-delimiter-converter",
+   "csv-validator",
+   "statistics-calculator",
+   "standard-deviation",
+   "percentile-calculator",
    "yaml-to-json",
    "minify",
    "json-sort-keys",
@@ -203,563 +203,563 @@
    "json-unflatten",
    "escape",
    "unescape",
-   "json-query",
+   "jsonpath-tester",
    "typescript",
-   "csv-to-sql",
-   "json-to-sql",
-   "sample-generate",
-   "sample-mock-csv",
-   "db-diagram-edit",
-   "csv-table",
-   "jq-run",
-   "toml-format"
+   "csv-to-sql-insert",
+   "json-to-sql-insert",
+   "mock-data-generator",
+   "mock-csv-generator",
+   "db-diagram",
+   "csv-viewer",
+   "jq-playground",
+   "toml-formatter"
   ],
   "developer": [
-   "regex-test",
-   "developer-patterns",
+   "regex-tester",
+   "regex-patterns",
    "text-diff",
-   "jwt-decode",
-   "b64-encode",
-   "b64-decode",
-   "url-encode",
-   "url-decode",
-   "html-encode",
-   "html-decode",
-   "hash-generate",
-   "id-uuid",
-   "id-nanoid",
-   "timestamp-convert",
-   "sql-format",
-   "sql-minify",
-   "yaml-format",
+   "jwt-decoder",
+   "base64-encoder",
+   "base64-decoder",
+   "url-encoder",
+   "url-decoder",
+   "html-encoder",
+   "html-decoder",
+   "hash-generator",
+   "uuid-generator",
+   "nano-id-generator",
+   "timestamp-converter",
+   "sql-formatter",
+   "sql-minifier",
+   "yaml-formatter",
    "yaml-to-json",
-   "xml-format",
-   "xml-validate",
-   "cron-build",
-   "http-status-ref",
-   "mime-ref",
-   "ua-analyze",
-   "developer-browser",
-   "developer-keyboard",
-   "developer-hex-encode",
-   "developer-hex-decode",
-   "developer-binary",
-   "developer-ascii",
-   "developer-octal",
-   "developer-unicode-escape",
-   "developer-code-points",
-   "developer-base32",
-   "developer-rot13",
-   "developer-morse",
-   "uni-inspect",
+   "xml-formatter",
+   "xml-validator",
+   "cron-expression-helper",
+   "http-status-codes",
+   "mime-type-lookup",
+   "user-agent-inspector",
+   "browser-info",
+   "keyboard-inspector",
+   "hex-encoder",
+   "hex-decoder",
+   "text-to-binary",
+   "text-to-ascii",
+   "text-to-octal",
+   "unicode-escape-converter",
+   "text-to-code-points",
+   "base32",
+   "rot13",
+   "morse-code-translator",
+   "unicode-inspector",
    "minify",
    "json-sort-keys",
    "json-flatten",
    "json-unflatten",
    "escape",
    "unescape",
-   "json-query",
+   "jsonpath-tester",
    "typescript",
-   "developer-parse",
-   "social-url-cleaner",
-   "developer-clean-utm",
-   "developer-query-build",
-   "developer-query-parse",
-   "social-utm",
-   "api-request",
-   "curl-convert",
-   "developer-generate",
-   "developer-fetch",
-   "developer-axios",
-   "developer-httpie",
-   "developer-reference",
-   "developer-git-reference",
-   "ascii-ref",
-   "gitignore-generate",
-   "developer-conventional-commit",
-   "git-branch-name",
-   "semver-check",
-   "developer-github-url",
-   "csv-to-sql",
-   "json-to-sql",
-   "developer-insert",
-   "developer-in-clause",
-   "sample-generate",
-   "developer-mock-json",
-   "sample-mock-csv",
-   "html-format",
-   "html-minify",
-   "css-format",
-   "css-minify",
-   "web-live",
-   "web-run-js",
+   "url-parser",
+   "url-cleaner",
+   "utm-cleaner",
+   "query-string-builder",
+   "query-string-parser",
+   "utm-link-builder",
+   "http-client",
+   "curl-converter",
+   "curl-generator",
+   "fetch-code-generator",
+   "axios-code-generator",
+   "httpie-command-generator",
+   "http-headers-reference",
+   "git-command-reference",
+   "ascii-table",
+   "gitignore-generator",
+   "conventional-commit",
+   "git-branch-name-generator",
+   "semver-calculator",
+   "github-url-parser",
+   "csv-to-sql-insert",
+   "json-to-sql-insert",
+   "sql-insert-generator",
+   "sql-in-clause-generator",
+   "mock-data-generator",
+   "mock-json-generator",
+   "mock-csv-generator",
+   "html-formatter",
+   "html-minifier",
+   "css-formatter",
+   "css-minifier",
+   "html-css-js-playground",
+   "javascript-playground",
    "regex-escape",
-   "developer-split",
-   "developer-extract",
-   "jwt-sign",
-   "ip-cidr",
-   "developer-split-subnet",
-   "developer-range-to-cidr",
-   "developer-convert",
-   "chmod-calc",
-   "design-code-image",
-   "image-favicon",
-   "image-workflow-app-icons",
-   "design-sprite-sheet",
-   "design-placeholder",
-   "b64-from-file",
-   "pdf-workflow-html-to-pdf",
+   "regex-splitter",
+   "regex-match-extractor",
+   "jwt-generator",
+   "subnet-calculator",
+   "subnet-splitter",
+   "ip-range-to-cidr",
+   "ip-address-converter",
+   "chmod-calculator",
+   "code-to-image",
+   "favicon-generator",
+   "app-icon-generator",
+   "sprite-sheet-generator",
+   "placeholder-image",
+   "image-to-base64",
+   "html-to-pdf",
    "format",
    "validate",
    "tree",
    "schema",
    "compare",
-   "text-camel-case",
-   "text-pascal-case",
-   "text-snake-case",
-   "text-kebab-case",
-   "text-slug",
-   "text-whitespace",
-   "text-constant-case",
-   "text-dot-case",
-   "text-path-case",
-   "text-lowercase",
-   "text-uppercase",
-   "text-title-case",
-   "text-sentence-case",
+   "camel-case",
+   "pascal-case",
+   "snake-case",
+   "kebab-case",
+   "slug-generator",
+   "whitespace-visualizer",
+   "constant-case",
+   "dot-case",
+   "path-case",
+   "lowercase",
+   "uppercase",
+   "title-case",
+   "sentence-case",
    "color-picker",
-   "design-contrast",
-   "design-clamp",
-   "file-hex",
-   "css-unit-convert",
-   "design-grid",
-   "design-golden-ratio",
-   "number-base-convert",
-   "random-string",
-   "random-key",
-   "hash-file",
-   "totp-code",
-   "keys-generate",
-   "ssh-generate",
-   "rsa-generate",
-   "social-open-graph",
-   "env-check",
-   "uni-lookup",
-   "har-view",
-   "ws-test",
+   "contrast-checker",
+   "css-clamp-generator",
+   "hex-viewer",
+   "px-to-rem",
+   "8px-grid-calculator",
+   "golden-ratio-calculator",
+   "number-base-converter",
+   "random-string-generator",
+   "secret-key-generator",
+   "file-checksum",
+   "totp-generator",
+   "key-pair-generator",
+   "ssh-key-generator",
+   "rsa-key-generator",
+   "open-graph-image",
+   "env-files",
+   "unicode-lookup",
+   "har-viewer",
+   "websocket-tester",
    "webhook-inbox",
-   "cors-check",
+   "cors-checker",
    "dns-lookup",
-   "ip-analyze",
-   "headers-parse",
-   "stun-check",
-   "rss-analyze",
-   "ssl-check",
+   "ip-tools",
+   "http-headers",
+   "stun-turn-tester",
+   "rss-feed-viewer",
+   "ssl-tls-checker",
    "whois-lookup",
-   "og-preview",
-   "html-head-generate",
-   "robots-check",
-   "web-playground",
-   "js-format",
-   "msgpack-decode",
-   "docker-to-compose",
-   "graphql-format",
-   "content-type-ref",
-   "mail-read",
-   "mail-analyze",
-   "temp-email-check",
-   "free-email-check",
-   "spam-check"
+   "link-preview",
+   "html-head-generator",
+   "robots-txt-checker",
+   "code-playground",
+   "javascript-formatter",
+   "msgpack-cbor-protobuf",
+   "docker-run-to-compose",
+   "graphql-formatter",
+   "content-types",
+   "email-reader",
+   "email-header-analyzer",
+   "temp-email-checker",
+   "free-email-checker",
+   "spam-words"
   ],
   "text": [
-   "md-preview",
-   "latex-compile",
-   "text-clean",
-   "text-analyze",
-   "text-meaning-group",
-   "text-meaning-similar",
-   "text-meaning-phrases",
-   "text-translate",
-   "text-word-count",
-   "text-character-count",
-   "text-reading-time",
-   "text-duplicate-lines",
-   "text-sort-lines",
-   "text-reverse-lines",
-   "text-empty-lines",
-   "text-extract-urls",
-   "text-extract-emails",
-   "text-extract-hashtags",
-   "text-extract-mentions",
-   "text-case",
-   "text-camel-case",
-   "text-pascal-case",
-   "text-snake-case",
-   "text-kebab-case",
-   "text-slug",
-   "lorem-generate",
+   "markdown-editor",
+   "latex-editor",
+   "text-cleaner",
+   "text-analyzer",
+   "group-lines-by-meaning",
+   "find-similar-lines",
+   "key-phrase-extractor",
+   "translator",
+   "word-counter",
+   "character-counter",
+   "reading-time",
+   "remove-duplicate-lines",
+   "sort-lines",
+   "reverse-lines",
+   "remove-empty-lines",
+   "extract-urls",
+   "extract-emails",
+   "extract-hashtags",
+   "extract-mentions",
+   "case-converter",
+   "camel-case",
+   "pascal-case",
+   "snake-case",
+   "kebab-case",
+   "slug-generator",
+   "lorem-ipsum",
    "text-diff",
-   "regex-test",
-   "text-add-line-numbers",
-   "text-whitespace",
-   "md-to-html",
-   "md-from-html",
-   "md-toc",
-   "md-links",
-   "md-format",
-   "text-duplicate-words",
-   "text-repeated-phrases",
-   "text-shuffle-lines",
-   "text-trim-whitespace",
-   "text-extra-spaces",
-   "text-strip-tags",
-   "text-straight-quotes",
-   "text-extract-numbers",
-   "text-extract-phones",
-   "text-constant-case",
-   "text-dot-case",
-   "text-path-case",
-   "text-lowercase",
-   "text-uppercase",
-   "text-title-case",
-   "text-sentence-case",
-   "text-sentence-count",
-   "text-paragraph-count",
-   "text-line-count",
-   "md-compare",
-   "fancy-generate",
-   "fancy-decode",
-   "image-to-ascii",
+   "regex-tester",
+   "line-numbers",
+   "whitespace-visualizer",
+   "markdown-to-html",
+   "html-to-markdown",
+   "markdown-toc-generator",
+   "markdown-link-extractor",
+   "markdown-formatter",
+   "duplicate-word-finder",
+   "repeated-phrase-finder",
+   "shuffle-lines",
+   "trim-whitespace",
+   "remove-extra-spaces",
+   "strip-html-tags",
+   "smart-quotes-to-straight",
+   "extract-numbers",
+   "extract-phone-numbers",
+   "constant-case",
+   "dot-case",
+   "path-case",
+   "lowercase",
+   "uppercase",
+   "title-case",
+   "sentence-case",
+   "sentence-counter",
+   "paragraph-counter",
+   "line-counter",
+   "markdown-diff",
+   "fancy-text-generator",
+   "fancy-text-to-plain-text",
+   "image-to-ascii-art",
    "pdf-to-text",
    "text-to-pdf",
-   "md-to-pdf",
-   "md-to-word",
-   "uni-inspect",
-   "redact-text",
-   "aes-encrypt",
-   "aes-decrypt",
-   "emoji-browse",
-   "leet-encode",
-   "art-generate",
-   "token-count"
+   "markdown-to-pdf",
+   "markdown-to-word",
+   "unicode-inspector",
+   "text-redactor",
+   "encrypt-text",
+   "decrypt-text",
+   "emoji",
+   "leet-text",
+   "text-art",
+   "token-counter"
   ],
   "design": [
    "color-picker",
-   "color-palette",
-   "design-gradient",
-   "design-shadow",
-   "design-border-radius",
-   "design-contrast",
-   "design-type-scale",
-   "design-font-pairing",
-   "design-font-preview",
-   "svg-preview",
-   "svg-optimize",
-   "design-svg-to-png",
-   "design-svg-inspector",
-   "design-spacing",
-   "design-text-shadow",
-   "design-glassmorphism",
-   "design-neumorphism",
-   "design-neo-brutalism",
-   "design-button",
-   "design-blob",
-   "design-css-noise",
-   "design-clamp",
-   "design-responsive-font",
-   "design-color-blindness",
-   "design-background",
-   "design-mesh-gradient",
-   "design-pattern",
-   "design-noise-texture",
-   "design-css-pattern",
-   "css-unit-convert",
-   "design-grid",
-   "design-golden-ratio",
-   "image-palette",
-   "image-favicon",
-   "design-letter-favicon",
-   "design-sprite-sheet",
-   "design-placeholder",
-   "css-format",
-   "web-live",
-   "design-code-image",
-   "lorem-generate",
-   "design-aspect-ratio",
-   "design-dpi",
-   "mermaid-render"
+   "palette-generator",
+   "gradient-generator",
+   "shadow-generator",
+   "border-radius",
+   "contrast-checker",
+   "type-scale",
+   "font-pairing",
+   "font-preview",
+   "svg-viewer",
+   "svg-optimizer",
+   "svg-to-png",
+   "svg-inspector",
+   "spacing-calculator",
+   "text-shadow-generator",
+   "glassmorphism-generator",
+   "neumorphism-generator",
+   "neo-brutalism-generator",
+   "css-button-generator",
+   "css-blob-generator",
+   "css-noise-generator",
+   "css-clamp-generator",
+   "responsive-font-calculator",
+   "color-blindness-simulator",
+   "background-generator",
+   "mesh-gradient-generator",
+   "pattern-generator",
+   "noise-texture-generator",
+   "css-pattern-generator",
+   "px-to-rem",
+   "8px-grid-calculator",
+   "golden-ratio-calculator",
+   "image-color-extractor",
+   "favicon-generator",
+   "letter-emoji-favicon",
+   "sprite-sheet-generator",
+   "placeholder-image",
+   "css-formatter",
+   "html-css-js-playground",
+   "code-to-image",
+   "lorem-ipsum",
+   "aspect-ratio-calculator",
+   "dpi-and-print-size",
+   "mermaid-renderer"
   ],
   "files": [
-   "image-batch",
-   "inspect-file",
-   "zip-extract",
-   "zip-create",
-   "file-type",
-   "file-sizes",
-   "file-rename",
-   "file-duplicates",
+   "batch-image-processor",
+   "file-inspector",
+   "zip-extractor",
+   "zip-creator",
+   "file-type-detector",
+   "file-size-analyzer",
+   "batch-rename",
+   "duplicate-file-finder",
    "file-compare",
-   "file-folder",
-   "zip-browse",
-   "file-hex",
-   "image-contact-sheet",
-   "mime-ref",
-   "hash-file",
-   "aes-file-encrypt",
-   "aes-file-decrypt"
+   "folder-overview",
+   "archive-browser",
+   "hex-viewer",
+   "contact-sheet",
+   "mime-type-lookup",
+   "file-checksum",
+   "encrypt-file",
+   "decrypt-file"
   ],
   "utilities": [
-   "timestamp-convert",
-   "design-aspect-ratio",
-   "utility-scientific",
-   "utility-measure",
-   "utility-length",
-   "utility-weight",
-   "utility-temperature",
-   "utility-speed",
-   "utility-area",
-   "utility-volume",
-   "unit-data",
-   "utility-percentage",
-   "utility-percent-change",
-   "utility-ratio",
-   "utility-compound",
-   "utility-cagr",
-   "utility-loan",
-   "utility-emi",
-   "utility-discount",
-   "utility-tip",
-   "utility-time-calculator",
-   "timestamp-diff",
-   "unit-timezone",
-   "design-dpi",
-   "utility-resolution",
-   "utility-simple-interest",
-   "utility-sip",
-   "utility-inflation",
-   "utility-savings-goal",
-   "utility-rule-of-72",
-   "utility-unit-price",
-   "utility-sales-tax",
-   "utility-average",
-   "utility-weighted-average",
-   "utility-prime",
-   "utility-gcd-lcm",
-   "utility-factorial",
-   "utility-power-root",
-   "utility-logarithm",
-   "utility-modulo",
-   "utility-quadratic",
-   "utility-fraction",
-   "utility-split-bill",
-   "utility-proportion",
-   "utility-mortgage",
-   "tz-world-clock",
-   "qr-create",
-   "qr-read",
-   "utility-barcode",
-   "utility-ean-13",
-   "utility-upc-a",
-   "utility-week-number",
-   "utility-relative-time",
-   "utility-countdown",
-   "utility-duration",
-   "utility-working-days",
-   "timestamp-add",
-   "utility-random-number",
-   "utility-random-color",
-   "utility-random-name",
-   "utility-random-picker",
-   "utility-dice",
-   "number-base-convert",
-   "utility-roman",
-   "utility-number-words",
-   "utility-amount-words",
-   "time-stopwatch",
-   "utility-pomodoro",
-   "utility-bmi",
-   "utility-tdee",
-   "utility-age",
-   "utility-fuel",
-   "utility-electricity",
-   "utility-running-pace",
-   "stats-summary",
-   "css-unit-convert",
-   "design-grid",
-   "design-golden-ratio",
-   "media-workflow-tone",
-   "media-workflow-noise",
-   "media-workflow-metronome",
-   "utility-salary",
-   "utility-roi",
-   "utility-freelance"
+   "timestamp-converter",
+   "aspect-ratio-calculator",
+   "scientific-calculator",
+   "unit-converter",
+   "length-converter",
+   "weight-converter",
+   "temperature-converter",
+   "speed-converter",
+   "area-converter",
+   "volume-converter",
+   "bytes-converter",
+   "percentage-calculator",
+   "percentage-change",
+   "ratio-calculator",
+   "compound-interest",
+   "cagr-calculator",
+   "loan-calculator",
+   "emi-calculator",
+   "discount-calculator",
+   "tip-calculator",
+   "time-calculator",
+   "date-difference",
+   "time-zone-converter",
+   "dpi-and-print-size",
+   "resolution-calculator",
+   "simple-interest",
+   "sip-calculator",
+   "inflation-calculator",
+   "savings-goal-calculator",
+   "rule-of-72",
+   "unit-price-comparison",
+   "sales-tax-calculator",
+   "average-calculator",
+   "weighted-average",
+   "prime-number-checker",
+   "gcd-and-lcm-calculator",
+   "factorial-calculator",
+   "exponent-calculator",
+   "logarithm-calculator",
+   "modulo-calculator",
+   "quadratic-equation-solver",
+   "fraction-calculator",
+   "split-bill-calculator",
+   "proportion-calculator",
+   "mortgage-calculator",
+   "world-clock",
+   "qr-code-generator",
+   "qr-code-scanner",
+   "barcode-generator",
+   "ean-13-barcode",
+   "upc-a-barcode",
+   "week-number",
+   "relative-time",
+   "countdown",
+   "duration-calculator",
+   "working-days-calculator",
+   "add-subtract-days",
+   "random-number-generator",
+   "random-color-generator",
+   "random-name-generator",
+   "random-picker",
+   "dice-roller",
+   "number-base-converter",
+   "roman-numeral-converter",
+   "number-to-words",
+   "amount-in-words",
+   "stopwatch",
+   "pomodoro-timer",
+   "bmi-calculator",
+   "tdee-calculator",
+   "age-calculator",
+   "fuel-cost-calculator",
+   "electricity-cost",
+   "running-pace-calculator",
+   "statistics-calculator",
+   "px-to-rem",
+   "8px-grid-calculator",
+   "golden-ratio-calculator",
+   "tone-generator",
+   "white-noise-generator",
+   "metronome",
+   "salary-converter",
+   "roi-calculator",
+   "freelance-rate-calculator"
   ],
   "business": [
-   "business-invoice",
-   "business-receipt",
-   "business-quote",
-   "business-bill",
-   "business-expense",
-   "business-packing",
-   "utility-margin",
-   "utility-markup",
-   "utility-break-even",
-   "utility-revenue",
-   "utility-commission",
-   "utility-salary",
-   "utility-roi",
-   "utility-roas",
-   "utility-conversion-rate",
-   "utility-ctr",
-   "utility-cpm",
-   "utility-cpc",
-   "business-timesheet",
-   "business-purchase",
-   "business-proforma",
-   "business-credit",
-   "utility-freelance",
-   "image-workflow-signature",
-   "social-utm",
-   "utility-simple-interest",
-   "utility-sales-tax",
-   "utility-mortgage",
-   "qr-create",
-   "utility-barcode",
-   "utility-amount-words"
+   "invoice-generator",
+   "receipt-generator",
+   "quote-generator",
+   "simple-bill-generator",
+   "expense-report",
+   "packing-slip",
+   "profit-margin-calculator",
+   "markup-calculator",
+   "break-even-calculator",
+   "revenue-calculator",
+   "commission-calculator",
+   "salary-converter",
+   "roi-calculator",
+   "roas-calculator",
+   "conversion-rate-calculator",
+   "ctr-calculator",
+   "cpm-calculator",
+   "cpc-calculator",
+   "timesheet-to-invoice",
+   "purchase-order-generator",
+   "proforma-invoice",
+   "credit-note",
+   "freelance-rate-calculator",
+   "signature-extractor",
+   "utm-link-builder",
+   "simple-interest",
+   "sales-tax-calculator",
+   "mortgage-calculator",
+   "qr-code-generator",
+   "barcode-generator",
+   "amount-in-words"
   ],
   "social": [
    "social-image-maker",
    "social-image-resizer",
-   "social-instagram-post",
-   "social-instagram-story",
-   "social-x-post",
-   "social-x-header",
-   "social-linkedin-post",
-   "social-linkedin-banner",
-   "social-youtube-thumbnail",
-   "social-youtube-banner",
-   "social-open-graph",
-   "social-profile-picture",
+   "instagram-post",
+   "instagram-story",
+   "x-post",
+   "x-header",
+   "linkedin-post",
+   "linkedin-banner",
+   "youtube-thumbnail",
+   "youtube-banner",
+   "open-graph-image",
+   "profile-picture-maker",
    "social-character-counter",
-   "social-caption",
-   "social-line-breaks",
-   "social-hashtags",
-   "social-thread",
-   "social-meme",
-   "social-caption-image",
-   "social-url-cleaner",
-   "social-utm",
-   "design-code-image",
-   "text-extract-hashtags",
-   "text-extract-mentions",
-   "fancy-generate",
-   "qr-create",
-   "url-shorten",
-   "text-share"
+   "caption-formatter",
+   "line-break-formatter",
+   "hashtag-formatter",
+   "thread-splitter",
+   "meme-generator",
+   "add-caption-to-image",
+   "url-cleaner",
+   "utm-link-builder",
+   "code-to-image",
+   "extract-hashtags",
+   "extract-mentions",
+   "fancy-text-generator",
+   "qr-code-generator",
+   "url-shortener",
+   "share-text"
   ],
   "security": [
-   "password-generate",
-   "passphrase-generate",
-   "random-string",
-   "random-key",
-   "image-exif",
-   "image-metadata-clean",
-   "redact-text",
-   "jwt-decode",
-   "random-hex",
-   "random-pin",
-   "hash-file",
-   "aes-file-encrypt",
-   "aes-file-decrypt",
-   "aes-encrypt",
-   "aes-decrypt",
-   "totp-code",
-   "keys-generate",
-   "ssh-generate",
-   "rsa-generate",
-   "image-redact",
-   "pdf-metadata",
-   "pdf-redact",
-   "pdf-unlock",
-   "pdf-protect",
-   "pdf-change-password",
-   "pdf-restrict",
-   "b64-encode",
-   "hash-generate",
-   "id-uuid",
-   "social-url-cleaner",
-   "jwt-sign",
-   "inspect-file",
-   "check-crc",
-   "asn-inspect",
-   "cert-details"
+   "password-generator",
+   "passphrase-generator",
+   "random-string-generator",
+   "secret-key-generator",
+   "exif-viewer",
+   "exif-remover",
+   "text-redactor",
+   "jwt-decoder",
+   "random-hex-generator",
+   "pin-generator",
+   "file-checksum",
+   "encrypt-file",
+   "decrypt-file",
+   "encrypt-text",
+   "decrypt-text",
+   "totp-generator",
+   "key-pair-generator",
+   "ssh-key-generator",
+   "rsa-key-generator",
+   "blur-and-redact",
+   "remove-pdf-metadata",
+   "redact-pdf",
+   "unlock-pdf",
+   "protect-pdf",
+   "change-pdf-password",
+   "restrict-pdf-permissions",
+   "base64-encoder",
+   "hash-generator",
+   "uuid-generator",
+   "url-cleaner",
+   "jwt-generator",
+   "file-inspector",
+   "checksum",
+   "asn-1-inspector",
+   "certificate-decoder"
   ],
   "media": [
-   "media-workflow-audio-inspector",
-   "media-workflow-transcribe",
-   "media-workflow-waveform",
-   "media-workflow-audio-trim",
-   "media-workflow-video-metadata",
-   "media-workflow-video-frames",
-   "media-workflow-video-thumbnails",
-   "media-workflow-video-to-gif",
-   "image-workflow-gif-frames",
-   "media-workflow-spectrogram",
-   "media-workflow-extract-audio",
-   "media-workflow-audio-volume",
-   "media-workflow-audio-fade",
-   "media-workflow-video-trim",
-   "media-workflow-video-crop",
-   "media-workflow-video-compress",
-   "media-workflow-video-resize",
-   "media-workflow-video-mute",
-   "image-workflow-gif-maker",
-   "media-workflow-screen-recorder",
-   "media-workflow-webcam-recorder",
-   "media-workflow-voice-recorder",
-   "image-workflow-webcam",
-   "media-workflow-audio-speed",
-   "media-workflow-tempo",
-   "media-workflow-pitch",
-   "media-workflow-audio-reverse",
-   "media-workflow-normalize",
-   "media-workflow-remove-silence",
-   "media-workflow-channels",
-   "media-workflow-audio-to-wav",
-   "media-workflow-audio-join",
-   "media-workflow-tone",
-   "media-workflow-noise",
-   "media-workflow-sweep",
-   "media-workflow-binaural",
-   "media-workflow-dtmf",
-   "media-workflow-metronome",
-   "media-workflow-video-rotate",
-   "media-workflow-video-speed",
-   "media-workflow-video-convert",
-   "video-clean"
+   "audio-inspector",
+   "speech-to-text",
+   "waveform-viewer",
+   "audio-trimmer",
+   "video-metadata",
+   "video-frame-extractor",
+   "video-thumbnails",
+   "video-to-gif",
+   "gif-frame-extractor",
+   "audio-spectrogram",
+   "extract-audio-from-video",
+   "change-audio-volume",
+   "audio-fade",
+   "trim-video",
+   "crop-video",
+   "compress-video",
+   "resize-video",
+   "remove-audio-from-video",
+   "gif-maker",
+   "screen-recorder",
+   "webcam-recorder",
+   "voice-recorder",
+   "webcam-photo",
+   "change-audio-speed",
+   "change-tempo",
+   "pitch-shifter",
+   "reverse-audio",
+   "normalize-audio",
+   "remove-silence",
+   "stereo-to-mono",
+   "audio-to-wav-converter",
+   "audio-joiner",
+   "tone-generator",
+   "white-noise-generator",
+   "frequency-sweep",
+   "binaural-beats",
+   "dtmf-tone-generator",
+   "metronome",
+   "rotate-video",
+   "change-video-speed",
+   "video-converter",
+   "video-metadata-cleaner"
   ],
   "ai": [
-   "image-workflow-cutout",
-   "social-profile-picture",
-   "social-youtube-thumbnail",
+   "remove-background",
+   "profile-picture-maker",
+   "youtube-thumbnail",
    "social-image-maker",
-   "social-meme",
-   "social-caption-image",
-   "image-workflow-portrait-blur",
-   "image-workflow-upscale",
-   "image-workflow-ocr",
+   "meme-generator",
+   "add-caption-to-image",
+   "portrait-background-blur",
+   "upscale-image",
+   "image-to-text",
    "pdf-to-text",
-   "image-redact",
-   "pdf-redact",
-   "media-workflow-transcribe",
-   "text-meaning-group",
-   "text-meaning-similar",
-   "text-meaning-phrases",
-   "text-translate"
+   "blur-and-redact",
+   "redact-pdf",
+   "speech-to-text",
+   "group-lines-by-meaning",
+   "find-similar-lines",
+   "key-phrase-extractor",
+   "translator"
   ]
  },
  "tasks": {
-  "image-workflow-photo-editor": {
+  "photo-editor": {
    "n": "Photo Editor",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -983,7 +983,7 @@
     }
    ]
   },
-  "image-workflow-screenshot-studio": {
+  "screenshot-studio": {
    "n": "Screenshot Studio",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1174,7 +1174,7 @@
     }
    ]
   },
-  "image-compress": {
+  "image-compressor": {
    "n": "Image Compressor",
    "src": "read from src/features/image/image-page.tsx (Remake, task image-compress)",
    "f": [
@@ -1253,7 +1253,7 @@
    ],
    "no": "One panel titled \"Compressed\"; settings sit in the panel header before Download. When PNG is picked the text \"PNG is lossless: no quality to set\" replaces the slider. Live preview re-renders 200 ms after a change; caption \"W × H px · EXT · size · N% smaller/bigger\". Format and quality are remembered preferences (format shared with Convert). Before input: drop zone 'Drop an image here' (hint 'Up to"
   },
-  "image-convert": {
+  "image-converter": {
    "n": "Image Converter",
    "src": "read from src/features/image/image-page.tsx (Remake, task image-convert)",
    "f": [
@@ -1328,7 +1328,7 @@
    ],
    "no": "One panel titled \"Converted\". Encodes at quality 0.92 (no quality control). Live preview with caption \"W × H px · EXT · size · N% smaller/bigger\". Format preference shared with Compress. Before input: drop zone 'Drop an image here' (hint 'Up to 30 MB. You can also paste a screenshot.'); Import icon button (aria 'Import') opens 'Import image' dialog; paste of an image anywhere opens it. After a pic"
   },
-  "image-resize": {
+  "image-resizer": {
    "n": "Image Resizer",
    "src": "read from src/features/image/image-page.tsx (Remake, task image-resize)",
    "f": [
@@ -1442,7 +1442,7 @@
    ],
    "no": "One panel titled \"Resized\". Quality fixed at 0.92. Live preview, caption \"W × H px · EXT · size · N% smaller/bigger\". Unit, percent, W, H and keep-ratio are remembered preferences; the format is not (resets to the source format). Before input: drop zone 'Drop an image here' (hint 'Up to 30 MB. You can also paste a screenshot.'); Import icon button (aria 'Import') opens 'Import image' dialog; paste"
   },
-  "image-workflow-crop": {
+  "image-cropper": {
    "n": "Image Cropper",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1496,7 +1496,7 @@
     }
    ]
   },
-  "image-workflow-rotate": {
+  "image-rotator": {
    "n": "Image Rotator",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1533,7 +1533,7 @@
     }
    ]
   },
-  "image-exif": {
+  "exif-viewer": {
    "n": "Image Metadata",
    "src": "read from src/features/image/exif-result.tsx (ExifResult, via image-page.tsx)",
    "f": [
@@ -1556,7 +1556,7 @@
    ],
    "no": "Read-only report in one panel titled \"Metadata\": a banner (\"Download saves a copy without its metadata\" listing removed blocks / \"Nothing to remove\" / amber \"Shown, but not removed.\" when the format cannot be cleaned), a summary list of key/value rows, then \"All tags · N\" rows. No settings. Skeleton \"Reading the metadata…\" while working. Before input: drop zone 'Drop an image here' (hint 'Up to 30"
   },
-  "image-metadata-clean": {
+  "exif-remover": {
    "n": "Remove Metadata",
    "src": "read from src/features/media-metadata/media-page.tsx (MediaPage)",
    "f": [
@@ -1634,12 +1634,12 @@
    ],
    "no": "Panel \"Metadata\". Registry label \"Image metadata cleaner\" (todo name \"Remove Metadata\"). Shares MediaPage with video-clean. Drop zone \"Drop images here\" with import hint. After files: a scrollable (max 144px) file list, then findings: warnings, \"N removable metadata entries targeted\", \"Before cleaning\"/\"Inspection\" list and \"After cleaning\" list, each finding expandable (details). Changing any set"
   },
-  "image-workflow-optimize": {
+  "image-optimizer": {
    "n": "Image Optimizer",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-batch-resize": {
+  "batch-resize": {
    "n": "Batch Resize",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1696,7 +1696,7 @@
     }
    ]
   },
-  "image-workflow-batch-convert": {
+  "batch-converter": {
    "n": "Batch Converter",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1724,7 +1724,7 @@
     }
    ]
   },
-  "image-workflow-batch-compress": {
+  "batch-compressor": {
    "n": "Batch Compressor",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1752,7 +1752,7 @@
     }
    ]
   },
-  "image-redact": {
+  "blur-and-redact": {
    "n": "Blur & Redact",
    "src": "read from src/features/security/components/redact-file-page.tsx (RedactFilePage task image-redact) + find-faces.tsx + region-picker",
    "f": [
@@ -1820,7 +1820,7 @@
    ],
    "no": "Panel \"Preview\". Shares component with pdf-redact (PDF extras not shown for images). Order inside panel: file row (name, bytes, Remove file), Find faces block (model progress/note, \"N faces marked.\" or NoMatches \"No faces found. Draw a rectangle over any face it missed.\"), hint \"Drag a rectangle over an area you want to cover/blur.\", bar with Undo mark, then the interactive preview (marks previewe"
   },
-  "image-workflow-pixelate-region": {
+  "pixelate-area": {
    "n": "Image Pixelate",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1849,7 +1849,7 @@
     }
    ]
   },
-  "image-workflow-split": {
+  "image-splitter": {
    "n": "Image Splitter",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1873,7 +1873,7 @@
     }
    ]
   },
-  "image-workflow-combine": {
+  "image-combiner": {
    "n": "Image Combiner",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -1906,7 +1906,7 @@
     }
    ]
   },
-  "image-contact-sheet": {
+  "contact-sheet": {
    "n": "Contact Sheet",
    "src": "read from src/features/files/files-page.tsx + file-input.tsx + file-settings.tsx (task image-contact-sheet)",
    "f": [
@@ -1975,7 +1975,7 @@
    ],
    "no": "Single panel \"Result\" (FILE_WORKSPACE). Drop zone \"Drop images here\", hint \"Up to <limit> total\", multiple images. After adding: list \"Source files\" (max-h 144px scroll) with name, size and a \"Remove\" button per file. Settings appear in the panel settings row only once files are added; changing a setting clears the result. Skeleton \"Processing local files\". Search filter bar (\"Filter results\") app"
   },
-  "image-palette": {
+  "image-color-extractor": {
    "n": "Color Extractor",
    "src": "read from src/features/image/image-results.tsx (PaletteResult, via image-page.tsx)",
    "f": [
@@ -2032,12 +2032,12 @@
    ],
    "no": "Panel titled \"Palette\". Swatches view: auto-fill grid of cards (min 12rem) each with an 80px colour block showing its % share, then HEX / RGB / HSL rows with copy icons. Other views show code. Live (no Run). Fully transparent image shows an error. Before input: drop zone 'Drop an image here' (hint 'Up to 30 MB. You can also paste a screenshot.'); Import icon button (aria 'Import') opens 'Import im"
   },
-  "image-workflow-dimensions": {
+  "image-dimensions": {
    "n": "Image Dimensions",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-compare": {
+  "image-compare": {
    "n": "Image Compare",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2063,7 +2063,7 @@
     }
    ]
   },
-  "image-workflow-watermark": {
+  "image-watermark": {
    "n": "Image Watermark",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2130,7 +2130,7 @@
     }
    ]
   },
-  "image-workflow-filters": {
+  "image-filters": {
    "n": "Image Filters",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2152,7 +2152,7 @@
     }
    ]
   },
-  "image-workflow-effects": {
+  "image-effects": {
    "n": "Image Effects",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2282,7 +2282,7 @@
     }
    ]
   },
-  "image-workflow-grayscale": {
+  "grayscale-image": {
    "n": "Grayscale Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2297,7 +2297,7 @@
     }
    ]
   },
-  "image-workflow-sepia": {
+  "sepia-filter": {
    "n": "Sepia Filter",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2312,7 +2312,7 @@
     }
    ]
   },
-  "image-workflow-invert": {
+  "invert-colors": {
    "n": "Invert Colors",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2327,7 +2327,7 @@
     }
    ]
   },
-  "image-workflow-duotone": {
+  "duotone-effect": {
    "n": "Duotone Effect",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2347,7 +2347,7 @@
     }
    ]
   },
-  "image-workflow-posterize": {
+  "posterize-image": {
    "n": "Posterize Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2362,7 +2362,7 @@
     }
    ]
   },
-  "image-workflow-threshold": {
+  "black-and-white-threshold": {
    "n": "Black & White Threshold",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2377,7 +2377,7 @@
     }
    ]
   },
-  "image-workflow-emboss": {
+  "emboss-effect": {
    "n": "Emboss Effect",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2392,7 +2392,7 @@
     }
    ]
   },
-  "image-workflow-edges": {
+  "edge-detection": {
    "n": "Edge Detection",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2407,7 +2407,7 @@
     }
    ]
   },
-  "image-workflow-sketch": {
+  "photo-to-pencil-sketch": {
    "n": "Photo to Pencil Sketch",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2422,7 +2422,7 @@
     }
    ]
   },
-  "image-workflow-halftone": {
+  "halftone-generator": {
    "n": "Halftone Generator",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2444,7 +2444,7 @@
     }
    ]
   },
-  "image-workflow-pixelate": {
+  "pixelate-image": {
    "n": "Pixelate Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2459,7 +2459,7 @@
     }
    ]
   },
-  "image-workflow-colorize": {
+  "colorize-image": {
    "n": "Colorize Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2481,7 +2481,7 @@
     }
    ]
   },
-  "image-workflow-vignette": {
+  "vignette": {
    "n": "Vignette",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2496,7 +2496,7 @@
     }
    ]
   },
-  "image-workflow-grain": {
+  "film-grain": {
    "n": "Film Grain",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2520,7 +2520,7 @@
     }
    ]
   },
-  "image-workflow-blur": {
+  "blur-image": {
    "n": "Blur Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2535,7 +2535,7 @@
     }
    ]
   },
-  "image-workflow-sharpen": {
+  "sharpen-image": {
    "n": "Sharpen Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2550,7 +2550,7 @@
     }
    ]
   },
-  "image-workflow-gamma": {
+  "gamma-correction": {
    "n": "Gamma Correction",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2565,7 +2565,7 @@
     }
    ]
   },
-  "image-workflow-hue": {
+  "hue-shift": {
    "n": "Hue Shift",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2580,7 +2580,7 @@
     }
    ]
   },
-  "image-workflow-solarize": {
+  "solarize": {
    "n": "Solarize",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2595,7 +2595,7 @@
     }
    ]
   },
-  "design-color-blindness": {
+  "color-blindness-simulator": {
    "n": "Color Blindness Check (Image)",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -2630,7 +2630,7 @@
     }
    ]
   },
-  "image-workflow-viewer": {
+  "image-viewer": {
    "n": "Image Viewer",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2644,7 +2644,7 @@
     }
    ]
   },
-  "image-workflow-batch-transform": {
+  "batch-rotate-flip-crop": {
    "n": "Rotate, Flip & Crop (Batch)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2765,7 +2765,7 @@
     }
    ]
   },
-  "image-workflow-flip": {
+  "image-flipper": {
    "n": "Image Flipper",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2793,7 +2793,7 @@
     }
    ]
   },
-  "image-workflow-batch-rotate": {
+  "batch-rotate": {
    "n": "Batch Rotate",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2830,7 +2830,7 @@
     }
    ]
   },
-  "image-workflow-batch-crop": {
+  "batch-crop-to-ratio": {
    "n": "Batch Crop to Ratio",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2870,7 +2870,7 @@
     }
    ]
   },
-  "image-workflow-frame": {
+  "add-border-and-frame": {
    "n": "Add Border & Frame",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2926,7 +2926,7 @@
     }
    ]
   },
-  "image-workflow-rounded": {
+  "rounded-corners": {
    "n": "Rounded Corners",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2941,7 +2941,7 @@
     }
    ]
   },
-  "image-workflow-circle": {
+  "circle-crop": {
    "n": "Circle Crop",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2965,7 +2965,7 @@
     }
    ]
   },
-  "image-workflow-stitch-vertical": {
+  "stitch-screenshots": {
    "n": "Stitch Screenshots (Vertical)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -2987,7 +2987,7 @@
     }
    ]
   },
-  "image-workflow-stitch-horizontal": {
+  "stitch-images-side-by-side": {
    "n": "Stitch Images (Side by Side)",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3009,7 +3009,7 @@
     }
    ]
   },
-  "image-workflow-browser-frame": {
+  "browser-mockup": {
    "n": "Browser Mockup",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3079,7 +3079,7 @@
     }
    ]
   },
-  "image-workflow-macos-frame": {
+  "macos-window-frame": {
    "n": "macOS Window Frame",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3142,7 +3142,7 @@
     }
    ]
   },
-  "image-workflow-windows-frame": {
+  "windows-window-frame": {
    "n": "Windows Window Frame",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3205,7 +3205,7 @@
     }
    ]
   },
-  "image-workflow-phone-frame": {
+  "phone-mockup": {
    "n": "Phone Mockup",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3238,7 +3238,7 @@
     }
    ]
   },
-  "image-workflow-laptop-frame": {
+  "laptop-mockup": {
    "n": "Laptop Mockup",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3271,12 +3271,12 @@
     }
    ]
   },
-  "image-workflow-jpg-to-png": {
+  "jpg-to-png": {
    "n": "JPG to PNG",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-png-to-jpg": {
+  "png-to-jpg": {
    "n": "PNG to JPG",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3291,7 +3291,7 @@
     }
    ]
   },
-  "image-workflow-jpg-to-webp": {
+  "jpg-to-webp": {
    "n": "JPG to WebP",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3306,7 +3306,7 @@
     }
    ]
   },
-  "image-workflow-png-to-webp": {
+  "png-to-webp": {
    "n": "PNG to WebP",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3321,7 +3321,7 @@
     }
    ]
   },
-  "image-workflow-webp-to-jpg": {
+  "webp-to-jpg": {
    "n": "WebP to JPG",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3336,12 +3336,12 @@
     }
    ]
   },
-  "image-workflow-webp-to-png": {
+  "webp-to-png": {
    "n": "WebP to PNG",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-avif-to-jpg": {
+  "avif-to-jpg": {
    "n": "AVIF to JPG",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3356,22 +3356,22 @@
     }
    ]
   },
-  "image-workflow-avif-to-png": {
+  "avif-to-png": {
    "n": "AVIF to PNG",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-bmp-to-png": {
+  "bmp-to-png": {
    "n": "BMP to PNG",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-gif-to-png": {
+  "gif-to-png": {
    "n": "GIF to PNG",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-gif-maker": {
+  "gif-maker": {
    "n": "GIF Maker",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3413,7 +3413,7 @@
     }
    ]
   },
-  "image-favicon": {
+  "favicon-generator": {
    "n": "Favicon Generator",
    "src": "read from src/features/image/image-page.tsx (Favicons)",
    "f": [
@@ -3484,7 +3484,7 @@
    ],
    "no": "Panel titled \"Favicons\". Icons view: grid (3 cols on sm+) of cards for sizes 16, 32, 48, 180, 192, 512 px with filename and \"size × size · bytes\". HTML view: two code sections \"In your page’s <head>\" (HTML) and \"site.webmanifest\" (JSON). No size settings. Skeleton \"Drawing every size…\". Before input: drop zone 'Drop an image here' (hint 'Up to 30 MB. You can also paste a screenshot.'); Import icon"
   },
-  "design-letter-favicon": {
+  "letter-emoji-favicon": {
    "n": "Letter / Emoji Favicon",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -3529,27 +3529,27 @@
     }
    ]
   },
-  "image-workflow-ico": {
+  "image-to-ico": {
    "n": "Image to ICO",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-app-icons": {
+  "app-icon-generator": {
    "n": "App Icon Generator",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-cutout": {
+  "remove-background": {
    "n": "Remove Background",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-upscale": {
+  "upscale-image": {
    "n": "Upscale Image 2×",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-portrait-blur": {
+  "portrait-background-blur": {
    "n": "Portrait Background Blur",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3573,12 +3573,12 @@
     }
    ]
   },
-  "image-workflow-ocr": {
+  "image-to-text": {
    "n": "Image to Text (OCR)",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-remove-background": {
+  "remove-solid-background": {
    "n": "Remove Solid Background",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3620,7 +3620,7 @@
     }
    ]
   },
-  "image-workflow-remove-white": {
+  "remove-white-background": {
    "n": "Remove White Background",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3644,7 +3644,7 @@
     }
    ]
   },
-  "image-workflow-signature": {
+  "signature-extractor": {
    "n": "Signature Extractor",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3666,7 +3666,7 @@
     }
    ]
   },
-  "image-workflow-green-screen": {
+  "green-screen-remover": {
    "n": "Green Screen Remover",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -3710,7 +3710,7 @@
     }
    ]
   },
-  "social-meme": {
+  "meme-generator": {
    "n": "Meme Generator",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug meme)",
    "f": [
@@ -3825,7 +3825,7 @@
    ],
    "no": "Output size follows the photo (longest side capped at 4096 px). Only the Typography section (no Background/Image settings, no crop). Requires a photo (drop zone before). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible secti"
   },
-  "social-caption-image": {
+  "add-caption-to-image": {
    "n": "Add Caption to Image",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug caption-image)",
    "f": [
@@ -3943,7 +3943,7 @@
    ],
    "no": "Output = photo (longest side capped at 4096 px) plus a caption bar above or below (bar height max(36, 28% of the shorter side)). Only the Typography section. Requires a photo. One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible"
   },
-  "image-workflow-add-text": {
+  "add-text-to-image": {
    "n": "Add Text to Image",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -4027,7 +4027,7 @@
     }
    ]
   },
-  "image-to-ascii": {
+  "image-to-ascii-art": {
    "n": "Image to ASCII Art",
    "src": "read from src/features/text-files/file-text-page.tsx (FileTextPage task image-to-ascii)",
    "f": [
@@ -4090,7 +4090,7 @@
    ],
    "no": "Panel \"Text art\". Shares component with pdf-to-text. After choosing: a strip with thumbnail + file name, then the art in a monospace <pre> (leading-none) or an HTML preview for Colored HTML. Live as settings change. Drop zone \"Drop an image here\"."
   },
-  "design-sprite-sheet": {
+  "sprite-sheet-generator": {
    "n": "Sprite Sheet Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4114,7 +4114,7 @@
     }
    ]
   },
-  "design-placeholder": {
+  "placeholder-image": {
    "n": "Placeholder Image Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4168,7 +4168,7 @@
     }
    ]
   },
-  "b64-from-file": {
+  "image-to-base64": {
    "n": "Image to Base64",
    "src": "read from src/features/json/components/workspace.tsx (JSON Workspace, stacked) + quick-input.tsx (FileDrop) + task-options.tsx + result/media-view.tsx",
    "f": [
@@ -4220,7 +4220,7 @@
    ],
    "no": "Not an image-tool page: Base64 tool, task slug from-file, label \"From file\" (catalog \"Image to Base64\"). Stacked layout: a one-line input bar with a file drop zone; once chosen it shows \"<mime> · size · drop another file to replace it\". Result shows a preview (image/video/audio/PDF), stat cards Type / Size / Extension, the Base64 code, and for images CSS/HTML snippets with a note when over 10 KB. "
   },
-  "image-batch": {
+  "batch-image-processor": {
    "n": "Batch Image Processor",
    "src": "read from src/features/files/files-page.tsx + file-input.tsx + file-settings.tsx (task image-batch)",
    "f": [
@@ -4309,7 +4309,7 @@
    ],
    "no": "Single panel \"Result\" (FILE_WORKSPACE). Drop zone \"Drop images here\", hint \"Up to <limit> total\", multiple images. After adding: list \"Source files\" (max-h 144px scroll) with name, size and a \"Remove\" button per file. Settings appear in the panel settings row only once files are added; changing a setting clears the result. Skeleton \"Processing local files\". Search filter bar (\"Filter results\") app"
   },
-  "pdf-workflow-images-to-pdf": {
+  "images-to-pdf": {
    "n": "Images to PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -4350,7 +4350,94 @@
     }
    ]
   },
-  "pdf-pages": {
+  "pdf-to-images": {
+   "n": "PDF to Images",
+   "src": "read from src/features/pdf/pdf-page.tsx (PdfPage)",
+   "f": [
+    {
+     "key": "import",
+     "l": "Import — \"Import PDFs or images\" dialog, multiple",
+     "k": "button"
+    },
+    {
+     "key": "dpi",
+     "l": "Image resolution",
+     "k": "choice",
+     "i": "150 DPI",
+     "c": [
+      "72 DPI",
+      "150 DPI",
+      "300 DPI"
+     ],
+     "when": "at least one page selected",
+     "g": "Panel settings",
+     "d": "72, 150 or 300 DPI for PNG and JPG. Large pages are scaled to fit the rendering limit."
+    },
+    {
+     "key": "pages",
+     "l": "Page list",
+     "k": "list",
+     "i": "all pages of the added files"
+    },
+    {
+     "key": "selected",
+     "l": "Include page N",
+     "k": "switch",
+     "i": true,
+     "g": "Page row"
+    },
+    {
+     "key": "focus",
+     "l": "Row name button",
+     "k": "button",
+     "g": "Page row"
+    },
+    {
+     "key": "up",
+     "l": "Move page N up",
+     "k": "button",
+     "g": "Page row"
+    },
+    {
+     "key": "down",
+     "l": "Move page N down",
+     "k": "button",
+     "g": "Page row"
+    },
+    {
+     "key": "rotate",
+     "l": "Rotate page N",
+     "k": "button",
+     "g": "Page row"
+    },
+    {
+     "key": "remove",
+     "l": "Remove page N",
+     "k": "button",
+     "g": "Page row"
+    },
+    {
+     "key": "include-page",
+     "l": "Include page",
+     "k": "switch",
+     "from": "guide",
+     "d": "A checked page is included in the export."
+    }
+   ],
+   "in": [
+    "one or more PDFs and/or images (total up to 100 MB, at most 250 pages)"
+   ],
+   "act": [
+    "Download (split; only when pages are selected; asks for a file name)"
+   ],
+   "out": [
+    "Selected pages as PDF (pages.pdf)",
+    "Split into individual PDFs (split-pages.zip)",
+    "Selected pages as PNG (page.png or page-images-png.zip)",
+    "Selected pages as JPG (page.jpg or page-images-jpg.zip); images max 40 pages"
+   ],
+   "no": "Registry label for todo \"PDF to Images\". One panel \"Preview\": page list, then a live preview of the focused page (rotation applied) captioned \"file · Page n\". No pages selected → NoMatches \"No pages selected / Select a page to enable downloads.\" Drop zone \"Drop PDFs or images here\". Pages start selected. Guide targets pdf-open, pdf-arrange, pdf-export."
+  }, "reorder-pdf-pages": {
    "n": "PDF to Images",
    "src": "read from src/features/pdf/pdf-page.tsx (PdfPage)",
    "f": [
@@ -4438,7 +4525,7 @@
    ],
    "no": "Registry label for todo \"PDF to Images\". One panel \"Preview\": page list, then a live preview of the focused page (rotation applied) captioned \"file · Page n\". No pages selected → NoMatches \"No pages selected / Select a page to enable downloads.\" Drop zone \"Drop PDFs or images here\". Pages start selected. Guide targets pdf-open, pdf-arrange, pdf-export."
   },
-  "image-workflow-extract-images": {
+  "extract-pdf-images": {
    "n": "Extract PDF Images",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -4451,7 +4538,7 @@
     }
    ]
   },
-  "design-svg-to-png": {
+  "svg-to-png": {
    "n": "SVG to PNG",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4493,7 +4580,7 @@
     }
    ]
   },
-  "design-background": {
+  "background-generator": {
    "n": "Background Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4609,7 +4696,7 @@
     }
    ]
   },
-  "design-mesh-gradient": {
+  "mesh-gradient-generator": {
    "n": "Mesh Gradient Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4679,7 +4766,7 @@
     }
    ]
   },
-  "design-pattern": {
+  "pattern-generator": {
    "n": "Pattern Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4759,7 +4846,7 @@
     }
    ]
   },
-  "design-noise-texture": {
+  "noise-texture-generator": {
    "n": "Noise Texture Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4817,7 +4904,7 @@
     }
    ]
   },
-  "design-css-pattern": {
+  "css-pattern-generator": {
    "n": "CSS Pattern Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -4879,12 +4966,12 @@
     }
    ]
   },
-  "image-workflow-gif-frames": {
+  "gif-frame-extractor": {
    "n": "GIF Frame Extractor",
    "src": "imageFields (the page’s own setting list)",
    "f": []
   },
-  "image-workflow-webcam": {
+  "webcam-photo": {
    "n": "Webcam Photo",
    "src": "imageFields (the page’s own setting list)",
    "f": [
@@ -4910,7 +4997,7 @@
     }
    ]
   },
-  "image-edit": {
+  "edit-image": {
    "n": "Edit image",
    "src": "read from src/features/image/image-edit.tsx (ImageEditor, via image-page.tsx)",
    "f": [
@@ -5025,7 +5112,7 @@
    ],
    "no": "NOT a multi-tool photo editor in this code: a single panel \"Edited image\" with numeric crop fields + rotate/flip/reset/format controls (checkboxes for flips) in the panel's settings row, and a live preview (max 50vh) captioned \"W × H px\". No drag-to-crop, no tool modes, no adjustments. Out-of-bounds crop shows error \"Keep the crop rectangle inside the original image.\" Guide targets image-crop, ima"
   },
-  "pdf-workflow-editor": {
+  "pdf-editor": {
    "n": "PDF Editor",
    "src": "read from src/features/pdf/pdf-editor-page.tsx (PdfEditorPage) + pdf-source-panel.tsx",
    "f": [
@@ -5289,7 +5376,7 @@
    ],
    "no": "Panel title \"Page editor\". Flow: drop/import PDF(s) → \"Open PDF\" (primary) → pages list (max-h list): each row has a \"Page N\" button (selected = outline), source file name, and ↑ / ↓ (Move page N up/down), \"Rotate\" (90° steps), \"Remove\". Below: Bar with \"Insert blank page\" (A4 after the selected page) and \"Crop selected page\" / \"Cancel crop\" toggle (then drag the portion to keep). \"Fill form field"
   },
-  "pdf-workflow-studio": {
+  "pdf-studio": {
    "n": "PDF Studio",
    "src": "read from src/features/pdf/pdf-editor-page.tsx (PdfEditorPage) + pdf-source-panel.tsx",
    "f": [
@@ -5553,7 +5640,7 @@
    ],
    "no": "Panel title \"Page editor\". Flow: drop/import PDF(s) → \"Open PDF\" (primary) → pages list (max-h list): each row has a \"Page N\" button (selected = outline), source file name, and ↑ / ↓ (Move page N up/down), \"Rotate\" (90° steps), \"Remove\". Below: Bar with \"Insert blank page\" (A4 after the selected page) and \"Crop selected page\" / \"Cancel crop\" toggle (then drag the portion to keep). \"Fill form field"
   },
-  "pdf-workflow-viewer": {
+  "pdf-viewer": {
    "n": "PDF Viewer",
    "src": "read from src/features/pdf/pdf-reader-page.tsx (PdfReaderPage) + pdf-source-panel.tsx",
    "f": [
@@ -5640,7 +5727,7 @@
    ],
    "no": "One Panel (\"Page preview\"). Flow: drop/import → \"Open PDF\" (primary) → WorkSkeleton \"Opening PDF\" → rendered page image. Arrow keys / PageUp/PageDown move pages when the page area is focused. Find results list \"Page N\" buttons; none → NoMatches \"No pages match\" (\"Try a different phrase. Scanned text may require OCR.\"). Fit zoom limits height to 62vh (80vh in full screen); other zooms set image wid"
   },
-  "pdf-workflow-compress": {
+  "compress-pdf": {
    "n": "Compress PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5697,7 +5784,7 @@
     }
    ]
   },
-  "pdf-workflow-rasterize": {
+  "rasterize-pdf": {
    "n": "Rasterize PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5739,7 +5826,7 @@
     }
    ]
   },
-  "pdf-workflow-grayscale": {
+  "pdf-to-black-and-white": {
    "n": "PDF to Black & White",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5781,7 +5868,7 @@
     }
    ]
   },
-  "pdf-workflow-merge": {
+  "merge-pdf": {
    "n": "Merge PDF",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -5811,7 +5898,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Order = file"
   },
-  "pdf-workflow-split": {
+  "split-pdf": {
    "n": "Split PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5852,7 +5939,7 @@
     }
    ]
   },
-  "pdf-workflow-extract-pages": {
+  "extract-pages": {
    "n": "Extract Pages",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5872,7 +5959,7 @@
     }
    ]
   },
-  "pdf-workflow-delete-pages": {
+  "delete-pages": {
    "n": "Delete Pages",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5892,7 +5979,7 @@
     }
    ]
   },
-  "pdf-workflow-duplicate-pages": {
+  "duplicate-pages": {
    "n": "Duplicate Pages",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -5912,7 +5999,7 @@
     }
    ]
   },
-  "pdf-workflow-reverse-pages": {
+  "reverse-pages": {
    "n": "Reverse Pages",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -5943,7 +6030,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No settings "
   },
-  "pdf-workflow-annotator": {
+  "pdf-annotator": {
    "n": "PDF Annotator",
    "src": "read from src/features/pdf/pdf-editor-page.tsx (PdfEditorPage) + pdf-source-panel.tsx",
    "f": [
@@ -6071,7 +6158,7 @@
    ],
    "no": "Same PdfEditorPage as the editor but without arranging: page list has only \"Page N\" buttons + file name (no move/rotate/remove), no Insert blank page / Crop / Fill form fields / Split edited pages. Default mark color #facc15. Drag a rectangle on the rendered page to place a mark; marks listed with Remove. Panel title \"Page editor\"."
   },
-  "pdf-workflow-sign": {
+  "sign-pdf": {
    "n": "Sign PDF",
    "src": "read from src/features/pdf/pdf-editor-page.tsx (PdfEditorPage) + pdf-source-panel.tsx",
    "f": [
@@ -6197,7 +6284,7 @@
    ],
    "no": "One Panel \"Extracted text\". Extracts immediately on file pick (no run button, no password field). Shows a file-name card then the text in a pre (wrapping). Scan notice: \"This PDF is scanned: its pages are images of text.\" or \"N of M pages are scans without text.\"; OCR progress WorkSkeleton \"Reading page X of Y\". Nothing found: NoMatches \"No text found\". No remove button (import a new file to repla"
   },
-  "pdf-workflow-metadata-info": {
+  "pdf-metadata-viewer": {
    "n": "PDF Metadata",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6256,7 +6343,7 @@
     }
    ]
   },
-  "pdf-metadata": {
+  "remove-pdf-metadata": {
    "n": "Remove PDF Metadata",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage)",
    "f": [
@@ -6285,7 +6372,7 @@
    ],
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. Only the current password; removes the Info dictionary and XMP metadata streams."
   },
-  "pdf-workflow-size-analyzer": {
+  "pdf-size-analyzer": {
    "n": "PDF Size Analyzer",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -6318,7 +6405,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-watermark": {
+  "add-watermark": {
    "n": "Add Watermark",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6406,7 +6493,7 @@
     }
    ]
   },
-  "pdf-workflow-page-numbers": {
+  "add-page-numbers": {
    "n": "Add Page Numbers",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6473,7 +6560,7 @@
     }
    ]
   },
-  "pdf-workflow-screenshot": {
+  "pdf-screenshot": {
    "n": "PDF Screenshot",
    "src": "read from src/features/pdf/pdf-reader-page.tsx (PdfReaderPage, screen mode) + pdf-source-panel.tsx",
    "f": [
@@ -6548,7 +6635,7 @@
    ],
    "no": "Panel \"Page preview\". Page shown in a RegionPicker: drag one rectangle to choose the capture area (replaces the previous one). No Zoom and no Find bar. WorkSkeleton \"Capturing page region\" while working. Changing page clears region and capture."
   },
-  "pdf-workflow-remove-range": {
+  "remove-pages-by-range": {
    "n": "Remove Pages by Range",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6568,7 +6655,7 @@
     }
    ]
   },
-  "pdf-workflow-compare": {
+  "compare-pdfs": {
    "n": "Compare PDFs",
    "src": "read from src/features/pdf/pdf-reader-page.tsx (PdfReaderPage, compare mode) + pdf-source-panel.tsx",
    "f": [
@@ -6653,7 +6740,7 @@
    ],
    "no": "Panel title \"Comparison\". Needs 2 files; drop zone stays until both chosen. Renders one composed image per page (side by side / overlay / difference); Blink alternates the two pages every 650 ms. Line above the image: \"x% of preview pixels changed\". \"Score all pages\" (under settings, in a p-4 block) lists every page with its changed percentage as buttons that jump to the page. No Zoom or Find."
   },
-  "pdf-redact": {
+  "redact-pdf": {
    "n": "Redact PDF (secure)",
    "src": "read from src/features/security/components/redact-file-page.tsx (RedactFilePage, pdf mode) + local-file-page.tsx (LocalFileInput)",
    "f": [
@@ -6753,7 +6840,7 @@
    ],
    "no": "One Panel titled \"Preview\"; options sit in the panel above the preview. Page rendered in a RegionPicker: drag rectangles to add black-box regions (text-search and face matches are added as regions too). Footer: \"N marked region(s)\". Hint \"Drag a rectangle over an area you want to cover.\". Search result \"N text region(s) marked.\" or NoMatches \"Try a shorter search or draw a rectangle on the page.\"."
   },
-  "pdf-workflow-header-footer": {
+  "pdf-header-and-footer": {
    "n": "PDF Header & Footer",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6803,7 +6890,7 @@
     }
    ]
   },
-  "pdf-workflow-add-date": {
+  "add-date-to-pdf": {
    "n": "Add Date to PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6861,7 +6948,7 @@
     }
    ]
   },
-  "pdf-workflow-bates": {
+  "bates-numbering": {
    "n": "Bates Numbering",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -6944,7 +7031,7 @@
     }
    ]
   },
-  "pdf-workflow-flatten-form": {
+  "flatten-pdf-form": {
    "n": "Flatten PDF Form",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -6975,7 +7062,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No settings "
   },
-  "pdf-workflow-structure": {
+  "pdf-structure-inspector": {
    "n": "PDF Structure Inspector",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7008,7 +7095,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-page-count": {
+  "pdf-page-counter": {
    "n": "PDF Page Counter",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7041,7 +7128,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-page-size": {
+  "pdf-page-size": {
    "n": "PDF Page Size & Orientation",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7074,7 +7161,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-version": {
+  "pdf-version-checker": {
    "n": "PDF Version Checker",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7107,7 +7194,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-fonts": {
+  "pdf-font-inspector": {
    "n": "PDF Font Inspector",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7140,7 +7227,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-attachments": {
+  "pdf-attachment-extractor": {
    "n": "PDF Attachment Extractor",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7172,7 +7259,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-color-spaces": {
+  "pdf-color-space-inspector": {
    "n": "PDF Color Space Inspector",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7227,7 +7314,7 @@
    ],
    "no": "Two panes side by side (DOCUMENT_SPLIT): code editor input | rendered HTML preview of the document (html-preview). No task options. Small-screen Input/Result tabs are hidden for these tasks (both panes stay visible). Preview shows the text with pre-wrap. If the text has characters the plain PDF font cannot draw, only \"Print / Save as PDF\" is offered."
   },
-  "md-to-pdf": {
+  "markdown-to-pdf": {
    "n": "Markdown to PDF",
    "src": "read from src/features/json/components/workspace.tsx (Workspace, pdfDocument layout DOCUMENT_SPLIT) + input-pane.tsx + output-pane.tsx",
    "f": [],
@@ -7248,7 +7335,7 @@
    ],
    "no": "Two panes side by side (DOCUMENT_SPLIT): code editor input | rendered HTML preview of the document (html-preview). No task options. Small-screen Input/Result tabs are hidden for these tasks (both panes stay visible). Preview is the sanitized rendered Markdown."
   },
-  "md-to-word": {
+  "markdown-to-word": {
    "n": "Markdown to Word",
    "src": "read from src/features/json/components/workspace.tsx (Workspace, pdfDocument layout DOCUMENT_SPLIT) + input-pane.tsx + output-pane.tsx",
    "f": [],
@@ -7270,7 +7357,7 @@
    ],
    "no": "Two panes side by side (DOCUMENT_SPLIT): code editor input | rendered HTML preview of the document (html-preview). No task options. Small-screen Input/Result tabs are hidden for these tasks (both panes stay visible). Preview is the sanitized rendered Markdown."
   },
-  "pdf-workflow-word-to-pdf": {
+  "word-to-pdf": {
    "n": "Word to PDF",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [],
@@ -7288,7 +7375,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No password "
   },
-  "pdf-workflow-excel-to-pdf": {
+  "excel-to-pdf": {
    "n": "Excel to PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7305,7 +7392,7 @@
     }
    ]
   },
-  "pdf-workflow-word-to-markdown": {
+  "word-to-markdown": {
    "n": "Word to Markdown",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [],
@@ -7325,7 +7412,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No password "
   },
-  "pdf-workflow-powerpoint-to-pdf": {
+  "powerpoint-to-pdf": {
    "n": "PowerPoint to PDF",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [],
@@ -7343,7 +7430,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No password "
   },
-  "pdf-workflow-html-to-pdf": {
+  "html-to-pdf": {
    "n": "HTML to PDF",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7371,7 +7458,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. No password "
   },
-  "pdf-workflow-word-count": {
+  "pdf-word-counter": {
    "n": "PDF Word Counter",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7404,7 +7491,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Inspection: "
   },
-  "pdf-workflow-to-html": {
+  "pdf-to-html": {
    "n": "PDF to HTML",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7435,7 +7522,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Not auto-run"
   },
-  "pdf-workflow-to-markdown": {
+  "pdf-to-markdown": {
    "n": "PDF to Markdown",
    "src": "read from src/features/pdf/pdf-workflow-page.tsx (PdfProcessor) + pdf-source-panel.tsx (PdfWorkspace)",
    "f": [
@@ -7466,7 +7553,7 @@
    ],
    "no": "One full-width Panel (PdfWorkspace). Title: \"Source\" before a file, \"Review source\" with file, \"Result\" when working/done; with one file and no result the header shows the file name. Settings bar holds the password SecretBox. Before running, a \"Source preview\" (rendered page image, Previous/Next, Full screen) shows. Working: WorkSkeleton \"Processing PDF\". Errors: ToolError with Retry. Summary \"N p"
   },
-  "pdf-workflow-presentation": {
+  "pdf-presentation-mode": {
    "n": "PDF Presentation Mode",
    "src": "read from src/features/pdf/pdf-reader-page.tsx (PdfReaderPage) + pdf-source-panel.tsx",
    "f": [
@@ -7553,7 +7640,7 @@
    ],
    "no": "One Panel (\"Page preview\"). Flow: drop/import → \"Open PDF\" (primary) → WorkSkeleton \"Opening PDF\" → rendered page image. Arrow keys / PageUp/PageDown move pages when the page area is focused. Find results list \"Page N\" buttons; none → NoMatches \"No pages match\" (\"Try a different phrase. Scanned text may require OCR.\"). Fit zoom limits height to 62vh (80vh in full screen); other zooms set image wid"
   },
-  "pdf-workflow-to-webp": {
+  "pdf-to-webp": {
    "n": "PDF to WebP",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7591,7 +7678,7 @@
     }
    ]
   },
-  "pdf-workflow-to-jpg": {
+  "pdf-to-jpg": {
    "n": "PDF to JPG",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7629,7 +7716,7 @@
     }
    ]
   },
-  "pdf-workflow-to-png": {
+  "pdf-to-png": {
    "n": "PDF to PNG",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7658,7 +7745,7 @@
     }
    ]
   },
-  "pdf-workflow-odd-even": {
+  "extract-odd-or-even-pages": {
    "n": "Extract Odd or Even Pages",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7682,7 +7769,7 @@
     }
    ]
   },
-  "pdf-unlock": {
+  "unlock-pdf": {
    "n": "Unlock PDF",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage)",
    "f": [
@@ -7711,7 +7798,7 @@
    ],
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. Only the current password; output has no password or restrictions."
   },
-  "pdf-protect": {
+  "protect-pdf": {
    "n": "Protect PDF",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage)",
    "f": [
@@ -7783,7 +7870,7 @@
    ],
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. Checkbox labels are rendered lowercase (\"copy\", \"edit\", \"print\") with CSS capitalize. Error if no new open password."
   },
-  "pdf-change-password": {
+  "change-pdf-password": {
    "n": "Change PDF Password",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage)",
    "f": [
@@ -7855,7 +7942,7 @@
    ],
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. Same fields as Protect PDF. Checkbox labels lowercase with CSS capitalize."
   },
-  "pdf-restrict": {
+  "restrict-pdf-permissions": {
    "n": "Restrict PDF Permissions",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage)",
    "f": [
@@ -7918,7 +8005,7 @@
    ],
    "no": "One Panel (title = file name once chosen), options stacked below the source. Result: row \"Status\" → \"Your processed PDF is ready to download.\"; WorkSkeleton \"Processing the file\"; error ToolError with Retry. No preview of the PDF. No New open password; Owner password required; Allow checkboxes start unchecked. Labels lowercase with CSS capitalize."
   },
-  "pdf-workflow-n-up": {
+  "n-up-pdf": {
    "n": "N-up PDF (Pages per Sheet)",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -7979,7 +8066,7 @@
     }
    ]
   },
-  "pdf-workflow-booklet": {
+  "pdf-booklet-maker": {
    "n": "PDF Booklet Maker",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -8026,7 +8113,7 @@
     }
    ]
   },
-  "pdf-workflow-crop": {
+  "crop-pdf": {
    "n": "Crop PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -8093,7 +8180,7 @@
     }
    ]
   },
-  "pdf-workflow-resize": {
+  "resize-pdf-pages": {
    "n": "Resize PDF Pages",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -8149,7 +8236,7 @@
     }
    ]
   },
-  "pdf-workflow-margins": {
+  "add-margins-to-pdf": {
    "n": "Add Margins to PDF",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -8205,7 +8292,7 @@
     }
    ]
   },
-  "pdf-workflow-interleave": {
+  "merge-front-and-back-scans": {
    "n": "Merge Front & Back Scans",
    "src": "PDF_FIELDS (the page’s own setting list)",
    "f": [
@@ -8229,7 +8316,7 @@
     }
    ]
   },
-  "latex-compile": {
+  "latex-editor": {
    "n": "LaTeX Editor",
    "src": "read from src/features/text-files/latex-page.tsx (LatexPage)",
    "f": [
@@ -8591,7 +8678,7 @@
     }
    ]
   },
-  "format": {
+  "json-studio": {
    "n": "JSON Studio",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -8627,7 +8714,7 @@
     }
    ]
   },
-  "csv-analyze": {
+  "csv-analyzer": {
    "n": "CSV Analyzer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -8654,7 +8741,7 @@
     }
    ]
   },
-  "csv-clean": {
+  "csv-cleaner": {
    "n": "CSV Cleaner",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -8882,7 +8969,7 @@
     }
    ]
   },
-  "csv-duplicates": {
+  "duplicate-row-finder": {
    "n": "Duplicate Row Finder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -8934,7 +9021,7 @@
     }
    ]
   },
-  "csv-missing": {
+  "missing-value-analyzer": {
    "n": "Missing Value Analyzer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -8961,7 +9048,7 @@
     }
    ]
   },
-  "csv-split": {
+  "csv-column-splitter": {
    "n": "CSV Column Splitter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9040,7 +9127,7 @@
     }
    ]
   },
-  "csv-merge": {
+  "csv-column-merger": {
    "n": "CSV Column Merger",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9131,7 +9218,7 @@
     }
    ]
   },
-  "csv-sort-filter": {
+  "sort-and-filter-data": {
    "n": "Sort & Filter Data",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9308,7 +9395,7 @@
     }
    ]
   },
-  "csv": {
+  "json-to-csv": {
    "n": "JSON to CSV",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9330,7 +9417,7 @@
     }
    ]
   },
-  "validate": {
+  "json-validator": {
    "n": "JSON Validator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9352,7 +9439,7 @@
     }
    ]
   },
-  "tree": {
+  "json-viewer": {
    "n": "JSON Viewer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9387,7 +9474,7 @@
     }
    ]
   },
-  "schema": {
+  "json-schema-generator": {
    "n": "JSON Schema Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9416,7 +9503,7 @@
     }
    ]
   },
-  "compare": {
+  "json-diff": {
    "n": "JSON Diff",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9464,7 +9551,7 @@
    ],
    "two": 1
   },
-  "csv-from-tsv": {
+  "tsv-to-csv": {
    "n": "TSV to CSV",
    "src": "the page’s settings as its REST API takes them",
    "f": []
@@ -9489,7 +9576,7 @@
     }
    ]
   },
-  "csv-format": {
+  "csv-delimiter-converter": {
    "n": "CSV Delimiter Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9552,7 +9639,7 @@
     }
    ]
   },
-  "csv-validate": {
+  "csv-validator": {
    "n": "CSV Validator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9614,17 +9701,17 @@
     }
    ]
   },
-  "stats-summary": {
+  "statistics-calculator": {
    "n": "Statistics Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "stats-deviation": {
+  "standard-deviation": {
    "n": "Standard Deviation Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "stats-percentile": {
+  "percentile-calculator": {
    "n": "Percentile Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9700,7 +9787,7 @@
     }
    ]
   },
-  "minify": {
+  "json-minifier": {
    "n": "JSON Minifier",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9761,7 +9848,7 @@
     }
    ]
   },
-  "escape": {
+  "json-escape": {
    "n": "JSON Escape",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9783,7 +9870,7 @@
     }
    ]
   },
-  "unescape": {
+  "json-unescape": {
    "n": "JSON Unescape",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9805,7 +9892,7 @@
     }
    ]
   },
-  "json-query": {
+  "jsonpath-tester": {
    "n": "JSONPath Tester",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9817,7 +9904,7 @@
     }
    ]
   },
-  "typescript": {
+  "json-to-typescript": {
    "n": "JSON to TypeScript",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9845,7 +9932,7 @@
     }
    ]
   },
-  "csv-to-sql": {
+  "csv-to-sql-insert": {
    "n": "CSV to SQL INSERT",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9933,7 +10020,7 @@
     }
    ]
   },
-  "json-to-sql": {
+  "json-to-sql-insert": {
    "n": "JSON to SQL INSERT",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -9981,7 +10068,7 @@
     }
    ]
   },
-  "sample-generate": {
+  "mock-data-generator": {
    "n": "Mock Data Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10077,7 +10164,7 @@
     }
    ]
   },
-  "sample-mock-csv": {
+  "mock-csv-generator": {
    "n": "Mock CSV Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10120,7 +10207,7 @@
     }
    ]
   },
-  "db-diagram-edit": {
+  "db-diagram": {
    "n": "DB diagram",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10192,7 +10279,7 @@
     }
    ]
   },
-  "csv-table": {
+  "csv-viewer": {
    "n": "CSV",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10254,7 +10341,7 @@
     }
    ]
   },
-  "jq-run": {
+  "jq-playground": {
    "n": "jq playground",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10306,7 +10393,7 @@
     }
    ]
   },
-  "toml-format": {
+  "toml-formatter": {
    "n": "TOML",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10359,7 +10446,51 @@
     }
    ]
   },
-  "regex-test": {
+  "regex-tester": {
+   "n": "Regex Tester",
+   "src": "the page’s settings as its REST API takes them",
+   "f": [
+    {
+     "key": "pattern",
+     "l": "Pattern",
+     "k": "text"
+    },
+    {
+     "key": "literal",
+     "l": "Literal",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "deleteMatches",
+     "l": "Delete matches",
+     "k": "switch",
+     "i": false
+    },
+    {
+     "key": "flags",
+     "l": "Flags",
+     "k": "choice",
+     "i": "g",
+     "multi": 1,
+     "c": [
+      "g",
+      "i",
+      "m",
+      "s",
+      "u",
+      "y"
+     ],
+     "d": "g: Global: find every match, not just the first. i: Ignore case. m: Multiline: ^ and $ match at each line. s: Dot all: . also matches a line break. u: Unicode: \\p{…} classes and full code points. y: Sticky: match only from lastIndex."
+    },
+    {
+     "key": "replace",
+     "l": "Replace",
+     "k": "text",
+     "i": ""
+    }
+   ]
+  }, "find-and-replace": {
    "n": "Regex Tester",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10404,7 +10535,7 @@
     }
    ]
   },
-  "developer-patterns": {
+  "regex-patterns": {
    "n": "Regex Patterns",
    "src": "the page’s settings as its REST API takes them",
    "f": []
@@ -10457,7 +10588,7 @@
    ],
    "two": 1
   },
-  "jwt-decode": {
+  "jwt-decoder": {
    "n": "JWT Decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10504,7 +10635,7 @@
     }
    ]
   },
-  "b64-encode": {
+  "base64-encoder": {
    "n": "Base64 Encoder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10517,12 +10648,12 @@
     }
    ]
   },
-  "b64-decode": {
+  "base64-decoder": {
    "n": "Base64 Decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "url-encode": {
+  "url-encoder": {
    "n": "URL Encoder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10552,12 +10683,12 @@
     }
    ]
   },
-  "url-decode": {
+  "url-decoder": {
    "n": "URL Decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "html-encode": {
+  "html-encoder": {
    "n": "HTML Encoder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10595,17 +10726,17 @@
     }
    ]
   },
-  "html-decode": {
+  "html-decoder": {
    "n": "HTML Decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "hash-generate": {
+  "hash-generator": {
    "n": "Hash Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "id-uuid": {
+  "uuid-generator": {
    "n": "UUID Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10670,7 +10801,7 @@
     }
    ]
   },
-  "id-nanoid": {
+  "nano-id-generator": {
    "n": "Nano ID Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10712,7 +10843,7 @@
     }
    ]
   },
-  "timestamp-convert": {
+  "timestamp-converter": {
    "n": "Timestamp Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10724,7 +10855,7 @@
     }
    ]
   },
-  "sql-format": {
+  "sql-formatter": {
    "n": "SQL Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10809,7 +10940,7 @@
     }
    ]
   },
-  "sql-minify": {
+  "sql-minifier": {
    "n": "SQL Minifier",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10870,7 +11001,7 @@
     }
    ]
   },
-  "yaml-format": {
+  "yaml-formatter": {
    "n": "YAML Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10931,7 +11062,7 @@
     }
    ]
   },
-  "xml-format": {
+  "xml-formatter": {
    "n": "XML Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10992,7 +11123,7 @@
     }
    ]
   },
-  "xml-validate": {
+  "xml-validator": {
    "n": "XML Validator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11053,7 +11184,7 @@
     }
    ]
   },
-  "cron-build": {
+  "cron-expression-helper": {
    "n": "Cron Expression Helper",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11360,7 +11491,7 @@
     }
    ]
   },
-  "http-status-ref": {
+  "http-status-codes": {
    "n": "HTTP Status Codes",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11381,7 +11512,7 @@
     }
    ]
   },
-  "mime-ref": {
+  "mime-type-lookup": {
    "n": "MIME Type Lookup",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11404,7 +11535,7 @@
     }
    ]
   },
-  "ua-analyze": {
+  "user-agent-inspector": {
    "n": "User-Agent Inspector",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11418,7 +11549,7 @@
     }
    ]
   },
-  "developer-browser": {
+  "browser-info": {
    "n": "Browser Info",
    "src": "read from src/features/developer/developer-page.tsx (BrowserInfo; rows from src/features/developer/device-info.ts)",
    "f": [],
@@ -11434,7 +11565,7 @@
    ],
    "no": "One card titled 'Browser details' (Panel fill) holding a narrow label/value list. Rows: Browser, Engine, Operating system, Device, User agent, Language, Platform, Logical processors, Display, Available display, Viewport, Pixel ratio, Color depth, Time zone, Connection, Secure context, Cookies enabled, Touch points, Web Workers, WebAssembly, Web Crypto, Clipboard API, Camera / microphone API, Prefe"
   },
-  "developer-keyboard": {
+  "keyboard-inspector": {
    "n": "Keyboard Inspector",
    "src": "read from src/features/developer/developer-page.tsx (KeyboardInspector)",
    "f": [
@@ -11459,17 +11590,17 @@
    ],
    "no": "One card titled 'Keyboard event'. Bar with the capture input (w-64) and Clear on the right. Result rows: Key, Code, Location, Repeat, Shift, Control, Alt, Meta, Caps Lock. Empty text: 'Focus the key capture field to see the key and its modifiers.' Below, a bordered section 'DevTools shortcuts' with a static label/value list (SHORTCUTS, mod key shown per platform). No publish, so Save/Share stay of"
   },
-  "developer-hex-encode": {
+  "hex-encoder": {
    "n": "Hex Encoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-hex-decode": {
+  "hex-decoder": {
    "n": "Hex Decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-binary": {
+  "text-to-binary": {
    "n": "Text ⇄ Binary",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11486,7 +11617,7 @@
     }
    ]
   },
-  "developer-ascii": {
+  "text-to-ascii": {
    "n": "Text ⇄ ASCII Codes",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11503,7 +11634,7 @@
     }
    ]
   },
-  "developer-octal": {
+  "text-to-octal": {
    "n": "Text ⇄ Octal",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11520,7 +11651,7 @@
     }
    ]
   },
-  "developer-unicode-escape": {
+  "unicode-escape-converter": {
    "n": "Unicode Escape Converter",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11537,7 +11668,7 @@
     }
    ]
   },
-  "developer-code-points": {
+  "text-to-code-points": {
    "n": "Text ⇄ Unicode Code Points",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11554,7 +11685,7 @@
     }
    ]
   },
-  "developer-base32": {
+  "base32": {
    "n": "Base32 Encode / Decode",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11571,12 +11702,12 @@
     }
    ]
   },
-  "developer-rot13": {
+  "rot13": {
    "n": "ROT13",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-morse": {
+  "morse-code-translator": {
    "n": "Morse Code Translator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11593,17 +11724,17 @@
     }
    ]
   },
-  "uni-inspect": {
+  "unicode-inspector": {
    "n": "Unicode Character Inspector",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-parse": {
+  "url-parser": {
    "n": "URL Parser",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "social-url-cleaner": {
+  "url-cleaner": {
    "n": "URL Cleaner",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11629,22 +11760,22 @@
     }
    ]
   },
-  "developer-clean-utm": {
+  "utm-cleaner": {
    "n": "UTM Cleaner",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-query-build": {
+  "query-string-builder": {
    "n": "Query String Builder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-query-parse": {
+  "query-string-parser": {
    "n": "Query String Parser",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "social-utm": {
+  "utm-link-builder": {
    "n": "UTM Link Builder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11689,7 +11820,7 @@
     }
    ]
   },
-  "api-request": {
+  "http-client": {
    "n": "HTTP Client",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11773,7 +11904,7 @@
     }
    ]
   },
-  "curl-convert": {
+  "curl-converter": {
    "n": "cURL Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11810,7 +11941,7 @@
     }
    ]
   },
-  "developer-generate": {
+  "curl-generator": {
    "n": "cURL Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11846,7 +11977,7 @@
     }
    ]
   },
-  "developer-fetch": {
+  "fetch-code-generator": {
    "n": "fetch() Code Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11882,7 +12013,7 @@
     }
    ]
   },
-  "developer-axios": {
+  "axios-code-generator": {
    "n": "Axios Code Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11918,7 +12049,7 @@
     }
    ]
   },
-  "developer-httpie": {
+  "httpie-command-generator": {
    "n": "HTTPie Command Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -11954,17 +12085,17 @@
     }
    ]
   },
-  "developer-reference": {
+  "http-headers-reference": {
    "n": "HTTP Headers Reference",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-git-reference": {
+  "git-command-reference": {
    "n": "Git Command Reference",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "ascii-ref": {
+  "ascii-table": {
    "n": "ASCII Table",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -11983,7 +12114,7 @@
     }
    ]
   },
-  "gitignore-generate": {
+  "gitignore-generator": {
    "n": "Gitignore Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12002,7 +12133,7 @@
     }
    ]
   },
-  "developer-conventional-commit": {
+  "conventional-commit": {
    "n": "Conventional Commit Builder",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12043,7 +12174,7 @@
     }
    ]
   },
-  "git-branch-name": {
+  "git-branch-name-generator": {
    "n": "Git Branch Name Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12082,7 +12213,7 @@
     }
    ]
   },
-  "semver-check": {
+  "semver-calculator": {
    "n": "SemVer Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12122,7 +12253,7 @@
     }
    ]
   },
-  "developer-github-url": {
+  "github-url-parser": {
    "n": "GitHub URL Parser",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12135,7 +12266,7 @@
     }
    ]
   },
-  "developer-insert": {
+  "sql-insert-generator": {
    "n": "SQL INSERT Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12192,7 +12323,7 @@
     }
    ]
   },
-  "developer-in-clause": {
+  "sql-in-clause-generator": {
    "n": "SQL IN Clause Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12246,7 +12377,7 @@
     }
    ]
   },
-  "developer-mock-json": {
+  "mock-json-generator": {
    "n": "Mock JSON Generator",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12270,7 +12401,7 @@
     }
    ]
   },
-  "html-format": {
+  "html-formatter": {
    "n": "HTML Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12318,7 +12449,7 @@
     }
    ]
   },
-  "html-minify": {
+  "html-minifier": {
    "n": "HTML Minifier",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12359,7 +12490,7 @@
     }
    ]
   },
-  "css-format": {
+  "css-formatter": {
    "n": "CSS Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12407,7 +12538,7 @@
     }
    ]
   },
-  "css-minify": {
+  "css-minifier": {
    "n": "CSS Minifier",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12448,7 +12579,7 @@
     }
    ]
   },
-  "web-live": {
+  "html-css-js-playground": {
    "n": "HTML / CSS / JS Playground",
    "src": "read from src/features/utilities/components/playground.tsx (LiveEditor + Preview)",
    "f": [
@@ -12496,7 +12627,7 @@
    ],
    "no": "SPLIT layout: left TextPane editor with file Chips in its header; right Panel 'Preview' = sandboxed iframe (allow-scripts allow-modals allow-forms) filling the panel, plus a Console section below (max-h-44; header 'Console' + line count; lines coloured by level; keeps last 200; empty text 'console.log output and errors appear here'). Empty preview state: 'Your page will run here'. Save/Share keep "
   },
-  "web-run-js": {
+  "javascript-playground": {
    "n": "JavaScript Playground",
    "src": "read from src/features/utilities/components/javascript-run-page.tsx",
    "f": [
@@ -12566,7 +12697,7 @@
     }
    ]
   },
-  "developer-split": {
+  "regex-splitter": {
    "n": "Regex Splitter",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12586,7 +12717,7 @@
     }
    ]
   },
-  "developer-extract": {
+  "regex-match-extractor": {
    "n": "Regex Match Extractor",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12613,7 +12744,7 @@
     }
    ]
   },
-  "jwt-sign": {
+  "jwt-generator": {
    "n": "JWT Generator / Signer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12674,12 +12805,12 @@
     }
    ]
   },
-  "ip-cidr": {
+  "subnet-calculator": {
    "n": "Subnet / CIDR Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-split-subnet": {
+  "subnet-splitter": {
    "n": "Subnet Splitter",
    "src": "developer fieldsFor (the page’s own setting list)",
    "f": [
@@ -12694,17 +12825,17 @@
     }
    ]
   },
-  "developer-range-to-cidr": {
+  "ip-range-to-cidr": {
    "n": "IP Range to CIDR",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "developer-convert": {
+  "ip-address-converter": {
    "n": "IP Address Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "chmod-calc": {
+  "chmod-calculator": {
    "n": "chmod Calculator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -12744,7 +12875,7 @@
     }
    ]
   },
-  "design-code-image": {
+  "code-to-image": {
    "n": "Code to Image",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -12793,67 +12924,67 @@
     }
    ]
   },
-  "text-camel-case": {
+  "camel-case": {
    "n": "camelCase",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-pascal-case": {
+  "pascal-case": {
    "n": "PascalCase",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-snake-case": {
+  "snake-case": {
    "n": "snake_case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-kebab-case": {
+  "kebab-case": {
    "n": "kebab-case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-slug": {
+  "slug-generator": {
    "n": "Slug Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-whitespace": {
+  "whitespace-visualizer": {
    "n": "Whitespace Visualizer",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-constant-case": {
+  "constant-case": {
    "n": "CONSTANT_CASE",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-dot-case": {
+  "dot-case": {
    "n": "dot.case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-path-case": {
+  "path-case": {
    "n": "path/case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-lowercase": {
+  "lowercase": {
    "n": "lowercase",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-uppercase": {
+  "uppercase": {
    "n": "UPPERCASE",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-title-case": {
+  "title-case": {
    "n": "Title Case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-sentence-case": {
+  "sentence-case": {
    "n": "Sentence case",
    "src": "the page’s settings as its REST API takes them",
    "f": []
@@ -12885,7 +13016,7 @@
     }
    ]
   },
-  "design-contrast": {
+  "contrast-checker": {
    "n": "Contrast Checker",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -12925,7 +13056,7 @@
     }
    ]
   },
-  "design-clamp": {
+  "css-clamp-generator": {
    "n": "CSS clamp() Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -12976,7 +13107,7 @@
     }
    ]
   },
-  "file-hex": {
+  "hex-viewer": {
    "n": "Hex Viewer",
    "src": "read from src/features/files/files-page.tsx + src/features/files/hex-viewer.tsx (input: src/features/files/file-input.tsx)",
    "f": [
@@ -13049,7 +13180,7 @@
    ],
    "no": "EVEN_SPLIT: left Panel 'Source file' (title becomes file name when chosen) with Import + Remove; right Panel 'Hex and ASCII' with two stacked Bars (search; offset nav), a 'Bytes a–b of N · Match at 0x..' line, a monospace hex+ASCII dump of one 256-byte page, then an 'Inspect 0x<offset>' block listing Uint8, Int8, Uint16 / Int16, Uint32 / Int32, Float32, Float64 at the offset. NoMatches 'No more ma"
   },
-  "css-unit-convert": {
+  "px-to-rem": {
    "n": "px ⇄ rem / em Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13114,7 +13245,7 @@
     }
    ]
   },
-  "design-grid": {
+  "8px-grid-calculator": {
    "n": "8px Grid Calculator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -13147,7 +13278,7 @@
     }
    ]
   },
-  "design-golden-ratio": {
+  "golden-ratio-calculator": {
    "n": "Golden Ratio Calculator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -13171,7 +13302,7 @@
     }
    ]
   },
-  "number-base-convert": {
+  "number-base-converter": {
    "n": "Number Base Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13219,7 +13350,7 @@
     }
    ]
   },
-  "random-string": {
+  "random-string-generator": {
    "n": "Random String Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13246,7 +13377,7 @@
     }
    ]
   },
-  "random-key": {
+  "secret-key-generator": {
    "n": "Secret Key Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13279,7 +13410,7 @@
     }
    ]
   },
-  "hash-file": {
+  "file-checksum": {
    "n": "File Hash / Checksum",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage task hash-file)",
    "f": [
@@ -13330,7 +13461,7 @@
    ],
    "no": "EVEN_SPLIT: left 'Source file' panel (drop zone, title becomes file name), right 'Result' panel. Result rows: <algorithm> digest, plus 'Verification' = 'Digest matches' / 'Digest does not match' when an expected digest is entered. WorkSkeleton kind hash 'Processing the file'. Empty: 'The result will appear here' / 'File ready'."
   },
-  "totp-code": {
+  "totp-generator": {
    "n": "2FA Code Generator (TOTP)",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13389,7 +13520,7 @@
     }
    ]
   },
-  "keys-generate": {
+  "key-pair-generator": {
    "n": "Key Pair Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13408,7 +13539,7 @@
     }
    ]
   },
-  "ssh-generate": {
+  "ssh-key-generator": {
    "n": "SSH Key Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13450,7 +13581,7 @@
     }
    ]
   },
-  "rsa-generate": {
+  "rsa-key-generator": {
    "n": "RSA Key Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13474,7 +13605,7 @@
     }
    ]
   },
-  "social-open-graph": {
+  "open-graph-image": {
    "n": "Open Graph Image (1200×630)",
    "src": "read from src/features/social/social-image-page.tsx (slug open-graph; defaults in src/features/social/image.ts imageDefaults)",
    "f": [
@@ -13691,7 +13822,7 @@
    ],
    "no": "FILE_WORKSPACE, one Panel 'Preview' filling the page. Canvas preview at 1200 × 630 with a '1200 × 630 px' caption; no preset picker and no 'Show safe areas' toggle for open-graph (preset has no safe/avatar guides). Below: photo strip (name, W × H, buttons), background-removal progress (on-device AI model), the three text fields, then two collapsible <details> cards 'Typography' and 'Background' si"
   },
-  "env-check": {
+  "env-files": {
    "n": ".env files",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13738,7 +13869,7 @@
     }
    ]
   },
-  "uni-lookup": {
+  "unicode-lookup": {
    "n": "Unicode",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13770,7 +13901,7 @@
     }
    ]
   },
-  "har-view": {
+  "har-viewer": {
    "n": "HAR viewer",
    "src": "read from src/features/network/components/har-viewer.tsx",
    "f": [
@@ -13804,7 +13935,7 @@
    ],
    "no": "One Card 'HAR requests' with a Bar (filter left; Import, Copy, Download right) and a scrolling request table. Columns: method (7ch), status (5ch), URL (flex, truncated), waterfall bar (hidden on phones, 20%), duration in ms (8ch); on phones 4 columns. Expanded row shows full URL and 'Starts X ms into the capture · Duration Y ms'. Footer: 'a–b of N requests' + paging. NoMatches: 'No requests match'"
   },
-  "ws-test": {
+  "websocket-tester": {
    "n": "WebSocket tester",
    "src": "read from src/features/network/components/websocket.tsx",
    "f": [
@@ -13852,7 +13983,7 @@
     }
    ]
   },
-  "cors-check": {
+  "cors-checker": {
    "n": "CORS checker",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -13932,17 +14063,17 @@
     }
    ]
   },
-  "ip-analyze": {
+  "ip-tools": {
    "n": "IP tools",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "headers-parse": {
+  "http-headers": {
    "n": "HTTP headers",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "stun-check": {
+  "stun-turn-tester": {
    "n": "STUN / TURN",
    "src": "read from src/features/network/components/stun-turn.tsx (Stun)",
    "f": [
@@ -13968,12 +14099,12 @@
    ],
    "no": "One Card 'STUN checker'. Results: when several servers, a 'Servers' group band ('X of N up') with selectable rows (status dot, URL, first public IP hidden on phones, response-time bar, ms); then a Verdict banner (answers / didn't answer + public address) and an 'ICE candidates' list (type badge host/srflx/relay, ip:port, protocol). Runs WebRTC in the browser. WorkSkeleton kind stun. Empty title 'W"
   },
-  "rss-analyze": {
+  "rss-feed-viewer": {
    "n": "RSS",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "ssl-check": {
+  "ssl-tls-checker": {
    "n": "SSL/TLS checker",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14008,7 +14139,7 @@
     }
    ]
   },
-  "og-preview": {
+  "link-preview": {
    "n": "Link preview (Open Graph)",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14021,7 +14152,7 @@
     }
    ]
   },
-  "html-head-generate": {
+  "html-head-generator": {
    "n": "HTML head generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14118,7 +14249,7 @@
     }
    ]
   },
-  "robots-check": {
+  "robots-txt-checker": {
    "n": "robots.txt & sitemap checker",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14171,7 +14302,7 @@
     }
    ]
   },
-  "web-playground": {
+  "code-playground": {
    "n": "Code Playground",
    "src": "read from src/features/utilities/components/playground.tsx (SinglePage + Preview)",
    "f": [
@@ -14206,7 +14337,7 @@
    ],
    "no": "Same as web-live but a single editor without file chips. SPLIT: editor | Preview panel (sandboxed iframe + Console section below). Empty: 'Your page will run here'. Save/Share keep the page."
   },
-  "js-format": {
+  "javascript-formatter": {
    "n": "JavaScript",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14254,7 +14385,7 @@
     }
    ]
   },
-  "msgpack-decode": {
+  "msgpack-cbor-protobuf": {
    "n": "MessagePack, CBOR & Protobuf",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14272,12 +14403,12 @@
     }
    ]
   },
-  "docker-to-compose": {
+  "docker-run-to-compose": {
    "n": "Docker run ↔ Compose",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "graphql-format": {
+  "graphql-formatter": {
    "n": "GraphQL",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14333,7 +14464,7 @@
     }
    ]
   },
-  "content-type-ref": {
+  "content-types": {
    "n": "Content types",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14363,7 +14494,7 @@
     }
    ]
   },
-  "mail-read": {
+  "email-reader": {
    "n": "Email reader",
    "src": "read from src/features/email/components/email-reader-page.tsx",
    "f": [
@@ -14424,22 +14555,22 @@
    ],
    "no": "SPLIT: left Panel 'Message' = drop zone, then file name · format, a 2-column dl (Subject, From, To, Cc, Date), and an 'Attachments' list with a Download button per attachment (or 'This message has no downloadable attachments.'). Right Panel 'Content' (flush) shows <pre> text/headers or a sandboxed iframe for HTML with note 'Formatting preview · images and links are disabled'. Parsing runs in a wor"
   },
-  "mail-analyze": {
+  "email-header-analyzer": {
    "n": "Email header analyzer",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "temp-email-check": {
+  "temp-email-checker": {
    "n": "Temp email checker",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "free-email-check": {
+  "free-email-checker": {
    "n": "Free email checker",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "spam-check": {
+  "spam-words": {
    "n": "Spam words",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14453,12 +14584,12 @@
     }
    ]
   },
-  "md-preview": {
+  "markdown-editor": {
    "n": "Markdown Editor",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-clean": {
+  "text-cleaner": {
    "n": "Text Cleaner",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14481,7 +14612,7 @@
     }
    ]
   },
-  "text-analyze": {
+  "text-analyzer": {
    "n": "Text Analyzer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14505,7 +14636,7 @@
     }
    ]
   },
-  "text-meaning-group": {
+  "group-lines-by-meaning": {
    "n": "Group Lines by Meaning",
    "src": "read from src/features/utilities/components/meaning-text.tsx",
    "f": [
@@ -14545,7 +14676,7 @@
    ],
    "no": "SPLIT: TextPane 'Text' with Closeness + run button in header | Panel 'Groups' listing result cards with optional summary. WorkSkeleton shows model download progress ('Downloading the search model' / 'Getting the search model ready') then 'Grouping the lines by meaning'. On-device model; no REST API."
   },
-  "text-meaning-similar": {
+  "find-similar-lines": {
    "n": "Find Similar Lines",
    "src": "read from src/features/utilities/components/meaning-text.tsx",
    "f": [
@@ -14585,7 +14716,7 @@
    ],
    "no": "SPLIT: editor | Panel 'Similar lines' (pairs, closest first). NoMatches 'No similar lines' suggesting Closeness Loose. On-device search model."
   },
-  "text-meaning-phrases": {
+  "key-phrase-extractor": {
    "n": "Key Phrase Extractor",
    "src": "read from src/features/utilities/components/meaning-text.tsx",
    "f": [
@@ -14625,7 +14756,7 @@
    ],
    "no": "SPLIT: editor | Panel 'Key phrases'. NoMatches 'No phrases found'. On-device search model."
   },
-  "text-translate": {
+  "translator": {
    "n": "Translator",
    "src": "read from src/features/utilities/components/translate-text.tsx",
    "f": [
@@ -14752,17 +14883,17 @@
    ],
    "no": "SPLIT: TextPane 'Text' with From/To/Engine + Translate in header | Panel 'Translation' (summary line + one card labelled with the target language). WorkSkeleton shows model download progress. On-device (browser Translator API or M2M100 model). Language count 36 is a grep estimate of LANGUAGES keys; verify."
   },
-  "text-word-count": {
+  "word-counter": {
    "n": "Word Counter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-character-count": {
+  "character-counter": {
    "n": "Character Counter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-reading-time": {
+  "reading-time": {
    "n": "Reading Time",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14786,12 +14917,12 @@
     }
    ]
   },
-  "text-duplicate-lines": {
+  "remove-duplicate-lines": {
    "n": "Remove Duplicate Lines",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-sort-lines": {
+  "sort-lines": {
    "n": "Sort Lines",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14822,37 +14953,37 @@
     }
    ]
   },
-  "text-reverse-lines": {
+  "reverse-lines": {
    "n": "Reverse Lines",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-empty-lines": {
+  "remove-empty-lines": {
    "n": "Remove Empty Lines",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-urls": {
+  "extract-urls": {
    "n": "Extract URLs",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-emails": {
+  "extract-emails": {
    "n": "Extract Emails",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-hashtags": {
+  "extract-hashtags": {
    "n": "Extract Hashtags",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-mentions": {
+  "extract-mentions": {
    "n": "Extract Mentions",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-case": {
+  "case-converter": {
    "n": "Case Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14880,7 +15011,7 @@
     }
    ]
   },
-  "lorem-generate": {
+  "lorem-ipsum": {
    "n": "Lorem Ipsum",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -14952,42 +15083,42 @@
     }
    ]
   },
-  "text-add-line-numbers": {
+  "line-numbers": {
    "n": "Line Numbers",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-to-html": {
+  "markdown-to-html": {
    "n": "Markdown to HTML",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-from-html": {
+  "html-to-markdown": {
    "n": "HTML to Markdown",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-toc": {
+  "markdown-toc-generator": {
    "n": "Markdown TOC Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-links": {
+  "markdown-link-extractor": {
    "n": "Markdown Link Extractor",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-format": {
+  "markdown-formatter": {
    "n": "Markdown Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-duplicate-words": {
+  "duplicate-word-finder": {
    "n": "Duplicate Word Finder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-repeated-phrases": {
+  "repeated-phrase-finder": {
    "n": "Repeated Phrase Finder",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15002,7 +15133,7 @@
     }
    ]
   },
-  "text-shuffle-lines": {
+  "shuffle-lines": {
    "n": "Shuffle Lines",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15023,52 +15154,52 @@
     }
    ]
   },
-  "text-trim-whitespace": {
+  "trim-whitespace": {
    "n": "Trim Whitespace",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extra-spaces": {
+  "remove-extra-spaces": {
    "n": "Remove Extra Spaces",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-strip-tags": {
+  "strip-html-tags": {
    "n": "Strip HTML Tags",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-straight-quotes": {
+  "smart-quotes-to-straight": {
    "n": "Smart Quotes to Straight",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-numbers": {
+  "extract-numbers": {
    "n": "Extract Numbers",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-extract-phones": {
+  "extract-phone-numbers": {
    "n": "Extract Phone Numbers",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-sentence-count": {
+  "sentence-counter": {
    "n": "Sentence Counter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-paragraph-count": {
+  "paragraph-counter": {
    "n": "Paragraph Counter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "text-line-count": {
+  "line-counter": {
    "n": "Line Counter",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "md-compare": {
+  "markdown-diff": {
    "n": "Markdown Diff",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15116,7 +15247,7 @@
    ],
    "two": 1
   },
-  "fancy-generate": {
+  "fancy-text-generator": {
    "n": "Fancy Text Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15146,7 +15277,7 @@
     }
    ]
   },
-  "fancy-decode": {
+  "fancy-text-to-plain-text": {
    "n": "Fancy Text to Plain Text",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15160,7 +15291,7 @@
     }
    ]
   },
-  "redact-text": {
+  "text-redactor": {
    "n": "Text Redactor",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15210,7 +15341,7 @@
     }
    ]
   },
-  "aes-encrypt": {
+  "encrypt-text": {
    "n": "Encrypt Text",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15248,7 +15379,7 @@
     }
    ]
   },
-  "aes-decrypt": {
+  "decrypt-text": {
    "n": "Decrypt Text",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15280,7 +15411,7 @@
     }
    ]
   },
-  "emoji-browse": {
+  "emoji": {
    "n": "Emoji",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15326,7 +15457,7 @@
     }
    ]
   },
-  "leet-encode": {
+  "leet-text": {
    "n": "Leet text",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15351,7 +15482,7 @@
     }
    ]
   },
-  "art-generate": {
+  "text-art": {
    "n": "Text art",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15378,7 +15509,7 @@
     }
    ]
   },
-  "token-count": {
+  "token-counter": {
    "n": "Token counter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15408,7 +15539,7 @@
     }
    ]
   },
-  "color-palette": {
+  "palette-generator": {
    "n": "Palette Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -15437,7 +15568,7 @@
     }
    ]
   },
-  "design-gradient": {
+  "gradient-generator": {
    "n": "Gradient Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15512,7 +15643,7 @@
     }
    ]
   },
-  "design-shadow": {
+  "shadow-generator": {
    "n": "Shadow Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15590,7 +15721,7 @@
     }
    ]
   },
-  "design-border-radius": {
+  "border-radius": {
    "n": "Border Radius",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15650,7 +15781,7 @@
     }
    ]
   },
-  "design-type-scale": {
+  "type-scale": {
    "n": "Type Scale",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15699,7 +15830,7 @@
     }
    ]
   },
-  "design-font-pairing": {
+  "font-pairing": {
    "n": "Font Pairing",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15773,7 +15904,7 @@
     }
    ]
   },
-  "design-font-preview": {
+  "font-preview": {
    "n": "Font Preview",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -15809,7 +15940,7 @@
     }
    ]
   },
-  "svg-preview": {
+  "svg-viewer": {
    "n": "SVG Viewer",
    "src": "read from src/features/utilities/components/svg-optimizer.tsx (Preview)",
    "f": [
@@ -15877,7 +16008,7 @@
    ],
    "no": "SPLIT layout: left text pane \"Your SVG\", right panel \"Preview\" showing the drawing on the chosen background plus rows Width, Height, viewBox, Elements, Size. SVG text is shared with svg-optimize (same preference). Live. Invalid → \"This isn’t valid SVG: …\"."
   },
-  "svg-optimize": {
+  "svg-optimizer": {
    "n": "SVG Optimizer",
    "src": "read from src/features/utilities/components/svg-optimizer.tsx (Optimize)",
    "f": [
@@ -16030,7 +16161,7 @@
    ],
    "no": "SPLIT layout: left \"Your SVG\" text pane with settings; right panel \"Optimized\": drawing (176px tall, before/after) with a pixel-comparison line (\"Renders exactly the same as before\" etc.), a size bar \"X of Y · −N%\", section \"Where the bytes went\" (bar per removed category), section \"Markup\" (highlighted XML). Live. Options remembered."
   },
-  "design-svg-inspector": {
+  "svg-inspector": {
    "n": "SVG Inspector",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16043,7 +16174,7 @@
     }
    ]
   },
-  "design-spacing": {
+  "spacing-calculator": {
    "n": "Spacing Calculator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16096,7 +16227,7 @@
     }
    ]
   },
-  "design-text-shadow": {
+  "text-shadow-generator": {
    "n": "Text Shadow Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16189,7 +16320,7 @@
     }
    ]
   },
-  "design-glassmorphism": {
+  "glassmorphism-generator": {
    "n": "Glassmorphism Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16252,7 +16383,7 @@
     }
    ]
   },
-  "design-neumorphism": {
+  "neumorphism-generator": {
    "n": "Neumorphism Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16314,7 +16445,7 @@
     }
    ]
   },
-  "design-neo-brutalism": {
+  "neo-brutalism-generator": {
    "n": "Neo-Brutalism Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16368,7 +16499,7 @@
     }
    ]
   },
-  "design-button": {
+  "css-button-generator": {
    "n": "CSS Button Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16435,7 +16566,7 @@
     }
    ]
   },
-  "design-blob": {
+  "css-blob-generator": {
    "n": "CSS Blob Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16520,7 +16651,7 @@
     }
    ]
   },
-  "design-css-noise": {
+  "css-noise-generator": {
    "n": "CSS Noise Generator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16560,7 +16691,7 @@
     }
    ]
   },
-  "design-responsive-font": {
+  "responsive-font-calculator": {
    "n": "Responsive Font Calculator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16627,7 +16758,7 @@
     }
    ]
   },
-  "design-aspect-ratio": {
+  "aspect-ratio-calculator": {
    "n": "Aspect Ratio Calculator",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16671,7 +16802,7 @@
     }
    ]
   },
-  "design-dpi": {
+  "dpi-and-print-size": {
    "n": "DPI & Print Size",
    "src": "DESIGN_SPECS (the page’s own setting list)",
    "f": [
@@ -16745,7 +16876,7 @@
     }
    ]
   },
-  "mermaid-render": {
+  "mermaid-renderer": {
    "n": "Mermaid renderer",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -16787,7 +16918,7 @@
     }
    ]
   },
-  "inspect-file": {
+  "file-inspector": {
    "n": "File Inspector",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage task inspect-file)",
    "f": [
@@ -16814,7 +16945,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source file' | 'Result'. Result rows: Name, File signature, Detected MIME type, Reported MIME type, Size, Last modified, First 256 bytes (hex). Empty: 'The result will appear here' / 'File ready'."
   },
-  "zip-extract": {
+  "zip-extractor": {
    "n": "ZIP Extractor",
    "src": "read from src/features/files/files-page.tsx (input: file-input.tsx; reader: zip-reader.ts)",
    "f": [
@@ -16867,7 +16998,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source file' | Panel 'Archive contents'. Opens automatically on choose (no run button). Summary 'N files · size · packed compressed'. Each entry row: checkbox, name, 'size · packed compressed · Stored/Deflate/Method N' (or 'Folder'; ' · Extraction unavailable'), Extract button. Extract saves immediately and shows 'Downloaded <name> · use Download to save it again'. NoMatches 'No match"
   },
-  "zip-create": {
+  "zip-creator": {
    "n": "ZIP Creator",
    "src": "read from src/features/files/files-page.tsx + file-settings.tsx",
    "f": [
@@ -16926,7 +17057,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source files' list (path + size + Remove per row; count header) | Panel 'Result' with settings in header. Rows preview archive paths before and after creation ('path · size'). Summary '<name>.zip · N files · size'."
   },
-  "file-type": {
+  "file-type-detector": {
    "n": "File Type Detector",
    "src": "read from src/features/files/files-page.tsx",
    "f": [
@@ -16952,7 +17083,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source file' | 'Result'. Runs on choose (no run button). Summary = signature; rows: Detected MIME type, Browser-reported MIME type, File size. Empty text mentions the count of known file types (FILE_TYPE_COUNT)."
   },
-  "file-sizes": {
+  "file-size-analyzer": {
    "n": "File Size Analyzer",
    "src": "read from src/features/files/files-page.tsx",
    "f": [
@@ -16993,7 +17124,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source files' list | 'Result'. Runs automatically. Summary 'N files · total'; rows = folder groups ('name/' or 'Top-level files') then every file sorted by size desc ('path: size')."
   },
-  "file-rename": {
+  "batch-rename": {
    "n": "Batch Rename",
    "src": "read from src/features/files/files-page.tsx + file-settings.tsx (defaults RENAME_DEFAULTS in file-operations.ts)",
    "f": [
@@ -17098,7 +17229,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source files' | Panel 'Rename preview' (live preview rows 'new name' over 'old path · size' as settings change; path errors shown as ToolError). Empty title 'Renamed files will appear here'."
   },
-  "file-duplicates": {
+  "duplicate-file-finder": {
    "n": "Duplicate File Finder",
    "src": "read from src/features/files/files-page.tsx",
    "f": [
@@ -17172,7 +17303,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source files' shows two drop zones side by side (auto-fit grid) plus the chosen-file list | 'Result'. Runs automatically once both are chosen. Summary 'Files are identical' / 'Files differ'; rows: each file path + size, and 'First difference: Offset n (0x..)'. Empty: 'Choose the second file to compare.' when one is chosen. No folder picker."
   },
-  "file-folder": {
+  "folder-overview": {
    "n": "Folder Overview",
    "src": "read from src/features/files/files-page.tsx",
    "f": [
@@ -17213,7 +17344,7 @@
    ],
    "no": "EVEN_SPLIT. Runs automatically. Summary 'N files · total'; rows grouped by file type (summarizeFiles 'type')."
   },
-  "zip-browse": {
+  "archive-browser": {
    "n": "Archive Browser",
    "src": "read from src/features/files/files-page.tsx (reader: zip-reader.ts)",
    "f": [
@@ -17247,7 +17378,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source file' | Panel 'Archive contents'. Opens on choose. Summary 'N files · size · packed compressed'; entry rows: name, 'size · packed compressed · Stored/Deflate/Method N' or 'Folder'. No checkboxes or Extract buttons."
   },
-  "aes-file-encrypt": {
+  "encrypt-file": {
    "n": "Encrypt File",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage task aes-file-encrypt)",
    "f": [
@@ -17283,7 +17414,7 @@
    ],
    "no": "EVEN_SPLIT: 'Source file' (file, then password box and Apply bar) | 'Result' (Status 'Encrypted using AES-256-GCM'). No Copy (result is a file). Password is never saved or shared."
   },
-  "aes-file-decrypt": {
+  "decrypt-file": {
    "n": "Decrypt File",
    "src": "read from src/features/security/components/local-file-page.tsx (LocalFilePage task aes-file-decrypt)",
    "f": [
@@ -17319,7 +17450,7 @@
    ],
    "no": "Same layout as aes-file-encrypt. Result Status 'Decryption and authentication succeeded'."
   },
-  "utility-scientific": {
+  "scientific-calculator": {
    "n": "Scientific Calculator Pro",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17360,7 +17491,7 @@
     }
    ]
   },
-  "utility-measure": {
+  "unit-converter": {
    "n": "Unit Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17427,7 +17558,7 @@
     }
    ]
   },
-  "utility-length": {
+  "length-converter": {
    "n": "Length Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17478,7 +17609,7 @@
     }
    ]
   },
-  "utility-weight": {
+  "weight-converter": {
    "n": "Weight Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17527,7 +17658,7 @@
     }
    ]
   },
-  "utility-temperature": {
+  "temperature-converter": {
    "n": "Temperature Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17566,7 +17697,7 @@
     }
    ]
   },
-  "utility-speed": {
+  "speed-converter": {
    "n": "Speed Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17609,7 +17740,7 @@
     }
    ]
   },
-  "utility-area": {
+  "area-converter": {
    "n": "Area Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17660,7 +17791,7 @@
     }
    ]
   },
-  "utility-volume": {
+  "volume-converter": {
    "n": "Volume Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17713,7 +17844,7 @@
     }
    ]
   },
-  "unit-data": {
+  "bytes-converter": {
    "n": "Bytes Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -17758,7 +17889,7 @@
     }
    ]
   },
-  "utility-percentage": {
+  "percentage-calculator": {
    "n": "Percentage Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17792,7 +17923,7 @@
     }
    ]
   },
-  "utility-percent-change": {
+  "percentage-change": {
    "n": "Percentage Change",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17814,7 +17945,7 @@
     }
    ]
   },
-  "utility-ratio": {
+  "ratio-calculator": {
    "n": "Ratio Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17844,7 +17975,7 @@
     }
    ]
   },
-  "utility-compound": {
+  "compound-interest": {
    "n": "Compound Interest",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17897,7 +18028,7 @@
     }
    ]
   },
-  "utility-cagr": {
+  "cagr-calculator": {
    "n": "CAGR Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17928,7 +18059,7 @@
     }
    ]
   },
-  "utility-loan": {
+  "loan-calculator": {
    "n": "Loan Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17959,7 +18090,7 @@
     }
    ]
   },
-  "utility-emi": {
+  "emi-calculator": {
    "n": "EMI Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -17990,7 +18121,7 @@
     }
    ]
   },
-  "utility-discount": {
+  "discount-calculator": {
    "n": "Discount Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18022,7 +18153,7 @@
     }
    ]
   },
-  "utility-tip": {
+  "tip-calculator": {
    "n": "Tip Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18054,7 +18185,7 @@
     }
    ]
   },
-  "utility-time-calculator": {
+  "time-calculator": {
    "n": "Time Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18084,7 +18215,7 @@
     }
    ]
   },
-  "timestamp-diff": {
+  "date-difference": {
    "n": "Date Difference",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -18120,7 +18251,7 @@
     }
    ]
   },
-  "unit-timezone": {
+  "time-zone-converter": {
    "n": "Time Zone Converter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -18159,7 +18290,7 @@
     }
    ]
   },
-  "utility-resolution": {
+  "resolution-calculator": {
    "n": "Resolution Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18192,7 +18323,7 @@
     }
    ]
   },
-  "utility-simple-interest": {
+  "simple-interest": {
    "n": "Simple Interest",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18224,7 +18355,7 @@
     }
    ]
   },
-  "utility-sip": {
+  "sip-calculator": {
    "n": "SIP Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18266,7 +18397,7 @@
     }
    ]
   },
-  "utility-inflation": {
+  "inflation-calculator": {
    "n": "Inflation Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18299,7 +18430,7 @@
     }
    ]
   },
-  "utility-savings-goal": {
+  "savings-goal-calculator": {
    "n": "Savings Goal Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18347,7 +18478,7 @@
     }
    ]
   },
-  "utility-rule-of-72": {
+  "rule-of-72": {
    "n": "Rule of 72",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18361,7 +18492,7 @@
     }
    ]
   },
-  "utility-unit-price": {
+  "unit-price-comparison": {
    "n": "Unit Price Comparison",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18433,7 +18564,7 @@
     }
    ]
   },
-  "utility-sales-tax": {
+  "sales-tax-calculator": {
    "n": "VAT / GST / Sales Tax",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18467,7 +18598,7 @@
     }
    ]
   },
-  "utility-average": {
+  "average-calculator": {
    "n": "Average Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18480,7 +18611,7 @@
     }
    ]
   },
-  "utility-weighted-average": {
+  "weighted-average": {
    "n": "Weighted Average",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18493,7 +18624,7 @@
     }
    ]
   },
-  "utility-prime": {
+  "prime-number-checker": {
    "n": "Prime Number Checker",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18507,7 +18638,7 @@
     }
    ]
   },
-  "utility-gcd-lcm": {
+  "gcd-and-lcm-calculator": {
    "n": "GCD & LCM Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18527,7 +18658,7 @@
     }
    ]
   },
-  "utility-factorial": {
+  "factorial-calculator": {
    "n": "Factorial Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18541,7 +18672,7 @@
     }
    ]
   },
-  "utility-power-root": {
+  "exponent-calculator": {
    "n": "Exponent & Root Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18573,7 +18704,7 @@
     }
    ]
   },
-  "utility-logarithm": {
+  "logarithm-calculator": {
    "n": "Logarithm Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18595,7 +18726,7 @@
     }
    ]
   },
-  "utility-modulo": {
+  "modulo-calculator": {
    "n": "Modulo Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18615,7 +18746,7 @@
     }
    ]
   },
-  "utility-quadratic": {
+  "quadratic-equation-solver": {
    "n": "Quadratic Equation Solver",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18648,7 +18779,7 @@
     }
    ]
   },
-  "utility-fraction": {
+  "fraction-calculator": {
    "n": "Fraction Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18680,7 +18811,7 @@
     }
    ]
   },
-  "utility-split-bill": {
+  "split-bill-calculator": {
    "n": "Split Bill Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18712,7 +18843,7 @@
     }
    ]
   },
-  "utility-proportion": {
+  "proportion-calculator": {
    "n": "Proportion Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18742,7 +18873,7 @@
     }
    ]
   },
-  "utility-mortgage": {
+  "mortgage-calculator": {
    "n": "Mortgage Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -18800,7 +18931,7 @@
     }
    ]
   },
-  "tz-world-clock": {
+  "world-clock": {
    "n": "World Clock",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -18831,7 +18962,7 @@
     }
    ]
   },
-  "qr-create": {
+  "qr-code-generator": {
    "n": "QR Code Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -18936,7 +19067,7 @@
     }
    ]
   },
-  "qr-read": {
+  "qr-code-scanner": {
    "n": "Image QR Code Scanner",
    "src": "read from src/features/image/image-results.tsx (QrRead) + src/features/image/qr-camera.tsx, via image-page.tsx",
    "f": [
@@ -18965,7 +19096,7 @@
    ],
    "no": "Panel title becomes the code's kind (e.g. link, Wi-Fi, contact, 2FA) or \"Decoded\". Result: label/value rows (secrets masked with lock icon), then the raw text in a code view (not for Wi-Fi/OTP). Camera mode replaces the drop zone with a live camera preview; reading stops it. No QR found → error \"No QR code found in this picture…\". Needs camera permission for camera mode. Before input: drop zone 'D"
   },
-  "utility-barcode": {
+  "barcode-generator": {
    "n": "Barcode Generator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19002,7 +19133,7 @@
     }
    ]
   },
-  "utility-ean-13": {
+  "ean-13-barcode": {
    "n": "EAN-13 Barcode",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19025,7 +19156,7 @@
     }
    ]
   },
-  "utility-upc-a": {
+  "upc-a-barcode": {
    "n": "UPC-A Barcode",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19048,7 +19179,7 @@
     }
    ]
   },
-  "utility-week-number": {
+  "week-number": {
    "n": "Week Number",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19062,7 +19193,7 @@
     }
    ]
   },
-  "utility-relative-time": {
+  "relative-time": {
    "n": "Relative Time",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19094,7 +19225,7 @@
     }
    ]
   },
-  "utility-countdown": {
+  "countdown": {
    "n": "Countdown",
    "src": "read from src/features/everyday/clock-page.tsx (Countdown, via everyday/everyday-page.tsx)",
    "f": [
@@ -19118,7 +19249,7 @@
    ],
    "no": "One panel \"Countdown\". Readout: label \"Time remaining\" or \"Time since target\", large mono duration (4xl/6xl), detail = target date. Plays a 3-note chime when it reaches zero (needs Web Audio). Empty state \"The countdown will appear here / Choose a target date and time.\" Invalid date → error \"Enter a valid date and time.\" Slug daily-tools/countdown."
   },
-  "utility-duration": {
+  "duration-calculator": {
    "n": "Duration Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19132,7 +19263,7 @@
     }
    ]
   },
-  "utility-working-days": {
+  "working-days-calculator": {
    "n": "Working Days Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19170,7 +19301,7 @@
     }
    ]
   },
-  "timestamp-add": {
+  "add-subtract-days": {
    "n": "Add / Subtract Days",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -19215,7 +19346,7 @@
     }
    ]
   },
-  "utility-random-number": {
+  "random-number-generator": {
    "n": "Random Number Generator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19269,7 +19400,7 @@
     }
    ]
   },
-  "utility-random-color": {
+  "random-color-generator": {
    "n": "Random Color Generator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19283,7 +19414,7 @@
     }
    ]
   },
-  "utility-random-name": {
+  "random-name-generator": {
    "n": "Random Name Generator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19308,7 +19439,7 @@
     }
    ]
   },
-  "utility-random-picker": {
+  "random-picker": {
    "n": "Random Picker",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19339,7 +19470,7 @@
     }
    ]
   },
-  "utility-dice": {
+  "dice-roller": {
    "n": "Dice Roller & Coin Flip",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19373,7 +19504,7 @@
     }
    ]
   },
-  "utility-roman": {
+  "roman-numeral-converter": {
    "n": "Roman Numeral Converter",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19386,7 +19517,7 @@
     }
    ]
   },
-  "utility-number-words": {
+  "number-to-words": {
    "n": "Number to Words",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19400,7 +19531,7 @@
     }
    ]
   },
-  "utility-amount-words": {
+  "amount-in-words": {
    "n": "Amount in Words (Cheque Writer)",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19427,7 +19558,7 @@
     }
    ]
   },
-  "time-stopwatch": {
+  "stopwatch": {
    "n": "Stopwatch",
    "src": "read from src/features/utilities/components/stopwatch-page.tsx (StopwatchPage)",
    "f": [
@@ -19491,7 +19622,7 @@
    ],
    "no": "One Card titled \"Stopwatch\"/\"Timer\" with a Bar (mode switch + buttons; actions on the right). Big timer readout. Stopwatch: laps table Lap / Split / Total. Timer: status line (\"Select a duration, then select Start.\", \"Timer running\", \"Timer paused\", \"Time’s up!\") and chime at zero. Save/Share keep laps only."
   },
-  "utility-pomodoro": {
+  "pomodoro-timer": {
    "n": "Pomodoro Timer",
    "src": "read from src/features/everyday/clock-page.tsx (Pomodoro, via everyday/everyday-page.tsx)",
    "f": [
@@ -19553,7 +19684,7 @@
    ],
    "no": "Tool stopwatch, slug pomodoro (rendered by the everyday page). One panel \"Pomodoro timer\"; readout shows phase (Focus / Short break / Long break), large mono time and \"N focus sessions completed\". Auto-advances phases with a chime."
   },
-  "utility-bmi": {
+  "bmi-calculator": {
    "n": "BMI Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19588,7 +19719,7 @@
     }
    ]
   },
-  "utility-tdee": {
+  "tdee-calculator": {
    "n": "Calorie Calculator (TDEE)",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19665,7 +19796,7 @@
     }
    ]
   },
-  "utility-age": {
+  "age-calculator": {
    "n": "Age Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19686,7 +19817,7 @@
     }
    ]
   },
-  "utility-fuel": {
+  "fuel-cost-calculator": {
    "n": "Fuel Cost Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19749,7 +19880,7 @@
     }
    ]
   },
-  "utility-electricity": {
+  "electricity-cost": {
    "n": "Electricity Cost Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19795,7 +19926,7 @@
     }
    ]
   },
-  "utility-running-pace": {
+  "running-pace-calculator": {
    "n": "Running Pace Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -19848,7 +19979,7 @@
     }
    ]
   },
-  "media-workflow-tone": {
+  "tone-generator": {
    "n": "Tone Generator",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -19894,7 +20025,7 @@
     }
    ]
   },
-  "media-workflow-noise": {
+  "white-noise-generator": {
    "n": "White / Pink / Brown Noise",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -19939,7 +20070,7 @@
     }
    ]
   },
-  "media-workflow-metronome": {
+  "metronome": {
    "n": "Metronome",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -19992,7 +20123,7 @@
     }
    ]
   },
-  "utility-salary": {
+  "salary-converter": {
    "n": "Hourly ↔ Annual Salary",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20036,7 +20167,7 @@
     }
    ]
   },
-  "utility-roi": {
+  "roi-calculator": {
    "n": "ROI Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20067,7 +20198,7 @@
     }
    ]
   },
-  "utility-freelance": {
+  "freelance-rate-calculator": {
    "n": "Freelance Rate Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20122,7 +20253,7 @@
     }
    ]
   },
-  "business-invoice": {
+  "invoice-generator": {
    "n": "Invoice Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20250,7 +20381,7 @@
     }
    ]
   },
-  "business-receipt": {
+  "receipt-generator": {
    "n": "Receipt Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20376,7 +20507,7 @@
     }
    ]
   },
-  "business-quote": {
+  "quote-generator": {
    "n": "Quote / Estimate Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20502,7 +20633,7 @@
     }
    ]
   },
-  "business-bill": {
+  "simple-bill-generator": {
    "n": "Simple Bill Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20629,7 +20760,7 @@
     }
    ]
   },
-  "business-expense": {
+  "expense-report": {
    "n": "Expense Report",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20761,7 +20892,7 @@
     }
    ]
   },
-  "business-packing": {
+  "packing-slip": {
    "n": "Packing Slip",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -20879,7 +21010,7 @@
     }
    ]
   },
-  "utility-margin": {
+  "profit-margin-calculator": {
    "n": "Profit Margin Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20903,7 +21034,7 @@
     }
    ]
   },
-  "utility-markup": {
+  "markup-calculator": {
    "n": "Markup Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20927,7 +21058,7 @@
     }
    ]
   },
-  "utility-break-even": {
+  "break-even-calculator": {
    "n": "Break-even Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20958,7 +21089,7 @@
     }
    ]
   },
-  "utility-revenue": {
+  "revenue-calculator": {
    "n": "Revenue Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -20999,7 +21130,7 @@
     }
    ]
   },
-  "utility-commission": {
+  "commission-calculator": {
    "n": "Commission Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21030,7 +21161,7 @@
     }
    ]
   },
-  "utility-roas": {
+  "roas-calculator": {
    "n": "ROAS Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21053,7 +21184,7 @@
     }
    ]
   },
-  "utility-conversion-rate": {
+  "conversion-rate-calculator": {
    "n": "Conversion Rate Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21077,7 +21208,7 @@
     }
    ]
   },
-  "utility-ctr": {
+  "ctr-calculator": {
    "n": "CTR Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21101,7 +21232,7 @@
     }
    ]
   },
-  "utility-cpm": {
+  "cpm-calculator": {
    "n": "CPM Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21125,7 +21256,7 @@
     }
    ]
   },
-  "utility-cpc": {
+  "cpc-calculator": {
    "n": "CPC Calculator",
    "src": "the calculator’s own setting list (utilityFields)",
    "f": [
@@ -21149,7 +21280,7 @@
     }
    ]
   },
-  "business-timesheet": {
+  "timesheet-to-invoice": {
    "n": "Timesheet to Invoice",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -21283,7 +21414,7 @@
     }
    ]
   },
-  "business-purchase": {
+  "purchase-order-generator": {
    "n": "Purchase Order Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -21410,7 +21541,7 @@
     }
    ]
   },
-  "business-proforma": {
+  "proforma-invoice": {
    "n": "Proforma Invoice",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -21537,7 +21668,7 @@
     }
    ]
   },
-  "business-credit": {
+  "credit-note": {
    "n": "Credit Note",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -22073,7 +22204,7 @@
    ],
    "no": "No text fields, no Typography, no Remove background. Requires a photo: before one, the drop zone \"Drop a photo here\" (\"Up to 30 MB\") shows instead of the preview. Same preset list as Social Image Maker. One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then te"
   },
-  "social-instagram-post": {
+  "instagram-post": {
    "n": "Instagram Post",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug instagram-post)",
    "f": [
@@ -22303,7 +22434,7 @@
    ],
    "no": "Preset \"Instagram post\" fixed at 1080 × 1080 px. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible sections (<details>, closed by default) side by side on wi"
   },
-  "social-instagram-story": {
+  "instagram-story": {
    "n": "Instagram Story",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug instagram-story)",
    "f": [
@@ -22535,7 +22666,7 @@
    ],
    "no": "Preset \"Instagram story\" fixed at 1080 × 1920 px; guide safe [60,250,960,1420] drawn dashed when Show safe areas is on. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then"
   },
-  "social-x-post": {
+  "x-post": {
    "n": "X Post",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug x-post)",
    "f": [
@@ -22765,7 +22896,7 @@
    ],
    "no": "Preset \"X / Twitter post image\" fixed at 1600 × 900 px. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible sections (<details>, closed by default) side by sid"
   },
-  "social-x-header": {
+  "x-header": {
    "n": "X Header",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug x-header)",
    "f": [
@@ -22997,7 +23128,7 @@
    ],
    "no": "Preset \"X / Twitter header\" fixed at 1500 × 500 px; guide safe [0,60,1500,380], avatar [42,300,240] drawn dashed when Show safe areas is on. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), t"
   },
-  "social-linkedin-post": {
+  "linkedin-post": {
    "n": "LinkedIn Post",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug linkedin-post)",
    "f": [
@@ -23227,7 +23358,7 @@
    ],
    "no": "Preset \"LinkedIn post\" fixed at 1200 × 627 px. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible sections (<details>, closed by default) side by side on wide"
   },
-  "social-linkedin-banner": {
+  "linkedin-banner": {
    "n": "LinkedIn Banner",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug linkedin-banner)",
    "f": [
@@ -23459,7 +23590,7 @@
    ],
    "no": "Preset \"LinkedIn banner\" fixed at 1584 × 396 px; guide avatar [38,222,250] drawn dashed when Show safe areas is on. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then col"
   },
-  "social-youtube-thumbnail": {
+  "youtube-thumbnail": {
    "n": "YouTube Thumbnail",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug youtube-thumbnail)",
    "f": [
@@ -23689,7 +23820,7 @@
    ],
    "no": "Preset \"YouTube thumbnail\" fixed at 1280 × 720 px. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then collapsible sections (<details>, closed by default) side by side on "
   },
-  "social-youtube-banner": {
+  "youtube-banner": {
    "n": "YouTube Banner",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug youtube-banner)",
    "f": [
@@ -23921,7 +24052,7 @@
    ],
    "no": "Preset \"YouTube banner\" fixed at 2560 × 1440 px; guide safe [507,508,1546,423] drawn dashed when Show safe areas is on. No size picker. Works without a photo (gradient artwork with text). One panel \"Preview\" (FILE_WORKSPACE): canvas live preview at the preset ratio with \"W × H px\" under it (and the guide hint when guides show), then the photo row (file name, W × H, buttons), then text fields, then"
   },
-  "social-profile-picture": {
+  "profile-picture-maker": {
    "n": "Profile Picture Maker",
    "src": "read from src/features/social/social-image-page.tsx (SocialImagePage) + social/image.ts + social/specs.ts (slug profile-picture)",
    "f": [
@@ -24063,7 +24194,7 @@
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "social-caption": {
+  "caption-formatter": {
    "n": "Caption Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24127,7 +24258,7 @@
     }
    ]
   },
-  "social-line-breaks": {
+  "line-break-formatter": {
    "n": "Line Break Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24191,7 +24322,7 @@
     }
    ]
   },
-  "social-hashtags": {
+  "hashtag-formatter": {
    "n": "Hashtag Formatter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24237,7 +24368,7 @@
     }
    ]
   },
-  "social-thread": {
+  "thread-splitter": {
    "n": "Thread Splitter",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24269,7 +24400,7 @@
     }
    ]
   },
-  "url-shorten": {
+  "url-shortener": {
    "n": "URL shortener",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24294,7 +24425,7 @@
     }
    ]
   },
-  "text-share": {
+  "share-text": {
    "n": "Share",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24352,7 +24483,7 @@
     }
    ]
   },
-  "password-generate": {
+  "password-generator": {
    "n": "Password Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24490,7 +24621,7 @@
     }
    ]
   },
-  "passphrase-generate": {
+  "passphrase-generator": {
    "n": "Passphrase Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24572,7 +24703,7 @@
     }
    ]
   },
-  "random-hex": {
+  "random-hex-generator": {
    "n": "Random Hex Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24593,7 +24724,7 @@
     }
    ]
   },
-  "random-pin": {
+  "pin-generator": {
    "n": "PIN Generator",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24607,7 +24738,7 @@
     }
    ]
   },
-  "check-crc": {
+  "checksum": {
    "n": "Checksum",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24646,7 +24777,7 @@
     }
    ]
   },
-  "asn-inspect": {
+  "asn-1-inspector": {
    "n": "ASN.1 inspector",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -24664,17 +24795,17 @@
     }
    ]
   },
-  "cert-details": {
+  "certificate-decoder": {
    "n": "Certificate decoder",
    "src": "the page’s settings as its REST API takes them",
    "f": []
   },
-  "media-workflow-audio-inspector": {
+  "audio-inspector": {
    "n": "Audio Inspector",
    "src": "mediaFields (the page’s own setting list)",
    "f": []
   },
-  "media-workflow-transcribe": {
+  "speech-to-text": {
    "n": "Speech to Text",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24707,7 +24838,7 @@
     }
    ]
   },
-  "media-workflow-waveform": {
+  "waveform-viewer": {
    "n": "Waveform Viewer",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24745,7 +24876,7 @@
     }
    ]
   },
-  "media-workflow-audio-trim": {
+  "audio-trimmer": {
    "n": "Audio Trimmer",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24769,12 +24900,12 @@
     }
    ]
   },
-  "media-workflow-video-metadata": {
+  "video-metadata": {
    "n": "Video Metadata",
    "src": "mediaFields (the page’s own setting list)",
    "f": []
   },
-  "media-workflow-video-frames": {
+  "video-frame-extractor": {
    "n": "Video Frame Extractor",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24829,7 +24960,7 @@
     }
    ]
   },
-  "media-workflow-video-thumbnails": {
+  "video-thumbnails": {
    "n": "Video Thumbnails",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24882,7 +25013,7 @@
     }
    ]
   },
-  "media-workflow-video-to-gif": {
+  "video-to-gif": {
    "n": "Video to GIF",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24935,7 +25066,7 @@
     }
    ]
   },
-  "media-workflow-spectrogram": {
+  "audio-spectrogram": {
    "n": "Audio Spectrogram",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -24975,7 +25106,7 @@
     }
    ]
   },
-  "media-workflow-extract-audio": {
+  "extract-audio-from-video": {
    "n": "Extract Audio from Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25017,7 +25148,7 @@
     }
    ]
   },
-  "media-workflow-audio-volume": {
+  "change-audio-volume": {
    "n": "Change Audio Volume",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25050,7 +25181,7 @@
     }
    ]
   },
-  "media-workflow-audio-fade": {
+  "audio-fade": {
    "n": "Audio Fade In / Out",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25085,7 +25216,7 @@
     }
    ]
   },
-  "media-workflow-video-trim": {
+  "trim-video": {
    "n": "Trim Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25121,7 +25252,7 @@
     }
    ]
   },
-  "media-workflow-video-crop": {
+  "crop-video": {
    "n": "Crop Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25170,7 +25301,7 @@
     }
    ]
   },
-  "media-workflow-video-compress": {
+  "compress-video": {
    "n": "Compress Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25215,7 +25346,7 @@
     }
    ]
   },
-  "media-workflow-video-resize": {
+  "resize-video": {
    "n": "Resize Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25262,7 +25393,7 @@
     }
    ]
   },
-  "media-workflow-video-mute": {
+  "remove-audio-from-video": {
    "n": "Remove Audio from Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25280,7 +25411,7 @@
     }
    ]
   },
-  "media-workflow-screen-recorder": {
+  "screen-recorder": {
    "n": "Screen Recorder",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25320,7 +25451,7 @@
     }
    ]
   },
-  "media-workflow-webcam-recorder": {
+  "webcam-recorder": {
    "n": "Webcam Recorder",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25349,7 +25480,7 @@
     }
    ]
   },
-  "media-workflow-voice-recorder": {
+  "voice-recorder": {
    "n": "Voice Recorder",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25367,7 +25498,7 @@
     }
    ]
   },
-  "media-workflow-audio-speed": {
+  "change-audio-speed": {
    "n": "Change Audio Speed",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25382,7 +25513,7 @@
     }
    ]
   },
-  "media-workflow-tempo": {
+  "change-tempo": {
    "n": "Change Tempo (Keep Pitch)",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25397,7 +25528,7 @@
     }
    ]
   },
-  "media-workflow-pitch": {
+  "pitch-shifter": {
    "n": "Pitch Shifter",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25412,12 +25543,12 @@
     }
    ]
   },
-  "media-workflow-audio-reverse": {
+  "reverse-audio": {
    "n": "Reverse Audio",
    "src": "mediaFields (the page’s own setting list)",
    "f": []
   },
-  "media-workflow-normalize": {
+  "normalize-audio": {
    "n": "Normalize Audio",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25432,7 +25563,7 @@
     }
    ]
   },
-  "media-workflow-remove-silence": {
+  "remove-silence": {
    "n": "Remove Silence",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25476,7 +25607,7 @@
     }
    ]
   },
-  "media-workflow-channels": {
+  "stereo-to-mono": {
    "n": "Stereo ↔ Mono",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25496,7 +25627,7 @@
     }
    ]
   },
-  "media-workflow-audio-to-wav": {
+  "audio-to-wav-converter": {
    "n": "Audio to WAV Converter",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25523,7 +25654,7 @@
     }
    ]
   },
-  "media-workflow-audio-join": {
+  "audio-joiner": {
    "n": "Audio Joiner",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25547,7 +25678,7 @@
     }
    ]
   },
-  "media-workflow-sweep": {
+  "frequency-sweep": {
    "n": "Frequency Sweep",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25600,7 +25731,7 @@
     }
    ]
   },
-  "media-workflow-binaural": {
+  "binaural-beats": {
    "n": "Binaural Beats",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25642,7 +25773,7 @@
     }
    ]
   },
-  "media-workflow-dtmf": {
+  "dtmf-tone-generator": {
    "n": "DTMF Tone Generator",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25682,7 +25813,7 @@
     }
    ]
   },
-  "media-workflow-video-rotate": {
+  "rotate-video": {
    "n": "Rotate / Flip Video",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25735,7 +25866,7 @@
     }
    ]
   },
-  "media-workflow-video-speed": {
+  "change-video-speed": {
    "n": "Change Video Speed",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25762,7 +25893,7 @@
     }
    ]
   },
-  "media-workflow-video-convert": {
+  "video-converter": {
    "n": "Video Converter (WebM / MP4)",
    "src": "mediaFields (the page’s own setting list)",
    "f": [
@@ -25788,7 +25919,7 @@
     }
    ]
   },
-  "video-clean": {
+  "video-metadata-cleaner": {
    "n": "Video metadata cleaner",
    "src": "read from src/features/media-metadata/media-page.tsx (MediaPage, video mode)",
    "f": [

@@ -12,7 +12,7 @@ export type SocialPostTool = {
 };
 
 export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
-    'social-thread': {
+    'thread-splitter': {
         kind: 'thread',
         input: 'We rebuilt every tool page this month. Here’s what changed and why it matters for you. Settings no longer push the image off the screen. Tools sit on the left, the result fills the rest, and every page works on a phone. The task bar holds Save, Share and Download in the same place on every tool. Results update as you type, so there is no Run button to look for. Try it and tell us what you think.',
         write: 'Write or paste your post',
@@ -63,7 +63,7 @@ export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
             },
         },
     },
-    'social-caption': {
+    'caption-formatter': {
         kind: 'caption',
         input: 'Big news from the studio!   Our new menu is live today.  \n\n\n\n  Come by from 11 am and try the spring bowls. #food #newmenu\n#vienna',
         write: 'Write or paste your caption',
@@ -88,7 +88,7 @@ export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
             },
         },
     },
-    'social-line-breaks': {
+    'line-break-formatter': {
         kind: 'caption',
         input: 'Three things we learned this year:\n\n\n1. Ship small.  \n\n  2. Ask early.\n\n3.   Write it down.   #lessons\n\n\nWhich one would you add?',
         write: 'Write or paste your text',
@@ -113,7 +113,7 @@ export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
             },
         },
     },
-    'social-hashtags': {
+    'hashtag-formatter': {
         kind: 'hashtags',
         input: 'tool pages, Design System, web dev, #DevTools, design system, product update',
         write: 'Type topics, separated by commas or lines',
@@ -138,7 +138,7 @@ export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
             },
         },
     },
-    'text-share': {
+    'share-text': {
         kind: 'share',
         input: '{\n  "release": "2.4.0",\n  "date": "2026-12-16",\n  "changes": ["Faster search", "New share links"]\n}',
         write: 'Paste the text to share',

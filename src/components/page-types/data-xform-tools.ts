@@ -62,7 +62,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['JSON', 'JSON Lines'],
         error: CSV_ERROR,
     },
-    csv: {
+    'json-to-csv': {
         input: 'JSON',
         output: 'CSV',
         from: JSON_ROWS,
@@ -73,7 +73,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['CSV', 'TSV'],
         error: JSON_ERROR,
     },
-    schema: {
+    'json-schema-generator': {
         input: 'JSON',
         output: 'Schema',
         from: JSON_ROWS,
@@ -98,7 +98,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['JSON Schema'],
         error: JSON_ERROR,
     },
-    'csv-from-tsv': {
+    'tsv-to-csv': {
         input: 'TSV',
         output: 'CSV',
         from: TSV,
@@ -123,7 +123,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['TSV'],
         error: CSV_ERROR,
     },
-    'csv-format': {
+    'csv-delimiter-converter': {
         input: 'CSV, comma',
         output: 'CSV, semicolon',
         from: CSV,
@@ -162,7 +162,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Line 5: “- name” is indented 2 spaces, but the list above uses 4.',
         },
     },
-    minify: {
+    'json-minifier': {
         input: 'JSON',
         output: 'Minified',
         from: NESTED,
@@ -211,7 +211,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: '“user” is a value and also has “user.name” below it. One has to go.',
         },
     },
-    escape: {
+    'json-escape': {
         input: 'JSON',
         output: 'Escaped string',
         from: ['{', '  "name": "Ada",', '  "note": "Line 1\\nLine 2"', '}'],
@@ -222,7 +222,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text'],
         error: JSON_ERROR,
     },
-    unescape: {
+    'json-unescape': {
         input: 'Escaped string',
         output: 'JSON',
         from: ['"{\\n  \\"name\\": \\"Ada\\",\\n  \\"note\\": \\"Line 1\\\\nLine 2\\"\\n}"'],
@@ -236,7 +236,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
             detail: 'Position 41: “\\” at the end has nothing after it.',
         },
     },
-    typescript: {
+    'json-to-typescript': {
         input: 'JSON',
         output: 'TypeScript',
         from: NESTED,
@@ -263,7 +263,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['TypeScript (.ts)'],
         error: JSON_ERROR,
     },
-    'csv-to-sql': {
+    'csv-to-sql-insert': {
         input: 'CSV',
         output: 'SQL',
         from: CSV,
@@ -279,7 +279,7 @@ export const DATA_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['SQL'],
         error: CSV_ERROR,
     },
-    'json-to-sql': {
+    'json-to-sql-insert': {
         input: 'JSON',
         output: 'SQL',
         from: JSON_ROWS,

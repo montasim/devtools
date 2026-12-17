@@ -63,9 +63,9 @@ async function pair(params: AlgorithmIdentifier | RsaHashedKeyGenParams | EcKeyG
 export type KeyMaterial = { spki: number[]; ssh?: ['ssh-ed25519' | 'ssh-rsa', number[][]] };
 
 export function keyChoice(id: string, v: Values) {
-    if (id === 'keys-generate') return s(v.algorithm) || 'ed25519';
-    if (id === 'ssh-generate') return s(v.type) || 'ed25519';
-    if (id === 'rsa-generate') return `rsa-${s(v.size) || '2048'}`;
+    if (id === 'key-pair-generator') return s(v.algorithm) || 'ed25519';
+    if (id === 'ssh-key-generator') return s(v.type) || 'ed25519';
+    if (id === 'rsa-key-generator') return `rsa-${s(v.size) || '2048'}`;
     return '';
 }
 
@@ -90,7 +90,7 @@ export async function makeKeyMaterial(choice: string): Promise<KeyMaterial | und
 export function formatKeyPair(id: string, v: Values, material?: KeyMaterial): KeyPair {
     const der = material ? new Uint8Array(material.spki).buffer : undefined;
     const spkiPem = der ? pem('PUBLIC KEY', der) : [];
-    if (id === 'ssh-generate') {
+    if (id === 'ssh-key-generator') {
         const type = keyChoice(id, v);
         const comment = s(v.comment).trim();
         const format = s(v.format) || 'openssh';
@@ -105,7 +105,7 @@ export function formatKeyPair(id: string, v: Values, material?: KeyMaterial): Ke
             detail: `${type} · ${format === 'pkcs8' ? 'PKCS #8 PEM' : 'OpenSSH format'}${comment ? ` · comment ${comment}` : ' · no comment'}`,
         };
     }
-    if (id === 'rsa-generate') {
+    if (id === 'rsa-key-generator') {
         const format = s(v.format) || 'pem';
         return {
             lines: format === 'pem' ? spkiPem : material ? wrap(base64(material.spki)) : [],

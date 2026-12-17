@@ -1,9 +1,11 @@
-import { SparklesIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ArtStage } from '@/components/ui/tool-art';
 import { cn } from '@/lib/utils';
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import { Command as CommandPrimitive } from 'cmdk';
+import { useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+
+import { Command } from '@/components/ui/command';
 
 type Children = { children: ReactNode };
 type Press = { onClick?: () => void };
@@ -47,7 +49,7 @@ function HomeColumn({ large, children }: VariantProps<typeof homeColumnVariants>
 
 function HomeHero({ children }: Children) {
     return (
-        <div className="relative isolate -mx-7 grid justify-items-center gap-4 overflow-hidden px-6 pt-10 pb-7 text-center before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[image:radial-gradient(60%_90%_at_50%_0%,light-dark(rgb(33_128_79/.16),rgb(76_184_128/.13)),transparent_70%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-[image:radial-gradient(var(--border-strong)_1px,transparent_1.25px)] after:[mask-image:radial-gradient(55%_80%_at_50%_25%,#000,transparent)] after:bg-size-[20px_20px] after:opacity-70 after:content-['']">
+        <div className="relative isolate z-10 -mx-7 grid justify-items-center gap-4 overflow-x-clip px-6 pt-10 pb-7 text-center before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[image:radial-gradient(60%_90%_at_50%_0%,light-dark(rgb(33_128_79/.16),rgb(76_184_128/.13)),transparent_70%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-[image:radial-gradient(var(--border-strong)_1px,transparent_1.25px)] after:[mask-image:radial-gradient(55%_80%_at_50%_25%,#000,transparent)] after:bg-size-[20px_20px] after:opacity-70 after:content-['']">
             {children}
         </div>
     );
@@ -80,30 +82,52 @@ function HeroTitle({ size, children }: VariantProps<typeof heroTitleVariants> & 
 }
 
 function CommandBar({
-    microphone,
     icon,
     placeholder,
+    value,
+    onValueChange,
+    microphone,
     shortcut,
-    onClick,
-    onAsk,
+    inputRef,
+    results,
 }: {
     icon: IconSvgElement;
     placeholder: string;
+    value: string;
+    onValueChange: (value: string) => void;
     microphone?: ReactNode;
     shortcut?: string;
-    onClick?: () => void;
-    onAsk?: () => void;
+    inputRef?: Ref<HTMLInputElement>;
+    results: ReactNode;
 }) {
+    const [closedAt, setClosedAt] = useState<string | null>(null);
+    const open = value.trim().length > 0 && closedAt !== value;
     return (
-        <div className="flex h-14 w-[min(680px,100%)] items-center gap-1.5 rounded-2xl border border-border-strong bg-card pr-2 pl-[18px] text-left text-[15px] shadow-[0_1px_2px_rgb(0_0_0/.05),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] hover:border-[color:color-mix(in_oklab,var(--primary)_45%,var(--border-strong))] has-[[data-slot=command-search]:focus-visible]:border-primary has-[[data-slot=command-search]:focus-visible]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200">
-            <button
-                type="button"
-                data-slot="command-search"
-                onClick={onClick}
-                className="flex h-full min-w-0 flex-1 cursor-text items-center gap-3 text-left outline-none"
-            >
-                <HugeiconsIcon icon={icon} className="size-5 flex-none text-primary" />
-                <span className="flex-1 truncate text-muted-foreground">{placeholder}</span>
+        <Command
+            shouldFilter={false}
+            loop
+            vimBindings={false}
+            label="Search tools"
+            className="relative z-20 w-[min(680px,100%)] gap-0"
+        >
+            <div className="flex h-14 items-center gap-1.5 rounded-2xl border border-border-strong bg-card pr-3.5 pl-[18px] text-left text-[15px] shadow-[0_1px_2px_rgb(0_0_0/.05),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] hover:border-[color:color-mix(in_oklab,var(--primary)_45%,var(--border-strong))] has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200">
+                <HugeiconsIcon icon={icon} className="mr-1.5 size-5 flex-none text-primary" />
+                <CommandPrimitive.Input
+                    ref={inputRef}
+                    data-slot="command-search"
+                    value={value}
+                    onValueChange={onValueChange}
+                    placeholder={placeholder}
+                    onFocus={() => setClosedAt(null)}
+                    onBlur={() => setClosedAt(value)}
+                    onKeyDown={(event) => {
+                        if (event.key !== 'Escape') return;
+                        if (value) onValueChange('');
+                        else event.currentTarget.blur();
+                    }}
+                    className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+                />
+                {microphone}
                 {shortcut ? (
                     <kbd
                         aria-hidden
@@ -112,23 +136,17 @@ function CommandBar({
                         {shortcut}
                     </kbd>
                 ) : null}
-            </button>
-            {microphone}
-            {onAsk ? (
-                <>
-                    <span aria-hidden className="mx-1 h-6 w-px flex-none bg-border" />
-                    <button
-                        type="button"
-                        onClick={onAsk}
-                        title="Describe the job in your own words and AI picks the tool"
-                        className="inline-flex h-7 flex-none cursor-pointer items-center gap-1.5 rounded-lg bg-ai-soft px-2.5 text-[12.5px] font-medium text-ai outline-offset-2 hover:bg-[color:color-mix(in_oklab,var(--ai)_18%,var(--card))] focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-colors [&>svg]:size-[15px]"
-                    >
-                        <HugeiconsIcon icon={SparklesIcon} />
-                        Ask AI
-                    </button>
-                </>
+            </div>
+            {open ? (
+                <div
+                    data-slot="command-search-results"
+                    onMouseDown={(event) => event.preventDefault()}
+                    className="absolute inset-x-0 top-[calc(100%+6px)] rounded-2xl border border-border-strong bg-popover p-2 text-left text-popover-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1"
+                >
+                    {results}
+                </div>
             ) : null}
-        </div>
+        </Command>
     );
 }
 
@@ -155,12 +173,16 @@ function SuggestionChip({
     );
 }
 
-function DropHint({ icon, children }: { icon: IconSvgElement } & Children) {
+function DropHint({ icon, onClick, children }: { icon: IconSvgElement } & Press & Children) {
     return (
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-xs text-muted-foreground">
+        <button
+            type="button"
+            onClick={onClick}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 text-xs text-muted-foreground outline-offset-2 hover:border-primary hover:bg-primary-soft hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring motion-safe:transition-colors"
+        >
             <HugeiconsIcon icon={icon} className="size-[15px] flex-none" />
             {children}
-        </span>
+        </button>
     );
 }
 
@@ -711,10 +733,10 @@ export {
     GroupCardLoading,
     ChipBar,
     CommandBar,
+    DropHint,
     DockHint,
     DockItem,
     DockSlot,
-    DropHint,
     FilterBox,
     FilterChip,
     GroupGlyph,

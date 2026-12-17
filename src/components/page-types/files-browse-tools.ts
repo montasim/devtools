@@ -26,7 +26,7 @@ const FOLDER_DROP = {
 const PHOTOS = { name: 'photos', detail: '48 files · 210 MB' };
 
 export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
-    'zip-create': {
+    'zip-creator': {
         file: { name: 'IMG_0101.jpg + 4 more', detail: '97.1 MB' },
         columns: ['Name', 'Size', 'Compressed', 'Saved'],
         rows: [
@@ -67,7 +67,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
             },
         },
     },
-    'file-sizes': {
+    'file-size-analyzer': {
         file: PHOTOS,
         columns: ['Name', 'Size', 'Share', 'Type'],
         rows: [
@@ -107,7 +107,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
             },
         },
     },
-    'file-rename': {
+    'batch-rename': {
         file: { name: 'photos', detail: '5 files' },
         columns: ['Current name', 'New name', 'Status'],
         rows: [
@@ -136,7 +136,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
             },
         },
     },
-    'file-duplicates': {
+    'duplicate-file-finder': {
         file: PHOTOS,
         columns: ['Name', 'Size', 'Group', 'Folder'],
         rows: [
@@ -178,7 +178,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
             },
         },
     },
-    'file-folder': {
+    'folder-overview': {
         file: PHOTOS,
         columns: ['Folder', 'Files', 'Size', 'Newest'],
         rows: [
@@ -217,7 +217,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
             },
         },
     },
-    'zip-browse': {
+    'archive-browser': {
         file: { name: 'release-2.4.zip', detail: '18 entries · 6.2 MB' },
         columns: ['Path', 'Bytes', 'Compressed bytes', 'Ratio'],
         rows: [

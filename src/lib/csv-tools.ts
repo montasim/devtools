@@ -62,7 +62,12 @@ const CLEAN = [
     'A8,Sun Li,sun@ex.com,42.00,refund,2026-11-06',
 ].join('\n');
 
-const MESSY = new Set(['csv-studio', 'csv-analyze', 'csv-duplicates', 'csv-missing']);
+const MESSY = new Set([
+    'csv-studio',
+    'csv-analyzer',
+    'duplicate-row-finder',
+    'missing-value-analyzer',
+]);
 
 const CUSTOMERS = [
     'id,customer,email,total,status',
@@ -75,23 +80,23 @@ const CUSTOMERS = [
 
 export const TABLE_TOOL_IDS = new Set([
     'csv-studio',
-    'csv-analyze',
+    'csv-analyzer',
     'csv-charts',
-    'csv-duplicates',
-    'csv-missing',
-    'csv-split',
-    'csv-merge',
-    'csv-sort-filter',
-    'csv-validate',
-    'csv-table',
+    'duplicate-row-finder',
+    'missing-value-analyzer',
+    'csv-column-splitter',
+    'csv-column-merger',
+    'sort-and-filter-data',
+    'csv-validator',
+    'csv-viewer',
 ]);
 
 const OUTPUT_TOOLS = new Set([
     'csv-studio',
-    'csv-duplicates',
-    'csv-split',
-    'csv-merge',
-    'csv-sort-filter',
+    'duplicate-row-finder',
+    'csv-column-splitter',
+    'csv-column-merger',
+    'sort-and-filter-data',
 ]);
 
 const rowsText = (grid: Grid) =>
@@ -147,14 +152,14 @@ function numberFacts(grid: Grid, markers: Set<string>) {
 }
 
 export function tableView(id: string, get: Get): TableView {
-    const source = id === 'csv-validate' ? CUSTOMERS : MESSY.has(id) ? ORDERS : CLEAN;
+    const source = id === 'csv-validator' ? CUSTOMERS : MESSY.has(id) ? ORDERS : CLEAN;
     const read = readGrid(source, get('delimiter'));
     const output = String(get('outputDelimiter') ?? ',');
     const readNote = `Read ${read.note}${OUTPUT_TOOLS.has(id) ? ` · save ${delimiterName(output)}-separated` : ''}`;
     const markers = missingSet(get('missingMarkers'));
     const base = read.grid;
     const file = {
-        name: id === 'csv-validate' ? 'customers.csv' : 'orders.csv',
+        name: id === 'csv-validator' ? 'customers.csv' : 'orders.csv',
         detail: rowsText(base),
     };
     const view = {
@@ -188,7 +193,7 @@ export function tableView(id: string, get: Get): TableView {
             steps,
         };
     }
-    if (id === 'csv-analyze') {
+    if (id === 'csv-analyzer') {
         const totals = numberFacts(base, markers);
         return {
             ...view,
@@ -217,7 +222,7 @@ export function tableView(id: string, get: Get): TableView {
             ],
         };
     }
-    if (id === 'csv-duplicates') {
+    if (id === 'duplicate-row-finder') {
         const found = duplicateRows(base);
         const remove = get('deduplicate') !== false;
         if (remove) {
@@ -251,7 +256,7 @@ export function tableView(id: string, get: Get): TableView {
             ],
         };
     }
-    if (id === 'csv-missing') {
+    if (id === 'missing-value-analyzer') {
         const report = missingReport(base, markers);
         const total = report.reduce((sum, row) => sum + Number(row[1]), 0);
         const affected = base.rows.filter((row) =>
@@ -271,7 +276,7 @@ export function tableView(id: string, get: Get): TableView {
             ],
         };
     }
-    if (id === 'csv-split') {
+    if (id === 'csv-column-splitter') {
         const result = splitColumn(base, get);
         return {
             ...view,
@@ -285,7 +290,7 @@ export function tableView(id: string, get: Get): TableView {
             ],
         };
     }
-    if (id === 'csv-merge') {
+    if (id === 'csv-column-merger') {
         const result = mergeColumns(base, get);
         return {
             ...view,
@@ -299,7 +304,7 @@ export function tableView(id: string, get: Get): TableView {
             facts: [['Columns now', String(result.grid.columns.length)]],
         };
     }
-    if (id === 'csv-sort-filter') {
+    if (id === 'sort-and-filter-data') {
         const result = sortFilter(base, get);
         return {
             ...view,
@@ -313,7 +318,7 @@ export function tableView(id: string, get: Get): TableView {
             ],
         };
     }
-    if (id === 'csv-validate') {
+    if (id === 'csv-validator') {
         const problems = validate(base);
         return {
             ...view,
@@ -338,18 +343,21 @@ export function tableView(id: string, get: Get): TableView {
 }
 
 const get = (values: Record<string, unknown>) => (key: string) => values[key];
-console.assert(tableView('csv-validate', get({})).rows.length === 3, 'three problems found');
+console.assert(tableView('csv-validator', get({})).rows.length === 3, 'three problems found');
 console.assert(
-    tableView('csv-duplicates', get({ deduplicate: false })).summary.startsWith('1 duplicate'),
+    tableView('duplicate-row-finder', get({ deduplicate: false })).summary.startsWith(
+        '1 duplicate',
+    ),
     'one duplicate',
 );
 console.assert(
-    tableView('csv-merge', get({ mergeColumns: 'customer, status', separator: '-' })).rows[0]?.at(
-        -1,
-    ) === 'Rahim Uddin-paid',
+    tableView(
+        'csv-column-merger',
+        get({ mergeColumns: 'customer, status', separator: '-' }),
+    ).rows[0]?.at(-1) === 'Rahim Uddin-paid',
     'merge joins',
 );
 console.assert(
-    tableView('csv-table', get({ delimiter: ';' })).columns.length === 2,
+    tableView('csv-viewer', get({ delimiter: ';' })).columns.length === 2,
     'wrong delimiter',
 );

@@ -110,8 +110,8 @@ const on = (value: Value | undefined) => value === true || value === 'On' || val
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 export function photoKind(toolId: string) {
-    if (toolId === 'design-color-blindness') return 'colorblind';
-    if (toolId === 'image-edit') return 'edit';
+    if (toolId === 'color-blindness-simulator') return 'colorblind';
+    if (toolId === 'edit-image') return 'edit';
     return toolId.replace(/^image-(workflow-)?/, '');
 }
 

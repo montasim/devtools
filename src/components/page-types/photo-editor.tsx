@@ -218,7 +218,7 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
             }
             main={(size) => (
                 <Canvas>
-                    {identity?.id === 'qr-read' ? (
+                    {identity?.id === 'qr-code-scanner' ? (
                         <CodeGraphic kind="qr" phone={size === 'phone'} />
                     ) : (
                         <PhotoPreview size={size} look={own?.look} kind={kind} />

@@ -289,22 +289,55 @@ function OverlaySwitch({ label, onChange }: { label: string; onChange?: (on: boo
     );
 }
 
-function ShareLinkPreview({ url, note, change }: { url: string; note: string; change: string }) {
+function ShareLinkPreview({
+    url,
+    note,
+    change,
+    qr,
+    onCopy,
+    onChange,
+}: {
+    url: string;
+    note: string;
+    change: string;
+    qr?: string;
+    onCopy?: () => void;
+    onChange?: () => void;
+}) {
     return (
         <div className="flex items-center gap-3">
-            <span
-                role="img"
-                aria-label={`QR code for ${url}`}
-                className="size-[84px] flex-none rounded-lg border-[6px] border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline outline-border"
-            />
+            {qr ? (
+                <img
+                    src={qr}
+                    alt={`QR code for ${url}`}
+                    className="size-[84px] flex-none rounded-lg border border-border bg-white p-1"
+                />
+            ) : (
+                <span
+                    role="img"
+                    aria-label={`QR code for ${url}`}
+                    className="size-[84px] flex-none rounded-lg border-[6px] border-white bg-[repeating-conic-gradient(#0f172a_0_25%,#fff_0_50%)] bg-size-[16px_16px] outline outline-border"
+                />
+            )}
             <div className="grid min-w-0 flex-1 gap-1.5">
-                <span className="flex h-9 items-center gap-2 rounded-lg bg-secondary px-2.5 text-sm [&>svg]:size-[17px] [&>svg]:flex-none">
-                    {url}
+                <button
+                    type="button"
+                    onClick={onCopy}
+                    aria-label={`Copy ${url}`}
+                    className="flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-secondary px-2.5 text-left text-sm hover:bg-muted [&>svg]:size-[17px] [&>svg]:flex-none"
+                >
+                    <span className="min-w-0 flex-1 truncate">{url}</span>
                     <HugeiconsIcon icon={Copy01Icon} />
-                </span>
+                </button>
                 <span className="text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
                     <HugeiconsIcon icon={CheckmarkCircle02Icon} /> {note} ·{' '}
-                    <span className="underline">{change}</span>
+                    <button
+                        type="button"
+                        onClick={onChange}
+                        className="cursor-pointer underline hover:text-foreground"
+                    >
+                        {change}
+                    </button>
                 </span>
             </div>
         </div>

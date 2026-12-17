@@ -19,3 +19,5 @@ export async function downloadQr(href: string) {
     const url = await QRCode.toDataURL(href, { width: 512, margin: 2 });
     downloadBlob(qrFileName(href), await (await fetch(url)).blob());
 }
+
+export const qrImage = (href: string) => QRCode.toDataURL(href, { width: 168, margin: 1 });

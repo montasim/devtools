@@ -20,7 +20,7 @@ import type { CaptureKind } from '@/lib/recording';
 import { useRecordings, type Take } from '@/stores/recordings';
 import { MediaRecordStage } from '@/components/page-types/media-record-stage';
 
-const SCREEN = 'media-workflow-screen-recorder';
+const SCREEN = 'screen-recorder';
 const NO_TAKES: Take[] = [];
 
 async function takesZip(takes: Take[]) {
@@ -34,14 +34,14 @@ async function takesZip(takes: Take[]) {
         ),
     );
 }
-const VOICE = 'media-workflow-voice-recorder';
+const VOICE = 'voice-recorder';
 
 const SIGNALS: Record<string, SignalKind> = {
-    'media-workflow-sweep': 'sweep',
-    'media-workflow-binaural': 'binaural',
-    'media-workflow-dtmf': 'dtmf',
-    'media-workflow-tone': 'tone',
-    'media-workflow-noise': 'noise',
+    'frequency-sweep': 'sweep',
+    'binaural-beats': 'binaural',
+    'dtmf-tone-generator': 'dtmf',
+    'tone-generator': 'tone',
+    'white-noise-generator': 'noise',
 };
 
 const SIGNAL_GUIDE = {
@@ -115,7 +115,7 @@ const SCREEN_CAPTURE: Capture = {
 
 const CAPTURES: Record<string, Capture> = {
     [SCREEN]: SCREEN_CAPTURE,
-    'media-workflow-webcam-recorder': {
+    'webcam-recorder': {
         preview: 'Your camera',
         button: 'Start recording',
         status: 'Camera 1280 × 720 · {mic} · {format}',
@@ -162,7 +162,7 @@ const CAPTURES: Record<string, Capture> = {
             ],
         },
     },
-    'media-workflow-voice-recorder': {
+    'voice-recorder': {
         preview: 'Microphone level',
         button: 'Start recording',
         status: 'Microphone · {format}',
@@ -209,7 +209,7 @@ const CAPTURES: Record<string, Capture> = {
             ],
         },
     },
-    'image-workflow-webcam': {
+    'webcam-photo': {
         preview: 'Your camera',
         button: 'Take photo',
         status: '{delay} s countdown · {flipX} · 1280 × 720 JPG',
@@ -270,7 +270,7 @@ export function MediaRecordPage({ title = 'Screen recorder', tasks, state }: Pag
     const kind: CaptureKind =
         id === VOICE
             ? 'voice'
-            : id === 'image-workflow-webcam'
+            : id === 'webcam-photo'
               ? 'photo'
               : id === SCREEN
                 ? 'screen'

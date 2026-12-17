@@ -121,7 +121,7 @@ const HISTORY: HistorySeed[] = [
 ];
 
 export function DesignDiagramPage({ title = 'Mermaid renderer', tasks, state }: PageTypeProps) {
-    const db = useToolIdentity()?.id === 'db-diagram-edit';
+    const db = useToolIdentity()?.id === 'db-diagram';
     const [editing, setEditing] = useState(false);
     const [direction, setDirection] = useState('LR');
     const [theme, setTheme] = useState('default');

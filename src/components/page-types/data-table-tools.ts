@@ -40,7 +40,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
         facts: TOTAL,
         histogram: HISTOGRAM,
     },
-    'csv-table': {
+    'csv-viewer': {
         columns: COLUMNS,
         rows: ROWS,
         note: '1,204 rows · 8 columns',
@@ -52,7 +52,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['Encoding', 'UTF-8'],
         ],
     },
-    'csv-analyze': {
+    'csv-analyzer': {
         columns: ['column', 'type', 'filled', 'unique', 'min', 'max'],
         rows: [
             ['id', 'text', '100%', '1,204', 'A1', 'A1204'],
@@ -86,7 +86,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
         histogram: [46, 6, 3],
         downloads: ['PNG', 'SVG', 'Data as CSV'],
     },
-    'csv-duplicates': {
+    'duplicate-row-finder': {
         columns: COLUMNS,
         rows: [
             ROWS[0] ?? [],
@@ -103,7 +103,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['Kept', 'First of each'],
         ],
     },
-    'csv-missing': {
+    'missing-value-analyzer': {
         columns: ['column', 'missing', 'share', 'markers found'],
         rows: [
             ['email', '3', '0.2%', 'blank'],
@@ -120,7 +120,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['Rows affected', '48'],
         ],
     },
-    'csv-split': {
+    'csv-column-splitter': {
         columns: ['#', 'customer', 'date', 'date_1', 'date_2', 'date_3'],
         rows: ROWS.slice(0, 6).map((row) => {
             const [year = '', month = '', day = ''] = (row[6] ?? '').split('-');
@@ -135,7 +135,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['New columns', '3'],
         ],
     },
-    'csv-merge': {
+    'csv-column-merger': {
         columns: ['#', 'customer', 'status', 'Merged'],
         rows: ROWS.slice(0, 6).map((row) => [
             row[0] ?? '',
@@ -152,7 +152,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['New column', 'Merged'],
         ],
     },
-    'csv-sort-filter': {
+    'sort-and-filter-data': {
         columns: COLUMNS,
         rows: [ROWS[6], ROWS[2], ROWS[0], ROWS[4], ROWS[3]].map((row) => row ?? []),
         column: 'total',
@@ -164,7 +164,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
             ['Rows shown', '1,158 of 1,204'],
         ],
     },
-    'csv-validate': {
+    'csv-validator': {
         columns: ['row', 'column', 'problem'],
         rows: [
             ['418', '—', '9 values; the header has 8'],
@@ -180,7 +180,7 @@ export const DATA_TABLE_TOOLS: Record<string, DataTableTool> = {
         ],
         downloads: ['Problems as CSV', 'Report as text'],
     },
-    'har-view': {
+    'har-viewer': {
         columns: ['#', 'method', 'url', 'status', 'type', 'size', 'time'],
         rows: [
             ['1', 'GET', '/', '200', 'document', '14.2 KB', '182 ms'],

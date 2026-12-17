@@ -67,7 +67,6 @@ export default function SearchPage({ state }: { state: string }) {
                     phone={size === 'phone'}
                     onOpenChange={() => undefined}
                     onTool={() => undefined}
-                    onTheme={() => undefined}
                     initialQuery={QUERY[state as SearchPageState] ?? QUERY.ready}
                     tools={state === 'err' ? [] : TOOLS}
                     extras={EXTRAS}

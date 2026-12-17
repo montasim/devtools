@@ -15,8 +15,8 @@ import type { HistorySeed } from '@/lib/tool-history';
 import { audioResult } from '@/lib/media-edit';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
 
-const TRIM = 'media-workflow-audio-trim';
-const INSPECTOR = 'media-workflow-audio-inspector';
+const TRIM = 'audio-trimmer';
+const INSPECTOR = 'audio-inspector';
 
 const DROP: ToolStates['drop'] = {
     icon: MusicNote01Icon,
@@ -66,7 +66,7 @@ const TRANSCRIPT = [
 export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const id = identity?.id ?? TRIM;
-    const transcribe = id === 'media-workflow-transcribe';
+    const transcribe = id === 'speech-to-text';
     const example = !identity || !settingsFor(identity.id, identity.pageType);
     const fields = ownFields(id);
     const facts = MEDIA_TOOLS[id];

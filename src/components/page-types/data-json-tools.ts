@@ -26,7 +26,7 @@ const FORMATTED = [
 ];
 
 export const DATA_JSON_TOOLS: Record<string, DataJsonTool> = {
-    format: {
+    'json-studio': {
         lines: FORMATTED,
         folded: ['{', '  "status": "ok",', '  "data": { … }', '}'],
         valid: 'Valid JSON',
@@ -42,7 +42,7 @@ export const DATA_JSON_TOOLS: Record<string, DataJsonTool> = {
         downloads: ['JSON, formatted', 'JSON, minified'],
         file: 'response.json',
     },
-    validate: {
+    'json-validator': {
         lines: [
             '{',
             '  "status": "ok",',
@@ -65,7 +65,7 @@ export const DATA_JSON_TOOLS: Record<string, DataJsonTool> = {
         downloads: ['Report as text', 'JSON, fixed'],
         file: 'response.json',
     },
-    'toml-format': {
+    'toml-formatter': {
         lines: [
             '[package]',
             'name = "devtools"',

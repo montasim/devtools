@@ -139,11 +139,50 @@ export function snippet(language: string, url: string) {
     }
 }
 
-console.assert(apiFor('utility-margin')?.tool === 'business-calculators', 'margin has an API');
-console.assert(apiFor('image-workflow-crop') === undefined, 'local image tools have no API');
+console.assert(
+    apiFor('profit-margin-calculator')?.tool === 'business-calculators',
+    'margin has an API',
+);
+console.assert(apiFor('image-cropper') === undefined, 'local image tools have no API');
 console.assert(
     bodyParameters('{"input":"x","options":{"indent":2}}').join('|') ===
         'input · string|options.indent · number',
     'parameters list body and options',
 );
 console.assert(responseOutput('{"output":"ok"}') === 'ok', 'output is read from the response');
+
+export type ApiAnswer = { status: number; ok: boolean; ms: number; text: string };
+
+export async function sendApiRequest(path: string, body: string, key: string): Promise<ApiAnswer> {
+    const started = performance.now();
+    try {
+        const response = await fetch(path, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(key.trim() ? { Authorization: `Bearer ${key.trim()}` } : {}),
+            },
+            body,
+        });
+        const raw = await response.text();
+        let text = raw;
+        try {
+            text = JSON.stringify(JSON.parse(raw), null, 2);
+        } catch {
+            text = raw;
+        }
+        return {
+            status: response.status,
+            ok: response.ok,
+            ms: Math.round(performance.now() - started),
+            text,
+        };
+    } catch {
+        return {
+            status: 0,
+            ok: false,
+            ms: Math.round(performance.now() - started),
+            text: 'The request couldn’t reach the server. Check your connection and try again.',
+        };
+    }
+}

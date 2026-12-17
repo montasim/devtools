@@ -27,6 +27,7 @@ export type LibraryItem = {
     size: string;
     kind: Preview;
     preview: string[];
+    reopen?: { toolId: string; values: Record<string, string | number | boolean> };
 };
 
 export const SAVED_ITEMS: LibraryItem[] = [
@@ -133,15 +134,15 @@ export const RECENT_ITEMS: LibraryItem[] = [
 ];
 
 const TOOLS: Record<string, { id: string; icon: IconSvgElement }> = {
-    'JSON formatter': { id: 'format', icon: BracesIcon },
-    'Invoice generator': { id: 'business-invoice', icon: Invoice01Icon },
-    'Regex tester': { id: 'regex-test', icon: SourceCodeIcon },
-    'Password hash': { id: 'hash-generate', icon: SquareLock02Icon },
-    'Photo editor': { id: 'image-workflow-photo-editor', icon: Image01Icon },
-    'PDF editor': { id: 'pdf-workflow-editor', icon: Pdf01Icon },
-    'Palette generator': { id: 'color-palette', icon: PaintBoardIcon },
-    Share: { id: 'text-share', icon: Share08Icon },
-    'URL shortener': { id: 'url-shorten', icon: Link01Icon },
+    'JSON formatter': { id: 'json-studio', icon: BracesIcon },
+    'Invoice generator': { id: 'invoice-generator', icon: Invoice01Icon },
+    'Regex tester': { id: 'regex-tester', icon: SourceCodeIcon },
+    'Password hash': { id: 'hash-generator', icon: SquareLock02Icon },
+    'Photo editor': { id: 'photo-editor', icon: Image01Icon },
+    'PDF editor': { id: 'pdf-editor', icon: Pdf01Icon },
+    'Palette generator': { id: 'palette-generator', icon: PaintBoardIcon },
+    Share: { id: 'share-text', icon: Share08Icon },
+    'URL shortener': { id: 'url-shortener', icon: Link01Icon },
 };
 
 export const toolIdOf = (tool: string) => TOOLS[tool]?.id ?? findToolByName(tool)?.tool.id;

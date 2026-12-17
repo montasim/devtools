@@ -11,7 +11,7 @@ export function useBatchPlan() {
     const values = useToolValues();
     const source = useContext(BatchSourceContext);
     return batchPlan(
-        batchKind(identity?.id ?? 'image-workflow-batch-resize'),
+        batchKind(identity?.id ?? 'batch-resize'),
         values?.fields ?? [],
         values?.values ?? {},
         source,

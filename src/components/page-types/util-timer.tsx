@@ -24,7 +24,7 @@ const STATES: ToolStates = {
 
 export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const id = identity?.id ?? 'utility-pomodoro';
+    const id = identity?.id ?? 'pomodoro-timer';
     const own = UTIL_TIMER_TOOLS[id];
     const clock = useTimerClock(id);
     const fields = id === EXAMPLE_TOOLS['util-timer'] ? ownFields(id) : undefined;

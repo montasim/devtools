@@ -76,7 +76,7 @@ const HISTORY: [string, string[]][] = [
 
 const CURRENT = 'Remove the background from 3 photos';
 const PINNED_DEFAULT = ['Weekly report cleanup'];
-const BESIDE = findTool('image-workflow-cutout');
+const BESIDE = findTool('remove-background');
 const ALL_CHATS = HISTORY.flatMap(([, chats]) => chats);
 const STARTERS: Record<string, { hint: string; starters: string[] }> = {
     Image: {

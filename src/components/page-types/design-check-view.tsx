@@ -18,7 +18,7 @@ export function DesignCheckView() {
         return Number.isFinite(value) && value > 0 ? value : fallback;
     };
     const id = identity?.id;
-    if (id === 'design-svg-inspector') {
+    if (id === 'svg-inspector') {
         const svg = text('source', SAMPLE_SVG);
         return (
             <DataTable
@@ -27,7 +27,7 @@ export function DesignCheckView() {
             />
         );
     }
-    if (id === 'svg-preview') {
+    if (id === 'svg-viewer') {
         const background = text('bg', 'Checker');
         return (
             <Canvas>
@@ -43,7 +43,7 @@ export function DesignCheckView() {
     const sample = text('sample', 'The quick brown fox jumps over the lazy dog.');
     return (
         <Canvas>
-            {id === 'design-font-pairing' ? (
+            {id === 'font-pairing' ? (
                 <TypeSample
                     heading={text('headingText', 'A better way to set type')}
                     headingFont={text('heading', 'Georgia')}
