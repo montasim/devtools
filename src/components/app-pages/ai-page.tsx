@@ -5,19 +5,23 @@ import {
     LinkSquare02Icon,
     MoreHorizontalIcon,
     Download04Icon,
+    File01Icon,
+    Image01Icon,
     PinIcon,
     SidebarLeft01Icon,
     Share08Icon,
     HistoryIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
 import { PAGE_TYPES } from '@/components/page-types/registry';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
-import { findTool } from '@/lib/catalog';
+import { findTool, matchTools } from '@/lib/catalog';
+import { useChatsStore } from '@/stores/chats';
 
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
@@ -25,6 +29,7 @@ import {
     ChatBubble,
     ChatCard,
     ChatComposer,
+    ChatFileChip,
     ChatHeader,
     ChatHistory,
     ChatHistoryActions,
@@ -34,12 +39,14 @@ import {
     ChatHistorySearch,
     ChatLayout,
     ChatNoteLink,
+    ChatScrollAnchor,
     ChatSkeleton,
     ChatStarter,
     ChatText,
     ChatThumb,
     ChatTime,
     ChatTitle,
+    type ChatAttachment,
 } from '@/components/ui/chat';
 import { LiveWork } from '@/components/ui/work-card';
 import {
@@ -126,6 +133,11 @@ const ADD_BORDER: WorkPlan = {
 };
 
 export default function AiPage({ state }: { state: string }) {
+    const navigate = useNavigate();
+    const started = useChatsStore((store) => store.started);
+    const threads = useChatsStore((store) => store.threads);
+    const addMessage = useChatsStore((store) => store.add);
+    const removeChat = useChatsStore((store) => store.remove);
     const [current, setCurrent] = useState<string | null>(state === 'empty' ? null : CURRENT);
     const [renamed, setRenamed] = useState<Record<string, string>>({});
     const [deleted, setDeleted] = useState<string[]>([]);
@@ -141,7 +153,12 @@ export default function AiPage({ state }: { state: string }) {
     const query = search.trim().toLowerCase();
     const kept = (chat: string) =>
         !deleted.includes(chat) && (!query || name(chat).toLowerCase().includes(query));
-    const pinned = pins.ids.filter((chat) => ALL_CHATS.includes(chat) && kept(chat));
+    const history: [string, string[]][] = HISTORY.map(([day, list], at) => [
+        day,
+        at === 0 ? [...started, ...list] : list,
+    ]);
+    const allChats = [...started, ...ALL_CHATS];
+    const pinned = pins.ids.filter((chat) => allChats.includes(chat) && kept(chat));
     const open = (chat: string | null) => {
         setCurrent(chat);
         setBeside(null);
@@ -160,12 +177,84 @@ export default function AiPage({ state }: { state: string }) {
             label: 'Delete',
             danger: true,
             onSelect: () => {
-                setDeleted((all) => [...all, chat]);
+                if (started.includes(chat)) removeChat(chat);
+                else setDeleted((all) => [...all, chat]);
                 if (pins.has(chat)) pins.toggle(chat);
                 if (chat === current) open(null);
             },
         },
     ];
+    const send = (text: string, files: ChatAttachment[]) => {
+        const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const title = (text || files[0]?.label || 'New chat').slice(0, 60);
+        const chat = current ?? (allChats.includes(title) ? `${title} · ${time}` : title);
+        addMessage(
+            chat,
+            {
+                id: crypto.randomUUID(),
+                text,
+                files,
+                time,
+                hits: matchTools(text || files.map((file) => file.label).join(' ')).map(
+                    (hit) => hit.tool.id,
+                ),
+            },
+            current === null,
+        );
+        if (current === null) open(chat);
+    };
+    const thread = (chat: string) =>
+        (threads[chat] ?? []).map((message) => {
+            const hits = message.hits.flatMap((id) => findTool(id) ?? []);
+            return (
+                <Fragment key={message.id}>
+                    <ChatBubble text={message.text} time={message.time}>
+                        {message.files.length ? (
+                            <ChatLayout kind="actions">
+                                {message.files.map((file) => (
+                                    <ChatFileChip
+                                        key={file.id}
+                                        icon={file.image ? Image01Icon : File01Icon}
+                                    >
+                                        {file.label}
+                                    </ChatFileChip>
+                                ))}
+                            </ChatLayout>
+                        ) : null}
+                    </ChatBubble>
+                    <ChatCard>
+                        {hits.length ? (
+                            <>
+                                <ChatText kind="muted">Tools that fit this request:</ChatText>
+                                <ChatLayout kind="actions">
+                                    {hits.map((hit) => (
+                                        <Button
+                                            key={hit.tool.id}
+                                            size="sm"
+                                            onClick={() =>
+                                                void navigate({
+                                                    to: '/tools/$toolId',
+                                                    params: { toolId: hit.tool.id },
+                                                })
+                                            }
+                                        >
+                                            <HugeiconsIcon icon={LinkSquare02Icon} />
+                                            {hit.tool.name}
+                                        </Button>
+                                    ))}
+                                </ChatLayout>
+                            </>
+                        ) : (
+                            <ChatText kind="muted">
+                                No tool matches that yet. Say what to do with it, such as compress,
+                                merge or convert.
+                            </ChatText>
+                        )}
+                    </ChatCard>
+                    <ChatScrollAnchor />
+                </Fragment>
+            );
+        });
     const row = (chat: string) => (
         <ChatHistoryItem
             key={chat}
@@ -255,19 +344,26 @@ export default function AiPage({ state }: { state: string }) {
                             </ToggleGroup>
                             <ChatLayout kind="starters">
                                 {STARTERS.map((starter) => (
-                                    <ChatStarter key={starter}>{starter}</ChatStarter>
+                                    <ChatStarter key={starter} onClick={() => send(starter, [])}>
+                                        {starter}
+                                    </ChatStarter>
                                 ))}
                             </ChatLayout>
                         </ChatLayout>
                     ) : current !== CURRENT ? (
                         <ChatLayout kind={tool ? 'messages-phone' : 'messages'}>
-                            <ChatBubble text={name(current)} />
-                            <ChatCard>
-                                <ChatText kind="muted">
-                                    This chat is kept in this browser. Ask a follow-up below to pick
-                                    it up again.
-                                </ChatText>
-                            </ChatCard>
+                            {started.includes(current) ? null : (
+                                <>
+                                    <ChatBubble text={name(current)} />
+                                    <ChatCard>
+                                        <ChatText kind="muted">
+                                            This chat is kept in this browser. Ask a follow-up below
+                                            to pick it up again.
+                                        </ChatText>
+                                    </ChatCard>
+                                </>
+                            )}
+                            {thread(current)}
                         </ChatLayout>
                     ) : (
                         <ChatLayout kind={tool ? 'messages-phone' : 'messages'}>
@@ -354,6 +450,7 @@ export default function AiPage({ state }: { state: string }) {
                                 </ChatCard>
                             </AiDecision>
                             <ChatTime>10:44</ChatTime>
+                            {thread(current)}
                         </ChatLayout>
                     );
                 const chat = (
@@ -415,8 +512,13 @@ export default function AiPage({ state }: { state: string }) {
                                     ? 'Say what to do, and attach or paste what to work on…'
                                     : 'Say what to do next…'
                             }
-                            key={empty ? 'new' : 'chat'}
-                            files={empty ? [] : [{ id: 'photos', label: '3 photos', image: true }]}
+                            key={current ?? 'new'}
+                            onSend={send}
+                            files={
+                                current === CURRENT
+                                    ? [{ id: 'photos', label: '3 photos', image: true }]
+                                    : []
+                            }
                             note={
                                 <>
                                     Runs on this device, except web lookups ·{' '}
@@ -454,7 +556,7 @@ export default function AiPage({ state }: { state: string }) {
                                     />
                                     {query &&
                                     state !== 'empty' &&
-                                    !ALL_CHATS.some((chat) => kept(chat)) ? (
+                                    !allChats.some((chat) => kept(chat)) ? (
                                         <ChatHistoryNote>
                                             No chats match “{search.trim()}”. Try another word.
                                         </ChatHistoryNote>
@@ -467,12 +569,12 @@ export default function AiPage({ state }: { state: string }) {
                                             {pinned.map(row)}
                                         </>
                                     ) : null}
-                                    {state === 'empty' ? (
+                                    {state === 'empty' && started.length === 0 ? (
                                         <ChatHistoryNote>
                                             Your chats appear here. They stay in this browser.
                                         </ChatHistoryNote>
                                     ) : (
-                                        HISTORY.map(([day, chats]) => {
+                                        history.map(([day, chats]) => {
                                             const listed = chats.filter(
                                                 (chat) => kept(chat) && !pins.has(chat),
                                             );
@@ -481,7 +583,7 @@ export default function AiPage({ state }: { state: string }) {
                                                     <ChatHistoryLabel
                                                         first={
                                                             pinned.length === 0 &&
-                                                            day === HISTORY[0]?.[0]
+                                                            day === history[0]?.[0]
                                                         }
                                                     >
                                                         {day}

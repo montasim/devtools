@@ -13,7 +13,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -316,6 +316,14 @@ function ChatBubble({ text, time, children }: { text: string; time?: string } & 
     );
 }
 
+function ChatScrollAnchor() {
+    const ref = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        ref.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    }, []);
+    return <span ref={ref} aria-hidden className="-mt-3 block h-0" />;
+}
+
 function ChatTime({ children }: Children) {
     return <span className="px-1 text-xs text-muted-foreground tabular-nums">{children}</span>;
 }
@@ -375,10 +383,11 @@ function ChatSkeleton({ width, height }: { width: string; height: number }) {
     );
 }
 
-function ChatStarter({ children }: Children) {
+function ChatStarter({ onClick, children }: { onClick?: () => void } & Children) {
     return (
         <button
             type="button"
+            onClick={onClick}
             className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap"
         >
             {children}
@@ -414,12 +423,22 @@ function ChatComposer({
     files = [],
     note,
     width,
+    onSend,
 }: {
     placeholder: string;
     files?: ChatAttachment[];
     note?: ReactNode;
+    onSend?: (text: string, files: ChatAttachment[]) => void;
 } & VariantProps<typeof chatComposerVariants>) {
     const [attached, setAttached] = useState(files);
+    const [text, setText] = useState('');
+    const ready = text.trim() !== '' || attached.length > 0;
+    const send = () => {
+        if (!ready) return;
+        onSend?.(text.trim(), attached);
+        setText('');
+        setAttached([]);
+    };
     const add = () =>
         void pickFiles().then((picked) =>
             setAttached((old) => [
@@ -453,6 +472,18 @@ function ChatComposer({
                     aria-label="Message"
                     rows={1}
                     placeholder={placeholder}
+                    value={text}
+                    onChange={(event) => setText(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (
+                            event.key !== 'Enter' ||
+                            event.shiftKey ||
+                            event.nativeEvent.isComposing
+                        )
+                            return;
+                        event.preventDefault();
+                        send();
+                    }}
                     className="field-sizing-content max-h-48 min-h-10 resize-none bg-transparent px-1 text-base leading-[1.5] outline-none placeholder:text-muted-foreground"
                 />
                 <div className="flex items-center gap-1">
@@ -463,7 +494,13 @@ function ChatComposer({
                     <Button variant="ghost" size="icon-sm" aria-label="Speak instead">
                         <HugeiconsIcon icon={Mic01Icon} />
                     </Button>
-                    <Button variant="primary" size="icon-sm" aria-label="Send">
+                    <Button
+                        variant="primary"
+                        size="icon-sm"
+                        aria-label="Send"
+                        disabled={!ready}
+                        onClick={send}
+                    >
                         <HugeiconsIcon icon={ArrowUp02Icon} />
                     </Button>
                 </div>
@@ -667,7 +704,10 @@ function ChatChoice({
     );
 }
 
+export type { ChatAttachment };
+
 export {
+    ChatScrollAnchor,
     ChatHistorySearch,
     ChatTime,
     ChatBubble,

@@ -107,3 +107,58 @@ const DESCRIPTIONS: Record<string, string> = descriptions;
 export function toolDescription(id: string) {
     return DESCRIPTIONS[id] ?? '';
 }
+
+const SKIP = new Set([
+    'the',
+    'and',
+    'for',
+    'this',
+    'that',
+    'these',
+    'those',
+    'with',
+    'from',
+    'into',
+    'make',
+    'them',
+    'all',
+    'can',
+    'you',
+    'please',
+    'want',
+    'how',
+    'what',
+    'are',
+    'its',
+    'our',
+    'your',
+    'then',
+    'now',
+]);
+
+export function matchTools(request: string, limit = 3): ToolHit[] {
+    const words = (request.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+        .filter((word) => word.length > 2 && !SKIP.has(word))
+        .map((word) => (word.length > 4 ? word.replace(/(es|s|ing|ed)$/, '') : word));
+    if (words.length === 0) return [];
+    return ALL_TOOLS.map((hit) => {
+        const name = hit.tool.name.toLowerCase();
+        const about = toolDescription(hit.tool.id).toLowerCase();
+        const score = words.reduce(
+            (sum, word) => sum + (name.includes(word) ? 3 : about.includes(word) ? 1 : 0),
+            request.toLowerCase().includes(name) ? 2 : 0,
+        );
+        return { hit, score };
+    })
+        .filter((item) => item.score >= 3)
+        .sort((a, b) => b.score - a.score || a.hit.tool.name.length - b.hit.tool.name.length)
+        .slice(0, limit)
+        .map((item) => item.hit);
+}
+
+console.assert(
+    matchTools('merge these PDFs').some((hit) => hit.tool.name.toLowerCase().includes('merge')) &&
+        matchTools('convert csv to json')[0]?.tool.name === 'CSV to JSON' &&
+        matchTools('hello there').length === 0,
+    'requests are matched to tools by their words',
+);
