@@ -309,10 +309,12 @@ function KeepStorage({
     percent: number;
 }) {
     return (
-        <div className="grid gap-1.5 p-3 text-xs text-muted-foreground">
-            {label}
+        <div className="-mb-2.5 flex h-[45px] flex-none flex-col justify-center gap-1.5 border-t border-border px-3 text-xs text-muted-foreground">
+            <span className="flex justify-between gap-2 whitespace-nowrap">
+                {label}
+                <span>{detail}</span>
+            </span>
             <KeepProgress percent={percent} />
-            {detail}
         </div>
     );
 }

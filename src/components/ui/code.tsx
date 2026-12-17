@@ -35,6 +35,7 @@ function CodeBlock({
 }) {
     return (
         <div
+            data-copy-source
             className={cn(
                 'm-0 font-mono text-xs leading-[1.75] text-foreground',
                 wrap ? 'whitespace-pre-wrap' : 'overflow-auto whitespace-pre',
@@ -325,17 +326,57 @@ function StatusNote({
     );
 }
 
-function CopyButton({ label = 'Copy' }: { label?: string }) {
-    const [copied, setCopied] = useState(false);
+function codeText(block: Element) {
+    return Array.from(block.querySelectorAll('[data-line]'))
+        .map((line) =>
+            Array.from(line.childNodes)
+                .filter((node) => !(node instanceof HTMLElement && node.dataset.copy === 'skip'))
+                .map((node) => node.textContent)
+                .join(''),
+        )
+        .join('\n');
+}
+
+function nearbyText(button: HTMLElement) {
+    for (let at = button.parentElement; at; at = at.parentElement) {
+        const code = at.querySelector('[data-copy-source]');
+        if (code) return codeText(code);
+        if (at.tagName === 'SECTION')
+            return Array.from(at.children)
+                .filter(
+                    (part): part is HTMLElement =>
+                        part instanceof HTMLElement && part.tagName !== 'HEADER',
+                )
+                .map((part) => part.innerText.trim())
+                .filter(Boolean)
+                .join('\n');
+    }
+    return '';
+}
+
+function CopyButton({ label = 'Copy', text }: { label?: string; text?: string }) {
+    const [note, setNote] = useState('');
     useEffect(() => {
-        if (!copied) return;
-        const timer = setTimeout(() => setCopied(false), 1600);
+        if (!note) return;
+        const timer = setTimeout(() => setNote(''), 1600);
         return () => clearTimeout(timer);
-    }, [copied]);
+    }, [note]);
     return (
-        <Button variant="ghost" size="sm" aria-live="polite" onClick={() => setCopied(true)}>
-            <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
-            {copied ? 'Copied' : label}
+        <Button
+            variant="ghost"
+            size="sm"
+            aria-live="polite"
+            onClick={(event) => {
+                const value = (text ?? nearbyText(event.currentTarget)).trim();
+                if (!value) return setNote('Nothing to copy');
+                navigator.clipboard.writeText(value).then(
+                    () => setNote('Copied'),
+                    () => setNote('Copy failed'),
+                );
+            }}
+        >
+            <HugeiconsIcon icon={note === 'Copied' ? Tick02Icon : Copy01Icon} />
+            {note || label}
         </Button>
     );
 }

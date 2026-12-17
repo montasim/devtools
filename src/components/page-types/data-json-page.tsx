@@ -207,7 +207,7 @@ export function DataJsonPage({ title = 'JSON viewer', tasks, state }: PageTypePr
                         <InspectorSection title="Selected">
                             <KeyValue label="Path">$.data.orders[2].total</KeyValue>
                             <KeyValue label="Type">number</KeyValue>
-                            <CopyButton label="Copy path" />
+                            <CopyButton label="Copy path" text="$.data.orders[2].total" />
                         </InspectorSection>
                         <InspectorSection title="Query">
                             <Input defaultValue="$.data.orders[*].total" aria-label="Query" />

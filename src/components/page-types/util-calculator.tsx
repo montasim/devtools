@@ -87,6 +87,18 @@ function schedule(loan: Loan) {
     return { each, total, interest: total - principal, share, rows };
 }
 
+function summary(loan: Loan) {
+    const plan = schedule(loan);
+    if (!plan) return '';
+    const period = loan.period === 'weekly' ? 'Weekly' : 'Monthly';
+    return [
+        `Loan ${loan.fields[0]} at ${loan.fields[1]}% a year for ${loan.fields[2]}`,
+        `${period} payment: ${cents(plan.each)}`,
+        `Total interest: ${whole(plan.interest)}`,
+        `Total paid: ${whole(plan.total)}`,
+    ].join('\n');
+}
+
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
@@ -255,7 +267,7 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
                     <>
                         <StatusNote>Updates as you type</StatusNote>
                         <BarSpacer />
-                        <CopyButton label="Copy result" />
+                        <CopyButton label="Copy result" text={summary(loan)} />
                     </>
                 ) : (
                     <StatusNote>Updates as you type</StatusNote>

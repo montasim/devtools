@@ -18,6 +18,10 @@ export type StoredMessage = {
 type ChatsState = {
     started: string[];
     threads: Record<string, StoredMessage[]>;
+    renamed: Record<string, string>;
+    hidden: string[];
+    rename: (chat: string, title: string) => void;
+    hide: (chat: string) => void;
     add: (chat: string, message: StoredMessage, fresh: boolean) => void;
     remove: (chat: string) => void;
 };
@@ -27,6 +31,17 @@ export const useChatsStore = create<ChatsState>()(
         (set) => ({
             started: [],
             threads: {},
+            renamed: {},
+            hidden: [],
+            rename: (chat, title) =>
+                set((state) => ({ renamed: { ...state.renamed, [chat]: title } })),
+            hide: (chat) =>
+                set((state) => ({
+                    hidden: [...state.hidden.filter((item) => item !== chat), chat],
+                    threads: Object.fromEntries(
+                        Object.entries(state.threads).filter(([key]) => key !== chat),
+                    ),
+                })),
             add: (chat, message, fresh) =>
                 set((state) => ({
                     started: fresh
@@ -42,6 +57,9 @@ export const useChatsStore = create<ChatsState>()(
                 })),
             remove: (chat) =>
                 set((state) => ({
+                    renamed: Object.fromEntries(
+                        Object.entries(state.renamed).filter(([key]) => key !== chat),
+                    ),
                     started: state.started.filter((item) => item !== chat),
                     threads: Object.fromEntries(
                         Object.entries(state.threads).filter(([key]) => key !== chat),
@@ -50,8 +68,14 @@ export const useChatsStore = create<ChatsState>()(
         }),
         {
             name: NAME,
-            storage: deviceStorage<Pick<ChatsState, 'started' | 'threads'>>(),
-            partialize: (state) => ({ started: state.started, threads: state.threads }),
+            storage:
+                deviceStorage<Pick<ChatsState, 'started' | 'threads' | 'renamed' | 'hidden'>>(),
+            partialize: (state) => ({
+                started: state.started,
+                threads: state.threads,
+                renamed: state.renamed,
+                hidden: state.hidden,
+            }),
         },
     ),
 );

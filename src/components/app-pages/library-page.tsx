@@ -50,7 +50,6 @@ import {
     KeepSelectionBar,
     KeepSkeleton,
     KeepStats,
-    KeepStorage,
     KeepText,
     KeepTextButton,
     KeepTileIcon,
@@ -590,12 +589,6 @@ export default function LibraryPage({
                                 {navGroup(VIEWS.slice(0, 2))}
                                 <KeepSectionLabel inset="nav">Shared</KeepSectionLabel>
                                 {navGroup(VIEWS.slice(2))}
-                                <KeepText kind="spacer" />
-                                <KeepStorage
-                                    label="Stored in this browser"
-                                    detail="0.9 MB of about 5 MB"
-                                    percent={18}
-                                />
                             </KeepLayout>
                         )}
                         <KeepLayout kind="column">

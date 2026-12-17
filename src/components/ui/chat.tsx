@@ -22,6 +22,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useDictation } from '@/hooks/use-dictation';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -432,6 +433,7 @@ function ChatComposer({
 } & VariantProps<typeof chatComposerVariants>) {
     const [attached, setAttached] = useState(files);
     const [text, setText] = useState('');
+    const dictation = useDictation(setText);
     const ready = text.trim() !== '' || attached.length > 0;
     const send = () => {
         if (!ready) return;
@@ -491,7 +493,21 @@ function ChatComposer({
                         <HugeiconsIcon icon={Add01Icon} />
                     </Button>
                     <span className="flex-1" />
-                    <Button variant="ghost" size="icon-sm" aria-label="Speak instead">
+                    {dictation.note ? (
+                        <span
+                            role="status"
+                            className="min-w-0 truncate text-xs text-muted-foreground"
+                        >
+                            {dictation.note}
+                        </span>
+                    ) : null}
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={dictation.listening ? 'Stop speaking' : 'Speak instead'}
+                        aria-pressed={dictation.listening}
+                        onClick={() => dictation.toggle(text)}
+                    >
                         <HugeiconsIcon icon={Mic01Icon} />
                     </Button>
                     <Button

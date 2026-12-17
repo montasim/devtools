@@ -70,6 +70,7 @@ type AppSidebarProps = {
     onPage: (label: string) => void;
     favouritesOpen: boolean;
     onFavourites: (open: boolean) => void;
+    onKeepRail?: () => void;
 };
 
 export function AppSidebar({
@@ -89,6 +90,7 @@ export function AppSidebar({
     onPage,
     favouritesOpen: showFavourites,
     onFavourites,
+    onKeepRail,
 }: AppSidebarProps) {
     const rail = mode === 'rail';
     const navigate = useNavigate();
@@ -225,12 +227,13 @@ export function AppSidebar({
                                     : 'default'
                             }
                             onClick={() => {
-                                if (rail)
+                                if (rail) {
+                                    onKeepRail?.();
                                     void navigate({
                                         to: '/browse/$groupId',
                                         params: { groupId: 'favourites' },
                                     });
-                                else onFavourites(!showFavourites);
+                                } else onFavourites(!showFavourites);
                             }}
                         />
                         {showFavourites && !rail ? (
@@ -267,12 +270,13 @@ export function AppSidebar({
                                         : 'default'
                                 }
                                 onClick={() => {
-                                    if (rail)
+                                    if (rail) {
+                                        onKeepRail?.();
                                         void navigate({
                                             to: '/browse/$groupId',
                                             params: { groupId: item.id },
                                         });
-                                    else onLevel('group', item.id);
+                                    } else onLevel('group', item.id);
                                 }}
                             />
                         ))}

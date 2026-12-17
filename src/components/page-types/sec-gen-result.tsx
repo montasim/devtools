@@ -102,7 +102,14 @@ export function SecGenResult({ tool, size }: { tool: SecGenTool; size: Workspace
                     <KeyValue label="Private key">Hidden · download it to keep it</KeyValue>
                 ) : null}
                 <ControlRow>
-                    <CopyButton label={tool.kind === 'keypair' ? 'Copy public key' : 'Copy'} />
+                    <CopyButton
+                        label={tool.kind === 'keypair' ? 'Copy public key' : 'Copy'}
+                        text={
+                            tool.kind === 'list' || tool.kind === 'keypair'
+                                ? lines.join('\n')
+                                : lines[0]
+                        }
+                    />
                     {tool.kind === 'otp' ? null : (
                         <Button
                             size="sm"

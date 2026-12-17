@@ -79,7 +79,7 @@ export function SettingsFrame({
                                 ))}
                                 <KeepText kind="spacer" />
                                 <KeepStorage
-                                    label="Stored in this browser"
+                                    label="In this browser"
                                     detail="104 MB of 2.1 GB"
                                     percent={5}
                                 />

@@ -20,8 +20,11 @@ import {
     ThumbsUpIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useState } from 'react';
 
+import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
 import { AppShell } from '@/components/shell/app-shell';
+import type { StoredMessage } from '@/stores/chats';
 import { Button } from '@/components/ui/button';
 import {
     ChatBubble,
@@ -100,6 +103,7 @@ export default function AithinkPage({ state }: { state: string }) {
     const live = state === 'thinking';
     const open = state === 'open' || state === 'choose' || state === 'none';
     const steps = kind === 'match' ? 6 : kind === 'choose' ? 5 : 4;
+    const [sent, setSent] = useState<StoredMessage[]>([]);
     return (
         <AppShell toolName="AI workspace · How it decided" page="AI workspace">
             {(size) => {
@@ -348,10 +352,14 @@ export default function AithinkPage({ state }: { state: string }) {
                                         </ChatLayout>
                                     </ChatCard>
                                 )}
+                                <ChatThread messages={sent} />
                             </ChatLayout>
                             <ChatComposer
                                 width={phone ? 'phone' : 'centered'}
                                 placeholder="Say what to do next…"
+                                onSend={(text, files) =>
+                                    setSent((all) => [...all, chatMessage(text, files)])
+                                }
                             />
                         </ChatLayout>
                     </ChatLayout>

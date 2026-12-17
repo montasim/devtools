@@ -148,7 +148,11 @@ export function AppShell({
             onToggle={() => (rail ? setDrawer(true) : setCollapsed(!collapsed))}
             onClose={() => setDrawer(false)}
             onTheme={cycle}
-            onPage={openPage}
+            onPage={(label) => {
+                if (mode === 'rail') setCollapsed(true);
+                openPage(label);
+            }}
+            onKeepRail={() => setCollapsed(true)}
             favouritesOpen={favouritesOpen}
             onFavourites={setFavouritesOpen}
         />

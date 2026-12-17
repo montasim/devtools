@@ -432,7 +432,20 @@ function FormResult({
             {!result && outputs?.length ? (
                 <span className="text-muted-foreground">{outputs.join(' · ')}</span>
             ) : null}
-            <CopyButton label="Copy result" />
+            <CopyButton
+                label="Copy result"
+                text={
+                    result
+                        ? [
+                              result.value,
+                              result.detail,
+                              ...(result.rows ?? []).map(([label, value]) => `${label}: ${value}`),
+                          ]
+                              .filter(Boolean)
+                              .join('\n')
+                        : outputs?.join('\n')
+                }
+            />
         </div>
     );
 }
@@ -474,7 +487,7 @@ function CodeResult({ name }: { name: string }) {
                     Result
                 </span>
                 <span className="ml-auto">
-                    <CopyButton />
+                    <CopyButton text={name} />
                 </span>
             </span>
             <pre className="m-0 rounded-lg border border-border bg-canvas p-3 font-mono text-[12.5px] leading-[1.7] whitespace-pre-wrap">

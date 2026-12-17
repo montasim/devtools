@@ -151,7 +151,14 @@ function ApiView({
         >
             <ApiCard
                 title={<b>Request</b>}
-                actions={phone ? null : <CopyButton label="Copy all" />}
+                actions={
+                    phone ? null : (
+                        <CopyButton
+                            label="Copy all"
+                            text={`${snippet(language, ORIGIN + path)}\n\nrequest.json:\n${body}`}
+                        />
+                    )
+                }
                 footer={
                     <>
                         <span className="text-xs text-muted-foreground">⌘ ↵ sends</span>
@@ -181,7 +188,11 @@ function ApiView({
                         variant="ghost"
                         size="mini"
                         aria-label="Copy the address"
-                        onClick={() => setPathCopied(true)}
+                        onClick={() =>
+                            void navigator.clipboard
+                                .writeText(ORIGIN + path)
+                                .then(() => setPathCopied(true))
+                        }
                     >
                         <HugeiconsIcon icon={pathCopied ? Tick02Icon : Copy01Icon} />
                     </Button>
@@ -278,7 +289,7 @@ function ApiView({
                         </Badge>
                     </>
                 }
-                actions={<CopyButton />}
+                actions={<CopyButton text={shownResponse} />}
             >
                 <ToggleGroup
                     type="single"

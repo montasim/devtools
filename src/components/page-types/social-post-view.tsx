@@ -48,7 +48,10 @@ export function SocialPostView({
             <>
                 <StatusNote>{result.status}</StatusNote>
                 <BarSpacer />
-                <CopyButton label={tool.kind === 'share' ? 'Copy link' : 'Copy'} />
+                <CopyButton
+                    label={tool.kind === 'share' ? 'Copy link' : 'Copy'}
+                    text={result.copy}
+                />
             </>
         );
     const shown =

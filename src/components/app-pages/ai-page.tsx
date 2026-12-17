@@ -5,22 +5,22 @@ import {
     LinkSquare02Icon,
     MoreHorizontalIcon,
     Download04Icon,
-    File01Icon,
-    Image01Icon,
     PinIcon,
     SidebarLeft01Icon,
+    Tick02Icon,
     Share08Icon,
     HistoryIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useNavigate } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
 import { PAGE_TYPES } from '@/components/page-types/registry';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
-import { findTool, matchTools } from '@/lib/catalog';
+import { findTool } from '@/lib/catalog';
+import { downloadBlob } from '@/lib/download';
+import { sampleCutoutsZip } from '@/lib/sample-cutouts';
 import { useChatsStore } from '@/stores/chats';
 
 import { AppShell } from '@/components/shell/app-shell';
@@ -29,7 +29,6 @@ import {
     ChatBubble,
     ChatCard,
     ChatComposer,
-    ChatFileChip,
     ChatHeader,
     ChatHistory,
     ChatHistoryActions,
@@ -39,7 +38,6 @@ import {
     ChatHistorySearch,
     ChatLayout,
     ChatNoteLink,
-    ChatScrollAnchor,
     ChatSkeleton,
     ChatStarter,
     ChatText,
@@ -57,6 +55,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AiDecision, type DecisionTrace } from '@/components/app-pages/ai-decision';
 import { ChatAbilities } from '@/components/app-pages/chat-abilities';
+import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
@@ -78,11 +77,28 @@ const CURRENT = 'Remove the background from 3 photos';
 const PINNED_DEFAULT = ['Weekly report cleanup'];
 const BESIDE = findTool('image-workflow-cutout');
 const ALL_CHATS = HISTORY.flatMap(([, chats]) => chats);
-const STARTERS = [
-    'Remove the background and make it square',
-    'Blur every face in this photo',
-    'Turn this into a 512 px icon set',
-];
+const STARTERS: Record<string, { hint: string; starters: string[] }> = {
+    Image: {
+        hint: 'Say what to do, and attach or paste the image…',
+        starters: [
+            'Remove the background and make it square',
+            'Blur every face in this photo',
+            'Turn this into a 512 px icon set',
+        ],
+    },
+    PDF: {
+        hint: 'Say what to do, and attach the PDF…',
+        starters: ['Merge these PDFs', 'Compress this PDF for email', 'Pull out the text'],
+    },
+    Text: {
+        hint: 'Say what to do, and paste the text…',
+        starters: ['Fix the grammar', 'Turn this list into a table', 'Count the words'],
+    },
+    'Nothing to attach': {
+        hint: 'Say what you need…',
+        starters: ['Make a strong password', 'Convert 5 km to miles', 'Make a QR code for a link'],
+    },
+};
 
 const BACKGROUND_TRACE: DecisionTrace = {
     request: 'Remove the background from these 3 photos and make them square',
@@ -133,20 +149,24 @@ const ADD_BORDER: WorkPlan = {
 };
 
 export default function AiPage({ state }: { state: string }) {
-    const navigate = useNavigate();
     const started = useChatsStore((store) => store.started);
     const threads = useChatsStore((store) => store.threads);
     const addMessage = useChatsStore((store) => store.add);
     const removeChat = useChatsStore((store) => store.remove);
     const [current, setCurrent] = useState<string | null>(state === 'empty' ? null : CURRENT);
-    const [renamed, setRenamed] = useState<Record<string, string>>({});
-    const [deleted, setDeleted] = useState<string[]>([]);
+    const renamed = useChatsStore((store) => store.renamed);
+    const deleted = useChatsStore((store) => store.hidden);
+    const renameChat = useChatsStore((store) => store.rename);
+    const hideChat = useChatsStore((store) => store.hide);
     const [toolOpen, setBeside] = useState<boolean | null>(null);
     const [sent, setSent] = useState(false);
     const [docked, setDocked] = useState(true);
     const [chats, setChats] = useState(true);
     const [search, setSearch] = useState('');
     const [abilities, setAbilities] = useState(false);
+    const [cardCopied, setCardCopied] = useState(false);
+    const [attachKind, setAttachKind] = useState('Image');
+    const starting = STARTERS[attachKind] ?? STARTERS.Image;
     const pins = useStoredList('pinned-chats', PINNED_DEFAULT);
     const empty = current === null;
     const name = (chat: string) => renamed[chat] ?? chat;
@@ -170,7 +190,7 @@ export default function AiPage({ state }: { state: string }) {
             label: 'Rename',
             onSelect: () => {
                 const title = window.prompt('Rename the chat', name(chat))?.trim();
-                if (title) setRenamed((all) => ({ ...all, [chat]: title }));
+                if (title) renameChat(chat, title);
             },
         },
         {
@@ -178,83 +198,19 @@ export default function AiPage({ state }: { state: string }) {
             danger: true,
             onSelect: () => {
                 if (started.includes(chat)) removeChat(chat);
-                else setDeleted((all) => [...all, chat]);
+                else hideChat(chat);
                 if (pins.has(chat)) pins.toggle(chat);
                 if (chat === current) open(null);
             },
         },
     ];
     const send = (text: string, files: ChatAttachment[]) => {
-        const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const message = chatMessage(text, files);
         const title = (text || files[0]?.label || 'New chat').slice(0, 60);
-        const chat = current ?? (allChats.includes(title) ? `${title} · ${time}` : title);
-        addMessage(
-            chat,
-            {
-                id: crypto.randomUUID(),
-                text,
-                files,
-                time,
-                hits: matchTools(text || files.map((file) => file.label).join(' ')).map(
-                    (hit) => hit.tool.id,
-                ),
-            },
-            current === null,
-        );
+        const chat = current ?? (allChats.includes(title) ? `${title} · ${message.time}` : title);
+        addMessage(chat, message, current === null);
         if (current === null) open(chat);
     };
-    const thread = (chat: string) =>
-        (threads[chat] ?? []).map((message) => {
-            const hits = message.hits.flatMap((id) => findTool(id) ?? []);
-            return (
-                <Fragment key={message.id}>
-                    <ChatBubble text={message.text} time={message.time}>
-                        {message.files.length ? (
-                            <ChatLayout kind="actions">
-                                {message.files.map((file) => (
-                                    <ChatFileChip
-                                        key={file.id}
-                                        icon={file.image ? Image01Icon : File01Icon}
-                                    >
-                                        {file.label}
-                                    </ChatFileChip>
-                                ))}
-                            </ChatLayout>
-                        ) : null}
-                    </ChatBubble>
-                    <ChatCard>
-                        {hits.length ? (
-                            <>
-                                <ChatText kind="muted">Tools that fit this request:</ChatText>
-                                <ChatLayout kind="actions">
-                                    {hits.map((hit) => (
-                                        <Button
-                                            key={hit.tool.id}
-                                            size="sm"
-                                            onClick={() =>
-                                                void navigate({
-                                                    to: '/tools/$toolId',
-                                                    params: { toolId: hit.tool.id },
-                                                })
-                                            }
-                                        >
-                                            <HugeiconsIcon icon={LinkSquare02Icon} />
-                                            {hit.tool.name}
-                                        </Button>
-                                    ))}
-                                </ChatLayout>
-                            </>
-                        ) : (
-                            <ChatText kind="muted">
-                                No tool matches that yet. Say what to do with it, such as compress,
-                                merge or convert.
-                            </ChatText>
-                        )}
-                    </ChatCard>
-                    <ChatScrollAnchor />
-                </Fragment>
-            );
-        });
     const row = (chat: string) => (
         <ChatHistoryItem
             key={chat}
@@ -333,7 +289,8 @@ export default function AiPage({ state }: { state: string }) {
                             <ChatText kind="hero">What should we work on?</ChatText>
                             <ToggleGroup
                                 type="single"
-                                defaultValue="Image"
+                                value={attachKind}
+                                onValueChange={setAttachKind}
                                 aria-label="What to attach"
                             >
                                 {['Image', 'PDF', 'Text', 'Nothing to attach'].map((kind) => (
@@ -343,7 +300,7 @@ export default function AiPage({ state }: { state: string }) {
                                 ))}
                             </ToggleGroup>
                             <ChatLayout kind="starters">
-                                {STARTERS.map((starter) => (
+                                {starting.starters.map((starter) => (
                                     <ChatStarter key={starter} onClick={() => send(starter, [])}>
                                         {starter}
                                     </ChatStarter>
@@ -363,7 +320,7 @@ export default function AiPage({ state }: { state: string }) {
                                     </ChatCard>
                                 </>
                             )}
-                            {thread(current)}
+                            <ChatThread messages={threads[current] ?? []} />
                         </ChatLayout>
                     ) : (
                         <ChatLayout kind={tool ? 'messages-phone' : 'messages'}>
@@ -415,10 +372,36 @@ export default function AiPage({ state }: { state: string }) {
                                                     Open in {BESIDE.tool.name}
                                                 </Button>
                                             ) : null}
-                                            <Button size="sm" aria-label="Copy">
-                                                <HugeiconsIcon icon={Copy01Icon} />
+                                            <Button
+                                                size="sm"
+                                                aria-label={cardCopied ? 'Copied' : 'Copy'}
+                                                onClick={() =>
+                                                    void navigator.clipboard
+                                                        .writeText(
+                                                            'Done: 3 images, background removed, 1:1',
+                                                        )
+                                                        .then(() => {
+                                                            setCardCopied(true);
+                                                            setTimeout(
+                                                                () => setCardCopied(false),
+                                                                1600,
+                                                            );
+                                                        })
+                                                }
+                                            >
+                                                <HugeiconsIcon
+                                                    icon={cardCopied ? Tick02Icon : Copy01Icon}
+                                                />
                                             </Button>
-                                            <Button size="sm" variant="primary">
+                                            <Button
+                                                size="sm"
+                                                variant="primary"
+                                                onClick={() =>
+                                                    void sampleCutoutsZip().then((zip) =>
+                                                        downloadBlob('cut-outs.zip', zip),
+                                                    )
+                                                }
+                                            >
                                                 <HugeiconsIcon icon={Download04Icon} />
                                                 Download ZIP
                                             </Button>
@@ -450,7 +433,7 @@ export default function AiPage({ state }: { state: string }) {
                                 </ChatCard>
                             </AiDecision>
                             <ChatTime>10:44</ChatTime>
-                            {thread(current)}
+                            <ChatThread messages={threads[current] ?? []} />
                         </ChatLayout>
                     );
                 const chat = (
@@ -507,11 +490,7 @@ export default function AiPage({ state }: { state: string }) {
                         {transcript}
                         <ChatComposer
                             width={phone || tool ? 'phone' : 'centered'}
-                            placeholder={
-                                empty
-                                    ? 'Say what to do, and attach or paste what to work on…'
-                                    : 'Say what to do next…'
-                            }
+                            placeholder={empty ? starting.hint : 'Say what to do next…'}
                             key={current ?? 'new'}
                             onSend={send}
                             files={

@@ -83,7 +83,7 @@ const OUTPUT = (
                 <ToggleGroupItem value="systemd">systemd</ToggleGroupItem>
                 <ToggleGroupItem value="github">GitHub Actions</ToggleGroupItem>
             </ToggleGroup>
-            <CopyButton />
+            <CopyButton text="0 9 * * 1-5" />
         </ControlRow>
     </ResultPanel>
 );
