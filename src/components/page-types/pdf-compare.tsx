@@ -14,7 +14,7 @@ const HISTORY: HistorySeed[] = [
 ];
 
 export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTypeProps) {
-    const run = usePdfRun(state);
+    const run = usePdfRun(state ?? 'empty');
     const states: ToolStates = {
         drop: {
             icon: Pdf01Icon,

@@ -1,5 +1,7 @@
 import { downloadBlob, downloadText } from '@/lib/download';
 import { csvFromRows, docx, ico, pdf, uniqueNames, zip, type PdfPage } from '@/lib/file-formats';
+import { markdownPage, plainTextHtml } from '@/lib/markdown';
+import { plainTextPdf, supportsPlainPdf } from '@/lib/plain-pdf';
 
 const EXTENSIONS: [RegExp, string][] = [
     [/\(\.(\w+)\)$/, '$1'],
@@ -49,7 +51,7 @@ export function fileNameFor(name: string, extension: string) {
 console.assert(fileNameFor('Hash generator', 'txt') === 'hash-generator.txt', 'names become files');
 console.assert(fileNameFor('photo.png', 'jpg') === 'photo.jpg', 'a new format swaps the extension');
 
-function resultPart(main: HTMLElement) {
+export function resultPart(main: HTMLElement) {
     let node: HTMLElement = main;
     for (let depth = 0; depth < 6; depth += 1) {
         const parts = [...node.children].filter(
@@ -71,11 +73,11 @@ function resultPart(main: HTMLElement) {
     return node;
 }
 
-function shownText(main: HTMLElement) {
+export function shownText(main: HTMLElement) {
     const part = resultPart(main);
     const copy = part.cloneNode(true) as HTMLElement;
     copy.querySelectorAll(
-        '[data-slot=task-bar],[data-slot=options-strip],[data-slot=inspector],button,[role=toolbar],[role=tablist],input[type=range],.select-none',
+        '[data-slot=task-bar],[data-slot=options-strip],[data-slot=inspector],[data-copy=skip],header,button,[role=toolbar],[role=tablist],input[type=range],.select-none',
     ).forEach((node) => node.remove());
     copy.querySelectorAll('input,textarea').forEach((field) => {
         const value = (field as HTMLInputElement).value;
@@ -342,6 +344,16 @@ export async function downloadShownResult(name: string, label: string) {
         return true;
     }
     if (kind === 'take' || kind === 'all-takes') return false;
+    if (kind === 'pdf' && /^pdf document/i.test(label)) {
+        const text = shownText(main);
+        if (text && supportsPlainPdf(text)) {
+            downloadBlob(
+                fileNameFor(name, 'pdf'),
+                new Blob([plainTextPdf(text)], { type: 'application/pdf' }),
+            );
+            return true;
+        }
+    }
     if (kind === 'pdf') {
         const picked = thumbs(main).filter((thumb) => !/only/i.test(label) || thumb.picked);
         const elements = picked.length ? picked.map((thumb) => thumb.picture) : [stage];
@@ -386,6 +398,10 @@ export async function downloadShownResult(name: string, label: string) {
     }
     const text = (CODE_FILES.has(extension) && sideCode(main)) || shownText(main);
     if (!text) return false;
+    if (extension === 'html' && !text.trimStart().startsWith('<')) {
+        downloadText(file, markdownPage(plainTextHtml(text), { title: name }), 'text/html');
+        return true;
+    }
     downloadText(PICTURES.has(extension) ? fileNameFor(name, 'txt') : file, `${text}\n`);
     return true;
 }

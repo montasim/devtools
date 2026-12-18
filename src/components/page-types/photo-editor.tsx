@@ -211,9 +211,6 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
                     {tool?.fields.map((field) => (
                         <SettingControl key={field.key} field={field} place="strip" />
                     ))}
-                    <Text size="inherit" tone="muted">
-                        {tool?.hint}
-                    </Text>
                 </>
             }
             main={(size) => (
@@ -228,6 +225,9 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
             status={
                 <>
                     <ZoomControl />
+                    <Text size="inherit" tone="muted" truncate>
+                        {tool?.hint}
+                    </Text>
                     <BarSpacer />
                     <PhotoStatus tool={own} kind={kind} />
                 </>

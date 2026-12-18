@@ -9,19 +9,18 @@ export function chooseImage(): Promise<BatchSource | 'unreadable' | undefined> {
         input.addEventListener('change', () => {
             const file = input.files?.[0];
             if (!file) return resolve(undefined);
-            createImageBitmap(file)
-                .then((bitmap) => {
-                    const size = { width: bitmap.width, height: bitmap.height };
-                    bitmap.close();
-                    resolve({
-                        name: file.name,
-                        ...size,
-                        bytes: file.size,
-                        url: URL.createObjectURL(file),
-                    });
-                })
-                .catch(() => resolve('unreadable'));
+            void readImage(file).then(resolve);
         });
         input.click();
     });
+}
+
+export function readImage(file: File): Promise<BatchSource | 'unreadable'> {
+    return createImageBitmap(file)
+        .then((bitmap) => {
+            const size = { width: bitmap.width, height: bitmap.height };
+            bitmap.close();
+            return { name: file.name, ...size, bytes: file.size, url: URL.createObjectURL(file) };
+        })
+        .catch(() => 'unreadable' as const);
 }

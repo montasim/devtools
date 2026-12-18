@@ -73,7 +73,7 @@ function sourcePages(fileCount: number) {
 export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const tool = identity ? PDF_ORGANISE_TOOLS[identity.id] : undefined;
-    const run = usePdfRun(state);
+    const run = usePdfRun(state ?? 'empty');
     const [fileCount, setFileCount] = useState(3);
     const [entries, setEntries] = useState<Entry[]>(() =>
         Array.from({ length: sourcePages(3) }, (_, index) => ({ key: index, source: index })),

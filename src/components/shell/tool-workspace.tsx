@@ -34,7 +34,9 @@ import {
     ToolForm,
 } from '@/components/ui/tool-settings';
 import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
-import { WorkOverlay } from '@/components/ui/work-card';
+import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
+import type { ModelNeed } from '@/lib/model-consent';
+import { WorkOverlay, type LiveRun } from '@/components/ui/work-card';
 import { useToolHistory } from '@/hooks/use-tool-history';
 import type { HistorySeed } from '@/lib/tool-history';
 import {
@@ -52,6 +54,7 @@ import {
     WorkspaceBody,
     WorkspaceFrame,
     WorkspaceMain,
+    WorkspaceStack,
 } from '@/components/ui/workspace';
 import {
     CropIcon,
@@ -75,13 +78,24 @@ import { downloadChoices } from '@/lib/download-choices';
 import { sizeText } from '@/lib/files-browse';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
+import { missingFormats } from '@/lib/download-formats';
+import { shortcutKeys, useAppShortcut } from '@/hooks/use-app-shortcut';
 import { useChosenFiles } from '@/stores/chosen-files';
+import { useShellStore } from '@/stores/shell';
 import { useLibraryStore } from '@/stores/library';
 import { useToolValuesStore } from '@/stores/tool-values';
+import { formatDuration } from '@/lib/work-format';
+import { setResultActions } from '@/lib/result-actions';
 
 export type ToolState = 'ready' | 'empty' | 'work' | 'error' | 'warning' | 'readonly';
 
-type Message = { title: string; detail: string; action?: string; onAction?: () => void };
+type Message = {
+    title: string;
+    detail: string;
+    action?: string;
+    onAction?: () => void;
+    tone?: 'info' | 'error';
+};
 
 export type ToolStates = {
     drop?: ComponentProps<typeof DropZone>;
@@ -114,6 +128,9 @@ type ToolWorkspaceProps = Omit<
     formless?: boolean;
     guide?: { steps: string[]; tip?: string };
     run?: ToolRun;
+    idle?: boolean;
+    secrets?: Record<string, ToolValue>;
+    onSecret?: (key: string, value: ToolValue) => void;
 };
 
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -139,8 +156,9 @@ function stateMain(
     main: ReactNode,
     work: WorkProgress,
     reopen: () => void,
+    live?: LiveRun,
 ) {
-    if (!states || state === 'ready') return main;
+    if (!states) return main;
     if (state === 'empty') {
         if (states.empty) return states.empty;
         if (states.drop) {
@@ -158,22 +176,25 @@ function stateMain(
         }
         return main;
     }
-    if (state === 'work') {
-        return <WorkOverlay work={work}>{main}</WorkOverlay>;
-    }
     const notice =
         state === 'error' ? (
-            <Notice tone="error" {...states.error} />
+            <Notice {...states.error} tone={states.error.tone ?? 'error'} />
         ) : state === 'warning' ? (
             <Notice tone="warning" {...states.warning} onDismiss={() => undefined} />
-        ) : (
+        ) : state === 'readonly' ? (
             <Notice
                 tone="info"
                 title="Shared by a link"
                 detail="You’re seeing the saved result. Open a copy to change it; the original stays as it was."
             />
-        );
-    return <NoticeLayout notice={notice}>{main}</NoticeLayout>;
+        ) : null;
+    return (
+        <NoticeLayout notice={notice}>
+            <WorkOverlay work={work} active={state === 'work'} live={live}>
+                {main}
+            </WorkOverlay>
+        </NoticeLayout>
+    );
 }
 
 export function ToolWorkspace({
@@ -196,16 +217,42 @@ export function ToolWorkspace({
     formless,
     guide,
     run,
+    idle,
+    secrets: givenSecrets,
+    onSecret,
     ...taskBar
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const [inspectorOpen, setInspectorOpen] = useState(false);
+    const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
     const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
     const state: ToolState = closed && (states?.drop || states?.empty) ? 'empty' : givenState;
     const [zoom, setZoom] = useState<Zoom>('fit');
-    const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [ownSecrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const secrets = givenSecrets ?? ownSecrets;
     const [panel, setPanel] = useState<'guide' | 'share' | 'line' | 'tour' | null>(null);
+    const [declined, setDeclined] = useState<string>();
+    const [fetching, setFetching] = useState<ModelNeed[]>();
+    const fetchDone = Boolean(fetching) && (run?.status === 'ready' || run?.status === 'empty');
+    if (fetchDone) setFetching(undefined);
+    const fetched = run?.progress;
+    const fetchProgress: ModelDownload | undefined =
+        !fetching || !run || fetchDone
+            ? undefined
+            : run.status === 'error' && run.error && !run.error.consent
+              ? { done: 0, total: 0, failed: `${run.error.title}. ${run.error.detail}` }
+              : {
+                    done: fetched?.done ?? 0,
+                    total: fetched?.total ?? 0,
+                    ...(fetched && fetched.total > 0 && fetched.done >= fetched.total
+                        ? { stage: run.stage ?? 'Getting it ready' }
+                        : !fetched && run.stage
+                          ? { stage: run.stage }
+                          : {}),
+                };
+    const consent = run?.error?.consent;
+    const consentKey = consent?.needs.map((need) => need.id).join(' ');
     const asked: Record<string, unknown> = useSearch({ strict: false });
     const [apiOpen, setApiOpen] = useState(() => 'api' in asked);
     const [note, setNote] = useState<{ title: string; detail?: string; at: number } | null>(null);
@@ -217,8 +264,12 @@ export function ToolWorkspace({
     const tell = (title: string, detail?: string) =>
         setNote((current) => ({ title, detail, at: (current?.at ?? 0) + 1 }));
     const still = useStillPreview();
-    const work = useWorkProgress(states?.work, state === 'work' && !still);
-    const history = useToolHistory(historySeeds, `${taskBar.title}:${taskBar.file?.name ?? ''}`);
+    const live: LiveRun | undefined =
+        run?.tool && run.status === 'work' && states
+            ? { title: states.work.title, stage: run.stage, progress: run.progress }
+            : undefined;
+    const work = useWorkProgress(states?.work, state === 'work' && !still && !live);
+    const history = useToolHistory(undefined, `${taskBar.title}:${taskBar.file?.name ?? ''}`);
     const recordRef = useRef(() => {});
     useEffect(() => {
         recordRef.current = () => {
@@ -228,11 +279,21 @@ export function ToolWorkspace({
     useEffect(() => {
         if (work.status === 'done') recordRef.current();
     }, [work.status]);
+    const working = useRef(false);
+    useEffect(() => {
+        if (run?.status === 'work') working.current = true;
+        else if (working.current) {
+            working.current = false;
+            if (run?.status === 'ready') recordRef.current();
+        }
+    }, [run?.status]);
     const phone = size === 'phone';
     const chat = useChatLink();
     const identity = useToolIdentity();
     const [subTool, setSubTool] = useState(0);
     const toolKey = identity?.id ?? taskBar.title;
+    const panelHidden = useShellStore((store) => store.hiddenPanels.includes(toolKey));
+    const hidePanel = useShellStore((store) => store.togglePanel);
     const saved = useToolValuesStore((state) => state.tools[toolKey] ?? NO_VALUES);
     const remember = useToolValuesStore((state) => state.set);
     const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
@@ -368,7 +429,7 @@ export function ToolWorkspace({
               : main;
     const empty = state === 'empty';
     const readOnly = state === 'readonly';
-    const busy = empty || (state === 'work' && !work.dismissed);
+    const busy = empty || idle || run?.status === 'empty' || (state === 'work' && !work.dismissed);
     const open = (chosen: File[]) => {
         const name = chosen.length > 1 ? `${chosen.length} files` : (chosen[0]?.name ?? 'File');
         const bytes = chosen.reduce((sum, one) => sum + one.size, 0);
@@ -382,6 +443,17 @@ export function ToolWorkspace({
                 : 'The result still shows the sample for now',
         );
     };
+    const openRef = useRef(open);
+    useEffect(() => {
+        openRef.current = open;
+    });
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const handed = useChosenFiles.getState().take(toolKey);
+            if (handed?.length) openRef.current(handed);
+        });
+        return () => clearTimeout(timer);
+    }, [toolKey]);
     const multiple = MULTIPLE.has(identity?.pageType ?? '');
     const pick = () =>
         new Promise<boolean>((resolve) =>
@@ -421,17 +493,35 @@ export function ToolWorkspace({
     const shownRail = empty || readOnly ? undefined : chosenRail;
     const shownInspector = empty ? undefined : chosenInspector;
     const shownStatus =
-        empty || !status ? undefined : state === 'work' && states ? (
+        empty || !status ? undefined : live ? (
+            <>
+                {status}
+                <BarDivider />
+                {live.stage ?? live.title}
+            </>
+        ) : state === 'work' && states ? (
             <>
                 {status}
                 <BarDivider />
                 {work.dismissed
-                    ? `${states.work.title} · done`
+                    ? work.status === 'done'
+                        ? `${states.work.title} · done in ${formatDuration(work.total)}`
+                        : `${states.work.title} · cancelled`
                     : `${states.work.title} · ${work.status === 'running' ? `${work.percent}%` : work.status}`}
             </>
         ) : (
             status
         );
+    const panelOpen = size === 'desktop' ? !panelHidden : inspectorOpen;
+    const togglePanel = () => {
+        setPanelMoved(true);
+        if (size === 'desktop') hidePanel(toolKey);
+        else setInspectorOpen(!inspectorOpen);
+    };
+    useAppShortcut('Show or hide the side panel', togglePanel, {
+        enabled: Boolean(chosenInspector) && size !== 'phone',
+    });
+    const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ');
     const showInspector =
         shownInspector && (size === 'desktop' || (size === 'tablet' && inspectorOpen));
     const fields = [
@@ -439,23 +529,31 @@ export function ToolWorkspace({
         ...(pageFields ?? []),
     ];
     const pageDownloads = taskBar.mainAction.items;
-    const choices =
-        pageDownloads.length > 0 && pageDownloads.every((item) => item.onSelect)
-            ? []
-            : downloadChoices(own?.out ?? []);
+    const choices = pageDownloads.some((item) => item.onSelect)
+        ? []
+        : downloadChoices(own?.out ?? []);
+    const pageAction = choices.length
+        ? {
+              ...taskBar.mainAction,
+              label: 'Download',
+              items: choices.map((choice) => ({
+                  label: choice.label,
+                  onSelect: taskBar.mainAction.items.find(
+                      (item) => item.label === choice.label || item.label === choice.raw,
+                  )?.onSelect,
+              })),
+          }
+        : taskBar.mainAction;
     const shownAction = withNotice(
-        choices.length
-            ? {
-                  ...taskBar.mainAction,
-                  label: 'Download',
-                  items: choices.map((choice) => ({
-                      label: choice.label,
-                      onSelect: taskBar.mainAction.items.find(
-                          (item) => item.label === choice.label || item.label === choice.raw,
-                      )?.onSelect,
-                  })),
-              }
-            : taskBar.mainAction,
+        {
+            ...pageAction,
+            items: [
+                ...pageAction.items,
+                ...missingFormats(pageAction.items.map((item) => item.label)).map((label) => ({
+                    label,
+                })),
+            ],
+        },
         file?.name ?? taskBar.title,
         tell,
     );
@@ -469,12 +567,26 @@ export function ToolWorkspace({
                     saved,
                     new Date(),
                     run?.tool && run.status === 'ready' && run.tool.effects !== 'secret'
-                        ? { toolId: run.tool.id, lines: String(run.result).split('\n') }
+                        ? { toolId: run.tool.id, lines: run.tool.emailText(run.result).split('\n') }
                         : undefined,
                 ),
             );
         tell('Saved to Library', taskBar.title);
     };
+    useEffect(() => {
+        setResultActions({
+            toolId: identity?.id,
+            title: taskBar.title,
+            formats: busy ? [] : shownAction.items,
+            save: readOnly ? undefined : save,
+            share: readOnly ? undefined : () => setPanel('share'),
+            secret: run?.tool?.effects === 'secret',
+            ...(run?.tool && run.status === 'ready'
+                ? { text: run.tool.emailText(run.result) }
+                : {}),
+        });
+    });
+    useEffect(() => () => setResultActions(undefined), []);
     const editable = historySeeds && !readOnly ? history : undefined;
     const { lineCount, goToLine } = useToolShortcuts({
         frame: ref,
@@ -516,7 +628,8 @@ export function ToolWorkspace({
                 hints,
                 set: (key, value) => {
                     const field = fields.find((item) => item.key === key) ?? { key, l: key, k: '' };
-                    if (isSecretField(field))
+                    if (isSecretField(field) && onSecret) onSecret(key, value);
+                    else if (isSecretField(field))
                         setSecrets((current) => ({ ...current, [key]: value }));
                     else remember(toolKey, key, value);
                 },
@@ -526,10 +639,10 @@ export function ToolWorkspace({
                 <WorkspaceFrame ref={ref} measured={measured}>
                     <ToolTaskBar
                         size={size}
-                        inspectorOpen={inspectorOpen}
-                        sideShown={Boolean(showInspector)}
+                        inspectorOpen={panelOpen}
+                        sideShown={Boolean(showInspector && panelOpen)}
                         onToggleInspector={
-                            chosenInspector ? () => setInspectorOpen(!inspectorOpen) : undefined
+                            chosenInspector && size === 'tablet' ? togglePanel : undefined
                         }
                         onGuide={() => setPanel('guide')}
                         onApi={api ? () => setApiOpen(!apiOpen) : undefined}
@@ -586,36 +699,47 @@ export function ToolWorkspace({
                                         placement="side"
                                     />
                                 ) : null}
-                                <WorkspaceMain>
+                                <WorkspaceStack>
                                     {shownOptions && !phone ? (
                                         <OptionsStrip>{shownOptions}</OptionsStrip>
                                     ) : null}
-                                    {stateMain(
-                                        state,
-                                        states?.drop &&
-                                            !states.drop.onChoose &&
-                                            states.drop.kind !== 'permission'
-                                            ? {
-                                                  ...states,
-                                                  drop: { ...states.drop, onChoose: pick },
-                                              }
-                                            : states,
-                                        typeof chosenMain === 'function'
-                                            ? chosenMain(size)
-                                            : chosenMain,
-                                        work,
-                                        () => setClosed(false),
-                                    )}
-                                    {shownStatus ? <StatusBar>{shownStatus}</StatusBar> : null}
-                                </WorkspaceMain>
-                                {showInspector ? (
-                                    <Inspector
-                                        label={inspectorLabel}
-                                        placement={size === 'tablet' ? 'overlay' : 'docked'}
-                                    >
-                                        {shownInspector}
-                                    </Inspector>
-                                ) : null}
+                                    <WorkspaceBody>
+                                        <WorkspaceMain>
+                                            {stateMain(
+                                                state,
+                                                states?.drop &&
+                                                    !states.drop.onChoose &&
+                                                    states.drop.kind !== 'permission'
+                                                    ? {
+                                                          ...states,
+                                                          drop: { ...states.drop, onChoose: pick },
+                                                      }
+                                                    : states,
+                                                typeof chosenMain === 'function'
+                                                    ? chosenMain(size)
+                                                    : chosenMain,
+                                                work,
+                                                () => setClosed(false),
+                                                live,
+                                            )}
+                                            {shownStatus ? (
+                                                <StatusBar>{shownStatus}</StatusBar>
+                                            ) : null}
+                                        </WorkspaceMain>
+                                        {showInspector ? (
+                                            <Inspector
+                                                label={inspectorLabel}
+                                                placement={size === 'tablet' ? 'overlay' : 'docked'}
+                                                shown={panelOpen}
+                                                animate={panelMoved}
+                                                onToggle={togglePanel}
+                                                toggleKeys={panelKeys}
+                                            >
+                                                {shownInspector}
+                                            </Inspector>
+                                        ) : null}
+                                    </WorkspaceBody>
+                                </WorkspaceStack>
                             </WorkspaceBody>
                             {phone && !readOnly && (shownOptions || shownInspector) ? (
                                 <SettingsSheet
@@ -633,6 +757,32 @@ export function ToolWorkspace({
                             ) : null}
                         </>
                     )}
+                    {fetching && fetchProgress ? (
+                        <ModelConsentDialog
+                            needs={fetching}
+                            progress={fetchProgress}
+                            onHide={() => setFetching(undefined)}
+                            onDownload={() => run?.retry()}
+                            onClose={() => setFetching(undefined)}
+                        />
+                    ) : consent && run && consentKey !== declined ? (
+                        <ModelConsentDialog
+                            needs={consent.needs}
+                            fallback={consent.fallback?.label}
+                            onDownload={() => {
+                                setFetching(consent.needs);
+                                run.error?.action?.run();
+                                run.retry();
+                            }}
+                            onFallback={() => {
+                                const values = consent.fallback?.values ?? {};
+                                const store = useToolValuesStore.getState();
+                                for (const [key, value] of Object.entries(values))
+                                    store.set(run.tool?.id ?? toolKey, key, value);
+                            }}
+                            onClose={() => setDeclined(consentKey)}
+                        />
+                    ) : null}
                     <ToolGuideDialog
                         open={panel === 'guide'}
                         onClose={() => setPanel(null)}

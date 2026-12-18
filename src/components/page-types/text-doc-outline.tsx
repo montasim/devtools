@@ -1,19 +1,42 @@
 import { HashtagIcon } from '@hugeicons/core-free-icons';
 
 import { outlineOf, type TextDocTool } from '@/components/page-types/text-doc-tools';
-import { HistoryItem, HistoryList, InspectorSection } from '@/components/ui/workspace';
+import { HistoryItem, HistoryList, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useTextDoc } from '@/hooks/use-text-doc';
 
 const EXAMPLE_OUTLINE = ['Release notes', 'Fixed'];
 
-export function TextDocOutline({ own: given }: { own?: TextDocTool }) {
+export function TextDocOutline({
+    own: given,
+    headings,
+    current = 0,
+    onPick,
+}: {
+    own?: TextDocTool;
+    headings?: string[];
+    current?: number;
+    onPick?: (index: number) => void;
+}) {
     const own = useTextDoc(given);
-    const outline = own?.source || own?.page || own?.sourcePage ? outlineOf(own) : EXAMPLE_OUTLINE;
+    const outline =
+        headings ??
+        (own?.source || own?.page || own?.sourcePage ? outlineOf(own) : EXAMPLE_OUTLINE);
+    if (headings && !headings.length)
+        return (
+            <InspectorSection title="Outline">
+                <KeyValue label="Headings">Start a line with # to add one</KeyValue>
+            </InspectorSection>
+        );
     return outline.length ? (
         <InspectorSection title="Outline">
             <HistoryList label="Outline">
                 {outline.map((heading, index) => (
-                    <HistoryItem key={heading} icon={HashtagIcon} current={index === 0}>
+                    <HistoryItem
+                        key={`${index}-${heading}`}
+                        icon={HashtagIcon}
+                        current={index === current}
+                        onSelect={onPick ? () => onPick(index) : undefined}
+                    >
                         {heading}
                     </HistoryItem>
                 ))}

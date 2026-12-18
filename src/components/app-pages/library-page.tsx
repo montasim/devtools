@@ -1,5 +1,7 @@
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useLibraryStore } from '@/stores/library';
+import { useSharedLinks } from '@/stores/shared-links';
+import { revokeShare } from '@/server/share.functions';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -68,6 +70,8 @@ import { currentToolId } from '@/lib/tool-renames';
 import { ArtStage, ToolArt } from '@/components/ui/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
+
+const NO_SHORT: ShortLink[] = [];
 
 const VIEWS = [
     {
@@ -239,8 +243,13 @@ export default function LibraryPage({
     const recent = live ? stored.recent : localRecent;
     const setSaved = live ? stored.setSaved : setLocalSaved;
     const setRecent = live ? stored.setRecent : setLocalRecent;
-    const [shared, setShared] = useState<SharedLink[]>(state === 'empty' ? [] : SHARED_LINKS);
-    const [short, setShort] = useState<ShortLink[]>(state === 'empty' ? [] : SHORT_LINKS);
+    const [localShared, setLocalShared] = useState<SharedLink[]>(
+        state === 'empty' ? [] : SHARED_LINKS,
+    );
+    const [localShort, setShort] = useState<ShortLink[]>(state === 'empty' ? [] : SHORT_LINKS);
+    const ownLinks = useSharedLinks((links) => links.links);
+    const shared: SharedLink[] = live ? ownLinks : localShared;
+    const short = live ? NO_SHORT : localShort;
     const [query, setQuery] = useState('');
     const [tool, setTool] = useState(ALL_TOOLS);
     const [sort, setSort] = useState(SORTS[0] ?? '');
@@ -305,16 +314,26 @@ export default function LibraryPage({
         setItems((all) => all.map((one) => (one === item ? { ...one, detail } : one)));
     };
     const remove = (keys: string[]) => {
-        if (view === 'shared') setShared((all) => all.filter((one) => !keys.includes(one.id)));
-        else if (view === 'short')
+        if (view === 'shared') {
+            if (live) useSharedLinks.getState().remove(keys);
+            else setLocalShared((all) => all.filter((one) => !keys.includes(one.id)));
+        } else if (view === 'short')
             setShort((all) => all.filter((one) => !keys.includes(one.short)));
         else setItems((all) => all.filter((one) => !keys.includes(one.title)));
         setChecked((all) => (all ?? []).filter((key) => !keys.includes(key)));
         if (focus && keys.includes(focus)) setFocus(null);
     };
     const stop = (key: string) => {
-        if (view === 'shared')
-            setShared((all) => all.map((one) => (one.id === key ? { ...one, ended: true } : one)));
+        if (view === 'shared' && live) {
+            const link = ownLinks.find((one) => one.id === key);
+            if (link)
+                void revokeShare({ data: { code: link.id, ownerToken: link.ownerToken } }).then(
+                    () => useSharedLinks.getState().end(key),
+                );
+        } else if (view === 'shared')
+            setLocalShared((all) =>
+                all.map((one) => (one.id === key ? { ...one, ended: true } : one)),
+            );
         else
             setShort((all) =>
                 all.map((one) => (one.short === key ? { ...one, left: '—', ended: true } : one)),

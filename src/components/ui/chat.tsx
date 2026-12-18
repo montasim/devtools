@@ -5,7 +5,6 @@ import {
     Cancel01Icon,
     File01Icon,
     Image01Icon,
-    Mic01Icon,
     Copy01Icon,
     MoreHorizontalIcon,
     PinIcon,
@@ -22,7 +21,9 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useDictation } from '@/hooks/use-dictation';
+import { SpeechConsent } from '@/components/ui/speech-consent';
+import { VoiceButton } from '@/components/ui/voice-button';
+import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -98,6 +99,7 @@ const chatTextVariants = cva('min-w-0', {
             hero: 'text-[22px] font-semibold',
             spacer: 'flex-1',
             brand: 'inline-flex text-primary [&>svg]:size-[17px] [&>svg]:flex-none',
+            result: 'block max-h-80 overflow-auto rounded-lg border border-border bg-muted/40 px-3 py-2 font-mono text-[13px] break-words whitespace-pre-wrap',
         },
     },
     defaultVariants: { kind: 'plain' },
@@ -304,7 +306,7 @@ function ChatBubble({ text, time, children }: { text: string; time?: string } & 
     );
     return (
         <div className="grid justify-items-end gap-1">
-            <div className="max-w-[78%] rounded-xl bg-primary-soft px-3 py-[9px] text-primary-text">
+            <div className="max-w-[78%] rounded-xl bg-primary-soft px-3 py-[9px] break-words whitespace-pre-wrap text-primary-text">
                 {text}
                 {children}
             </div>
@@ -422,18 +424,21 @@ function pickFiles(): Promise<File[]> {
 function ChatComposer({
     placeholder,
     files = [],
+    draft = '',
     note,
     width,
     onSend,
 }: {
     placeholder: string;
     files?: ChatAttachment[];
+    draft?: string;
     note?: ReactNode;
     onSend?: (text: string, files: ChatAttachment[]) => void;
 } & VariantProps<typeof chatComposerVariants>) {
     const [attached, setAttached] = useState(files);
-    const [text, setText] = useState('');
+    const [text, setText] = useState(draft);
     const dictation = useDictation(setText);
+    const voiceTyping = useVoiceTyping();
     const ready = text.trim() !== '' || attached.length > 0;
     const send = () => {
         if (!ready) return;
@@ -471,6 +476,7 @@ function ChatComposer({
                     </div>
                 ) : null}
                 <textarea
+                    readOnly={dictation.listening}
                     aria-label="Message"
                     rows={1}
                     placeholder={placeholder}
@@ -493,6 +499,7 @@ function ChatComposer({
                         <HugeiconsIcon icon={Add01Icon} />
                     </Button>
                     <span className="flex-1" />
+                    <SpeechConsent dictation={dictation} />
                     {dictation.note ? (
                         <span
                             role="status"
@@ -501,15 +508,9 @@ function ChatComposer({
                             {dictation.note}
                         </span>
                     ) : null}
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={dictation.listening ? 'Stop speaking' : 'Speak instead'}
-                        aria-pressed={dictation.listening}
-                        onClick={() => dictation.toggle(text)}
-                    >
-                        <HugeiconsIcon icon={Mic01Icon} />
-                    </Button>
+                    {voiceTyping ? (
+                        <VoiceButton dictation={dictation} label="Speak instead" before={text} />
+                    ) : null}
                     <Button
                         variant="primary"
                         size="icon-sm"

@@ -34,6 +34,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { SCROLL_FADE, useScrollFade } from '@/hooks/use-scroll-fade';
 import { splitFormat } from '@/lib/file-extension';
+import { PanelRightIcon } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { useZoom, zoomPercent, zoomStep } from '@/hooks/use-zoom';
 
@@ -61,6 +62,10 @@ function WorkspaceFrame({
 
 function WorkspaceBody({ children }: Children) {
     return <div className="relative flex min-h-0 flex-1">{children}</div>;
+}
+
+function WorkspaceStack({ children }: Children) {
+    return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>;
 }
 
 function WorkspaceMain({ children }: Children) {
@@ -183,12 +188,10 @@ function formatIcon(extension?: string) {
     return FORMAT_ICONS.find(([list]) => extension && list.includes(extension))?.[1] ?? File01Icon;
 }
 
-function SplitButton({
+function MenuButton({
     label,
     icon,
-    onClick,
     items,
-    menuLabel,
     disabled,
     variant = 'primary',
     compact,
@@ -197,69 +200,47 @@ function SplitButton({
     icon?: IconSvgElement;
     onClick?: () => void;
     items: MenuItem[];
-    menuLabel: string;
+    menuLabel?: string;
     disabled?: boolean;
-    variant?: 'primary' | 'outline';
+    variant?: 'primary' | 'outline' | 'ghost';
     compact?: boolean;
 }) {
-    const extension = items[0] ? splitFormat(items[0].label).extension : undefined;
-    const showExtension = extension && label.toLowerCase() !== extension.slice(1);
     const formats = items.some((item) => splitFormat(item.label).extension);
     return (
-        <span className="inline-flex">
-            <Button
-                variant={variant}
-                size={compact ? 'icon' : 'default'}
-                aria-label={compact ? label : undefined}
-                disabled={disabled}
-                onClick={onClick}
-                className="rounded-r-none"
-            >
-                {icon ? <HugeiconsIcon icon={icon} /> : null}
-                {compact ? null : label}
-                {compact || !showExtension ? null : (
-                    <span className="font-mono text-xs font-normal opacity-80">{extension}</span>
-                )}
-            </Button>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant={variant}
-                        disabled={disabled}
-                        aria-label={menuLabel}
-                        className={cn(
-                            'rounded-l-none px-1.5',
-                            variant === 'primary' ? 'border-l-white/35' : '-ml-px',
-                        )}
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant={variant}
+                    size={compact ? 'icon' : 'default'}
+                    aria-label={compact ? label : undefined}
+                    disabled={disabled}
+                >
+                    {icon ? <HugeiconsIcon icon={icon} /> : null}
+                    {compact ? null : label}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto">
+                {items.map((item) => (
+                    <DropdownMenuItem
+                        key={item.label}
+                        onSelect={item.onSelect}
+                        className="whitespace-nowrap"
                     >
-                        <HugeiconsIcon icon={ArrowDown01Icon} />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-auto">
-                    {items.map((item) => (
-                        <DropdownMenuItem
-                            key={item.label}
-                            onSelect={item.onSelect}
-                            className="whitespace-nowrap"
-                        >
-                            {item.icon || formats ? (
-                                <HugeiconsIcon
-                                    icon={
-                                        item.icon ?? formatIcon(splitFormat(item.label).extension)
-                                    }
-                                />
-                            ) : null}
-                            {splitFormat(item.label).name}
-                            {splitFormat(item.label).extension ? (
-                                <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
-                                    {splitFormat(item.label).extension}
-                                </span>
-                            ) : null}
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </span>
+                        {item.icon || formats ? (
+                            <HugeiconsIcon
+                                icon={item.icon ?? formatIcon(splitFormat(item.label).extension)}
+                            />
+                        ) : null}
+                        {splitFormat(item.label).name}
+                        {splitFormat(item.label).extension ? (
+                            <span className="ml-auto pl-5 font-mono text-xs text-muted-foreground">
+                                {splitFormat(item.label).extension}
+                            </span>
+                        ) : null}
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -349,7 +330,7 @@ function RailButton({
 const toolRailVariants = cva('flex flex-none', {
     variants: {
         placement: {
-            side: 'w-[52px] flex-col items-center gap-1 border-r border-border py-2',
+            side: 'w-[52px] flex-col items-center gap-1 border-r border-border pt-0.5 pb-2',
             bottom: 'h-[60px] snap-x items-center overflow-x-auto overscroll-x-contain border-t border-border bg-card px-1 [scrollbar-width:none] [&>*]:min-w-14 [&>*]:flex-1 [&>*]:snap-start',
         },
     },
@@ -560,13 +541,13 @@ function InspectorField({
 }
 
 const inspectorVariants = cva(
-    'flex w-[300px] flex-none flex-col overflow-y-auto border-l border-border bg-card',
+    'flex flex-none flex-col overflow-hidden border-l border-border bg-card',
     {
         variants: {
             placement: {
                 docked: '',
                 overlay:
-                    'absolute top-0 right-0 bottom-0 z-5 shadow-[-12px_0_32px_-12px_rgb(0_0_0/0.25)]',
+                    'w-[300px] absolute top-0 right-0 bottom-0 z-5 shadow-[-12px_0_32px_-12px_rgb(0_0_0/0.25)]',
             },
         },
         defaultVariants: { placement: 'docked' },
@@ -576,18 +557,68 @@ const inspectorVariants = cva(
 function Inspector({
     label,
     placement,
+    shown = true,
+    animate = false,
+    onToggle,
+    toggleKeys,
     children,
-}: { label: string } & VariantProps<typeof inspectorVariants> & Children) {
+}: {
+    label: string;
+    shown?: boolean;
+    animate?: boolean;
+    onToggle?: () => void;
+    toggleKeys?: string;
+} & VariantProps<typeof inspectorVariants> &
+    Children) {
     const fade = useScrollFade<HTMLElement>();
+    const open = placement === 'overlay' || shown;
+    const action = open ? 'Hide' : 'Show';
     return (
-        <aside
-            ref={fade}
-            aria-label={label}
-            data-slot="inspector"
-            className={cn(inspectorVariants({ placement }), SCROLL_FADE)}
+        <div
+            data-slot="inspector-frame"
+            data-state={open ? 'open' : 'closed'}
+            className={cn(
+                inspectorVariants({ placement }),
+                placement !== 'overlay' && (open ? 'w-[300px]' : 'w-10'),
+                animate && 'ease-out motion-safe:transition-[width] motion-safe:duration-200',
+            )}
         >
-            {children}
-        </aside>
+            {onToggle ? (
+                <header
+                    className={cn(
+                        'flex h-[34px] flex-none items-center gap-2 border-b border-border',
+                        open ? 'pr-1.5 pl-3.5' : 'justify-center',
+                    )}
+                >
+                    {open ? (
+                        <b className="min-w-0 flex-1 truncate text-base font-semibold">{label}</b>
+                    ) : null}
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${action} the side panel`}
+                        title={toggleKeys ? `${action} the side panel (${toggleKeys})` : undefined}
+                        aria-expanded={open}
+                        onClick={onToggle}
+                    >
+                        <HugeiconsIcon icon={PanelRightIcon} />
+                    </Button>
+                </header>
+            ) : null}
+            {open ? (
+                <aside
+                    ref={fade}
+                    aria-label={label}
+                    data-slot="inspector"
+                    className={cn(
+                        'flex min-h-0 w-[300px] flex-1 flex-col overflow-y-auto',
+                        SCROLL_FADE,
+                    )}
+                >
+                    {children}
+                </aside>
+            ) : null}
+        </div>
     );
 }
 
@@ -646,18 +677,35 @@ function HistoryItem({
     nested,
     action,
     onAction,
+    onSelect,
     children,
-}: { icon: IconSvgElement; action?: string; onAction?: () => void } & VariantProps<
-    typeof historyItemVariants
-> &
+}: {
+    icon: IconSvgElement;
+    action?: string;
+    onAction?: () => void;
+    onSelect?: () => void;
+} & VariantProps<typeof historyItemVariants> &
     Children) {
     return (
         <li
             aria-current={current ? 'step' : undefined}
             className={cn(historyItemVariants({ current, nested }))}
         >
-            <HugeiconsIcon icon={icon} />
-            <span className="min-w-0 flex-1 truncate">{children}</span>
+            {onSelect ? (
+                <button
+                    type="button"
+                    onClick={onSelect}
+                    className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left outline-none hover:text-foreground focus-visible:text-foreground"
+                >
+                    <HugeiconsIcon icon={icon} />
+                    <span className="min-w-0 flex-1 truncate">{children}</span>
+                </button>
+            ) : (
+                <>
+                    <HugeiconsIcon icon={icon} />
+                    <span className="min-w-0 flex-1 truncate">{children}</span>
+                </>
+            )}
             {action ? (
                 <Button variant="ghost" size="mini" aria-label={action} onClick={onAction}>
                     <HugeiconsIcon icon={Download04Icon} />
@@ -817,7 +865,7 @@ export {
     InspectorSection,
     KeyValue,
     OptionsStrip,
-    SplitButton,
+    MenuButton,
     StatusBar,
     StripField,
     StripTitle,
@@ -827,6 +875,7 @@ export {
     WorkspaceBody,
     WorkspaceFrame,
     WorkspaceMain,
+    WorkspaceStack,
     ZoomControl,
 };
 

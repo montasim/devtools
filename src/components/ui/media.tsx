@@ -8,7 +8,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { useZoomScale } from '@/hooks/use-zoom';
 import { scene, type PhotoSvg, type SceneBlock } from '@/lib/photo-effects';
@@ -297,6 +297,23 @@ function PhotoChrome({ chrome }: { chrome: NonNullable<PhotoLook['chrome']> }) {
                 </span>
             )}
             {chrome.style === 'Windows' ? <span className="tracking-[6px]">–□×</span> : null}
+        </div>
+    );
+}
+
+function FileImage({ file, size }: VariantProps<typeof photoPreviewVariants> & { file: File }) {
+    const attach = useCallback(
+        (node: HTMLImageElement | null) => {
+            if (!node) return;
+            const url = URL.createObjectURL(file);
+            node.src = url;
+            return () => URL.revokeObjectURL(url);
+        },
+        [file],
+    );
+    return (
+        <div className={photoPreviewVariants({ size })}>
+            <img ref={attach} alt={file.name} className="h-full w-full object-contain" />
         </div>
     );
 }
@@ -823,6 +840,7 @@ function CapturePreview({
 export {
     CapturePreview,
     PhotoPreview,
+    FileImage,
     IconSlider,
     LevelMeter,
     MediaStack,

@@ -11,6 +11,7 @@ import {
 } from '@/components/shell/app-context-menu';
 import { AppSidebar } from '@/components/shell/app-sidebar';
 import { SearchDialog } from '@/components/shell/search-dialog';
+import { ToolNotice } from '@/components/shell/tool-notice';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -75,6 +76,17 @@ export function AppShell({
     const [search, setSearch] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [contextMenu, setContextMenu] = useState<ContextTarget | null>(null);
+    const [menuNote, setMenuNote] = useState<{
+        title: string;
+        detail?: string;
+        failed?: boolean;
+        at: number;
+    } | null>(null);
+    useEffect(() => {
+        if (!menuNote) return;
+        const timer = setTimeout(() => setMenuNote(null), menuNote.failed ? 5000 : 2600);
+        return () => clearTimeout(timer);
+    }, [menuNote]);
     const voiceTrigger = useRef<() => void>(null);
     const openSearch = (query = '') => {
         setSearchQuery(query);
@@ -218,7 +230,25 @@ export function AppShell({
                         size={size}
                         toolId={toolId}
                         openSearch={openSearch}
+                        onNotice={(title, detail, failed) =>
+                            setMenuNote((current) => ({
+                                title,
+                                detail,
+                                failed,
+                                at: (current?.at ?? 0) + 1,
+                            }))
+                        }
                         onClose={() => setContextMenu(null)}
+                    />
+                ) : null}
+                {menuNote ? (
+                    <ToolNotice
+                        key={menuNote.at}
+                        title={menuNote.title}
+                        detail={menuNote.detail}
+                        failed={menuNote.failed}
+                        phone={phone}
+                        onDismiss={() => setMenuNote(null)}
                     />
                 ) : null}
                 <ShortcutSheet

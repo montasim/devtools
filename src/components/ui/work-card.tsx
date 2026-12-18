@@ -1,6 +1,4 @@
-import { ConfirmButton } from '@/components/ui/confirm-button';
 import {
-    ArrowShrink02Icon,
     Cancel01Icon,
     PauseIcon,
     PlayIcon,
@@ -9,63 +7,12 @@ import {
     Tick02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-work-progress';
 import { cn } from '@/lib/utils';
 import { formatAmount, formatDuration, formatLeft, formatSpeed } from '@/lib/work-format';
-
-const RING = 2 * Math.PI * 19;
-
-function WorkRing({ work, size = 'lg' }: { work: WorkProgress; size?: 'lg' | 'sm' }) {
-    const done = work.status === 'done';
-    const muted = work.status === 'paused' || work.status === 'cancelled';
-    return (
-        <span
-            className={cn(
-                'relative grid flex-none place-items-center',
-                size === 'lg' ? 'size-12' : 'size-6',
-            )}
-        >
-            <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
-                <circle
-                    cx="22"
-                    cy="22"
-                    r="19"
-                    fill="none"
-                    strokeWidth="4"
-                    className="stroke-secondary"
-                />
-                <circle
-                    cx="22"
-                    cy="22"
-                    r="19"
-                    fill="none"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeDasharray={RING}
-                    strokeDashoffset={RING * (1 - work.percent / 100)}
-                    className={cn(
-                        'transition-[stroke-dashoffset] duration-100 ease-linear',
-                        muted ? 'stroke-muted-foreground' : 'stroke-primary',
-                    )}
-                />
-            </svg>
-            {size === 'lg' ? (
-                done ? (
-                    <HugeiconsIcon
-                        icon={Tick02Icon}
-                        className="size-5 text-primary"
-                        strokeWidth={2.4}
-                    />
-                ) : (
-                    <span className="text-xs font-semibold tabular-nums">{work.percent}%</span>
-                )
-            ) : null}
-        </span>
-    );
-}
 
 function WorkBar({ work }: { work: WorkProgress }) {
     const steps = work.plan?.steps ?? [];
@@ -107,55 +54,6 @@ function WorkBar({ work }: { work: WorkProgress }) {
                     </span>
                 );
             })}
-        </div>
-    );
-}
-
-function WorkStat({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="grid min-w-0 gap-0.5 rounded-lg bg-secondary/70 px-2.5 py-2">
-            <span className="text-xs text-muted-foreground">{label}</span>
-            <span className="truncate text-sm font-medium tabular-nums">{value}</span>
-        </div>
-    );
-}
-
-function WorkStats({ work }: { work: WorkProgress }) {
-    if (work.status === 'done')
-        return (
-            <div className="grid grid-cols-[1.35fr_1fr_1fr] gap-2">
-                <WorkStat label="Took" value={formatDuration(work.total)} />
-                <WorkStat
-                    label="Steps"
-                    value={`${work.plan?.steps.length ?? 0} of ${work.plan?.steps.length ?? 0}`}
-                />
-                <WorkStat label="Result" value="Ready" />
-            </div>
-        );
-    const amount = work.amount;
-    return (
-        <div className="grid grid-cols-[1.35fr_1fr_1fr] gap-2">
-            {amount ? (
-                <>
-                    <WorkStat
-                        label="Done"
-                        value={formatAmount(amount.done, amount.total, amount.unit)}
-                    />
-                    <WorkStat label="Speed" value={formatSpeed(amount.speed, amount.unit)} />
-                </>
-            ) : (
-                <>
-                    <WorkStat
-                        label="Step"
-                        value={`${work.step.index + 1} of ${work.plan?.steps.length ?? 0}`}
-                    />
-                    <WorkStat label="Elapsed" value={formatDuration(work.elapsed)} />
-                </>
-            )}
-            <WorkStat
-                label="Time left"
-                value={work.status === 'running' ? formatLeft(work.left) : 'On hold'}
-            />
         </div>
     );
 }
@@ -217,167 +115,180 @@ function WorkSteps({ work }: { work: WorkProgress }) {
     );
 }
 
-function workHeading(work: WorkProgress) {
-    const title = work.plan?.title ?? '';
-    const count = work.plan?.steps.length ?? 0;
-    if (work.status === 'done')
-        return { title: `${title} · done`, detail: `Finished in ${formatDuration(work.total)}` };
-    if (work.status === 'cancelled')
-        return { title: 'Cancelled', detail: 'Nothing was changed. You can start again any time.' };
-    const step = `Step ${work.step.index + 1} of ${count} · ${work.current?.label ?? ''}`;
-    if (work.status === 'paused') return { title: `${title} · paused`, detail: step };
-    return { title, detail: step };
+const LONG_SECONDS = 8;
+
+export type LiveRun = { title: string; stage?: string; progress?: { done: number; total: number } };
+
+function liveAmount(progress: LiveRun['progress']) {
+    if (!progress || !progress.total) return undefined;
+    if (progress.total === 100) return `${Math.round(progress.done)}%`;
+    if (progress.total >= 1_000_000)
+        return formatAmount(progress.done / 1_000_000, progress.total / 1_000_000, 'MB');
+    return `${progress.done} of ${progress.total}`;
 }
 
-function WorkActions({ work }: { work: WorkProgress }) {
-    if (work.status === 'done')
-        return (
-            <div className="flex justify-end gap-2">
-                <Button size="sm" onClick={work.restart}>
-                    <HugeiconsIcon icon={ReloadIcon} />
-                    Run again
-                </Button>
-                <Button size="sm" variant="primary" onClick={work.dismiss}>
-                    Show the result
-                </Button>
-            </div>
-        );
-    if (work.status === 'cancelled')
-        return (
-            <div className="flex justify-end gap-2">
-                <Button size="sm" onClick={work.dismiss}>
-                    Close
-                </Button>
-                <Button size="sm" variant="primary" onClick={work.restart}>
-                    <HugeiconsIcon icon={ReloadIcon} />
-                    Start again
-                </Button>
-            </div>
-        );
+function StripBar({ fraction }: { fraction?: number }) {
     return (
-        <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={() => work.setBackground(true)}>
-                <HugeiconsIcon icon={ArrowShrink02Icon} />
-                Keep working
-            </Button>
-            <span className="flex-1" />
-            {work.status === 'paused' ? (
-                <Button size="sm" onClick={work.resume}>
-                    <HugeiconsIcon icon={PlayIcon} />
-                    Resume
-                </Button>
-            ) : (
-                <Button size="sm" onClick={work.pause}>
-                    <HugeiconsIcon icon={PauseIcon} />
-                    Pause
-                </Button>
-            )}
-            <ConfirmButton
-                confirmation={{ title: 'Cancel this operation?', action: 'Cancel operation' }}
-                size="sm"
-                variant="outline-danger"
-                onClick={work.cancel}
-            >
-                <HugeiconsIcon icon={Cancel01Icon} />
-                Cancel
-            </ConfirmButton>
-        </div>
-    );
-}
-
-function WorkPill({ work }: { work: WorkProgress }) {
-    return (
-        <Button
-            className="absolute right-3 bottom-3 h-10 gap-2.5 rounded-full pr-3.5 pl-2 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.35)]"
-            onClick={() => work.setBackground(false)}
-            aria-label={`${work.plan?.title ?? ''}, ${work.percent}% done. Show progress`}
+        <span
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={fraction === undefined ? undefined : Math.round(fraction * 100)}
+            className="h-1.5 overflow-hidden rounded-full bg-secondary"
         >
-            <WorkRing work={work} size="sm" />
-            <span className="text-sm">{work.plan?.title}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">
-                {work.status === 'running' ? formatLeft(work.left) : `${work.percent}%`}
-            </span>
-        </Button>
+            <span
+                className={cn(
+                    'block h-full rounded-full bg-primary transition-[width] duration-200 ease-linear',
+                    fraction === undefined &&
+                        'w-1/3 motion-safe:animate-work-sheen motion-safe:bg-[linear-gradient(90deg,var(--primary)_0%,color-mix(in_srgb,var(--primary)_55%,white)_50%,var(--primary)_100%)] motion-safe:bg-[length:200%_100%]',
+                )}
+                style={fraction === undefined ? undefined : { width: `${fraction * 100}%` }}
+            />
+        </span>
     );
 }
 
-function WorkOverlay({ work, children }: { work: WorkProgress; children: ReactNode }) {
-    if (work.dismissed) return children;
-    if (work.plan && !work.background && work.status !== 'done')
-        return (
-            <div className="relative flex min-h-0 flex-1 flex-col">
-                {children}
-                <div className="absolute inset-0 flex items-center justify-center bg-[color-mix(in_srgb,var(--canvas)_78%,transparent)] motion-safe:animate-in motion-safe:fade-in-0">
-                    <section
-                        aria-label={work.plan.title}
-                        className="grid w-[min(298px,86%)] gap-2.5 rounded-xl border border-border bg-card p-4 shadow-[0_18px_50px_-20px_rgb(15_23_42/0.35)] motion-safe:animate-in motion-safe:zoom-in-95"
-                    >
-                        <b className="text-[13px] font-semibold">{work.plan.title}</b>
-                        <WorkBar work={work} />
-                        <span
-                            role="status"
-                            aria-live="polite"
-                            className="text-xs text-muted-foreground"
-                        >
-                            {work.status === 'cancelled' ? 'Cancelled' : plainLine(work)}
-                        </span>
-                        <span>
-                            <Button
-                                size="sm"
-                                onClick={work.status === 'cancelled' ? work.dismiss : work.cancel}
-                            >
-                                {work.status === 'cancelled' ? 'Close' : 'Cancel'}
-                            </Button>
-                        </span>
-                    </section>
-                </div>
-            </div>
-        );
-    const heading = workHeading(work);
+function WorkStrip({
+    title,
+    line,
+    actions,
+    children,
+}: {
+    title: string;
+    line?: string;
+    actions?: ReactNode;
+    children: ReactNode;
+}) {
     return (
-        <div className="relative flex min-h-0 flex-1 flex-col">
-            {children}
-            {work.background ? (
-                <WorkPill work={work} />
-            ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-[color-mix(in_srgb,var(--canvas)_78%,transparent)] motion-safe:animate-in motion-safe:fade-in-0">
-                    <section
-                        aria-label={work.plan?.title}
-                        className="grid w-[min(420px,92%)] gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-[0_18px_50px_-20px_rgb(15_23_42/0.35)] motion-safe:animate-in motion-safe:zoom-in-95"
-                    >
-                        <div className="flex items-center gap-3">
-                            <WorkRing work={work} />
-                            <div role="status" aria-live="polite" className="grid min-w-0 gap-0.5">
-                                <b className="truncate font-semibold">{heading.title}</b>
-                                <span className="truncate text-xs text-muted-foreground">
-                                    {heading.detail}
-                                </span>
-                            </div>
-                        </div>
-                        {work.status === 'cancelled' ? null : (
-                            <>
-                                <WorkBar work={work} />
-                                <WorkStats work={work} />
-                                <WorkSteps work={work} />
-                            </>
-                        )}
-                        <WorkActions work={work} />
-                    </section>
+        <section
+            aria-label={title}
+            className="mx-3 mt-3 grid flex-none gap-2 rounded-xl border border-border bg-card px-3.5 py-3 shadow-[0_8px_24px_-16px_rgb(15_23_42/0.3)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1"
+        >
+            <div className="flex items-center gap-3">
+                <div role="status" aria-live="polite" className="grid min-w-0 flex-1 gap-0.5">
+                    <b className="truncate text-[13px] font-semibold">{title}</b>
+                    {line ? (
+                        <span className="truncate text-xs text-muted-foreground tabular-nums">
+                            {line}
+                        </span>
+                    ) : null}
                 </div>
-            )}
-        </div>
+                {actions ? (
+                    <div className="flex flex-none items-center gap-2">{actions}</div>
+                ) : null}
+            </div>
+            {children}
+        </section>
     );
 }
 
-function plainLine(work: WorkProgress) {
+function LiveRunStrip({ live }: { live: LiveRun }) {
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setShown(true), 400);
+        return () => clearTimeout(timer);
+    }, []);
+    if (!shown) return null;
+    const fraction = live.progress?.total
+        ? Math.min(1, live.progress.done / live.progress.total)
+        : undefined;
+    return (
+        <WorkStrip title={live.stage ?? live.title} line={liveAmount(live.progress)}>
+            <StripBar fraction={fraction} />
+        </WorkStrip>
+    );
+}
+
+function stripLine(work: WorkProgress) {
     const amount = work.amount;
+    const count = work.plan?.steps.length ?? 0;
+    const running = work.status === 'running';
     return [
-        work.current?.label ?? '',
-        amount ? formatAmount(amount.done, amount.total, amount.unit) : null,
-        work.status === 'running' ? null : 'Paused',
+        count > 1
+            ? `Step ${work.step.index + 1} of ${count} · ${work.current?.label ?? ''}`
+            : work.current?.label,
+        amount ? formatAmount(amount.done, amount.total, amount.unit) : `${work.percent}%`,
+        running ? formatLeft(work.left) : 'Paused',
     ]
         .filter(Boolean)
         .join(' · ');
+}
+
+function PlanStrip({ work }: { work: WorkProgress }) {
+    if (work.status === 'cancelled')
+        return (
+            <WorkStrip
+                title="Cancelled"
+                line="Nothing was changed."
+                actions={
+                    <>
+                        <Button size="sm" onClick={work.dismiss}>
+                            Close
+                        </Button>
+                        <Button size="sm" variant="primary" onClick={work.restart}>
+                            <HugeiconsIcon icon={ReloadIcon} />
+                            Start again
+                        </Button>
+                    </>
+                }
+            >
+                {null}
+            </WorkStrip>
+        );
+    const long = work.total >= LONG_SECONDS;
+    const paused = work.status === 'paused';
+    return (
+        <WorkStrip
+            title={work.plan?.title ?? ''}
+            line={stripLine(work)}
+            actions={
+                <>
+                    {long ? (
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={paused ? work.resume : work.pause}
+                        >
+                            <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} />
+                            {paused ? 'Resume' : 'Pause'}
+                        </Button>
+                    ) : null}
+                    <Button size="sm" onClick={work.cancel}>
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                        Cancel
+                    </Button>
+                </>
+            }
+        >
+            <WorkBar work={work} />
+            {long && (work.plan?.steps.length ?? 0) > 1 ? <WorkSteps work={work} /> : null}
+        </WorkStrip>
+    );
+}
+
+function WorkOverlay({
+    work,
+    active = true,
+    live,
+    children,
+}: {
+    work: WorkProgress;
+    active?: boolean;
+    live?: LiveRun;
+    children: ReactNode;
+}) {
+    const strip =
+        active && live ? (
+            <LiveRunStrip live={live} />
+        ) : active && work.plan && !work.dismissed && work.status !== 'done' ? (
+            <PlanStrip work={work} />
+        ) : null;
+    return (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+            {strip}
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        </div>
+    );
 }
 
 function lineText(work: WorkProgress) {
@@ -467,4 +378,4 @@ function LiveWork({
     );
 }
 
-export { LiveWork, WorkOverlay };
+export { LiveWork, StripBar, WorkOverlay };

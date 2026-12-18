@@ -47,11 +47,25 @@ export function isLibraryItem(value: unknown): value is LibraryItem {
 console.assert(isLibraryItem(SAVED_ITEMS[0]), 'a sample item is a Library item');
 console.assert(!isLibraryItem({ title: 'x' }), 'a partial item is not');
 
+const SAMPLES = new Set([...SAVED_ITEMS, ...RECENT_ITEMS].map((item) => JSON.stringify(item)));
+
+const real = (items: LibraryItem[] = []) =>
+    items.filter((item) => !SAMPLES.has(JSON.stringify(item)));
+
+function withoutSamples(stored: Pick<LibraryState, 'saved' | 'recent'>) {
+    return { saved: real(stored.saved), recent: real(stored.recent) };
+}
+
+console.assert(
+    withoutSamples({ saved: [...SAVED_ITEMS], recent: [...RECENT_ITEMS] }).saved.length === 0,
+    'the old sample items are cleared from a stored Library',
+);
+
 export const useLibraryStore = create<LibraryState>()(
     persist(
         (set, get) => ({
-            saved: SAVED_ITEMS,
-            recent: RECENT_ITEMS,
+            saved: [],
+            recent: [],
             setSaved: (next) => set((state) => ({ saved: apply(next, state.saved) })),
             setRecent: (next) => set((state) => ({ recent: apply(next, state.recent) })),
             save: (item) => {
@@ -76,6 +90,8 @@ export const useLibraryStore = create<LibraryState>()(
             name: NAME,
             storage: deviceStorage<Pick<LibraryState, 'saved' | 'recent'>>(),
             partialize: (state) => ({ saved: state.saved, recent: state.recent }),
+            version: 1,
+            migrate: (stored) => withoutSamples(stored as Pick<LibraryState, 'saved' | 'recent'>),
         },
     ),
 );

@@ -1,0 +1,169 @@
+import { z } from 'zod';
+
+import { countOf, fancyStyles, leetLevels, plainText, redact, textArt } from '@/lib/text-tools';
+import { lineTool } from '@/tools/text/line-tool';
+
+const groupName = (group: string) => (group === 'all' ? 'all groups' : group);
+
+export const fancyTextGenerator = lineTool({
+    id: 'fancy-text-generator',
+    api: ['fancy-text', 'generate'],
+    description:
+        'Write the text in Unicode letter styles (bold, italic, script, circled, small caps and more), one style per line with its name.',
+    options: z.object({
+        group: z
+            .enum([
+                'all',
+                'Mathematical',
+                'Enclosed',
+                'Width / Case',
+                'Script',
+                'Combining',
+                'Combined',
+                'Transform',
+            ])
+            .default('all')
+            .describe('Which family of styles to show'),
+    }),
+    lines: (lines, options) => {
+        const styles = fancyStyles(lines.join(' '), options.group);
+        const width = Math.max(...styles.map((style) => [...style.text].length)) + 3;
+        return styles.map(
+            (style) =>
+                `${style.text}${' '.repeat(Math.max(1, width - [...style.text].length))}${style.name}`,
+        );
+    },
+    summary: (result, options) =>
+        `${countOf(result.length, 'style')} · ${groupName(options.group)}`,
+    examples: [
+        {
+            input: 'Hi',
+            options: { group: 'Enclosed' },
+            result: 'Ⓗⓘ   Circled\nⒽⒾ   Circled Caps\n🅗i   Negative Circled\n🅗🅘   Negative Circled Caps\n🄷i   Squared\n🄷🄸   Squared Caps\n🅷i   Squared Negative\n🅷🅸   Squared Negative Caps\nH⒤   Parenthesized',
+        },
+    ],
+});
+
+export const fancyTextToPlainText = lineTool({
+    id: 'fancy-text-to-plain-text',
+    api: ['fancy-text', 'decode'],
+    description:
+        'Turn Unicode letter styles (bold, script, circled, small caps…) back into plain letters.',
+    lines: (lines) => lines.map(plainText),
+    summary: (result, _, input) => {
+        const changed = input.reduce(
+            (sum, line, at) =>
+                sum +
+                [...line].filter((char, index) => char !== [...(result[at] ?? '')][index]).length,
+            0,
+        );
+        return `${countOf(changed, 'character')} converted`;
+    },
+    examples: [{ input: '𝐇𝐞𝐥𝐥𝐨 𝓦𝓸𝓻𝓵𝓭\nⓈⓘⓖⓝ ᴜᴘ', result: 'Hello World\nSign up' }],
+});
+
+export const leetText = lineTool({
+    id: 'leet-text',
+    api: ['leet-text', 'encode'],
+    description:
+        'Write the text in leet speak at several levels, one level per line with its name.',
+    options: z.object({
+        group: z
+            .enum(['all', 'Standard', 'ASCII Art', 'Themed'])
+            .default('all')
+            .describe('Which family of levels to show'),
+    }),
+    lines: (lines, options) => {
+        const levels = leetLevels(lines.join(' '), options.group);
+        const width = Math.max(...levels.map((level) => level.text.length)) + 3;
+        return levels.map((level) => `${level.text.padEnd(width)}${level.name}`);
+    },
+    summary: (result, options) =>
+        `${countOf(result.length, 'level')} · ${groupName(options.group)}`,
+    examples: [
+        {
+            input: 'elite',
+            options: { group: 'Standard' },
+            result: '3l173    Basic\n31173    Light 1337\n3|173    Classic 1337\n31!73    Standard\n3|_173   Binary Leet',
+        },
+    ],
+});
+
+export const textArtTool = lineTool({
+    id: 'text-art',
+    api: ['text-art', 'generate'],
+    description:
+        'Draw the text as large letters: ASCII banner, a box, Unicode blocks or Braille dots.',
+    options: z.object({
+        group: z
+            .enum(['all', 'ASCII Banner', 'Text Box', 'Unicode Block', 'Braille Art'])
+            .default('all')
+            .describe('Which drawing style to use'),
+    }),
+    lines: (lines, options) => {
+        const styles = textArt(lines.join(' '), options.group);
+        return styles.flatMap((style, at) => [
+            ...(at ? [''] : []),
+            ...(styles.length > 1 ? [style.name] : []),
+            ...style.lines,
+        ]);
+    },
+    summary: (_, options, input) => {
+        const styles = textArt(input.join(' '), options.group);
+        const first = styles[0];
+        return styles.length === 1 && first
+            ? `${first.name} · ${countOf(first.lines.length, 'row')}`
+            : countOf(styles.length, 'style');
+    },
+    examples: [
+        {
+            input: 'HI',
+            options: { group: 'Text Box' },
+            result: 'Single Border\n┌────┐\n│ HI │\n└────┘\n\nDouble Border\n╔════╗\n║ HI ║\n╚════╝\n\nRounded Border\n╭────╮\n│ HI │\n╰────╯\n\nBold Border\n┏━━━━┓\n┃ HI ┃\n┗━━━━┛\n\nStar Border\n******\n* HI *\n******\n\nHash Border\n######\n# HI #\n######\n\nDotted Border\n·────·\n│ HI │\n·────·\n\nArrow Border\n▶════◀\n│ HI │\n▶════◀\n\nClassic ASCII\n+----+\n| HI |\n+----+\n\nDashed Border\n┌╌╌╌╌┐\n╎ HI ╎\n└╌╌╌╌┘\n\nMixed Corners\n╓────╖\n║ HI ║\n╙────╜\n\nSpeech Bubble\n╭────╮\n│ HI │\n╰────╯\n  ╰─◂\n\nCode Block\n┌────┐\n│ HI │\n└────┘\n\nDouble Horizontal\n╒════╕\n│ HI │\n╘════╛\n\nDouble Vertical\n┌────┐\n║ HI ║\n└────┘\n\nThick Dashed\n┏╌╌╌╌┓\n╎ HI ╎\n┗╌╌╌╌┛\n\nWave Border\n~~~~~~\n| HI |\n~~~~~~\n\nOrnate Border\n❰════❱\n┃ HI ┃\n❰════❱\n\nBrace Border\n{----}\n| HI |\n{----}',
+        },
+    ],
+});
+
+const namesOf = (names: string[]) => names.map((name) => name.trim()).filter(Boolean);
+
+export const textRedactor = lineTool({
+    id: 'text-redactor',
+    api: ['redactor', 'redact'],
+    description:
+        'Hide emails, card numbers and phone numbers, and optionally dates, full names and names you list, with blocks or numbered placeholders.',
+    options: z.object({
+        style: z
+            .enum(['mask', 'placeholder'])
+            .default('mask')
+            .describe('mask hides with █ blocks; placeholder writes [EMAIL_1] and so on'),
+        personalData: z
+            .boolean()
+            .default(false)
+            .describe('Also hide dates and capitalised full names'),
+        names: z.array(z.string()).default([]).describe('Names or words to always hide'),
+    }),
+    lines: (lines, options) =>
+        redact(lines, {
+            placeholder: options.style === 'placeholder',
+            personal: options.personalData,
+            names: namesOf(options.names),
+        }).result,
+    summary: (_, options, input) => {
+        const { found } = redact(input, {
+            placeholder: options.style === 'placeholder',
+            personal: options.personalData,
+            names: namesOf(options.names),
+        });
+        const total = [...found.values()].reduce((sum, count) => sum + count, 0);
+        const kinds = [...found.keys()].map((kind) => kind.toLowerCase()).join(', ');
+        return `${countOf(total, 'item')} ${options.style === 'placeholder' ? 'replaced' : 'masked'} · ${kinds || 'nothing found'}`;
+    },
+    effects: 'secret',
+    examples: [
+        {
+            input: 'Write to ana@northwind.io or call +44 20 7946 0958.',
+            options: { style: 'placeholder' },
+            result: 'Write to [EMAIL_1] or call [PHONE_1].',
+        },
+    ],
+});

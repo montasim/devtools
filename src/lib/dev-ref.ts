@@ -162,6 +162,29 @@ function emoji(rows: Row[], category: string, tone: string) {
     };
 }
 
+export function emojiRows(
+    list: { emoji: string; name: string; category: string }[],
+    get: Get,
+): { rows: Row[]; detail?: Detail; filter?: string } {
+    const category = text(get, 'category') || 'all';
+    const tone = text(get, 'skinTone') || 'default';
+    const search = text(get, 'search').trim();
+    return {
+        rows: list.map(({ emoji: glyph, name, category: group }): Row => [
+            glyph,
+            name.charAt(0).toUpperCase() + name.slice(1),
+            `${codePoints(glyph)} · ${group}`,
+        ]),
+        filter: [
+            search,
+            category === 'all' ? '' : category,
+            tone === 'default' ? '' : `${tone.replace('_', '-')} skin tone`,
+        ]
+            .filter(Boolean)
+            .join(' · '),
+    };
+}
+
 export function refRows(
     id: string,
     rows: Row[],
@@ -217,5 +240,11 @@ console.assert(
         key === 'skinTone' ? 'dark' : undefined,
     ).rows[0]?.[2] === 'U+1F44D U+1F3FF · People & Body',
     'skin tone on people emoji',
+);
+console.assert(
+    emojiRows([{ emoji: '👍', name: 'thumbs up', category: 'People & Body' }], none).rows[0]?.join(
+        '|',
+    ) === '👍|Thumbs up|U+1F44D · People & Body',
+    'emoji rows',
 );
 console.assert(refRows('keyboard-inspector', [], none).rows.length === 0, 'no capture keeps rows');

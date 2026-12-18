@@ -1,6 +1,7 @@
 import type { ToolValue } from '@/hooks/use-tool-values';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { groupByMeaning, keyPhrases, similarLines } from '@/lib/text-meaning';
+import { textAnalysis } from '@/lib/text-analysis';
 import {
     CASE_NAMES,
     changeCase,
@@ -36,7 +37,11 @@ export type TextXformTool = TextXformOutput & {
     work?: WorkPlan;
     error?: { title: string; detail: string; action?: string };
     waiting?: string;
+    guide?: { steps: string[]; tip?: string };
 };
+
+const MODEL_TIP =
+    'The model downloads once (about 24 MB) and then runs on this device; the text is never sent anywhere.';
 
 const MODEL_WORK = (title: string, last: string): WorkPlan => ({
     title,
@@ -177,6 +182,15 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
         waiting: 'The groups will appear here',
+        guide: {
+            steps: [
+                'Type or paste text, one idea per line, or open a file with Import',
+                'Set Closeness: Loose makes fewer, broader groups; Close keeps only lines that mean nearly the same',
+                'Each group is named by its most typical line and lists its lines; the largest group comes first',
+                'Copy or Download the groups as text',
+            ],
+            tip: MODEL_TIP,
+        },
         work: MODEL_WORK('Grouping by meaning', 'Group the lines'),
         error: MEANING_ERROR,
         history: [
@@ -210,6 +224,15 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
         waiting: 'Similar pairs will appear here',
+        guide: {
+            steps: [
+                'Type or paste text, one idea per line, or open a file with Import',
+                'Set Closeness: Loose shows looser matches, Close only near-duplicates',
+                'Pairs are listed closest first, each with how alike the two lines are',
+                'Copy or Download the pairs as text',
+            ],
+            tip: MODEL_TIP,
+        },
         work: MODEL_WORK('Finding similar lines', 'Compare every pair'),
         error: MEANING_ERROR,
         history: [
@@ -239,6 +262,15 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
         waiting: 'Key phrases will appear here',
+        guide: {
+            steps: [
+                'Type or paste a few sentences, or open a file with Import',
+                'Choose how many Phrases to find: 5, 10 or 15',
+                'Phrases are picked by how well they say what the text is about, without repeating each other; the percentage is how close each is to the whole text',
+                'Copy or Download the phrases as text',
+            ],
+            tip: MODEL_TIP,
+        },
         work: MODEL_WORK('Finding key phrases', 'Rank the phrases'),
         error: { title: 'No text', detail: 'Paste some text to find its key phrases.' },
         history: [
@@ -282,6 +314,15 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             };
         },
         waiting: 'The translation will appear here',
+        guide: {
+            steps: [
+                'Type or paste text, or open a file with Import; each line is translated on its own and blank lines are kept',
+                'Choose From and To',
+                'Choose the Engine: Browser uses the browser’s built-in translator; Downloaded model runs a translation model on this device',
+                'Copy or Download the translation as text',
+            ],
+            tip: 'Downloaded model fetches one model (M2M100, about 632 MB) once, after you agree; it then translates between all 34 languages on this device, even offline.',
+        },
         work: {
             title: 'Translating',
             steps: [
@@ -303,24 +344,37 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         result: ['apple', 'fig', 'pear'],
         resultTitle: 'Result',
         summary: '5 lines → 3 · sorted, trimmed, duplicates removed',
+        guide: {
+            steps: [
+                'Type or paste text, or open a file with Import; the result updates as you type',
+                'Open Add a cleaning step to see every step with what it does; type in its search box to find one quickly',
+                'Pick steps to add them, pick a ticked step again to remove it; the list stays open so you can pick several',
+                'Each step you add shows as a chip; click the × on a chip to remove it',
+                'Steps always run in the same order: strip HTML tags, straight quotes, drop line numbers, single spaces, trim, drop empty lines, drop duplicates, then sort',
+                'Copy the result, or Download it in any format',
+            ],
+        },
     },
     'text-analyzer': {
         input: NOTE,
         result: [],
         resultTitle: 'Analysis',
         summary: '',
+        guide: {
+            steps: [
+                'Type or paste text, or open a file with Import; the analysis updates as you type',
+                'Set Reading speed and Speaking speed in words per minute to change the time estimates',
+                'Counts: words, unique words, characters with and without spaces, sentences, paragraphs and lines',
+                'Sentences and words: average and longest sentence, average word length, long words and the longest word; web and email addresses are left out',
+                'Readability: Flesch reading ease (0–100, higher is easier) and school grade, shown for English text of 10 words or more',
+                'Most used words: up to 5 words used more than once, leaving out common words like “the” and “and”',
+            ],
+        },
         run: (input, setting) => {
-            const stats = textStats(input ?? NOTE);
             const read = Number(setting('readingSpeed')) || 200;
             const speak = Number(setting('speakingSpeed')) || 130;
             return {
-                result: [
-                    `Words            ${stats.words}`,
-                    `Characters       ${stats.characters}`,
-                    `Sentences        ${stats.sentences}`,
-                    `Reading time     ${timeFor(stats.words, read)}`,
-                    `Speaking time    ${timeFor(stats.words, speak)}`,
-                ],
+                result: textAnalysis(input ?? NOTE, read, speak),
                 summary: `Reading at ${read} wpm · speaking at ${speak} wpm`,
             };
         },

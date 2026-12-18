@@ -1,0 +1,450 @@
+{
+    "remove-background": [
+        "cut out the background",
+        "cut out background",
+        "background remover",
+        "transparent background",
+        "remove bg",
+        "erase the background",
+        "cut out person",
+        "background removal"
+    ],
+    "portrait-background-blur": [
+        "blur the background",
+        "blur background",
+        "bokeh",
+        "portrait mode",
+        "background blurry",
+        "depth of field"
+    ],
+    "upscale-image": [
+        "upscale",
+        "enlarge image",
+        "increase resolution",
+        "higher resolution",
+        "make bigger without losing quality",
+        "improve image quality",
+        "low resolution",
+        "super resolution"
+    ],
+    "image-to-text": [
+        "ocr",
+        "read text from image",
+        "text from image",
+        "text in image",
+        "copy text from image",
+        "extract text from image",
+        "screenshot to text",
+        "scan text"
+    ],
+    "blur-and-redact": [
+        "blur faces",
+        "blur face",
+        "hide faces",
+        "censor image",
+        "black out part of image",
+        "redact image",
+        "hide sensitive part"
+    ],
+    "profile-picture-maker": [
+        "pfp",
+        "display picture",
+        "headshot",
+        "profile picture with background",
+        "new profile photo",
+        "profile picture maker"
+    ],
+    "youtube-thumbnail": [
+        "youtube thumbnail",
+        "thumbnail for youtube",
+        "video thumbnail design",
+        "thumbnail with headline"
+    ],
+    "social-image-maker": [
+        "social media post image",
+        "social post image",
+        "instagram image design",
+        "post graphic",
+        "social media graphic"
+    ],
+    "meme-generator": [
+        "meme",
+        "make a meme",
+        "funny caption",
+        "top and bottom text"
+    ],
+    "add-caption-to-image": [
+        "caption bar",
+        "add caption",
+        "caption under image",
+        "caption above image",
+        "caption to image"
+    ],
+    "redact-pdf": [
+        "redact pdf",
+        "black out in pdf",
+        "hide text in pdf",
+        "censor pdf",
+        "black out word in pdf",
+        "remove sensitive info from pdf",
+        "black out text in pdf"
+    ],
+    "speech-to-text": [
+        "transcribe",
+        "transcription",
+        "transcript",
+        "subtitle from audio",
+        "generate subtitle",
+        "dictation",
+        "audio to text",
+        "video to text"
+    ],
+    "csv-studio": [
+        "work with csv",
+        "spreadsheet editor",
+        "edit csv",
+        "csv workspace",
+        "open csv file"
+    ],
+    "csv-analyzer": [
+        "analyze csv",
+        "profile csv",
+        "column statistic",
+        "csv statistic",
+        "data profile",
+        "summarize csv"
+    ],
+    "csv-cleaner": [
+        "clean csv",
+        "clean up csv",
+        "tidy csv",
+        "clean data",
+        "normalize csv",
+        "fix messy csv"
+    ],
+    "csv-charts": [
+        "chart from csv",
+        "graph from csv",
+        "plot csv",
+        "csv graph",
+        "bar chart",
+        "pie chart",
+        "line chart",
+        "visualize data"
+    ],
+    "duplicate-row-finder": [
+        "duplicate row",
+        "dedupe csv",
+        "remove duplicate row",
+        "repeated row",
+        "deduplicate csv"
+    ],
+    "missing-value-analyzer": [
+        "missing value",
+        "empty cell",
+        "blank cell",
+        "null value",
+        "missing data",
+        "empty value"
+    ],
+    "csv-column-splitter": [
+        "split column",
+        "split a column",
+        "break column",
+        "separate column",
+        "split csv column"
+    ],
+    "csv-column-merger": [
+        "merge column",
+        "combine column",
+        "join column",
+        "concatenate column"
+    ],
+    "sort-and-filter-data": [
+        "sort csv",
+        "filter csv",
+        "filter row",
+        "sort row",
+        "sort by column",
+        "filter data"
+    ],
+    "csv-validator": [
+        "validate csv",
+        "check csv",
+        "broken csv",
+        "csv error",
+        "malformed csv",
+        "csv valid"
+    ],
+    "csv-viewer": [
+        "view csv",
+        "open csv",
+        "csv as table",
+        "show csv",
+        "read csv",
+        "display csv"
+    ],
+    "csv-to-json": [
+        "csv to json",
+        "csv into json",
+        "spreadsheet to json"
+    ],
+    "json-to-csv": [
+        "json to csv",
+        "json into csv",
+        "json to spreadsheet",
+        "json to excel"
+    ],
+    "json-schema-generator": [
+        "json schema",
+        "generate schema",
+        "schema from json",
+        "validate against schema"
+    ],
+    "tsv-to-csv": [
+        "tsv to csv",
+        "tab separated to csv",
+        "tab to comma",
+        "tsv into csv"
+    ],
+    "csv-to-tsv": [
+        "csv to tsv",
+        "csv to tab separated",
+        "comma to tab",
+        "csv into tsv"
+    ],
+    "csv-delimiter-converter": [
+        "change delimiter",
+        "semicolon to comma",
+        "comma to semicolon",
+        "change separator",
+        "csv delimiter",
+        "pipe delimited"
+    ],
+    "yaml-to-json": [
+        "yaml to json",
+        "json to yaml",
+        "yml to json",
+        "yaml into json",
+        "json into yaml"
+    ],
+    "json-minifier": [
+        "minify json",
+        "compress json",
+        "json one line",
+        "shrink json",
+        "compact json",
+        "minified json"
+    ],
+    "json-sort-keys": [
+        "sort json key",
+        "sort key",
+        "alphabetize key",
+        "order json key",
+        "key alphabetically"
+    ],
+    "json-flatten": [
+        "flatten json",
+        "flatten nested",
+        "dot notation",
+        "nested json to flat"
+    ],
+    "json-unflatten": [
+        "unflatten json",
+        "unflatten",
+        "dot path to nested",
+        "flat json to nested",
+        "dot notation to nested"
+    ],
+    "json-escape": [
+        "escape json",
+        "escape for json",
+        "json string escape",
+        "escape quote",
+        "stringify text"
+    ],
+    "json-unescape": [
+        "unescape json",
+        "unescape",
+        "remove backslash",
+        "unstringify",
+        "escaped json"
+    ],
+    "json-to-typescript": [
+        "json to typescript",
+        "typescript interface",
+        "typescript type",
+        "json to ts",
+        "generate interface"
+    ],
+    "csv-to-sql-insert": [
+        "csv to sql",
+        "csv into sql",
+        "csv to insert statement",
+        "csv to database",
+        "csv create table",
+        "csv to sql insert"
+    ],
+    "json-to-sql-insert": [
+        "json to sql",
+        "json into sql",
+        "json to insert statement",
+        "json to database",
+        "json to sql insert"
+    ],
+    "json-studio": [
+        "format json",
+        "pretty print json",
+        "beautify json",
+        "prettify json",
+        "indent json",
+        "json formatter",
+        "json beautifier"
+    ],
+    "json-validator": [
+        "validate json",
+        "check json",
+        "json error",
+        "invalid json",
+        "json syntax",
+        "lint json",
+        "json valid",
+        "json invalid"
+    ],
+    "json-viewer": [
+        "view json",
+        "json tree",
+        "explore json",
+        "browse json",
+        "open json",
+        "expand collapse json"
+    ],
+    "toml-formatter": [
+        "format toml",
+        "toml",
+        "pretty toml",
+        "cargo toml",
+        "pyproject"
+    ],
+    "statistics-calculator": [
+        "mean median mode",
+        "mean and median",
+        "median",
+        "average median",
+        "descriptive statistic",
+        "statistic of number"
+    ],
+    "standard-deviation": [
+        "standard deviation",
+        "variance",
+        "std dev",
+        "stdev",
+        "sample deviation"
+    ],
+    "percentile-calculator": [
+        "percentile",
+        "quartile",
+        "interquartile range",
+        "90th percentile",
+        "iqr"
+    ],
+    "jsonpath-tester": [
+        "jsonpath",
+        "json path",
+        "query json",
+        "json query expression"
+    ],
+    "jq-playground": [
+        "jq",
+        "jq filter",
+        "jq command",
+        "jq program"
+    ],
+    "mock-data-generator": [
+        "fake people",
+        "fake user",
+        "fake companies",
+        "fake order",
+        "fake product",
+        "fake customer",
+        "mock data generator"
+    ],
+    "mock-csv-generator": [
+        "fake csv",
+        "dummy csv",
+        "test csv",
+        "random csv",
+        "csv of fake"
+    ],
+    "json-diff": [
+        "compare json",
+        "json difference",
+        "diff json",
+        "difference between two json",
+        "json change",
+        "compare two json"
+    ],
+    "db-diagram": [
+        "database diagram",
+        "er diagram",
+        "erd",
+        "dbml",
+        "schema diagram",
+        "entity relationship",
+        "table relation"
+    ],
+    "password-generator": [
+        "strong password",
+        "random password",
+        "new password",
+        "generate password",
+        "create password",
+        "secure password"
+    ],
+    "passphrase-generator": [
+        "passphrase",
+        "random word password",
+        "diceware",
+        "memorable password",
+        "pass phrase"
+    ],
+    "random-hex-generator": [
+        "random hex",
+        "hex string",
+        "random byte",
+        "hex token",
+        "random hexadecimal"
+    ],
+    "pin-generator": [
+        "pin code",
+        "random pin",
+        "pin number",
+        "digit pin",
+        "numeric code"
+    ],
+    "checksum": [
+        "crc32",
+        "crc 32",
+        "crc16",
+        "crc",
+        "cyclic redundancy"
+    ],
+    "asn-1-inspector": [
+        "asn1",
+        "asn 1",
+        "der",
+        "ber",
+        "decode der",
+        "asn.1 structure"
+    ],
+    "certificate-decoder": [
+        "ssl certificate",
+        "decode certificate",
+        "x509",
+        "x 509",
+        "pem certificate",
+        "csr",
+        "certificate chain",
+        "read certificate"
+    ]
+}

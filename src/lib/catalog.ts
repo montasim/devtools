@@ -15,8 +15,17 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
-import catalog from '@/data/catalog.json';
-import descriptions from '@/data/tool-descriptions.json';
+import catalog from '@/data/catalog.json' with { type: 'json' };
+import aliases from '@/data/tool-aliases.json' with { type: 'json' };
+import imagesAliases from '@/data/aliases/images.json' with { type: 'json' };
+import pdfFilesAliases from '@/data/aliases/pdf-files.json' with { type: 'json' };
+import devAAliases from '@/data/aliases/dev-a.json' with { type: 'json' };
+import devBAliases from '@/data/aliases/dev-b.json' with { type: 'json' };
+import utilitiesAliases from '@/data/aliases/utilities.json' with { type: 'json' };
+import dataSecurityAiAliases from '@/data/aliases/data-security-ai.json' with { type: 'json' };
+import designSocialBusinessAliases from '@/data/aliases/design-social-business.json' with { type: 'json' };
+import mediaAliases from '@/data/aliases/media.json' with { type: 'json' };
+import descriptions from '@/data/tool-descriptions.json' with { type: 'json' };
 
 export type CatalogTool = { id: string; name: string };
 export type CatalogSection = { pageType: string; name: string; tools: CatalogTool[] };
@@ -65,28 +74,6 @@ const ALL_TOOLS: ToolHit[] = [
 
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
-export function searchTools(query: string, limit = Infinity): ToolHit[] {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return [];
-    return ALL_TOOLS.filter(({ tool }) => {
-        const known = `${tool.name.toLowerCase()} ${tool.id.replaceAll('-', ' ')}`;
-        return words.every((word) => known.includes(word));
-    })
-        .sort((a, b) => {
-            const first = words[0] ?? '';
-            return (
-                Number(b.tool.name.toLowerCase().startsWith(first)) -
-                    Number(a.tool.name.toLowerCase().startsWith(first)) ||
-                a.tool.name.length - b.tool.name.length
-            );
-        })
-        .slice(0, limit);
-}
-
-console.assert(
-    searchTools('image').length > 8,
-    'a search lists every matching tool unless a limit is given',
-);
 console.assert(
     GROUPS.length === 13 && ALL_TOOLS.length === 577,
     'the catalogue must hold 13 groups and all 577 tools',
@@ -94,15 +81,6 @@ console.assert(
 console.assert(
     findTool('json-validator')?.group.id === 'data',
     'a tool in two groups opens in its first group',
-);
-console.assert(
-    searchTools('json valid').length === 1 &&
-        searchTools('json valid')[0]?.tool.name.toLowerCase() === 'json validator',
-    'search must find tools by name',
-);
-console.assert(
-    searchTools('find and replace')[0]?.tool.id === 'find-and-replace',
-    'search reads & as and',
 );
 
 export function findTool(id: string): ToolHit | undefined {
@@ -150,18 +128,102 @@ const SKIP = new Set([
     'now',
 ]);
 
+const FILLER = new Set(['the', 'this', 'these', 'those', 'that', 'my', 'a', 'an', 'your', 'it']);
+
+const SAME: Record<string, string> = {
+    photo: 'image',
+    photos: 'image',
+    picture: 'image',
+    pictures: 'image',
+    pic: 'image',
+    img: 'image',
+};
+
+const SHORT = new Set(['qr', 'ai', 'id', 'ip', 'js', 'ts', 'md', 'ui', 'db', 'os', '3d', '2d']);
+
+const stem = (word: string) =>
+    word.length < 4 || word.endsWith('ss') || FILLER.has(word) || SKIP.has(word)
+        ? word
+        : word.endsWith('ies')
+          ? `${word.slice(0, -3)}y`
+          : /(ch|sh|x|ss)es$/.test(word)
+            ? word.slice(0, -2)
+            : word.replace(/s$/, '');
+
+const stems = (text: string) =>
+    (
+        text
+            .toLowerCase()
+            .replaceAll('&', ' and ')
+            .match(/[a-z0-9]+/g) ?? []
+    ).map((word) => SAME[word] ?? stem(word));
+
+const phrase = (text: string) =>
+    stems(text)
+        .filter((word) => !FILLER.has(word))
+        .join(' ');
+
+const ALIASES: Record<string, string[]> = {
+    ...aliases,
+    ...(imagesAliases as Record<string, string[]>),
+    ...(pdfFilesAliases as Record<string, string[]>),
+    ...(devAAliases as Record<string, string[]>),
+    ...(devBAliases as Record<string, string[]>),
+    ...(utilitiesAliases as Record<string, string[]>),
+    ...(dataSecurityAiAliases as Record<string, string[]>),
+    ...(designSocialBusinessAliases as Record<string, string[]>),
+    ...(mediaAliases as Record<string, string[]>),
+};
+
+export const meaningTexts = () =>
+    ALL_TOOLS.map(({ tool }) => ({
+        id: tool.id,
+        text: [tool.name, toolDescription(tool.id), ...(ALIASES[tool.id] ?? [])].join('. '),
+    }));
+
+const INDEX = ALL_TOOLS.map((hit) => ({
+    hit,
+    name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
+    about: new Set(stems(toolDescription(hit.tool.id))),
+    phrases: (ALIASES[hit.tool.id] ?? []).map(phrase),
+}));
+
+const ENDINGS = /^(r|er|or|tor|ter|ion|ing|ed)$/;
+
+const named = (name: Set<string>, word: string) => {
+    if (name.has(word)) return true;
+    const base = word.replace(/e$/, '');
+    return (
+        base.length > 3 &&
+        [...name].some((part) => part.startsWith(base) && ENDINGS.test(part.slice(base.length)))
+    );
+};
+
 export function matchTools(request: string, limit = 3): ToolHit[] {
-    const words = (request.toLowerCase().match(/[a-z0-9]+/g) ?? [])
-        .filter((word) => word.length > 2 && !SKIP.has(word))
-        .map((word) => (word.length > 4 ? word.replace(/(es|s|ing|ed)$/, '') : word));
-    if (words.length === 0) return [];
-    return ALL_TOOLS.map((hit) => {
-        const name = hit.tool.name.toLowerCase();
-        const about = toolDescription(hit.tool.id).toLowerCase();
-        const score = words.reduce(
-            (sum, word) => sum + (name.includes(word) ? 3 : about.includes(word) ? 1 : 0),
-            request.toLowerCase().includes(name) ? 2 : 0,
-        );
+    const all = stems(request);
+    const words = all.filter(
+        (word) => (word.length > 2 || SHORT.has(word)) && !SKIP.has(word) && !FILLER.has(word),
+    );
+    const last = all.at(-1) ?? '';
+    const typing =
+        last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request) ? last : '';
+    if (words.length === 0 && !typing) return [];
+    const spaced = ` ${phrase(request)} `;
+    return INDEX.map(({ hit, name, about, phrases }) => {
+        const said = phrases.filter((alias) => spaced.includes(` ${alias} `));
+        const started =
+            typing && !named(name, typing) && [...name].some((part) => part.startsWith(typing))
+                ? words.length > 1
+                    ? 1
+                    : 3
+                : 0;
+        const score =
+            started +
+            words.reduce(
+                (sum, word) => sum + (named(name, word) ? 3 : about.has(word) ? 1 : 0),
+                spaced.includes(` ${stems(hit.tool.name).join(' ')} `) ? 2 : 0,
+            ) +
+            said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0);
         return { hit, score };
     })
         .filter((item) => item.score >= 3)
@@ -173,6 +235,12 @@ export function matchTools(request: string, limit = 3): ToolHit[] {
 console.assert(
     matchTools('merge these PDFs').some((hit) => hit.tool.name.toLowerCase().includes('merge')) &&
         matchTools('convert csv to json')[0]?.tool.name === 'CSV to JSON' &&
-        matchTools('hello there').length === 0,
-    'requests are matched to tools by their words',
+        matchTools('hello there').length === 0 &&
+        matchTools('How many lines?')[0]?.tool.id === 'line-counter' &&
+        matchTools('Pull out all the links')[0]?.tool.id === 'extract-urls' &&
+        matchTools('image resi', 5).some((hit) => hit.tool.id === 'image-resizer') &&
+        matchTools('json', 50).length > 5 &&
+        matchTools('json valid')[0]?.tool.id === 'json-validator' &&
+        matchTools('find and replace')[0]?.tool.id === 'find-and-replace',
+    'requests are matched to tools by whole words and their search phrases',
 );

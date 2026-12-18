@@ -11,7 +11,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-import { TextDocMain } from '@/components/page-types/text-doc-main';
+import { TextDocMain, type TextDocLive } from '@/components/page-types/text-doc-main';
 import { TextDocStatus } from '@/components/page-types/text-doc-status';
 import { TextDocOutline } from '@/components/page-types/text-doc-outline';
 import { TEXT_DOC_TOOLS } from '@/components/page-types/text-doc-tools';
@@ -29,7 +29,18 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarDivider, BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useToolRun, runMessage } from '@/hooks/use-tool-run';
+import { DOCUMENT_KINDS, saveDocument } from '@/lib/document-export';
+import { markdownHeadings } from '@/lib/markdown';
+import { countsLabel } from '@/lib/text-counts';
+import { sourcePrompt } from '@/lib/text-import';
+import { extensionFor } from '@/lib/shown-result';
+import { missingFormats } from '@/lib/download-formats';
 import type { HistorySeed } from '@/lib/tool-history';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { toolDefinition } from '@/tools/index';
+
+const NO_VALUES: Record<string, ToolValue> = {};
 
 const STATES: ToolStates = {
     drop: {
@@ -114,6 +125,47 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const [layout, setLayout] = useState('split');
     const [exportAs, setExportAs] = useState('html');
     const latex = identity?.id === 'latex-editor';
+    const definition = toolDefinition(identity?.id);
+    const kind = definition ? DOCUMENT_KINDS[definition.id] : undefined;
+    const values = useToolValuesStore((store) =>
+        definition ? (store.tools[definition.id] ?? NO_VALUES) : NO_VALUES,
+    );
+    const remember = useToolValuesStore((store) => store.set);
+    const typed = typeof values.text === 'string' ? values.text : '';
+    const run = useToolRun(definition, typed, values);
+    const output = run.status === 'ready' ? String(run.result) : '';
+    const preview = Boolean(kind?.html);
+    const outlined = !kind || (preview && kind.takes === 'Markdown');
+    const headings = outlined && kind ? markdownHeadings(typed) : [];
+    const [jump, setJump] = useState<TextDocLive['jump']>();
+    const pickHeading = (index: number) => {
+        const heading = headings[index];
+        if (!heading) return;
+        setJump({
+            title: heading.title,
+            occurrence: headings.slice(0, index).filter((other) => other.title === heading.title)
+                .length,
+            line: heading.line,
+            at: (jump?.at ?? 0) + 1,
+        });
+    };
+    const live: TextDocLive | undefined =
+        definition && kind
+            ? {
+                  value: typed,
+                  onChange: (text) => remember(definition.id, 'text', text),
+                  placeholder: `Paste or type ${kind.takes}`,
+                  what: kind.takes === 'Text' ? 'text' : kind.takes,
+                  waiting: `${kind.waiting} will appear here`,
+                  resultTitle: preview ? 'Preview' : kind.result,
+                  result: output ? { kind: preview ? 'html' : 'code', text: output } : undefined,
+                  jump,
+              }
+            : undefined;
+    const save = (label: string) => {
+        if (!definition || run.status !== 'ready') return;
+        saveDocument(label, { title, typed, output, kind });
+    };
     const states: ToolStates = latex
         ? STATES
         : {
@@ -151,23 +203,43 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     return (
         <ToolWorkspace
             history={history}
-            state={state}
-            states={states}
+            run={definition ? run : undefined}
+            state={
+                live && (!state || state === 'ready')
+                    ? run.status === 'error'
+                        ? 'error'
+                        : run.status === 'work'
+                          ? 'work'
+                          : 'ready'
+                    : state
+            }
+            states={live && run.error ? { ...states, error: runMessage(run) } : states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            file={{
-                name: own?.file ?? 'notes.md',
-                detail: '2.1 KB',
-                icon: FileEditIcon,
-                onRemove: () => undefined,
-            }}
+            file={
+                live
+                    ? undefined
+                    : {
+                          name: own?.file ?? 'notes.md',
+                          detail: '2.1 KB',
+                          icon: FileEditIcon,
+                          onRemove: () => undefined,
+                      }
+            }
             canUndo
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: (own?.downloads ?? exportFirst(EXPORTS[exportAs] ?? 'HTML')).map(
-                    (label) => ({ label }),
-                ),
+                items: (live && definition
+                    ? definition.downloads
+                    : (own?.downloads ?? exportFirst(EXPORTS[exportAs] ?? 'HTML'))
+                )
+                    .concat(live && definition ? missingFormats(definition.downloads) : [])
+                    .map((label) => ({
+                        label,
+                        onSelect:
+                            live && extensionFor(label) !== 'png' ? () => save(label) : undefined,
+                    })),
             }}
             sheetTitle="Outline and export"
             options={
@@ -219,36 +291,62 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     example={SOURCE}
                     added={added}
                     resultOnly={layout === 'preview'}
+                    live={live}
                 />
             )}
             status={
                 <>
-                    <TextDocStatus own={own} />
-                    <BarSpacer />
-                    <StatusNote>Ln 4, Col 18</StatusNote>
+                    {live && typed ? <StatusNote>{countsLabel(typed)}</StatusNote> : null}
+                    {live ? (
+                        <StatusNote>
+                            {run.summary.join(' · ') ||
+                                sourcePrompt(kind?.takes === 'Text' ? 'text' : kind?.takes)}
+                        </StatusNote>
+                    ) : (
+                        <>
+                            <TextDocStatus own={own} />
+                            <BarSpacer />
+                            <StatusNote>Ln 4, Col 18</StatusNote>
+                        </>
+                    )}
                 </>
             }
             inspectorLabel="Outline and export"
             inspector={
-                <>
-                    <TextDocOutline own={own} />
-                    {own ? null : (
-                        <InspectorSection title="Export">
-                            <InspectorField label="As">
-                                <Select value={exportAs} onValueChange={setExportAs}>
-                                    <SelectTrigger width="full" aria-label="Export as">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="html">HTML</SelectItem>
-                                        <SelectItem value="pdf">PDF</SelectItem>
-                                        <SelectItem value="docx">Word</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </InspectorField>
-                        </InspectorSection>
-                    )}
-                </>
+                outlined ? (
+                    <>
+                        <TextDocOutline
+                            own={own}
+                            headings={live ? headings.map(({ title }) => title) : undefined}
+                            current={
+                                live
+                                    ? jump
+                                        ? headings.findIndex(
+                                              (heading) => heading.line === jump.line,
+                                          )
+                                        : -1
+                                    : 0
+                            }
+                            onPick={live ? pickHeading : undefined}
+                        />
+                        {own ? null : (
+                            <InspectorSection title="Export">
+                                <InspectorField label="As">
+                                    <Select value={exportAs} onValueChange={setExportAs}>
+                                        <SelectTrigger width="full" aria-label="Export as">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="html">HTML</SelectItem>
+                                            <SelectItem value="pdf">PDF</SelectItem>
+                                            <SelectItem value="docx">Word</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </InspectorField>
+                            </InspectorSection>
+                        )}
+                    </>
+                ) : undefined
             }
         />
     );

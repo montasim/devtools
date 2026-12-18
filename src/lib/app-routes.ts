@@ -1,4 +1,4 @@
-import { GROUPS, searchTools } from '@/lib/catalog';
+import { GROUPS, matchTools } from '@/lib/catalog';
 
 export const PAGE_PATHS = {
     Home: '/',
@@ -22,7 +22,7 @@ export function toolIdFor(name: string): string | undefined {
     const exact = GROUPS.flatMap((group) => group.sections)
         .flatMap((section) => section.tools)
         .find((tool) => tool.name.toLowerCase() === wanted);
-    return exact?.id ?? searchTools(name, 1)[0]?.tool.id;
+    return exact?.id ?? matchTools(name, 1)[0]?.tool.id;
 }
 
 console.assert(toolIdFor('JSON Validator') !== undefined, 'tools are found by their name');

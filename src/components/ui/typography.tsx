@@ -25,12 +25,13 @@ const textVariants = cva('m-0', {
     variants: {
         tone: { default: 'text-foreground', muted: 'text-muted-foreground', inherit: '' },
         size: { lg: 'text-[15px]', sm: 'text-sm', xs: 'text-xs', inherit: '' },
+        truncate: { true: 'min-w-0 shrink! truncate', false: '' },
     },
     defaultVariants: { tone: 'default', size: 'sm' },
 });
 
 type TextProps = VariantProps<typeof textVariants> & { children: ReactNode };
 
-export function Text({ tone, size, children }: TextProps) {
-    return <p className={cn(textVariants({ tone, size }))}>{children}</p>;
+export function Text({ tone, size, truncate, children }: TextProps) {
+    return <p className={cn(textVariants({ tone, size, truncate }))}>{children}</p>;
 }

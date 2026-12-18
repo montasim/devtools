@@ -1,131 +1,115 @@
-import {
-    Cancel01Icon,
-    ChartColumnIcon,
-    Delete02Icon,
-    Download04Icon,
-    RefreshIcon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { useNavigate } from '@tanstack/react-router';
+import { Mic01Icon, Search01Icon, TranslateIcon } from '@hugeicons/core-free-icons';
+import { useState } from 'react';
 
-import { AI_MODELS, type ModelStatus, type Settings } from '@/components/app-pages/settings-data';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ConfirmButton } from '@/components/ui/confirm-button';
-import { ConnText } from '@/components/ui/conn';
-import { PrefsLayout, PrefsModelCard } from '@/components/ui/prefs';
-import { LiveWork } from '@/components/ui/work-card';
+import { DownloadableModelCard } from '@/components/app-pages/downloadable-model-card';
+import type { Settings } from '@/components/app-pages/settings-data';
+import { StoredModelCard } from '@/components/app-pages/stored-model-card';
+import type { ModelDownload } from '@/components/ui/model-consent-dialog';
+import { PrefsLayout } from '@/components/ui/prefs';
+import { allowModels, forgetModels } from '@/lib/model-consent';
+import { modelsChanged } from '@/lib/model-storage';
+import { ART_HUES } from '@/lib/tool-art';
+import { loadTranslationModel, TRANSLATION_NEED } from '@/lib/translate';
+import { loadVoiceModel, VOICE_NEED } from '@/lib/voice-model';
+import { useSearchMeaning } from '@/stores/search-meaning';
 
-const STATUS = {
-    ok: (
-        <Badge size="xs" tone="success">
-            Downloaded
-        </Badge>
-    ),
-    dl: (
-        <Badge size="xs" tone="warning">
-            Downloading
-        </Badge>
-    ),
-    err: (
-        <Badge size="xs" tone="danger">
-            Download stopped
-        </Badge>
-    ),
-    '': <Badge size="xs">Not downloaded</Badge>,
-};
+type Loader = (progress: (done: number, total: number) => void) => Promise<unknown>;
 
-const NEXT: Record<ModelStatus, ModelStatus> = { ok: '', dl: '', err: 'dl', '': 'dl' };
+const KNOWN = [
+    {
+        id: 'all-MiniLM-L6-v2',
+        name: 'Meaning model',
+        icon: Search01Icon,
+        hue: ART_HUES.green,
+        size: 'About 23 MB',
+        detail: 'Search by meaning, Group lines by meaning, Find similar lines and Key phrase extractor.',
+    },
+    {
+        id: 'moonshine-base-ONNX',
+        name: 'Voice typing model',
+        icon: Mic01Icon,
+        hue: ART_HUES.red,
+        size: 'About 63 MB',
+        detail: 'Moonshine base, English. The microphone in the AI chat and search.',
+        need: VOICE_NEED.id,
+        load: loadVoiceModel as Loader,
+    },
+    {
+        id: 'm2m100_418M',
+        name: 'Translation model',
+        icon: TranslateIcon,
+        hue: ART_HUES.blue,
+        size: 'About 632 MB',
+        detail: 'M2M100 418M. The Translator’s Downloaded model engine, for all 34 languages.',
+        need: TRANSLATION_NEED.id,
+        load: loadTranslationModel as Loader,
+    },
+];
 
 export function ModelList({ settings }: { settings: Settings }) {
-    const navigate = useNavigate();
+    const { models, loaded } = settings.modelsHere;
+    const meaning = useSearchMeaning();
+    const [downloads, setDownloads] = useState<Record<string, ModelDownload>>({});
+    const show = (id: string, download?: ModelDownload) =>
+        setDownloads((all) =>
+            Object.fromEntries([
+                ...Object.entries(all).filter(([key]) => key !== id),
+                ...(download ? [[id, download] as const] : []),
+            ]),
+        );
+    const download = async (id: string, need: string, load: Loader) => {
+        allowModels([need]);
+        show(id, { done: 0, total: 0 });
+        try {
+            await load((done, total) =>
+                show(id, {
+                    done,
+                    total,
+                    ...(total > 0 && done >= total ? { stage: 'Getting it ready' } : {}),
+                }),
+            );
+            show(id);
+            modelsChanged();
+        } catch (cause) {
+            forgetModels([need]);
+            show(id, {
+                done: 0,
+                total: 0,
+                failed: `The download didn’t finish${cause instanceof Error && cause.message ? ` (${cause.message})` : ''}.`,
+            });
+        }
+    };
+    const meaningProgress =
+        meaning.status === 'loading' || meaning.status === 'error' ? meaning.download : null;
+    const others = models.filter((model) => !KNOWN.some((item) => item.id === model.id));
     return (
         <PrefsLayout kind="cards">
-            {AI_MODELS.map((item) => {
-                const model = { ...item, status: settings.modelStatus(item.name, item.status) };
-                const main =
-                    model.status === 'ok'
-                        ? { icon: Delete02Icon, label: 'Remove' }
-                        : model.status === 'dl'
-                          ? { icon: Cancel01Icon, label: 'Cancel' }
-                          : model.status === 'err'
-                            ? { icon: RefreshIcon, label: 'Try again' }
-                            : { icon: Download04Icon, label: 'Download' };
-                const primary = model.status === 'err' || model.status === '';
+            {KNOWN.map(({ need, load, ...item }) => {
+                const here = models.find((model) => model.id === item.id);
+                if (here)
+                    return (
+                        <StoredModelCard
+                            key={item.id}
+                            model={here}
+                            icon={item.icon}
+                            hue={item.hue}
+                        />
+                    );
                 return (
-                    <PrefsModelCard
-                        key={model.name}
-                        icon={model.icon}
-                        hue={model.hue}
-                        name={model.name}
-                        status={STATUS[model.status]}
-                        size={`${model.size} MB`}
-                        faded={model.status !== 'ok'}
-                        detail={`${model.detail}${model.size >= 100 ? '. Asks before downloading.' : ''}`}
-                        actions={
-                            <>
-                                {model.status === 'ok' ? (
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => void navigate({ to: '/settings/usage' })}
-                                    >
-                                        <HugeiconsIcon icon={ChartColumnIcon} />
-                                        Stats
-                                    </Button>
-                                ) : null}
-                                <ConfirmButton
-                                    confirmation={
-                                        model.status === 'ok'
-                                            ? {
-                                                  title: `Remove ${model.name} from this device?`,
-                                                  action: 'Remove',
-                                                  description: 'You can download this model again.',
-                                              }
-                                            : undefined
-                                    }
-                                    size="sm"
-                                    variant={
-                                        model.status === 'ok'
-                                            ? 'outline-danger'
-                                            : primary
-                                              ? 'primary'
-                                              : 'outline'
-                                    }
-                                    onClick={() =>
-                                        settings.setModelStatus(model.name, NEXT[model.status])
-                                    }
-                                >
-                                    <HugeiconsIcon icon={main.icon} />
-                                    {main.label}
-                                </ConfirmButton>
-                            </>
+                    <DownloadableModelCard
+                        key={item.id}
+                        {...item}
+                        checking={!loaded}
+                        progress={load ? (downloads[item.id] ?? null) : meaningProgress}
+                        onDownload={
+                            load && need ? () => void download(item.id, need, load) : meaning.start
                         }
-                    >
-                        {model.status === 'dl' ? (
-                            <LiveWork
-                                plan={{
-                                    title: `Downloading ${model.name}`,
-                                    at: item.status === 'dl' ? 0.6 : 0,
-                                    steps: [
-                                        {
-                                            label: 'Download',
-                                            seconds: model.size / 4,
-                                            total: model.size,
-                                            unit: 'MB',
-                                        },
-                                    ],
-                                }}
-                                actions={['pause']}
-                                onDone={() => settings.setModelStatus(model.name, 'ok')}
-                            />
-                        ) : null}
-                        {model.usage && model.status === 'ok' ? (
-                            <ConnText kind="note">{model.usage}</ConnText>
-                        ) : null}
-                    </PrefsModelCard>
+                    />
                 );
             })}
+            {others.map((model) => (
+                <StoredModelCard key={model.id} model={model} />
+            ))}
         </PrefsLayout>
     );
 }

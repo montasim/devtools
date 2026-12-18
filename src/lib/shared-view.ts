@@ -29,17 +29,28 @@ export function expiresIn(at: string | null, now: Date) {
 console.assert(ago(new Date(0), new Date(2 * 3_600_000)) === '2 hours ago', 'hours ago');
 console.assert(expiresIn(null, new Date()) === 'never expires', 'no expiry');
 
-export function sharedContent(view: OpenView, now = new Date()) {
+export function sharedResult(view: OpenView): string | Promise<string> {
+    const tool = TOOLS[currentToolId(view.tool)];
+    if (!tool) return view.content;
+    const options = optionsOf(tool.options, view.options);
+    try {
+        const ran = tool.run(view.content, options, idleContext());
+        return ran instanceof Promise
+            ? ran.then(
+                  (result) => tool.emailText(result),
+                  () => view.content,
+              )
+            : tool.emailText(ran);
+    } catch {
+        return view.content;
+    }
+}
+
+export function sharedContent(view: OpenView, result: string, now = new Date()) {
     const toolId = currentToolId(view.tool);
     const tool = TOOLS[toolId];
     const name = findTool(toolId)?.tool.name ?? view.title ?? 'DevTools';
     const options = tool ? optionsOf(tool.options, view.options) : {};
-    let result = view.content;
-    try {
-        if (tool) result = String(tool.run(view.content, options, idleContext()));
-    } catch {
-        result = view.content;
-    }
     return {
         toolId,
         name,

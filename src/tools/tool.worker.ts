@@ -1,6 +1,11 @@
 import { ToolError } from '@/tools/define';
-import { TOOLS } from '@/tools/index';
+import type { AnyTool } from '@/tools/index';
+import * as meaningTools from '@/tools/text/meaning';
 import type { WorkerReply, WorkerJob } from '@/tools/worker-pool';
+
+const TOOLS: Record<string, AnyTool | undefined> = Object.fromEntries(
+    Object.values(meaningTools).map((tool) => [tool.id, tool as unknown as AnyTool]),
+);
 
 const reply = (message: WorkerReply) => postMessage(message);
 

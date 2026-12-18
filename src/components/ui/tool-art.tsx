@@ -165,11 +165,13 @@ function ArtStage({
     hue,
     size,
     span,
+    play,
     children,
-}: { hue: string; children: ReactNode } & StageProps) {
+}: { hue: string; play?: boolean; children: ReactNode } & StageProps) {
     return (
         <span
             aria-hidden="true"
+            data-art-play={play || undefined}
             style={{ '--h': hue } as CSSProperties}
             className={artStageVariants({ size, span })}
         >
@@ -178,11 +180,11 @@ function ArtStage({
     );
 }
 
-function ToolArt({ recipe, size, span }: { recipe: ArtRecipe } & StageProps) {
+function ToolArt({ recipe, size, span, play }: { recipe: ArtRecipe; play?: boolean } & StageProps) {
     const uid = `art${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
     const icon = ICONS[recipe.icon];
     return (
-        <ArtStage hue={recipe.hue} size={size} span={span}>
+        <ArtStage hue={recipe.hue} size={size} span={span} play={play}>
             <svg
                 viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
                 width={STAGE.w}

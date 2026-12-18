@@ -13,6 +13,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useRefRows, useRefRun } from '@/hooks/use-ref-rows';
+import { downloadBlob, downloadText } from '@/lib/download';
+import { csvFromRows, docx } from '@/lib/file-formats';
+import { fileNameFor } from '@/lib/shown-result';
 import { rowsMatching } from '@/lib/text-find';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -57,6 +61,8 @@ const HISTORY: HistorySeed[] = [
     { label: 'Copy the meaning', kind: 'export', minutesAgo: 1 },
 ];
 
+const REF_COLUMNS = ['Value', 'Name', 'Detail'];
+
 export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const tool = identity ? DEV_REF_TOOLS[identity.id] : undefined;
@@ -70,8 +76,27 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
     const row = rows.find((entry) => entry.join('|') === picked) ?? rows[0];
     const own = row?.join('|') === first;
     const noun = tool?.noun ?? 'codes';
+    const live = useRefRun();
+    const shown = useRefRows(rows).rows;
+    const file = (extension: string) => fileNameFor(title, extension);
+    const downloads: Record<string, () => void> = {
+        CSV: () =>
+            downloadText(file('csv'), `${csvFromRows([REF_COLUMNS, ...shown])}\n`, 'text/csv'),
+        JSON: () =>
+            downloadText(
+                file('json'),
+                JSON.stringify(
+                    shown.map(([value, name, detail]) => ({ value, name, detail })),
+                    null,
+                    2,
+                ),
+                'application/json',
+            ),
+        'Word (.docx)': () => downloadBlob(file('docx'), docx(shown.map((row) => row.join(' · ')))),
+    };
     return (
         <ToolWorkspace
+            run={live.tool ? live : undefined}
             history={
                 tool
                     ? [
@@ -117,7 +142,7 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'CSV' }, { label: 'JSON' }],
+                items: Object.entries(downloads).map(([label, onSelect]) => ({ label, onSelect })),
             }}
             sheetTitle="Details"
             options={

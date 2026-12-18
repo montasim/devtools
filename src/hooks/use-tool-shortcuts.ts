@@ -4,6 +4,8 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { useAppShortcut } from '@/hooks/use-app-shortcut';
 import { findTool } from '@/lib/catalog';
+import { resultTextOr } from '@/lib/result-actions';
+import { shownText } from '@/lib/shown-result';
 
 type Task = { label: string; onSelect?: () => void };
 
@@ -46,24 +48,6 @@ function copy(text: string, tell: ToolShortcutActions['tell'], title: string, de
         .catch(() => tell('Couldn’t copy', 'The browser blocked the clipboard'));
 }
 
-export function resultText(main: HTMLElement) {
-    const rows = [...main.querySelectorAll<HTMLElement>('[data-line]')];
-    const plain = (node: HTMLElement) => {
-        const copy = node.cloneNode(true) as HTMLElement;
-        copy.querySelectorAll('[data-copy=skip]').forEach((skip) => skip.remove());
-        return copy.textContent ?? '';
-    };
-    if (rows.length) return rows.map(plain).join('\n');
-    const copy = main.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('[data-copy=skip],button,input,label').forEach((skip) => skip.remove());
-    document.body.append(copy);
-    copy.style.position = 'fixed';
-    copy.style.opacity = '0';
-    const text = copy.innerText.trim();
-    copy.remove();
-    return text;
-}
-
 export function pickFile(onFiles: (files: File[]) => void, multiple = false) {
     const input = document.createElement('input');
     input.type = 'file';
@@ -89,7 +73,7 @@ export function useToolShortcuts(actions: ToolShortcutActions) {
             const main = actions.frame.current?.querySelector<HTMLElement>(
                 '[data-slot=workspace-main]',
             );
-            const text = editor()?.value || (main ? resultText(main) : '');
+            const text = resultTextOr(() => (main ? shownText(main) : ''));
             if (text) copy(text, tell, 'Result copied', title);
             else tell('Nothing to copy yet', 'Run the tool first');
         },

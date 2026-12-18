@@ -10,6 +10,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 function DropZone({
     icon,
@@ -95,11 +96,11 @@ function Notice({
     );
 }
 
-function NoticeLayout({ notice, children }: { notice: ReactNode; children: ReactNode }) {
+function NoticeLayout({ notice, children }: { notice?: ReactNode; children: ReactNode }) {
     return (
-        <div className="flex min-h-0 flex-1 flex-col bg-canvas">
+        <div className={cn('flex min-h-0 flex-1 flex-col', notice && 'bg-canvas')}>
             {notice}
-            <div className="mt-2.5 flex min-h-0 flex-1 flex-col">{children}</div>
+            <div className={cn('flex min-h-0 flex-1 flex-col', notice && 'mt-2.5')}>{children}</div>
         </div>
     );
 }

@@ -35,8 +35,25 @@ function colourAt(x: number, y: number) {
     return COLOURS[found];
 }
 
-export function asciiArt(columns: number, mode: string, invert: boolean) {
-    const rows = Math.max(1, Math.round(columns * (2796 / 1290) * 0.5));
+export type Pixels = { width: number; height: number; data: Uint8ClampedArray };
+
+const hex = (value: number) => value.toString(16).padStart(2, '0');
+
+const pixelAt = (pixels: Pixels, x: number, y: number) => {
+    const column = Math.min(pixels.width - 1, Math.floor((x / 100) * pixels.width));
+    const row = Math.min(pixels.height - 1, Math.floor((y / 100) * pixels.height));
+    const at = (row * pixels.width + column) * 4;
+    const alpha = (pixels.data[at + 3] ?? 255) / 255;
+    const [r, g, b] = [0, 1, 2].map((offset) =>
+        Math.round((pixels.data[at + offset] ?? 0) * alpha + 255 * (1 - alpha)),
+    ) as [number, number, number];
+    return `#${hex(r)}${hex(g)}${hex(b)}`;
+};
+
+export function asciiArt(columns: number, mode: string, invert: boolean, pixels?: Pixels) {
+    const ratio = pixels ? pixels.height / pixels.width : 2796 / 1290;
+    const rows = Math.max(1, Math.round(columns * ratio * 0.5));
+    const colourOf = (x: number, y: number) => (pixels ? pixelAt(pixels, x, y) : colourAt(x, y));
     const ramp = RAMPS[mode] ?? PLAIN;
     const lines: string[] = [];
     for (let row = 0; row < rows; row++) {
@@ -44,7 +61,7 @@ export function asciiArt(columns: number, mode: string, invert: boolean) {
         let run = '';
         let runColour = '';
         for (let column = 0; column < columns; column++) {
-            const colour = colourAt(((column + 0.5) / columns) * 100, ((row + 0.5) / rows) * 100);
+            const colour = colourOf(((column + 0.5) / columns) * 100, ((row + 0.5) / rows) * 100);
             const [r, g, b] = rgb(colour);
             const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
             const dark = invert ? light : 1 - light;
@@ -84,6 +101,16 @@ export function base64Lines(output: string) {
 }
 
 console.assert(asciiArt(32, 'Plain ASCII', false).length === 35, 'rows follow the columns');
+console.assert(
+    asciiArt(2, 'Plain ASCII', false, {
+        width: 2,
+        height: 2,
+        data: Uint8ClampedArray.from([
+            255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 255,
+        ]),
+    })[0] === '@ ',
+    'real pixels: black is dense, white is blank',
+);
 console.assert(
     asciiArt(8, 'Plain ASCII', false)[0] !== asciiArt(8, 'Plain ASCII', true)[0],
     'invert swaps light and dark',

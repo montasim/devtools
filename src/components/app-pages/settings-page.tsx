@@ -58,7 +58,7 @@ export default function SettingsPage({ state }: { state: string }) {
     const summary = wanted
         ? `${total} found`
         : category.key === 'models'
-          ? `${settings.modelsHere.count} of 10 on this device · ${settings.modelsHere.size} MB`
+          ? `${settings.modelsHere.count} on this device · ${settings.modelsHere.size} MB`
           : category.key === 'about'
             ? 'Version 2026.12.11'
             : category.key === 'storage'

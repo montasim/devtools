@@ -1,21 +1,28 @@
 import { z } from 'zod';
 
-export type ToolKind = 'text' | 'json' | 'image' | 'pdf' | 'audio' | 'video' | 'files';
+import type { ModelFallback, ModelNeed } from '@/lib/model-consent';
+
+export type ToolKind = 'none' | 'text' | 'json' | 'image' | 'pdf' | 'audio' | 'video' | 'files';
 export type ToolEffects = 'none' | 'network' | 'secret';
 export type ToolPlace = 'page' | 'worker' | 'model';
 
 export type RunContext = {
     signal: AbortSignal;
     progress: (done: number, total: number) => void;
+    stage?: (label: string) => void;
 };
+
+export type ToolAction = { label: string; run: () => void; ask?: boolean };
 
 export class ToolError extends Error {
     readonly detail: string;
+    readonly action?: ToolAction;
 
-    constructor(title: string, detail: string) {
+    constructor(title: string, detail: string, action?: ToolAction) {
         super(title);
         this.name = 'ToolError';
         this.detail = detail;
+        this.action = action;
     }
 }
 
@@ -42,6 +49,9 @@ export type ToolDefinition<
     effects: ToolEffects;
     runsIn: ToolPlace;
     api?: { group: string; slug: string };
+    varies?: boolean;
+    models?: (options: z.infer<Schema>) => ModelNeed[] | Promise<ModelNeed[]>;
+    modelFallback?: ModelFallback;
     examples: ToolExample<Input, z.infer<Schema>, Result>[];
 };
 
@@ -55,9 +65,26 @@ export const optionsOf = <Schema extends z.ZodObject>(
     schema: Schema,
     values: Record<string, unknown>,
 ): z.infer<Schema> => {
-    const parsed = schema.safeParse(values);
+    const parsed = schema.safeParse(Object.fromEntries(Object.entries(values).map(decodeList)));
     return parsed.success ? parsed.data : schema.parse({});
 };
+
+function decodeList([key, value]: [string, unknown]): [string, unknown] {
+    if (typeof value !== 'string' || !value.startsWith('[')) return [key, value];
+    try {
+        const list: unknown = JSON.parse(value);
+        return [key, Array.isArray(list) ? list : value];
+    } catch {
+        return [key, value];
+    }
+}
+
+console.assert(
+    JSON.stringify(
+        optionsOf(z.object({ steps: z.array(z.string()).default([]) }), { steps: '["a","b"]' }),
+    ) === '{"steps":["a","b"]}',
+    'list settings stored as JSON text become arrays',
+);
 
 export const idleContext = (): RunContext => ({
     signal: new AbortController().signal,

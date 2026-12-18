@@ -12,6 +12,14 @@ import {
     StarIcon,
     TextSelectionIcon,
     CodeIcon,
+    ArrowRight02Icon,
+    Bookmark02Icon,
+    ChatBotIcon,
+    Copy02Icon,
+    Download04Icon,
+    File01Icon,
+    GitCompareIcon,
+    Share08Icon,
 } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 
@@ -23,12 +31,18 @@ import {
 import { useFavourites } from '@/hooks/use-favourites';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { findTool } from '@/lib/catalog';
+import { COPY_FORMS, copyAs, resultActions, resultTextOr } from '@/lib/result-actions';
+import { openAssistant } from '@/lib/share-actions';
+import { resultPart, shownText } from '@/lib/shown-result';
+import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
 import { toolLook } from '@/lib/tool-look';
+import { useToolValuesStore } from '@/stores/tool-values';
 
 export type ContextTarget =
     | { kind: 'selection'; text: string; x: number; y: number }
     | { kind: 'input'; element: HTMLElement; x: number; y: number }
     | { kind: 'tool'; id: string; x: number; y: number }
+    | { kind: 'result'; text: string; x: number; y: number }
     | { kind: 'page'; x: number; y: number };
 
 const FIELDS =
@@ -42,9 +56,22 @@ export function contextTarget(event: {
     const at = { x: event.clientX, y: event.clientY };
     const element = event.target instanceof Element ? event.target : null;
     const field = element?.closest<HTMLElement>(FIELDS);
-    if (field) return { kind: 'input', element: field, ...at };
     const text = window.getSelection()?.toString().trim() ?? '';
+    const main = element?.closest<HTMLElement>('[data-slot=workspace-main]');
+    const part = main ? resultPart(main) : undefined;
+    const inResult = Boolean(part && element && part.contains(element));
+    if (field && !(inResult && readOnly(field))) return { kind: 'input', element: field, ...at };
     if (text) return { kind: 'selection', text, ...at };
+    if (main && inResult)
+        return {
+            kind: 'result',
+            text: resultTextOr(() =>
+                field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement
+                    ? field.value
+                    : shownText(main),
+            ),
+            ...at,
+        };
     const id = element?.closest<HTMLElement>('[data-tool-id]')?.dataset.toolId;
     if (id) return { kind: 'tool', id, ...at };
     return { kind: 'page', ...at };
@@ -64,29 +91,66 @@ export function suggestTool(text: string) {
     return undefined;
 }
 
-function copyText(text: string) {
-    void navigator.clipboard.writeText(text);
+const LIKELY_NEXT = [
+    'text-analyzer',
+    'find-and-replace',
+    'text-cleaner',
+    'translator',
+    'text-to-pdf',
+];
+
+export type MenuNotice = (title: string, detail?: string, failed?: boolean) => void;
+
+const BLOCKED = 'The browser blocked the clipboard. Use the keyboard shortcut instead.';
+
+function copyText(text: string, tell: MenuNotice, what = 'Copied') {
+    navigator.clipboard.writeText(text).then(
+        () => tell(what),
+        () => tell('Couldn’t copy', BLOCKED, true),
+    );
 }
 
-function edit(
-    element: HTMLElement,
-    command: 'cut' | 'copy' | 'selectAll' | 'delete',
-    text?: string,
-) {
+const readOnly = (element: HTMLElement) =>
+    (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) &&
+    (element.readOnly || element.disabled);
+
+const selected = (element: HTMLElement) =>
+    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+        ? element.value.slice(element.selectionStart ?? 0, element.selectionEnd ?? 0)
+        : (window.getSelection()?.toString() ?? '');
+
+function edit(element: HTMLElement, command: 'cut' | 'copy' | 'selectAll' | 'delete') {
     element.focus();
     if (command === 'delete') {
         document.execCommand('selectAll');
-        document.execCommand('delete');
-        return;
+        return document.execCommand('delete');
     }
-    document.execCommand(command, false, text);
+    return document.execCommand(command);
 }
 
-function paste(element: HTMLElement) {
-    void navigator.clipboard.readText().then((text) => {
-        element.focus();
-        document.execCommand('insertText', false, text);
-    });
+function cutOrCopy(element: HTMLElement, command: 'cut' | 'copy', tell: MenuNotice) {
+    const text = selected(element);
+    if (!text) {
+        tell('Nothing selected', 'Select some text first, or use Select all.', true);
+        return;
+    }
+    if (edit(element, command)) tell(command === 'cut' ? 'Cut' : 'Copied');
+    else copyText(text, tell);
+}
+
+function paste(element: HTMLElement, tell: MenuNotice) {
+    navigator.clipboard.readText().then(
+        (text) => {
+            element.focus();
+            document.execCommand('insertText', false, text);
+        },
+        () =>
+            tell(
+                'Couldn’t paste',
+                'The browser blocked reading the clipboard. Press ⌘ V instead.',
+                true,
+            ),
+    );
 }
 
 function withClose(entries: ContextMenuEntry[], close: () => void): ContextMenuEntry[] {
@@ -99,7 +163,7 @@ function withClose(entries: ContextMenuEntry[], close: () => void): ContextMenuE
             ...entry,
             onSelect: () => {
                 close();
-                onSelect?.();
+                setTimeout(() => onSelect?.(), 0);
             },
         };
     });
@@ -110,18 +174,24 @@ export function AppContextMenu({
     size,
     toolId,
     openSearch,
+    onNotice,
     onClose,
 }: {
     target: ContextTarget;
     size: WorkspaceSize;
     toolId?: string;
     openSearch: (query?: string) => void;
+    onNotice: MenuNotice;
     onClose: () => void;
 }) {
     const navigate = useNavigate();
     const favourites = useFavourites();
     const openTool = (id: string) =>
         void navigate({ to: '/tools/$toolId', params: { toolId: id } });
+    const openWith = (id: string, text: string) => {
+        useToolValuesStore.getState().set(id, 'text', text);
+        openTool(id);
+    };
     const toolLink = (id: string) => `${window.location.origin}/tools/${id}`;
     const askAi: ContextMenuEntry = {
         icon: SparklesIcon,
@@ -153,6 +223,26 @@ export function AppContextMenu({
                       onSelect: () => openTool(hit.tool.id),
                   })),
     };
+    const sendTargets = (from?: string) => {
+        const here = from ? findTool(from)?.section.name : undefined;
+        const offered = TEXT_INPUT_TOOLS.flatMap((id) => {
+            const hit = findTool(id);
+            return id !== from && hit ? [{ id, name: hit.tool.name, hit }] : [];
+        });
+        type Offer = (typeof offered)[number];
+        const picks: Offer[] = LIKELY_NEXT.flatMap((id) =>
+            offered.filter((offer) => offer.id === id),
+        ).slice(0, 4);
+        const sections = [...new Set(offered.map((offer) => offer.hit.section.name))].sort(
+            (x, y) => Number(x === here) - Number(y === here),
+        );
+        for (let round = 0; picks.length < 6 && round < offered.length; round += 1)
+            for (const section of sections) {
+                const next = offered.filter((offer) => offer.hit.section.name === section)[round];
+                if (next && picks.length < 6 && !picks.includes(next)) picks.push(next);
+            }
+        return picks;
+    };
     const menus: Record<
         ContextTarget['kind'],
         () => { title: string; entries: ContextMenuEntry[] }
@@ -171,7 +261,7 @@ export function AppContextMenu({
                                   icon: SquareUnlock01Icon,
                                   smart: hint.label,
                                   detail: `Open it in ${findTool(hint.tool)?.tool.name}`,
-                                  onSelect: () => openTool(hint.tool),
+                                  onSelect: () => openWith(hint.tool, text),
                               },
                           ]
                         : []),
@@ -179,7 +269,7 @@ export function AppContextMenu({
                         icon: Copy01Icon,
                         label: 'Copy',
                         shortcut: '⌘ C',
-                        onSelect: () => copyText(text),
+                        onSelect: () => copyText(text, onNotice),
                     },
                     {
                         icon: Search01Icon,
@@ -192,7 +282,7 @@ export function AppContextMenu({
                               {
                                   icon: RulerIcon,
                                   label: 'Count characters and words',
-                                  onSelect: () => openTool('character-counter'),
+                                  onSelect: () => openWith('character-counter', text),
                               },
                           ]
                         : []),
@@ -203,26 +293,32 @@ export function AppContextMenu({
         },
         input: () => {
             const element = target.kind === 'input' ? target.element : document.body;
+            const locked = readOnly(element);
+            const changeable: ContextMenuEntry[] = locked
+                ? []
+                : [
+                      {
+                          icon: ClipboardIcon,
+                          label: 'Paste',
+                          shortcut: '⌘ V',
+                          onSelect: () => paste(element, onNotice),
+                      },
+                      {
+                          icon: Scissor01Icon,
+                          label: 'Cut',
+                          shortcut: '⌘ X',
+                          onSelect: () => cutOrCopy(element, 'cut', onNotice),
+                      },
+                  ];
             return {
-                title: 'Input area',
+                title: locked ? 'Result' : 'Input area',
                 entries: [
-                    {
-                        icon: ClipboardIcon,
-                        label: 'Paste',
-                        shortcut: '⌘ V',
-                        onSelect: () => paste(element),
-                    },
-                    {
-                        icon: Scissor01Icon,
-                        label: 'Cut',
-                        shortcut: '⌘ X',
-                        onSelect: () => edit(element, 'cut'),
-                    },
+                    ...changeable,
                     {
                         icon: Copy01Icon,
                         label: 'Copy',
                         shortcut: '⌘ C',
-                        onSelect: () => edit(element, 'copy'),
+                        onSelect: () => cutOrCopy(element, 'copy', onNotice),
                     },
                     {
                         icon: TextSelectionIcon,
@@ -230,10 +326,148 @@ export function AppContextMenu({
                         shortcut: '⌘ A',
                         onSelect: () => edit(element, 'selectAll'),
                     },
-                    { icon: EraserIcon, label: 'Clear', onSelect: () => edit(element, 'delete') },
+                    ...(locked
+                        ? []
+                        : [
+                              {
+                                  icon: EraserIcon,
+                                  label: 'Clear',
+                                  onSelect: () => edit(element, 'delete'),
+                              },
+                          ]),
                     'separator',
                     findATool,
                     askAi,
+                ],
+            };
+        },
+        result: () => {
+            const text = target.kind === 'result' ? target.text : '';
+            const actions = resultActions();
+            const from = actions?.toolId ?? toolId;
+            const typed = from ? useToolValuesStore.getState().tools[from]?.text : undefined;
+            const shared = !actions?.secret;
+            const prompt = `Here is the result from the ${actions?.title ?? 'DevTools'} tool:\n\n${text}`;
+            const textEntries: ContextMenuEntry[] = text
+                ? [
+                      {
+                          icon: Copy01Icon,
+                          label: 'Copy',
+                          shortcut: '⌘ ⇧ C',
+                          onSelect: () => copyText(text, onNotice, 'Result copied'),
+                      },
+                      {
+                          icon: Copy02Icon,
+                          label: 'Copy as',
+                          submenu: true,
+                          items: COPY_FORMS.map((form) => ({
+                              icon: File01Icon,
+                              label: form,
+                              onSelect: () =>
+                                  copyText(
+                                      copyAs(text, form),
+                                      onNotice,
+                                      `Copied as ${form.toLowerCase()}`,
+                                  ),
+                          })),
+                      },
+                  ]
+                : [{ heading: 'Nothing to copy yet' }];
+            const formats = text ? (actions?.formats ?? []) : [];
+            const saving: ContextMenuEntry[] = [
+                ...(actions?.save
+                    ? [
+                          {
+                              icon: Bookmark02Icon,
+                              label: 'Save to Library…',
+                              shortcut: '⌘ S',
+                              onSelect: actions.save,
+                          },
+                      ]
+                    : []),
+                ...(actions?.share && shared
+                    ? [{ icon: Share08Icon, label: 'Share a link…', onSelect: actions.share }]
+                    : []),
+            ];
+            const sending: ContextMenuEntry[] =
+                text && shared
+                    ? [
+                          {
+                              icon: ArrowRight02Icon,
+                              label: 'Send to another tool',
+                              submenu: true,
+                              items: [
+                                  { heading: 'The result becomes its input' },
+                                  ...sendTargets(from).map(({ id, name, hit }) => ({
+                                      icon: toolLook(hit.tool, hit.group.id, hit.section.name).icon,
+                                      label: name,
+                                      onSelect: () => openWith(id, text),
+                                  })),
+                                  'separator' as const,
+                                  findATool,
+                              ],
+                          },
+                          ...(typeof typed === 'string' && typed.trim() && findTool('text-diff')
+                              ? [
+                                    {
+                                        icon: GitCompareIcon,
+                                        label: 'Compare with the input',
+                                        onSelect: () => {
+                                            const store = useToolValuesStore.getState();
+                                            store.set('text-diff', 'a', typed);
+                                            store.set('text-diff', 'b', text);
+                                            openTool('text-diff');
+                                        },
+                                    },
+                                ]
+                              : []),
+                      ]
+                    : [];
+            return {
+                title: 'Result',
+                entries: [
+                    ...textEntries,
+                    ...(formats.length
+                        ? [
+                              {
+                                  icon: Download04Icon,
+                                  label: 'Download as',
+                                  submenu: true,
+                                  items: formats.map((format) => ({
+                                      icon: File01Icon,
+                                      label: format.label,
+                                      onSelect: format.onSelect,
+                                  })),
+                              },
+                          ]
+                        : []),
+                    ...(saving.length ? ['separator' as const, ...saving] : []),
+                    ...(sending.length ? ['separator' as const, ...sending] : []),
+                    ...(text && shared
+                        ? [
+                              'separator' as const,
+                              {
+                                  icon: SparklesIcon,
+                                  label: 'Work with AI',
+                                  submenu: true,
+                                  items: [
+                                      ...['ChatGPT', 'Claude', 'Gemini'].map((name) => ({
+                                          icon: ChatBotIcon,
+                                          label: `Work with ${name}`,
+                                          onSelect: () => {
+                                              openAssistant(name, prompt, '');
+                                              onNotice(
+                                                  `Opening ${name}`,
+                                                  'The result is also on your clipboard.',
+                                              );
+                                          },
+                                      })),
+                                      'separator' as const,
+                                      askAi,
+                                  ],
+                              },
+                          ]
+                        : []),
                 ],
             };
         },
@@ -252,7 +486,7 @@ export function AppContextMenu({
                     {
                         icon: Link01Icon,
                         label: 'Copy link',
-                        onSelect: () => copyText(toolLink(id)),
+                        onSelect: () => copyText(toolLink(id), onNotice, 'Link copied'),
                     },
                 ],
             };
@@ -269,14 +503,14 @@ export function AppContextMenu({
                 {
                     icon: Link01Icon,
                     label: 'Copy link to this page',
-                    onSelect: () => copyText(window.location.href),
+                    onSelect: () => copyText(window.location.href, onNotice, 'Link copied'),
                 },
                 ...(toolId
                     ? [
                           {
                               icon: CodeIcon,
                               label: 'Copy the tool’s ID',
-                              onSelect: () => copyText(toolId),
+                              onSelect: () => copyText(toolId, onNotice, 'ID copied'),
                           },
                       ]
                     : []),

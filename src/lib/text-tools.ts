@@ -1,3 +1,9 @@
+import { ART_STYLES } from '@/lib/text-styles/art-styles';
+import { autoDecodeFancy } from '@/lib/text-styles/fancy-decode';
+import { categorize } from '@/lib/text-styles/fancy-info';
+import { STYLE_DEFS } from '@/lib/text-styles/fancy-styles';
+import { ALL_LEVELS, leetEncode, upsideDownEncode } from '@/lib/text-styles/leet';
+
 const plural = (count: number, one: string, many = `${one}s`) =>
     `${count.toLocaleString('en')} ${count === 1 ? one : many}`;
 
@@ -9,7 +15,9 @@ export function textStats(lines: string[]) {
     const unique = new Set(
         words.map((word) => word.toLowerCase().replace(/[^\p{L}\p{N}@.']/gu, '')),
     );
-    const sentences = text.split(/[.!?]+(?:\s|$)/).filter((part) => /\p{L}/u.test(part));
+    const sentences = text
+        .split(/[.!?।॥]+(?:\s|$)|[。！？]+/)
+        .filter((part) => /\p{L}/u.test(part));
     const paragraphs = text.split(/\n\s*\n/).filter((part) => part.trim());
     return {
         words: words.length,
@@ -119,8 +127,9 @@ export function changeCase(line: string, kind: string) {
         case 'constant':
             return words.join('_').toUpperCase();
         case 'kebab':
-        case 'slug':
             return words.join('-');
+        case 'slug':
+            return wordsOf(line.replace(/(\p{L})['’](\p{L})/gu, '$1$2')).join('-');
         case 'dot':
             return words.join('.');
         case 'path':
@@ -165,141 +174,28 @@ export function shuffleLines(lines: string[], seed: number) {
     return shuffled;
 }
 
-const offset =
-    (upper: number, lower: number, digits?: number, odd: Record<string, string> = {}) =>
-    (text: string) =>
-        [...text]
-            .map((char) => {
-                if (odd[char]) return odd[char];
-                const code = char.charCodeAt(0);
-                if (code >= 65 && code <= 90) return String.fromCodePoint(upper + code - 65);
-                if (code >= 97 && code <= 122) return String.fromCodePoint(lower + code - 97);
-                if (digits !== undefined && code >= 48 && code <= 57)
-                    return String.fromCodePoint(digits + code - 48);
-                return char;
-            })
-            .join('');
-
-const mapped = (from: string, to: string[]) => (text: string) =>
-    [...text].map((char) => to[from.indexOf(char)] ?? char).join('');
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 const smallCaps = [...'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ'];
-const turned = [...'ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz'];
-const combine = (mark: string) => (text: string) =>
-    [...text].map((char) => (char === ' ' ? char : char + mark)).join('');
 
-const STYLES: { name: string; group: string; make: (text: string) => string }[] = [
-    { name: 'Bold', group: 'Mathematical', make: offset(0x1d400, 0x1d41a, 0x1d7ce) },
-    {
-        name: 'Italic',
-        group: 'Mathematical',
-        make: offset(0x1d434, 0x1d44e, undefined, { h: 'ℎ' }),
-    },
-    { name: 'Bold italic', group: 'Mathematical', make: offset(0x1d468, 0x1d482) },
-    { name: 'Sans-serif bold', group: 'Mathematical', make: offset(0x1d5d4, 0x1d5ee, 0x1d7ec) },
-    { name: 'Monospace', group: 'Mathematical', make: offset(0x1d670, 0x1d68a, 0x1d7f6) },
-    {
-        name: 'Double-struck',
-        group: 'Mathematical',
-        make: offset(0x1d538, 0x1d552, 0x1d7d8, {
-            C: 'ℂ',
-            H: 'ℍ',
-            N: 'ℕ',
-            P: 'ℙ',
-            Q: 'ℚ',
-            R: 'ℝ',
-            Z: 'ℤ',
-        }),
-    },
-    {
-        name: 'Fraktur',
-        group: 'Mathematical',
-        make: offset(0x1d504, 0x1d51e, undefined, { C: 'ℭ', H: 'ℌ', I: 'ℑ', R: 'ℜ', Z: 'ℨ' }),
-    },
-    {
-        name: 'Circled',
-        group: 'Enclosed',
-        make: offset(0x24b6, 0x24d0, undefined, {
-            '0': '⓪',
-            ...Object.fromEntries(
-                [...'123456789'].map((digit, at) => [digit, String.fromCodePoint(0x2460 + at)]),
-            ),
-        }),
-    },
-    {
-        name: 'Squared',
-        group: 'Enclosed',
-        make: (text) => offset(0x1f130, 0x1f130)(text.toUpperCase()),
-    },
-    {
-        name: 'Wide',
-        group: 'Width / Case',
-        make: (text) =>
-            [...text]
-                .map((char) =>
-                    char === ' '
-                        ? '　'
-                        : /[!-~]/.test(char)
-                          ? String.fromCharCode(char.charCodeAt(0) + 0xfee0)
-                          : char,
-                )
-                .join(''),
-    },
-    {
-        name: 'Small caps',
-        group: 'Width / Case',
-        make: (text) => mapped(LETTERS, smallCaps)(text.toLowerCase()),
-    },
-    {
-        name: 'Script',
-        group: 'Script',
-        make: offset(0x1d49c, 0x1d4b6, undefined, {
-            B: 'ℬ',
-            E: 'ℰ',
-            F: 'ℱ',
-            H: 'ℋ',
-            I: 'ℐ',
-            L: 'ℒ',
-            M: 'ℳ',
-            R: 'ℛ',
-            e: 'ℯ',
-            g: 'ℊ',
-            o: 'ℴ',
-        }),
-    },
-    { name: 'Bold script', group: 'Script', make: offset(0x1d4d0, 0x1d4ea) },
-    { name: 'Strikethrough', group: 'Combining', make: combine('̶') },
-    { name: 'Underline', group: 'Combining', make: combine('̲') },
-    {
-        name: 'Bold strikethrough',
-        group: 'Combined',
-        make: (text) => combine('̶')(offset(0x1d400, 0x1d41a, 0x1d7ce)(text)),
-    },
-    {
-        name: 'Circled underline',
-        group: 'Combined',
-        make: (text) => combine('̲')(offset(0x24b6, 0x24d0)(text)),
-    },
-    {
-        name: 'Upside down',
-        group: 'Transform',
-        make: (text) => [...mapped(LETTERS, turned)(text.toLowerCase())].reverse().join(''),
-    },
-    { name: 'Mirrored', group: 'Transform', make: (text) => [...text].reverse().join('') },
-];
+const seeded = (start: number) => {
+    let seed = start;
+    return () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 2 ** 32;
+    };
+};
 
 export function fancyStyles(text: string, group: string) {
-    return STYLES.filter((style) => group === 'all' || style.group === group).map((style) => ({
-        name: style.name,
-        text: style.make(text),
-    }));
+    return STYLE_DEFS.filter((style) => group === 'all' || categorize(style.id) === group).map(
+        (style) => ({ name: style.name, text: style.transform(text, seeded(1)) }),
+    );
 }
 
-export function plainText(text: string) {
-    return [
-        ...text
+const folded = (word: string) =>
+    [
+        ...word
             .normalize('NFKC')
-            .replace(/[̵̶̷̸̲]/g, '')
+            .replace(/[\u0335-\u0338\u0332]/g, '')
             .replace(/\((\p{L})\)/gu, '$1'),
     ]
         .map((char) => {
@@ -307,190 +203,29 @@ export function plainText(text: string) {
             return small >= 0 ? LETTERS[small] : char;
         })
         .join('');
-}
 
-const LEET: { name: string; group: string; map: Record<string, string> }[] = [
-    { name: 'Basic', group: 'Standard', map: { a: '4', e: '3', i: '1', o: '0', s: '5', t: '7' } },
-    {
-        name: 'Advanced',
-        group: 'Standard',
-        map: { a: '4', b: '8', e: '3', g: '9', i: '1', l: '1', o: '0', s: '5', t: '7', z: '2' },
-    },
-    {
-        name: 'Blocky',
-        group: 'ASCII Art',
-        map: {
-            a: '/-\\',
-            c: '(',
-            d: '|)',
-            e: '3',
-            h: '|-|',
-            k: '|<',
-            l: '|_',
-            m: '/\\/\\',
-            n: '|\\|',
-            o: '()',
-            r: '|2',
-            t: '7',
-            u: '|_|',
-            v: '\\/',
-            w: '\\/\\/',
-            x: '><',
-        },
-    },
-    {
-        name: 'Greek',
-        group: 'Themed',
-        map: {
-            a: 'α',
-            b: 'β',
-            e: 'ε',
-            i: 'ι',
-            k: 'κ',
-            n: 'η',
-            o: 'θ',
-            p: 'ρ',
-            r: 'г',
-            t: 'τ',
-            u: 'υ',
-            v: 'ν',
-            w: 'ω',
-            x: 'χ',
-            y: 'γ',
-        },
-    },
-];
-
-export function leetLevels(text: string, group: string) {
-    return LEET.filter((level) => group === 'all' || level.group === group).map((level) => {
-        let swapped = 0;
-        const out = [...text]
-            .map((char) => {
-                const next = level.map[char.toLowerCase()];
-                if (next === undefined) return char;
-                swapped++;
-                return next;
-            })
-            .join('');
-        return { name: level.name, text: out, swapped };
-    });
-}
-
-const FONT: Record<string, string> = {
-    A: '010101111101101',
-    B: '110101110101110',
-    C: '011100100100011',
-    D: '110101101101110',
-    E: '111100110100111',
-    F: '111100110100100',
-    G: '011100101101011',
-    H: '101101111101101',
-    I: '111010010010111',
-    J: '001001001101010',
-    K: '101101110101101',
-    L: '100100100100111',
-    M: '101111111101101',
-    N: '110101101101101',
-    O: '010101101101010',
-    P: '110101110100100',
-    Q: '010101101110011',
-    R: '110101110101101',
-    S: '011100010001110',
-    T: '111010010010010',
-    U: '101101101101111',
-    V: '101101101101010',
-    W: '101101111111101',
-    X: '101101010101101',
-    Y: '101101010010010',
-    Z: '111001010100111',
-    '0': '111101101101111',
-    '1': '010110010010111',
-    '2': '110001010100111',
-    '3': '110001010001110',
-    '4': '101101111001001',
-    '5': '111100110001110',
-    '6': '011100111101111',
-    '7': '111001010010010',
-    '8': '111101111101111',
-    '9': '111101111001110',
-    ' ': '000000000000000',
-    '!': '010010010000010',
-    '?': '110001010000010',
-    '.': '000000000000010',
+const plainWord = (word: string) => {
+    const quick = folded(word);
+    if (!/[^\p{ASCII}]/u.test(quick)) return quick;
+    const guess = autoDecodeFancy(word);
+    return guess.confidence >= 0.9 ? guess.decoded : quick;
 };
 
-function bitmap(text: string) {
-    const glyphs = [...text.toUpperCase()].map((char) => FONT[char] ?? (FONT['?'] as string));
-    return Array.from({ length: 5 }, (_, row) =>
-        glyphs.flatMap((glyph) =>
-            [...glyph.slice(row * 3, row * 3 + 3)].map((bit) => bit === '1').concat(false),
-        ),
+export const plainText = (text: string) => text.replace(/\S+/g, plainWord);
+
+export function leetLevels(text: string, group: string) {
+    return ALL_LEVELS.filter((level) => group === 'all' || level.category === group).map(
+        (level) => ({
+            name: level.name,
+            text: level.isUpsideDown ? upsideDownEncode(text) : leetEncode(text, level),
+        }),
     );
 }
 
-function braille(rows: boolean[][]) {
-    const width = rows[0]?.length ?? 0;
-    const lines: string[] = [];
-    for (let top = 0; top < rows.length; top += 4) {
-        let line = '';
-        for (let left = 0; left < width; left += 2) {
-            const on = (x: number, y: number) => Boolean(rows[top + y]?.[left + x]);
-            const dots = [
-                [0, 0, 0x1],
-                [0, 1, 0x2],
-                [0, 2, 0x4],
-                [1, 0, 0x8],
-                [1, 1, 0x10],
-                [1, 2, 0x20],
-                [0, 3, 0x40],
-                [1, 3, 0x80],
-            ] as const;
-            line += String.fromCodePoint(
-                0x2800 + dots.reduce((sum, [x, y, bit]) => (on(x, y) ? sum + bit : sum), 0),
-            );
-        }
-        lines.push(line);
-    }
-    return lines;
-}
-
-const ART: { name: string; make: (text: string) => string[] }[] = [
-    {
-        name: 'ASCII Banner',
-        make: (text) =>
-            bitmap(text).map((row) =>
-                row
-                    .map((on) => (on ? '#' : ' '))
-                    .join('')
-                    .trimEnd(),
-            ),
-    },
-    {
-        name: 'Text Box',
-        make: (text) => [
-            `┌${'─'.repeat([...text].length + 2)}┐`,
-            `│ ${text} │`,
-            `└${'─'.repeat([...text].length + 2)}┘`,
-        ],
-    },
-    {
-        name: 'Unicode Block',
-        make: (text) =>
-            bitmap(text).map((row) =>
-                row
-                    .map((on) => (on ? '█' : ' '))
-                    .join('')
-                    .trimEnd(),
-            ),
-    },
-    { name: 'Braille Art', make: (text) => braille(bitmap(text)) },
-];
-
 export function textArt(text: string, group: string) {
-    return ART.filter((style) => group === 'all' || style.name === group).map((style) => ({
-        name: style.name,
-        lines: style.make(text),
-    }));
+    return ART_STYLES.filter((style) => group === 'all' || style.category === group).map(
+        (style) => ({ name: style.name, lines: style.generate(text).split('\n') }),
+    );
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -536,6 +271,7 @@ export function tokenEstimate(lines: string[]) {
 console.assert(changeCase('user profile ID', 'camel') === 'userProfileId', 'camel case');
 console.assert(changeCase('the end of it', 'title') === 'The End of It', 'title keeps small words');
 console.assert(changeCase('Crème Brûlée!', 'slug') === 'creme-brulee', 'slug drops accents');
+console.assert(changeCase('What’s new', 'slug') === 'whats-new', 'slug joins apostrophes');
 console.assert(sortLines(['item 10', 'item 2'], 'natural', false)[0] === 'item 2', 'natural sort');
 console.assert(
     sortLines(['item 10', 'item 2'], 'alphabetical', false)[0] === 'item 10',
@@ -554,7 +290,12 @@ console.assert(
     'bold decodes',
 );
 console.assert(plainText('ʜɪ') === 'hi', 'small caps decode');
-console.assert(textArt('I', 'ASCII Banner')[0]?.lines[0] === '###', 'banner row');
+console.assert(
+    textArt('Hi', 'Text Box')[0]?.lines.join('\n') === '┌────┐\n│ Hi │\n└────┘',
+    'box style',
+);
+console.assert(plainText('𝐇𝐞𝐥𝐥𝐨 𝓦𝓸𝓻𝓵𝓭 Ⓢⓘⓖⓝ') === 'Hello World Sign', 'mixed styles decode');
+console.assert(fancyStyles('a', 'Enclosed').length === 9, 'all nine enclosed styles');
 console.assert(
     redact(['a@b.io'], { placeholder: true, personal: false, names: [] }).result[0] === '[EMAIL_1]',
     'redact',

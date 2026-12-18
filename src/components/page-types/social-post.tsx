@@ -5,6 +5,7 @@ import { SocialPostView } from '@/components/page-types/social-post-view';
 import { ToolWorkspace } from '@/components/shell/tool-workspace';
 import { PaneRow, Placeholder } from '@/components/ui/code';
 import { SettingControl } from '@/components/ui/tool-settings';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
 
@@ -24,7 +25,7 @@ export function SocialPostPage({ title = 'Thread splitter', tasks, state }: Page
                 empty: (
                     <PaneRow>
                         <Placeholder>{tool.write}</Placeholder>
-                        <Placeholder tone="canvas">{tool.preview}</Placeholder>
+                        <ResultEmpty tone="canvas" title={tool.preview} hint={tool.write} />
                     </PaneRow>
                 ),
             }}

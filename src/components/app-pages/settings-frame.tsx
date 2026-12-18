@@ -43,7 +43,7 @@ export function SettingsFrame({
     const category = SETTINGS_CATEGORIES.find((one) => one.key === current);
     const count = (key: SettingsKey) =>
         key === 'models'
-            ? `${settings.modelsHere.count} of 10`
+            ? String(settings.modelsHere.count)
             : key === 'keys'
               ? SHORTCUT_COUNT
               : key === 'about'

@@ -53,6 +53,12 @@
     }
 }
 
+@keyframes art-float {
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
 @keyframes art-blink {
     50% {
         opacity: 0;
@@ -146,7 +152,11 @@
         transform-origin: center;
     }
 
-    .group:is(:hover, :focus-visible) {
+    [data-art-play] > svg {
+        animation: art-float 5s ease-in-out 0.8s infinite;
+    }
+
+    :is(.group:is(:hover, :focus-visible), [data-art-play]) {
         & [data-move='type'] > * {
             animation: art-type 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }

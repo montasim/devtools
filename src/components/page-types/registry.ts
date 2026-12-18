@@ -14,7 +14,7 @@ import { DevTransformPage } from '@/components/page-types/dev-transform';
 import { SocialDesignPage } from '@/components/page-types/social-design';
 import { SocialPostPage } from '@/components/page-types/social-post';
 import { TextComparePage } from '@/components/page-types/text-compare';
-import { TextDocumentPage } from '@/components/page-types/text-document';
+import { TextDocPage } from '@/components/page-types/text-doc-page';
 import { TextTransformPage } from '@/components/page-types/text-transform';
 import { UtilCalculatorPage } from '@/components/page-types/util-calculator';
 import { UtilTimerPage } from '@/components/page-types/util-timer';
@@ -47,7 +47,7 @@ export const PAGE_TYPES: Partial<Record<string, PageTypeComponent>> = {
     'data-table': DataTablePage,
     'data-json': DataJsonPage,
     'text-xform': TextTransformPage,
-    'text-doc': TextDocumentPage,
+    'text-doc': TextDocPage,
     'text-diff': TextComparePage,
     'design-gen': DesignGeneratorPage,
     'design-check': DesignCheckerPage,

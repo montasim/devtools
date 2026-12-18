@@ -1,11 +1,12 @@
 import { ArrowDown01Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { JsonDiffMain } from '@/components/page-types/json-diff-main';
 import { JsonDiffStatus } from '@/components/page-types/json-diff-status';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfComparePage } from '@/components/page-types/pdf-compare';
+import { TextCompareLive } from '@/components/page-types/text-compare-live';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,8 +22,39 @@ import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useToolRun, runMessage } from '@/hooks/use-tool-run';
+import { downloadText } from '@/lib/download';
+import { fileNameFor } from '@/lib/shown-result';
 import { compareLines } from '@/lib/text-compare';
+import type { TextComparison } from '@/lib/text-diff';
 import type { HistorySeed } from '@/lib/tool-history';
+import { settingsFor } from '@/lib/tool-settings';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { toolDefinition } from '@/tools/index';
+
+const NO_VALUES: Record<string, ToolValue> = {};
+
+const escapeHtml = (text: string) =>
+    text.replace(
+        /[&<>"]/g,
+        (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] ?? ch,
+    );
+
+const htmlReport = (title: string, result: TextComparison) =>
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:24px;color:#1e293b}pre{margin:0}.add{background:#dcfce7}.del{background:#fee2e2}.hunk{color:#64748b}</style></head><body><h1>${escapeHtml(title)}</h1><p>${result.count} ${result.count === 1 ? 'change' : 'changes'}</p>${result.diff
+        .split('\n')
+        .map(
+            (line) =>
+                `<pre class="${line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : line.startsWith('@@') ? 'hunk' : ''}">${escapeHtml(line) || ' '}</pre>`,
+        )
+        .join('')}</body></html>`;
+
+console.assert(
+    htmlReport('x', { identical: false, count: 1, changes: [], diff: '+<b>' }).includes(
+        '<pre class="add">+&lt;b&gt;</pre>',
+    ),
+    'diff report escapes lines',
+);
 
 const STATES: ToolStates = {
     empty: (
@@ -74,11 +106,30 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
     const diff = compareLines(ORIGINAL, CHANGED, { space, fold });
     const total = diff.removed + diff.added;
     const [picked, setChange] = useState(1);
-    const change = Math.min(picked, Math.max(total, 1));
     const [view, setView] = useState('side');
     const json = identity?.id === 'json-diff';
     const markdown = identity?.id === 'markdown-diff';
-    const live = json || markdown;
+    const definition = toolDefinition(identity?.id);
+    const values = useToolValuesStore((store) =>
+        definition ? (store.tools[definition.id] ?? NO_VALUES) : NO_VALUES,
+    );
+    const remember = useToolValuesStore((store) => store.set);
+    const a = typeof values.a === 'string' ? values.a : '';
+    const b = typeof values.b === 'string' ? values.b : '';
+    const pair = useMemo(() => (a.trim() && b.trim() ? { a, b } : undefined), [a, b]);
+    const run = useToolRun(definition, pair, values);
+    const typing = Boolean(definition);
+    const live = !typing && (json || markdown);
+    const result = run.status === 'ready' ? (run.result as TextComparison) : undefined;
+    const ignore = {
+        space: run.options.ignoreSpace === true,
+        fold: run.options.ignoreCase === true,
+    };
+    const catalogue = identity ? settingsFor(identity.id, identity.pageType) : undefined;
+    const shownSpace = typing ? ignore.space : space;
+    const shownFold = typing ? ignore.fold : fold;
+    const changeTotal = typing ? (result?.count ?? 0) : total;
+    const shownChange = Math.min(picked, Math.max(changeTotal, 1));
     if (identity?.id === 'compare-pdfs')
         return <PdfComparePage title={title} tasks={tasks} state={state} />;
     return (
@@ -99,8 +150,15 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                       ]
                     : HISTORY
             }
-            state={state}
-            states={STATES}
+            run={typing ? run : undefined}
+            state={
+                typing && (!state || state === 'ready')
+                    ? run.status === 'error'
+                        ? 'error'
+                        : 'ready'
+                    : state
+            }
+            states={typing && run.error ? { ...STATES, error: runMessage(run) } : STATES}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
@@ -111,6 +169,21 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                     (identity && DOWNLOADS[identity.id]) ?? ['Patch (.diff)', 'HTML report']
                 ).map((label) => ({
                     label,
+                    onSelect:
+                        typing && result
+                            ? () =>
+                                  label.startsWith('Patch')
+                                      ? downloadText(
+                                            fileNameFor(title, 'diff'),
+                                            result.diff || '',
+                                            'text/x-diff',
+                                        )
+                                      : downloadText(
+                                            fileNameFor(title, 'html'),
+                                            htmlReport(title, result),
+                                            'text/html',
+                                        )
+                            : undefined,
                 })),
             }}
             options={
@@ -126,15 +199,23 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                     </ToggleGroup>
                     <Label kind="inline">
                         <Checkbox
-                            checked={space}
-                            onCheckedChange={(next) => setSpace(next === true)}
+                            checked={shownSpace}
+                            onCheckedChange={(next) =>
+                                typing && definition
+                                    ? remember(definition.id, 'ignoreSpace', next === true)
+                                    : setSpace(next === true)
+                            }
                         />
                         Ignore whitespace
                     </Label>
                     <Label kind="inline">
                         <Checkbox
-                            checked={fold}
-                            onCheckedChange={(next) => setFold(next === true)}
+                            checked={shownFold}
+                            onCheckedChange={(next) =>
+                                typing && definition
+                                    ? remember(definition.id, 'ignoreCase', next === true)
+                                    : setFold(next === true)
+                            }
                         />
                         Ignore case
                     </Label>
@@ -143,8 +224,8 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Previous change"
-                        disabled={change <= 1}
-                        onClick={() => setChange(change - 1)}
+                        disabled={shownChange <= 1}
+                        onClick={() => setChange(shownChange - 1)}
                     >
                         <HugeiconsIcon icon={ArrowUp02Icon} />
                     </Button>
@@ -152,16 +233,34 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Next change"
-                        disabled={change >= total}
-                        onClick={() => setChange(change + 1)}
+                        disabled={shownChange >= changeTotal}
+                        onClick={() => setChange(shownChange + 1)}
                     >
                         <HugeiconsIcon icon={ArrowDown01Icon} />
                     </Button>
-                    <StatusNote>{total ? `Change ${change} of ${total}` : 'No changes'}</StatusNote>
+                    <StatusNote>
+                        {changeTotal ? `Change ${shownChange} of ${changeTotal}` : 'No changes'}
+                    </StatusNote>
                 </>
             }
             main={(size) =>
-                live ? (
+                typing && definition ? (
+                    <TextCompareLive
+                        phone={size === 'phone'}
+                        a={a}
+                        b={b}
+                        onA={(text) => remember(definition.id, 'a', text)}
+                        onB={(text) => remember(definition.id, 'b', text)}
+                        what={markdown ? 'Markdown' : 'text'}
+                        ignore={ignore}
+                        sideBySide={
+                            catalogue
+                                ? values['list-side-by-side'] === 'Side by side'
+                                : view === 'side'
+                        }
+                        wrap={catalogue ? values['wrap-lines'] === true : false}
+                    />
+                ) : live ? (
                     <JsonDiffMain
                         phone={size === 'phone' || view === 'unified'}
                         ignore={{ space, fold }}
@@ -188,7 +287,12 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                 )
             }
             status={
-                live ? (
+                typing ? (
+                    <StatusNote>
+                        {run.summary.join(' · ') ||
+                            `Paste the original and the changed ${markdown ? 'Markdown' : 'text'}`}
+                    </StatusNote>
+                ) : live ? (
                     <JsonDiffStatus ignore={{ space, fold }} />
                 ) : (
                     <>

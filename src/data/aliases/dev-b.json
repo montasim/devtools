@@ -1,0 +1,466 @@
+{
+    "ssl-tls-checker": [
+        "ssl certificate",
+        "check certificate",
+        "certificate expiry",
+        "certificate expire",
+        "https certificate",
+        "tls version",
+        "certificate chain",
+        "certificate on site"
+    ],
+    "whois-lookup": [
+        "who owns domain",
+        "domain owner",
+        "domain registrar",
+        "domain expire",
+        "when domain expire",
+        "domain registration",
+        "registered domain",
+        "name server"
+    ],
+    "link-preview": [
+        "link preview",
+        "og tag",
+        "twitter card",
+        "share card",
+        "preview link",
+        "link look when shared",
+        "check og tag",
+        "read og tag"
+    ],
+    "robots-txt-checker": [
+        "robots txt",
+        "robot txt",
+        "crawler allowed",
+        "block crawler",
+        "googlebot",
+        "sitemap xml",
+        "allowed to crawl",
+        "check sitemap"
+    ],
+    "temp-email-checker": [
+        "disposable email",
+        "throwaway email",
+        "burner email",
+        "temporary email",
+        "fake email address",
+        "disposable email address"
+    ],
+    "free-email-checker": [
+        "gmail address",
+        "webmail address",
+        "personal email",
+        "work email",
+        "business email",
+        "company email",
+        "free email provider"
+    ],
+    "spam-words": [
+        "spam filter",
+        "spam trigger",
+        "land in spam",
+        "go to spam",
+        "end up in spam",
+        "spammy word",
+        "email deliverability"
+    ],
+    "timestamp-converter": [
+        "unix time",
+        "unix timestamp",
+        "epoch time",
+        "epoch to date",
+        "timestamp to date",
+        "date to timestamp",
+        "seconds since 1970",
+        "milliseconds to date"
+    ],
+    "semver-calculator": [
+        "semantic version",
+        "version range",
+        "bump version",
+        "caret range",
+        "tilde range",
+        "satisfy range",
+        "next version",
+        "npm version range"
+    ],
+    "subnet-calculator": [
+        "subnet mask",
+        "cidr notation",
+        "network address",
+        "broadcast address",
+        "host range",
+        "how many host",
+        "netmask",
+        "usable host"
+    ],
+    "subnet-splitter": [
+        "split subnet",
+        "divide network",
+        "split network",
+        "break network into",
+        "smaller subnet",
+        "carve subnet"
+    ],
+    "ip-range-to-cidr": [
+        "ip range to cidr",
+        "range to cidr",
+        "cidr block",
+        "start and end ip",
+        "range of ip address",
+        "ip range"
+    ],
+    "ip-address-converter": [
+        "ip to decimal",
+        "ip to integer",
+        "ip to binary",
+        "ip to hex",
+        "ip as number",
+        "convert ip address"
+    ],
+    "chmod-calculator": [
+        "file permission",
+        "unix permission",
+        "chmod 755",
+        "chmod 644",
+        "rwx",
+        "octal permission",
+        "linux permission"
+    ],
+    "px-to-rem": [
+        "px to rem",
+        "pixel to rem",
+        "rem to px",
+        "px to em",
+        "pixel to em",
+        "rem to pixel",
+        "css unit",
+        "rem in pixel"
+    ],
+    "8px-grid-calculator": [
+        "8px grid",
+        "snap to grid",
+        "8 point grid",
+        "grid step",
+        "nearest grid step",
+        "round to grid"
+    ],
+    "golden-ratio-calculator": [
+        "golden ratio",
+        "1 618",
+        "golden section",
+        "phi ratio",
+        "divine proportion",
+        "golden mean"
+    ],
+    "number-base-converter": [
+        "binary to decimal",
+        "decimal to binary",
+        "hex to decimal",
+        "decimal to hex",
+        "octal to decimal",
+        "number base",
+        "to hexadecimal",
+        "binary number"
+    ],
+    "regex-patterns": [
+        "common regex",
+        "regex for email",
+        "regex for phone",
+        "ready made regex",
+        "regular expression for",
+        "regex cheat sheet",
+        "regex for",
+        "ready made regular expression"
+    ],
+    "http-status-codes": [
+        "status code",
+        "404 mean",
+        "error 500",
+        "http error code",
+        "response code",
+        "what does 403",
+        "502 bad gateway",
+        "status 301"
+    ],
+    "mime-type-lookup": [
+        "mime type",
+        "file extension",
+        "media type for",
+        "mime for",
+        "extension to mime",
+        "mime type of"
+    ],
+    "browser-info": [
+        "screen size",
+        "screen resolution",
+        "browser version",
+        "browser support",
+        "browser feature",
+        "what is my screen",
+        "about this browser"
+    ],
+    "keyboard-inspector": [
+        "key code",
+        "keycode",
+        "which key pressed",
+        "key event",
+        "keyboard event",
+        "event key",
+        "key name"
+    ],
+    "http-headers-reference": [
+        "header reference",
+        "what does header",
+        "header mean",
+        "cache control header",
+        "list of http header",
+        "response header mean",
+        "request header mean"
+    ],
+    "git-command-reference": [
+        "git command",
+        "undo commit",
+        "git cheat sheet",
+        "revert commit",
+        "undo git",
+        "git reset",
+        "how in git",
+        "undo last commit"
+    ],
+    "ascii-table": [
+        "ascii table",
+        "ascii code chart",
+        "ascii chart",
+        "ascii code list",
+        "character code table",
+        "ascii code table"
+    ],
+    "unicode-lookup": [
+        "unicode character",
+        "find symbol",
+        "code point for",
+        "search unicode",
+        "unicode for",
+        "find emoji code",
+        "special character",
+        "symbol by name"
+    ],
+    "content-types": [
+        "content type header",
+        "content type value",
+        "content type for",
+        "list content type",
+        "content type"
+    ],
+    "uuid-generator": [
+        "uuid",
+        "guid",
+        "unique id",
+        "uuid v4",
+        "uuid v7",
+        "generate guid",
+        "random guid"
+    ],
+    "nano-id-generator": [
+        "nanoid",
+        "nano id",
+        "short id",
+        "url safe id",
+        "short unique id",
+        "tiny id"
+    ],
+    "random-string-generator": [
+        "random string",
+        "random character",
+        "random text string",
+        "random alphanumeric",
+        "random token string",
+        "string of random"
+    ],
+    "secret-key-generator": [
+        "secret key",
+        "api secret",
+        "jwt secret",
+        "session secret",
+        "signing secret",
+        "encryption key",
+        "generate jwt secret"
+    ],
+    "totp-generator": [
+        "2fa code",
+        "two factor code",
+        "authenticator code",
+        "one time code",
+        "otp code",
+        "totp",
+        "google authenticator",
+        "2fa secret"
+    ],
+    "key-pair-generator": [
+        "key pair",
+        "public and private key",
+        "public private key",
+        "ed25519 key",
+        "ecdsa key",
+        "keypair",
+        "public key"
+    ],
+    "ssh-key-generator": [
+        "ssh key",
+        "ssh keygen",
+        "ssh keypair",
+        "key for github ssh",
+        "id rsa",
+        "id ed25519",
+        "ssh login key"
+    ],
+    "rsa-key-generator": [
+        "rsa key",
+        "rsa keypair",
+        "rsa 4096",
+        "rsa 2048",
+        "pem key",
+        "rsa private key"
+    ],
+    "regex-tester": [
+        "test regex",
+        "test regular expression",
+        "try regex",
+        "regex match",
+        "debug regex",
+        "test pattern",
+        "regular expression match",
+        "regex not match"
+    ],
+    "regex-splitter": [
+        "split by regex",
+        "split on regex",
+        "split by pattern",
+        "split with regular expression",
+        "split text by regex",
+        "regex split",
+        "wherever pattern match",
+        "break text apart"
+    ],
+    "regex-match-extractor": [
+        "extract regex match",
+        "extract match",
+        "pull out match",
+        "capture group",
+        "all regex match",
+        "list every match",
+        "extract with regex",
+        "every regex match"
+    ],
+    "code-to-image": [
+        "code screenshot",
+        "screenshot of code",
+        "code snippet image",
+        "pretty code image",
+        "share code as image",
+        "code snippet into image",
+        "pretty screenshot"
+    ],
+    "color-picker": [
+        "pick color",
+        "pick colour",
+        "color code",
+        "hex color",
+        "rgb value",
+        "choose color",
+        "colour picker",
+        "hsl value"
+    ],
+    "css-clamp-generator": [
+        "css clamp",
+        "clamp function",
+        "fluid size",
+        "scale with viewport",
+        "between two viewport width",
+        "clamp value"
+    ],
+    "html-css-js-playground": [
+        "html css js",
+        "html css javascript",
+        "codepen",
+        "jsfiddle",
+        "front end playground",
+        "html and css live"
+    ],
+    "javascript-playground": [
+        "run javascript",
+        "run js",
+        "test javascript",
+        "javascript console",
+        "execute javascript",
+        "js snippet",
+        "try javascript",
+        "see console"
+    ],
+    "code-playground": [
+        "single html page",
+        "html page preview",
+        "preview html",
+        "live html preview",
+        "html preview",
+        "render html",
+        "html sandbox"
+    ],
+    "hex-viewer": [
+        "hex dump",
+        "raw byte",
+        "view byte",
+        "binary file",
+        "view file in hex",
+        "hex editor",
+        "file byte"
+    ],
+    "file-checksum": [
+        "file checksum",
+        "sha256 of file",
+        "verify download",
+        "file hash",
+        "checksum of file",
+        "verify file",
+        "hash a file",
+        "sha256 of download"
+    ],
+    "contrast-checker": [
+        "color contrast",
+        "contrast ratio",
+        "wcag contrast",
+        "readable color",
+        "accessible color",
+        "text readable on background",
+        "aa contrast"
+    ],
+    "open-graph-image": [
+        "og image",
+        "social preview image",
+        "link preview image",
+        "share image",
+        "1200 630",
+        "open graph image"
+    ],
+    "har-viewer": [
+        "har file",
+        "network log",
+        "network capture",
+        "devtools network export",
+        "browser network log",
+        "har",
+        "network log exported"
+    ],
+    "email-reader": [
+        "eml file",
+        "msg file",
+        "open email file",
+        "outlook message",
+        "email attachment",
+        "read email file",
+        "saved email",
+        "outlook msg"
+    ]
+}

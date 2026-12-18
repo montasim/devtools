@@ -20,7 +20,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfDocumentView } from '@/components/page-types/pdf-document-view';
 import { findInPages } from '@/lib/pdf-sample-text';
-import { pdfPageTexts } from '@/lib/pdf-text';
+import { pdfPageLines, pdfPageTexts, pdfTextDocument } from '@/lib/pdf-text';
+import { downloadText } from '@/lib/download';
 import { bytesText } from '@/lib/recording';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useChosenFiles } from '@/stores/chosen-files';
@@ -72,6 +73,8 @@ const RAIL = [
     { label: 'More', icon: MoreHorizontalIcon },
 ];
 
+const textName = (name: string) => `${name.replace(/\.pdf$/i, '')}.txt`;
+
 export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const own = identity ? PDF_READ_TOOLS[identity.id] : undefined;
@@ -90,14 +93,14 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     useEffect(() => {
         if (!opened) return;
         let current = true;
-        void pdfPageTexts(opened).then(
+        void (toolId === 'pdf-to-text' ? pdfPageLines : pdfPageTexts)(opened).then(
             (texts) => current && setRead({ file: opened, texts }),
             () => current && setRead({ file: opened, texts: null }),
         );
         return () => {
             current = false;
         };
-    }, [opened]);
+    }, [opened, toolId]);
     const found = search && search.file === opened ? search.hits : null;
     const foundTotal = found?.reduce((sum, count) => sum + count, 0) ?? 0;
     const reading = Boolean(opened) && read?.file !== opened;
@@ -166,20 +169,28 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
         <ToolWorkspace
             fitPercent={75}
             history={history}
-            state={unreadable ? 'error' : run.state}
+            state={
+                unreadable
+                    ? 'error'
+                    : opened
+                      ? run.state === 'empty'
+                          ? 'ready'
+                          : run.state
+                      : 'empty'
+            }
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
-            file={{
-                name: opened?.name ?? 'contract.pdf',
-                detail: opened
-                    ? texts
+            file={
+                opened && {
+                    name: opened.name,
+                    detail: texts
                         ? `${texts.length} pages · ${bytesText(opened.size)}`
-                        : bytesText(opened.size)
-                    : (tool.detail ?? `${PAGES} pages · 2.4 MB`),
-                icon: Pdf01Icon,
-                onRemove: run.close,
-            }}
+                        : bytesText(opened.size),
+                    icon: Pdf01Icon,
+                    onRemove: () => useChosenFiles.getState().choose(toolId, []),
+                }
+            }
             canUndo
             mainAction={
                 tool.present
@@ -193,7 +204,20 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     : {
                           label: 'Download',
                           menuLabel: 'Download options',
-                          items: [{ label: 'PDF' }, { label: 'Pages as images' }],
+                          items: tool.text
+                              ? [
+                                    {
+                                        label: 'Text',
+                                        onSelect: () =>
+                                            opened && texts
+                                                ? downloadText(
+                                                      textName(opened.name),
+                                                      pdfTextDocument(texts).join('\n'),
+                                                  )
+                                                : undefined,
+                                    },
+                                ]
+                              : [{ label: 'PDF' }, { label: 'Pages as images' }],
                           onClick: run.start,
                       }
             }
@@ -270,7 +294,14 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                 tool.report ? (
                     <PdfReportView size={size} report={tool.report} />
                 ) : tool.text ? (
-                    <PdfTextView size={size} text={tool.text} />
+                    <PdfTextView
+                        size={size}
+                        text={
+                            opened && texts
+                                ? { name: textName(opened.name), lines: pdfTextDocument(texts) }
+                                : tool.text
+                        }
+                    />
                 ) : (
                     <PdfDocumentView
                         size={size}

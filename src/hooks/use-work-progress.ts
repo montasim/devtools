@@ -41,7 +41,6 @@ function startAt(plan: WorkPlan) {
 export function useWorkProgress(plan: WorkPlan | undefined, active: boolean) {
     const [elapsed, setElapsed] = useState(() => (plan ? startAt(plan) : 0));
     const [status, setStatus] = useState<WorkStatus>('running');
-    const [background, setBackground] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const total = plan ? workTotal(plan) : 0;
     const running = active && !!plan && status === 'running' && !dismissed;
@@ -52,7 +51,7 @@ export function useWorkProgress(plan: WorkPlan | undefined, active: boolean) {
                 const next = value + (TICK_MS / 1000) * workPace(value);
                 if (next >= total) {
                     setStatus('done');
-                    setBackground(false);
+                    setDismissed(true);
                     return total;
                 }
                 return next;
@@ -82,20 +81,17 @@ export function useWorkProgress(plan: WorkPlan | undefined, active: boolean) {
         current,
         amount,
         left: status === 'running' ? (total - elapsed) / pace : total - elapsed,
-        background,
         dismissed,
         pause: () => setStatus('paused'),
         resume: () => setStatus('running'),
         cancel: () => {
             setStatus('cancelled');
-            setBackground(false);
         },
         restart: () => {
             setElapsed(0);
             setStatus('running');
             setDismissed(false);
         },
-        setBackground,
         dismiss: () => setDismissed(true),
     };
 }

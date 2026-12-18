@@ -20,7 +20,9 @@ export function emailHref(to: string, subject: string, body: string) {
 }
 
 export function openEmail(to: string, subject: string, body: string) {
-    window.location.href = emailHref(to, subject, body);
+    const link = document.createElement('a');
+    link.href = emailHref(to, subject, body);
+    link.click();
 }
 
 console.assert(

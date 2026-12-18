@@ -20,6 +20,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PanelRightIcon } from '@/lib/icons';
+import { shortcutKeys } from '@/hooks/use-app-shortcut';
 import { useParams } from '@tanstack/react-router';
 import type { ComponentProps } from 'react';
 
@@ -40,7 +41,7 @@ import {
     BarDivider,
     BarSpacer,
     FileChip,
-    SplitButton,
+    MenuButton,
     TaskBar,
     TaskTitle,
 } from '@/components/ui/workspace';
@@ -59,7 +60,7 @@ type ToolTaskBarProps = {
     title: string;
     tasks: ComponentProps<typeof TaskTitle>['items'];
     file?: ComponentProps<typeof FileChip>;
-    mainAction: ComponentProps<typeof SplitButton>;
+    mainAction: ComponentProps<typeof MenuButton>;
     ready?: boolean;
     readOnly?: boolean;
     onOpenCopy?: () => void;
@@ -103,6 +104,7 @@ export function ToolTaskBar({
     onShare,
     history,
 }: ToolTaskBarProps) {
+    const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ') ?? ']';
     const { toolId } = useParams({ strict: false });
     const favourites = useFavourites();
     const favourite = toolId ? favourites.has(toolId) : false;
@@ -243,15 +245,7 @@ export function ToolTaskBar({
                     </DropdownMenuContent>
                 </DropdownMenu>
                 {sendToChat ?? (
-                    <Button
-                        variant="primary"
-                        size="icon-sm"
-                        aria-label={mainAction.label}
-                        disabled={!ready}
-                        onClick={mainAction.onClick}
-                    >
-                        <HugeiconsIcon icon={mainAction.icon ?? Download04Icon} />
-                    </Button>
+                    <MenuButton icon={Download04Icon} compact disabled={!ready} {...mainAction} />
                 )}
             </TaskBar>
         );
@@ -341,14 +335,12 @@ export function ToolTaskBar({
                     API
                 </Button>
             ) : null}
-            <SplitButton
+            <MenuButton
                 variant="outline"
                 compact={compact}
                 label="Save"
                 icon={Bookmark02Icon}
-                menuLabel="More ways to save"
                 disabled={!ready}
-                onClick={onSave}
                 items={saveItems}
             />
             <Button
@@ -363,7 +355,8 @@ export function ToolTaskBar({
             {compact && onToggleInspector ? (
                 <Button
                     size="icon-sm"
-                    aria-label="Show the inspector"
+                    aria-label={inspectorOpen ? 'Hide the side panel' : 'Show the side panel'}
+                    title={`${inspectorOpen ? 'Hide' : 'Show'} the side panel (${panelKeys})`}
                     aria-pressed={inspectorOpen ?? false}
                     onClick={onToggleInspector}
                 >
@@ -371,19 +364,12 @@ export function ToolTaskBar({
                 </Button>
             ) : null}
             {sendToChat}
-            {chat ? (
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={mainAction.label}
-                    disabled={!ready}
-                    onClick={mainAction.onClick}
-                >
-                    <HugeiconsIcon icon={Download04Icon} />
-                </Button>
-            ) : (
-                <SplitButton icon={Download04Icon} disabled={!ready} {...mainAction} />
-            )}
+            <MenuButton
+                icon={Download04Icon}
+                disabled={!ready}
+                {...mainAction}
+                {...(chat ? { variant: 'ghost' as const, compact: true } : {})}
+            />
         </TaskBar>
     );
 }

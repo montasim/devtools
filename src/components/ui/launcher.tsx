@@ -1,4 +1,5 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ArtStage } from '@/components/ui/tool-art';
 import { cn } from '@/lib/utils';
@@ -90,6 +91,8 @@ function CommandBar({
     shortcut,
     inputRef,
     results,
+    chip,
+    onClear,
 }: {
     icon: IconSvgElement;
     placeholder: string;
@@ -99,9 +102,11 @@ function CommandBar({
     shortcut?: string;
     inputRef?: Ref<HTMLInputElement>;
     results: ReactNode;
+    chip?: ReactNode;
+    onClear?: () => void;
 }) {
     const [closedAt, setClosedAt] = useState<string | null>(null);
-    const open = value.trim().length > 0 && closedAt !== value;
+    const open = (value.trim().length > 0 || Boolean(chip)) && closedAt !== value;
     return (
         <Command
             shouldFilter={false}
@@ -112,6 +117,7 @@ function CommandBar({
         >
             <div className="flex h-14 items-center gap-1.5 rounded-2xl border border-border-strong bg-card pr-3.5 pl-[18px] text-left text-[15px] shadow-[0_1px_2px_rgb(0_0_0/.05),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] hover:border-[color:color-mix(in_oklab,var(--primary)_45%,var(--border-strong))] has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent),0_18px_40px_-22px_light-dark(rgb(16_40_28/.45),rgb(0_0_0/.8))] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200">
                 <HugeiconsIcon icon={icon} className="mr-1.5 size-5 flex-none text-primary" />
+                {chip}
                 <CommandPrimitive.Input
                     ref={inputRef}
                     data-slot="command-search"
@@ -121,8 +127,10 @@ function CommandBar({
                     onFocus={() => setClosedAt(null)}
                     onBlur={() => setClosedAt(value)}
                     onKeyDown={(event) => {
+                        if (event.key === 'Backspace' && !value && chip) onClear?.();
                         if (event.key !== 'Escape') return;
                         if (value) onValueChange('');
+                        else if (chip && onClear) onClear();
                         else event.currentTarget.blur();
                     }}
                     className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
@@ -170,6 +178,28 @@ function SuggestionChip({
             <HugeiconsIcon icon={icon} className="size-[15px] flex-none text-(--h)" />
             {children}
         </button>
+    );
+}
+
+function SearchFileChip({
+    icon,
+    onRemove,
+    children,
+}: { icon: IconSvgElement; onRemove: () => void } & Children) {
+    return (
+        <span className="mr-1 inline-flex h-8 max-w-[55%] min-w-0 flex-none items-center gap-1.5 rounded-lg border border-[color:color-mix(in_oklab,var(--primary)_30%,transparent)] bg-primary-soft pr-1 pl-2 text-sm text-primary-text motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
+            <HugeiconsIcon icon={icon} className="size-4 flex-none text-primary" />
+            <span className="truncate">{children}</span>
+            <button
+                type="button"
+                aria-label="Clear file"
+                title="Clear file"
+                onClick={onRemove}
+                className="tap-area inline-flex size-6 flex-none cursor-pointer items-center justify-center rounded-md hover:bg-[color:color-mix(in_oklab,var(--primary)_18%,transparent)] focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-[15px]"
+            >
+                <HugeiconsIcon icon={Cancel01Icon} />
+            </button>
+        </span>
     );
 }
 
@@ -761,6 +791,7 @@ export {
     RecentPalette,
     RecentPhoto,
     RecentRow,
+    SearchFileChip,
     Shimmer,
     ShimmerRow,
     StarterCard,

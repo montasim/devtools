@@ -1,12 +1,55 @@
 import type { z } from 'zod';
 
 import type { ToolDefinition } from '@/tools/define';
+import * as caseTools from '@/tools/text/case';
 import { caseConverter } from '@/tools/text/case-converter';
+import * as countTools from '@/tools/text/count';
+import * as extractTools from '@/tools/text/extract';
+import * as lineTools from '@/tools/text/lines';
+import * as compareTools from '@/tools/text/compare';
+import { decryptTextTool, encryptTextTool } from '@/tools/text/encrypt';
+import { findAndReplaceTool } from '@/tools/text/find-replace';
+import { loremIpsum } from '@/tools/text/lorem';
+import { markdownToPdf, markdownToWord, textToPdf } from '@/tools/text/documents';
+import { emojiBrowser } from '@/tools/text/emoji';
+import { findSimilarLines, groupLinesByMeaning, keyPhraseExtractor } from '@/tools/text/meaning';
+import { unicodeInspector } from '@/tools/text/unicode';
+import * as markdownTools from '@/tools/text/markdown';
+import * as styleTools from '@/tools/text/styles';
+import { tokenCounter } from '@/tools/text/token-counter';
+import { translator } from '@/tools/text/translate';
+import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
 
 export type AnyTool = ToolDefinition<z.ZodObject, unknown, unknown>;
 
+const DEFINED = [
+    caseConverter,
+    ...Object.values(caseTools),
+    ...Object.values(lineTools),
+    ...Object.values(extractTools),
+    ...Object.values(countTools),
+    ...Object.values(styleTools),
+    ...Object.values(markdownTools),
+    compareTools.textDiff,
+    compareTools.markdownDiff,
+    loremIpsum,
+    findAndReplaceTool,
+    encryptTextTool,
+    decryptTextTool,
+    unicodeInspector,
+    emojiBrowser,
+    textToPdf,
+    markdownToPdf,
+    markdownToWord,
+    groupLinesByMeaning,
+    findSimilarLines,
+    keyPhraseExtractor,
+    translator,
+    tokenCounter,
+];
+
 export const TOOLS: Record<string, AnyTool> = Object.fromEntries(
-    [caseConverter].map((tool) => [tool.id, tool as unknown as AnyTool]),
+    DEFINED.map((tool) => [tool.id, tool as unknown as AnyTool]),
 );
 
 export const toolDefinition = (id: string | undefined): AnyTool | undefined =>
@@ -14,3 +57,11 @@ export const toolDefinition = (id: string | undefined): AnyTool | undefined =>
 
 export const apiTool = (group: string, slug: string) =>
     Object.values(TOOLS).find((tool) => tool.api?.group === group && tool.api.slug === slug);
+
+console.assert(Object.keys(TOOLS).length === DEFINED.length, 'every tool has its own id');
+console.assert(
+    DEFINED.filter((tool) => tool.input === 'text')
+        .map((tool) => tool.id)
+        .join() === TEXT_INPUT_TOOLS.join(),
+    'TEXT_INPUT_TOOLS lists every tool that takes text, in order',
+);

@@ -16,6 +16,7 @@ import {
     Placeholder,
 } from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -35,7 +36,7 @@ export function DataQueryPage({ title = 'JSONPath tester', tasks, state }: PageT
         empty: (
             <PaneRow>
                 <Placeholder>Paste JSON to query</Placeholder>
-                <Placeholder tone="muted">The query result will appear here</Placeholder>
+                <ResultEmpty title="The query result will appear here" hint="Paste JSON to query" />
             </PaneRow>
         ),
         work: {

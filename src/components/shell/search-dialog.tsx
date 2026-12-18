@@ -1,14 +1,10 @@
-import {
-    Mic01Icon,
-    BookOpen01Icon,
-    CpuIcon,
-    Settings02Icon,
-    SparklesIcon,
-} from '@hugeicons/core-free-icons';
+import { BookOpen01Icon, CpuIcon, Settings02Icon, SparklesIcon } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import { useImperativeHandle, useState, type Ref } from 'react';
 
-import { useVoiceInput } from '@/hooks/use-voice-input';
+import { SpeechConsent } from '@/components/ui/speech-consent';
+import { VoiceButton } from '@/components/ui/voice-button';
+import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 
 import { Badge } from '@/components/ui/badge';
 import {
@@ -22,7 +18,10 @@ import {
 } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
-import { searchTools, toolDescription } from '@/lib/catalog';
+import { SearchMore } from '@/components/shell/search-more';
+import { downloadLine } from '@/components/ui/model-consent-dialog';
+import { matchTools, toolDescription, type ToolHit } from '@/lib/catalog';
+import { useSearchMeaning } from '@/stores/search-meaning';
 import { ART_HUES } from '@/lib/tool-art';
 import { toolLook } from '@/lib/tool-look';
 
@@ -58,7 +57,11 @@ type SearchDialogProps = {
 };
 
 export function toolRows(query: string, onOpen: (toolId: string, groupId: string) => void) {
-    return searchTools(query).map(({ tool, group, section }) => ({
+    return hitRows(matchTools(query, 40), onOpen);
+}
+
+export function hitRows(hits: ToolHit[], onOpen: (toolId: string, groupId: string) => void) {
+    return hits.map(({ tool, group, section }) => ({
         id: tool.id,
         ...toolLook(tool, group.id, section.name),
         title: tool.name,
@@ -97,25 +100,27 @@ export function SearchDialog({
     meaning = false,
 }: SearchDialogProps) {
     const [query, setQuery] = useState(initialQuery);
-    const voice = useVoiceInput(setQuery);
+    const voice = useDictation(setQuery);
+    const voiceTyping = useVoiceTyping();
     useImperativeHandle(voiceTrigger, () => () => {
         setQuery('');
-        voice.toggle();
+        voice.toggle('');
     });
     const typed = query.trim().length > 0;
     const close = () => {
-        if (voice.listening) voice.toggle();
+        if (voice.listening) voice.toggle('');
         onOpenChange(false);
         setQuery('');
     };
-    const found: SearchRow[] =
-        tools ??
-        toolRows(query, (toolId, groupId) => {
-            onTool(toolId, groupId);
-            close();
-        });
+    const openTool = (toolId: string, groupId: string) => {
+        onTool(toolId, groupId);
+        close();
+    };
+    const keywordHits = typed && !tools ? matchTools(query, 40) : [];
+    const found: SearchRow[] = tools ?? hitRows(keywordHits, openTool);
     const shown = typed ? found : [];
     const hits = shown.length > 0;
+    const model = useSearchMeaning();
     return (
         <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
             <DialogContent
@@ -130,15 +135,14 @@ export function SearchDialog({
                         value={query}
                         onValueChange={setQuery}
                         placeholder="Search tools and saved items, or describe what to do…"
-                        action={
-                            voice.supported
-                                ? {
-                                      icon: Mic01Icon,
-                                      label: voice.listening ? 'Stop listening' : 'Search by voice',
-                                      active: voice.listening,
-                                      onClick: voice.toggle,
-                                  }
-                                : undefined
+                        voice={
+                            voiceTyping ? (
+                                <VoiceButton
+                                    dictation={voice}
+                                    label="Search by voice"
+                                    before={query}
+                                />
+                            ) : undefined
                         }
                         hint="Esc"
                     />
@@ -177,6 +181,17 @@ export function SearchDialog({
                                 />
                             </CommandGroup>
                         ) : null}
+                        {typed && !tools ? (
+                            <SearchMore
+                                query={query}
+                                found={keywordHits}
+                                onTool={openTool}
+                                onAskAi={() => {
+                                    onPage?.('AI workspace');
+                                    close();
+                                }}
+                            />
+                        ) : null}
                         {!typed && extras.pasted ? (
                             <CommandGroup heading="Pasted input">
                                 {rows([extras.pasted])}
@@ -213,11 +228,21 @@ export function SearchDialog({
                     </CommandList>
                     <CommandFooter
                         hints={['↑↓ move', '↵ open', '⌘↵ open in a new tab']}
-                        status={meaning ? 'Search by meaning on' : 'Search by meaning off'}
+                        status={
+                            voice.note ||
+                            (meaning || model.status === 'ready'
+                                ? 'Search by meaning on'
+                                : model.status === 'loading'
+                                  ? model.download.stage
+                                      ? `${model.download.stage}…`
+                                      : `Downloading search by meaning · ${downloadLine(model.download)}`
+                                  : 'Search by meaning off')
+                        }
                         statusIcon={CpuIcon}
                     />
                 </Command>
             </DialogContent>
+            <SpeechConsent dictation={voice} />
         </Dialog>
     );
 }

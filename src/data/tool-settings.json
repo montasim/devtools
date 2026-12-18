@@ -2922,7 +2922,8 @@
             "PNG selected pages",
             "JPG selected pages"
         ]
-    }, "reorder-pdf-pages": {
+    },
+    "reorder-pdf-pages": {
         "n": "Reorder Pages",
         "f": [
             {
@@ -6684,7 +6685,8 @@
                 "k": "text"
             }
         ]
-    }, "find-and-replace": {
+    },
+    "find-and-replace": {
         "n": "Regex Tester",
         "f": [
             {
@@ -9726,11 +9728,6 @@
         "n": "Group Lines by Meaning",
         "f": [
             {
-                "key": "text",
-                "l": "Text",
-                "k": "multiline"
-            },
-            {
                 "key": "closeness",
                 "l": "Closeness",
                 "k": "choice",
@@ -9749,11 +9746,6 @@
     "find-similar-lines": {
         "n": "Find Similar Lines",
         "f": [
-            {
-                "key": "text",
-                "l": "Text",
-                "k": "multiline"
-            },
             {
                 "key": "closeness",
                 "l": "Closeness",
@@ -9774,11 +9766,6 @@
         "n": "Key Phrase Extractor",
         "f": [
             {
-                "key": "text",
-                "l": "Text",
-                "k": "multiline"
-            },
-            {
                 "key": "count",
                 "l": "Phrases",
                 "k": "choice",
@@ -9797,11 +9784,6 @@
     "translator": {
         "n": "Translator",
         "f": [
-            {
-                "key": "text",
-                "l": "Text",
-                "k": "multiline"
-            },
             {
                 "key": "from",
                 "l": "From",
@@ -10267,6 +10249,11 @@
     "emoji": {
         "n": "Emoji",
         "f": [
+            {
+                "key": "search",
+                "l": "Search",
+                "k": "text"
+            },
             {
                 "key": "category",
                 "l": "Category",

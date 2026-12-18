@@ -32,6 +32,9 @@ import {
 import { LogoMark } from '@/components/ui/sidebar';
 import { ART_HUES } from '@/lib/tool-art';
 
+const gigabytes = (bytes: number) =>
+    bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
+
 const NEWS = [
     ['Read scanned PDF pages', 'The Document reader turns scans into text, with headings.'],
     ['Translate', '34 languages, in a tool and in the AI workspace.'],
@@ -128,15 +131,20 @@ export function SettingsItem({
         case 'models-storage':
             return (
                 <PrefsStorage
-                    title={`${settings.modelsHere.count} of 10 models · ${settings.modelsHere.size} MB`}
-                    detail="plus the 14 MB runtime they share · this browser allows 2.1 GB"
+                    title={`${settings.modelsHere.count} ${settings.modelsHere.count === 1 ? 'model' : 'models'} · ${settings.modelsHere.size} MB`}
+                    detail={
+                        settings.modelsHere.quota
+                            ? `of ${gigabytes(settings.modelsHere.quota)} this browser allows`
+                            : 'kept in this browser'
+                    }
                     segments={[
                         {
                             label: `Models ${settings.modelsHere.size} MB`,
-                            value: (settings.modelsHere.size / 2100) * 100,
+                            value: settings.modelsHere.quota
+                                ? (settings.modelsHere.size * 1e8) / settings.modelsHere.quota
+                                : 0,
                             colour: ART_HUES.green,
                         },
-                        { label: 'Runtime 14 MB', value: 0.7, colour: ART_HUES.violet },
                     ]}
                 />
             );

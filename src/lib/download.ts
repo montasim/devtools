@@ -30,3 +30,16 @@ console.assert(
     gmailDraftUrl('Hi', 'a b').endsWith('su=Hi&body=a+b'),
     'Gmail drafts carry the subject and body',
 );
+
+export function printDocument(html: string) {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    frame.srcdoc = html;
+    frame.addEventListener('load', () => {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+        window.setTimeout(() => frame.remove(), 60_000);
+    });
+    document.body.append(frame);
+}

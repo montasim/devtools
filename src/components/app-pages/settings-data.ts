@@ -24,6 +24,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 
+import { useStoredModels } from '@/hooks/use-stored-models';
 import { type Theme, useTheme } from '@/hooks/use-theme';
 import { ART_HUES } from '@/lib/tool-art';
 import { useSettingsStore, type SettingValue } from '@/stores/settings';
@@ -344,8 +345,8 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         group('Downloads'),
         row(
             'Ask before every download',
-            'Models over 100 MB (the Translator) always ask first; this asks for every model.',
-            toggle(false),
+            'Every on-device model asks once before its first download. Turn off to download without asking.',
+            toggle(true),
             NEW,
         ),
         row(
@@ -392,8 +393,8 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         row('Open a tool from the chat', '', seg(['Beside the chat', 'Full page'], 0), NEW),
         row(
             'Voice typing',
-            'Speak requests. Needs the Voice typing model (63 MB).',
-            toggle(false),
+            'Shows the microphone in the chat and search. Its model (about 63 MB) downloads the first time you use it, after you agree.',
+            toggle(true),
             NEW,
         ),
         group('History and assistants'),
@@ -518,6 +519,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                             separator: ' / ',
                         },
                         { label: 'Open the guide', keys: [['H']], isNew: true },
+                        { label: 'Show or hide the side panel', keys: [[']']], isNew: true },
                         { label: 'Download', keys: [['D']], isNew: true },
                         { label: 'Copy a share link', keys: [['L']], isNew: true },
                     ],
@@ -626,6 +628,7 @@ export function useSettings() {
     const savedTools = useToolValuesStore((state) => Object.keys(state.tools).length);
     const libraryCount = useLibraryStore((state) => state.saved.length + state.recent.length);
     const { theme, set: applyTheme } = useTheme();
+    const stored = useStoredModels();
     const get = (key: string): SettingValue | undefined =>
         key === THEME_KEY ? THEME_LABELS[theme] : key in current ? current[key] : INITIAL[key];
     const isModified = (key: string) => key in DEFAULTS && !same(get(key), DEFAULTS[key]);
@@ -634,7 +637,6 @@ export function useSettings() {
     };
     const modelStatus = (name: string, fallback: ModelStatus) =>
         (current[`model:${name}`] as ModelStatus | undefined) ?? fallback;
-    const here = AI_MODELS.filter((model) => modelStatus(model.name, model.status) === 'ok');
     return {
         key: settingKey,
         get,
@@ -653,7 +655,13 @@ export function useSettings() {
         modifiedCount: Object.keys(DEFAULTS).filter(isModified).length + savedTools,
         modelStatus,
         setModelStatus: (name: string, status: ModelStatus) => patch({ [`model:${name}`]: status }),
-        modelsHere: { count: here.length, size: here.reduce((sum, model) => sum + model.size, 0) },
+        modelsHere: {
+            count: stored.models.length,
+            size: Math.round(stored.models.reduce((sum, model) => sum + model.bytes, 0) / 1e6),
+            quota: stored.quota,
+            models: stored.models,
+            loaded: stored.loaded,
+        },
         revoked: current['api:revoked'] === true,
         revoke: () => patch({ 'api:revoked': true }),
     };

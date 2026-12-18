@@ -29,6 +29,7 @@ import {
     SidebarBody,
     SidebarDivider,
     SidebarFooter,
+    SidebarSearchRow,
     SidebarGroupHeading,
     SidebarHeader,
     SidebarItem,
@@ -128,17 +129,20 @@ export function AppSidebar({
                     </Button>
                 )}
             </SidebarHeader>
-            <SidebarBody scroll={!showGroup}>
-                {rail ? (
-                    <SidebarItem icon={Search01Icon} label="Search" compact onClick={onSearch} />
-                ) : (
+            {rail ? null : (
+                <SidebarSearchRow>
                     <SearchTrigger
                         placement="sidebar"
                         label="Search everything"
                         shortcut={searchKeys}
                         onClick={onSearch}
                     />
-                )}
+                </SidebarSearchRow>
+            )}
+            <SidebarBody scroll={!showGroup}>
+                {rail ? (
+                    <SidebarItem icon={Search01Icon} label="Search" compact onClick={onSearch} />
+                ) : null}
                 {showGroup ? (
                     <>
                         <SidebarItem

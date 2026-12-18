@@ -191,7 +191,7 @@ export const TEXT_DOC_TOOLS: Record<string, TextDocTool> = {
     },
 };
 
-const LATEX_PROJECTS: Record<string, Pick<TextDocTool, 'file' | 'source' | 'page'>> = {
+export const LATEX_PROJECTS: Record<string, Pick<TextDocTool, 'file' | 'source' | 'page'>> = {
     Thesis: {
         file: 'thesis.tex',
         source: [

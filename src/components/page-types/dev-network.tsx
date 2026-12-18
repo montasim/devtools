@@ -31,6 +31,7 @@ import {
     InspectorSection,
     KeyValue,
 } from '@/components/ui/workspace';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -40,7 +41,10 @@ const STATES: ToolStates = {
             <Placeholder>
                 Type a URL above, or paste a cURL command to fill in the request
             </Placeholder>
-            <Placeholder tone="muted">The response will appear here</Placeholder>
+            <ResultEmpty
+                title="The response will appear here"
+                hint="Type a URL above, or paste a cURL command"
+            />
         </PaneRow>
     ),
     work: {

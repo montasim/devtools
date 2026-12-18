@@ -1,4 +1,3 @@
-import { Search01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -8,14 +7,22 @@ import { TEXT_XFORM_TOOLS, type TextXformTool } from '@/components/page-types/te
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Badge } from '@/components/ui/badge';
 import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
-import { Input } from '@/components/ui/input';
+import { SearchSelect } from '@/components/ui/search-select';
 import { BarSpacer } from '@/components/ui/workspace';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { runSteps, stepsMatching } from '@/lib/text-steps';
+import {
+    CLEAN_STEP_HINTS,
+    CLEAN_STEP_IDS,
+    CLEAN_STEPS,
+    cleanLines,
+    type CleanStep,
+} from '@/lib/text-lines';
 import type { HistorySeed } from '@/lib/tool-history';
 import { downloadText } from '@/lib/download';
+import { sourcePrompt } from '@/lib/text-import';
 import { extensionFor, fileNameFor } from '@/lib/shown-result';
-import { useToolRun } from '@/hooks/use-tool-run';
+import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 
@@ -23,7 +30,10 @@ const STATES: ToolStates = {
     empty: (
         <PaneRow>
             <Placeholder>Paste or type text, or drop a .txt, .md or .csv file</Placeholder>
-            <Placeholder tone="muted">The cleaned text will appear here</Placeholder>
+            <ResultEmpty
+                title="The cleaned text will appear here"
+                hint="Paste or type text, or drop a .txt, .md or .csv file"
+            />
         </PaneRow>
     ),
     work: {
@@ -46,7 +56,10 @@ const STATES: ToolStates = {
 };
 
 const INPUT = ['pear  ', 'apple', 'pear', '  fig', 'apple'];
-const STEPS = ['Sort A–Z', 'Remove duplicates', 'Trim'];
+const STEPS: CleanStep[] = ['sort', 'duplicates', 'trim-lines'];
+
+const isStep = (value: unknown): value is CleanStep =>
+    typeof value === 'string' && (CLEAN_STEP_IDS as string[]).includes(value);
 
 const HISTORY: HistorySeed[] = [
     { label: 'Paste 2.1 million lines', kind: 'open', minutesAgo: 21 },
@@ -56,6 +69,22 @@ const HISTORY: HistorySeed[] = [
 ];
 
 const NO_VALUES: Record<string, ToolValue> = {};
+
+const inSentence = (title: string) => (/^\p{Lu}{2}/u.test(title) ? title : title.toLowerCase());
+
+const waitingFor = (title: string) =>
+    `The ${inSentence(title)}${/(ed|^Visible)$/.test(title) ? ' text' : ''} will appear here`;
+
+console.assert(
+    inSentence('URLs') === 'URLs' && inSentence('Sorted') === 'sorted',
+    'abbreviations keep their capitals in a sentence',
+);
+
+console.assert(
+    waitingFor('Sorted') === 'The sorted text will appear here' &&
+        waitingFor('URLs') === 'The URLs will appear here',
+    'a result named by what was done to it reads as text',
+);
 
 export function TextTransformPage({ title = 'Text cleaner', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
@@ -67,10 +96,14 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
     const typed = typeof values.text === 'string' ? values.text : '';
     const run = useToolRun(definition, typed, values);
     const [pasted, setPasted] = useState(false);
-    const [steps, setSteps] = useState(STEPS);
-    const [adding, setAdding] = useState('');
-    const matches = adding.trim() ? stepsMatching(adding, steps) : [];
-    const result = runSteps(INPUT, steps);
+    const [draftSteps, setDraftSteps] = useState(STEPS);
+    const cleaner = definition?.id === 'text-cleaner' && identity;
+    const chosen = run.options.steps;
+    const steps =
+        cleaner && Array.isArray(chosen) ? chosen.filter(isStep) : cleaner ? [] : draftSteps;
+    const setSteps = (next: CleanStep[]) =>
+        cleaner ? remember(cleaner.id, 'steps', JSON.stringify(next)) : setDraftSteps(next);
+    const result = cleanLines(INPUT, steps);
     const summary = `${INPUT.length} lines → ${result.length}`;
     const fallback = { input: INPUT, result, resultTitle: 'Result', summary };
     const words = result.join(' ').split(/\s+/).filter(Boolean).length;
@@ -83,38 +116,27 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                   result: run.status === 'ready' ? String(run.result).split('\n') : [],
                   resultTitle:
                       known.run?.(['x'], (key) => run.options[key] as ToolValue).resultTitle ||
+                      known.resultTitle ||
                       'Result',
-                  summary: run.summary.join(' · ') || 'Paste or type text',
+                  summary: run.summary.join(' · ') || sourcePrompt(),
                   run: undefined,
               }
             : known;
-    const tool: TextXformTool | undefined =
-        listed && identity?.id === 'text-cleaner'
-            ? {
-                  ...listed,
-                  run: (input) => {
-                      const lines = input ?? listed.input;
-                      const cleaned = runSteps(lines, steps);
-                      return {
-                          result: cleaned,
-                          summary: `${lines.length} lines → ${cleaned.length} · ${steps.join(', ') || 'no steps'}`,
-                      };
-                  },
-              }
-            : listed;
+    const tool = listed;
     const states: ToolStates = {
         ...STATES,
         empty: tool?.waiting ? (
             <PaneRow>
                 <Placeholder>Paste or type text, one idea per line</Placeholder>
-                <Placeholder tone="muted">{tool.waiting}</Placeholder>
+                <ResultEmpty title={tool.waiting} hint="Paste or type text, one idea per line" />
             </PaneRow>
         ) : tool ? (
             <PaneRow>
                 <Placeholder>Paste or type text, or drop a .txt file</Placeholder>
-                <Placeholder tone="muted">
-                    The {tool.resultTitle.toLowerCase()} will appear here
-                </Placeholder>
+                <ResultEmpty
+                    title={waitingFor(tool.resultTitle)}
+                    hint="Paste or type text, or drop a .txt file"
+                />
             </PaneRow>
         ) : (
             STATES.empty
@@ -148,6 +170,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     : HISTORY)
             }
             run={run}
+            guide={tool?.guide}
             state={
                 definition && (!state || state === 'ready')
                     ? run.status === 'error'
@@ -157,11 +180,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                           : 'ready'
                     : state
             }
-            states={
-                definition && run.error
-                    ? { ...states, error: { title: run.error.title, detail: run.error.detail } }
-                    : states
-            }
+            states={definition && run.error ? { ...states, error: runMessage(run) } : states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
@@ -183,21 +202,22 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
             }}
             options={
                 <>
-                    <Input
-                        icon={Search01Icon}
-                        width="wide"
-                        placeholder="Add a transform"
-                        aria-label="Add a transform"
-                        value={adding}
-                        onChange={(event) => setAdding(event.target.value)}
-                        aria-invalid={Boolean(adding.trim()) && !matches.length}
-                        onKeyDown={(event) => {
-                            const first = matches[0];
-                            if (event.key === 'Enter' && first) {
-                                setSteps([...steps, first]);
-                                setAdding('');
-                            }
-                            if (event.key === 'Escape') setAdding('');
+                    <SearchSelect
+                        label="Cleaning steps"
+                        placeholder={steps.length ? 'Add or remove steps' : 'Add a cleaning step'}
+                        picked={steps}
+                        options={CLEAN_STEP_IDS.map((step) => ({
+                            value: step,
+                            label: CLEAN_STEPS[step],
+                            hint: CLEAN_STEP_HINTS[step],
+                        }))}
+                        onValueChange={(step) => {
+                            if (!isStep(step)) return;
+                            setSteps(
+                                steps.includes(step)
+                                    ? steps.filter((item) => item !== step)
+                                    : [...steps, step],
+                            );
                         }}
                     />
                     {steps.map((step) => (
@@ -205,20 +225,11 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                             key={step}
                             tone="success"
                             onRemove={() => setSteps(steps.filter((item) => item !== step))}
-                            removeLabel={`Remove ${step}`}
+                            removeLabel={`Remove ${CLEAN_STEPS[step]}`}
                         >
-                            {step}
+                            {CLEAN_STEPS[step]}
                         </Badge>
                     ))}
-                    {adding.trim() && !matches.length ? (
-                        <Badge tone="warning">No transform matches “{adding.trim()}”</Badge>
-                    ) : (
-                        matches
-                            .slice(0, 3)
-                            .map((name, index) => (
-                                <Badge key={name}>{index ? name : `↵ ${name}`}</Badge>
-                            ))
-                    )}
                 </>
             }
             main={(size) => (
@@ -233,7 +244,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                             ? {
                                   value: typed,
                                   onChange: (text) => remember(identity.id, 'text', text),
-                                  waiting: `The ${tool?.resultTitle.toLowerCase() || 'result'} will appear here`,
+                                  waiting: waitingFor(tool?.resultTitle || 'Result'),
                               }
                             : undefined
                     }
@@ -241,7 +252,12 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
             )}
             status={
                 tool ? (
-                    <TextXformStatus tool={tool} fallback={fallback} pasted={pasted} />
+                    <TextXformStatus
+                        tool={tool}
+                        fallback={fallback}
+                        pasted={pasted}
+                        text={definition ? typed : undefined}
+                    />
                 ) : (
                     <>
                         <StatusNote>{pasted ? 'Pasted from the clipboard' : summary}</StatusNote>

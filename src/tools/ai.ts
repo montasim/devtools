@@ -60,9 +60,9 @@ export async function callTool(
     const options = tool.options.parse(parsed.data.options ?? {});
     try {
         const output =
-            tool.runsIn === 'page'
-                ? await tool.run(parsed.data.input, options, context)
-                : await runInWorker(tool.id, parsed.data.input, options, context);
+            tool.runsIn === 'worker'
+                ? await runInWorker(tool.id, parsed.data.input, options, context)
+                : await tool.run(parsed.data.input, options, context);
         return {
             kind: 'done',
             output,

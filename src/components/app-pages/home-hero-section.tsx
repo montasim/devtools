@@ -1,8 +1,9 @@
-import { useVoiceInput } from '@/hooks/use-voice-input';
-import { Button } from '@/components/ui/button';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { SpeechConsent } from '@/components/ui/speech-consent';
+import { VoiceButton } from '@/components/ui/voice-button';
+import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import {
     BracesIcon,
+    File01Icon,
     Image01Icon,
     Invoice01Icon,
     MagicWand01Icon,
@@ -14,11 +15,15 @@ import {
 } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
-import { TOOL_TOTAL } from '@/lib/catalog';
+import { matchTools, TOOL_TOTAL } from '@/lib/catalog';
+import { dropQuery, opensFile } from '@/lib/drop-query';
+import { sizeText } from '@/lib/files-browse';
+import { useChosenFiles } from '@/stores/chosen-files';
 import type { Ref } from 'react';
 
 import { GROUP_HUES } from '@/components/app-pages/home-data';
-import { rows, toolRows } from '@/components/shell/search-dialog';
+import { hitRows, rows, toolRows } from '@/components/shell/search-dialog';
+import { SearchMore } from '@/components/shell/search-more';
 import { CommandEmpty, CommandFooter, CommandGroup, CommandList } from '@/components/ui/command';
 import {
     CommandBar,
@@ -26,6 +31,7 @@ import {
     HeroBadge,
     HeroTitle,
     HomeHero,
+    SearchFileChip,
     SuggestionChip,
     HeroSuggestions,
 } from '@/components/ui/launcher';
@@ -50,6 +56,8 @@ export function HomeHeroSection({
     onQuery,
     inputRef,
     onFile,
+    held,
+    onClear,
 }: {
     phone: boolean;
     first: boolean;
@@ -57,13 +65,32 @@ export function HomeHeroSection({
     onQuery: (query: string) => void;
     inputRef: Ref<HTMLInputElement>;
     onFile: (file: File) => void;
+    held: File | null;
+    onClear: () => void;
 }) {
-    const voice = useVoiceInput(onQuery);
+    const voice = useDictation(onQuery);
+    const voiceTyping = useVoiceTyping();
     const navigate = useNavigate();
-    const found = toolRows(query, (toolId) => {
+    const kind = held ? dropQuery(held.name, held.type) : '';
+    const typed = query.trim().toLowerCase();
+    const open = (toolId: string) => {
+        if (held) useChosenFiles.getState().hand(toolId, [held]);
         onQuery('');
+        if (held) onClear();
         void navigate({ to: '/tools/$toolId', params: { toolId } });
-    });
+    };
+    const image = Boolean(held?.type.startsWith('image/')) && kind !== 'image';
+    const keywordHits = held || !typed ? [] : matchTools(query, 40);
+    const found = held
+        ? [...toolRows(kind, open), ...(image ? toolRows('image', open) : [])].filter(
+              (row, index, all) =>
+                  all.findIndex((other) => other.id === row.id) === index &&
+                  opensFile(row.title, kind) &&
+                  (!typed || row.title.toLowerCase().includes(typed)),
+          )
+        : hitRows(keywordHits, open);
+    const fileIcon =
+        kind === 'pdf' ? Pdf01Icon : held?.type.startsWith('image/') ? Image01Icon : File01Icon;
     return (
         <HomeHero>
             <HeroBadge icon={Shield01Icon}>
@@ -77,38 +104,67 @@ export function HomeHeroSection({
                 value={query}
                 onValueChange={onQuery}
                 inputRef={inputRef}
+                chip={
+                    held ? (
+                        <SearchFileChip icon={fileIcon} onRemove={onClear}>
+                            {held.name} · {sizeText(held.size / 1e6)}
+                        </SearchFileChip>
+                    ) : undefined
+                }
+                onClear={onClear}
                 microphone={
-                    voice.supported && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={voice.listening ? 'Stop listening' : 'Search by voice'}
-                            aria-pressed={voice.listening}
-                            title={voice.listening ? 'Stop listening' : 'Search by voice'}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={voice.toggle}
-                        >
-                            <HugeiconsIcon icon={Mic01Icon} />
-                        </Button>
+                    voiceTyping && (
+                        <VoiceButton dictation={voice} label="Search by voice" before={query} />
                     )
                 }
-                placeholder={`Search ${TOOL_TOTAL} tools, or describe what you need`}
+                placeholder={
+                    held
+                        ? 'Narrow the tools for this file'
+                        : `Search ${TOOL_TOTAL} tools, or describe what you need`
+                }
                 shortcut={phone ? undefined : '⌘K'}
                 results={
                     <>
                         <CommandList>
-                            <CommandEmpty
-                                title={`Nothing matches “${query.trim()}”`}
-                                hint="Try a tool name like “resize”, or describe the job in the AI workspace."
-                            />
+                            {held ? (
+                                <CommandEmpty
+                                    title={`No tool opens ${held.name}${typed ? ` for “${query.trim()}”` : ''}`}
+                                    hint="Clear the file to search all tools, or try a shorter word."
+                                />
+                            ) : (
+                                <CommandEmpty
+                                    title={`Nothing matches “${query.trim()}”`}
+                                    hint="Try a tool name like “resize”, or describe the job in the AI workspace."
+                                />
+                            )}
                             {found.length ? (
-                                <CommandGroup heading={`Tools · ${found.length}`} scroll="tall">
+                                <CommandGroup
+                                    heading={
+                                        held ? `Open ${held.name} with` : `Tools · ${found.length}`
+                                    }
+                                    scroll="tall"
+                                >
                                     {rows(found)}
                                 </CommandGroup>
                             ) : null}
+                            {held || !typed ? null : (
+                                <SearchMore
+                                    query={query}
+                                    found={keywordHits}
+                                    onTool={open}
+                                    onAskAi={() => {
+                                        onQuery('');
+                                        void navigate({ to: '/ai' });
+                                    }}
+                                />
+                            )}
                         </CommandList>
                         {phone ? null : (
-                            <CommandFooter hints={['↑↓ move', '↵ open', 'Esc clear']} />
+                            <CommandFooter
+                                hints={['↑↓ move', '↵ open', 'Esc clear']}
+                                status={voice.note || undefined}
+                                statusIcon={voice.note ? Mic01Icon : undefined}
+                            />
                         )}
                     </>
                 }
@@ -132,6 +188,7 @@ export function HomeHeroSection({
                     Drop a file anywhere on this page and we’ll suggest a tool
                 </DropHint>
             )}
+            <SpeechConsent dictation={voice} />
         </HomeHero>
     );
 }

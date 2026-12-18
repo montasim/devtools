@@ -5,9 +5,14 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { CodeSurface, CopyButton, Pane, PaneRow, StatusNote } from '@/components/ui/code';
 import { ImageTextOutput } from '@/components/page-types/image-text-output';
 import { ImageTextStatus } from '@/components/page-types/image-text-status';
-import { PhotoPreview } from '@/components/ui/media';
+import { FileImage, PhotoPreview } from '@/components/ui/media';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { BarSpacer, Canvas } from '@/components/ui/workspace';
 import type { HistorySeed } from '@/lib/tool-history';
+import { bytesText } from '@/lib/recording';
+import { useChosenFiles } from '@/stores/chosen-files';
+import { useStillPreview } from '@/hooks/use-still-preview';
 
 const MODES = {
     ascii: {
@@ -41,6 +46,10 @@ export function ImageTransformPage({
     mode = 'ascii',
 }: PageTypeProps & { mode?: keyof typeof MODES }) {
     const chosen = MODES[mode];
+    const identity = useToolIdentity();
+    const toolId = identity?.id ?? 'image-to-ascii-art';
+    const opened = useOpenedFiles(toolId)[0];
+    const still = useStillPreview();
     const states: ToolStates = {
         drop: {
             icon: ImageUploadIcon,
@@ -68,16 +77,18 @@ export function ImageTransformPage({
     return (
         <ToolWorkspace
             history={HISTORY[mode]}
-            state={state}
+            state={opened || still ? state : 'empty'}
             states={states}
             title={title}
             tasks={[{ label: title }]}
-            file={{
-                name: 'IMG_0160.png',
-                detail: '1290 × 2796 · 3.2 MB',
-                icon: Image01Icon,
-                onRemove: () => undefined,
-            }}
+            file={
+                opened && {
+                    name: opened.name,
+                    detail: bytesText(opened.size),
+                    icon: Image01Icon,
+                    onRemove: () => useChosenFiles.getState().choose(toolId, []),
+                }
+            }
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
@@ -88,7 +99,14 @@ export function ImageTransformPage({
                     {size === 'phone' ? null : (
                         <Pane title="Image" titleSize="xs">
                             <Canvas align="center">
-                                <PhotoPreview size={size === 'tablet' ? 'tablet' : 'desktop'} />
+                                {opened && mode === 'ascii' ? (
+                                    <FileImage
+                                        file={opened}
+                                        size={size === 'tablet' ? 'tablet' : 'desktop'}
+                                    />
+                                ) : (
+                                    <PhotoPreview size={size === 'tablet' ? 'tablet' : 'desktop'} />
+                                )}
                             </Canvas>
                         </Pane>
                     )}

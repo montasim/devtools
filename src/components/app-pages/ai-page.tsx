@@ -12,15 +12,19 @@ import {
     HistoryIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 
 import { PAGE_TYPES } from '@/components/page-types/registry';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
+import { useStillPreview } from '@/hooks/use-still-preview';
 import { findTool } from '@/lib/catalog';
 import { downloadBlob } from '@/lib/download';
 import { sampleCutoutsZip } from '@/lib/sample-cutouts';
+import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
+import { useChatDraft } from '@/stores/chat-draft';
+import { useSearchMeaning } from '@/stores/search-meaning';
 import { useChatsStore } from '@/stores/chats';
 
 import { AppShell } from '@/components/shell/app-shell';
@@ -75,6 +79,8 @@ const HISTORY: [string, string[]][] = [
 ];
 
 const CURRENT = 'Remove the background from 3 photos';
+const FRESH: [string, string[]][] = [['Today', []]];
+const NO_PINS: string[] = [];
 const PINNED_DEFAULT = ['Weekly report cleanup'];
 const BESIDE = findTool('remove-background');
 const ALL_CHATS = HISTORY.flatMap(([, chats]) => chats);
@@ -150,11 +156,14 @@ const ADD_BORDER: WorkPlan = {
 };
 
 export default function AiPage({ state }: { state: string }) {
+    const demo = useStillPreview();
     const started = useChatsStore((store) => store.started);
     const threads = useChatsStore((store) => store.threads);
     const addMessage = useChatsStore((store) => store.add);
     const removeChat = useChatsStore((store) => store.remove);
-    const [current, setCurrent] = useState<string | null>(state === 'empty' ? null : CURRENT);
+    const [current, setCurrent] = useState<string | null>(
+        state === 'empty' || !demo ? null : CURRENT,
+    );
     const renamed = useChatsStore((store) => store.renamed);
     const deleted = useChatsStore((store) => store.hidden);
     const [sharing, setSharing] = useState(false);
@@ -162,6 +171,9 @@ export default function AiPage({ state }: { state: string }) {
     const hideChat = useChatsStore((store) => store.hide);
     const [toolOpen, setBeside] = useState<boolean | null>(null);
     const [sent, setSent] = useState(false);
+    const [draft] = useState(() => useChatDraft.getState().take());
+    const checkMeaning = useSearchMeaning((store) => store.check);
+    useEffect(() => checkMeaning(), [checkMeaning]);
     const [docked, setDocked] = useState(true);
     const [chats, setChats] = useState(true);
     const [search, setSearch] = useState('');
@@ -169,17 +181,17 @@ export default function AiPage({ state }: { state: string }) {
     const [cardCopied, setCardCopied] = useState(false);
     const [attachKind, setAttachKind] = useState('Image');
     const starting = STARTERS[attachKind] ?? STARTERS.Image;
-    const pins = useStoredList('pinned-chats', PINNED_DEFAULT);
+    const pins = useStoredList('pinned-chats', demo ? PINNED_DEFAULT : NO_PINS);
     const empty = current === null;
     const name = (chat: string) => renamed[chat] ?? chat;
     const query = search.trim().toLowerCase();
     const kept = (chat: string) =>
         !deleted.includes(chat) && (!query || name(chat).toLowerCase().includes(query));
-    const history: [string, string[]][] = HISTORY.map(([day, list], at) => [
+    const history: [string, string[]][] = (demo ? HISTORY : FRESH).map(([day, list], at) => [
         day,
         at === 0 ? [...started, ...list] : list,
     ]);
-    const allChats = [...started, ...ALL_CHATS];
+    const allChats = [...started, ...(demo ? ALL_CHATS : [])];
     const pinned = pins.ids.filter((chat) => allChats.includes(chat) && kept(chat));
     const open = (chat: string | null) => {
         setCurrent(chat);
@@ -206,8 +218,14 @@ export default function AiPage({ state }: { state: string }) {
             },
         },
     ];
-    const send = (text: string, files: ChatAttachment[]) => {
+    const send = async (text: string, files: ChatAttachment[]) => {
         const message = chatMessage(text, files);
+        if (
+            !message.hits.length &&
+            useSearchMeaning.getState().status === 'ready' &&
+            wantsMeaning(text)
+        )
+            message.hits = (await askMeaning(text, 3)).map((hit) => hit.id);
         const title = (text || files[0]?.label || 'New chat').slice(0, 60);
         const chat = current ?? (allChats.includes(title) ? `${title} · ${message.time}` : title);
         addMessage(chat, message, current === null);
@@ -498,7 +516,8 @@ export default function AiPage({ state }: { state: string }) {
                             width={phone || tool ? 'phone' : 'centered'}
                             placeholder={empty ? starting.hint : 'Say what to do next…'}
                             key={current ?? 'new'}
-                            onSend={send}
+                            onSend={(text, files) => void send(text, files)}
+                            draft={current ? '' : draft}
                             files={
                                 current === CURRENT
                                     ? [{ id: 'photos', label: '3 photos', image: true }]

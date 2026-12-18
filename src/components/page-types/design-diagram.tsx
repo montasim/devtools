@@ -34,6 +34,7 @@ import {
     StripField,
     ZoomControl,
 } from '@/components/ui/workspace';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useSchemaExport } from '@/hooks/use-schema-export';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { TABLES } from '@/lib/db-schema';
@@ -45,7 +46,11 @@ const STATES: ToolStates = {
             <Pane width="source">
                 <Placeholder>Write Mermaid, or paste a database schema</Placeholder>
             </Pane>
-            <Placeholder tone="canvas">The diagram will appear here</Placeholder>
+            <ResultEmpty
+                tone="canvas"
+                title="The diagram will appear here"
+                hint="Write Mermaid, or paste a database schema"
+            />
         </PaneRow>
     ),
     work: {

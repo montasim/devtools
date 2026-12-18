@@ -7,24 +7,33 @@ import { useState } from 'react';
 import { SELECT_TRIGGER } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; hint?: string };
 
 function SearchSelect({
     options,
+    value: controlled,
     defaultValue,
     onValueChange,
     label,
     full,
+    picked,
+    placeholder,
 }: {
     options: Option[];
+    value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
     label: string;
     full?: boolean;
+    picked?: string[];
+    placeholder?: string;
 }) {
     const [open, setOpen] = useState(false);
-    const [value, setValue] = useState(defaultValue ?? options[0]?.value ?? '');
-    const chosen = options.find((option) => option.value === value);
+    const [own, setValue] = useState(defaultValue ?? options[0]?.value ?? '');
+    const value = controlled ?? own;
+    const chosen = picked ? undefined : options.find((option) => option.value === value);
+    const ticked = (option: Option) =>
+        picked ? picked.includes(option.value) : option.value === value;
     return (
         <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
             <PopoverPrimitive.Trigger
@@ -37,7 +46,12 @@ function SearchSelect({
                 data-state={open ? 'open' : 'closed'}
                 className={cn(SELECT_TRIGGER, full ? 'w-full min-w-[120px]' : 'w-fit')}
             >
-                <span data-slot="select-value">{chosen?.label}</span>
+                <span
+                    data-slot="select-value"
+                    className={chosen ? undefined : 'text-muted-foreground'}
+                >
+                    {chosen?.label ?? placeholder}
+                </span>
                 <HugeiconsIcon
                     icon={ArrowDown01Icon}
                     strokeWidth={2}
@@ -48,7 +62,10 @@ function SearchSelect({
                 <PopoverPrimitive.Content
                     align="start"
                     sideOffset={4}
-                    className="z-50 w-(--radix-popover-trigger-width) min-w-48 overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+                    className={cn(
+                        'z-50 w-(--radix-popover-trigger-width) overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-[0_18px_50px_rgb(15_23_42/0.22),0_2px_6px_rgb(15_23_42/0.08)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+                        options.some((option) => option.hint) ? 'min-w-80' : 'min-w-48',
+                    )}
                 >
                     <CommandPrimitive label={label} defaultValue={chosen?.label}>
                         <span className="flex h-9 items-center gap-2 border-b border-border px-2.5">
@@ -69,15 +86,25 @@ function SearchSelect({
                                 <CommandPrimitive.Item
                                     key={option.value}
                                     value={option.label}
+                                    keywords={option.hint ? [option.hint] : undefined}
                                     onSelect={() => {
                                         setValue(option.value);
                                         onValueChange?.(option.value);
-                                        setOpen(false);
+                                        if (!picked) setOpen(false);
                                     }}
-                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] pr-8 pl-2.5 outline-none select-none data-[selected=true]:bg-secondary"
+                                    className="relative flex min-h-8 cursor-pointer items-center gap-2.5 rounded-[7px] py-1 pr-8 pl-2.5 outline-none select-none data-[selected=true]:bg-secondary"
                                 >
-                                    {option.label}
-                                    {option.value === value ? (
+                                    {option.hint ? (
+                                        <span className="grid min-w-0 gap-0.5">
+                                            <span className="text-foreground">{option.label}</span>
+                                            <span className="text-xs text-muted-foreground">
+                                                {option.hint}
+                                            </span>
+                                        </span>
+                                    ) : (
+                                        option.label
+                                    )}
+                                    {ticked(option) ? (
                                         <HugeiconsIcon
                                             icon={Tick02Icon}
                                             className="absolute right-2.5 size-4 text-primary"

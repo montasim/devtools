@@ -1,7 +1,7 @@
 import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 
@@ -132,19 +132,76 @@ function CodeSurface({
     return <div className={codeSurfaceVariants({ pad, overflow })}>{children}</div>;
 }
 
+const smooth = (): ScrollBehavior =>
+    window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
+
+function scrollerOf(node: HTMLElement) {
+    for (let parent: HTMLElement | null = node; parent; parent = parent.parentElement)
+        if (parent.scrollHeight > parent.clientHeight + 1) {
+            const overflow = getComputedStyle(parent).overflowY;
+            if (parent === node || overflow === 'auto' || overflow === 'scroll') return parent;
+        }
+    return undefined;
+}
+
+function offsetTop(field: HTMLTextAreaElement, offset: number) {
+    const style = getComputedStyle(field);
+    const mirror = document.createElement('div');
+    Object.assign(mirror.style, {
+        position: 'fixed',
+        left: '-100000px',
+        top: '0',
+        width: `${field.clientWidth}px`,
+        font: style.font,
+        lineHeight: style.lineHeight,
+        letterSpacing: style.letterSpacing,
+        tabSize: style.tabSize,
+        padding: style.padding,
+        whiteSpace: 'pre-wrap',
+        overflowWrap: 'break-word',
+        boxSizing: 'border-box',
+    });
+    mirror.textContent = `${field.value.slice(0, offset)}.`;
+    document.body.append(mirror);
+    const top = mirror.scrollHeight - (parseFloat(style.lineHeight) || 21);
+    mirror.remove();
+    return top;
+}
+
 function CodeInput({
     label,
     value,
     placeholder,
     onChange,
+    jumpTo,
 }: {
     label: string;
     value: string;
     placeholder?: string;
     onChange: (value: string) => void;
+    jumpTo?: { line: number; at: number };
 }) {
+    const ref = useRef<HTMLTextAreaElement>(null);
+    useEffect(() => {
+        const field = ref.current;
+        if (!field || !jumpTo) return;
+        const lines = field.value.split('\n');
+        const offset = lines.slice(0, jumpTo.line).reduce((sum, line) => sum + line.length + 1, 0);
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(offset, offset + (lines[jumpTo.line]?.length ?? 0));
+        const scroller = scrollerOf(field);
+        if (!scroller) return;
+        const top =
+            field.getBoundingClientRect().top -
+            scroller.getBoundingClientRect().top +
+            (scroller === field ? 0 : scroller.scrollTop) +
+            offsetTop(field, offset) -
+            24;
+        scroller.scrollTo({ top: Math.max(0, top), behavior: smooth() });
+    }, [jumpTo]);
     return (
         <textarea
+            ref={ref}
             aria-label={label}
             value={value}
             placeholder={placeholder}
@@ -152,6 +209,81 @@ function CodeInput({
             onChange={(event) => onChange(event.target.value)}
             className="block h-full min-h-40 w-full resize-none bg-transparent font-mono text-xs leading-[1.75] text-foreground outline-none placeholder:text-muted-foreground"
         />
+    );
+}
+
+function forwardContextMenu(frame: HTMLIFrameElement) {
+    frame.contentDocument?.addEventListener('contextmenu', (event) => {
+        if (event.shiftKey) return;
+        event.preventDefault();
+        const box = frame.getBoundingClientRect();
+        frame.dispatchEvent(
+            new MouseEvent('contextmenu', {
+                bubbles: true,
+                cancelable: true,
+                button: 2,
+                clientX: box.left + event.clientX,
+                clientY: box.top + event.clientY,
+            }),
+        );
+    });
+}
+
+function DocumentFrame({
+    title,
+    html,
+    jumpTo,
+}: {
+    title: string;
+    html: string;
+    jumpTo?: { title: string; occurrence: number; at: number };
+}) {
+    const ref = useRef<HTMLIFrameElement>(null);
+    useEffect(() => {
+        const page = ref.current?.contentDocument;
+        if (!page || !jumpTo) return;
+        const found = [...page.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(
+            (heading) => heading.textContent?.trim() === jumpTo.title,
+        )[jumpTo.occurrence];
+        found?.scrollIntoView({ block: 'start', behavior: smooth() });
+    }, [jumpTo]);
+    return (
+        <iframe
+            ref={ref}
+            title={title}
+            srcDoc={html}
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            referrerPolicy="no-referrer"
+            onLoad={(event) => forwardContextMenu(event.currentTarget)}
+            className="block size-full min-h-40 flex-1 border-0 bg-card"
+        />
+    );
+}
+
+function PdfFrame({ title, pdf }: { title: string; pdf: Blob }) {
+    const attach = useCallback(
+        (node: HTMLIFrameElement | null) => {
+            if (!node) return;
+            const url = URL.createObjectURL(pdf);
+            node.src = url;
+            return () => URL.revokeObjectURL(url);
+        },
+        [pdf],
+    );
+    return (
+        <iframe
+            ref={attach}
+            title={title}
+            className="block size-full min-h-40 flex-1 border-0 bg-card"
+        />
+    );
+}
+
+function PaneStack({ children }: Children) {
+    return (
+        <div className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1 [&>*+*]:border-t [&>*+*]:border-border">
+            {children}
+        </div>
     );
 }
 
@@ -406,6 +538,8 @@ function CopyButton({ label = 'Copy', text }: { label?: string; text?: string })
 
 export {
     CodeInput,
+    DocumentFrame,
+    PdfFrame,
     CopyButton,
     Dock,
     CodeBlock,
@@ -417,6 +551,7 @@ export {
     MatchList,
     Pane,
     PaneRow,
+    PaneStack,
     PaneToolbar,
     PatternField,
     PhoneTabs,

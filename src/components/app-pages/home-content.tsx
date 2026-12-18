@@ -7,15 +7,16 @@ import { largeScreenFor } from '@/components/app-pages/home-data';
 import { DropOverlay } from '@/components/ui/drop-overlay';
 import { HomeColumn, LauncherBody } from '@/components/ui/launcher';
 import { useFileDrop } from '@/hooks/use-file-drop';
-import { dropQuery } from '@/lib/drop-query';
 import { useCallback, useRef, useState } from 'react';
 import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
 
 export function HomeContent({ state, size }: { state: string; size: WorkspaceSize }) {
     const [query, setQuery] = useState('');
+    const [held, setHeld] = useState<File | null>(null);
     const input = useRef<HTMLInputElement>(null);
     const dropFile = useCallback((file: File) => {
-        setQuery(dropQuery(file.name, file.type));
+        setHeld(file);
+        setQuery('');
         input.current?.focus();
     }, []);
     const dragging = useFileDrop(dropFile);
@@ -36,6 +37,11 @@ export function HomeContent({ state, size }: { state: string; size: WorkspaceSiz
                         onQuery={setQuery}
                         inputRef={input}
                         onFile={dropFile}
+                        held={held}
+                        onClear={() => {
+                            setHeld(null);
+                            input.current?.focus();
+                        }}
                     />
                     <HomeRecentSection phone={phone} large={large} first={first} />
                     <HomeToolkitSection size={size} large={large} first={first} />

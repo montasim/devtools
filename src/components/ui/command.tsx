@@ -22,10 +22,12 @@ function CommandInput({
     className,
     hint,
     action,
+    voice,
     ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & {
     hint?: string;
     action?: { icon: IconSvgElement; label: string; active?: boolean; onClick: () => void };
+    voice?: React.ReactNode;
 }) {
     return (
         <div className="flex h-11 items-center gap-2.5 border-b border-border px-1 text-lg">
@@ -51,6 +53,7 @@ function CommandInput({
                     <HugeiconsIcon icon={action.icon} className="size-[17px]" />
                 </Button>
             ) : null}
+            {voice}
             {hint ? <Kbd>{hint}</Kbd> : null}
         </div>
     );

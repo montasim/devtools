@@ -38,6 +38,7 @@ import {
     KeepParagraph,
     KeepRouteLink,
     KeepStats,
+    KeepSkeleton,
     KeepText,
     KeepTileIcon,
     KeepCode,
@@ -45,6 +46,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toolIdFor } from '@/lib/app-routes';
 import { goneText, sharedContent } from '@/lib/shared-view';
+import { useSharedResult } from '@/hooks/use-shared-result';
 import { fileNameFor } from '@/lib/shown-result';
 import { unlockShare, type SharedView } from '@/server/share.functions';
 import { useToolValuesStore } from '@/stores/tool-values';
@@ -118,7 +120,9 @@ function copyText(text: string) {
 export default function SharedPage({ state, link: given }: { state: string; link?: SharedView }) {
     const navigate = useNavigate();
     const [link, setLink] = useState(given);
-    const real = link?.status === 'open' ? sharedContent(link) : undefined;
+    const shownResult = useSharedResult(link?.status === 'open' ? link : undefined);
+    const real = link?.status === 'open' ? sharedContent(link, shownResult ?? '') : undefined;
+    const working = link?.status === 'open' && shownResult === undefined;
     const gone =
         link && link.status !== 'open' && link.status !== 'locked'
             ? goneText(link.status)
@@ -540,7 +544,11 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     {shownView === 'input' ? null : (
                                         <KeepCard kind="pane">
                                             <KeepText kind="label">Result</KeepText>
-                                            <CodeBlock lines={real?.result ?? RESULT} />
+                                            {working ? (
+                                                <KeepSkeleton width="60%" height={14} />
+                                            ) : (
+                                                <CodeBlock lines={real?.result ?? RESULT} />
+                                            )}
                                         </KeepCard>
                                     )}
                                     {shownView === 'result' ? null : (

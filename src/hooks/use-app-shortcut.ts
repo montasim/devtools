@@ -68,4 +68,4 @@ console.assert(
     DEFAULTS['Next / previous task']?.[1]?.join('') === 'Alt↑',
     'a second binding after a slash keeps the first one’s modifiers',
 );
-console.assert(Object.keys(DEFAULTS).length === 14, 'every listed shortcut has a binding');
+console.assert(Object.keys(DEFAULTS).length === 15, 'every listed shortcut has a binding');

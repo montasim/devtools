@@ -85,8 +85,8 @@ function Sidebar({ label, mode, children }: { label: string; mode: SidebarMode }
 const sidebarHeaderVariants = cva('flex flex-none items-center', {
     variants: {
         mode: {
-            open: 'h-12 gap-2 pr-2 pl-3',
-            drawer: 'h-12 gap-2 pr-2 pl-3',
+            open: 'h-12 gap-2 border-b border-transparent pr-2 pl-3 [body:has([data-slot=task-bar])_&]:border-border',
+            drawer: 'h-12 gap-2 border-b border-transparent pr-2 pl-3 [body:has([data-slot=task-bar])_&]:border-border',
             rail: 'flex-col gap-1.5 pt-2.5 pb-1.5',
         },
     },
@@ -94,6 +94,10 @@ const sidebarHeaderVariants = cva('flex flex-none items-center', {
 
 function SidebarHeader({ mode, children }: { mode: SidebarMode } & Children) {
     return <div className={cn(sidebarHeaderVariants({ mode }))}>{children}</div>;
+}
+
+function SidebarSearchRow({ children }: Children) {
+    return <div className="mb-[3px] flex h-[34px] flex-none items-center px-2">{children}</div>;
 }
 
 function SidebarBody({ scroll = true, children }: { scroll?: boolean } & Children) {
@@ -260,9 +264,13 @@ function SidebarGroupHeading({
     );
 }
 
-const sidebarFooterVariants = cva('flex flex-none gap-1 border-t border-border p-2', {
+const sidebarFooterVariants = cva('flex flex-none gap-1 border-t border-border', {
     variants: {
-        mode: { open: 'items-center', drawer: 'items-center', rail: 'flex-col items-center' },
+        mode: {
+            open: 'h-[33px] items-center px-2',
+            drawer: 'h-[33px] items-center px-2',
+            rail: 'flex-col items-center p-2',
+        },
     },
 });
 
@@ -275,7 +283,7 @@ const searchTriggerVariants = cva(
     {
         variants: {
             placement: {
-                sidebar: 'mb-1.5 w-full flex-none',
+                sidebar: 'h-7 w-full flex-none',
                 bar: 'ml-auto max-w-[420px] min-w-0 flex-1',
             },
         },
@@ -367,6 +375,7 @@ export {
     SidebarBody,
     SidebarDivider,
     SidebarFooter,
+    SidebarSearchRow,
     SidebarGroupHeading,
     SidebarHeader,
     SidebarItem,

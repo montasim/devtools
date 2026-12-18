@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import { ImageTransformPage } from '@/components/page-types/image-transform';
+import { LIVE_TEXT_PAGES, LiveTextPage } from '@/components/page-types/live-text-page';
 import { DataXformCode } from '@/components/page-types/data-xform-code';
 import { DataXformStatus } from '@/components/page-types/data-xform-status';
 import { DataXformTitle } from '@/components/page-types/data-xform-title';
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { convert } from '@/lib/data-convert';
 import { jwtJson } from '@/lib/output-views';
@@ -36,7 +38,10 @@ const STATES: ToolStates = {
     empty: (
         <PaneRow>
             <Placeholder>Paste a token, or drop a file containing one</Placeholder>
-            <Placeholder tone="muted">The decoded header and payload will appear here</Placeholder>
+            <ResultEmpty
+                title="The decoded header and payload will appear here"
+                hint="Paste a token, or drop a file containing one"
+            />
         </PaneRow>
     ),
     work: {
@@ -120,6 +125,9 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
     const [view, setView] = useState('tree');
     const imageMode = identity ? IMAGE_MODES[identity.id] : undefined;
     if (imageMode) return <ImageTransformPage title={title} state={state} mode={imageMode} />;
+    const liveText = identity ? LIVE_TEXT_PAGES[identity.id] : undefined;
+    if (liveText)
+        return <LiveTextPage setup={liveText} title={title} tasks={tasks} state={state} />;
     const data = identity
         ? (DATA_XFORM_TOOLS[identity.id] ?? DEV_XFORM_TOOLS[identity.id])
         : undefined;
@@ -141,7 +149,10 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
               empty: (
                   <PaneRow>
                       <Placeholder>Paste {data.input}, or drop a file</Placeholder>
-                      <Placeholder tone="muted">The {data.output} will appear here</Placeholder>
+                      <ResultEmpty
+                          title={`The ${data.output} will appear here`}
+                          hint={`Paste ${data.input}, or drop a file`}
+                      />
                   </PaneRow>
               ),
               work: {
@@ -188,7 +199,10 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
             />
         )
     ) : (
-        <Placeholder tone="muted">The result will appear here</Placeholder>
+        <ResultEmpty
+            title="The result will appear here"
+            hint={`Paste ${inputTitle}, or drop a file`}
+        />
     );
     return (
         <ToolWorkspace

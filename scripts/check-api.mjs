@@ -20,6 +20,19 @@ const docs = JSON.parse(
     await readFile(new URL('../src/data/api-docs.json', import.meta.url), 'utf8'),
 );
 
+const sameAnswer = async (tool, output, expected, options) => {
+    if (!tool.varies) return assert.deepEqual(output, expected);
+    assert.equal(typeof output, typeof expected, 'a varying answer keeps its type');
+    const reader = tool.id === 'encrypt-text' ? TOOLS['decrypt-text'] : undefined;
+    if (reader) {
+        const back = await runApi(reader, {
+            input: output,
+            options: { password: options.password, key: options.key },
+        });
+        assert.equal(back.status, 200, 'what encrypt writes, decrypt reads');
+    }
+};
+
 let checks = 0;
 const check = async (name, run) => {
     await run();
@@ -35,14 +48,21 @@ for (const tool of Object.values(TOOLS)) {
         await check(`${where} example ${JSON.stringify(example.options)}`, async () => {
             const answer = await runApi(tool, { input: example.input, options: example.options });
             assert.equal(answer.status, 200);
-            assert.deepEqual(answer.body, { output: example.result });
+            await sameAnswer(tool, answer.body.output, example.result, example.options);
         });
     }
     const documented = docs.api[group]?.find((endpoint) => endpoint.slug === slug);
     await check(`${where} documented example`, async () => {
         assert.ok(documented, `${where} is documented in api-docs.json`);
-        const answer = await runApi(tool, JSON.parse(documented.body));
-        assert.deepEqual(answer.body, JSON.parse(documented.res));
+        const body = JSON.parse(documented.body);
+        const answer = await runApi(tool, body);
+        assert.equal(answer.status, 200);
+        await sameAnswer(
+            tool,
+            answer.body.output,
+            JSON.parse(documented.res).output,
+            body.options ?? {},
+        );
     });
     await check(`${where} refuses a body that isn't an object`, async () => {
         assert.equal((await runApi(tool, 'text')).body.error.code, 'bad_request');
@@ -50,7 +70,7 @@ for (const tool of Object.values(TOOLS)) {
     await check(`${where} refuses unknown option values`, async () => {
         const answer = await runApi(tool, {
             input: 'x',
-            options: { [Object.keys(tool.options.shape)[0]]: 'not-a-choice' },
+            options: { [Object.keys(tool.options.shape)[0] ?? 'unknown']: { not: 'a setting' } },
         });
         assert.equal(answer.body.error.code, 'bad_options');
     });
@@ -76,11 +96,19 @@ for (const listed of aiTools()) {
         await check(`${listed.name} runs when the AI calls example ${index + 1}`, async () => {
             const answer = await callTool(listed.name, listed.examples[index], idleContext());
             assert.equal(answer.kind, 'done');
-            assert.equal(answer.output, example.result);
+            await sameAnswer(tool, answer.output, example.result, example.options);
             assert.ok(answer.summary.length > 0, 'the AI gets a summary to show');
         });
     await check(`${listed.name} refuses wrong AI arguments`, async () => {
-        assert.equal((await callTool(listed.name, { input: 1 }, idleContext())).kind, 'error');
+        const wrong =
+            tool.input === 'none'
+                ? {
+                      options: {
+                          [Object.keys(tool.options.shape)[0] ?? 'unknown']: { not: 'a setting' },
+                      },
+                  }
+                : { input: 1 };
+        assert.equal((await callTool(listed.name, wrong, idleContext())).kind, 'error');
     });
 }
 

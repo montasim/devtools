@@ -4,8 +4,18 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 @import './art.css';
+@import './icon-motion.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@keyframes voice-ring {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in oklch, var(--destructive) 45%, transparent);
+    }
+    100% {
+        box-shadow: 0 0 0 9px transparent;
+    }
+}
 
 @keyframes work-sheen {
     from {
@@ -68,6 +78,7 @@
 
 @theme inline {
     --animate-work-sheen: work-sheen 1.6s linear infinite;
+    --animate-voice-ring: voice-ring 1.6s ease-out infinite;
     --animate-logo-blink: logo-blink 1s step-end infinite;
     --animate-logo-shimmer: logo-shimmer 3s ease-in-out infinite;
     --font-sans: 'Inter Variable', system-ui, sans-serif;

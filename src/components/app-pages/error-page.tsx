@@ -35,7 +35,7 @@ import {
     UpdateNotice,
 } from '@/components/ui/misc-pages';
 import { BarSpacer, FileChip, TaskBar, TaskTitle } from '@/components/ui/workspace';
-import { findTool, groupIcon, searchTools, type ToolHit } from '@/lib/catalog';
+import { findTool, groupIcon, matchTools, type ToolHit } from '@/lib/catalog';
 
 type Suggestion = { id: string; icon: IconSvgElement; title: string; detail: string };
 
@@ -116,7 +116,7 @@ function suggestionsFor(path: string) {
     const hits = new Map<string, ToolHit>();
     for (const word of addressWords(path))
         for (const variant of [word, ...swaps(word)])
-            for (const hit of searchTools(variant, 3)) hits.set(hit.tool.id, hit);
+            for (const hit of matchTools(variant, 3)) hits.set(hit.tool.id, hit);
     const found = [...hits.values()].slice(0, 3).map(row);
     if (found.length > 0) return { label: 'Did you mean', rows: found };
     const popular = POPULAR.map((id) => findTool(id)).filter((hit) => hit !== undefined);

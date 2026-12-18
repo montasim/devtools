@@ -1,0 +1,373 @@
+{
+    "text-cleaner": [
+        "clean",
+        "tidy",
+        "clean up"
+    ],
+    "text-analyzer": [
+        "analyze",
+        "analyse",
+        "statistics",
+        "stats",
+        "readability"
+    ],
+    "group-lines-by-meaning": [
+        "topic",
+        "cluster",
+        "group by topic",
+        "categorize"
+    ],
+    "find-similar-lines": [
+        "similar",
+        "same meaning",
+        "mean the same",
+        "near duplicate"
+    ],
+    "key-phrase-extractor": [
+        "key phrase",
+        "keyword",
+        "main topic",
+        "key point"
+    ],
+    "translator": [
+        "translate",
+        "translation",
+        "in another language"
+    ],
+    "word-counter": [
+        "how many word",
+        "count word",
+        "word count",
+        "number of word"
+    ],
+    "character-counter": [
+        "how many character",
+        "count character",
+        "character count",
+        "how many letter",
+        "length"
+    ],
+    "reading-time": [
+        "how long to read",
+        "how long does this take",
+        "reading time",
+        "read time"
+    ],
+    "remove-duplicate-lines": [
+        "dedupe",
+        "deduplicate",
+        "unique line",
+        "duplicate line"
+    ],
+    "sort-lines": [
+        "alphabetical",
+        "alphabetically",
+        "sort",
+        "order line"
+    ],
+    "reverse-lines": [
+        "reverse the order",
+        "flip line",
+        "upside down"
+    ],
+    "remove-empty-lines": [
+        "blank line",
+        "empty line",
+        "delete blank"
+    ],
+    "extract-urls": [
+        "link",
+        "url",
+        "web address",
+        "pull out link",
+        "website"
+    ],
+    "extract-emails": [
+        "email address",
+        "e-mail"
+    ],
+    "extract-hashtags": [
+        "hashtag",
+        "tag"
+    ],
+    "extract-mentions": [
+        "mention",
+        "username",
+        "handle"
+    ],
+    "case-converter": [
+        "change the case",
+        "case",
+        "capitalization"
+    ],
+    "camel-case": [
+        "camelcase",
+        "camel"
+    ],
+    "pascal-case": [
+        "pascalcase",
+        "pascal"
+    ],
+    "snake-case": [
+        "snake case",
+        "snake",
+        "underscore"
+    ],
+    "kebab-case": [
+        "kebab case",
+        "kebab",
+        "dash case"
+    ],
+    "slug-generator": [
+        "slug",
+        "url slug",
+        "permalink"
+    ],
+    "line-numbers": [
+        "add line number",
+        "number the line",
+        "line number"
+    ],
+    "whitespace-visualizer": [
+        "hidden space",
+        "invisible",
+        "tab",
+        "show whitespace"
+    ],
+    "markdown-link-extractor": [
+        "link from markdown",
+        "link in markdown",
+        "link in this markdown",
+        "markdown link"
+    ],
+    "duplicate-word-finder": [
+        "repeated word",
+        "duplicate word",
+        "double word"
+    ],
+    "repeated-phrase-finder": [
+        "repeated phrase",
+        "phrase repeat",
+        "which phrase"
+    ],
+    "shuffle-lines": [
+        "shuffle",
+        "random order",
+        "randomize",
+        "randomise"
+    ],
+    "trim-whitespace": [
+        "trim",
+        "leading space",
+        "trailing space",
+        "start and end"
+    ],
+    "remove-extra-spaces": [
+        "double space",
+        "extra space",
+        "multiple space"
+    ],
+    "strip-html-tags": [
+        "html tag",
+        "remove html",
+        "strip html",
+        "plain text from html"
+    ],
+    "smart-quotes-to-straight": [
+        "curly quote",
+        "smart quote",
+        "straight quote"
+    ],
+    "extract-numbers": [
+        "all the number",
+        "every number",
+        "get number",
+        "pull number"
+    ],
+    "extract-phone-numbers": [
+        "phone number",
+        "telephone"
+    ],
+    "constant-case": [
+        "constant case",
+        "screaming snake"
+    ],
+    "dot-case": [
+        "dot case"
+    ],
+    "path-case": [
+        "path case"
+    ],
+    "lowercase": [
+        "lower case",
+        "small letter",
+        "lowercase"
+    ],
+    "uppercase": [
+        "all cap",
+        "caps",
+        "upper case",
+        "capital letter",
+        "shout"
+    ],
+    "title-case": [
+        "like a title",
+        "title",
+        "capitalize each word",
+        "headline"
+    ],
+    "sentence-case": [
+        "sentence case"
+    ],
+    "sentence-counter": [
+        "how many sentence",
+        "count sentence",
+        "number of sentence"
+    ],
+    "paragraph-counter": [
+        "how many paragraph",
+        "count paragraph",
+        "number of paragraph"
+    ],
+    "line-counter": [
+        "how many line",
+        "count line",
+        "number of line"
+    ],
+    "fancy-text-generator": [
+        "fancy",
+        "instagram",
+        "stylish",
+        "bold font",
+        "cool font"
+    ],
+    "fancy-text-to-plain-text": [
+        "fancy font back",
+        "normal text",
+        "unstyle",
+        "back to normal"
+    ],
+    "text-redactor": [
+        "hide",
+        "redact",
+        "mask",
+        "censor",
+        "anonymize",
+        "anonymise",
+        "black out",
+        "hide email",
+        "hide phone"
+    ],
+    "leet-text": [
+        "leetspeak",
+        "leet",
+        "1337",
+        "hacker text"
+    ],
+    "text-art": [
+        "ascii letter",
+        "big letter",
+        "banner",
+        "figlet",
+        "block letter",
+        "ascii art"
+    ],
+    "token-counter": [
+        "token",
+        "chatgpt",
+        "gpt",
+        "llm",
+        "context window"
+    ],
+    "markdown-editor": [
+        "edit markdown",
+        "write markdown",
+        "preview markdown"
+    ],
+    "latex-editor": [
+        "latex",
+        "tex",
+        "compile"
+    ],
+    "markdown-to-html": [
+        "markdown to html"
+    ],
+    "html-to-markdown": [
+        "html to markdown"
+    ],
+    "markdown-toc-generator": [
+        "table of content",
+        "toc",
+        "contents"
+    ],
+    "markdown-formatter": [
+        "format markdown",
+        "prettify markdown",
+        "tidy markdown"
+    ],
+    "text-to-pdf": [
+        "text as a pdf",
+        "text to pdf",
+        "save as pdf"
+    ],
+    "markdown-to-pdf": [
+        "markdown to pdf",
+        "markdown as pdf"
+    ],
+    "markdown-to-word": [
+        "word document",
+        "docx",
+        "markdown to word"
+    ],
+    "image-to-ascii-art": [
+        "image into ascii",
+        "picture into ascii",
+        "photo into ascii"
+    ],
+    "unicode-inspector": [
+        "unicode",
+        "code point",
+        "which character"
+    ],
+    "encrypt-text": [
+        "encrypt",
+        "password protect",
+        "secret message"
+    ],
+    "decrypt-text": [
+        "decrypt",
+        "unlock"
+    ],
+    "text-diff": [
+        "compare",
+        "difference",
+        "diff"
+    ],
+    "markdown-diff": [
+        "diff markdown",
+        "compare markdown",
+        "markdown file"
+    ],
+    "lorem-ipsum": [
+        "placeholder",
+        "dummy text",
+        "filler text",
+        "lorem"
+    ],
+    "find-and-replace": [
+        "replace",
+        "find and replace",
+        "substitute",
+        "swap word"
+    ],
+    "pdf-to-text": [
+        "text out of my pdf",
+        "text from pdf",
+        "pdf to text"
+    ],
+    "emoji": [
+        "emoji",
+        "emoticon",
+        "smiley"
+    ]
+}

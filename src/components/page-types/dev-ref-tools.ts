@@ -249,7 +249,7 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
     },
     emoji: {
         noun: 'emoji',
-        total: 1872,
+        total: 1914,
         rows: [
             ['😀', 'Grinning face', 'U+1F600 · Smileys & Emotion'],
             ['😂', 'Face with tears of joy', 'U+1F602 · Smileys & Emotion'],

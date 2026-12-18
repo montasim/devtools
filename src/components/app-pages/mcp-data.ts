@@ -9,7 +9,7 @@ import type { IconSvgElement } from '@hugeicons/react';
 
 import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { type McpGroup, MCP_GROUPS } from '@/components/app-pages/mcp-tools';
-import { groupIcon, searchTools } from '@/lib/catalog';
+import { groupIcon, matchTools } from '@/lib/catalog';
 import { ART_HUES } from '@/lib/tool-art';
 
 export const MCP_URL = 'https://devtoolsn.vercel.app/api/mcp';
@@ -101,7 +101,7 @@ const hashHue = (name: string) =>
 
 const lookFor = ([name, tools]: McpGroup) => {
     const hit = [name, ...tools.slice(0, 3).map((tool) => tool[1]), ...name.split(' ')]
-        .map((words) => searchTools(words, 1)[0])
+        .map((words) => matchTools(words, 1)[0])
         .find(Boolean);
     return hit
         ? { hue: GROUP_HUES[hit.group.id] ?? hashHue(name), icon: groupIcon(hit.group.id) }

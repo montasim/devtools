@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { idleContext, optionsOf, ToolError } from '@/tools/define';
+import {
+    allowModels,
+    consentText,
+    missingModels,
+    type ModelFallback,
+    type ModelNeed,
+} from '@/lib/model-consent';
+import { modelsChanged } from '@/lib/model-storage';
+import { isSecretField } from '@/lib/tool-settings';
+import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useSettingsStore } from '@/stores/settings';
+import { useToolValuesStore } from '@/stores/tool-values';
+import { idleContext, optionsOf, ToolError, type ToolAction } from '@/tools/define';
 import type { AnyTool } from '@/tools/index';
 import { runInWorker } from '@/tools/worker-pool';
 
@@ -13,22 +25,58 @@ export type ToolRun = {
     options: Record<string, unknown>;
     result?: unknown;
     summary: string[];
-    error?: { title: string; detail: string };
+    error?: {
+        title: string;
+        detail: string;
+        action?: ToolAction;
+        consent?: { needs: ModelNeed[]; fallback?: ModelFallback };
+    };
     progress?: { done: number; total: number };
+    stage?: string;
+    retry: () => void;
 };
 
-type Settled = Pick<ToolRun, 'result' | 'error' | 'progress'> & { key: string; done: boolean };
+type Settled = Pick<ToolRun, 'result' | 'error' | 'progress' | 'stage'> & {
+    key: string;
+    done: boolean;
+};
 
 const isEmpty = (input: unknown) =>
     input === undefined || input === null || (typeof input === 'string' && !input.trim());
 
 export const problemOf = (error: unknown) =>
     error instanceof ToolError
-        ? { title: error.message, detail: error.detail }
+        ? {
+              title: error.message,
+              detail: error.detail,
+              ...(error.action ? { action: error.action } : {}),
+              ...(error instanceof ConsentNeeded ? { consent: error.consent } : {}),
+          }
         : {
               title: 'This didn’t work',
               detail: error instanceof Error ? error.message : 'Try again or change the input.',
           };
+
+const PLAIN_INPUTS = new Set(['none', 'text', 'json']);
+
+export function fingerprintOf(value: unknown) {
+    const text = JSON.stringify(value) ?? '';
+    let a = 0xdeadbeef;
+    let b = 0x41c6ce57;
+    for (let index = 0; index < text.length; index++) {
+        const code = text.charCodeAt(index);
+        a = Math.imul(a ^ code, 2654435761);
+        b = Math.imul(b ^ code, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return `${(b >>> 0).toString(36)}${(a >>> 0).toString(36)}:${text.length}`;
+}
+
+const holdsSecret = (values: Record<string, unknown>) =>
+    Object.entries(values).some(
+        ([key, value]) => value !== '' && isSecretField({ key, l: key, k: '' }),
+    );
 
 function runOnPage(tool: AnyTool, input: unknown, options: Record<string, unknown>) {
     try {
@@ -44,39 +92,93 @@ export function useToolRun(
     input: unknown,
     values: Record<string, unknown>,
 ): ToolRun {
+    const valuesKey = JSON.stringify(values);
     const options = useMemo(
-        () => (tool ? (optionsOf(tool.options, values) as Record<string, unknown>) : {}),
-        [tool, values],
+        () =>
+            tool
+                ? (optionsOf(
+                      tool.options,
+                      JSON.parse(valuesKey) as Record<string, unknown>,
+                  ) as Record<string, unknown>)
+                : {},
+        [tool, valuesKey],
     );
-    const key = useMemo(() => JSON.stringify([tool?.id, input, options]), [tool, input, options]);
-    const skip = !tool || isEmpty(input);
+    const [attempt, setAttempt] = useState(0);
+    const key = useMemo(
+        () => JSON.stringify([tool?.id, input, options, attempt]),
+        [tool, input, options, attempt],
+    );
+    const skip = !tool || (tool.input !== 'none' && isEmpty(input));
+    const onTool = useToolIdentity() !== null;
+    const remembers =
+        onTool &&
+        !skip &&
+        tool.effects !== 'secret' &&
+        PLAIN_INPUTS.has(tool.input) &&
+        !holdsSecret(options);
+    const fingerprint = useMemo(
+        () => (remembers ? fingerprintOf([tool.id, input, options]) : ''),
+        [remembers, tool, input, options],
+    );
+    const remembered = useToolValuesStore((store) =>
+        fingerprint && tool ? store.results[tool.id] : undefined,
+    );
+    const hit = useMemo<Pick<Settled, 'result' | 'error'> | undefined>(
+        () =>
+            attempt === 0 && fingerprint && remembered?.fingerprint === fingerprint
+                ? { result: remembered.result }
+                : undefined,
+        [attempt, fingerprint, remembered],
+    );
     const onPage = useMemo(
-        () => (!skip && tool.runsIn === 'page' ? runOnPage(tool, input, options) : undefined),
-        [skip, tool, input, options],
+        () =>
+            !skip && !hit && tool.runsIn === 'page' ? runOnPage(tool, input, options) : undefined,
+        [skip, hit, tool, input, options],
     );
     const [settled, setSettled] = useState<Settled>({ key: '', done: false });
     useEffect(() => {
-        if (skip || onPage) return;
+        if (skip || hit || onPage) return;
         const controller = new AbortController();
         const context = {
             signal: controller.signal,
             progress: (done: number, total: number) =>
-                setSettled({ key, done: false, progress: { done, total } }),
+                setSettled((last) => ({
+                    key,
+                    done: false,
+                    stage: last.key === key ? last.stage : undefined,
+                    progress: { done, total },
+                })),
+            stage: (label: string) => setSettled({ key, done: false, stage: label }),
         };
-        const work =
-            tool.runsIn === 'page'
-                ? Promise.resolve(tool.run(input, options, context))
-                : runInWorker(tool.id, input, options, context);
+        const start = () =>
+            tool.runsIn === 'worker'
+                ? runInWorker(tool.id, input, options, context)
+                : Promise.resolve(tool.run(input, options, context));
+        const work = (
+            tool.models && askFirst()
+                ? Promise.resolve(tool.models(options)).then(missingModels)
+                : Promise.resolve([])
+        ).then((missing) => (missing.length ? consentFor(missing, tool) : start()));
         work.then(
-            (result) => setSettled({ key, done: true, result }),
+            (result) => {
+                if (controller.signal.aborted) return;
+                if (tool.models) modelsChanged();
+                setSettled({ key, done: true, result });
+            },
             (error: unknown) => {
                 if (!controller.signal.aborted)
                     setSettled({ key, done: true, error: problemOf(error) });
             },
         );
         return () => controller.abort();
-    }, [skip, onPage, tool, input, options, key]);
-    const now = onPage ?? (settled.key === key ? settled : undefined);
+    }, [skip, hit, onPage, tool, input, options, key]);
+    const fresh = onPage ?? (settled.key === key && settled.done ? settled : undefined);
+    const freshResult = fresh?.result;
+    useEffect(() => {
+        if (fingerprint && tool && freshResult !== undefined)
+            useToolValuesStore.getState().remember(tool.id, fingerprint, freshResult);
+    }, [fingerprint, tool, freshResult]);
+    const now = hit ?? onPage ?? (settled.key === key ? settled : undefined);
     const status: ToolRunStatus = skip
         ? 'empty'
         : now?.error
@@ -93,5 +195,57 @@ export function useToolRun(
         summary: status === 'ready' && tool ? tool.summary(now?.result, options, input) : [],
         error: status === 'error' ? now?.error : undefined,
         progress: settled.key === key ? settled.progress : undefined,
+        stage: settled.key === key ? settled.stage : undefined,
+        retry: () => setAttempt((count) => count + 1),
+    };
+}
+
+console.assert(fingerprintOf(['a', 1]) === fingerprintOf(['a', 1]), 'fingerprints are stable');
+console.assert(fingerprintOf(['a', 1]) !== fingerprintOf(['a', 2]), 'fingerprints follow settings');
+console.assert(
+    holdsSecret({ password: 'x' }) && !holdsSecret({ password: '' }),
+    'typed passwords are never remembered',
+);
+
+const ASK_KEY = 'AI models: Ask before every download';
+
+const askFirst = () => useSettingsStore.getState().changes[ASK_KEY] !== false;
+
+class ConsentNeeded extends ToolError {
+    readonly consent: { needs: ModelNeed[]; fallback?: ModelFallback };
+
+    constructor(needs: ModelNeed[], fallback?: ModelFallback) {
+        const text = consentText(needs);
+        super(text.title, text.detail, {
+            label: 'Download',
+            ask: true,
+            run: () => allowModels(needs.map((need) => need.id)),
+        });
+        this.consent = { needs, ...(fallback ? { fallback } : {}) };
+    }
+}
+
+const consentFor = (needs: ModelNeed[], tool: AnyTool): Promise<never> =>
+    Promise.reject(new ConsentNeeded(needs, tool.modelFallback));
+
+export function runMessage(
+    run: ToolRun,
+    fallback = { title: 'This didn’t work', detail: 'Check the input and settings.' },
+) {
+    const error = run.error ?? fallback;
+    const action = run.error?.action;
+    return {
+        title: error.title,
+        detail: error.detail,
+        ...(action
+            ? {
+                  ...(action.ask ? { tone: 'info' as const } : {}),
+                  action: action.label,
+                  onAction: () => {
+                      action.run();
+                      run.retry();
+                  },
+              }
+            : {}),
     };
 }

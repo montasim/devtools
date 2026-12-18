@@ -28,6 +28,7 @@ const GROUPS: [string, [string, string][]][] = [
             ['Save to Library', '⌘ S'],
             ['Import a file or URL', '⌘ O'],
             ['Next / previous task', 'Alt ↓ / ↑'],
+            ['Show or hide the side panel', ']'],
             ['Open the guide', 'H'],
             ['Download', 'D'],
             ['Copy a share link', 'L'],

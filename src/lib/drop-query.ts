@@ -54,3 +54,21 @@ console.assert(dropQuery('Photo.JPEG', 'image/jpeg') === 'jpg', 'extensions map 
 console.assert(dropQuery('IMG_1.heic', 'image/heic') === 'image', 'unknown images fall back');
 console.assert(dropQuery('clip.mov', 'video/quicktime') === 'video', 'video by type');
 console.assert(dropQuery('README', '') === 'file', 'unknown files still search');
+
+const SAME_FORMAT: Record<string, string> = { jpeg: 'jpg', images: 'image' };
+
+export function opensFile(toolName: string, kind: string) {
+    const from = /^(\S+) to /i.exec(toolName)?.[1].toLowerCase();
+    if (!from) return true;
+    const format = SAME_FORMAT[from] ?? from;
+    return format === kind || format === 'image' || format === 'file';
+}
+
+console.assert(
+    opensFile('PNG to JPG', 'png') &&
+        !opensFile('GIF to PNG', 'png') &&
+        !opensFile('JPEG to PNG', 'png') &&
+        opensFile('Image resizer', 'png') &&
+        opensFile('Image to ASCII art', 'png'),
+    'a dropped file is offered only to tools that start from it',
+);

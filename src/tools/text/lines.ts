@@ -1,0 +1,208 @@
+import { z } from 'zod';
+
+import {
+    CLEAN_STEP_IDS,
+    CLEAN_STEPS,
+    cleanLines,
+    showWhitespace,
+    singleSpaces,
+    straightQuotes,
+    stripTags,
+    whitespaceCounts,
+} from '@/lib/text-lines';
+import { countOf, shuffleLines, sortLines } from '@/lib/text-tools';
+import { lineTool } from '@/tools/text/line-tool';
+
+const changed = (input: string[], result: string[]) =>
+    input.filter((line, index) => line !== result[index]).length;
+
+export const textCleaner = lineTool({
+    id: 'text-cleaner',
+    api: ['text', 'clean'],
+    description:
+        'Tidy text with the steps you choose, always run in this order: trim each line, single spaces, drop empty lines, drop duplicates, drop line numbers, strip HTML tags, straight quotes, sort A → Z.',
+    options: z.object({
+        steps: z
+            .array(z.enum(CLEAN_STEP_IDS))
+            .default(['trim-lines', 'spaces', 'empty'])
+            .describe(`The steps to apply: ${CLEAN_STEP_IDS.join(', ')}`),
+    }),
+    lines: (lines, options) => cleanLines(lines, options.steps),
+    summary: (result, options, input) =>
+        `${countOf(input.length, 'line')} → ${result.length} · ${options.steps.map((step) => CLEAN_STEPS[step].toLowerCase()).join(', ') || 'no steps'}`,
+    examples: [
+        {
+            input: '  1. banana  \n\n2. apple\n3.   banana',
+            options: { steps: ['trim-lines', 'spaces', 'empty', 'numbers', 'duplicates', 'sort'] },
+            result: 'apple\nbanana',
+        },
+        { input: 'pear  \n\n  fig', result: 'pear\nfig' },
+    ],
+});
+
+export const removeDuplicateLines = lineTool({
+    id: 'remove-duplicate-lines',
+    api: ['text', 'duplicate-lines'],
+    description: 'Keep the first copy of every line and remove the repeats, keeping the order.',
+    lines: (lines) => [...new Set(lines)],
+    summary: (result, _, input) => `${countOf(input.length - result.length, 'duplicate')} removed`,
+    examples: [{ input: 'red\ngreen\nred\nblue\ngreen', result: 'red\ngreen\nblue' }],
+});
+
+export const sortLinesTool = lineTool({
+    id: 'sort-lines',
+    description:
+        'Sort lines alphabetically, naturally (2 before 10) or by length, A to Z or the other way.',
+    options: z.object({
+        order: z
+            .enum(['alphabetical', 'natural', 'length'])
+            .default('natural')
+            .describe('How lines compare: alphabetical, natural (numbers in order) or length'),
+        descending: z.boolean().default(false).describe('Sort Z to A, or longest first'),
+    }),
+    lines: (lines, options) => sortLines(lines, options.order, options.descending),
+    summary: (result, options) =>
+        `${countOf(result.length, 'line')} · ${options.order} order, ${
+            options.order === 'length'
+                ? options.descending
+                    ? 'longest first'
+                    : 'shortest first'
+                : options.descending
+                  ? 'Z to A'
+                  : 'A to Z'
+        }`,
+    examples: [
+        {
+            input: 'pear\nitem 10\nApple\nfig\nitem 2\nbanana',
+            result: 'Apple\nbanana\nfig\nitem 2\nitem 10\npear',
+        },
+        {
+            input: 'ccc\na\nbb',
+            options: { order: 'length', descending: true },
+            result: 'ccc\nbb\na',
+        },
+    ],
+});
+
+export const reverseLines = lineTool({
+    id: 'reverse-lines',
+    description: 'Flip the order of the lines: the last line comes first.',
+    lines: (lines) => [...lines].reverse(),
+    summary: (result) => `${countOf(result.length, 'line')} reversed`,
+    examples: [{ input: 'first\nsecond\nthird', result: 'third\nsecond\nfirst' }],
+});
+
+export const removeEmptyLines = lineTool({
+    id: 'remove-empty-lines',
+    api: ['text', 'empty-lines'],
+    description: 'Delete empty lines and lines with only spaces or tabs.',
+    lines: (lines) => lines.filter((line) => line.trim()),
+    summary: (result, _, input) => `${countOf(input.length - result.length, 'empty line')} removed`,
+    examples: [{ input: 'Intro\n\n\nBody\n   \nOutro', result: 'Intro\nBody\nOutro' }],
+});
+
+export const shuffleLinesTool = lineTool({
+    id: 'shuffle-lines',
+    description:
+        'Put the lines in a random order. The same seed always gives the same order, so a shuffle can be repeated.',
+    options: z.object({
+        seed: z
+            .number()
+            .int()
+            .min(0)
+            .max(4294967295)
+            .default(0)
+            .describe('Any whole number; the same seed gives the same order'),
+    }),
+    lines: (lines, options) => shuffleLines(lines, options.seed),
+    summary: (result, options) => `${countOf(result.length, 'line')} · seed ${options.seed}`,
+    examples: [
+        { input: 'one\ntwo\nthree\nfour', options: { seed: 7 }, result: 'three\ntwo\nfour\none' },
+    ],
+});
+
+export const trimWhitespace = lineTool({
+    id: 'trim-whitespace',
+    description: 'Remove spaces and tabs at the start and end of every line.',
+    lines: (lines) => lines.map((line) => line.trim()),
+    summary: (result, _, input) => `${countOf(changed(input, result), 'line')} trimmed`,
+    examples: [
+        {
+            input: '   padded left\npadded right   \n  both  ',
+            result: 'padded left\npadded right\nboth',
+        },
+    ],
+});
+
+export const removeExtraSpaces = lineTool({
+    id: 'remove-extra-spaces',
+    api: ['text', 'extra-spaces'],
+    description: 'Collapse runs of spaces and tabs into one space; line breaks stay.',
+    lines: (lines) => lines.map(singleSpaces),
+    summary: (result, _, input) =>
+        `${countOf(input.join('\n').length - result.join('\n').length, 'extra space')} removed`,
+    examples: [{ input: 'too    many   spaces\nhere  too', result: 'too many spaces\nhere too' }],
+});
+
+export const lineNumbers = lineTool({
+    id: 'line-numbers',
+    api: ['text', 'add-line-numbers'],
+    description: 'Put the line number and a dot in front of every line.',
+    lines: (lines) => lines.map((line, index) => `${index + 1}. ${line}`),
+    summary: (result) => `${countOf(result.length, 'line')} numbered`,
+    examples: [{ input: 'alpha\nbeta\ngamma', result: '1. alpha\n2. beta\n3. gamma' }],
+});
+
+export const stripHtmlTags = lineTool({
+    id: 'strip-html-tags',
+    api: ['text', 'strip-tags'],
+    description: 'Remove HTML tags and keep the text inside them.',
+    lines: (lines) => lines.map(stripTags),
+    summary: (_, __, input) =>
+        `${countOf(input.join('\n').match(/<[^>]*>/g)?.length ?? 0, 'tag')} removed`,
+    examples: [
+        {
+            input: '<p>Hello <b>world</b>!</p>\n<a href="/x">Link</a>',
+            result: 'Hello world!\nLink',
+        },
+    ],
+});
+
+export const smartQuotesToStraight = lineTool({
+    id: 'smart-quotes-to-straight',
+    api: ['text', 'straight-quotes'],
+    description: 'Turn curly quotes and apostrophes into straight ones, and … into three dots.',
+    lines: (lines) => lines.map(straightQuotes),
+    summary: (_, __, input) =>
+        `${countOf(input.join('\n').match(/[“”„‘’‚…]/g)?.length ?? 0, 'quote')} straightened`,
+    examples: [
+        {
+            input: '“Smart” quotes and ‘apostrophes’ — it’s done…',
+            result: "\"Smart\" quotes and 'apostrophes' — it's done...",
+        },
+    ],
+});
+
+export const whitespaceVisualizer = lineTool({
+    id: 'whitespace-visualizer',
+    api: ['text', 'whitespace'],
+    description:
+        'Show hidden characters: · for a space, → for a tab, ⍽ for a no-break space, ¶ at each line break, and names for zero-width characters.',
+    lines: (lines) =>
+        lines.map((line, index) => `${showWhitespace(line)}${index < lines.length - 1 ? '¶' : ''}`),
+    summary: (_, __, input) => {
+        const found = whitespaceCounts(input);
+        return [
+            countOf(found.tabs, 'tab'),
+            countOf(found.noBreak, 'no-break space'),
+            countOf(found.trailing, 'trailing space'),
+            ...(found.invisible ? [countOf(found.invisible, 'zero-width character')] : []),
+        ].join(' · ');
+    },
+    examples: [
+        {
+            input: 'name:\tAda  \n  city: Dhaka\nzip:\u00a01207',
+            result: 'name:→Ada··¶\n··city:·Dhaka¶\nzip:⍽1207',
+        },
+    ],
+});

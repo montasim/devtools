@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Add01Icon,
     GridViewIcon,
@@ -29,16 +29,20 @@ import {
     SAMPLE_IMAGE,
     type BatchSource,
 } from '@/lib/batch-look';
-import { chooseImage } from '@/lib/open-image';
+import { chooseImage, readImage } from '@/lib/open-image';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
+import { useStillPreview } from '@/hooks/use-still-preview';
+
+const DROP = {
+    icon: Album01Icon,
+    title: 'Drop images or a folder',
+    detail: 'Up to 100 images, 30 MB each, 160 MB in total.',
+    action: 'Choose images',
+};
 
 const STATES: ToolStates = {
-    drop: {
-        icon: Album01Icon,
-        title: 'Drop images or a folder',
-        detail: 'Up to 100 images, 30 MB each, 160 MB in total.',
-        action: 'Choose images',
-    },
+    drop: DROP,
     work: { title: '', steps: [] },
     error: {
         title: '3 images couldn’t be read',
@@ -95,6 +99,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     const [unreadable, setUnreadable] = useState(false);
     const [view, setView] = useState('grid');
     const identity = useToolIdentity();
+    const still = useStillPreview();
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const kind = batchKind(identity?.id ?? 'batch-resize');
     const plan = batchPlan(kind, own?.f ?? FIELDS, {}, source);
@@ -105,6 +110,20 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
         if (source?.url) URL.revokeObjectURL(source.url);
         setSource(next);
     };
+    const take = (picked: BatchSource | 'unreadable' | undefined) => {
+        if (picked === 'unreadable') setUnreadable(true);
+        else if (picked) {
+            setSource((current) => {
+                if (current?.url) URL.revokeObjectURL(current.url);
+                return picked;
+            });
+            setUnreadable(false);
+        }
+    };
+    useEffect(() => {
+        const handed = identity ? useChosenFiles.getState().take(identity.id) : undefined;
+        if (handed?.[0]) void readImage(handed[0]).then(take);
+    }, [identity]);
     const choose = () =>
         chooseImage().then((picked) => {
             if (picked === 'unreadable') setUnreadable(true);
@@ -122,9 +141,10 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 }
                 keepInspector
                 history={batchHistory(title, plan, own?.f ?? FIELDS)}
-                state={unreadable ? 'error' : state}
+                state={unreadable ? 'error' : source || still ? state : 'empty'}
                 states={{
                     ...STATES,
+                    drop: { ...DROP, onChoose: choose },
                     ...(oneFile
                         ? {
                               ...ONE_FILE,
@@ -137,15 +157,19 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 fields={own ? undefined : FIELDS}
                 title={title}
                 tasks={tasks ?? [{ label: title }]}
-                file={{
-                    name: plan.files,
-                    detail: plan.filesDetail,
-                    icon: Image01Icon,
-                    onRemove: () => replace(undefined),
-                }}
+                file={
+                    source
+                        ? {
+                              name: plan.files,
+                              detail: plan.filesDetail,
+                              icon: Image01Icon,
+                              onRemove: () => replace(undefined),
+                          }
+                        : undefined
+                }
                 canUndo
                 mainAction={{
-                    label: plan.action,
+                    label: source ? plan.action : 'Export',
                     menuLabel: 'Export options',
                     items: single
                         ? [{ label: 'Download' }]

@@ -1,20 +1,10 @@
-import { ClipboardIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
-import { Button } from '@/components/ui/button';
-import {
-    CodeBlock,
-    CodeInput,
-    CodeSurface,
-    CopyButton,
-    Pane,
-    PaneRow,
-    PhoneTabs,
-    Placeholder,
-} from '@/components/ui/code';
+import { CodeBlock, CodeSurface, CopyButton, Pane, PaneRow, PhoneTabs } from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ResultEmpty } from '@/components/ui/result-empty';
+import { TextSource } from '@/components/ui/text-source';
 import { useTextXform } from '@/hooks/use-text-xform';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 
@@ -35,30 +25,32 @@ export function TextXformMain({
 }) {
     const shown = useTextXform(tool, fallback);
     const [side, setSide] = useState(editor ? 'input' : 'result');
-    const inputView = editor ? (
-        <CodeInput
-            label="Input"
-            value={editor.value}
-            placeholder="Paste or type text, one item per line"
-            onChange={editor.onChange}
-        />
-    ) : (
-        <CodeBlock lines={shown.input} />
-    );
     const resultView =
         editor && !editor.value.trim() ? (
-            <Placeholder tone="muted">{editor.waiting}</Placeholder>
+            <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
         ) : (
             <CodeBlock lines={shown.result} />
         );
-    const paste = () => {
-        onPaste();
-        if (editor)
-            void navigator.clipboard
-                .readText()
-                .then(editor.onChange)
-                .catch(() => undefined);
-    };
+    const source = (bare: boolean) =>
+        editor ? (
+            <TextSource
+                bare={bare}
+                value={editor.value}
+                onChange={editor.onChange}
+                pasted={pasted}
+                onPaste={onPaste}
+            />
+        ) : bare ? (
+            <CodeSurface>
+                <CodeBlock lines={shown.input} />
+            </CodeSurface>
+        ) : (
+            <Pane title="Input">
+                <CodeSurface>
+                    <CodeBlock lines={shown.input} />
+                </CodeSurface>
+            </Pane>
+        );
     if (size === 'phone')
         return (
             <Pane>
@@ -74,22 +66,12 @@ export function TextXformMain({
                         <ToggleGroupItem value="result">Result</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
-                <CodeSurface>{side === 'input' ? inputView : resultView}</CodeSurface>
+                {side === 'input' ? source(true) : <CodeSurface>{resultView}</CodeSurface>}
             </Pane>
         );
     return (
         <PaneRow>
-            <Pane
-                title="Input"
-                actions={
-                    <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
-                        <HugeiconsIcon icon={ClipboardIcon} />
-                        Paste
-                    </Button>
-                }
-            >
-                <CodeSurface>{inputView}</CodeSurface>
-            </Pane>
+            {source(false)}
             <Pane title={shown.resultTitle} actions={<CopyButton />}>
                 <CodeSurface>{resultView}</CodeSurface>
             </Pane>

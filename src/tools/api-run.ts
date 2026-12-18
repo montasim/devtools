@@ -24,7 +24,7 @@ export async function runApi(tool: AnyTool, body: unknown): Promise<ApiAnswer> {
                 },
             },
         };
-    const options = tool.options.safeParse(request.data.options);
+    const options = tool.options.strict().safeParse(request.data.options);
     if (!options.success)
         return {
             status: 400,

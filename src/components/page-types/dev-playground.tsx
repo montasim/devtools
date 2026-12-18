@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { DataQueryPage } from '@/components/page-types/data-query-page';
 import { DATA_QUERY_TOOLS } from '@/components/page-types/data-query-tools';
+import { LIVE_TEXT_PAGES, LiveTextPage } from '@/components/page-types/live-text-page';
 import { RegexRunItems } from '@/components/page-types/regex-run-items';
 import { RegexRunStatus } from '@/components/page-types/regex-run-status';
 import { RegexRunText } from '@/components/page-types/regex-run-text';
@@ -99,6 +100,9 @@ export function DevPlaygroundPage({ title = 'Regex tester', tasks, state }: Page
     const [phoneView, setPhoneView] = useState('text');
     const query = identity ? DATA_QUERY_TOOLS[identity.id] : undefined;
     if (query) return <DataQueryPage title={title} tasks={tasks} state={state} />;
+    const liveText = identity ? LIVE_TEXT_PAGES[identity.id] : undefined;
+    if (liveText)
+        return <LiveTextPage setup={liveText} title={title} tasks={tasks} state={state} />;
     if (identity && VARIANTS.has(identity.id)) {
         const split = identity.id === 'regex-splitter';
         return (

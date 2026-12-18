@@ -5,6 +5,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolValues, type ToolValue, type ToolValues } from '@/hooks/use-tool-values';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { bizDoc } from '@/lib/biz-doc';
 import { calcResult } from '@/lib/calc-results';
 import { cn } from '@/lib/utils';
@@ -41,7 +42,7 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
         return (
             <ToggleGroup
                 type="single"
-                defaultValue={choices.includes(value) ? value : choices[0]}
+                value={choices.includes(value) ? value : choices[0]}
                 onValueChange={(next) => {
                     if (next) set(next);
                 }}
@@ -61,12 +62,12 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
             <SearchSelect
                 label={field.l}
                 full={place !== 'strip'}
-                defaultValue={choices.includes(value) ? value : choices[0]}
+                value={choices.includes(value) ? value : choices[0]}
                 onValueChange={set}
                 options={choices.map((choice) => ({ value: choice, label: pretty(choice) }))}
             />
         ) : (
-            <Select defaultValue={choices.includes(value) ? value : choices[0]} onValueChange={set}>
+            <Select value={choices.includes(value) ? value : choices[0]} onValueChange={set}>
                 <SelectTrigger
                     aria-label={field.l}
                     className={place === 'strip' ? undefined : 'w-full min-w-[120px]'}
@@ -94,7 +95,7 @@ function Control({ field, place }: { field: SettingField; place: Place }) {
                 onChange={(event) => set(event.target.value)}
             />
         );
-    if (field.k === 'file') return <FileControl />;
+    if (field.k === 'file') return <FileControl field={field} />;
     if (field.k === 'password')
         return (
             <Input
@@ -206,8 +207,15 @@ function ColorControl({ field, start }: { field: SettingField; start: string }) 
     );
 }
 
-function FileControl() {
-    const [name, setName] = useState<string | null>(null);
+function FileControl({ field }: { field: SettingField }) {
+    const identity = useToolIdentity();
+    const key = `${identity?.id ?? 'tool'}:${field.key}`;
+    const chosen = useChosenFiles((state) => state.files[key]);
+    const name = !chosen?.length
+        ? null
+        : chosen.length === 1
+          ? (chosen[0]?.name ?? null)
+          : `${chosen.length} files`;
     return (
         <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2.5 text-sm font-medium [&>svg]:size-[17px]">
             <HugeiconsIcon icon={Upload04Icon} />
@@ -215,7 +223,11 @@ function FileControl() {
             <input
                 type="file"
                 className="sr-only"
-                onChange={(event) => setName(event.target.files?.[0]?.name ?? null)}
+                multiple
+                aria-label={field.l}
+                onChange={(event) =>
+                    useChosenFiles.getState().choose(key, [...(event.target.files ?? [])])
+                }
             />
         </label>
     );

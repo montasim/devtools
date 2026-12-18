@@ -1,0 +1,489 @@
+{
+    "jwt-decoder": [
+        "decode jwt",
+        "decode token",
+        "read token",
+        "jwt claims",
+        "token expiry",
+        "inspect jwt",
+        "bearer token",
+        "json web token",
+        "bearer"
+    ],
+    "base64-encoder": [
+        "to base64",
+        "encode base64",
+        "encode in base64",
+        "base64 encode",
+        "into base64"
+    ],
+    "base64-decoder": [
+        "from base64",
+        "decode base64",
+        "base64 decode",
+        "base64 to text",
+        "read base64"
+    ],
+    "url-encoder": [
+        "percent encode",
+        "encode url",
+        "url encode",
+        "escape url",
+        "encode link",
+        "encode query"
+    ],
+    "url-decoder": [
+        "decode url",
+        "url decode",
+        "percent decode",
+        "unescape url",
+        "decode link",
+        "%20",
+        "into space"
+    ],
+    "html-encoder": [
+        "escape html",
+        "html entities",
+        "encode html",
+        "html escape",
+        "html entity encode"
+    ],
+    "html-decoder": [
+        "unescape html",
+        "decode html",
+        "html unescape",
+        "decode entities",
+        "decode html entities",
+        "amp to"
+    ],
+    "hash-generator": [
+        "md5",
+        "sha256",
+        "sha1",
+        "sha 256",
+        "sha 1",
+        "checksum of text",
+        "hash text",
+        "compute hash"
+    ],
+    "sql-formatter": [
+        "format sql",
+        "beautify sql",
+        "pretty print sql",
+        "indent sql",
+        "tidy sql",
+        "sql query readable"
+    ],
+    "sql-minifier": [
+        "minify sql",
+        "compress sql",
+        "sql one line",
+        "sql on one line",
+        "shrink sql"
+    ],
+    "yaml-formatter": [
+        "format yaml",
+        "beautify yaml",
+        "indent yaml",
+        "fix yaml indentation",
+        "yml",
+        "tidy yaml"
+    ],
+    "xml-formatter": [
+        "format xml",
+        "beautify xml",
+        "pretty print xml",
+        "indent xml",
+        "tidy xml"
+    ],
+    "xml-validator": [
+        "validate xml",
+        "check xml",
+        "xml error",
+        "xml syntax",
+        "xml valid",
+        "is xml valid"
+    ],
+    "user-agent-inspector": [
+        "user agent",
+        "parse user agent",
+        "what browser",
+        "ua string",
+        "browser and os"
+    ],
+    "hex-encoder": [
+        "to hex",
+        "text to hex",
+        "encode hex",
+        "hex encode",
+        "hexadecimal"
+    ],
+    "hex-decoder": [
+        "from hex",
+        "hex to text",
+        "decode hex",
+        "hex decode",
+        "read hex"
+    ],
+    "text-to-binary": [
+        "to binary",
+        "binary code",
+        "ones and zeros",
+        "binary to text",
+        "in binary"
+    ],
+    "text-to-ascii": [
+        "ascii code",
+        "ascii value",
+        "character code",
+        "char code",
+        "ascii number"
+    ],
+    "text-to-octal": [
+        "to octal",
+        "octal value",
+        "octal to text",
+        "base 8"
+    ],
+    "unicode-escape-converter": [
+        "unicode escape",
+        "u escape",
+        "escape unicode",
+        "unescape unicode",
+        "escape sequence"
+    ],
+    "text-to-code-points": [
+        "code point",
+        "unicode code point",
+        "unicode number",
+        "codepoint"
+    ],
+    "base32": [
+        "base32",
+        "base 32",
+        "encode base32",
+        "decode base32",
+        "base32 encode"
+    ],
+    "rot13": [
+        "rot13",
+        "rot 13",
+        "caesar cipher",
+        "rotate letters",
+        "rotate letter"
+    ],
+    "morse-code-translator": [
+        "morse",
+        "morse code",
+        "dots and dashes",
+        "dot dash"
+    ],
+    "url-parser": [
+        "parse url",
+        "split url",
+        "break down url",
+        "url part",
+        "parts of url",
+        "hostname"
+    ],
+    "url-cleaner": [
+        "remove tracking",
+        "clean url",
+        "clean link",
+        "strip tracking",
+        "tracking parameter",
+        "fbclid",
+        "gclid"
+    ],
+    "utm-cleaner": [
+        "remove utm",
+        "strip utm",
+        "utm parameter",
+        "utm tag",
+        "clean utm"
+    ],
+    "query-string-parser": [
+        "parse query string",
+        "query parameter",
+        "query param",
+        "read query string",
+        "query string value"
+    ],
+    "curl-converter": [
+        "curl to",
+        "convert curl",
+        "curl to fetch",
+        "curl to python",
+        "curl to axios",
+        "curl command to code"
+    ],
+    "github-url-parser": [
+        "github link",
+        "github url",
+        "github repo",
+        "repo link",
+        "raw github"
+    ],
+    "html-formatter": [
+        "format html",
+        "beautify html",
+        "indent html",
+        "pretty print html",
+        "tidy html"
+    ],
+    "html-minifier": [
+        "minify html",
+        "compress html",
+        "shrink html",
+        "html smaller"
+    ],
+    "css-formatter": [
+        "format css",
+        "beautify css",
+        "indent css",
+        "pretty print css",
+        "tidy css",
+        "unminify css"
+    ],
+    "css-minifier": [
+        "minify css",
+        "compress css",
+        "shrink css",
+        "css smaller"
+    ],
+    "regex-escape": [
+        "escape regex",
+        "regex escape",
+        "escape special character",
+        "literal regex",
+        "regular expression escape"
+    ],
+    "env-files": [
+        "env file",
+        "dotenv",
+        "environment variable",
+        "env var",
+        "check env",
+        "empty value"
+    ],
+    "http-headers": [
+        "http header",
+        "response header",
+        "security header",
+        "explain header",
+        "missing header"
+    ],
+    "javascript-formatter": [
+        "format javascript",
+        "beautify javascript",
+        "format js",
+        "beautify js",
+        "prettify js",
+        "format typescript",
+        "indent javascript"
+    ],
+    "msgpack-cbor-protobuf": [
+        "messagepack",
+        "msgpack",
+        "cbor",
+        "protobuf",
+        "protocol buffer",
+        "decode binary"
+    ],
+    "docker-run-to-compose": [
+        "docker run",
+        "docker compose",
+        "compose file",
+        "docker command to compose",
+        "compose yaml"
+    ],
+    "graphql-formatter": [
+        "graphql",
+        "format graphql",
+        "beautify graphql",
+        "graphql query",
+        "graphql schema"
+    ],
+    "email-header-analyzer": [
+        "email header",
+        "mail header",
+        "spf",
+        "dkim",
+        "dmarc",
+        "email spam",
+        "where email came from"
+    ],
+    "cron-expression-helper": [
+        "cron",
+        "crontab",
+        "cron job",
+        "cron schedule",
+        "schedule expression",
+        "run every"
+    ],
+    "query-string-builder": [
+        "build query string",
+        "add query parameter",
+        "add parameter to url",
+        "build url with parameter",
+        "make query string"
+    ],
+    "utm-link-builder": [
+        "utm link",
+        "add utm",
+        "campaign link",
+        "campaign url",
+        "tracking link",
+        "utm source"
+    ],
+    "curl-generator": [
+        "curl command",
+        "write curl",
+        "make curl",
+        "generate curl",
+        "build curl"
+    ],
+    "fetch-code-generator": [
+        "fetch code",
+        "fetch call",
+        "javascript fetch",
+        "fetch request",
+        "write fetch"
+    ],
+    "axios-code-generator": [
+        "axios",
+        "axios call",
+        "axios request",
+        "axios code"
+    ],
+    "httpie-command-generator": [
+        "httpie",
+        "http command",
+        "httpie command"
+    ],
+    "gitignore-generator": [
+        "gitignore",
+        "git ignore",
+        "ignore file",
+        "ignore node modules"
+    ],
+    "conventional-commit": [
+        "commit message",
+        "conventional commit",
+        "write commit",
+        "git commit",
+        "semantic commit"
+    ],
+    "git-branch-name-generator": [
+        "branch name",
+        "name branch",
+        "git branch",
+        "name for branch",
+        "feature branch"
+    ],
+    "sql-insert-generator": [
+        "insert statement",
+        "sql insert",
+        "insert into",
+        "csv to sql",
+        "json to sql"
+    ],
+    "sql-in-clause-generator": [
+        "in clause",
+        "where in",
+        "sql in list",
+        "list for sql",
+        "in list"
+    ],
+    "mock-json-generator": [
+        "mock data",
+        "fake data",
+        "dummy data",
+        "test data",
+        "fake json",
+        "sample record",
+        "json record",
+        "fake json record"
+    ],
+    "jwt-generator": [
+        "sign jwt",
+        "create jwt",
+        "make jwt",
+        "generate jwt",
+        "jwt token for testing",
+        "sign token",
+        "create token"
+    ],
+    "html-head-generator": [
+        "meta tag",
+        "head tag",
+        "og tag",
+        "open graph tag",
+        "social preview tag",
+        "seo tag"
+    ],
+    "http-client": [
+        "api request",
+        "send request",
+        "test api",
+        "call api",
+        "postman",
+        "rest client",
+        "get request",
+        "post request"
+    ],
+    "websocket-tester": [
+        "websocket",
+        "web socket",
+        "ws connection",
+        "socket connection",
+        "wss"
+    ],
+    "webhook-inbox": [
+        "webhook",
+        "catch request",
+        "receive webhook",
+        "webhook url",
+        "request bin",
+        "requestbin"
+    ],
+    "cors-checker": [
+        "cors",
+        "cors error",
+        "cross origin",
+        "access control allow origin",
+        "blocked by cors"
+    ],
+    "dns-lookup": [
+        "dns",
+        "dns record",
+        "mx record",
+        "txt record",
+        "nameserver",
+        "domain record",
+        "a record"
+    ],
+    "ip-tools": [
+        "ip address",
+        "ipv4",
+        "ipv6",
+        "cidr",
+        "subnet",
+        "private ip"
+    ],
+    "stun-turn-tester": [
+        "stun",
+        "turn server",
+        "stun server",
+        "webrtc",
+        "ice candidate"
+    ],
+    "rss-feed-viewer": [
+        "rss",
+        "rss feed",
+        "atom feed",
+        "read feed",
+        "feed reader",
+        "podcast feed"
+    ]
+}
