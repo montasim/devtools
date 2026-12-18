@@ -68,18 +68,19 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
     const tool = TOOLS[toolId];
     const name = findTool(toolId)?.tool.name ?? view.title ?? 'DevTools';
     const options = tool ? optionsOf(tool.options, view.options) : {};
+    const given = tool?.input === 'none' || view.content === 'null' ? '' : view.content;
     return {
         toolId,
         name,
         title: view.title ?? name,
-        input: view.content.split('\n'),
+        input: given ? given.split('\n') : [],
         result: result.split('\n'),
         resultText: result,
         meta: `Shared ${ago(new Date(view.createdAt), now)} · ${view.views} view${view.views === 1 ? '' : 's'} · ${expiresIn(view.expiresAt, now)}`,
         expires: view.expiresAt
             ? `Expires ${new Date(view.expiresAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}`
             : 'Never expires',
-        values: { text: view.content, ...options } as Record<string, string | number | boolean>,
+        values: { text: given, ...options } as Record<string, string | number | boolean>,
     };
 }
 

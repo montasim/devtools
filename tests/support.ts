@@ -94,7 +94,8 @@ export async function stubBrowser(page: Page) {
             click.call(this);
         };
     });
-    await page.route(/huggingface\.co|hf\.co|cdn-lfs/, (route) => route.abort());
+    if (!process.env.MODELS)
+        await page.route(/huggingface\.co|hf\.co|cdn-lfs/, (route) => route.abort());
 }
 
 export async function seedValues(page: Page, id: string, values: Record<string, unknown>) {

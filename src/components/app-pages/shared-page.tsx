@@ -551,7 +551,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             )}
                                         </KeepCard>
                                     )}
-                                    {shownView === 'result' ? null : (
+                                    {shownView === 'result' || real?.input.length === 0 ? null : (
                                         <KeepCard kind="pane-muted">
                                             <KeepText kind="label">Input</KeepText>
                                             <CodeBlock lines={real?.input ?? INPUT} />

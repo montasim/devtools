@@ -347,7 +347,12 @@ test.describe('settings by meaning with the real model', () => {
             await page.goto('/ai');
             await page.waitForLoadState('networkidle');
             await page.evaluate(async () => {
-                const path = '/src/stores/search-meaning.ts';
+                const path =
+                    performance
+                        .getEntriesByType('resource')
+                        .map((entry) => entry.name)
+                        .find((name) => name.includes('/src/stores/search-meaning.ts')) ??
+                    '/src/stores/search-meaning.ts';
                 const store = (await import(path)) as {
                     useSearchMeaning: { getState: () => { start: () => void; status: string } };
                 };
@@ -357,7 +362,13 @@ test.describe('settings by meaning with the real model', () => {
                 .poll(
                     () =>
                         page.evaluate(async () => {
-                            const path = '/src/stores/search-meaning.ts';
+                            const path =
+                                performance
+                                    .getEntriesByType('resource')
+                                    .map((entry) => entry.name)
+                                    .find((name) =>
+                                        name.includes('/src/stores/search-meaning.ts'),
+                                    ) ?? '/src/stores/search-meaning.ts';
                             const store = (await import(path)) as {
                                 useSearchMeaning: { getState: () => { status: string } };
                             };

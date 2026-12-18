@@ -18,7 +18,7 @@ export function DevRefStatus({
                 {`${rows.length.toLocaleString('en')} of ${total.toLocaleString('en')} ${noun}${filter && filter !== 'all' ? ` · ${filter}` : ''}`}
             </StatusNote>
             <BarSpacer />
-            <StatusNote>Pick a row to see its details</StatusNote>
+            <StatusNote>Pick an entry to see its details</StatusNote>
         </>
     );
 }

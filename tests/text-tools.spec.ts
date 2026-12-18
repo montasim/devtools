@@ -403,12 +403,6 @@ for (const tool of TEXT_TOOLS) {
                 expect(fetched, 'nothing is fetched before the user agrees').toEqual([]);
             });
 
-            test('lists its model in Settings and removes it', () => {
-                test.skip(
-                    !process.env.MODELS,
-                    'downloads real models (about 23–632 MB each); run with MODELS=1',
-                );
-            });
             return;
         }
 

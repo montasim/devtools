@@ -1,7 +1,14 @@
 import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type KeyboardEvent,
+    type ReactNode,
+} from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CodeEditor } from '@/components/ui/code-editor';
@@ -432,6 +439,90 @@ function ReferenceRow({
     );
 }
 
+const TILE_STEPS: Record<string, (columns: number) => number> = {
+    ArrowLeft: () => -1,
+    ArrowRight: () => 1,
+    ArrowUp: (columns) => -columns,
+    ArrowDown: (columns) => columns,
+};
+
+function tileStep(key: string, at: number, columns: number, count: number) {
+    const step = TILE_STEPS[key];
+    return step ? Math.min(count - 1, Math.max(0, at + step(columns))) : undefined;
+}
+
+console.assert(tileStep('ArrowDown', 1, 3, 10) === 4, 'down moves one row');
+console.assert(tileStep('ArrowUp', 1, 3, 10) === 0, 'up stops at the first tile');
+console.assert(tileStep('ArrowRight', 9, 3, 10) === 9, 'right stops at the last tile');
+console.assert(tileStep('Enter', 2, 3, 10) === undefined, 'other keys are left alone');
+
+function moveAcrossTiles(event: KeyboardEvent<HTMLDivElement>) {
+    const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button')];
+    const at = tiles.findIndex((tile) => tile === document.activeElement);
+    if (at < 0) return;
+    const top = tiles[0]?.offsetTop;
+    const columns = Math.max(1, tiles.filter((tile) => tile.offsetTop === top).length);
+    const next = tileStep(event.key, at, columns, tiles.length);
+    if (next === undefined) return;
+    event.preventDefault();
+    tiles[next]?.focus();
+}
+
+function ReferenceGrid({ children }: Children) {
+    return (
+        <div
+            onKeyDown={moveAcrossTiles}
+            className="grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(260px,1fr))] content-start gap-2 overflow-auto bg-card p-3"
+        >
+            {children}
+        </div>
+    );
+}
+
+function ReferenceTile({
+    code,
+    title,
+    detail,
+    index,
+    glyph,
+    selected,
+    onClick,
+}: {
+    code: string;
+    title: string;
+    detail: string;
+    index: number;
+    glyph?: boolean;
+    selected?: boolean;
+    onClick?: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            aria-current={selected ? 'true' : undefined}
+            onClick={onClick}
+            style={{ animationDelay: `${Math.min(index, 30) * 15}ms` }}
+            className={cn(
+                'flex min-h-16 w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
+                selected && 'border-primary bg-primary-soft hover:bg-primary-soft',
+            )}
+        >
+            <b
+                className={cn(
+                    'min-w-[34px] font-mono font-semibold',
+                    glyph ? 'text-[24px] leading-8' : 'text-[15px] leading-6',
+                )}
+            >
+                {code}
+            </b>
+            <span className="grid min-w-0 flex-1 gap-0.5">
+                <b className="truncate font-semibold">{title}</b>
+                <span className="line-clamp-2 text-xs text-muted-foreground">{detail}</span>
+            </span>
+        </button>
+    );
+}
+
 function MatchList({ children }: Children) {
     return <div className="grid gap-1.5">{children}</div>;
 }
@@ -557,6 +648,8 @@ export {
     Placeholder,
     ReferenceList,
     ReferenceRow,
+    ReferenceGrid,
+    ReferenceTile,
     StatusNote,
     TextSurface,
     Token,
