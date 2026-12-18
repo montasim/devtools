@@ -27,3 +27,18 @@ export const useSettingsStore = create<SettingsState>()(
 );
 
 followOtherTabs(NAME, useSettingsStore.persist.rehydrate);
+
+export function readSetting<T extends SettingValue>(key: string, fallback: T): T {
+    const value = useSettingsStore.getState().changes[key];
+    return (value ?? fallback) as T;
+}
+
+export const ASSISTANT_NAMES = ['ChatGPT', 'Claude', 'Gemini'];
+export const WORK_WITH_KEY = 'AI workspace: Work with';
+
+export const askBeforeDownload = () =>
+    readSetting<SettingValue>('AI models: Ask before every download', true) !== false;
+
+export function useSetting<T extends SettingValue>(key: string, fallback: T): T {
+    return useSettingsStore((state) => (state.changes[key] ?? fallback) as T);
+}

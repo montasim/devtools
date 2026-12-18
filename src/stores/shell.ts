@@ -9,6 +9,8 @@ type ShellState = {
     collapsed: boolean;
     favouritesOpen: boolean;
     hiddenPanels: string[];
+    recentTools: string[];
+    visitTool: (tool: string) => void;
     togglePanel: (tool: string) => void;
     setCollapsed: (collapsed: boolean) => void;
     setFavouritesOpen: (open: boolean) => void;
@@ -20,6 +22,18 @@ export const useShellStore = create<ShellState>()(
             collapsed: false,
             favouritesOpen: false,
             hiddenPanels: [],
+            recentTools: [],
+            visitTool: (tool) =>
+                set((state) =>
+                    state.recentTools[0] === tool
+                        ? state
+                        : {
+                              recentTools: [
+                                  tool,
+                                  ...state.recentTools.filter((item) => item !== tool),
+                              ].slice(0, 10),
+                          },
+                ),
             togglePanel: (tool) =>
                 set((state) => ({
                     hiddenPanels: state.hiddenPanels.includes(tool)
@@ -32,11 +46,17 @@ export const useShellStore = create<ShellState>()(
         {
             name: NAME,
             storage:
-                deviceStorage<Pick<ShellState, 'collapsed' | 'favouritesOpen' | 'hiddenPanels'>>(),
+                deviceStorage<
+                    Pick<
+                        ShellState,
+                        'collapsed' | 'favouritesOpen' | 'hiddenPanels' | 'recentTools'
+                    >
+                >(),
             partialize: (state) => ({
                 collapsed: state.collapsed,
                 favouritesOpen: state.favouritesOpen,
                 hiddenPanels: state.hiddenPanels,
+                recentTools: state.recentTools,
             }),
         },
     ),

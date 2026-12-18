@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/launcher';
 import { GAMES } from '@/lib/games';
 import { ART_HUES } from '@/lib/tool-art';
+import { motionAllowed } from '@/lib/appearance';
 
 const COLUMNS = { phone: 2, tablet: 3, desktop: 4 } as const;
 const ALL = 'All';
@@ -44,8 +45,7 @@ export default function GamesPage({ state }: { state: string }) {
     const [copied, setCopied] = useState('');
     const open = (gameId: string) => void navigate({ to: '/games/$gameId', params: { gameId } });
     useEffect(() => {
-        if (state !== 'ready' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            return;
+        if (state !== 'ready' || !motionAllowed()) return;
         const timer = window.setTimeout(
             () => setSlide((index) => (index + 1) % GAMES.length),
             SLIDE_SECONDS * 1000,

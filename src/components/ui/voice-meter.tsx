@@ -1,14 +1,17 @@
 import { useEffect, useRef } from 'react';
 
-const BARS = 28;
+import { cn } from '@/lib/utils';
+import { motionAllowed } from '@/lib/appearance';
+
 const BAR_MS = 70;
 
-export function VoiceMeter({ analyser }: { analyser: AnalyserNode }) {
+export function VoiceMeter({ analyser, compact }: { analyser: AnalyserNode; compact?: boolean }) {
+    const count = compact ? 12 : 28;
     const bars = useRef<(HTMLSpanElement | null)[]>([]);
     useEffect(() => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!motionAllowed()) return;
         const samples = new Float32Array(analyser.fftSize);
-        const levels: number[] = Array.from({ length: BARS }, () => 0);
+        const levels: number[] = Array.from({ length: count }, () => 0);
         let frame = 0;
         let last = 0;
         const draw = (now: number) => {
@@ -27,14 +30,17 @@ export function VoiceMeter({ analyser }: { analyser: AnalyserNode }) {
         };
         frame = requestAnimationFrame(draw);
         return () => cancelAnimationFrame(frame);
-    }, [analyser]);
+    }, [analyser, count]);
     return (
         <span
             aria-hidden
             data-slot="voice-meter"
-            className="flex h-6 flex-none items-center gap-[3px] motion-safe:animate-in motion-safe:fade-in-0"
+            className={cn(
+                'flex flex-none items-center motion-safe:animate-in motion-safe:fade-in-0',
+                compact ? 'h-4 gap-[2px]' : 'h-6 gap-[3px]',
+            )}
         >
-            {Array.from({ length: BARS }, (_, at) => (
+            {Array.from({ length: count }, (_, at) => (
                 <span
                     key={at}
                     ref={(bar) => {

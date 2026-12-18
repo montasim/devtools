@@ -16,18 +16,22 @@ export function VoiceButton({
     dictation,
     label,
     before,
+    compact,
 }: {
     dictation: Dictation;
     label: string;
     before: string;
+    compact?: boolean;
 }) {
     const live = dictation.listening && !dictation.finishing;
     return (
-        <span className="flex flex-none items-center gap-2">
-            {live && dictation.analyser ? <VoiceMeter analyser={dictation.analyser} /> : null}
+        <span className={cn('flex flex-none items-center', compact ? 'gap-1.5' : 'gap-2')}>
+            {live && dictation.analyser ? (
+                <VoiceMeter analyser={dictation.analyser} compact={compact} />
+            ) : null}
             <Button
                 variant="ghost"
-                size="icon"
+                size={compact ? 'mini' : 'icon'}
                 aria-label={live ? 'Stop and use what you said' : label}
                 title={live ? 'Stop and use what you said' : label}
                 aria-pressed={live}
@@ -40,7 +44,10 @@ export function VoiceButton({
                         'bg-destructive text-white hover:bg-destructive/90 hover:text-white motion-safe:animate-voice-ring',
                 )}
             >
-                <HugeiconsIcon icon={live ? StopIcon : Mic01Icon} className="size-[17px]" />
+                <HugeiconsIcon
+                    icon={live ? StopIcon : Mic01Icon}
+                    className={compact ? 'size-[15px]' : 'size-[17px]'}
+                />
             </Button>
         </span>
     );

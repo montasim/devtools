@@ -19,6 +19,7 @@ const KNOWN = [
     {
         id: 'all-MiniLM-L6-v2',
         name: 'Meaning model',
+        model: 'all-MiniLM-L6-v2',
         icon: Search01Icon,
         hue: ART_HUES.green,
         size: 'About 23 MB',
@@ -27,27 +28,30 @@ const KNOWN = [
     {
         id: 'moonshine-base-ONNX',
         name: 'Voice typing model',
+        model: 'Moonshine base',
         icon: Mic01Icon,
         hue: ART_HUES.red,
         size: 'About 63 MB',
-        detail: 'Moonshine base, English. The microphone in the AI chat and search.',
+        detail: 'English. The microphone in the AI chat and search.',
         need: VOICE_NEED.id,
         load: loadVoiceModel as Loader,
     },
     {
         id: 'm2m100_418M',
         name: 'Translation model',
+        model: 'M2M100 418M',
         icon: TranslateIcon,
         hue: ART_HUES.blue,
         size: 'About 632 MB',
-        detail: 'M2M100 418M. The Translator’s Downloaded model engine, for all 34 languages.',
+        detail: 'The Translator’s Downloaded model engine.',
+        languages: TRANSLATION_NEED.languages,
         need: TRANSLATION_NEED.id,
         load: loadTranslationModel as Loader,
     },
 ];
 
 export function ModelList({ settings }: { settings: Settings }) {
-    const { models, loaded } = settings.modelsHere;
+    const { models, loaded, uses } = settings.modelsHere;
     const meaning = useSearchMeaning();
     const [downloads, setDownloads] = useState<Record<string, ModelDownload>>({});
     const show = (id: string, download?: ModelDownload) =>
@@ -91,8 +95,11 @@ export function ModelList({ settings }: { settings: Settings }) {
                         <StoredModelCard
                             key={item.id}
                             model={here}
+                            lastUsed={uses[here.id]}
                             icon={item.icon}
                             hue={item.hue}
+                            label={item.model}
+                            languages={'languages' in item ? item.languages : undefined}
                         />
                     );
                 return (
@@ -108,7 +115,7 @@ export function ModelList({ settings }: { settings: Settings }) {
                 );
             })}
             {others.map((model) => (
-                <StoredModelCard key={model.id} model={model} />
+                <StoredModelCard key={model.id} model={model} lastUsed={uses[model.id]} />
             ))}
         </PrefsLayout>
     );

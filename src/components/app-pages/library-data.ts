@@ -28,6 +28,7 @@ export type LibraryItem = {
     kind: Preview;
     preview: string[];
     reopen?: { toolId: string; values: Record<string, string | number | boolean> };
+    at?: number;
 };
 
 export const SAVED_ITEMS: LibraryItem[] = [

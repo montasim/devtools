@@ -178,6 +178,7 @@ function PrefsModelCard({
     icon,
     hue,
     name,
+    model,
     status,
     size,
     detail,
@@ -188,7 +189,8 @@ function PrefsModelCard({
     icon: IconSvgElement;
     hue: string;
     name: string;
-    status: ReactNode;
+    model?: string;
+    status?: ReactNode;
     size: string;
     detail: string;
     actions: ReactNode;
@@ -207,10 +209,15 @@ function PrefsModelCard({
                             {size}
                         </span>
                     </span>
-                    <span className="flex">{status}</span>
+                    {model ? (
+                        <span className="truncate font-mono text-xs text-muted-foreground">
+                            {model}
+                        </span>
+                    ) : null}
+                    {status ? <span className="flex">{status}</span> : null}
                 </span>
             </span>
-            <span className="line-clamp-2 min-h-[2lh] text-xs leading-normal text-muted-foreground">
+            <span className="line-clamp-2 text-xs leading-normal text-muted-foreground">
                 {detail}
             </span>
             {children}

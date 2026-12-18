@@ -7,6 +7,8 @@
 @import './icon-motion.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant motion-safe (&:where([data-motion='on'], [data-motion='on'] *));
+@custom-variant motion-reduce (&:where([data-motion='off'], [data-motion='off'] *));
 
 @keyframes voice-ring {
     0% {
@@ -70,10 +72,60 @@
     fill: color-mix(in oklab, var(--color-rose-500) 22%, transparent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    [data-beat] svg {
-        animation: support-beat 1.1s ease-in-out infinite;
-    }
+:root[data-motion='on'] [data-beat] svg {
+    animation: support-beat 1.1s ease-in-out infinite;
+}
+
+:root[data-motion='off'] *,
+:root[data-motion='off'] ::before,
+:root[data-motion='off'] ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+:root[data-accent] {
+    --primary: light-dark(
+        var(--accent-colour),
+        color-mix(in oklab, var(--accent-colour) 72%, white)
+    );
+    --primary-soft: light-dark(
+        color-mix(in oklab, var(--accent-colour) 8%, white),
+        color-mix(in oklab, var(--accent-colour) 20%, #0b0f0d)
+    );
+    --primary-text: light-dark(
+        color-mix(in oklab, var(--accent-colour) 82%, black),
+        color-mix(in oklab, var(--accent-colour) 55%, white)
+    );
+}
+
+:root[data-size='90'] {
+    zoom: 0.9;
+}
+
+:root[data-size='110'] {
+    zoom: 1.1;
+}
+
+:root[data-size='125'] {
+    zoom: 1.25;
+}
+
+:root[data-density='compact'] {
+    --spacing: 0.2rem;
+}
+
+:root[data-contrast='more'] {
+    --border: light-dark(#cbd5e1, #36423c);
+    --border-strong: light-dark(#94a3b8, #52625a);
+    --muted-foreground: light-dark(#334155, #c3d0c8);
+}
+
+:root[data-group-colours='off'] [style*='--h:'] {
+    --h: light-dark(#64748b, #94a3b8) !important;
 }
 
 @theme inline {

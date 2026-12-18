@@ -76,7 +76,7 @@ import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size
 import { libraryItemFor } from '@/lib/library-item';
 import { downloadChoices } from '@/lib/download-choices';
 import { sizeText } from '@/lib/files-browse';
-import type { ToolRun } from '@/hooks/use-tool-run';
+import { fingerprintOf, type ToolRun } from '@/hooks/use-tool-run';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
 import { missingFormats } from '@/lib/download-formats';
 import { shortcutKeys, useAppShortcut } from '@/hooks/use-app-shortcut';
@@ -86,6 +86,8 @@ import { useLibraryStore } from '@/stores/library';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { formatDuration } from '@/lib/work-format';
 import { setResultActions } from '@/lib/result-actions';
+import { chimeWhenHidden } from '@/lib/chime';
+import { useLeaveGuard } from '@/hooks/use-leave-guard';
 
 export type ToolState = 'ready' | 'empty' | 'work' | 'error' | 'warning' | 'readonly';
 
@@ -157,6 +159,7 @@ function stateMain(
     work: WorkProgress,
     reopen: () => void,
     live?: LiveRun,
+    held?: Message,
 ) {
     if (!states) return main;
     if (state === 'empty') {
@@ -187,6 +190,8 @@ function stateMain(
                 title="Shared by a link"
                 detail="You’re seeing the saved result. Open a copy to change it; the original stays as it was."
             />
+        ) : held ? (
+            <Notice tone="info" {...held} />
         ) : null;
     return (
         <NoticeLayout notice={notice}>
@@ -277,14 +282,19 @@ export function ToolWorkspace({
         };
     });
     useEffect(() => {
-        if (work.status === 'done') recordRef.current();
+        if (work.status !== 'done') return;
+        recordRef.current();
+        chimeWhenHidden();
     }, [work.status]);
     const working = useRef(false);
     useEffect(() => {
         if (run?.status === 'work') working.current = true;
         else if (working.current) {
             working.current = false;
-            if (run?.status === 'ready') recordRef.current();
+            if (run?.status === 'ready') {
+                recordRef.current();
+                chimeWhenHidden();
+            }
         }
     }, [run?.status]);
     const phone = size === 'phone';
@@ -557,7 +567,16 @@ export function ToolWorkspace({
         file?.name ?? taskBar.title,
         tell,
     );
+    const ranInput = run?.status === 'ready' && !readOnly ? run.input : undefined;
+    const ranOptions = run?.options;
+    const runPrint = useMemo(
+        () => (ranInput === undefined ? '' : fingerprintOf([ranInput, ranOptions])),
+        [ranInput, ranOptions],
+    );
+    const [savedPrint, setSavedPrint] = useState('');
+    useLeaveGuard(Boolean(runPrint) && runPrint !== savedPrint);
     const save = () => {
+        setSavedPrint(runPrint);
         useLibraryStore
             .getState()
             .save(
@@ -721,6 +740,14 @@ export function ToolWorkspace({
                                                 work,
                                                 () => setClosed(false),
                                                 live,
+                                                run?.pending && run.runNow
+                                                    ? {
+                                                          title: 'Results wait for Run',
+                                                          detail: 'Press Run or ⌘↵ to update them.',
+                                                          action: 'Run',
+                                                          onAction: run.runNow,
+                                                      }
+                                                    : undefined,
                                             )}
                                             {shownStatus ? (
                                                 <StatusBar>{shownStatus}</StatusBar>

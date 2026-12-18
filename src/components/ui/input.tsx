@@ -1,7 +1,10 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+import { useRef } from 'react';
 import type * as React from 'react';
 
+import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
 const inputVariants = cva(
@@ -32,9 +35,12 @@ function Input({
     icon,
     ...props
 }: React.ComponentProps<'input'> & VariantProps<typeof inputVariants> & { icon?: IconSvgElement }) {
+    const wrap = useRef<HTMLSpanElement | null>(null);
+    const search = type === 'search' || icon === Search01Icon;
     if (icon) {
         return (
             <span
+                ref={wrap}
                 className={cn('relative inline-flex', width === 'full' || !width ? 'w-full' : '')}
             >
                 <HugeiconsIcon
@@ -44,9 +50,25 @@ function Input({
                 <input
                     type={type}
                     data-slot="input"
-                    className={cn(inputVariants({ tone, width }), 'pl-8', className)}
+                    className={cn(
+                        inputVariants({ tone, width }),
+                        'pl-8',
+                        search && 'pr-8',
+                        className,
+                    )}
                     {...props}
                 />
+                {search ? (
+                    <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center rounded-md bg-card">
+                        <VoiceSearch
+                            value={String(props.value ?? '')}
+                            onValueChange={(text) =>
+                                typeInto(wrap.current?.querySelector('input') ?? null, text)
+                            }
+                            label={props['aria-label'] ?? 'Search'}
+                        />
+                    </span>
+                ) : null}
             </span>
         );
     }
@@ -58,6 +80,12 @@ function Input({
             {...props}
         />
     );
+}
+
+function typeInto(field: HTMLInputElement | null, text: string) {
+    if (!field) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, text);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 export { Input, inputVariants };

@@ -122,7 +122,7 @@
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+:root[data-motion='on'] {
     [data-move] {
         transform-box: fill-box;
         transform-origin: center;

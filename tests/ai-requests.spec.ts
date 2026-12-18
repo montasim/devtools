@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
+import { z } from 'zod';
+
 import { matchTools } from '../src/lib/catalog';
-import { requestValues, splitRequest } from '../src/lib/chat-request';
+import { splitRequest } from '../src/lib/chat-request';
+import { requestValues } from '../src/lib/settings-from-words';
 
 const REQUESTS: [string, string][] = [
     ['text-cleaner', 'Clean up this text'],
@@ -96,6 +99,15 @@ test('the AI workspace reads the text and the languages from a request', () => {
         text: 'hello there',
     });
     expect(
-        requestValues('translator', 'Translate this from German into French', ['French', 'German']),
+        requestValues(
+            {
+                id: 'translator',
+                options: z.object({
+                    from: z.enum(['French', 'German']).default('German'),
+                    to: z.enum(['French', 'German']).default('French'),
+                }),
+            },
+            'Translate this from German into French',
+        ),
     ).toEqual({ from: 'German', to: 'French' });
 });

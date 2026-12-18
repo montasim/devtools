@@ -23,12 +23,18 @@ import {
     Sun03Icon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
+import { useMemo } from 'react';
 
 import { useStoredModels } from '@/hooks/use-stored-models';
 import { type Theme, useTheme } from '@/hooks/use-theme';
 import { ART_HUES } from '@/lib/tool-art';
-import { useSettingsStore, type SettingValue } from '@/stores/settings';
+import { useKeptStorage } from '@/hooks/use-kept-storage';
+import { keptText } from '@/lib/persist-storage';
+import { useChatsStore } from '@/stores/chats';
+import { useLearntChoices } from '@/stores/learnt-choices';
 import { useLibraryStore } from '@/stores/library';
+import { useSettingsStore, type SettingValue } from '@/stores/settings';
+import { useSharedLinks } from '@/stores/shared-links';
 import { useToolValuesStore } from '@/stores/tool-values';
 
 export type SettingsKey =
@@ -111,7 +117,12 @@ export const SETTINGS_CATEGORIES: {
 ];
 
 export type SettingAction =
-    'export-library' | 'import-library' | 'clear-library' | 'clear-chats' | 'openapi';
+    | 'export-library'
+    | 'import-library'
+    | 'clear-library'
+    | 'clear-chats'
+    | 'clear-learnt'
+    | 'openapi';
 
 export type SegOption = string | { label: string; icon: IconSvgElement };
 
@@ -230,7 +241,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         row(
             'Ask before leaving unsaved work',
             'Warns when you close a tool with work that isn’t in your Library.',
-            toggle(true),
+            toggle(false),
             NEW,
         ),
         row(
@@ -279,7 +290,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         row(
             'Density',
             'Comfortable spacing, or more on screen at once.',
-            seg(['Comfortable', 'Compact'], 1),
+            seg(['Comfortable', 'Compact'], 0),
         ),
         row(
             'Sidebar',
@@ -307,7 +318,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             select('JetBrains Mono', ['JetBrains Mono', 'Fira Code', 'System mono'], 170),
             NEW,
         ),
-        row('Font size', '', select('13 px', ['12 px', '13 px', '14 px', '15 px', '16 px'], 100)),
+        row('Font size', '', select('14 px', ['12 px', '13 px', '14 px', '15 px', '16 px'], 100)),
         row('Line height', '', seg(['Tight', 'Normal', 'Roomy'], 1), NEW),
         row('Ligatures', 'Join characters like => and != into one glyph.', toggle(false), NEW),
         group('Indentation'),
@@ -333,7 +344,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
         row(
             'Key bindings',
-            'The code playground and the editors in Developer tools.',
+            'Every code and text editor, such as the input of the text tools.',
             seg(['Default', 'Vim', 'Emacs'], 0),
             NEW,
         ),
@@ -363,7 +374,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             'When you pick another tool than the one proposed, a similar request puts it first next time. Only the request words are kept, on this device.',
             toggle(true),
         ),
-        row('What it has learnt', '12 choices.', {
+        row('What it has learnt', '', {
             kind: 'buttons',
             buttons: [
                 {
@@ -373,7 +384,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
                         title: 'Clear learned AI workspace choices?',
                         action: 'Clear choices',
                     },
-                    clearedDescription: '0 choices.',
+                    action: 'clear-learnt',
                 },
             ],
         }),
@@ -422,7 +433,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
         row(
             'Library',
-            '128 items · 31 MB',
+            '',
             {
                 kind: 'buttons',
                 buttons: [
@@ -442,11 +453,11 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
             NEW,
         ),
         row('Keep Recent for', '', select('30 days', ['7 days', '30 days', '90 days'], 110)),
-        row('AI models', '60 MB · downloaded models and their runtime', {
+        row('AI models', '', {
             kind: 'buttons',
             buttons: [{ label: 'Manage', href: '/settings?section=models' }],
         }),
-        row('Chats', '8 MB · AI workspace chats and their files', {
+        row('Chats', '', {
             kind: 'buttons',
             buttons: [
                 {
@@ -465,7 +476,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         group('Your data'),
         row(
             'Your shared links',
-            '14 active, 3 with a password. Manage them in Library → Shared.',
+            'Manage them in Library → Shared.',
             { kind: 'buttons', buttons: [{ label: 'Open', href: '/library' }] },
             NEW,
         ),
@@ -609,67 +620,126 @@ const INITIAL: Record<string, SettingValue> = Object.fromEntries(
     ),
 );
 
-const DEFAULTS: Record<string, SettingValue> = {
-    ...INITIAL,
-    'General: Ask before leaving unsaved work': false,
-    'Appearance: Density': 'Comfortable',
-    'Editors: Font size': '14 px',
-};
+const DEFAULTS: Record<string, SettingValue> = INITIAL;
 
 const THEME_KEY = 'Appearance: Theme';
 const THEMES: Theme[] = ['system', 'light', 'dark'];
 const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+const KEEP_KEY = 'Storage: Keep this data when space runs low';
 
 const same = (a: SettingValue | undefined, b: SettingValue | undefined) => String(a) === String(b);
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+export const sizeText = (bytes: number) =>
+    bytes >= 1e9
+        ? `${(bytes / 1e9).toFixed(1)} GB`
+        : bytes >= 1e6
+          ? `${Math.round(bytes / 1e6)} MB`
+          : `${Math.round(bytes / 1e3)} KB`;
+
+console.assert(
+    sizeText(2.1e9) === '2.1 GB' && sizeText(31e6) === '31 MB' && sizeText(400) === '0 KB',
+    'sizes read in the largest whole unit',
+);
+
+const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+
+const keptOnReset = (changes: Record<string, SettingValue>) =>
+    Object.fromEntries(
+        Object.entries(changes).filter(
+            ([key]) => key !== 'api:revoked' && !key.startsWith('model:'),
+        ),
+    );
+
+console.assert(
+    Object.keys(keptOnReset({ 'api:revoked': true, 'model:Translator': 'ok', a: 'b' })).join() ===
+        'a',
+    'reset clears the old key and model flags',
+);
 
 export function useSettings() {
     const current = useSettingsStore((state) => state.changes);
     const patch = useSettingsStore((state) => state.patch);
     const savedTools = useToolValuesStore((state) => Object.keys(state.tools).length);
-    const libraryCount = useLibraryStore((state) => state.saved.length + state.recent.length);
+    const saved = useLibraryStore((state) => state.saved);
+    const recent = useLibraryStore((state) => state.recent);
+    const started = useChatsStore((state) => state.started);
+    const threads = useChatsStore((state) => state.threads);
+    const links = useSharedLinks((state) => state.links);
+    const learnt = useLearntChoices((state) => state.choices.length);
+    const kept = useKeptStorage();
     const { theme, set: applyTheme } = useTheme();
     const stored = useStoredModels();
+    const libraryBytes = useMemo(() => bytesOf({ saved, recent }), [saved, recent]);
+    const chatsBytes = useMemo(() => bytesOf({ started, threads }), [started, threads]);
+    const modelBytes = stored.models.reduce((sum, model) => sum + model.bytes, 0);
     const get = (key: string): SettingValue | undefined =>
         key === THEME_KEY ? THEME_LABELS[theme] : key in current ? current[key] : INITIAL[key];
     const isModified = (key: string) => key in DEFAULTS && !same(get(key), DEFAULTS[key]);
     const setTheme = (label: SettingValue) => {
         applyTheme(THEMES.find((option) => THEME_LABELS[option] === label) ?? 'system');
     };
-    const modelStatus = (name: string, fallback: ModelStatus) =>
-        (current[`model:${name}`] as ModelStatus | undefined) ?? fallback;
+    const active = links.filter((link) => !link.ended);
+    const locked = active.filter((link) => link.password).length;
+    const libraryCount = saved.length + recent.length;
+    const live: Record<string, string | undefined> = {
+        [settingKey('Storage', 'Library')]:
+            `${count(libraryCount, 'item')} · ${sizeText(libraryBytes)}`,
+        [settingKey('Storage', 'AI models')]: stored.loaded
+            ? `${sizeText(modelBytes)} · ${count(stored.models.length, 'downloaded model')}`
+            : undefined,
+        [settingKey('Storage', 'Chats')]:
+            `${count(started.length, 'chat')} · ${sizeText(chatsBytes)}`,
+        [settingKey('AI workspace', 'What it has learnt')]: `${count(learnt, 'choice')}.`,
+        [settingKey('Data and privacy', 'Your shared links')]: links.length
+            ? `${active.length} active, ${locked} with a password. Manage them in Library → Shared.`
+            : 'None shared from this browser yet. Links you share appear in Library → Shared.',
+        [KEEP_KEY]: get(KEEP_KEY) === false ? undefined : keptText(kept.kept),
+    };
+    const otherBytes = Math.max(0, stored.usage - modelBytes);
+    const usedBytes = libraryBytes + chatsBytes + modelBytes + otherBytes;
     return {
         key: settingKey,
         get,
-        set: (key: string, value: SettingValue) =>
-            key === THEME_KEY ? setTheme(value) : patch({ [key]: value }),
+        set: (key: string, value: SettingValue) => {
+            if (key === THEME_KEY) return setTheme(value);
+            patch({ [key]: value });
+            if (key === KEEP_KEY && value === true) kept.request();
+        },
         reset: () => {
-            patch({ ...DEFAULTS });
+            useSettingsStore.setState({
+                changes: { ...keptOnReset(useSettingsStore.getState().changes), ...DEFAULTS },
+            });
             useToolValuesStore.getState().clear();
             setTheme(DEFAULTS[THEME_KEY]);
         },
         isModified,
-        live: (key: string) =>
-            key === settingKey('Storage', 'Library')
-                ? `${libraryCount} ${libraryCount === 1 ? 'item' : 'items'} · saved and recent`
-                : undefined,
+        live: (key: string) => live[key],
         modifiedCount: Object.keys(DEFAULTS).filter(isModified).length + savedTools,
-        modelStatus,
-        setModelStatus: (name: string, status: ModelStatus) => patch({ [`model:${name}`]: status }),
         modelsHere: {
             count: stored.models.length,
-            size: Math.round(stored.models.reduce((sum, model) => sum + model.bytes, 0) / 1e6),
+            size: Math.round(modelBytes / 1e6),
             quota: stored.quota,
             models: stored.models,
+            uses: stored.uses,
             loaded: stored.loaded,
         },
-        revoked: current['api:revoked'] === true,
-        revoke: () => patch({ 'api:revoked': true }),
+        storage: {
+            used: usedBytes,
+            quota: stored.quota,
+            loaded: stored.loaded,
+            parts: [
+                { label: 'Library', bytes: libraryBytes },
+                { label: 'AI models', bytes: modelBytes },
+                { label: 'Chats', bytes: chatsBytes },
+                { label: 'Other', bytes: otherBytes },
+            ],
+        },
     };
 }
 
 export type Settings = ReturnType<typeof useSettings>;
-
-export type ModelStatus = 'ok' | 'dl' | 'err' | '';
 
 export const AI_MODELS: {
     name: string;
@@ -677,8 +747,6 @@ export const AI_MODELS: {
     hue: string;
     detail: string;
     size: number;
-    status: ModelStatus;
-    usage: string;
 }[] = [
     {
         name: 'Search by meaning',
@@ -686,8 +754,6 @@ export const AI_MODELS: {
         hue: ART_HUES.green,
         detail: 'Find tools and Library items, and group text, by meaning',
         size: 23,
-        status: 'ok',
-        usage: '1,284 runs · 9.6k tokens · used 2 h ago',
     },
     {
         name: 'Face finder',
@@ -695,8 +761,6 @@ export const AI_MODELS: {
         hue: ART_HUES.pink,
         detail: 'Mark every face to blur in image redaction',
         size: 16,
-        status: 'ok',
-        usage: '42 runs · used yesterday',
     },
     {
         name: 'Text reader',
@@ -704,8 +768,6 @@ export const AI_MODELS: {
         hue: ART_HUES.blue,
         detail: 'Read English text in images',
         size: 7,
-        status: '',
-        usage: '',
     },
     {
         name: 'Document reader',
@@ -713,8 +775,6 @@ export const AI_MODELS: {
         hue: ART_HUES.teal,
         detail: 'Read scanned PDF pages in Latin, CJK, Arabic, Hebrew and 17 more scripts',
         size: 52,
-        status: 'dl',
-        usage: '',
     },
     {
         name: 'Background remover',
@@ -722,8 +782,6 @@ export const AI_MODELS: {
         hue: ART_HUES.violet,
         detail: 'Cut people out of photos',
         size: 7,
-        status: 'ok',
-        usage: '118 runs · used Mon',
     },
     {
         name: 'Depth reader',
@@ -731,8 +789,6 @@ export const AI_MODELS: {
         hue: ART_HUES.indigo,
         detail: 'Blur photo backgrounds like a portrait lens',
         size: 27,
-        status: '',
-        usage: '',
     },
     {
         name: 'Image upscaler',
@@ -740,8 +796,6 @@ export const AI_MODELS: {
         hue: ART_HUES.orange,
         detail: 'Enlarge small images 2× with sharper detail',
         size: 8,
-        status: '',
-        usage: '',
     },
     {
         name: 'Speech to text',
@@ -749,8 +803,6 @@ export const AI_MODELS: {
         hue: ART_HUES.amber,
         detail: 'Transcribe audio and video',
         size: 41,
-        status: '',
-        usage: '',
     },
     {
         name: 'Voice typing',
@@ -758,8 +810,6 @@ export const AI_MODELS: {
         hue: ART_HUES.red,
         detail: 'Speak requests and searches (English)',
         size: 63,
-        status: 'err',
-        usage: '',
     },
     {
         name: 'Translator',
@@ -767,7 +817,5 @@ export const AI_MODELS: {
         hue: ART_HUES.sky,
         detail: 'Translate text between 34 languages when the browser can’t',
         size: 632,
-        status: '',
-        usage: '',
     },
 ];

@@ -4,8 +4,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { CodeEditor } from '@/components/ui/code-editor';
 
 import { cn } from '@/lib/utils';
+import { motionAllowed } from '@/lib/appearance';
 
 type Children = { children: ReactNode };
 
@@ -132,8 +134,7 @@ function CodeSurface({
     return <div className={codeSurfaceVariants({ pad, overflow })}>{children}</div>;
 }
 
-const smooth = (): ScrollBehavior =>
-    window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
+const smooth = (): ScrollBehavior => (motionAllowed() ? 'smooth' : 'auto');
 
 function scrollerOf(node: HTMLElement) {
     for (let parent: HTMLElement | null = node; parent; parent = parent.parentElement)
@@ -200,14 +201,12 @@ function CodeInput({
         scroller.scrollTo({ top: Math.max(0, top), behavior: smooth() });
     }, [jumpTo]);
     return (
-        <textarea
+        <CodeEditor
             ref={ref}
-            aria-label={label}
+            label={label}
             value={value}
             placeholder={placeholder}
-            spellCheck={false}
-            onChange={(event) => onChange(event.target.value)}
-            className="block h-full min-h-40 w-full resize-none bg-transparent font-mono text-xs leading-[1.75] text-foreground outline-none placeholder:text-muted-foreground"
+            onChange={onChange}
         />
     );
 }

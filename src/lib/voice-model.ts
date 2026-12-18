@@ -1,4 +1,5 @@
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { markModelUsed } from '@/lib/model-storage';
 
 export const VOICE_MODEL = 'onnx-community/moonshine-base-ONNX';
 export const SPEECH_RATE = 16_000;
@@ -58,6 +59,7 @@ const ask = (audio: Float32Array | null, maxTokens = 0) => {
 export async function loadVoiceModel(progress: (done: number, total: number) => void) {
     onProgress = progress;
     await ask(null);
+    markModelUsed(VOICE_MODEL);
 }
 
 export async function toSpeech(blob: Blob) {

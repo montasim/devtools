@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { LanguageChips } from '@/components/ui/language-chips';
 import { StripBar } from '@/components/ui/work-card';
 import { consentText, type ModelNeed } from '@/lib/model-consent';
 import { formatAmount } from '@/lib/work-format';
@@ -89,6 +90,11 @@ export function ModelConsentDialog({
                         </li>
                     ))}
                 </ul>
+                {needs.map((need) =>
+                    need.languages && !progress ? (
+                        <LanguageChips key={need.id} languages={need.languages} limit={10} />
+                    ) : null,
+                )}
                 {progress && !progress.failed ? (
                     <div className="grid gap-1.5">
                         <StripBar

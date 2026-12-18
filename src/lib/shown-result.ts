@@ -2,6 +2,7 @@ import { downloadBlob, downloadText } from '@/lib/download';
 import { csvFromRows, docx, ico, pdf, uniqueNames, zip, type PdfPage } from '@/lib/file-formats';
 import { markdownPage, plainTextHtml } from '@/lib/markdown';
 import { plainTextPdf, supportsPlainPdf } from '@/lib/plain-pdf';
+import { resultActions } from '@/lib/result-actions';
 
 const EXTENSIONS: [RegExp, string][] = [
     [/\(\.(\w+)\)$/, '$1'],
@@ -316,6 +317,19 @@ function sideCode(main: HTMLElement) {
     return only ? shownText(only) : '';
 }
 
+export const ownText = (extension: string, text: string | undefined) =>
+    (extension === 'txt' || extension === 'md') && text?.trim() && !text.trimStart().startsWith('<')
+        ? text
+        : '';
+
+console.assert(
+    ownText('txt', '--- a/x\n+++ b/x') === '--- a/x\n+++ b/x',
+    'text files carry the result text',
+);
+console.assert(ownText('md', '<p>hi</p>') === '', 'markup keeps the shown words');
+console.assert(ownText('json', 'a') === '', 'other files keep their own form');
+console.assert(ownText('txt', undefined) === '', 'no result text falls back');
+
 export async function downloadShownResult(name: string, label: string) {
     const main = document.querySelector<HTMLElement>('[data-slot=workspace-main]');
     if (!main) return false;
@@ -396,7 +410,10 @@ export async function downloadShownResult(name: string, label: string) {
             return true;
         }
     }
-    const text = (CODE_FILES.has(extension) && sideCode(main)) || shownText(main);
+    const text =
+        ownText(extension, resultActions()?.text) ||
+        (CODE_FILES.has(extension) && sideCode(main)) ||
+        shownText(main);
     if (!text) return false;
     if (extension === 'html' && !text.trimStart().startsWith('<')) {
         downloadText(file, markdownPage(plainTextHtml(text), { title: name }), 'text/html');

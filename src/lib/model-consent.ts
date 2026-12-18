@@ -2,6 +2,7 @@ export type ModelNeed = {
     id: string;
     name: string;
     size: string;
+    languages?: string[];
     present: () => Promise<boolean>;
 };
 

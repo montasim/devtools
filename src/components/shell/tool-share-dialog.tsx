@@ -20,6 +20,7 @@ import { qrImage } from '@/lib/qr';
 import { openAssistant, openEmail } from '@/lib/share-actions';
 import { createShare, revokeShare } from '@/server/share.functions';
 import { EXPIRIES, type Expiry } from '@/server/share-inputs';
+import { ASSISTANT_NAMES, useSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useSharedLinks } from '@/stores/shared-links';
 
 const WAYS = ['Link', 'Email', 'Work with AI'];
@@ -66,6 +67,8 @@ export function ToolShareDialog({
     const navigate = useNavigate();
     const addLink = useSharedLinks((state) => state.add);
     const endLink = useSharedLinks((state) => state.end);
+    const workWith = useSetting<string[]>(WORK_WITH_KEY, ASSISTANT_NAMES);
+    const offered = ASSISTANTS.filter((assistant) => workWith.includes(assistant.name));
     const tool = run?.tool;
     const ready = Boolean(tool && run?.status === 'ready' && tool.effects !== 'secret');
     const resultText = ready && tool && run ? tool.emailText(run.result) : '';
@@ -91,7 +94,12 @@ export function ToolShareDialog({
                 data: {
                     tool: tool.id,
                     title,
-                    content: String(run.input),
+                    content:
+                        typeof run.input === 'string'
+                            ? run.input
+                            : run.input == null
+                              ? ''
+                              : JSON.stringify(run.input),
                     options: run.options,
                     expiry,
                     password: locked ? password : undefined,
@@ -200,7 +208,7 @@ export function ToolShareDialog({
                     />
                     <OverlayText kind="strong">Open in</OverlayText>
                     <OverlayLayout kind="grow">
-                        {ASSISTANTS.map((assistant) => (
+                        {offered.map((assistant) => (
                             <Button
                                 key={assistant.name}
                                 disabled={!prompt.trim() || (Boolean(run) && !carried)}
@@ -214,6 +222,11 @@ export function ToolShareDialog({
                             </Button>
                         ))}
                     </OverlayLayout>
+                    {offered.length ? null : (
+                        <OverlayText kind="muted-xs">
+                            No assistant is ticked in Settings → AI workspace → Work with.
+                        </OverlayText>
+                    )}
                     {run && !ready ? <OverlayText kind="muted-xs">{why}</OverlayText> : null}
                 </>
             ) : way === 'Email' ? (

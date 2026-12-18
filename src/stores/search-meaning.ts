@@ -3,8 +3,9 @@ import { create } from 'zustand';
 import type { ModelDownload } from '@/components/ui/model-consent-dialog';
 import { startMeaningSearch } from '@/lib/meaning-search';
 import { allowModels, forgetModels, missingModels } from '@/lib/model-consent';
-import { modelsChanged } from '@/lib/model-storage';
+import { markModelUsed, modelsChanged } from '@/lib/model-storage';
 import { MEANING_NEED } from '@/lib/sentence-model';
+import { askBeforeDownload } from '@/stores/settings';
 
 type Status = 'unknown' | 'off' | 'loading' | 'ready' | 'error';
 
@@ -31,9 +32,13 @@ export const useSearchMeaning = create<SearchMeaningState>()((set, get) => ({
             if (!missing.length && get().status === 'off') get().start();
         });
     },
-    ask: () => set({ asking: true }),
+    ask: () => {
+        set({ asking: true });
+        if (!askBeforeDownload()) get().start();
+    },
     hide: () => set({ asking: false }),
     start: () => {
+        if (get().status === 'loading') return;
         allowModels([MEANING_NEED.id]);
         set({ status: 'loading', download: { done: 0, total: 0 } });
         startMeaningSearch({
@@ -47,6 +52,7 @@ export const useSearchMeaning = create<SearchMeaningState>()((set, get) => ({
                 }),
             ready: () => {
                 set({ status: 'ready', asking: false });
+                markModelUsed(MEANING_NEED.id);
                 modelsChanged();
             },
             failed: (message) => {

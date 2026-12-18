@@ -1,7 +1,12 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
 import { Document } from '@/components/ui/document';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useStartPage } from '@/hooks/use-start-page';
 import { useTheme } from '@/hooks/use-theme';
+import { APPEARANCE_SCRIPT } from '@/lib/appearance';
+import { tidyOnStart } from '@/stores/housekeeping';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import appCss from '@/styles/app.css?url';
 
@@ -13,13 +18,16 @@ export const Route = createRootRoute({
             { title: 'DevTools' },
         ],
         links: [{ rel: 'stylesheet', href: appCss }],
-        scripts: [{ children: THEME_SCRIPT }],
+        scripts: [{ children: THEME_SCRIPT }, { children: APPEARANCE_SCRIPT }],
     }),
     component: RootComponent,
 });
 
 function RootComponent() {
     useTheme();
+    useAppearance();
+    useStartPage();
+    useEffect(() => tidyOnStart(), []);
     return (
         <Document>
             <Outlet />

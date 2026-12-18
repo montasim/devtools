@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { Fragment } from 'react';
 
+import { AiDecision, type DecisionTrace } from '@/components/app-pages/ai-decision';
 import { Button } from '@/components/ui/button';
 import {
     ChatBubble,
@@ -11,64 +12,274 @@ import {
     ChatLayout,
     ChatScrollAnchor,
     ChatText,
+    ChatToolIcon,
     type ChatAttachment,
 } from '@/components/ui/chat';
 import { ChatToolResult } from '@/components/app-pages/chat-tool-result';
-import { findTool, matchTools } from '@/lib/catalog';
-import { requestValues, splitRequest } from '@/lib/chat-request';
-import { LANGUAGES } from '@/lib/translate';
+import { findTool, rankTools, toolDescription } from '@/lib/catalog';
+import { messageRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
+import { fillTool } from '@/lib/fill-tool';
+import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
+import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
+import { readSettings, valuesOf, type WordSetting } from '@/lib/settings-from-words';
+import { toolLook } from '@/lib/tool-look';
 import { toolDefinition } from '@/tools';
-import type { StoredMessage } from '@/stores/chats';
-import { useToolValuesStore } from '@/stores/tool-values';
+import type { MessageTrace, StoredMessage } from '@/stores/chats';
+import { learning, learntTool, putFirst, useLearntChoices } from '@/stores/learnt-choices';
+import { useSearchMeaning } from '@/stores/search-meaning';
+import { useSetting } from '@/stores/settings';
 
-const LANGUAGE_NAMES = Object.keys(LANGUAGES);
+const OPEN_KEY = 'AI workspace: Open a tool from the chat';
+const PRIVATE = ' · nothing you typed left this device';
+const ENGINES: Record<MessageTrace['by'], string> = {
+    words: 'Search by words · tool names, descriptions and phrases · nothing you typed left this device',
+    meaning: 'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device',
+    chosen: 'You picked the tool with @ · nothing you typed left this device',
+};
+const EMPTY_TRACE: DecisionTrace = {
+    request: '',
+    time: '',
+    attached: '',
+    scores: [],
+    decided: { title: '', why: '' },
+    settings: [],
+};
 
-export function chatMessage(text: string, files: ChatAttachment[]): StoredMessage {
+export function chatMessage(
+    text: string,
+    files: ChatAttachment[],
+    chosen?: string,
+): StoredMessage & { trace: MessageTrace } {
+    const began = performance.now();
+    const asked = messageRequest(text, chosen).ask || files.map((file) => file.label).join(' ');
+    const learns = learning();
+    const ranked = chosen ? [] : rankTools(asked);
+    const learnt =
+        chosen || !learns ? undefined : learntTool(useLearntChoices.getState().choices, asked);
     return {
         id: crypto.randomUUID(),
         text,
         files,
         time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
-        hits: matchTools(splitRequest(text).ask || files.map((file) => file.label).join(' ')).map(
-            (hit) => hit.tool.id,
-        ),
+        hits: chosen
+            ? [chosen]
+            : putFirst(
+                  ranked.map((item) => item.hit.tool.id),
+                  learnt,
+              ),
+        at: Date.now(),
+        ...(chosen ? { chosen } : {}),
+        trace: {
+            ms: performance.now() - began,
+            by: chosen ? 'chosen' : 'words',
+            scores: ranked.map((item) => ({ id: item.hit.tool.id, score: item.score })),
+            ...(learnt ? { learnt } : {}),
+            learning: learns,
+        },
     };
 }
 
-export function ChatThread({ messages }: { messages: StoredMessage[] }) {
+export async function decideMessage(text: string, files: ChatAttachment[], chosen?: string) {
+    const began = performance.now();
+    const message = chatMessage(text, files, chosen);
+    if (
+        !chosen &&
+        !message.hits.length &&
+        useSearchMeaning.getState().status === 'ready' &&
+        wantsMeaning(text)
+    ) {
+        const hits = await askMeaning(text, 3);
+        message.hits = hits.map((hit) => hit.id);
+        message.trace = { ...message.trace, by: 'meaning', scores: hits };
+    }
+    const id = chosen ?? message.hits[0];
+    const tool = toolDefinition(id);
+    const request = messageRequest(text, chosen);
+    if (id && tool && useSearchMeaning.getState().status === 'ready') {
+        const meant = await settingsByMeaning(
+            tool,
+            request.ask === request.text && tool.input === 'text' ? '' : request.ask,
+            nameOf(id),
+            wordsFor(id, request),
+        );
+        if (meant.length) message.trace = { ...message.trace, meant };
+    }
+    message.trace.ms = performance.now() - began;
+    return message;
+}
+
+function wordsFor(id: string, request: ChatRequest): WordSetting[] {
+    const tool = toolDefinition(id);
+    return tool && (request.ask !== request.text || tool.input !== 'text')
+        ? readSettings(tool, request.ask)
+        : [];
+}
+
+export function decidedTool(message: StoredMessage) {
+    const request = messageRequest(message.text, message.chosen);
+    const id = message.chosen ?? message.hits[0];
+    const runs = Boolean(request.text && id && toolDefinition(id)?.input === 'text');
+    const words = id ? wordsFor(id, request) : [];
+    const meant = (message.trace?.meant ?? []).filter(
+        (row) => !words.some((word) => word.key === row.key),
+    );
+    const settings = [...words, ...meant];
+    return {
+        id: message.chosen || runs ? id : undefined,
+        request,
+        runs,
+        settings,
+        values: valuesOf(settings),
+    };
+}
+
+const nameOf = (id: string) => findTool(id)?.tool.name ?? id;
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+function traceOf(
+    message: StoredMessage,
+    trace: MessageTrace,
+    request: ChatRequest,
+    runs: boolean,
+    rows: WordSetting[],
+): DecisionTrace {
+    const best = message.hits[0];
+    const top = trace.scores[0]?.score ?? 0;
+    const next = trace.scores[1]?.score;
+    const words = trace.by === 'words';
+    const points = (score: number) => (words ? plural(score, 'point') : score.toFixed(2));
+    const lead = next === undefined ? '' : `, leads the next by ${points(top - next)}`;
+    const ranText = 'and your message has text for it, so it ran on that text.';
+    const decided = !best
+        ? {
+              title: 'No tool fits',
+              why: 'Nothing scored high enough to propose. Name what to do, such as compress, merge or convert.',
+          }
+        : trace.by === 'chosen'
+          ? {
+                title: `You chose ${nameOf(best)}`,
+                why: runs
+                    ? 'You picked it with @, so it ran on your text without guessing.'
+                    : 'You picked it with @, so it opens without guessing.',
+            }
+          : runs
+            ? {
+                  title: `Decided: ${nameOf(best)}`,
+                  why:
+                      trace.learnt === best
+                          ? `You picked it for a request like this before, so it goes first, ${ranText}`
+                          : `It scores ${points(top)}, the most of ${plural(trace.scores.length, 'matching tool')}${lead}, ${ranText}`,
+              }
+            : {
+                  title: `Offered ${plural(message.hits.length, 'tool')}`,
+                  why: request.text
+                      ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                      : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+              };
+    return {
+        request: request.ask || message.text,
+        time: tookTime(trace.ms),
+        attached: message.files.length
+            ? `${plural(message.files.length, 'file')}: ${message.files.map((file) => file.label).join(', ')}.`
+            : request.text
+              ? `No files. The ${plural(request.text.length, 'character')} of text in your message are the input.`
+              : 'No files and no text, so every tool is in the running.',
+        scores: trace.scores.map(({ id, score }) => ({
+            name: nameOf(id),
+            score: top ? (words ? score / top : score) : 0,
+            ...(words ? { shown: `${score} pt` } : {}),
+        })),
+        matched: words ? 'Matched it by words' : 'Matched it by meaning',
+        ...(trace.by === 'chosen'
+            ? {}
+            : {
+                  past: !trace.learning
+                      ? 'Learn from my choices is off, so past picks don’t count.'
+                      : trace.learnt
+                        ? `You picked ${nameOf(trace.learnt)} for a request like this before, so it goes first.`
+                        : 'No past choices for a request like this.',
+              }),
+        decided,
+        settings:
+            runs || trace.by === 'chosen'
+                ? rows.map((row) => ({
+                      words: `“${row.words}”`,
+                      value: `${row.label} · ${row.shown}${row.score === undefined ? '' : ` · ${row.score.toFixed(2)}`}`,
+                  }))
+                : [],
+        engine: rows.some((row) => row.score !== undefined)
+            ? `${ENGINES[trace.by].replace(PRIVATE, '')} · ${MEANING_ENGINE}`
+            : ENGINES[trace.by],
+    };
+}
+
+export function ChatThread({
+    messages,
+    beside,
+    onOpen,
+}: {
+    messages: StoredMessage[];
+    beside?: string;
+    onOpen?: (toolId: string) => void;
+}) {
     const navigate = useNavigate();
+    const besideChat = useSetting<string>(OPEN_KEY, 'Beside the chat') !== 'Full page';
+    const openTool = (toolId: string) =>
+        besideChat && onOpen
+            ? onOpen(toolId)
+            : void navigate({ to: '/tools/$toolId', params: { toolId } });
+    const last = messages.at(-1);
     return messages.map((message) => {
         const hits = message.hits.flatMap((id) => findTool(id) ?? []);
-        const { ask, text } = splitRequest(message.text);
-        const valuesFor = (id: string) => requestValues(id, ask, LANGUAGE_NAMES);
+        const { id, request, runs, settings, values } = decidedTool(message);
+        const { ask, text } = request;
         const best = hits[0];
-        const runnable = best ? toolDefinition(best.tool.id) : undefined;
-        const runs = Boolean(text && runnable && runnable.input === 'text');
-        return (
-            <Fragment key={message.id}>
-                <ChatBubble text={message.text} time={message.time}>
-                    {message.files.length ? (
-                        <ChatLayout kind="actions">
-                            {message.files.map((file) => (
-                                <ChatFileChip
-                                    key={file.id}
-                                    icon={file.image ? Image01Icon : File01Icon}
-                                >
-                                    {file.label}
-                                </ChatFileChip>
-                            ))}
-                        </ChatLayout>
-                    ) : null}
-                </ChatBubble>
+        const runnable = runs && id ? toolDefinition(id) : undefined;
+        const compact = Boolean(beside && id === beside && message === last);
+        const look = best ? toolLook(best.tool, best.group.id, best.section.name) : undefined;
+        const answer =
+            runnable && best ? (
                 <ChatCard>
-                    {runs && runnable && best ? (
-                        <ChatToolResult
-                            tool={runnable}
-                            name={best.tool.name}
-                            text={text}
-                            values={valuesFor(runnable.id)}
-                        />
-                    ) : hits.length ? (
+                    <ChatToolResult
+                        tool={runnable}
+                        name={best.tool.name}
+                        text={text}
+                        values={values}
+                        compact={compact}
+                        onOpen={openTool}
+                    />
+                </ChatCard>
+            ) : message.chosen && best && look ? (
+                <ChatCard>
+                    <ChatLayout kind="row-wide">
+                        <ChatToolIcon icon={look.icon} hue={look.hue} />
+                        <ChatLayout kind="detail">
+                            <ChatText kind="strong">{best.tool.name}</ChatText>
+                            <ChatText kind="muted-sm">
+                                {toolDescription(best.tool.id) ||
+                                    `${best.group.label} · ${best.section.name}`}
+                            </ChatText>
+                        </ChatLayout>
+                    </ChatLayout>
+                    {compact ? null : (
+                        <ChatLayout kind="actions">
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => {
+                                    fillTool(best.tool.id, text, values);
+                                    openTool(best.tool.id);
+                                }}
+                            >
+                                <HugeiconsIcon icon={LinkSquare02Icon} />
+                                Open in {best.tool.name}
+                            </Button>
+                        </ChatLayout>
+                    )}
+                </ChatCard>
+            ) : (
+                <ChatCard>
+                    {hits.length ? (
                         <>
                             <ChatText kind="muted">Tools that fit this request:</ChatText>
                             <ChatLayout kind="actions">
@@ -77,21 +288,26 @@ export function ChatThread({ messages }: { messages: StoredMessage[] }) {
                                         key={hit.tool.id}
                                         size="sm"
                                         onClick={() => {
+                                            if (hit.tool.id !== best?.tool.id)
+                                                useLearntChoices
+                                                    .getState()
+                                                    .learn(
+                                                        ask ||
+                                                            message.files
+                                                                .map((file) => file.label)
+                                                                .join(' '),
+                                                        hit.tool.id,
+                                                    );
                                             if (
                                                 text &&
                                                 toolDefinition(hit.tool.id)?.input === 'text'
                                             )
-                                                for (const [key, value] of Object.entries({
+                                                fillTool(
+                                                    hit.tool.id,
                                                     text,
-                                                    ...valuesFor(hit.tool.id),
-                                                }))
-                                                    useToolValuesStore
-                                                        .getState()
-                                                        .set(hit.tool.id, key, value);
-                                            void navigate({
-                                                to: '/tools/$toolId',
-                                                params: { toolId: hit.tool.id },
-                                            });
+                                                    valuesOf(wordsFor(hit.tool.id, request)),
+                                                );
+                                            openTool(hit.tool.id);
                                         }}
                                     >
                                         <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -107,6 +323,39 @@ export function ChatThread({ messages }: { messages: StoredMessage[] }) {
                         </ChatText>
                     )}
                 </ChatCard>
+            );
+        return (
+            <Fragment key={message.id}>
+                <ChatBubble text={message.text} time={message.time}>
+                    {message.files.length || message.chosen ? (
+                        <ChatLayout kind="actions">
+                            {message.chosen ? (
+                                <ChatFileChip icon={look?.icon ?? LinkSquare02Icon}>
+                                    {`@${nameOf(message.chosen)}`}
+                                </ChatFileChip>
+                            ) : null}
+                            {message.files.map((file) => (
+                                <ChatFileChip
+                                    key={file.id}
+                                    icon={file.image ? Image01Icon : File01Icon}
+                                >
+                                    {file.label}
+                                </ChatFileChip>
+                            ))}
+                        </ChatLayout>
+                    ) : null}
+                </ChatBubble>
+                <AiDecision
+                    trace={
+                        message.trace
+                            ? traceOf(message, message.trace, request, runs, settings)
+                            : EMPTY_TRACE
+                    }
+                    hidden={!message.trace}
+                    message={message.text}
+                >
+                    {answer}
+                </AiDecision>
                 <ChatScrollAnchor />
             </Fragment>
         );

@@ -16,8 +16,6 @@ import {
     SlidersHorizontalIcon,
     SparklesIcon,
     SplitIcon,
-    ThumbsDownIcon,
-    ThumbsUpIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
@@ -112,7 +110,6 @@ const TOOL_IDS: Record<string, string> = {
 
 export default function AithinkPage({ state }: { state: string }) {
     const navigate = useNavigate();
-    const [verdict, setVerdict] = useState<'right' | 'wrong' | null>(null);
     const openTool = (toolId: string) =>
         void navigate({ to: '/tools/$toolId', params: { toolId } });
     const kind = state === 'choose' ? 'choose' : state === 'none' ? 'none' : 'match';
@@ -225,31 +222,6 @@ export default function AithinkPage({ state }: { state: string }) {
                                                         Search by meaning · all-MiniLM-L6-v2 ·
                                                         nothing you typed left this device
                                                     </ChatText>
-                                                    {phone ? null : (
-                                                        <ChatText>
-                                                            {verdict
-                                                                ? 'Thanks, remembered'
-                                                                : 'Right tool?'}
-                                                        </ChatText>
-                                                    )}
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        aria-label="Right tool"
-                                                        aria-pressed={verdict === 'right'}
-                                                        onClick={() => setVerdict('right')}
-                                                    >
-                                                        <HugeiconsIcon icon={ThumbsUpIcon} />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        aria-label="Wrong tool"
-                                                        aria-pressed={verdict === 'wrong'}
-                                                        onClick={() => setVerdict('wrong')}
-                                                    >
-                                                        <HugeiconsIcon icon={ThumbsDownIcon} />
-                                                    </Button>
                                                 </>
                                             ) : undefined
                                         }

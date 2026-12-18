@@ -7,10 +7,11 @@ import {
     type ModelFallback,
     type ModelNeed,
 } from '@/lib/model-consent';
-import { modelsChanged } from '@/lib/model-storage';
+import { markModelUsed, modelsChanged } from '@/lib/model-storage';
 import { isSecretField } from '@/lib/tool-settings';
+import { useHeldInput } from '@/hooks/use-held-input';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { useSettingsStore } from '@/stores/settings';
+import { askBeforeDownload } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
 import { idleContext, optionsOf, ToolError, type ToolAction } from '@/tools/define';
 import type { AnyTool } from '@/tools/index';
@@ -34,6 +35,8 @@ export type ToolRun = {
     progress?: { done: number; total: number };
     stage?: string;
     retry: () => void;
+    pending?: boolean;
+    runNow?: () => void;
 };
 
 type Settled = Pick<ToolRun, 'result' | 'error' | 'progress' | 'stage'> & {
@@ -89,9 +92,10 @@ function runOnPage(tool: AnyTool, input: unknown, options: Record<string, unknow
 
 export function useToolRun(
     tool: AnyTool | undefined,
-    input: unknown,
+    typed: unknown,
     values: Record<string, unknown>,
 ): ToolRun {
+    const { input, pending, runNow } = useHeldInput(typed, Boolean(tool) && tool?.input !== 'none');
     const valuesKey = JSON.stringify(values);
     const options = useMemo(
         () =>
@@ -155,14 +159,19 @@ export function useToolRun(
                 ? runInWorker(tool.id, input, options, context)
                 : Promise.resolve(tool.run(input, options, context));
         const work = (
-            tool.models && askFirst()
+            tool.models && askBeforeDownload()
                 ? Promise.resolve(tool.models(options)).then(missingModels)
                 : Promise.resolve([])
         ).then((missing) => (missing.length ? consentFor(missing, tool) : start()));
         work.then(
             (result) => {
                 if (controller.signal.aborted) return;
-                if (tool.models) modelsChanged();
+                if (tool.models) {
+                    void Promise.resolve(tool.models(options)).then((needs) =>
+                        needs.forEach((need) => markModelUsed(need.id)),
+                    );
+                    modelsChanged();
+                }
                 setSettled({ key, done: true, result });
             },
             (error: unknown) => {
@@ -197,6 +206,8 @@ export function useToolRun(
         progress: settled.key === key ? settled.progress : undefined,
         stage: settled.key === key ? settled.stage : undefined,
         retry: () => setAttempt((count) => count + 1),
+        pending,
+        runNow,
     };
 }
 
@@ -206,10 +217,6 @@ console.assert(
     holdsSecret({ password: 'x' }) && !holdsSecret({ password: '' }),
     'typed passwords are never remembered',
 );
-
-const ASK_KEY = 'AI models: Ask before every download';
-
-const askFirst = () => useSettingsStore.getState().changes[ASK_KEY] !== false;
 
 class ConsentNeeded extends ToolError {
     readonly consent: { needs: ModelNeed[]; fallback?: ModelFallback };

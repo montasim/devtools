@@ -2,6 +2,7 @@ import {
     ArrowLeft01Icon,
     BookOpen01Icon,
     Cancel01Icon,
+    Clock01Icon,
     GameController01Icon,
     Link01Icon,
     LaptopIcon,
@@ -43,6 +44,8 @@ import type { Theme } from '@/hooks/use-theme';
 import { useFavourites } from '@/hooks/use-favourites';
 import { GROUPS, TOOL_TOTAL, findTool, groupIcon, toolCount } from '@/lib/catalog';
 import { toolLook } from '@/lib/tool-look';
+import { useSetting } from '@/stores/settings';
+import { useShellStore } from '@/stores/shell';
 
 const PAGES = [
     { label: 'AI workspace', icon: SparklesIcon, hue: GROUP_HUES.ai },
@@ -101,6 +104,14 @@ export function AppSidebar({
     const onFavouritesPage = useParams({ strict: false }).groupId === 'favourites';
     const [expanded, setExpanded] = useState<string[]>([]);
     const favourites = useFavourites().ids.flatMap((id) => findTool(id) ?? []);
+    const recentShown = parseInt(
+        useSetting<string>('General: Recent tools in the sidebar', '5 tools'),
+        10,
+    );
+    const recent = useShellStore((state) => state.recentTools)
+        .slice(0, recentShown)
+        .flatMap((id) => findTool(id) ?? []);
+    const [showRecent, setShowRecent] = useState(true);
     const activePage = page;
     const group = GROUPS.find((item) => item.id === groupId);
     const showGroup = !rail && level === 'group' && group;
@@ -268,6 +279,31 @@ export function AppSidebar({
                                 ))
                             )
                         ) : null}
+                        {recent.length && !rail ? (
+                            <SidebarItem
+                                icon={Clock01Icon}
+                                hue={ART_HUES.slate}
+                                label="Recent"
+                                count={recent.length}
+                                chevron
+                                open={showRecent}
+                                state={showRecent ? 'inside' : 'default'}
+                                onClick={() => setShowRecent(!showRecent)}
+                            />
+                        ) : null}
+                        {showRecent && !rail
+                            ? recent.map((hit) => (
+                                  <SidebarItem
+                                      key={hit.tool.id}
+                                      toolId={hit.tool.id}
+                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                      label={hit.tool.name}
+                                      indent
+                                      state={hit.tool.id === toolId ? 'current' : 'default'}
+                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                  />
+                              ))
+                            : null}
                         {GROUPS.map((item) => (
                             <SidebarItem
                                 key={item.id}

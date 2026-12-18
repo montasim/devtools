@@ -3,6 +3,7 @@ import type { FeatureExtractionPipeline, ProgressInfo } from '@huggingface/trans
 import { DIM } from '@/lib/meaning';
 import { keepLargeFiles } from '@/lib/model-cache';
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { markModelUsed } from '@/lib/model-storage';
 
 export const SENTENCE_MODEL = 'Xenova/all-MiniLM-L6-v2';
 
@@ -44,6 +45,7 @@ export async function embedSentences(
 ) {
     report = progress;
     const model = await load();
+    markModelUsed(SENTENCE_MODEL);
     const out = new Float32Array(texts.length * DIM);
     for (let i = 0; i < texts.length; i += 32) {
         const batch = await model(texts.slice(i, i + 32), { pooling: 'mean', normalize: true });

@@ -1,18 +1,24 @@
 import { Delete02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 
-import { Badge } from '@/components/ui/badge';
+import { LanguageChips } from '@/components/ui/language-chips';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { PrefsModelCard } from '@/components/ui/prefs';
-import { megabytes, removeModel, type StoredModel } from '@/lib/model-storage';
+import { megabytes, removeModel, usedAgo, type StoredModel } from '@/lib/model-storage';
 import { ART_HUES } from '@/lib/tool-art';
 
 export function StoredModelCard({
     model,
     icon,
     hue,
+    lastUsed,
+    languages,
+    label,
 }: {
     model: StoredModel;
+    label?: string;
+    languages?: string[];
+    lastUsed?: number;
     icon?: IconSvgElement;
     hue?: string;
 }) {
@@ -21,13 +27,9 @@ export function StoredModelCard({
             icon={icon ?? Search01Icon}
             hue={hue ?? ART_HUES.green}
             name={model.name}
-            status={
-                <Badge size="xs" tone="success">
-                    On this device
-                </Badge>
-            }
+            model={label ?? model.id}
             size={megabytes(model.bytes)}
-            detail={`Used by ${model.use}`}
+            detail={`${usedAgo(lastUsed)} · used by ${model.use}`}
             actions={
                 <ConfirmButton
                     confirmation={{
@@ -44,6 +46,8 @@ export function StoredModelCard({
                     Remove
                 </ConfirmButton>
             }
-        />
+        >
+            {languages ? <LanguageChips languages={languages} /> : null}
+        </PrefsModelCard>
     );
 }

@@ -11,6 +11,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { CSSProperties, KeyboardEvent, KeyboardEventHandler, ReactNode } from 'react';
 
 import { PrefsKeyCap } from '@/components/ui/prefs';
+import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -319,7 +320,15 @@ function ConnField({
                         !grow && !secret && 'field-sizing-content',
                     )}
                 />
-            ) : muted ? (
+            ) : null}
+            {input?.type === 'search' ? (
+                <VoiceSearch
+                    value={input.value}
+                    onValueChange={input.onChange}
+                    label={input.label}
+                />
+            ) : null}
+            {input ? null : muted ? (
                 <span
                     className={cn(
                         'text-muted-foreground',

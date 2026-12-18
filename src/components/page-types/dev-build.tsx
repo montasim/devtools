@@ -19,6 +19,9 @@ import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { MOCK_TOOLS } from '@/hooks/use-mock-data';
 import { EXAMPLE_TOOLS } from '@/lib/tool-settings';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useToolRun } from '@/hooks/use-tool-run';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
+import { toolDefinition } from '@/tools/index';
 import { cronSchedule, WEEK_DAYS, type CronSchedule } from '@/lib/cron-schedule';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -167,6 +170,8 @@ const MOCK_DOWNLOADS: Record<string, string[]> = {
     'mock-json-generator': ['JSON'],
 };
 
+const NO_VALUES: Record<string, ToolValue> = {};
+
 const HISTORY: HistorySeed[] = [
     { label: 'Every weekday', kind: 'setting', minutesAgo: 18 },
     { label: 'At 09:00', kind: 'setting', minutesAgo: 17 },
@@ -203,6 +208,11 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
     const lines = identity ? DEV_BUILD_TOOLS[identity.id] : undefined;
     const example = !identity || identity.id === EXAMPLE_TOOLS['dev-build'];
     const mock = identity && MOCK_TOOLS.has(identity.id) ? identity.id : undefined;
+    const definition = toolDefinition(identity?.id);
+    const values = useToolValuesStore((store) =>
+        definition ? (store.tools[definition.id] ?? NO_VALUES) : NO_VALUES,
+    );
+    const run = useToolRun(definition, null, values);
     return (
         <ToolWorkspace
             history={
@@ -215,6 +225,7 @@ export function DevBuildPage({ title = 'Cron expression helper', tasks, state }:
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            run={definition ? run : undefined}
             formResult={mock ? <MockDataResult /> : lines ? <DevBuildOutput /> : undefined}
             mainAction={{
                 label: 'Download',

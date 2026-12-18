@@ -2,7 +2,6 @@ import {
     Add01Icon,
     Bug01Icon,
     Certificate01Icon,
-    Copy01Icon,
     GithubIcon,
     LifebuoyIcon,
     NewReleasesIcon,
@@ -14,12 +13,11 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { ModelList } from '@/components/app-pages/model-list';
 import { SettingsControl } from '@/components/app-pages/settings-control';
-import type { SettingItem, Settings } from '@/components/app-pages/settings-data';
+import { sizeText, type SettingItem, type Settings } from '@/components/app-pages/settings-data';
 import { ShortcutSearch } from '@/components/app-pages/shortcut-search';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ConfirmButton } from '@/components/ui/confirm-button';
-import { ConnAddress, ConnBox, ConnCard, ConnMeter, ConnText } from '@/components/ui/conn';
+import { ConnBox, ConnCard, ConnText } from '@/components/ui/conn';
 import { KeepCallout } from '@/components/ui/keep';
 import {
     PrefsCard,
@@ -31,15 +29,12 @@ import {
 } from '@/components/ui/prefs';
 import { LogoMark } from '@/components/ui/sidebar';
 import { ART_HUES } from '@/lib/tool-art';
+import { NEWS, VERSION } from '@/lib/whats-new';
 
 const gigabytes = (bytes: number) =>
     bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
 
-const NEWS = [
-    ['Read scanned PDF pages', 'The Document reader turns scans into text, with headings.'],
-    ['Translate', '34 languages, in a tool and in the AI workspace.'],
-    ['Model downloads', 'Show their speed and the time left.'],
-];
+const STORAGE_HUES = [ART_HUES.green, ART_HUES.violet, ART_HUES.blue, ART_HUES.amber];
 
 const LINKS = [
     {
@@ -153,14 +148,19 @@ export function SettingsItem({
         case 'data-storage':
             return (
                 <PrefsStorage
-                    title="104 MB used"
-                    detail="of 2.1 GB this browser allows"
-                    segments={[
-                        { label: 'Library 31 MB', value: 30, colour: ART_HUES.green },
-                        { label: 'AI models 60 MB', value: 58, colour: ART_HUES.violet },
-                        { label: 'Chats 8 MB', value: 8, colour: ART_HUES.blue },
-                        { label: 'Other 5 MB', value: 4, colour: ART_HUES.amber },
-                    ]}
+                    title={`${sizeText(settings.storage.used)} used`}
+                    detail={
+                        settings.storage.quota
+                            ? `of ${gigabytes(settings.storage.quota)} this browser allows`
+                            : 'in this browser'
+                    }
+                    segments={settings.storage.parts.map((part, index) => ({
+                        label: `${part.label} ${sizeText(part.bytes)}`,
+                        value: settings.storage.used
+                            ? (part.bytes * 100) / settings.storage.used
+                            : 0,
+                        colour: STORAGE_HUES[index] ?? ART_HUES.slate,
+                    }))}
                 />
             );
         case 'callout':
@@ -179,40 +179,17 @@ export function SettingsItem({
                 <ConnCard gap={10}>
                     <ConnBox kind="line-wrap">
                         <ConnText kind="strong">Your API key</ConnText>
-                        {settings.revoked ? (
-                            <Badge size="xs" tone="danger">
-                                Revoked
-                            </Badge>
-                        ) : (
-                            <Badge size="xs" tone="success">
-                                Active
-                            </Badge>
-                        )}
+                        <Badge size="xs">None on this device</Badge>
                         <ConnText kind="spacer" />
                         <Button size="sm" onClick={() => void navigate({ to: '/settings/keys' })}>
                             <HugeiconsIcon icon={Add01Icon} />
                             New key
                         </Button>
                     </ConnBox>
-                    <ConnAddress value="dtk_••••••••••••••••a91f" icon={Copy01Icon} />
                     <ConnText kind="muted-sm">
-                        Created 2 Dec · last used 2 h ago · 214 of 1,000 requests today
+                        No key is kept in this browser. A key is shown once, when it’s made: copy it
+                        then, and revoke it from the keys page.
                     </ConnText>
-                    <ConnMeter value={21} />
-                    <ConnBox kind="wrap">
-                        <ConfirmButton
-                            confirmation={{ title: 'Revoke your API key?', action: 'Revoke' }}
-                            variant="outline-danger"
-                            size="sm"
-                            disabled={settings.revoked}
-                            onClick={settings.revoke}
-                        >
-                            Revoke
-                        </ConfirmButton>
-                        <ConnText kind="self-center">
-                            The full key is shown once, when it’s made.
-                        </ConnText>
-                    </ConnBox>
                 </ConnCard>
             );
         case 'about':
@@ -221,10 +198,8 @@ export function SettingsItem({
                     icon={<LogoMark size="hero" />}
                     hue={ART_HUES.green}
                     name="DevTools"
-                    detail="Version 2026.12.11 · build 251d6c8"
-                >
-                    <Badge tone="success">Up to date</Badge>
-                </PrefsHero>
+                    detail={`Version ${VERSION}`}
+                />
             );
         case 'news':
             return (

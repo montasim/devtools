@@ -29,12 +29,29 @@ export function expiresIn(at: string | null, now: Date) {
 console.assert(ago(new Date(0), new Date(2 * 3_600_000)) === '2 hours ago', 'hours ago');
 console.assert(expiresIn(null, new Date()) === 'never expires', 'no expiry');
 
+function runEither<T>(content: string, run: (input: unknown) => T): T {
+    try {
+        return run(content);
+    } catch (error) {
+        if (!/^[[{]/.test(content.trim())) throw error;
+        return run(JSON.parse(content));
+    }
+}
+
+console.assert(
+    runEither('{"a":1}', (input) => {
+        if (typeof input === 'string') throw new Error('needs an object');
+        return input;
+    }) !== '{"a":1}',
+    'a shared object input is read back from its JSON',
+);
+
 export function sharedResult(view: OpenView): string | Promise<string> {
     const tool = TOOLS[currentToolId(view.tool)];
     if (!tool) return view.content;
     const options = optionsOf(tool.options, view.options);
     try {
-        const ran = tool.run(view.content, options, idleContext());
+        const ran = runEither(view.content, (input) => tool.run(input, options, idleContext()));
         return ran instanceof Promise
             ? ran.then(
                   (result) => tool.emailText(result),

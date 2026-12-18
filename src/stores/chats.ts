@@ -23,6 +23,25 @@ export type StoredMessage = {
     files: { id: string; label: string; image: boolean }[];
     time: string;
     hits: string[];
+    at?: number;
+    chosen?: string;
+    trace?: MessageTrace;
+};
+
+export type MessageTrace = {
+    ms: number;
+    by: 'words' | 'meaning' | 'chosen';
+    scores: { id: string; score: number }[];
+    learnt?: string;
+    learning: boolean;
+    meant?: {
+        key: string;
+        label: string;
+        words: string;
+        value: string | number | boolean;
+        shown: string;
+        score?: number;
+    }[];
 };
 
 type ChatsState = {

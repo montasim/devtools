@@ -4,6 +4,7 @@ import type { IconSvgElement } from '@hugeicons/react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LanguageChips } from '@/components/ui/language-chips';
 import type { ModelDownload } from '@/components/ui/model-consent-dialog';
 import { ModelProgress } from '@/components/ui/model-progress';
 import { PrefsModelCard } from '@/components/ui/prefs';
@@ -12,8 +13,10 @@ export function DownloadableModelCard({
     icon,
     hue,
     name,
+    model,
     size,
     detail,
+    languages,
     checking,
     progress,
     onDownload,
@@ -21,8 +24,10 @@ export function DownloadableModelCard({
     icon: IconSvgElement;
     hue: string;
     name: string;
+    model?: string;
     size: string;
     detail: string;
+    languages?: string[];
     checking: boolean;
     progress: ModelDownload | null;
     onDownload: () => void;
@@ -33,6 +38,7 @@ export function DownloadableModelCard({
             icon={icon}
             hue={hue}
             name={name}
+            model={model}
             status={
                 <Badge size="xs" tone={busy ? 'ai' : 'neutral'}>
                     {checking ? 'Checking' : busy ? 'Downloading' : 'Not downloaded'}
@@ -50,6 +56,7 @@ export function DownloadableModelCard({
                 )
             }
         >
+            {languages ? <LanguageChips languages={languages} /> : null}
             {progress ? <ModelProgress progress={progress} /> : null}
         </PrefsModelCard>
     );

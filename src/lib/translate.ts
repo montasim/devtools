@@ -2,6 +2,7 @@ import type { ProgressInfo, TranslationPipeline } from '@huggingface/transformer
 
 import { keepLargeFiles } from '@/lib/model-cache';
 import { inModelCache, type ModelNeed } from '@/lib/model-consent';
+import { markModelUsed } from '@/lib/model-storage';
 
 export const LANGUAGES = {
     Arabic: 'ar',
@@ -48,6 +49,7 @@ export const TRANSLATION_NEED: ModelNeed = {
     id: TRANSLATION_MODEL,
     name: 'translation model (M2M100 418M, 34 languages)',
     size: 'about 632 MB',
+    languages: Object.keys(LANGUAGES),
     present: async () => Boolean(model) || inModelCache(`/${TRANSLATION_MODEL}/`),
 };
 
@@ -90,7 +92,7 @@ let report: (done: number, total: number) => void = () => undefined;
 
 export const loadTranslationModel = (progress?: (done: number, total: number) => void) => {
     if (progress) report = progress;
-    return (model ??= import('@huggingface/transformers')
+    const ready = (model ??= import('@huggingface/transformers')
         .then(({ env, pipeline }) => {
             env.allowLocalModels = false;
             keepLargeFiles(env);
@@ -106,6 +108,11 @@ export const loadTranslationModel = (progress?: (done: number, total: number) =>
             model = undefined;
             throw cause;
         }));
+    void ready.then(
+        () => markModelUsed(TRANSLATION_MODEL),
+        () => undefined,
+    );
+    return ready;
 };
 
 type Reporter = {

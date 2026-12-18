@@ -29,6 +29,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { shellSizeFor, useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
 import { PAGE_PATHS, isPageLabel } from '@/lib/app-routes';
 import { GROUPS } from '@/lib/catalog';
+import { noticeTime } from '@/lib/notice-time';
 import { useShellStore } from '@/stores/shell';
 
 type AppShellProps = {
@@ -84,7 +85,7 @@ export function AppShell({
     } | null>(null);
     useEffect(() => {
         if (!menuNote) return;
-        const timer = setTimeout(() => setMenuNote(null), menuNote.failed ? 5000 : 2600);
+        const timer = setTimeout(() => setMenuNote(null), noticeTime(menuNote.failed));
         return () => clearTimeout(timer);
     }, [menuNote]);
     const voiceTrigger = useRef<() => void>(null);

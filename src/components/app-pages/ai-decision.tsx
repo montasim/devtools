@@ -9,14 +9,11 @@ import {
     Search01Icon,
     SlidersHorizontalIcon,
     SparklesIcon,
-    ThumbsDownIcon,
-    ThumbsUpIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useSettings } from '@/components/app-pages/settings-data';
-import { Button } from '@/components/ui/button';
 import {
     ChatScore,
     ChatSetting,
@@ -26,15 +23,18 @@ import {
     ChatThink,
     ChatThinkSpinner,
 } from '@/components/ui/chat';
+import { tokenLabel, useTokenCount } from '@/hooks/use-token-count';
 
 export type DecisionTrace = {
     request: string;
     time: string;
     attached: string;
-    scores: { name: string; score: number; example?: string }[];
-    past: string;
+    scores: { name: string; score: number; example?: string; shown?: string }[];
+    matched?: string;
+    past?: string;
     decided: { title: string; why: string };
     settings: { words: string; value: string }[];
+    engine?: string;
 };
 
 const STEP_MS = 550;
@@ -53,9 +53,11 @@ export function AiDecision({
     trace,
     live,
     hidden,
+    message,
     children,
 }: {
     trace: DecisionTrace;
+    message?: string;
     live?: boolean;
     hidden?: boolean;
     children: ReactNode;
@@ -64,8 +66,8 @@ export function AiDecision({
     const show = String(settings.get(SHOW_KEY) ?? 'Folded');
     const [shown, setShown] = useState(live ? 1 : STEP_COUNT + 1);
     const [open, setOpen] = useState(show === 'Opened');
-    const [vote, setVote] = useState<'up' | 'down' | null>(null);
     const thinking = shown <= STEP_COUNT;
+    const tokens = tokenLabel(useTokenCount(hidden ? '' : (message ?? trace.request)));
     useEffect(() => {
         if (!thinking) return;
         const timer = window.setTimeout(() => setShown((count) => count + 1), STEP_MS);
@@ -80,14 +82,22 @@ export function AiDecision({
         <ChatStep key="attached" icon={Image01Icon} title="Looked at what you attached">
             {trace.attached}
         </ChatStep>,
-        <ChatStep key="match" icon={Search01Icon} title="Matched it by meaning">
-            {trace.scores.map((score, index) => (
-                <ChatScore key={score.name} {...score} best={index === 0} />
-            ))}
-        </ChatStep>,
-        <ChatStep key="past" icon={HistoryIcon} title="Checked your past choices">
-            {trace.past}
-        </ChatStep>,
+        trace.scores.length ? (
+            <ChatStep
+                key="match"
+                icon={Search01Icon}
+                title={trace.matched ?? 'Matched it by meaning'}
+            >
+                {trace.scores.map((score, index) => (
+                    <ChatScore key={score.name} {...score} best={index === 0} />
+                ))}
+            </ChatStep>
+        ) : null,
+        trace.past ? (
+            <ChatStep key="past" icon={HistoryIcon} title="Checked your past choices">
+                {trace.past}
+            </ChatStep>
+        ) : null,
         <ChatStep key="decided" icon={CheckmarkCircle02Icon} title={trace.decided.title}>
             {trace.decided.why}
         </ChatStep>,
@@ -96,13 +106,19 @@ export function AiDecision({
             icon={SlidersHorizontalIcon}
             title="Read the settings from your words"
         >
-            {trace.settings.map((setting) => (
-                <ChatSetting key={setting.words} words={setting.words} arrow={ArrowRight02Icon}>
-                    <ChatText kind="strong">{setting.value}</ChatText>
-                </ChatSetting>
-            ))}
+            {trace.settings.length
+                ? trace.settings.map((setting) => (
+                      <ChatSetting
+                          key={setting.words}
+                          words={setting.words}
+                          arrow={ArrowRight02Icon}
+                      >
+                          <ChatText kind="strong">{setting.value}</ChatText>
+                      </ChatSetting>
+                  ))
+                : 'No settings in your words, so the tool’s defaults are used.'}
         </ChatStep>,
-    ];
+    ].filter((step) => step !== null);
     return (
         <>
             <ChatThink
@@ -117,7 +133,12 @@ export function AiDecision({
                     ) : (
                         <>
                             <HugeiconsIcon icon={SparklesIcon} />
-                            <ChatText>Decided in {trace.time}</ChatText>
+                            <ChatText kind="nowrap">Decided in {trace.time}</ChatText>
+                            <ChatText kind="muted-truncate">
+                                {open
+                                    ? `· on this device${tokens}`
+                                    : `· ${steps.length} steps · on this device${tokens}`}
+                            </ChatText>
                             <ChatText kind="spacer" />
                             <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} />
                         </>
@@ -128,28 +149,9 @@ export function AiDecision({
                         <>
                             <HugeiconsIcon icon={CpuIcon} />
                             <ChatText kind="spacer">
-                                Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this
-                                device
+                                {trace.engine ??
+                                    'Search by meaning · all-MiniLM-L6-v2 · nothing you typed left this device'}
                             </ChatText>
-                            <ChatText>{vote ? 'Thanks, noted' : 'Right tool?'}</ChatText>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label="Right tool"
-                                aria-pressed={vote === 'up'}
-                                onClick={() => setVote('up')}
-                            >
-                                <HugeiconsIcon icon={ThumbsUpIcon} />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label="Wrong tool"
-                                aria-pressed={vote === 'down'}
-                                onClick={() => setVote('down')}
-                            >
-                                <HugeiconsIcon icon={ThumbsDownIcon} />
-                            </Button>
                         </>
                     ) : undefined
                 }

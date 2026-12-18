@@ -63,6 +63,7 @@ export async function removeModel(id: string) {
     for (const request of await cache.keys())
         if (modelIdOf(request.url) === id) await cache.delete(request);
     forgetModels([id, `Xenova/${id}`, `onnx-community/${id}`]);
+    writeUses(Object.fromEntries(Object.entries(modelUses()).filter(([key]) => key !== id)));
     modelsChanged();
 }
 
@@ -79,8 +80,72 @@ export function onModelsChanged(listener: () => void) {
     };
 }
 
-export async function storageQuota() {
-    const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
-    return estimate?.quota ?? 0;
-}
 export const megabytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+
+const USED = 'devtools.model-used';
+const DAY_MS = 86_400_000;
+
+export const shortModelId = (model: string) => model.split('/').pop() ?? model;
+
+export function modelUses(): Record<string, number> {
+    try {
+        const uses: unknown = JSON.parse(globalThis.localStorage?.getItem(USED) ?? '{}');
+        return uses && typeof uses === 'object' ? (uses as Record<string, number>) : {};
+    } catch {
+        return {};
+    }
+}
+
+function writeUses(uses: Record<string, number>) {
+    try {
+        globalThis.localStorage?.setItem(USED, JSON.stringify(uses));
+    } catch {
+        return;
+    }
+}
+
+export function markModelUsed(model: string, at = Date.now()) {
+    if (!globalThis.localStorage) return;
+    writeUses({ ...modelUses(), [shortModelId(model)]: at });
+}
+
+export function usedAgo(at: number | undefined, now = Date.now()) {
+    if (!at) return 'Not used here yet';
+    const days = Math.floor((now - at) / DAY_MS);
+    if (days <= 0) return 'Last used today';
+    if (days === 1) return 'Last used yesterday';
+    return `Last used ${days} days ago`;
+}
+
+console.assert(
+    usedAgo(Date.now() - 3 * DAY_MS) === 'Last used 3 days ago' &&
+        usedAgo(undefined) === 'Not used here yet',
+    'last use reads in days',
+);
+
+export function staleModels(
+    ids: string[],
+    uses: Record<string, number>,
+    days: number,
+    now: number,
+) {
+    return ids.filter((id) => uses[id] !== undefined && now - uses[id] > days * DAY_MS);
+}
+
+console.assert(
+    staleModels(['a', 'b', 'c'], { a: 0, b: 40 * DAY_MS }, 30, 45 * DAY_MS).join() === 'a',
+    'only models past the limit are removed, and never ones with no recorded use',
+);
+
+export async function removeUnusedModels(days: number, now = Date.now()) {
+    const ids = (await storedModels()).map((model) => model.id);
+    const uses = modelUses();
+    const unseen = ids.filter((id) => uses[id] === undefined);
+    if (unseen.length) writeUses({ ...uses, ...Object.fromEntries(unseen.map((id) => [id, now])) });
+    for (const id of staleModels(ids, uses, days, now)) await removeModel(id);
+}
+
+export async function storageEstimate() {
+    const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
+    return { usage: estimate?.usage ?? 0, quota: estimate?.quota ?? 0 };
+}

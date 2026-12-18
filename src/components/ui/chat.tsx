@@ -1,6 +1,8 @@
 import {
     Add01Icon,
     ArrowRight01Icon,
+    AtIcon,
+    CpuIcon,
     ArrowUp02Icon,
     Cancel01Icon,
     File01Icon,
@@ -12,7 +14,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -23,7 +25,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SpeechConsent } from '@/components/ui/speech-consent';
 import { VoiceButton } from '@/components/ui/voice-button';
+import { VoiceSearch } from '@/components/ui/voice-search';
+import { ChatMention } from '@/components/ui/chat-mention';
+import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
+import { useMentionTools } from '@/hooks/use-mention-tools';
+import { wantsMeaning } from '@/lib/meaning-search';
+import { mentionAt, withoutMention } from '@/lib/mention';
+import { MEANING_NEED } from '@/lib/sentence-model';
+import { useSearchMeaning } from '@/stores/search-meaning';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -40,7 +50,8 @@ const chatLayoutVariants = cva('min-w-0', {
             'messages-phone':
                 'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-3 py-4',
             empty: 'flex flex-1 flex-col items-center justify-center gap-3 p-5',
-            starters: 'grid w-[min(460px,100%)] gap-1.5',
+            starters:
+                'grid w-[min(640px,100%)] gap-2 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:justify-self-center sm:[&>*:last-child:nth-child(odd)]:w-[calc(50%-4px)] [&>*:nth-child(2)]:delay-[60ms] [&>*:nth-child(3)]:delay-[120ms] [&>*:nth-child(4)]:delay-[180ms] [&>*:nth-child(5)]:delay-[240ms]',
             loading: 'grid gap-3 p-5',
             row: 'flex items-center gap-2',
             'row-wide': 'flex items-center gap-2.5',
@@ -94,6 +105,8 @@ const chatTextVariants = cva('min-w-0', {
             plain: '',
             strong: 'font-semibold',
             muted: 'text-muted-foreground',
+            nowrap: 'flex-none whitespace-nowrap',
+            'muted-truncate': 'truncate text-muted-foreground',
             'muted-xs': 'text-xs text-muted-foreground',
             'muted-sm': 'text-sm text-muted-foreground',
             hero: 'text-[22px] font-semibold',
@@ -251,6 +264,7 @@ function ChatHistorySearch({
                 }}
                 className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
             />
+            <VoiceSearch value={value} onValueChange={onValueChange} label="Search chats" />
         </label>
     );
 }
@@ -391,9 +405,10 @@ function ChatStarter({ onClick, children }: { onClick?: () => void } & Children)
         <button
             type="button"
             onClick={onClick}
-            className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border-strong bg-card px-2.5 text-sm whitespace-nowrap"
+            title={typeof children === 'string' ? children : undefined}
+            className="inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-card px-3 text-sm whitespace-nowrap hover:border-primary hover:bg-primary-soft hover:text-primary-text motion-safe:animate-in motion-safe:transition-colors motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:zoom-in-95 [&>span]:truncate"
         >
-            {children}
+            <span>{children}</span>
         </button>
     );
 }
@@ -427,24 +442,70 @@ function ChatComposer({
     draft = '',
     note,
     width,
+    mentions = false,
     onSend,
 }: {
     placeholder: string;
     files?: ChatAttachment[];
     draft?: string;
     note?: ReactNode;
-    onSend?: (text: string, files: ChatAttachment[]) => void;
+    mentions?: boolean;
+    onSend?: (text: string, files: ChatAttachment[], tool?: string) => void;
 } & VariantProps<typeof chatComposerVariants>) {
     const [attached, setAttached] = useState(files);
     const [text, setText] = useState(draft);
+    const [caret, setCaret] = useState(draft.length);
+    const [closed, setClosed] = useState<number | null>(null);
+    const [chosen, setChosen] = useState<{ id: string; name: string } | null>(null);
+    const [active, setActive] = useState(0);
+    const [shownQuery, setShownQuery] = useState('');
+    const [asked, setAsked] = useState(false);
+    const box = useRef<HTMLTextAreaElement>(null);
+    const listId = useId();
     const dictation = useDictation(setText);
     const voiceTyping = useVoiceTyping();
-    const ready = text.trim() !== '' || attached.length > 0;
+    const model = useSearchMeaning();
+    const found = mentions && !chosen ? mentionAt(text, caret) : null;
+    if (closed !== null && found?.start !== closed) setClosed(null);
+    const open = found !== null && found.start !== closed;
+    const query = open ? found.query : '';
+    const tools = useMentionTools(query);
+    if (query !== shownQuery) {
+        setShownQuery(query);
+        setActive(0);
+    }
+    const typed = query.trim();
+    const offer =
+        open &&
+        !tools.length &&
+        wantsMeaning(typed) &&
+        (model.status === 'off' || model.status === 'error');
+    const ready = text.trim() !== '' || attached.length > 0 || chosen !== null;
     const send = () => {
         if (!ready) return;
-        onSend?.(text.trim(), attached);
+        onSend?.(text.trim(), attached, chosen?.id);
         setText('');
+        setCaret(0);
         setAttached([]);
+        setChosen(null);
+    };
+    const pick = (at: number) => {
+        const tool = tools[at];
+        if (!tool || !found) return;
+        const rest = withoutMention(text, found, caret);
+        const place = Math.min(found.start, rest.length);
+        setChosen({ id: tool.id, name: tool.name });
+        setText(rest);
+        setCaret(place);
+        requestAnimationFrame(() => {
+            box.current?.focus();
+            box.current?.setSelectionRange(place, place);
+        });
+    };
+    const searchByMeaning = () => {
+        setAsked(true);
+        model.ask();
+        if (model.status === 'error') model.start();
     };
     const add = () =>
         void pickFiles().then((picked) =>
@@ -459,9 +520,44 @@ function ChatComposer({
         );
     return (
         <div className={chatComposerVariants({ width })}>
-            <div className="grid gap-1.5 rounded-[20px] border border-border-strong bg-card px-3 pt-3 pb-2 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)] focus-within:border-muted-foreground/50">
-                {attached.length ? (
+            <div className="relative grid gap-1.5 rounded-[20px] border border-border-strong bg-card px-3 pt-3 pb-2 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)] focus-within:border-muted-foreground/50">
+                {open ? (
+                    <ChatMention
+                        id={listId}
+                        tools={tools}
+                        active={active}
+                        onPick={pick}
+                        onHover={setActive}
+                        empty={
+                            <>
+                                <span className="text-muted-foreground">
+                                    {typed
+                                        ? `No tool matches “${typed}”. Try a tool’s name, like “json formatter”, or say what to do, like “make my photos smaller”.`
+                                        : 'Type a tool’s name, or say what you want to do.'}
+                                </span>
+                                {offer ? (
+                                    <Button
+                                        size="sm"
+                                        onMouseDown={(event) => event.preventDefault()}
+                                        onClick={searchByMeaning}
+                                    >
+                                        <HugeiconsIcon icon={CpuIcon} />
+                                        {model.status === 'error'
+                                            ? 'Try search by meaning again'
+                                            : `Search by meaning · ${MEANING_NEED.size}`}
+                                    </Button>
+                                ) : null}
+                            </>
+                        }
+                    />
+                ) : null}
+                {attached.length || chosen ? (
                     <div className="flex flex-wrap gap-2">
+                        {chosen ? (
+                            <ChatFileChip icon={AtIcon} onRemove={() => setChosen(null)}>
+                                {`@${chosen.name}`}
+                            </ChatFileChip>
+                        ) : null}
                         {attached.map((file) => (
                             <ChatFileChip
                                 key={file.id}
@@ -476,19 +572,62 @@ function ChatComposer({
                     </div>
                 ) : null}
                 <textarea
+                    ref={box}
                     readOnly={dictation.listening}
                     aria-label="Message"
+                    aria-autocomplete={mentions ? 'list' : undefined}
+                    aria-controls={open ? listId : undefined}
+                    aria-activedescendant={
+                        open && tools.length
+                            ? `${listId}-${Math.min(active, tools.length - 1)}`
+                            : undefined
+                    }
                     rows={1}
-                    placeholder={placeholder}
+                    placeholder={chosen ? `What should ${chosen.name} do?` : placeholder}
                     value={text}
-                    onChange={(event) => setText(event.target.value)}
+                    onChange={(event) => {
+                        setText(event.target.value);
+                        setCaret(event.target.selectionStart);
+                    }}
+                    onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
                     onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing) return;
+                        const many = tools.length;
                         if (
-                            event.key !== 'Enter' ||
-                            event.shiftKey ||
-                            event.nativeEvent.isComposing
-                        )
+                            open &&
+                            many &&
+                            (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+                        ) {
+                            event.preventDefault();
+                            setActive((active + (event.key === 'ArrowDown' ? 1 : many - 1)) % many);
                             return;
+                        }
+                        if (
+                            open &&
+                            many &&
+                            (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey))
+                        ) {
+                            event.preventDefault();
+                            pick(Math.min(active, many - 1));
+                            return;
+                        }
+                        if (open && found && event.key === 'Escape') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setClosed(found.start);
+                            return;
+                        }
+                        if (
+                            event.key === 'Backspace' &&
+                            chosen &&
+                            event.currentTarget.selectionStart === 0 &&
+                            event.currentTarget.selectionEnd === 0
+                        ) {
+                            event.preventDefault();
+                            setChosen(null);
+                            return;
+                        }
+                        if (event.key !== 'Enter' || event.shiftKey) return;
                         event.preventDefault();
                         send();
                     }}
@@ -526,6 +665,22 @@ function ChatComposer({
                 <div className="mt-[5px] text-center text-[11.5px] text-muted-foreground">
                     {note}
                 </div>
+            ) : null}
+            {asked && model.asking ? (
+                <ModelConsentDialog
+                    needs={[MEANING_NEED]}
+                    {...(model.status === 'loading' || model.status === 'error'
+                        ? { progress: model.download }
+                        : {})}
+                    onHide={model.hide}
+                    reason="Search by meaning finds tools from what you describe, using a model on your device."
+                    onDownload={model.start}
+                    onClose={() => {
+                        model.hide();
+                        setAsked(false);
+                        box.current?.focus();
+                    }}
+                />
             ) : null}
         </div>
     );
@@ -636,15 +791,17 @@ function ChatScore({
     score,
     example,
     best,
+    shown,
 }: {
     name: string;
     score: number;
     example?: string;
     best?: boolean;
+    shown?: string;
 }) {
     return (
         <>
-            <div className="grid grid-cols-[minmax(0,42%)_1fr_36px] items-center gap-2.5 text-foreground">
+            <div className="grid grid-cols-[minmax(0,42%)_1fr_minmax(36px,auto)] items-center gap-2.5 text-foreground">
                 <span className="truncate">{name}</span>
                 <span className="h-1.5 overflow-hidden rounded-[3px] bg-secondary">
                     <span
@@ -657,7 +814,9 @@ function ChatScore({
                         style={{ width: `${Math.round(score * 100)}%` }}
                     />
                 </span>
-                <b className="text-right font-mono text-xs font-normal">{score.toFixed(2)}</b>
+                <b className="text-right font-mono text-xs font-normal">
+                    {shown ?? score.toFixed(2)}
+                </b>
             </div>
             {example ? (
                 <span className="-mt-0.5 mb-1 text-xs leading-normal text-muted-foreground">

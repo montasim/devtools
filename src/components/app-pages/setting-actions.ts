@@ -3,6 +3,7 @@ import type { SettingAction, SettingValue } from '@/components/app-pages/setting
 import { openApiDocument } from '@/lib/api-docs';
 import { downloadText } from '@/lib/download';
 import { useChatsStore } from '@/stores/chats';
+import { useLearntChoices } from '@/stores/learnt-choices';
 import { isLibraryItem, useLibraryStore } from '@/stores/library';
 
 function pickJson(): Promise<File | undefined> {
@@ -67,6 +68,7 @@ export function runSettingAction(
         useChatsStore.getState().clear();
         onChange(true);
     }
+    if (action === 'clear-learnt') useLearntChoices.getState().clear();
     if (action === 'clear-library') {
         library.clear();
         onChange(true);

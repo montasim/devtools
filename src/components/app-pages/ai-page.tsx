@@ -12,6 +12,7 @@ import {
     HistoryIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useNavigate } from '@tanstack/react-router';
 import { Fragment, useEffect, useState } from 'react';
 
 import { PAGE_TYPES } from '@/components/page-types/registry';
@@ -20,12 +21,17 @@ import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
 import { useStillPreview } from '@/hooks/use-still-preview';
 import { findTool } from '@/lib/catalog';
+import { splitRequest } from '@/lib/chat-request';
+import { fillTool } from '@/lib/fill-tool';
+import { toolDefinition } from '@/tools';
+import { useLearntChoices } from '@/stores/learnt-choices';
 import { downloadBlob } from '@/lib/download';
 import { sampleCutoutsZip } from '@/lib/sample-cutouts';
-import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
 import { useChatDraft } from '@/stores/chat-draft';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { useSearchMeaning } from '@/stores/search-meaning';
 import { useChatsStore } from '@/stores/chats';
+import { useSetting } from '@/stores/settings';
 
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
@@ -59,7 +65,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AiDecision, type DecisionTrace } from '@/components/app-pages/ai-decision';
 import { ChatAbilities } from '@/components/app-pages/chat-abilities';
-import { ChatThread, chatMessage } from '@/components/app-pages/chat-thread';
+import { ChatThread, decideMessage, decidedTool } from '@/components/app-pages/chat-thread';
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -79,6 +85,7 @@ const HISTORY: [string, string[]][] = [
 ];
 
 const CURRENT = 'Remove the background from 3 photos';
+const OPEN_KEY = 'AI workspace: Open a tool from the chat';
 const FRESH: [string, string[]][] = [['Today', []]];
 const NO_PINS: string[] = [];
 const PINNED_DEFAULT = ['Weekly report cleanup'];
@@ -91,19 +98,39 @@ const STARTERS: Record<string, { hint: string; starters: string[] }> = {
             'Remove the background and make it square',
             'Blur every face in this photo',
             'Turn this into a 512 px icon set',
+            'Make this picture smaller for email',
+            'Read the text in this image',
         ],
     },
     PDF: {
         hint: 'Say what to do, and attach the PDF…',
-        starters: ['Merge these PDFs', 'Compress this PDF for email', 'Pull out the text'],
+        starters: [
+            'Merge these PDFs',
+            'Compress this PDF for email',
+            'Pull out the text',
+            'Turn these pages into images',
+            'Remove the hidden details before sharing',
+        ],
     },
     Text: {
         hint: 'Say what to do, and paste the text…',
-        starters: ['Fix the grammar', 'Turn this list into a table', 'Count the words'],
+        starters: [
+            'Fix the grammar',
+            'Turn this list into a table',
+            'Count the words',
+            'Translate this into Spanish',
+            'Sort these lines and remove duplicates',
+        ],
     },
     'Nothing to attach': {
         hint: 'Say what you need…',
-        starters: ['Make a strong password', 'Convert 5 km to miles', 'Make a QR code for a link'],
+        starters: [
+            'Make a strong password',
+            'Convert 5 km to miles',
+            'Make a QR code for a link',
+            'Make a new UUID',
+            'What time is it in Tokyo?',
+        ],
     },
 };
 
@@ -170,8 +197,18 @@ export default function AiPage({ state }: { state: string }) {
     const renameChat = useChatsStore((store) => store.rename);
     const hideChat = useChatsStore((store) => store.hide);
     const [toolOpen, setBeside] = useState<boolean | null>(null);
+    const [besideId, setBesideId] = useState<string | null>(null);
+    const fullPage = useSetting<string>(OPEN_KEY, 'Beside the chat') === 'Full page';
+    const navigate = useNavigate();
     const [sent, setSent] = useState(false);
     const [draft] = useState(() => useChatDraft.getState().take());
+    const [dropped] = useState(() =>
+        (useChosenFiles.getState().take('ai') ?? []).map((file, at) => ({
+            id: `dropped-${at}`,
+            label: file.name,
+            image: file.type.startsWith('image/'),
+        })),
+    );
     const checkMeaning = useSearchMeaning((store) => store.check);
     useEffect(() => checkMeaning(), [checkMeaning]);
     const [docked, setDocked] = useState(true);
@@ -196,6 +233,7 @@ export default function AiPage({ state }: { state: string }) {
     const open = (chat: string | null) => {
         setCurrent(chat);
         setBeside(null);
+        setBesideId(null);
         setDocked(true);
     };
     const menuFor = (chat: string) => [
@@ -218,18 +256,29 @@ export default function AiPage({ state }: { state: string }) {
             },
         },
     ];
-    const send = async (text: string, files: ChatAttachment[]) => {
-        const message = chatMessage(text, files);
-        if (
-            !message.hits.length &&
-            useSearchMeaning.getState().status === 'ready' &&
-            wantsMeaning(text)
-        )
-            message.hits = (await askMeaning(text, 3)).map((hit) => hit.id);
-        const title = (text || files[0]?.label || 'New chat').slice(0, 60);
+    const send = async (text: string, files: ChatAttachment[], chosen?: string) => {
+        const message = await decideMessage(text, files, chosen);
+        const decision = decidedTool(message);
+        if (chosen) {
+            const { ask, text: input } = splitRequest(text);
+            useLearntChoices
+                .getState()
+                .learn(input || toolDefinition(chosen)?.input !== 'text' ? ask : '', chosen);
+        }
+        const title = (
+            text ||
+            (chosen ? `@${findTool(chosen)?.tool.name ?? chosen}` : '') ||
+            files[0]?.label ||
+            'New chat'
+        ).slice(0, 60);
         const chat = current ?? (allChats.includes(title) ? `${title} · ${message.time}` : title);
         addMessage(chat, message, current === null);
         if (current === null) open(chat);
+        if (decision.id && !fullPage) {
+            fillTool(decision.id, decision.request.text, decision.values);
+            setBesideId(decision.id);
+            setBeside(null);
+        }
     };
     const row = (chat: string) => (
         <ChatHistoryItem
@@ -243,20 +292,32 @@ export default function AiPage({ state }: { state: string }) {
             {name(chat)}
         </ChatHistoryItem>
     );
-    const PageType = BESIDE ? PAGE_TYPES[BESIDE.section.pageType] : undefined;
-    const link = {
-        changes: 2,
-        bar: docked ? undefined : 'Ask AI to change these images…',
-        file: { name: '3 photos', detail: '3 cut-outs · 1:1' },
-        onBack: () => {
-            if (docked) setBeside(false);
-            setDocked(true);
-        },
-        onSend: () => {
-            setSent(true);
-            setBeside(false);
-        },
+    const shownTool = besideId ? findTool(besideId) : current === CURRENT ? BESIDE : undefined;
+    const PageType = shownTool ? PAGE_TYPES[shownTool.section.pageType] : undefined;
+    const openBeside = (toolId: string) => {
+        setBesideId(toolId);
+        setBeside(true);
+        setDocked(true);
     };
+    const openDemoTool = (show: boolean) =>
+        fullPage && show && BESIDE
+            ? void navigate({ to: '/tools/$toolId', params: { toolId: BESIDE.tool.id } })
+            : setBeside(show);
+    const link = besideId
+        ? { changes: 0, onBack: () => setBeside(false), onSend: () => setBeside(false) }
+        : {
+              changes: 2,
+              bar: docked ? undefined : 'Ask AI to change these images…',
+              file: { name: '3 photos', detail: '3 cut-outs · 1:1' },
+              onBack: () => {
+                  if (docked) setBeside(false);
+                  setDocked(true);
+              },
+              onSend: () => {
+                  setSent(true);
+                  setBeside(false);
+              },
+          };
     return (
         <AppShell
             toolName="AI workspace"
@@ -266,13 +327,16 @@ export default function AiPage({ state }: { state: string }) {
             {(size) => {
                 const phone = size === 'phone';
                 const desktop = size === 'desktop';
-                const beside = toolOpen ?? desktop;
-                const showBeside = beside && current === CURRENT && PageType && BESIDE;
+                const beside = toolOpen ?? (desktop && !fullPage);
+                const showBeside = beside && PageType && shownTool;
                 const tool =
-                    showBeside && BESIDE && PageType ? (
+                    showBeside && shownTool && PageType ? (
                         <ChatLayout kind="main">
                             <ToolIdentityContext.Provider
-                                value={{ id: BESIDE.tool.id, pageType: BESIDE.section.pageType }}
+                                value={{
+                                    id: shownTool.tool.id,
+                                    pageType: shownTool.section.pageType,
+                                }}
                             >
                                 <ChatLinkContext.Provider
                                     value={
@@ -285,9 +349,9 @@ export default function AiPage({ state }: { state: string }) {
                                     }
                                 >
                                     <PageType
-                                        key={BESIDE.tool.id}
-                                        title={BESIDE.tool.name}
-                                        tasks={BESIDE.section.tools
+                                        key={shownTool.tool.id}
+                                        title={shownTool.tool.name}
+                                        tasks={shownTool.section.tools
                                             .slice(0, 8)
                                             .map((item) => ({ label: item.name }))}
                                         state="ready"
@@ -319,7 +383,7 @@ export default function AiPage({ state }: { state: string }) {
                                     </ToggleGroupItem>
                                 ))}
                             </ToggleGroup>
-                            <ChatLayout kind="starters">
+                            <ChatLayout key={attachKind} kind="starters">
                                 {starting.starters.map((starter) => (
                                     <ChatStarter key={starter} onClick={() => send(starter, [])}>
                                         {starter}
@@ -340,7 +404,11 @@ export default function AiPage({ state }: { state: string }) {
                                     </ChatCard>
                                 </>
                             )}
-                            <ChatThread messages={threads[current] ?? []} />
+                            <ChatThread
+                                messages={threads[current] ?? []}
+                                beside={showBeside ? shownTool.tool.id : undefined}
+                                onOpen={openBeside}
+                            />
                         </ChatLayout>
                     ) : (
                         <ChatLayout kind={tool ? 'messages-phone' : 'messages'}>
@@ -357,7 +425,10 @@ export default function AiPage({ state }: { state: string }) {
                                             </ChatText>
                                             <ChatText kind="spacer" />
                                             {!tool && BESIDE ? (
-                                                <Button size="sm" onClick={() => setBeside(true)}>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => openDemoTool(true)}
+                                                >
                                                     <HugeiconsIcon icon={LinkSquare02Icon} />
                                                     Open tool
                                                 </Button>
@@ -386,7 +457,7 @@ export default function AiPage({ state }: { state: string }) {
                                                 <Button
                                                     size="sm"
                                                     aria-pressed={Boolean(tool)}
-                                                    onClick={() => setBeside(!beside)}
+                                                    onClick={() => openDemoTool(!beside)}
                                                 >
                                                     <HugeiconsIcon icon={LinkSquare02Icon} />
                                                     Open in {BESIDE.tool.name}
@@ -453,7 +524,11 @@ export default function AiPage({ state }: { state: string }) {
                                 </ChatCard>
                             </AiDecision>
                             <ChatTime>10:44</ChatTime>
-                            <ChatThread messages={threads[current] ?? []} />
+                            <ChatThread
+                                messages={threads[current] ?? []}
+                                beside={showBeside ? shownTool.tool.id : undefined}
+                                onOpen={openBeside}
+                            />
                         </ChatLayout>
                     );
                 const chat = (
@@ -516,12 +591,15 @@ export default function AiPage({ state }: { state: string }) {
                             width={phone || tool ? 'phone' : 'centered'}
                             placeholder={empty ? starting.hint : 'Say what to do next…'}
                             key={current ?? 'new'}
-                            onSend={(text, files) => void send(text, files)}
+                            mentions
+                            onSend={(text, files, chosen) => void send(text, files, chosen)}
                             draft={current ? '' : draft}
                             files={
                                 current === CURRENT
                                     ? [{ id: 'photos', label: '3 photos', image: true }]
-                                    : []
+                                    : current
+                                      ? []
+                                      : dropped
                             }
                             note={
                                 <>

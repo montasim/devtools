@@ -33,20 +33,24 @@ console.assert(
     'text in double quotes is the input',
 );
 
-export function requestValues(toolId: string, ask: string, languages: string[]) {
-    if (toolId !== 'translator') return {};
-    const named = (before: string) =>
-        languages.find((name) => new RegExp(`\\b(?:${before})\\s+${name}\\b`, 'i').test(ask));
-    const from = named('from');
-    const to = named('to|into|in');
-    return { ...(from ? { from } : {}), ...(to ? { to } : {}) };
+export function messageRequest(message: string, chosen?: string): ChatRequest {
+    const split = splitRequest(message);
+    return chosen && !split.text && message.trim()
+        ? { ask: message.trim(), text: message.trim() }
+        : split;
 }
 
 console.assert(
-    requestValues('translator', 'Translate this from German to French', ['French', 'German']).to ===
-        'French' &&
-        requestValues('translator', 'Translate this from German to French', ['French', 'German'])
-            .from === 'German' &&
-        Object.keys(requestValues('sort-lines', 'sort to French', ['French'])).length === 0,
-    'a translation request names its languages',
+    messageRequest('hello world', 'uppercase').text === 'hello world' &&
+        messageRequest('hello world').text === '' &&
+        messageRequest('to French: hi', 'translator').text === 'hi',
+    'with a chosen tool, a message without a request is all input',
+);
+
+export const tookTime = (ms: number) =>
+    ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`;
+
+console.assert(
+    tookTime(0.2) === '1 ms' && tookTime(420) === '420 ms' && tookTime(4210) === '4.2 s',
+    'times under a second read in milliseconds',
 );

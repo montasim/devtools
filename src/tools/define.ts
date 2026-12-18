@@ -65,9 +65,26 @@ export const optionsOf = <Schema extends z.ZodObject>(
     schema: Schema,
     values: Record<string, unknown>,
 ): z.infer<Schema> => {
-    const parsed = schema.safeParse(Object.fromEntries(Object.entries(values).map(decodeList)));
+    const parsed = schema.safeParse(
+        Object.fromEntries(
+            Object.entries(values)
+                .map(decodeList)
+                .map(([key, value]) => [key, choiceCase(schema.shape[key], value)]),
+        ),
+    );
     return parsed.success ? parsed.data : schema.parse({});
 };
+
+function choiceCase(field: unknown, value: unknown) {
+    let inner = field;
+    while (inner instanceof z.ZodDefault || inner instanceof z.ZodOptional)
+        inner = inner.def.innerType;
+    if (typeof value !== 'string' || !(inner instanceof z.ZodEnum)) return value;
+    return (
+        inner.options.find((option) => String(option).toLowerCase() === value.toLowerCase()) ??
+        value
+    );
+}
 
 function decodeList([key, value]: [string, unknown]): [string, unknown] {
     if (typeof value !== 'string' || !value.startsWith('[')) return [key, value];
@@ -84,6 +101,12 @@ console.assert(
         optionsOf(z.object({ steps: z.array(z.string()).default([]) }), { steps: '["a","b"]' }),
     ) === '{"steps":["a","b"]}',
     'list settings stored as JSON text become arrays',
+);
+
+console.assert(
+    optionsOf(z.object({ format: z.enum(['plain', 'html']).default('plain') }), { format: 'HTML' })
+        .format === 'html',
+    'a choice shown in capitals still picks its option',
 );
 
 export const idleContext = (): RunContext => ({

@@ -303,6 +303,17 @@ function checksFor(tool: Tool): [string, Check][] {
             'runs from the AI workspace',
             async (page, example) => {
                 if (example.secret || typeof example.input !== 'string') return;
+                await page.evaluate(() => {
+                    const saved = JSON.parse(localStorage.getItem('devtools.settings') ?? '{}');
+                    const changes = {
+                        ...saved.state?.changes,
+                        'AI workspace: Open a tool from the chat': 'Full page',
+                    };
+                    localStorage.setItem(
+                        'devtools.settings',
+                        JSON.stringify({ state: { changes }, version: 0 }),
+                    );
+                });
                 await page.goto('/ai');
                 await page.waitForLoadState('networkidle');
                 await page
@@ -316,11 +327,18 @@ function checksFor(tool: Tool): [string, Check][] {
                     ).toBeVisible();
                     return;
                 }
-                await expect(page.getByText(`Ran ${tool.name} on your text`)).toBeVisible();
+                await expect(page.getByText(`Done: ${tool.name} on your text`)).toBeVisible();
+                const copy = page.getByRole('button', { name: 'Copy', exact: true });
+                if ((await copy.count()) === 0) {
+                    await expect(
+                        page.getByRole('button', { name: /^(Download|Save as PDF)/ }).last(),
+                    ).toBeVisible();
+                    return;
+                }
                 await page.evaluate(() => {
                     window.__test.copied = [];
                 });
-                await page.getByRole('button', { name: 'Copy', exact: true }).last().click();
+                await copy.last().click();
                 if (!example.varies)
                     await expect
                         .poll(async () => tidy((await recorded(page)).copied.at(-1) ?? ''))

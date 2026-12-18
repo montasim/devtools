@@ -494,6 +494,7 @@ const toastStackVariants = cva('fixed z-[45] isolate grid', {
     variants: {
         placement: {
             corner: 'right-4 bottom-4 w-[360px]',
+            'top-corner': 'top-[60px] right-4 w-[360px]',
             top: 'inset-x-3 top-[60px]',
         },
         open: { true: 'gap-2', false: '' },

@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
 
-import { onModelsChanged, storageQuota, storedModels, type StoredModel } from '@/lib/model-storage';
+import {
+    modelUses,
+    onModelsChanged,
+    storageEstimate,
+    storedModels,
+    type StoredModel,
+} from '@/lib/model-storage';
 
-type StoredState = { models: StoredModel[]; quota: number; loaded: boolean };
+type StoredState = {
+    models: StoredModel[];
+    quota: number;
+    usage: number;
+    uses: Record<string, number>;
+    loaded: boolean;
+};
 
-const NOTHING: StoredState = { models: [], quota: 0, loaded: false };
+const NOTHING: StoredState = { models: [], quota: 0, usage: 0, uses: {}, loaded: false };
 
 export function useStoredModels() {
     const [state, setState] = useState<StoredState>(NOTHING);
     useEffect(() => {
         let live = true;
         const load = () =>
-            void Promise.all([storedModels(), storageQuota()]).then(
-                ([models, quota]) => live && setState({ models, quota, loaded: true }),
+            void Promise.all([storedModels(), storageEstimate()]).then(
+                ([models, { quota, usage }]) =>
+                    live && setState({ models, quota, usage, uses: modelUses(), loaded: true }),
                 () => live && setState((last) => ({ ...last, loaded: true })),
             );
         load();

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useSettingsStore } from '@/stores/settings';
+import { askBeforeDownload, useSettingsStore } from '@/stores/settings';
 import { downloadLine, type ModelDownload } from '@/components/ui/model-consent-dialog';
 import { allowModels, forgetModels, missingModels, type ModelNeed } from '@/lib/model-consent';
 import { hear, loadVoiceModel, toSpeech, VOICE_NEED } from '@/lib/voice-model';
@@ -109,6 +109,7 @@ export function useDictation(onText: (text: string) => void) {
         }
         if ((await missingModels([VOICE_NEED])).length) {
             setAsking({ need: VOICE_NEED, before });
+            if (!askBeforeDownload()) await fetchModel(before);
             return;
         }
         busy.current = true;
@@ -125,8 +126,10 @@ export function useDictation(onText: (text: string) => void) {
     };
 
     const download = async () => {
-        if (!asking) return;
-        const { before } = asking;
+        if (asking) await fetchModel(asking.before);
+    };
+
+    const fetchModel = async (before: string) => {
         allowModels([VOICE_NEED.id]);
         busy.current = true;
         setProgress({ done: 0, total: 0 });

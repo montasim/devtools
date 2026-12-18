@@ -5,6 +5,7 @@ import {
     SETTINGS,
     SETTINGS_CATEGORIES,
     SHORTCUT_COUNT,
+    sizeText,
     type SettingItem,
     type SettingRow,
     useSettings,
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { KeepEmpty, KeepField, KeepSectionLabel } from '@/components/ui/keep';
 import { PrefsCard, PrefsLayout } from '@/components/ui/prefs';
+import { VERSION } from '@/lib/whats-new';
 
 type Block = { label?: string; runs: { rows: boolean; items: SettingItem[] }[] };
 
@@ -60,9 +62,9 @@ export default function SettingsPage({ state }: { state: string }) {
         : category.key === 'models'
           ? `${settings.modelsHere.count} on this device · ${settings.modelsHere.size} MB`
           : category.key === 'about'
-            ? 'Version 2026.12.11'
+            ? `Version ${VERSION}`
             : category.key === 'storage'
-              ? '104 MB of 2.1 GB in this browser'
+              ? `${sizeText(settings.storage.used)}${settings.storage.quota ? ` of ${sizeText(settings.storage.quota)}` : ''} in this browser`
               : category.key === 'keys'
                 ? `${SHORTCUT_COUNT} shortcuts · press keys to find one`
                 : `${plural(rows.length, 'setting')}${changed ? ` · ${changed} modified` : ''}`;

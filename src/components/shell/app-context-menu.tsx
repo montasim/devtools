@@ -36,6 +36,7 @@ import { openAssistant } from '@/lib/share-actions';
 import { resultPart, shownText } from '@/lib/shown-result';
 import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
 import { toolLook } from '@/lib/tool-look';
+import { ASSISTANT_NAMES, readSetting, WORK_WITH_KEY } from '@/stores/settings';
 import { useToolValuesStore } from '@/stores/tool-values';
 
 export type ContextTarget =
@@ -451,17 +452,19 @@ export function AppContextMenu({
                                   label: 'Work with AI',
                                   submenu: true,
                                   items: [
-                                      ...['ChatGPT', 'Claude', 'Gemini'].map((name) => ({
-                                          icon: ChatBotIcon,
-                                          label: `Work with ${name}`,
-                                          onSelect: () => {
-                                              openAssistant(name, prompt, '');
-                                              onNotice(
-                                                  `Opening ${name}`,
-                                                  'The result is also on your clipboard.',
-                                              );
-                                          },
-                                      })),
+                                      ...readSetting<string[]>(WORK_WITH_KEY, ASSISTANT_NAMES).map(
+                                          (name) => ({
+                                              icon: ChatBotIcon,
+                                              label: `Work with ${name}`,
+                                              onSelect: () => {
+                                                  openAssistant(name, prompt, '');
+                                                  onNotice(
+                                                      `Opening ${name}`,
+                                                      'The result is also on your clipboard.',
+                                                  );
+                                              },
+                                          }),
+                                      ),
                                       'separator' as const,
                                       askAi,
                                   ],

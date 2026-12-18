@@ -86,14 +86,14 @@ import type * as React from 'react';
 
 const MOTIONS: [string, IconSvgElement[]][] = [
     ['send', [SentIcon]],
-    ['rise', [ArrowUp02Icon, Upload04Icon, CloudUploadIcon, FileUploadIcon, ImageUploadIcon]],
-    ['dip', [Download04Icon, ImageDownload02Icon, Bookmark02Icon, PinIcon]],
+    ['draw', [ArrowUp02Icon, Upload04Icon, CloudUploadIcon, FileUploadIcon, ImageUploadIcon]],
+    ['draw', [Download04Icon, ImageDownload02Icon, Bookmark02Icon, PinIcon]],
     ['share', [Share08Icon, Share01Icon]],
     ['gear', [Settings02Icon, SettingsIcon]],
     ['sun', [Sun03Icon]],
     ['moon', [Moon02Icon]],
     ['pulse', [Mic01Icon, VolumeHighIcon, VolumeLowIcon]],
-    ['copy', [Copy01Icon, Copy02Icon, ClipboardIcon]],
+    ['draw', [Copy01Icon, Copy02Icon, ClipboardIcon]],
     ['trash', [Delete02Icon]],
     [
         'pop',
@@ -133,12 +133,12 @@ const MOTIONS: [string, IconSvgElement[]][] = [
             Rotate01Icon,
         ],
     ],
-    ['right', [ArrowRight01Icon, ArrowRight02Icon, NextIcon, PanelRightIcon]],
-    ['left', [ArrowLeft01Icon, ArrowLeft02Icon, PreviousIcon, SidebarLeft01Icon]],
-    ['down', [ArrowDown01Icon]],
-    ['up', [ArrowUp01Icon]],
-    ['swap', [ArrowDataTransferHorizontalIcon, Exchange01Icon]],
-    ['external', [LinkSquare02Icon, ArrowUpRight01Icon]],
+    ['draw', [ArrowRight01Icon, ArrowRight02Icon, NextIcon, PanelRightIcon]],
+    ['draw', [ArrowLeft01Icon, ArrowLeft02Icon, PreviousIcon, SidebarLeft01Icon]],
+    ['draw', [ArrowDown01Icon]],
+    ['draw', [ArrowUp01Icon]],
+    ['draw', [ArrowDataTransferHorizontalIcon, Exchange01Icon]],
+    ['draw', [LinkSquare02Icon, ArrowUpRight01Icon]],
     ['quarter', [Add01Icon, PlusSignIcon, Cancel01Icon, CancelCircleIcon]],
     [
         'tilt',
@@ -160,9 +160,34 @@ const MOTIONS: [string, IconSvgElement[]][] = [
 
 const MOTION = new Map(MOTIONS.flatMap(([motion, icons]) => icons.map((icon) => [icon, motion])));
 
-function HugeiconsIcon(props: React.ComponentProps<typeof BaseIcon>) {
-    return <BaseIcon data-motion={MOTION.get(props.icon) ?? 'lift'} {...props} />;
+const DRAWN = new WeakMap<IconSvgElement, IconSvgElement>();
+
+function drawn(icon: IconSvgElement) {
+    const known = DRAWN.get(icon);
+    if (known) return known;
+    const made: IconSvgElement = icon.map(([tag, attrs]) =>
+        attrs.stroke === undefined ? [tag, attrs] : [tag, { ...attrs, pathLength: 1 }],
+    );
+    DRAWN.set(icon, made);
+    return made;
 }
+
+function HugeiconsIcon({ icon, ...props }: React.ComponentProps<typeof BaseIcon>) {
+    const motion = MOTION.get(icon) ?? 'draw';
+    return (
+        <BaseIcon data-motion={motion} icon={motion === 'draw' ? drawn(icon) : icon} {...props} />
+    );
+}
+
+console.assert(
+    drawn([
+        ['path', { d: 'M0 0', stroke: 'currentColor' }],
+        ['circle', { r: 1, fill: 'currentColor' }],
+    ])
+        .map(([, attrs]) => attrs.pathLength ?? 0)
+        .join() === '1,0',
+    'only stroked parts of an icon are redrawn',
+);
 
 export { HugeiconsIcon };
 export type { HugeiconsIconProps, HugeiconsProps, IconSvgElement } from '@hugeicons/react';

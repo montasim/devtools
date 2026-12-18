@@ -22,6 +22,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
 type Children = { children?: ReactNode };
@@ -362,6 +363,13 @@ function KeepField({
                 </button>
             ) : trailing ? (
                 <HugeiconsIcon icon={trailing} />
+            ) : null}
+            {onValueChange && !secret ? (
+                <VoiceSearch
+                    value={value ?? ''}
+                    onValueChange={onValueChange}
+                    label={label ?? 'Search'}
+                />
             ) : null}
         </>
     );

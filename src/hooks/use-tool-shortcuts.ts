@@ -6,6 +6,7 @@ import { useAppShortcut } from '@/hooks/use-app-shortcut';
 import { findTool } from '@/lib/catalog';
 import { resultTextOr } from '@/lib/result-actions';
 import { shownText } from '@/lib/shown-result';
+import { motionAllowed } from '@/lib/appearance';
 
 type Task = { label: string; onSelect?: () => void };
 
@@ -142,7 +143,7 @@ export function useToolShortcuts(actions: ToolShortcutActions) {
         }
         const row = lines()[line - 1];
         row?.scrollIntoView({ block: 'center' });
-        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches)
+        if (motionAllowed())
             row?.animate?.(
                 [{ backgroundColor: 'var(--accent)' }, { backgroundColor: 'transparent' }],
                 {

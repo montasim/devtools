@@ -199,7 +199,7 @@ const named = (name: Set<string>, word: string) => {
     );
 };
 
-export function matchTools(request: string, limit = 3): ToolHit[] {
+export function rankTools(request: string, limit = 3): { hit: ToolHit; score: number }[] {
     const all = stems(request);
     const words = all.filter(
         (word) => (word.length > 2 || SHORT.has(word)) && !SKIP.has(word) && !FILLER.has(word),
@@ -228,8 +228,11 @@ export function matchTools(request: string, limit = 3): ToolHit[] {
     })
         .filter((item) => item.score >= 3)
         .sort((a, b) => b.score - a.score || a.hit.tool.name.length - b.hit.tool.name.length)
-        .slice(0, limit)
-        .map((item) => item.hit);
+        .slice(0, limit);
+}
+
+export function matchTools(request: string, limit = 3): ToolHit[] {
+    return rankTools(request, limit).map((item) => item.hit);
 }
 
 console.assert(

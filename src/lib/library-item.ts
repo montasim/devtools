@@ -33,6 +33,7 @@ export function libraryItemFor(
         time,
         size: `${Math.max(0.1, bytes / 1024).toFixed(1)} KB`,
         kind: 'code',
+        at: now.getTime(),
         preview: lines.length ? lines.slice(0, 8) : [`${tool} with its default settings`],
         ...(result ? { reopen: { toolId: result.toolId, values: kept(values) } } : {}),
     };
