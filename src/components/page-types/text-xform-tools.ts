@@ -31,6 +31,8 @@ export type TextXformOutput = {
     note?: string;
 };
 
+export type StyleCard = { name: string; family: string; text: string };
+
 export type TextXformTool = TextXformOutput & {
     run?: (input: string[] | undefined, setting: Setting) => Partial<TextXformOutput>;
     history?: HistorySeed[];
@@ -38,6 +40,9 @@ export type TextXformTool = TextXformOutput & {
     error?: { title: string; detail: string; action?: string };
     waiting?: string;
     narrow?: boolean;
+    cards?: (text: string, group: string) => StyleCard[];
+    art?: boolean;
+    found?: boolean;
     guide?: { steps: string[]; tip?: string };
 };
 
@@ -642,6 +647,21 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'fancy-text-generator': {
+        cards: (text, group) =>
+            fancyStyles(text, group).map((style) => ({
+                name: style.name,
+                family: style.group,
+                text: style.text,
+            })),
+        guide: {
+            steps: [
+                'Type or paste a word or a short line in Input',
+                'Each style appears as a card with its name and family',
+                'Click a card to copy that style, or Copy all for every style',
+                'Pick a family in Group to see only those styles',
+            ],
+            tip: 'the styles are Unicode letters, so they paste into posts and names, but some apps and screen readers show them oddly.',
+        },
         input: ['Hello'],
         result: [],
         resultTitle: 'Styles',
@@ -660,6 +680,15 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'fancy-text-to-plain-text': {
+        found: true,
+        guide: {
+            steps: [
+                'Paste the styled text in Input',
+                'Found lists the styles in it, with how many words each; point at one to see its words',
+                'Copy the plain text from Plain text',
+            ],
+            tip: 'Unrecognised words keep characters the decoder could not match: check those by hand.',
+        },
         input: FANCY,
         result: [],
         resultTitle: 'Plain text',
@@ -702,6 +731,20 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'leet-text': {
+        cards: (text, group) =>
+            leetLevels(text, group).map((level) => ({
+                name: level.name,
+                family: level.group,
+                text: level.text,
+            })),
+        guide: {
+            steps: [
+                'Type or paste the text in Input',
+                'Each leet level appears as a card with its name and group',
+                'Click a card to copy it, or Copy all for every level',
+                'Pick Standard, ASCII Art or Themed in Group to narrow the list',
+            ],
+        },
         input: ['elite hacker'],
         result: [],
         resultTitle: 'Leet',
@@ -717,6 +760,22 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'text-art': {
+        cards: (text, group) =>
+            textArt(text, group).map((style) => ({
+                name: style.name,
+                family: style.group,
+                text: style.lines.join('\n'),
+            })),
+        art: true,
+        guide: {
+            steps: [
+                'Type a short word in Input: banners get wide quickly',
+                'Each style appears as a card, drawn in a fixed-width font',
+                'Click a card to copy the drawing, or Copy all for every style',
+                'Pick a family in Group to narrow the list',
+            ],
+            tip: 'paste the art where a fixed-width font is used, such as a code block, or the letters shift.',
+        },
         input: ['HI'],
         result: [],
         resultTitle: 'Text art',
@@ -738,6 +797,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'token-counter': {
+        narrow: true,
         input: NOTE,
         result: [],
         resultTitle: 'Tokens',

@@ -103,10 +103,9 @@ const guideFor = (json: boolean, what: string) =>
                   `Paste, type or open the original ${what} in Original and the changed ${what} in Changed`,
                   'Changes shows removed lines in red and added lines in green. Unified lists them in one column; Side by side puts the original on the left and the changed version on the right, with matching lines on the same row and changed words marked',
                   ...MOVE_AND_FOCUS,
-                  'Hide the inputs gives Changes the full height; Show the inputs brings Original and Changed back',
                   'Download saves the changes as a patch or an HTML report',
               ],
-              tip: 'The ignore options hide spacing and case differences. Unified or Side by side and hidden inputs are remembered for next time.',
+              tip: 'The ignore options hide spacing and case differences. Unified or Side by side is remembered for next time; Full screen gives Changes the whole window.',
           };
 
 const HISTORY: HistorySeed[] = [

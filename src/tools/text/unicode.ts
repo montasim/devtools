@@ -10,7 +10,7 @@ export type UnicodeReport = { count: number; characters: UnicodeEntry[] };
 
 const options = z.object({});
 
-const shown = (char: string) =>
+export const shownChar = (char: string) =>
     /\p{Cc}|\p{Cf}|\p{Z}/u.test(char)
         ? `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`
         : char;
@@ -19,7 +19,7 @@ export const unicodeLines = (report: UnicodeReport) =>
     report.characters
         .map(
             (entry) =>
-                `${shown(entry.char)}  ${entry.name} · ${entry.category}${entry.block === '—' ? '' : ` · ${entry.block}`} · ${entry.htmlHex} · ${entry.js} · UTF-8 ${entry.utf8Bytes}`,
+                `${shownChar(entry.char)}  ${entry.name} · ${entry.category}${entry.block === '—' ? '' : ` · ${entry.block}`} · ${entry.htmlHex} · ${entry.js} · UTF-8 ${entry.utf8Bytes}`,
         )
         .join('\n');
 

@@ -1,5 +1,6 @@
 import {
     Tick02Icon,
+    Copy01Icon,
     ArrowDown01Icon,
     ArrowUp01Icon,
     Cancel01Icon,
@@ -643,6 +644,35 @@ function InspectorSection({
     );
 }
 
+function CopyValue({ label, value }: { label: string; value: string }) {
+    const [copied, setCopied] = useState(false);
+    return (
+        <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
+            <span>{label}</span>
+            <button
+                type="button"
+                aria-label={`Copy ${label}: ${value}`}
+                onClick={() =>
+                    navigator.clipboard.writeText(value).then(
+                        () => {
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 1400);
+                        },
+                        () => setCopied(false),
+                    )
+                }
+                className="group flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 font-mono text-foreground hover:bg-secondary [&_svg]:size-[13px] [&_svg]:flex-none"
+            >
+                <span className="truncate">{copied ? 'Copied' : value}</span>
+                <HugeiconsIcon
+                    icon={copied ? Tick02Icon : Copy01Icon}
+                    className="text-muted-foreground opacity-60 group-hover:opacity-100"
+                />
+            </button>
+        </div>
+    );
+}
+
 function KeyValue({ label, children }: { label: string } & Children) {
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
@@ -851,6 +881,7 @@ function SettingsSheet({
 }
 
 export {
+    CopyValue,
     InspectorField,
     Thumb,
     ThumbGrid,

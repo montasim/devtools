@@ -69,12 +69,14 @@ export function CodeEditor({
     value,
     placeholder,
     onChange,
+    short,
 }: {
     ref: Ref<HTMLTextAreaElement>;
     label: string;
     value: string;
     placeholder?: string;
     onChange: (value: string) => void;
+    short?: boolean;
 }) {
     const hydrated = useHydrated();
     const changes = useSettingsStore((state) => state.changes);
@@ -194,7 +196,7 @@ export function CodeEditor({
     };
     return (
         <div
-            className="relative h-full min-h-40 w-full"
+            className={cn('relative h-full w-full', short ? 'min-h-0' : 'min-h-40')}
             style={{ ...look, '--gutter': gutter } as CSSProperties}
         >
             {decorated ? (

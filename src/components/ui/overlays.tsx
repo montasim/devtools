@@ -3,6 +3,8 @@ import {
     Cancel01Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
+    ViewIcon,
+    ViewOffIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -241,6 +243,7 @@ function OverlayInput({
     type?: 'text' | 'password' | 'email';
     onChange?: (value: string) => void;
 } & VariantProps<typeof overlayInputVariants>) {
+    const [shown, setShown] = useState(false);
     if (kind === 'area') {
         return (
             <textarea
@@ -256,7 +259,7 @@ function OverlayInput({
     const field = (
         <input
             aria-label={label}
-            type={type}
+            type={type === 'password' && shown ? 'text' : type}
             placeholder={placeholder}
             {...(onChange
                 ? { value: value ?? '', onChange: (event) => onChange(event.target.value) }
@@ -264,10 +267,25 @@ function OverlayInput({
             className={cn(
                 overlayInputVariants({ kind }),
                 type === 'password' &&
-                    'bg-[color-mix(in_srgb,var(--primary-text)_6%,var(--card))] font-mono',
+                    'bg-[color-mix(in_srgb,var(--primary-text)_6%,var(--card))] pr-8 font-mono',
             )}
         />
     );
+    if (type === 'password')
+        return (
+            <span className="relative flex min-w-0">
+                {field}
+                <button
+                    type="button"
+                    aria-label={shown ? 'Hide the password' : 'Show the password'}
+                    aria-pressed={shown}
+                    onClick={() => setShown(!shown)}
+                    className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+                >
+                    <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+                </button>
+            </span>
+        );
     if (!icon) return field;
     return (
         <span className="relative flex min-w-0">

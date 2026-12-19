@@ -147,6 +147,7 @@ function TextSource({
     pasted,
     onPaste,
     bare,
+    compact,
 }: {
     title?: string;
     label?: string;
@@ -158,6 +159,7 @@ function TextSource({
     pasted?: boolean;
     onPaste?: () => void;
     bare?: boolean;
+    compact?: boolean;
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const depth = useRef(0);
@@ -215,40 +217,55 @@ function TextSource({
             }}
         >
             <CodeSurface pad={pad}>
-                <CodeInput label={label} value={value} onChange={take} jumpTo={jumpTo} />
+                <CodeInput
+                    label={label}
+                    value={value}
+                    onChange={take}
+                    jumpTo={jumpTo}
+                    short={compact}
+                />
             </CodeSurface>
             {value ? null : (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
-                    <div className="grid justify-items-center gap-4 text-center">
-                        <ToolArt
-                            size="compact"
-                            play
-                            recipe={{
-                                scene: 'doc',
-                                fx: 'plain',
-                                a: FILE_LABELS[what] ?? 'TXT',
-                                b: '',
-                                icon: '',
-                                hue: ART_HUES.blue,
-                            }}
-                        />
+                    <div
+                        className={cn(
+                            'grid justify-items-center text-center',
+                            compact ? 'gap-2' : 'gap-4',
+                        )}
+                    >
+                        {compact ? null : (
+                            <ToolArt
+                                size="compact"
+                                play
+                                recipe={{
+                                    scene: 'doc',
+                                    fx: 'plain',
+                                    a: FILE_LABELS[what] ?? 'TXT',
+                                    b: '',
+                                    icon: '',
+                                    hue: ART_HUES.blue,
+                                }}
+                            />
+                        )}
                         <span className="text-sm font-medium text-foreground">
                             {sourcePrompt(what)}
                         </span>
-                        <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
-                            <Button size="sm" onClick={paste}>
-                                <HugeiconsIcon icon={ClipboardIcon} />
-                                Paste
-                            </Button>
-                            <Button size="sm" onClick={chooseFile}>
-                                <HugeiconsIcon icon={FolderOpenIcon} />
-                                Open file
-                            </Button>
-                            <Button size="sm" onClick={() => setLinking(true)}>
-                                <HugeiconsIcon icon={Link01Icon} />
-                                From URL
-                            </Button>
-                        </span>
+                        {compact ? null : (
+                            <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
+                                <Button size="sm" onClick={paste}>
+                                    <HugeiconsIcon icon={ClipboardIcon} />
+                                    Paste
+                                </Button>
+                                <Button size="sm" onClick={chooseFile}>
+                                    <HugeiconsIcon icon={FolderOpenIcon} />
+                                    Open file
+                                </Button>
+                                <Button size="sm" onClick={() => setLinking(true)}>
+                                    <HugeiconsIcon icon={Link01Icon} />
+                                    From URL
+                                </Button>
+                            </span>
+                        )}
                     </div>
                 </div>
             )}

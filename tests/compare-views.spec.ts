@@ -110,31 +110,19 @@ for (const tool of TOOLS)
         test('the layout survives a reload', async ({ page }) => {
             await open(page, tool.id, tool.inputs);
             await sideBySide(page);
-            if (tool.inputs)
-                await view(page).getByRole('button', { name: 'Hide the inputs' }).click();
             await page.reload();
             await expect(view(page).locator('[data-layout=side]')).toBeVisible();
             await expect(view(page).getByRole('radio', { name: 'Side by side' })).toHaveAttribute(
                 'data-state',
                 'on',
             );
-            if (tool.inputs) await expect(inputFields(page)).toHaveCount(0);
         });
 
-        if (tool.inputs)
-            test('hiding the inputs gives the changes the full height', async ({ page }) => {
-                await open(page, tool.id, tool.inputs);
-                const before = (await view(page).boundingBox())?.height ?? 0;
-                await view(page).getByRole('button', { name: 'Hide the inputs' }).click();
-                await expect(inputFields(page)).toHaveCount(0);
-                const hidden = (await view(page).boundingBox())?.height ?? 0;
-                expect(hidden).toBeGreaterThan(before * 1.5);
-                await view(page).getByRole('button', { name: 'Show the inputs' }).click();
-                await expect(inputFields(page)).toHaveCount(2);
-                expect(
-                    Math.abs(((await view(page).boundingBox())?.height ?? 0) - before),
-                ).toBeLessThan(2);
-            });
+        test('only Full screen enlarges the changes', async ({ page }) => {
+            await open(page, tool.id, tool.inputs);
+            await expect(view(page).getByRole('button', { name: /inputs$/ })).toHaveCount(0);
+            await expect(view(page).getByRole('button', { name: 'Full screen' })).toBeVisible();
+        });
     });
 
 test('phones stack the inputs and the changes', async ({ page }) => {

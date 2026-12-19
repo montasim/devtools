@@ -78,7 +78,7 @@ export function shownText(main: HTMLElement) {
     const part = resultPart(main);
     const copy = part.cloneNode(true) as HTMLElement;
     copy.querySelectorAll(
-        '[data-slot=task-bar],[data-slot=options-strip],[data-slot=inspector],[data-copy=skip],header,button,[role=toolbar],[role=tablist],input[type=range],.select-none',
+        '[data-slot=task-bar],[data-slot=options-strip],[data-slot=inspector],[data-copy=skip],header,button:not([data-copy=keep]),[role=toolbar],[role=tablist],input[type=range],.select-none',
     ).forEach((node) => node.remove());
     copy.querySelectorAll('input,textarea').forEach((field) => {
         const value = (field as HTMLInputElement).value;
@@ -412,6 +412,7 @@ export async function downloadShownResult(name: string, label: string) {
     }
     const text =
         ownText(extension, resultActions()?.text) ||
+        (extension === 'html' && main.querySelector('[data-copy=keep]') && resultActions()?.text) ||
         (CODE_FILES.has(extension) && sideCode(main)) ||
         shownText(main);
     if (!text) return false;

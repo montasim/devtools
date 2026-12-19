@@ -8,7 +8,14 @@ import {
 } from '@/components/ui/select';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { CSSProperties, KeyboardEvent, KeyboardEventHandler, ReactNode } from 'react';
+import { ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons';
+import {
+    useState,
+    type CSSProperties,
+    type KeyboardEvent,
+    type KeyboardEventHandler,
+    type ReactNode,
+} from 'react';
 
 import { PrefsKeyCap } from '@/components/ui/prefs';
 import { VoiceSearch } from '@/components/ui/voice-search';
@@ -294,6 +301,7 @@ function ConnField({
         type?: 'text' | 'email' | 'password' | 'search';
     };
 } & Children) {
+    const [shown, setShown] = useState(false);
     return (
         <span
             className={cn(
@@ -308,7 +316,7 @@ function ConnField({
             {icon ? <HugeiconsIcon icon={icon} className="size-[17px] flex-none" /> : null}
             {input ? (
                 <input
-                    type={input.type ?? 'text'}
+                    type={input.type === 'password' && shown ? 'text' : (input.type ?? 'text')}
                     value={input.value}
                     onKeyDown={input.onKeyDown}
                     placeholder={input.placeholder}
@@ -320,6 +328,17 @@ function ConnField({
                         !grow && !secret && 'field-sizing-content',
                     )}
                 />
+            ) : null}
+            {input?.type === 'password' ? (
+                <button
+                    type="button"
+                    aria-label={shown ? 'Hide the password' : 'Show the password'}
+                    aria-pressed={shown}
+                    onClick={() => setShown(!shown)}
+                    className="tap-area flex flex-none cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+                >
+                    <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+                </button>
             ) : null}
             {input?.type === 'search' ? (
                 <VoiceSearch

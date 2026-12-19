@@ -4,8 +4,6 @@ import {
     LockIcon,
     SentIcon,
     Tick02Icon,
-    ViewIcon,
-    ViewOffIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState, type ReactNode } from 'react';
@@ -124,7 +122,6 @@ function ApiView({
     const [part, setPart] = useState('body');
     const [language, setLanguage] = useState('cURL');
     const [key, setKey] = useState('');
-    const [shown, setShown] = useState(false);
     const [answer, setAnswer] = useState<ApiAnswer | null>(null);
     const [sending, setSending] = useState(false);
     const [view, setView] = useState('response');
@@ -215,27 +212,16 @@ function ApiView({
                     <span className="text-xs font-semibold text-muted-foreground uppercase">
                         API key
                     </span>
-                    <span className="flex items-center gap-1.5">
-                        <Input
-                            icon={LockIcon}
-                            tone="secret"
-                            type={shown ? 'text' : 'password'}
-                            value={key}
-                            placeholder="Your API key (dtk_…)"
-                            aria-label="API key"
-                            autoComplete="off"
-                            onChange={(event) => setKey(event.target.value)}
-                        />
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={shown ? 'Hide the key' : 'Show the key'}
-                            aria-pressed={shown}
-                            onClick={() => setShown(!shown)}
-                        >
-                            <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
-                        </Button>
-                    </span>
+                    <Input
+                        icon={LockIcon}
+                        tone="secret"
+                        type="password"
+                        value={key}
+                        placeholder="Your API key (dtk_…)"
+                        aria-label="API key"
+                        autoComplete="off"
+                        onChange={(event) => setKey(event.target.value)}
+                    />
                     <span className="text-xs text-muted-foreground">
                         Kept only in this tab, never saved or shared.
                     </span>

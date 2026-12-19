@@ -10,8 +10,10 @@ import {
     type ReactNode,
 } from 'react';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeEditor } from '@/components/ui/code-editor';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { cn } from '@/lib/utils';
 import { motionAllowed } from '@/lib/appearance';
@@ -66,13 +68,14 @@ function CodeBlock({
                     data-change={changeOf.get(index)}
                     className={cn(
                         lineVariants({ tone: tones?.[index] }),
+                        wrap && numbered && 'pl-[2.2em] -indent-[2.2em]',
                         current !== undefined && changeOf.get(index) === current && CURRENT_CHANGE,
                     )}
                 >
                     {numbered ? (
                         <span
                             data-copy="skip"
-                            className="inline-block w-[2.2em] text-muted-foreground opacity-60 select-none"
+                            className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-60 select-none"
                         >
                             {index + 1}
                         </span>
@@ -194,12 +197,14 @@ function CodeInput({
     placeholder,
     onChange,
     jumpTo,
+    short,
 }: {
     label: string;
     value: string;
     placeholder?: string;
     onChange: (value: string) => void;
     jumpTo?: { line: number; at: number };
+    short?: boolean;
 }) {
     const ref = useRef<HTMLTextAreaElement>(null);
     useEffect(() => {
@@ -226,6 +231,7 @@ function CodeInput({
             value={value}
             placeholder={placeholder}
             onChange={onChange}
+            short={short}
         />
     );
 }
@@ -297,12 +303,22 @@ function PdfFrame({ title, pdf }: { title: string; pdf: Blob }) {
     );
 }
 
-function PaneStack({ children }: Children) {
-    return (
-        <div className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1 [&>*+*]:border-t [&>*+*]:border-border">
-            {children}
-        </div>
-    );
+const paneStackVariants = cva(
+    'flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1 [&>*+*]:border-t [&>*+*]:border-border',
+    {
+        variants: {
+            split: {
+                even: '',
+                short: '[&>*:first-child]:h-[156px] [&>*:first-child]:flex-none',
+                found: '[&>*:first-child]:flex-[2] [&>*:last-child]:flex-[3] [&>*:nth-child(2)]:flex-none',
+            },
+        },
+        defaultVariants: { split: 'even' },
+    },
+);
+
+function PaneStack({ split, children }: VariantProps<typeof paneStackVariants> & Children) {
+    return <div className={paneStackVariants({ split })}>{children}</div>;
 }
 
 function PaneRow({ children }: Children) {
@@ -434,6 +450,7 @@ function ReferenceRow({
     return (
         <button
             type="button"
+            data-copy="keep"
             aria-current={selected ? 'true' : undefined}
             onClick={onClick}
             className={cn(
@@ -511,6 +528,7 @@ function ReferenceTile({
     return (
         <button
             type="button"
+            data-copy="keep"
             aria-current={selected ? 'true' : undefined}
             onClick={onClick}
             style={{ animationDelay: `${Math.min(index, 30) * 15}ms` }}
@@ -532,6 +550,124 @@ function ReferenceTile({
                 <span className="line-clamp-2 text-xs text-muted-foreground">{detail}</span>
             </span>
         </button>
+    );
+}
+
+function StyleGrid({ art, children }: { art?: boolean } & Children) {
+    return (
+        <div
+            onKeyDown={moveAcrossTiles}
+            className={cn(
+                'grid min-h-0 flex-1 auto-rows-min content-start gap-2 overflow-auto bg-card p-3',
+                art
+                    ? 'grid-cols-[repeat(auto-fill,minmax(420px,1fr))]'
+                    : 'grid-cols-[repeat(auto-fill,minmax(260px,1fr))]',
+            )}
+        >
+            {children}
+        </div>
+    );
+}
+
+function StyleTile({
+    name,
+    family,
+    text,
+    index,
+    art,
+}: {
+    name: string;
+    family: string;
+    text: string;
+    index: number;
+    art?: boolean;
+}) {
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (!copied) return;
+        const timer = setTimeout(() => setCopied(false), 1600);
+        return () => clearTimeout(timer);
+    }, [copied]);
+    return (
+        <button
+            type="button"
+            data-copy="keep"
+            aria-label={`Copy ${name}`}
+            onClick={() =>
+                navigator.clipboard.writeText(text).then(
+                    () => setCopied(true),
+                    () => setCopied(false),
+                )
+            }
+            style={{ animationDelay: `${Math.min(index, 30) * 15}ms` }}
+            className={cn(
+                'flex w-full min-w-0 cursor-pointer flex-col gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
+                copied && 'border-primary',
+            )}
+        >
+            <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                <b className="truncate font-semibold text-foreground">{name}</b>
+                <span className="truncate">{family}</span>
+                <span
+                    aria-live="polite"
+                    data-copy="skip"
+                    className={cn(
+                        'ml-auto flex flex-none items-center gap-1',
+                        copied && 'text-primary-text',
+                    )}
+                >
+                    <HugeiconsIcon
+                        icon={copied ? Tick02Icon : Copy01Icon}
+                        className="size-[15px]"
+                    />
+                    {copied ? 'Copied' : 'Copy'}
+                </span>
+            </span>
+            <span
+                className={cn(
+                    'min-w-0 text-[15px] leading-relaxed break-words',
+                    art && 'overflow-x-auto font-mono text-xs leading-tight whitespace-pre',
+                )}
+            >
+                {text}
+            </span>
+        </button>
+    );
+}
+
+function FoundStyles({ found }: { found: { name: string; words: string[]; sure?: number }[] }) {
+    return (
+        <div
+            aria-label="Styles found in the input"
+            role="group"
+            className="flex flex-none flex-wrap items-center gap-1.5 bg-card px-3 py-2 text-xs text-muted-foreground"
+        >
+            <span>{found.length ? 'Found' : 'The styles found in the text will appear here'}</span>
+            {found.map((item) => (
+                <Tooltip key={item.name}>
+                    <TooltipTrigger asChild>
+                        <Badge
+                            tabIndex={0}
+                            tone={
+                                item.name === 'Unrecognised'
+                                    ? 'warning'
+                                    : item.name === 'Plain'
+                                      ? 'neutral'
+                                      : 'success'
+                            }
+                        >
+                            {item.name} · {item.words.length}{' '}
+                            {item.words.length === 1 ? 'word' : 'words'}
+                        </Badge>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        {item.words.slice(0, 8).join(' ')}
+                        {item.words.length > 8 ? ` +${item.words.length - 8} more` : ''}
+                        {item.sure !== undefined ? ` · ${Math.round(item.sure * 100)}% sure` : ''}
+                    </TooltipContent>
+                </Tooltip>
+            ))}
+        </div>
     );
 }
 
@@ -644,6 +780,7 @@ export {
     PdfFrame,
     CopyButton,
     Dock,
+    FoundStyles,
     CodeBlock,
     CodeText,
     CodeSurface,
@@ -663,6 +800,8 @@ export {
     ReferenceGrid,
     ReferenceTile,
     StatusNote,
+    StyleGrid,
+    StyleTile,
     TextSurface,
     Token,
 };

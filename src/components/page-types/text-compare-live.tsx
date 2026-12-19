@@ -50,7 +50,6 @@ export function TextCompareLive({
         />
     );
     const diff = compareLines(a.split('\n'), b.split('\n'), ignore);
-    const ready = Boolean(a.trim() && b.trim()) && diff.added + diff.removed > 0;
     const changes =
         !a.trim() || !b.trim() ? (
             <ResultEmpty
@@ -70,8 +69,6 @@ export function TextCompareLive({
                 rows={diff.rows}
                 unified={diff.unified}
                 wrap={wrap}
-                collapsed={view.collapsed}
-                onCollapse={phone ? undefined : view.setCollapsed}
             />
         );
     if (phone)
@@ -95,12 +92,10 @@ export function TextCompareLive({
         );
     return (
         <PaneStack>
-            {ready && view.collapsed ? null : (
-                <PaneRow>
-                    {original(false)}
-                    {changed(false)}
-                </PaneRow>
-            )}
+            <PaneRow>
+                {original(false)}
+                {changed(false)}
+            </PaneRow>
             {changes}
         </PaneStack>
     );

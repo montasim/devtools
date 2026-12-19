@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { Search01Icon } from '@hugeicons/core-free-icons';
-import { useRef } from 'react';
+import { Search01Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons';
+import { useRef, useState } from 'react';
 import type * as React from 'react';
 
 import { VoiceSearch } from '@/components/ui/voice-search';
@@ -36,7 +36,35 @@ function Input({
     ...props
 }: React.ComponentProps<'input'> & VariantProps<typeof inputVariants> & { icon?: IconSvgElement }) {
     const wrap = useRef<HTMLSpanElement | null>(null);
+    const [shown, setShown] = useState(false);
+    const secret = type === 'password';
     const search = type === 'search' || icon === Search01Icon;
+    const eye = secret ? (
+        <button
+            type="button"
+            aria-label={shown ? 'Hide the password' : 'Show the password'}
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+            className="tap-area absolute top-1/2 right-2 flex -translate-y-1/2 cursor-pointer items-center text-muted-foreground hover:text-foreground [&_svg]:size-[15px]"
+        >
+            <HugeiconsIcon icon={shown ? ViewOffIcon : ViewIcon} />
+        </button>
+    ) : null;
+    const kind = secret && shown ? 'text' : type;
+    if (secret && !icon)
+        return (
+            <span
+                className={cn('relative inline-flex', width === 'full' || !width ? 'w-full' : '')}
+            >
+                <input
+                    type={kind}
+                    data-slot="input"
+                    className={cn(inputVariants({ tone, width }), 'pr-8', className)}
+                    {...props}
+                />
+                {eye}
+            </span>
+        );
     if (icon) {
         return (
             <span
@@ -48,16 +76,17 @@ function Input({
                     className="pointer-events-none absolute top-1/2 left-[9px] size-[17px] -translate-y-1/2 text-muted-foreground"
                 />
                 <input
-                    type={type}
+                    type={kind}
                     data-slot="input"
                     className={cn(
                         inputVariants({ tone, width }),
                         'pl-8',
-                        search && 'pr-8',
+                        (search || secret) && 'pr-8',
                         className,
                     )}
                     {...props}
                 />
+                {eye}
                 {search ? (
                     <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center rounded-md bg-card">
                         <VoiceSearch

@@ -187,7 +187,11 @@ const seeded = (start: number) => {
 
 export function fancyStyles(text: string, group: string) {
     return STYLE_DEFS.filter((style) => group === 'all' || categorize(style.id) === group).map(
-        (style) => ({ name: style.name, text: style.transform(text, seeded(1)) }),
+        (style) => ({
+            name: style.name,
+            group: categorize(style.id),
+            text: style.transform(text, seeded(1)),
+        }),
     );
 }
 
@@ -213,10 +217,42 @@ const plainWord = (word: string) => {
 
 export const plainText = (text: string) => text.replace(/\S+/g, plainWord);
 
+export type FoundStyle = { name: string; words: string[]; sure?: number };
+
+const styleOfWord = (word: string): { name: string; sure?: number } | undefined => {
+    const plain = plainWord(word);
+    if (plain === word) return /[\p{L}\p{N}]/u.test(word) ? { name: 'Plain' } : undefined;
+    const guess = autoDecodeFancy(word);
+    if (guess.confidence >= 0.9) return { name: guess.styleName, sure: guess.confidence };
+    return /[^\p{ASCII}]/u.test(plain) ? { name: 'Unrecognised' } : { name: 'Lookalike letters' };
+};
+
+export function foundStyles(text: string): FoundStyle[] {
+    const found = new Map<string, { words: string[]; sure: number[] }>();
+    for (const word of text.match(/\S+/g) ?? []) {
+        const style = styleOfWord(word);
+        if (!style) continue;
+        const entry = found.get(style.name) ?? { words: [], sure: [] };
+        entry.words.push(word);
+        if (style.sure !== undefined) entry.sure.push(style.sure);
+        found.set(style.name, entry);
+    }
+    return [...found]
+        .map(([name, { words, sure }]) => ({
+            name,
+            words,
+            sure: sure.length
+                ? sure.reduce((sum, value) => sum + value, 0) / sure.length
+                : undefined,
+        }))
+        .sort((a, b) => b.words.length - a.words.length);
+}
+
 export function leetLevels(text: string, group: string) {
     return ALL_LEVELS.filter((level) => group === 'all' || level.category === group).map(
         (level) => ({
             name: level.name,
+            group: level.category,
             text: level.isUpsideDown ? upsideDownEncode(text) : leetEncode(text, level),
         }),
     );
@@ -224,7 +260,11 @@ export function leetLevels(text: string, group: string) {
 
 export function textArt(text: string, group: string) {
     return ART_STYLES.filter((style) => group === 'all' || style.category === group).map(
-        (style) => ({ name: style.name, lines: style.generate(text).split('\n') }),
+        (style) => ({
+            name: style.name,
+            group: style.category,
+            lines: style.generate(text).split('\n'),
+        }),
     );
 }
 
@@ -290,6 +330,11 @@ console.assert(
     'bold decodes',
 );
 console.assert(plainText('ʜɪ') === 'hi', 'small caps decode');
+console.assert(
+    foundStyles(`Hi ${fancyStyles('Bold', 'Mathematical')[0]?.text ?? ''} 🙂`).length === 2 &&
+        foundStyles('Hi there')[0]?.words.length === 2,
+    'each word is counted under the style it is written in; emoji are left out',
+);
 console.assert(
     textArt('Hi', 'Text Box')[0]?.lines.join('\n') === '┌────┐\n│ Hi │\n└────┘',
     'box style',

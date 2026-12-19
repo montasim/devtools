@@ -1,7 +1,5 @@
 import {
-    ArrowDown01Icon,
     ArrowDown02Icon,
-    ArrowUp01Icon,
     ArrowUp02Icon,
     ArrowExpand01Icon,
     ArrowShrink01Icon,
@@ -178,8 +176,6 @@ function DiffView({
     rows,
     unified,
     wrap,
-    collapsed,
-    onCollapse,
     actions,
 }: {
     actions?: ReactNode;
@@ -190,8 +186,6 @@ function DiffView({
     rows: DiffRow[];
     unified: { lines: ReactNode[]; tones: Tone[]; starts?: number[] };
     wrap?: boolean;
-    collapsed?: boolean;
-    onCollapse?: (next: boolean) => void;
 }) {
     const side = layout === 'side';
     const starts = side ? changedRows(rows) : (unified.starts ?? changedOps(rows));
@@ -261,14 +255,6 @@ function DiffView({
                     <ToggleGroupItem value="side">Side by side</ToggleGroupItem>
                 </ToggleGroup>
                 {actions}
-                {onCollapse && !big ? (
-                    <IconAction
-                        label={collapsed ? 'Show the inputs' : 'Hide the inputs'}
-                        icon={collapsed ? ArrowDown01Icon : ArrowUp01Icon}
-                        expanded={!collapsed}
-                        onClick={() => onCollapse(!collapsed)}
-                    />
-                ) : null}
                 {big ? (
                     <DialogPrimitive.Close asChild>
                         <Button ref={exit} variant="ghost" size="sm">

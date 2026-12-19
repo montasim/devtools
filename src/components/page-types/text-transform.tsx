@@ -239,6 +239,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     fallback={fallback}
                     pasted={pasted}
                     onPaste={() => setPasted(true)}
+                    group={String(run.options.group ?? 'all')}
                     editor={
                         definition && identity
                             ? {

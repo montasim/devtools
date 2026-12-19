@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextXformMain } from '@/components/page-types/text-xform-main';
+import { UnicodeDetails } from '@/components/page-types/unicode-details';
+import { UnicodeMain } from '@/components/page-types/unicode-main';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
@@ -22,6 +24,7 @@ export type LiveTextSetup = {
     work: string;
     history: string;
     show?: (result: unknown) => string;
+    characters?: boolean;
     guide: { steps: string[]; tip?: string };
 };
 
@@ -84,13 +87,15 @@ export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
         work: 'Reading the characters',
         history: 'Inspect',
         show: (result) => unicodeLines(result as UnicodeReport),
+        characters: true,
         guide: {
             steps: [
                 'Paste or type the characters in Input',
-                'Read each character’s name, category, block, escapes and UTF-8 bytes',
+                'Each character appears as a tile with its name, code point and category',
+                'Click a tile: Details shows its block and every escape (HTML, CSS, JavaScript, UTF-8 bytes); click a value to copy it',
                 'Invisible characters such as spaces and zero-width spaces show their U+ code',
             ],
-            tip: 'Download gives the list as text or JSON.',
+            tip: 'arrow keys move between tiles. Download gives the list as text or JSON.',
         },
     },
 };
@@ -109,6 +114,7 @@ export function LiveTextPage({
     const typed = typeof saved.text === 'string' ? saved.text : '';
     const run = useToolRun(tool, typed, values);
     const [pasted, setPasted] = useState(false);
+    const [picked, setPicked] = useState(0);
     const result =
         run.status !== 'ready' ? '' : setup.show ? setup.show(run.result) : String(run.result);
     const summary = run.summary.join(' · ') || setup.hint;
@@ -157,25 +163,57 @@ export function LiveTextPage({
                               : downloadText(fileNameFor(title ?? setup.toolId, 'txt'), result),
                 })),
             }}
-            main={(size) => (
-                <TextXformMain
-                    size={size}
-                    tool={{
-                        input: typed.split('\n'),
-                        result: result.split('\n'),
-                        resultTitle: setup.resultTitle,
-                        summary,
-                    }}
-                    fallback={{ input: [], result: [], resultTitle: setup.resultTitle, summary }}
-                    pasted={pasted}
-                    onPaste={() => setPasted(true)}
-                    editor={{
-                        value: typed,
-                        onChange: (text) => remember(setup.toolId, 'text', text),
-                        waiting: setup.waiting,
-                    }}
-                />
-            )}
+            inspectorLabel={setup.characters ? 'Details' : undefined}
+            inspector={
+                setup.characters ? (
+                    <UnicodeDetails
+                        entry={
+                            typed && run.status === 'ready'
+                                ? (run.result as UnicodeReport).characters[picked]
+                                : undefined
+                        }
+                    />
+                ) : undefined
+            }
+            main={(size) =>
+                setup.characters ? (
+                    <UnicodeMain
+                        report={run.status === 'ready' ? (run.result as UnicodeReport) : undefined}
+                        value={typed}
+                        onChange={(text) => {
+                            setPicked(0);
+                            remember(setup.toolId, 'text', text);
+                        }}
+                        pasted={pasted}
+                        onPaste={() => setPasted(true)}
+                        picked={picked}
+                        onPick={setPicked}
+                    />
+                ) : (
+                    <TextXformMain
+                        size={size}
+                        tool={{
+                            input: typed.split('\n'),
+                            result: result.split('\n'),
+                            resultTitle: setup.resultTitle,
+                            summary,
+                        }}
+                        fallback={{
+                            input: [],
+                            result: [],
+                            resultTitle: setup.resultTitle,
+                            summary,
+                        }}
+                        pasted={pasted}
+                        onPaste={() => setPasted(true)}
+                        editor={{
+                            value: typed,
+                            onChange: (text) => remember(setup.toolId, 'text', text),
+                            waiting: setup.waiting,
+                        }}
+                    />
+                )
+            }
             status={
                 <>
                     <StatusNote>{summary}</StatusNote>
