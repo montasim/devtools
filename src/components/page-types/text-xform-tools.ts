@@ -37,6 +37,7 @@ export type TextXformTool = TextXformOutput & {
     work?: WorkPlan;
     error?: { title: string; detail: string; action?: string };
     waiting?: string;
+    narrow?: boolean;
     guide?: { steps: string[]; tip?: string };
 };
 
@@ -380,6 +381,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'word-counter': {
+        narrow: true,
         input: NOTE,
         result: [],
         resultTitle: 'Words',
@@ -393,6 +395,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'character-counter': {
+        narrow: true,
         input: NOTE,
         result: [],
         resultTitle: 'Characters',
@@ -410,6 +413,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'reading-time': {
+        narrow: true,
         input: NOTE,
         result: [],
         resultTitle: 'Time',
@@ -593,6 +597,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         summary: '2 phone numbers',
     },
     'sentence-counter': {
+        narrow: true,
         input: NOTE,
         result: [],
         resultTitle: 'Sentences',
@@ -609,6 +614,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'paragraph-counter': {
+        narrow: true,
         input: PARAGRAPHS,
         result: [],
         resultTitle: 'Paragraphs',
@@ -622,6 +628,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         },
     },
     'line-counter': {
+        narrow: true,
         input: LINES,
         result: [],
         resultTitle: 'Lines',

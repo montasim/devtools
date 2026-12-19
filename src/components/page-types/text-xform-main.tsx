@@ -72,7 +72,11 @@ export function TextXformMain({
     return (
         <PaneRow>
             {source(false)}
-            <Pane title={shown.resultTitle} actions={<CopyButton />}>
+            <Pane
+                title={shown.resultTitle}
+                actions={<CopyButton />}
+                width={tool?.narrow ? 'narrow' : undefined}
+            >
                 <CodeSurface>{resultView}</CodeSurface>
             </Pane>
         </PaneRow>
