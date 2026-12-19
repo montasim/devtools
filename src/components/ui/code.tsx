@@ -508,6 +508,8 @@ function ReferenceGrid({ children }: Children) {
     );
 }
 
+const TILE_CASCADE = 24;
+
 function ReferenceTile({
     code,
     title,
@@ -531,9 +533,11 @@ function ReferenceTile({
             data-copy="keep"
             aria-current={selected ? 'true' : undefined}
             onClick={onClick}
-            style={{ animationDelay: `${Math.min(index, 30) * 15}ms` }}
+            style={index < TILE_CASCADE ? { animationDelay: `${index * 15}ms` } : undefined}
             className={cn(
-                'flex min-h-16 w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
+                'flex min-h-16 w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                index < TILE_CASCADE &&
+                    'motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-1',
                 selected && 'border-primary bg-primary-soft hover:bg-primary-soft',
             )}
         >

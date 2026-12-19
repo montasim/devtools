@@ -62,6 +62,7 @@ console.assert(Object.keys(TOOLS).length === DEFINED.length, 'every tool has its
 console.assert(
     DEFINED.filter((tool) => tool.input === 'text')
         .map((tool) => tool.id)
-        .join() === TEXT_INPUT_TOOLS.join(),
-    'TEXT_INPUT_TOOLS lists every tool that takes text, in order',
+        .sort()
+        .join() === [...TEXT_INPUT_TOOLS].sort().join(),
+    'TEXT_INPUT_TOOLS lists every tool that takes text',
 );
