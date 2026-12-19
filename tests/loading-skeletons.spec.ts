@@ -69,3 +69,29 @@ test('reloading the emoji page shows the skeleton from the first paint until the
     expect(seen.skeleton > 0 || seen.tiles > 0).toBe(true);
     await expect(page.locator('button[data-copy=keep]').first()).toBeVisible({ timeout: 20_000 });
 });
+
+test('before the app starts, a tool page shows skeletons instead of saying it is empty', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    await page.goto('/tools/markdown-editor', { waitUntil: 'commit' });
+    const restoring = page.locator('[data-restoring]');
+    await expect(restoring).toBeAttached({ timeout: 20_000 });
+    const visible = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('[data-restoring] *')]
+            .filter((node) =>
+                [...node.childNodes].some(
+                    (child) =>
+                        child.nodeType === 3 &&
+                        /will appear here|Type or paste|Start a line/i.test(
+                            child.textContent ?? '',
+                        ),
+                ),
+            )
+            .filter((node) => node.checkVisibility({ visibilityProperty: true }))
+            .map((node) => node.textContent),
+    );
+    expect(visible).toEqual([]);
+    await expect(restoring).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByText('Type or paste Markdown').first()).toBeVisible();
+});

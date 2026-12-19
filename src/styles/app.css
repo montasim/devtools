@@ -305,3 +305,107 @@
         }
     }
 }
+
+@keyframes restore-pulse {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+[data-restoring]
+    [data-slot='workspace-main']
+    section:has(> header):not(:has([data-slot='skeleton']))
+    > header
+    ~ * {
+    position: relative;
+    visibility: hidden;
+}
+
+[data-restoring]
+    [data-slot='workspace-main']
+    section:has(> header):not(:has([data-slot='skeleton']))
+    > header
+    + *::after {
+    content: '';
+    visibility: visible;
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    height: 88px;
+    border-radius: 6px;
+    background:
+        linear-gradient(var(--border), var(--border)) 0 0 / 62% 12px no-repeat,
+        linear-gradient(var(--border), var(--border)) 0 25px / 88% 12px no-repeat,
+        linear-gradient(var(--border), var(--border)) 0 50px / 74% 12px no-repeat,
+        linear-gradient(var(--border), var(--border)) 0 75px / 46% 12px no-repeat;
+}
+
+[data-restoring]
+    [data-slot='options-strip']
+    :is(button, input, textarea, select, [role='combobox']) {
+    color: transparent;
+    border-color: transparent;
+    background: var(--border);
+    pointer-events: none;
+}
+
+[data-restoring]
+    [data-slot='options-strip']
+    :is(button, input, textarea, select, [role='combobox'])
+    > *,
+[data-restoring] [data-slot='options-strip'] input::placeholder {
+    visibility: hidden;
+    color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-restoring] [data-slot='workspace-main'] section:has(> header) > header + *::after,
+    [data-restoring]
+        [data-slot='options-strip']
+        :is(button, input, textarea, select, [role='combobox']) {
+        animation: restore-pulse 1.4s ease-in-out infinite;
+    }
+}
+
+[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content'] {
+    position: relative;
+}
+
+[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content'] > * {
+    visibility: hidden;
+}
+
+[data-restoring] [data-slot='inspector'] [data-slot='collapsible-content']::after {
+    content: '';
+    position: absolute;
+    inset: 4px 14px 12px;
+    background: repeating-linear-gradient(var(--border) 0 12px, transparent 12px 26px) 0 0 / 72%
+        100% no-repeat;
+}
+
+[data-restoring] [data-slot='status-bar'] {
+    position: relative;
+}
+
+[data-restoring] [data-slot='status-bar'] > * {
+    visibility: hidden;
+}
+
+[data-restoring] [data-slot='status-bar']::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: 180px;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-restoring] [data-slot='inspector'] [data-slot='collapsible-content']::after,
+    [data-restoring] [data-slot='status-bar']::after {
+        animation: restore-pulse 1.4s ease-in-out infinite;
+    }
+}

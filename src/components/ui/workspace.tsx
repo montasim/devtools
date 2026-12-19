@@ -46,11 +46,14 @@ type MenuItem = { label: string; icon?: IconSvgElement; onSelect?: () => void };
 function WorkspaceFrame({
     ref,
     measured = true,
+    restoring,
     children,
-}: { ref?: Ref<HTMLDivElement>; measured?: boolean } & Children) {
+}: { ref?: Ref<HTMLDivElement>; measured?: boolean; restoring?: boolean } & Children) {
     return (
         <div
             ref={ref}
+            data-restoring={restoring ? '' : undefined}
+            aria-busy={restoring || undefined}
             className={cn(
                 '@container flex h-full min-h-0 flex-col overflow-hidden bg-card text-base text-foreground',
                 !measured && '@max-[899px]:*:invisible',
@@ -808,6 +811,7 @@ function ZoomControl() {
 function StatusBar({ children }: Children) {
     return (
         <footer
+            data-slot="status-bar"
             data-copy="skip"
             className="flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-3 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0"
         >

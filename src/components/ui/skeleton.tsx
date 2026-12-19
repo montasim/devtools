@@ -39,4 +39,21 @@ function SkeletonRegion({ label, children }: { label: string; children: React.Re
     );
 }
 
-export { Skeleton, SkeletonRegion };
+const LINE_WIDTHS = ['62%', '88%', '74%', '46%'];
+
+function LinesSkeleton() {
+    return (
+        <div
+            role="status"
+            aria-busy="true"
+            aria-label="Loading"
+            className="flex min-h-full w-full flex-1 flex-col gap-3.5 bg-card p-4"
+        >
+            {LINE_WIDTHS.map((width) => (
+                <Skeleton key={width} width={width} />
+            ))}
+        </div>
+    );
+}
+
+export { LinesSkeleton, Skeleton, SkeletonRegion };

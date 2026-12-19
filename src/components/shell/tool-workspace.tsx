@@ -1,4 +1,5 @@
 import { useStillPreview } from '@/hooks/use-still-preview';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
@@ -229,6 +230,7 @@ export function ToolWorkspace({
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
     const [inspectorOpen, setInspectorOpen] = useState(false);
+    const hydrated = useHydrated();
     const [panelMoved, setPanelMoved] = useState(false);
     const [closed, setClosed] = useState(false);
     const [picked, setPicked] = useState<{ name: string; detail: string } | null>(null);
@@ -655,7 +657,7 @@ export function ToolWorkspace({
             }}
         >
             <ZoomContext.Provider value={{ zoom, setZoom, fit: fitPercent }}>
-                <WorkspaceFrame ref={ref} measured={measured}>
+                <WorkspaceFrame ref={ref} measured={measured} restoring={!hydrated}>
                     <ToolTaskBar
                         size={size}
                         inspectorOpen={panelOpen}

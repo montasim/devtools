@@ -1,6 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
+import { LinesSkeleton } from '@/components/ui/skeleton';
 import { ToolArt } from '@/components/ui/tool-art';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { findTool } from '@/lib/catalog';
 import { ART_HUES, groupArt, toolArt } from '@/lib/tool-art';
@@ -30,6 +32,8 @@ function ResultEmpty({
     tone,
 }: VariantProps<typeof resultEmptyVariants> & { title?: string; hint?: string }) {
     const recipe = useToolRecipe();
+    const hydrated = useHydrated();
+    if (!hydrated) return <LinesSkeleton />;
     return (
         <div role="status" className={resultEmptyVariants({ tone })}>
             <ToolArt recipe={recipe} size="compact" play />
