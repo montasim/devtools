@@ -27,3 +27,29 @@ test('the emoji list shows a skeleton grid where its tiles will land, never exam
     await expect(skeleton).toHaveCount(0, { timeout: 15_000 });
     expect(await box('button[data-copy=keep]')).toEqual(before);
 });
+
+test('the token counter shows skeleton lines while its tokenizer loads, then the counts', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    await page.route('**/*o200k*', async (route) => {
+        await new Promise((done) => setTimeout(done, 3000));
+        await route.continue();
+    });
+    await page.goto('/tools/token-counter');
+    await page.waitForLoadState('networkidle');
+    const input = page.getByRole('textbox', { name: 'Input' });
+    await input.fill('hello world');
+    const skeleton = page.getByRole('status', { name: 'Counting tokens' });
+    await expect(skeleton).toBeAttached();
+    const lines = await page
+        .locator('[data-skeleton-line]')
+        .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().y)));
+    await expect(page.getByText('2 tokens in the text')).toBeVisible({ timeout: 15_000 });
+    await expect(skeleton).toHaveCount(0);
+    const first = await page
+        .getByText('2 tokens in the text')
+        .evaluate((node) => Math.round(node.getBoundingClientRect().y));
+    expect(Math.abs(first - (lines[0] ?? 0))).toBeLessThanOrEqual(2);
+    await input.fill('');
+});

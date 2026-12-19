@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { countOf } from '@/lib/text-tools';
-import { defineTool, idleContext, ToolError } from '@/tools/define';
+import { defineTool, ToolError } from '@/tools/define';
 
 const LIMIT = 200_000;
 
@@ -68,14 +68,3 @@ export const tokenCounter = defineTool({
         },
     ],
 });
-
-void Promise.all(
-    tokenCounter.examples.map(async (example) => {
-        const got = await tokenCounter.run(
-            example.input,
-            tokenCounter.options.parse(example.options),
-            idleContext(),
-        );
-        console.assert(got === example.result, `token counter: ${got}`);
-    }),
-);
