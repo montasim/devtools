@@ -4,6 +4,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { MouseEvent, ReactNode, Ref } from 'react';
 
+import { Badge } from '@/components/ui/badge';
 import { Kbd } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ToolGlyph } from '@/components/ui/tool-glyph';
@@ -162,11 +163,13 @@ function SidebarItem({
     indent,
     toolId,
     hue,
+    ai,
     onClick,
 }: {
     icon?: IconSvgElement;
     hue?: string;
     toolId?: string;
+    ai?: boolean;
     label: string;
     count?: number;
     chevron?: boolean;
@@ -188,6 +191,11 @@ function SidebarItem({
                 <HugeiconsIcon icon={icon} />
             ) : null}
             {compact ? null : <span className="truncate">{label}</span>}
+            {!compact && ai ? (
+                <Badge tone="ai" size="sm" className="ml-auto" aria-label="Uses on-device AI">
+                    AI
+                </Badge>
+            ) : null}
             {!compact && count !== undefined ? (
                 <span className="ml-auto text-label font-normal text-muted-foreground">
                     {count}

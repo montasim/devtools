@@ -44,7 +44,7 @@ const SUGGESTIONS = [
     {
         icon: MagicWand01Icon,
         label: 'Remove a background',
-        group: 'ai',
+        group: 'images',
         tool: 'remove-background',
     },
 ];

@@ -42,7 +42,16 @@ import { SupportMenu } from '@/components/shell/support-menu';
 import { BarSpacer } from '@/components/ui/workspace';
 import type { Theme } from '@/hooks/use-theme';
 import { useFavourites } from '@/hooks/use-favourites';
-import { GROUPS, TOOL_TOTAL, findTool, groupIcon, toolCount } from '@/lib/catalog';
+import {
+    AI_COLLECTION,
+    AI_ID,
+    GROUPS,
+    TOOL_TOTAL,
+    findTool,
+    groupIcon,
+    isAiTool,
+    toolCount,
+} from '@/lib/catalog';
 import { toolLook } from '@/lib/tool-look';
 import { useSetting } from '@/stores/settings';
 import { useShellStore } from '@/stores/shell';
@@ -112,6 +121,11 @@ export function AppSidebar({
         .slice(0, recentShown)
         .flatMap((id) => findTool(id) ?? []);
     const [showRecent, setShowRecent] = useState(true);
+    const [showAi, setShowAi] = useState(false);
+    const onAiPage = useParams({ strict: false }).groupId === AI_ID;
+    const aiTools = AI_COLLECTION.sections.flatMap((section) =>
+        section.tools.flatMap((tool) => findTool(tool.id) ?? []),
+    );
     const activePage = page;
     const group = GROUPS.find((item) => item.id === groupId);
     const showGroup = !rail && level === 'group' && group;
@@ -190,6 +204,7 @@ export function AppSidebar({
                                                 key={tool.id}
                                                 toolId={tool.id}
                                                 {...toolLook(tool, group.id, section.name)}
+                                                ai={isAiTool(tool.id)}
                                                 label={tool.name}
                                                 indent
                                                 state={tool.id === toolId ? 'current' : 'default'}
@@ -271,6 +286,7 @@ export function AppSidebar({
                                         key={hit.tool.id}
                                         toolId={hit.tool.id}
                                         {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                        ai={isAiTool(hit.tool.id)}
                                         label={hit.tool.name}
                                         indent
                                         state={hit.tool.id === toolId ? 'current' : 'default'}
@@ -293,6 +309,39 @@ export function AppSidebar({
                         ) : null}
                         {showRecent && !rail
                             ? recent.map((hit) => (
+                                  <SidebarItem
+                                      key={hit.tool.id}
+                                      toolId={hit.tool.id}
+                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                      ai={isAiTool(hit.tool.id)}
+                                      label={hit.tool.name}
+                                      indent
+                                      state={hit.tool.id === toolId ? 'current' : 'default'}
+                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                  />
+                              ))
+                            : null}
+                        <SidebarItem
+                            icon={groupIcon(AI_ID)}
+                            hue={GROUP_HUES[AI_ID]}
+                            label={AI_COLLECTION.label}
+                            count={aiTools.length}
+                            chevron
+                            open={showAi}
+                            compact={rail}
+                            state={(showAi && !rail) || (rail && onAiPage) ? 'inside' : 'default'}
+                            onClick={() => {
+                                if (rail) {
+                                    onKeepRail?.();
+                                    void navigate({
+                                        to: '/browse/$groupId',
+                                        params: { groupId: AI_ID },
+                                    });
+                                } else setShowAi(!showAi);
+                            }}
+                        />
+                        {showAi && !rail
+                            ? aiTools.map((hit) => (
                                   <SidebarItem
                                       key={hit.tool.id}
                                       toolId={hit.tool.id}

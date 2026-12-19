@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { Command as CommandPrimitive } from 'cmdk';
 import { useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 
+import { Badge } from '@/components/ui/badge';
 import { Command } from '@/components/ui/command';
 
 type Children = { children: ReactNode };
@@ -713,17 +714,28 @@ function ToolCard({
     art,
     title,
     detail,
+    ai,
     onClick,
 }: {
     art: ReactNode;
     title: string;
     detail: string;
+    ai?: boolean;
 } & Press) {
     return (
         <button type="button" onClick={onClick} className={liftCardClass}>
             {art}
             <span className="grid min-w-0 gap-1 px-2 pt-2.5 pb-1.5">
-                <b className="truncate text-[13.5px] font-semibold tracking-[-.005em]">{title}</b>
+                <span className="flex min-w-0 items-center gap-1.5">
+                    <b className="truncate text-[13.5px] font-semibold tracking-[-.005em]">
+                        {title}
+                    </b>
+                    {ai ? (
+                        <Badge tone="ai" size="sm" aria-label="Uses on-device AI">
+                            AI
+                        </Badge>
+                    ) : null}
+                </span>
                 <span className="line-clamp-2 min-h-[2.9em] text-xs leading-[1.45] text-muted-foreground">
                     {detail}
                 </span>

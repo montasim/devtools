@@ -10,7 +10,7 @@ import {
     RegexIcon,
 } from '@hugeicons/core-free-icons';
 
-import { GROUPS, findTool, toolCount, type ToolHit } from '@/lib/catalog';
+import { findGroup, findTool, toolCount, type ToolHit } from '@/lib/catalog';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
 
 export const GROUP_HUES: Record<string, string> = {
@@ -37,7 +37,7 @@ const featured: Record<string, string> = {
 };
 
 export function catalogGroup(id: string) {
-    const group = GROUPS.find((item) => item.id === id);
+    const group = findGroup(id);
     const hits: ToolHit[] =
         group?.sections.flatMap((section) =>
             section.tools.map((tool) => ({ tool, group, section })),

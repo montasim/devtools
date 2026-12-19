@@ -31,7 +31,21 @@ export type CatalogTool = { id: string; name: string };
 export type CatalogSection = { pageType: string; name: string; tools: CatalogTool[] };
 export type CatalogGroup = { id: string; label: string; icon: string; sections: CatalogSection[] };
 
-export const GROUPS: CatalogGroup[] = catalog.groups;
+type CatalogEntry = CatalogGroup & { collection?: boolean; related?: string[] };
+
+const ENTRIES: CatalogEntry[] = catalog.groups;
+
+export const GROUPS: CatalogGroup[] = ENTRIES.filter((group) => !group.collection);
+
+export const AI_ID = 'ai';
+
+const AI_TOOLS = new Set(
+    ENTRIES.find((group) => group.id === AI_ID)?.sections.flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ) ?? [],
+);
+
+export const isAiTool = (id: string) => AI_TOOLS.has(id);
 
 const GROUP_ICONS: Record<string, IconSvgElement> = {
     ai: SparklesIcon,
@@ -59,32 +73,53 @@ export function toolCount(group: CatalogGroup) {
 
 export type ToolHit = { tool: CatalogTool; group: CatalogGroup; section: CatalogSection };
 
-const ALL_TOOLS: ToolHit[] = [
-    ...new Map(
-        GROUPS.filter((group) => group.id !== 'ai')
-            .flatMap((group) =>
-                group.sections.flatMap((section) =>
-                    section.tools.map((tool) => ({ tool, group, section })),
-                ),
-            )
-            .reverse()
-            .map((hit) => [hit.tool.id, hit] as const),
-    ).values(),
-];
+const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
+    group.sections.flatMap((section) => section.tools.map((tool) => ({ tool, group, section }))),
+).reverse();
 
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
 console.assert(
-    GROUPS.length === 13 && ALL_TOOLS.length === 577,
-    'the catalogue must hold 13 groups and all 577 tools',
+    GROUPS.length === 12 && ALL_TOOLS.length === 577,
+    'the catalogue must hold 12 groups and all 577 tools',
 );
 console.assert(
-    findTool('json-validator')?.group.id === 'data',
-    'a tool in two groups opens in its first group',
+    new Set(ALL_TOOLS.map((hit) => hit.tool.id)).size === ALL_TOOLS.length,
+    'every tool has exactly one home group',
+);
+console.assert(
+    [...AI_TOOLS].every((id) => findTool(id)),
+    'every AI tool has a home group',
 );
 
 export function findTool(id: string): ToolHit | undefined {
     return ALL_TOOLS.find((hit) => hit.tool.id === id);
+}
+
+export function collectionOf(id: string, label: string, ids: string[]): CatalogGroup {
+    const hits = ids.map((tool) => findTool(tool)).filter((hit) => hit !== undefined);
+    return {
+        id,
+        label,
+        icon: '',
+        sections: GROUPS.map((group) => ({
+            pageType: '',
+            name: group.label,
+            tools: hits.filter((hit) => hit.group.id === group.id).map((hit) => hit.tool),
+        })).filter((section) => section.tools.length > 0),
+    };
+}
+
+export const AI_COLLECTION = collectionOf(AI_ID, 'On-device AI', [...AI_TOOLS]);
+
+export function findGroup(id: string): CatalogGroup | undefined {
+    return id === AI_ID ? AI_COLLECTION : GROUPS.find((group) => group.id === id);
+}
+
+export function relatedTools(groupId: string): ToolHit[] {
+    return (ENTRIES.find((group) => group.id === groupId)?.related ?? [])
+        .map((id) => findTool(id))
+        .filter((hit) => hit !== undefined);
 }
 
 export function findToolByName(name: string): ToolHit | undefined {

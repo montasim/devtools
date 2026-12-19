@@ -24,9 +24,14 @@ import { useFavourites } from '@/hooks/use-favourites';
 import {
     type CatalogGroup,
     type CatalogTool,
+    AI_COLLECTION,
+    AI_ID,
     GROUPS,
+    collectionOf,
     findTool,
     groupIcon,
+    isAiTool,
+    relatedTools,
     toolCount,
     toolDescription,
 } from '@/lib/catalog';
@@ -37,17 +42,7 @@ const LOCAL_GROUPS = new Set(['images', 'pdf', 'media', 'files']);
 export const FAVOURITES_ID = 'favourites';
 
 export function favouritesGroup(ids: string[]): CatalogGroup {
-    const hits = ids.map((id) => findTool(id)).filter((hit) => hit !== undefined);
-    return {
-        id: FAVOURITES_ID,
-        label: 'Favourites',
-        icon: '',
-        sections: GROUPS.map((group) => ({
-            pageType: '',
-            name: group.label,
-            tools: hits.filter((hit) => hit.group.id === group.id).map((hit) => hit.tool),
-        })).filter((section) => section.tools.length > 0),
-    };
+    return collectionOf(FAVOURITES_ID, 'Favourites', ids);
 }
 
 console.assert(
@@ -61,9 +56,13 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const [query, setQuery] = useState(state === 'empty' ? 'heic to gif' : '');
     const favourites = useFavourites();
     const starred = groupId === FAVOURITES_ID;
+    const smart = groupId === AI_ID;
+    const collection = starred || smart;
     const group = starred
         ? favouritesGroup(favourites.ids)
-        : GROUPS.find((item) => item.id === (groupId ?? 'images'));
+        : smart
+          ? AI_COLLECTION
+          : GROUPS.find((item) => item.id === (groupId ?? 'images'));
     if (!group) return <ErrorPage state="ready" path={`/browse/${groupId ?? ''}`} />;
 
     const sample = groupId === undefined;
@@ -81,10 +80,14 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const matches = (tool: CatalogTool) =>
         tool.name.toLowerCase().includes(words) ||
         toolDescription(tool.id).toLowerCase().includes(words);
-    const label = group.label.toLowerCase();
+    const label = smart ? 'AI' : group.label.toLowerCase();
 
     return (
-        <AppShell toolName={group.label} groupId={sample || starred ? undefined : group.id} page="">
+        <AppShell
+            toolName={group.label}
+            groupId={sample || collection ? undefined : group.id}
+            page=""
+        >
             {(size, openSearch) => {
                 const phone = size === 'phone';
                 let room = sample ? (phone ? 9 : 16) : Infinity;
@@ -96,7 +99,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                         return [name, kept] as const;
                     })
                     .filter(([, tools]) => tools.length > 0);
-                const headed = section === '' && sections.length > 1;
+                const elsewhere =
+                    sample || collection || section !== ''
+                        ? []
+                        : relatedTools(group.id)
+                              .filter((hit) => matches(hit.tool))
+                              .slice(0, words ? undefined : 8);
+                const headed = section === '' && (sections.length > 1 || elsewhere.length > 0);
+                const open = (id: string) =>
+                    void navigate({ to: '/tools/$toolId', params: { toolId: id } });
                 return (
                     <LauncherBody>
                         <GroupHeader
@@ -105,9 +116,11 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             detail={
                                 starred
                                     ? `${toolCount(group)} tools you starred`
-                                    : LOCAL_GROUPS.has(group.id)
-                                      ? `${toolCount(group)} tools that work on your device; nothing is uploaded`
-                                      : `${toolCount(group)} tools`
+                                    : smart
+                                      ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
+                                      : LOCAL_GROUPS.has(group.id)
+                                        ? `${toolCount(group)} tools that work on your device; nothing is uploaded`
+                                        : `${toolCount(group)} tools`
                             }
                         >
                             {phone ? null : (
@@ -146,7 +159,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             >
                                 <Button onClick={() => openSearch()}>Find a tool</Button>
                             </NoMatch>
-                        ) : shown.length === 0 ? (
+                        ) : shown.length === 0 && elsewhere.length === 0 ? (
                             <NoMatch
                                 icon={Search01Icon}
                                 title={`No tools match “${query}”`}
@@ -164,7 +177,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                                 art={
                                                     <ToolArt
                                                         recipe={
-                                                            starred
+                                                            collection
                                                                 ? toolArt(
                                                                       tool,
                                                                       findTool(tool.id)?.group.id ??
@@ -178,16 +191,34 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                                 }
                                                 title={tool.name}
                                                 detail={toolDescription(tool.id)}
-                                                onClick={() =>
-                                                    void navigate({
-                                                        to: '/tools/$toolId',
-                                                        params: { toolId: tool.id },
-                                                    })
-                                                }
+                                                ai={!smart && isAiTool(tool.id)}
+                                                onClick={() => open(tool.id)}
                                             />
                                         ))}
                                     </ToolSection>
                                 ))}
+                                {elsewhere.length ? (
+                                    <ToolSection title="Also useful, from other groups">
+                                        {elsewhere.map((hit) => (
+                                            <ToolCard
+                                                key={hit.tool.id}
+                                                art={
+                                                    <ToolArt
+                                                        recipe={toolArt(
+                                                            hit.tool,
+                                                            hit.group.id,
+                                                            hit.section.name,
+                                                        )}
+                                                    />
+                                                }
+                                                title={hit.tool.name}
+                                                detail={`In ${hit.group.label} · ${toolDescription(hit.tool.id)}`}
+                                                ai={isAiTool(hit.tool.id)}
+                                                onClick={() => open(hit.tool.id)}
+                                            />
+                                        ))}
+                                    </ToolSection>
+                                ) : null}
                             </ToolList>
                         )}
                     </LauncherBody>

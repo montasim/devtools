@@ -317,42 +317,41 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         </Text>
                     )}
                     <BarSpacer />
-                    {tool.report || tool.text ? null : (
-                        <Text size="inherit" tone="muted">
-                            {opened ? (paper ?? '') : 'A4 · portrait'}
-                        </Text>
-                    )}
+                    <Text size="inherit" tone="muted">
+                        {[
+                            tool.report || tool.text
+                                ? ''
+                                : opened
+                                  ? (paper ?? '')
+                                  : 'A4 · portrait',
+                            `${total} ${total === 1 ? 'page' : 'pages'}`,
+                            opened ? bytesText(opened.size) : '2.4 MB',
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </Text>
                 </>
             }
-            inspectorLabel={own ? 'Document' : 'Redact'}
+            inspectorLabel="Redact"
             inspector={
-                <>
-                    {own ? null : (
-                        <InspectorSection title="Redact">
-                            <KeyValue label="Marked">{marks} areas</KeyValue>
-                            <Label kind="inline">
-                                <Checkbox
-                                    checked={scrub}
-                                    onCheckedChange={(next) => setScrub(next === true)}
-                                />
-                                Remove hidden text and metadata
-                            </Label>
-                            <KeyValue label="Hidden text, metadata">
-                                {scrub ? 'Removed when saved' : 'Kept in the saved PDF'}
-                            </KeyValue>
-                            <Button size="sm" disabled={!marks} onClick={() => setMarks(0)}>
-                                Clear marks
-                            </Button>
-                        </InspectorSection>
-                    )}
-                    <InspectorSection title="Document">
-                        <KeyValue label="Pages">{total}</KeyValue>
-                        <KeyValue label="Size">
-                            {opened ? bytesText(opened.size) : '2.4 MB'}
+                own ? undefined : (
+                    <InspectorSection title="Redact">
+                        <KeyValue label="Marked">{marks} areas</KeyValue>
+                        <Label kind="inline">
+                            <Checkbox
+                                checked={scrub}
+                                onCheckedChange={(next) => setScrub(next === true)}
+                            />
+                            Remove hidden text and metadata
+                        </Label>
+                        <KeyValue label="Hidden text, metadata">
+                            {scrub ? 'Removed when saved' : 'Kept in the saved PDF'}
                         </KeyValue>
-                        <KeyValue label="Protected">{tool.detail ? 'Yes' : 'No'}</KeyValue>
+                        <Button size="sm" disabled={!marks} onClick={() => setMarks(0)}>
+                            Clear marks
+                        </Button>
                     </InspectorSection>
-                </>
+                )
             }
         />
     );
