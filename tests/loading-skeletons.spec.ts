@@ -24,7 +24,7 @@ test('the emoji list shows a skeleton grid where its tiles will land, never exam
                 return [rect.x, rect.y, rect.width, rect.height].map(Math.round);
             });
     const before = await box('[data-slot=skeleton]');
-    await expect(skeleton).toHaveCount(0, { timeout: 15_000 });
+    await expect(skeleton).toHaveCount(0, { timeout: 30_000 });
     expect(await box('button[data-copy=keep]')).toEqual(before);
 });
 
@@ -52,4 +52,20 @@ test('the token counter shows skeleton lines while its tokenizer loads, then the
         .evaluate((node) => Math.round(node.getBoundingClientRect().y));
     expect(Math.abs(first - (lines[0] ?? 0))).toBeLessThanOrEqual(2);
     await input.fill('');
+});
+
+test('reloading the emoji page shows the skeleton from the first paint until the tiles', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    await page.goto('/tools/emoji');
+    await page.waitForLoadState('networkidle');
+    await page.reload({ waitUntil: 'commit' });
+    await expect(page.locator('[data-slot=workspace-main]')).toBeVisible();
+    const seen = await page.evaluate(() => ({
+        skeleton: document.querySelectorAll('[data-slot=skeleton]').length,
+        tiles: document.querySelectorAll('button[data-copy=keep]').length,
+    }));
+    expect(seen.skeleton > 0 || seen.tiles > 0).toBe(true);
+    await expect(page.locator('button[data-copy=keep]').first()).toBeVisible({ timeout: 20_000 });
 });

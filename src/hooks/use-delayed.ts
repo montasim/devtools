@@ -3,14 +3,10 @@ import { useEffect, useState } from 'react';
 export const SKELETON_DELAY = 150;
 
 export function useDelayed(active: boolean, delay = SKELETON_DELAY) {
-    const [due, setDue] = useState<boolean | null>(null);
+    const [due, setDue] = useState(active);
     useEffect(() => {
-        if (!active) return;
-        const timer = setTimeout(() => setDue(true), delay);
-        return () => {
-            clearTimeout(timer);
-            setDue(null);
-        };
+        const timer = setTimeout(() => setDue(active), active ? delay : 0);
+        return () => clearTimeout(timer);
     }, [active, delay]);
-    return active && due === true;
+    return active && due;
 }
