@@ -9,9 +9,9 @@ export const COMPARE_PAGES = [
     { heading: 'Schedule A', changed: 0 },
 ];
 
-export function comparePage(value: unknown) {
+export function comparePage(value: unknown, max = COMPARE_PAGES.length) {
     const page = Math.round(Number(value));
-    return Number.isFinite(page) ? Math.min(COMPARE_PAGES.length, Math.max(1, page)) : 1;
+    return Number.isFinite(page) ? Math.min(max, Math.max(1, page)) : 1;
 }
 
 export function compareSummary(page: number) {
@@ -22,4 +22,5 @@ export function compareSummary(page: number) {
 export const CHANGED_PAGES = COMPARE_PAGES.filter((page) => page.changed > 0).length;
 
 console.assert(comparePage('12') === 8 && comparePage('x') === 1, 'page is clamped');
+console.assert(comparePage('12', 20) === 12, 'page is clamped to the real page count');
 console.assert(compareSummary(3) === '6.1% of pixels changed', 'summary');

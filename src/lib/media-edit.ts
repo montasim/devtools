@@ -23,6 +23,16 @@ export type MediaResult = {
     tint?: string;
     ground?: string;
     spectrum?: number[][];
+    rate?: number;
+    muted?: boolean;
+};
+
+export type MediaFacts = {
+    name?: string;
+    seconds?: number;
+    width?: number;
+    height?: number;
+    mb?: number;
 };
 
 const VIDEO = { name: 'interview', seconds: 134, width: 1920, height: 1080, mb: 212, audio: 192 };
@@ -75,7 +85,7 @@ function signed(x: number, digits = 1) {
 }
 
 function span(values: MediaValues, seconds: number): [number, number] {
-    const start = clamp(num(values, 'start', 0), 0, seconds - 1);
+    const start = clamp(num(values, 'start', 0), 0, Math.max(0, seconds - 1));
     const end = num(values, 'end', 0);
     return [start, end > start ? Math.min(end, seconds) : seconds];
 }
@@ -113,19 +123,19 @@ function even(x: number) {
     return Math.max(2, Math.round(x / 2) * 2);
 }
 
-function videoBase(id: string, values: MediaValues): MediaResult {
-    const whole = VIDEO.seconds;
+function videoBase(id: string, values: MediaValues, V: typeof VIDEO): MediaResult {
+    const whole = V.seconds;
     const [start, end] = span(values, whole);
     const length = end - start;
     const kind = container(values);
     const base = { length: whole, at: start / whole, levels: flat, density: 1 };
-    const file = (suffix: string, ext = kind.ext) => `${VIDEO.name}-${suffix}.${ext}`;
+    const file = (suffix: string, ext = kind.ext) => `${V.name}-${suffix}.${ext}`;
     if (id === 'video-metadata')
         return {
             ...base,
             status: 'Read on this device · the file is not changed',
-            file: `${VIDEO.name}.mp4`,
-            look: frameLook(),
+            file: `${V.name}.mp4`,
+            look: frameLook(V.width / V.height),
         };
     if (id === 'video-frame-extractor') {
         const format = String(values.imageFormat ?? 'PNG');
@@ -138,14 +148,14 @@ function videoBase(id: string, values: MediaValues): MediaResult {
                 range: [start, end],
                 status: `${count} frames · every ${every} s · ${format} in a ZIP`,
                 file: file('frames', 'zip'),
-                look: { ...frameLook(), label: `${count} × ${format}` },
+                look: { ...frameLook(V.width / V.height), label: `${count} × ${format}` },
             };
         }
         return {
             ...base,
-            status: `Frame at ${clock(start, 2)} · ${format} · 1920 × 1080`,
+            status: `Frame at ${clock(start, 2)} · ${format} · ${V.width} × ${V.height}`,
             file: file(clock(start).replace(':', '-'), ext),
-            look: { ...frameLook(), label: format },
+            look: { ...frameLook(V.width / V.height), label: format },
         };
     }
     if (id === 'video-thumbnails') {
@@ -167,7 +177,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
     }
     if (id === 'video-to-gif') {
         const width = Math.round(clamp(num(values, 'width', 360), 64, 800));
-        const height = even((width * 9) / 16);
+        const height = even((width * V.height) / V.width);
         const fps = Math.round(clamp(num(values, 'fps', 8), 2, 20));
         const frames = Math.max(1, Math.round(length * fps));
         const loops = on(values, 'loop', true);
@@ -176,7 +186,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             range: [start, end],
             status: `GIF · ${width} × ${height} · ${fps} fps · ${frames} frames · ${megabytes(width * height * frames * 0.18)} · ${loops ? 'loops' : 'plays once'}`,
             file: file('clip', 'gif'),
-            look: { ...frameLook(), label: `${width} × ${height}` },
+            look: { ...frameLook(V.width / V.height), label: `${width} × ${height}` },
         };
     }
     if (id === 'extract-audio-from-video') {
@@ -188,32 +198,32 @@ function videoBase(id: string, values: MediaValues): MediaResult {
                 const t = x * whole;
                 return t < start || t > end ? 0.08 : fade.levels((t - start) / length);
             },
-            status: `AAC · ${clock(length)} · ${megabytes((length * VIDEO.audio * 1000) / 8)} · fade in ${fade.fadeIn} s, out ${fade.fadeOut} s`,
-            file: `${VIDEO.name}.m4a`,
-            look: frameLook(),
+            status: `AAC · ${clock(length)} · ${megabytes((length * V.audio * 1000) / 8)} · fade in ${fade.fadeIn} s, out ${fade.fadeOut} s`,
+            file: `${V.name}.m4a`,
+            look: frameLook(V.width / V.height),
         };
     }
     if (id === 'crop-video') {
         const ratio = String(values.ratio ?? '9:16');
         const [rw = 9, rh = 16] = ratio.split(':').map(Number);
-        const wide = rw / rh >= VIDEO.width / VIDEO.height;
-        const width = wide ? VIDEO.width : even((VIDEO.height * rw) / rh);
-        const height = wide ? even((VIDEO.width * rh) / rw) : VIDEO.height;
+        const wide = rw / rh >= V.width / V.height;
+        const width = wide ? V.width : even((V.height * rw) / rh);
+        const height = wide ? even((V.width * rh) / rw) : V.height;
         const x = clamp(num(values, 'x', 50), 0, 100);
         const y = clamp(num(values, 'y', 50), 0, 100);
-        const left = Math.round(((VIDEO.width - width) * x) / 100);
-        const top = Math.round(((VIDEO.height - height) * y) / 100);
+        const left = Math.round(((V.width - width) * x) / 100);
+        const top = Math.round(((V.height - height) * y) / 100);
         return {
             ...base,
             status: `Crop ${ratio} · ${width} × ${height} from ${left}, ${top} · ${kind.label}`,
             file: file('crop'),
             look: {
-                ...frameLook(),
+                ...frameLook(V.width / V.height),
                 crop: {
-                    left: (left / VIDEO.width) * 100,
-                    top: (top / VIDEO.height) * 100,
-                    width: (width / VIDEO.width) * 100,
-                    height: (height / VIDEO.height) * 100,
+                    left: (left / V.width) * 100,
+                    top: (top / V.height) * 100,
+                    width: (width / V.width) * 100,
+                    height: (height / V.height) * 100,
                     x,
                     y,
                 },
@@ -224,21 +234,21 @@ function videoBase(id: string, values: MediaValues): MediaResult {
         const givenW = Math.round(clamp(num(values, 'width', 960), 0, 2560));
         const givenH = Math.round(clamp(num(values, 'height', 0), 0, 1440));
         const lock = id === 'resize-video' && on(values, 'lock', true);
-        const fit = lock && givenW && givenH ? Math.min(givenW / 1920, givenH / 1080) : 0;
+        const fit = lock && givenW && givenH ? Math.min(givenW / V.width, givenH / V.height) : 0;
         const width = fit
-            ? even(VIDEO.width * fit)
-            : givenW || (givenH ? even((givenH * 16) / 9) : VIDEO.width);
+            ? even(V.width * fit)
+            : givenW || (givenH ? even((givenH * V.width) / V.height) : V.width);
         const height = fit
-            ? even(VIDEO.height * fit)
+            ? even(V.height * fit)
             : givenW && !givenH
-              ? even((givenW * 9) / 16)
-              : givenH || VIDEO.height;
+              ? even((givenW * V.height) / V.width)
+              : givenH || V.height;
         const size = `${width} × ${height}`;
         if (id === 'resize-video') {
-            const scale = (width * height) / (VIDEO.width * VIDEO.height);
+            const scale = (width * height) / (V.width * V.height);
             return {
                 ...base,
-                status: `1920 × 1080 → ${size} · aspect ${lock ? 'locked' : 'free'} · ${megabytes(VIDEO.mb * 1e6 * scale)} · ${kind.label}`,
+                status: `${V.width} × ${V.height} → ${size} · aspect ${lock ? 'locked' : 'free'} · ${megabytes(V.mb * 1e6 * scale)} · ${kind.label}`,
                 file: file(`${width}x${height}`),
                 look: { ...frameLook(width / height), label: size },
             };
@@ -247,7 +257,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
         const bits = (bitrate * 1000) / (width * height * 30);
         return {
             ...base,
-            status: `212 MB → ${megabytes(((bitrate + 128) * 1000 * whole) / 8)} · ${size} · ${bitrate} kb/s · ${kind.label}`,
+            status: `${megabytes(V.mb * 1e6).replace('≈ ', '')} → ${megabytes(((bitrate + 128) * 1000 * whole) / 8)} · ${size} · ${bitrate} kb/s · ${kind.label}`,
             file: file('small'),
             look: {
                 ...frameLook(width / height),
@@ -260,9 +270,10 @@ function videoBase(id: string, values: MediaValues): MediaResult {
         return {
             ...base,
             levels: () => 0,
-            status: `Audio removed · ${kind.label === 'WebM' ? 'video re-encoded to WebM' : 'video copied'} · ${megabytes(VIDEO.mb * 1e6 - (whole * VIDEO.audio * 1000) / 8)}`,
+            muted: true,
+            status: `Audio removed · ${kind.label === 'WebM' ? 'video re-encoded to WebM' : 'video copied'} · ${megabytes(V.mb * 1e6 - (whole * V.audio * 1000) / 8)}`,
             file: file('muted'),
-            look: frameLook(),
+            look: frameLook(V.width / V.height),
         };
     if (id === 'rotate-video') {
         const rotate = parseInt(String(values.rotation ?? '90°'), 10) || 0;
@@ -277,7 +288,7 @@ function videoBase(id: string, values: MediaValues): MediaResult {
                   : flipY
                     ? 'mirrored vertically'
                     : 'not mirrored';
-        const [w, h] = turned ? [VIDEO.height, VIDEO.width] : [VIDEO.width, VIDEO.height];
+        const [w, h] = turned ? [V.height, V.width] : [V.width, V.height];
         return {
             ...base,
             status: `Rotated ${rotate}° · ${mirror} · ${w} × ${h} · ${kind.label}`,
@@ -293,9 +304,10 @@ function videoBase(id: string, values: MediaValues): MediaResult {
             length: out,
             at: 0,
             density: speed,
+            rate: speed,
             status: `${speed}× · ${clock(whole)} → ${clock(out)} · ${kind.label}`,
             file: file(`${speed}x`),
-            look: { ...frameLook(), label: `${speed}×` },
+            look: { ...frameLook(V.width / V.height), label: `${speed}×` },
         };
     }
     if (id === 'video-converter') {
@@ -304,8 +316,8 @@ function videoBase(id: string, values: MediaValues): MediaResult {
         return {
             ...base,
             status: `MP4 → ${webm ? 'WebM · VP9 + Opus' : 'MP4 · H.264 + AAC'} · ${bitrate} kb/s · ${megabytes(((bitrate + 128) * 1000 * whole) / 8)}`,
-            file: `${VIDEO.name}.${webm ? 'webm' : 'mp4'}`,
-            look: frameLook(),
+            file: `${V.name}.${webm ? 'webm' : 'mp4'}`,
+            look: frameLook(V.width / V.height),
         };
     }
     if (id === 'video-metadata-cleaner') {
@@ -316,16 +328,16 @@ function videoBase(id: string, values: MediaValues): MediaResult {
         return {
             ...base,
             status: `${removed.length} fields removed${tracks ? ' · 1 metadata track removed' : ''} · fonts ${fonts ? 'kept' : 'removed'} · streams copied`,
-            file: `${VIDEO.name}-clean.mp4`,
-            look: frameLook(),
+            file: `${V.name}-clean.mp4`,
+            look: frameLook(V.width / V.height),
         };
     }
     return {
         ...base,
         range: [start, end],
-        status: `${clock(start)} → ${clock(end)} · ${clock(length)} · ${megabytes((VIDEO.mb * 1e6 * length) / whole)} ${kind.label}`,
+        status: `${clock(start)} → ${clock(end)} · ${clock(length)} · ${megabytes((V.mb * 1e6 * length) / whole)} ${kind.label}`,
         file: file('trim'),
-        look: frameLook(),
+        look: frameLook(V.width / V.height),
     };
 }
 
@@ -348,16 +360,16 @@ function spectrum(values: MediaValues) {
     });
 }
 
-function audioBase(id: string, values: MediaValues): MediaResult {
-    const whole = AUDIO.seconds;
+function audioBase(id: string, values: MediaValues, A: typeof AUDIO): MediaResult {
+    const whole = A.seconds;
     const base = { length: whole, at: 0.38, levels: flat, density: 1 };
-    const mp3 = (seconds: number) => megabytes((seconds * AUDIO.kbps * 1000) / 8);
-    const file = (suffix: string, ext = 'mp3') => `${AUDIO.name}-${suffix}.${ext}`;
+    const mp3 = (seconds: number) => megabytes((seconds * A.kbps * 1000) / 8);
+    const file = (suffix: string, ext = 'mp3') => `${A.name}-${suffix}.${ext}`;
     if (id === 'audio-inspector' || id === 'speech-to-text')
         return {
             ...base,
             status: 'Read on this device · the file is not changed',
-            file: `${AUDIO.name}.m4a`,
+            file: `${A.name}.m4a`,
         };
     if (id === 'waveform-viewer') {
         const width = Math.round(clamp(num(values, 'width', 1200), 320, 2400));
@@ -384,7 +396,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
     if (id === 'change-audio-volume') {
         const gain = clamp(num(values, 'gain', 6), -60, 24);
         const fade = fades(values, whole);
-        const peak = AUDIO.peak + gain;
+        const peak = A.peak + gain;
         return {
             ...base,
             levels: (x) => fade.levels(x) * 10 ** (gain / 20),
@@ -410,6 +422,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
             ...base,
             length: out,
             density: speed,
+            rate: speed,
             status: `${speed}×${tempo ? ' tempo' : ''} · ${clock(whole)} → ${clock(out)} · ${tempo ? 'pitch kept' : `pitch ${signed(12 * Math.log2(speed))} semitones`}`,
             file: file(`${speed}x`),
         };
@@ -434,11 +447,11 @@ function audioBase(id: string, values: MediaValues): MediaResult {
         };
     if (id === 'normalize-audio') {
         const target = clamp(num(values, 'target', -1), -40, 0);
-        const gain = target - AUDIO.peak;
+        const gain = target - A.peak;
         return {
             ...base,
             levels: () => 10 ** (gain / 20),
-            status: `Peak ${signed(AUDIO.peak)} dB → ${signed(target)} dB · ${signed(gain)} dB`,
+            status: `Peak ${signed(A.peak)} dB → ${signed(target)} dB · ${signed(gain)} dB`,
             file: file('normalized'),
         };
     }
@@ -493,7 +506,7 @@ function audioBase(id: string, values: MediaValues): MediaResult {
         return {
             ...base,
             status: `WAV · ${rate} Hz · ${depth} · ${megabytes(44 + whole * rate * bytes)}`,
-            file: `${AUDIO.name}.wav`,
+            file: `${A.name}.wav`,
         };
     }
     if (id === 'audio-joiner') {
@@ -526,13 +539,13 @@ function backwards(values: MediaValues) {
 
 const BACKWARDS = ' · End is not after Start, so it runs to the end';
 
-export function videoResult(id: string, values: MediaValues): MediaResult {
-    const result = videoBase(id, values);
+export function videoResult(id: string, values: MediaValues, source: MediaFacts = {}): MediaResult {
+    const result = videoBase(id, values, { ...VIDEO, ...known(source) });
     return backwards(values) ? { ...result, status: result.status + BACKWARDS } : result;
 }
 
-export function audioResult(id: string, values: MediaValues): MediaResult {
-    const result = audioBase(id, values);
+export function audioResult(id: string, values: MediaValues, source: MediaFacts = {}): MediaResult {
+    const result = audioBase(id, values, { ...AUDIO, ...known(source) });
     return backwards(values) ? { ...result, status: result.status + BACKWARDS } : result;
 }
 
@@ -552,4 +565,14 @@ console.assert(
 console.assert(
     audioResult('remove-silence', { threshold: -75 }).status.startsWith('Nothing'),
     'nothing is quieter than the lowest threshold',
+);
+
+function known(source: MediaFacts): MediaFacts {
+    return Object.fromEntries(Object.entries(source).filter(([, value]) => value));
+}
+
+console.assert(
+    audioResult('audio-trimmer', {}, { name: 'tone', seconds: 2, mb: 0 }).file ===
+        'tone-trim.mp3' && audioResult('audio-trimmer', {}, { seconds: 2 }).range?.[1] === 2,
+    'a real file sets the name and length',
 );

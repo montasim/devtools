@@ -5,6 +5,7 @@ import {
     type PdfOrganiseTool,
 } from '@/components/page-types/pdf-organise-tools';
 import { settingOf } from '@/components/page-types/pdf-run';
+import { PdfThumb } from '@/components/ui/document-preview';
 import { PageThumb } from '@/components/ui/pages';
 import { Canvas, Thumb, ThumbGrid } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
@@ -25,7 +26,9 @@ export function PdfPageGrid({
     tool,
     picks,
     onPick,
+    files,
 }: {
+    files?: File[];
     size: WorkspaceSize;
     tool: PdfOrganiseTool;
     picks: Record<string, number[]>;
@@ -43,6 +46,9 @@ export function PdfPageGrid({
                 ? selected.filter((item) => item !== index)
                 : [...selected, index],
         );
+    const reversed = setting('backs') === 'Reverse';
+    const shownFile = (index: number) =>
+        tool.order === 'interleave' && files?.[1] ? files[index % 2] : files?.[0];
     const accent = (index: number) => {
         if (tool.order === 'interleave') return COLOURS[index % 2];
         const part = plan.parts?.findIndex((pages) => pages.includes(index)) ?? -1;
@@ -69,12 +75,20 @@ export function PdfPageGrid({
                     ) : (
                         <PageThumb
                             key={index}
-                            number={pageNumber(tool, index, setting('backs') === 'Reverse')}
+                            number={pageNumber(tool, index, reversed)}
                             size="fill"
                             lines={5}
                             accent={accent(index)}
                             selected={selected.includes(index)}
                             onSelect={() => toggle(index)}
+                            preview={
+                                files ? (
+                                    <PdfThumb
+                                        file={shownFile(index) ?? files[0]}
+                                        number={pageNumber(tool, index, reversed)}
+                                    />
+                                ) : undefined
+                            }
                         />
                     ),
                 )}

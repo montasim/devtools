@@ -1,35 +1,31 @@
-import { CodeBlock, CodeSurface, Pane, PaneRow } from '@/components/ui/code';
+import { DiffView } from '@/components/ui/diff-view';
+import { useCompareView } from '@/hooks/use-compare-view';
 import { useJsonDiff, type DiffIgnore } from '@/hooks/use-json-diff';
-import type { DiffLine } from '@/lib/json-diff';
+import { diffRows } from '@/lib/diff-rows';
+import { lineDiff } from '@/lib/md-diff';
 
-function block(lines: DiffLine[], wrap: boolean) {
-    return (
-        <CodeSurface>
-            <CodeBlock
-                lines={lines.map((line) => line.text)}
-                tones={lines.map((line) => line.tone)}
-                wrap={wrap}
-            />
-        </CodeSurface>
-    );
-}
+const pathOf = (line: string) => /^\s*("(?:[^"\\]|\\.)*")\s*:/.exec(line)?.[1] ?? line.trim();
 
-export function JsonDiffMain({ phone, ignore }: { phone: boolean; ignore?: DiffIgnore }) {
+export function JsonDiffMain({ ignore }: { ignore?: DiffIgnore }) {
     const diff = useJsonDiff(ignore);
-    if (!diff.sideBySide || phone)
-        return (
-            <Pane title="Changes" titleSize="xs">
-                {block(diff.list, diff.wrap)}
-            </Pane>
-        );
+    const view = useCompareView();
+    const left = diff.left.map((line) => line.text);
+    const right = diff.right.map((line) => line.text);
+    const rows = diffRows(lineDiff(left, right, pathOf), {
+        left: diff.left.map((line) => Boolean(line.tone)),
+        right: diff.right.map((line) => Boolean(line.tone)),
+    });
     return (
-        <PaneRow>
-            <Pane title="Original" titleSize="xs">
-                {block(diff.left, diff.wrap)}
-            </Pane>
-            <Pane title="Changed" titleSize="xs">
-                {block(diff.right, diff.wrap)}
-            </Pane>
-        </PaneRow>
+        <DiffView
+            layout={view.layout}
+            onLayout={view.setLayout}
+            rows={rows}
+            wrap={diff.wrap}
+            unified={{
+                lines: diff.list.map((line) => line.text),
+                tones: diff.list.map((line) => line.tone),
+                starts: diff.changes.map((_, index) => index),
+            }}
+        />
     );
 }

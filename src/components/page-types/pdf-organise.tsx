@@ -33,6 +33,13 @@ import {
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import type { HistorySeed } from '@/lib/tool-history';
+import { PdfThumb, WordPages } from '@/components/ui/document-preview';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { usePdfDocuments } from '@/hooks/use-pdf-document';
+import { pdfMessage } from '@/lib/pdf-view';
+import { bytesText } from '@/lib/recording';
+import { useChosenFiles } from '@/stores/chosen-files';
 
 const FILES = [
     { colour: '#378add', name: 'report.pdf', detail: '9 pages', pages: 9 },
@@ -61,23 +68,102 @@ const TURNS: Turn[] = [0, 90, 180, 270];
 
 type Entry = { key: number; source: number };
 
-function fileOf(source: number) {
+type Source = { colour: string; name: string; detail: string; pages: number; file?: File };
+
+function fileOf(files: Source[], source: number) {
     let end = 0;
-    return FILES.findIndex((file) => (end += file.pages) > source);
+    return files.findIndex((file) => (end += file.pages) > source);
 }
 
 function sourcePages(fileCount: number) {
     return FILES.slice(0, fileCount).reduce((sum, file) => sum + file.pages, 0);
 }
 
+function sourcePage(files: Source[], source: number) {
+    const index = fileOf(files, source);
+    const before = files.slice(0, index).reduce((sum, file) => sum + file.pages, 0);
+    return { file: files[index]?.file, page: source - before + 1 };
+}
+
+const NO_FILES: File[] = [];
+
+const MANY = new Set(['merge-front-and-back-scans']);
+
 export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
-    const tool = identity ? PDF_ORGANISE_TOOLS[identity.id] : undefined;
+    const mock = identity ? PDF_ORGANISE_TOOLS[identity.id] : undefined;
+    const toolId = identity?.id ?? 'merge-pdf';
+    const word = toolId === 'word-to-pdf';
+    const reads = !mock || !mock.source || word;
     const run = usePdfRun(state ?? 'empty');
+    const opened = useOpenedFiles(toolId);
+    const pdfs = reads && !word ? opened : NO_FILES;
+    const docs = usePdfDocuments(pdfs);
+    const broken = docs.find((one) => one?.error)?.error;
+    const loaded = docs.every((one) => one?.doc);
+    const [wordPages, setWordPages] = useState<{ file: File; count: number }>();
+    const counts = docs.map((one) => one?.doc?.numPages ?? 0);
+    const realTotal = word
+        ? wordPages && wordPages.file === opened[0]
+            ? wordPages.count
+            : 1
+        : counts.reduce((sum, count) => sum + count, 0);
+    const real = reads && opened.length > 0;
+    const tool =
+        mock && real
+            ? {
+                  ...mock,
+                  name: opened.map((file) => file.name).join(' + '),
+                  detail: `${counts.join(' + ') || realTotal} pages · ${bytesText(opened.reduce((sum, file) => sum + file.size, 0))}`,
+                  pages: Math.max(1, realTotal),
+                  pick: Array.isArray(mock.pick)
+                      ? mock.pick.filter((index) => index < realTotal)
+                      : mock.pick,
+              }
+            : mock;
     const [fileCount, setFileCount] = useState(3);
-    const [entries, setEntries] = useState<Entry[]>(() =>
-        Array.from({ length: sourcePages(3) }, (_, index) => ({ key: index, source: index })),
-    );
+    const sources: Source[] =
+        real && !mock
+            ? loaded
+                ? opened.map((file, index) => ({
+                      colour: FILES[index % FILES.length]?.colour ?? '#378add',
+                      name: file.name,
+                      detail: `${counts[index]} pages`,
+                      pages: counts[index] ?? 0,
+                      file,
+                  }))
+                : []
+            : FILES.slice(0, fileCount);
+    const sourceTotal = sources.reduce((sum, file) => sum + file.pages, 0);
+    const [stored, setStored] = useState<{ real: boolean; total: number; list: Entry[] }>(() => ({
+        real: false,
+        total: sourcePages(3),
+        list: Array.from({ length: sourcePages(3) }, (_, index) => ({ key: index, source: index })),
+    }));
+    const kept = stored.real === real ? stored : { real, total: 0, list: [] };
+    const firstKey = Math.max(-1, ...kept.list.map((entry) => entry.key)) + 1;
+    const entries =
+        kept.total < sourceTotal
+            ? [
+                  ...kept.list,
+                  ...Array.from({ length: sourceTotal - kept.total }, (_, index) => ({
+                      key: firstKey + index,
+                      source: kept.total + index,
+                  })),
+              ]
+            : kept.list;
+    const setEntries = (list: Entry[]) => setStored({ real, total: sourceTotal, list });
+    const choose = () =>
+        new Promise<boolean>((resolve) =>
+            pickFile(
+                (files) => {
+                    useChosenFiles.getState().choose(toolId, files);
+                    run.open();
+                    resolve(true);
+                },
+                !mock || MANY.has(toolId),
+            ),
+        );
     const [selected, setSelected] = useState<number[]>([4, 5]);
     const [picks, setPicks] = useState<Record<string, number[]>>({});
     const [turned, setTurned] = useState<Record<number, Turn>>({});
@@ -99,14 +185,14 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                           ? 'JPG, PNG or WebP. Each image becomes one page.'
                           : 'Up to 80 MB. It stays on this device.',
                   action: tool.source === 'images' ? 'Choose images' : 'Choose file',
-                  onChoose: run.open,
+                  onChoose: reads ? choose : run.open,
               }
             : {
                   icon: Files01Icon,
                   title: 'Drop PDFs to merge',
                   detail: 'Add two or more. Drag pages between files once they open.',
                   action: 'Choose PDFs',
-                  onChoose: run.open,
+                  onChoose: choose,
               },
         work: tool
             ? {
@@ -120,18 +206,20 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
             : {
                   title: extracting
                       ? `Extracting ${selected.length} pages`
-                      : `Merging ${fileCount} files`,
+                      : `Merging ${sources.length} files`,
                   steps: [
                       { label: 'Read the files', seconds: 1.5, total: 12, unit: 'MB' },
                       { label: 'Copy the pages', seconds: 5, total, unit: 'pages' },
                       { label: 'Write the PDF', seconds: 1.5 },
                   ],
               },
-        error: {
-            title: tool ? `${tool.name} is damaged` : 'scan.pdf is damaged',
-            detail: 'Its page list can’t be read. Try saving it again from the app that made it.',
-            action: 'Remove file',
-        },
+        error: broken
+            ? { ...pdfMessage(broken), action: 'Choose another', onAction: choose }
+            : {
+                  title: tool ? `${tool.name} is damaged` : 'scan.pdf is damaged',
+                  detail: 'Its page list can’t be read. Try saving it again from the app that made it.',
+                  action: 'Remove file',
+              },
         warning: {
             title: 'Mixed page sizes',
             detail: 'Some pages are A4 and some are Letter. They stay as they are unless you resize them.',
@@ -146,12 +234,41 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
     return (
         <ToolWorkspace
             history={history}
-            state={run.state}
+            guide={
+                word
+                    ? {
+                          steps: [
+                              'Choose a Word (.docx) file. It opens on this device.',
+                              'Its real pages show here. Scroll, or use the arrows and the page box under the page.',
+                              'Download the PDF',
+                          ],
+                          tip: 'Pages are split where the Word file has page or section breaks.',
+                      }
+                    : reads
+                      ? {
+                            steps: [
+                                mock
+                                    ? 'Choose the PDF'
+                                    : 'Choose two or more PDFs. Add PDFs adds more.',
+                                'Each thumbnail is a real page of your file. Click thumbnails to pick pages.',
+                                'Set the options in the bar above the pages',
+                                `${mock ? 'Download' : 'Merge'} the result`,
+                            ],
+                        }
+                      : undefined
+            }
+            state={
+                broken
+                    ? 'error'
+                    : reads && opened.length && run.state === 'empty'
+                      ? 'ready'
+                      : run.state
+            }
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             file={{
-                name: tool ? tool.name : `${fileCount} files`,
+                name: tool ? tool.name : `${sources.length} files`,
                 detail: tool ? tool.detail : `${entries.length} pages`,
                 icon: tool ? (tool.source === 'images' ? Image01Icon : Pdf01Icon) : Files01Icon,
                 onRemove: run.close,
@@ -175,18 +292,18 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 <>
                     <Button
                         size="sm"
-                        disabled={fileCount === FILES.length}
-                        onClick={() => {
-                            const start = sourcePages(fileCount);
-                            setEntries([
-                                ...entries,
-                                ...Array.from({ length: FILES[fileCount]?.pages ?? 0 }, (_, i) => ({
-                                    key: nextKey + i,
-                                    source: start + i,
-                                })),
-                            ]);
-                            setFileCount(fileCount + 1);
-                        }}
+                        disabled={!real && fileCount === FILES.length}
+                        onClick={() =>
+                            real
+                                ? pickFile(
+                                      (files) =>
+                                          useChosenFiles
+                                              .getState()
+                                              .choose(toolId, [...opened, ...files]),
+                                      true,
+                                  )
+                                : setFileCount(fileCount + 1)
+                        }
                     >
                         <HugeiconsIcon icon={Add01Icon} />
                         Add PDFs
@@ -279,8 +396,16 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 </>
             }
             main={(size) =>
-                tool ? (
+                broken ? (
+                    <Canvas>{null}</Canvas>
+                ) : word && opened[0] ? (
+                    <WordPages
+                        file={opened[0]}
+                        onCount={(count) => setWordPages({ file: opened[0], count })}
+                    />
+                ) : tool ? (
                     <PdfPageGrid
+                        files={real ? opened : undefined}
                         size={size}
                         tool={tool}
                         picks={picks}
@@ -289,7 +414,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 ) : view === 'files' ? (
                     <Canvas align="column">
                         <FileOrderList>
-                            {FILES.slice(0, fileCount).map((file) => (
+                            {sources.map((file) => (
                                 <FileOrderItem
                                     key={file.name}
                                     colour={file.colour}
@@ -302,18 +427,31 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 ) : (
                     <Canvas align="document">
                         <ThumbGrid columns={LAYOUT[size].columns} gap="md">
-                            {entries.slice(0, LAYOUT[size].count).map((entry) => (
-                                <PageThumb
-                                    key={entry.key}
-                                    number={entry.source + 1}
-                                    size="fill"
-                                    lines={5}
-                                    rotation={turned[entry.key]}
-                                    accent={FILES[fileOf(entry.source)]?.colour}
-                                    selected={selected.includes(entry.key)}
-                                    onSelect={() => toggle(entry.key)}
-                                />
-                            ))}
+                            {entries
+                                .slice(0, real ? undefined : LAYOUT[size].count)
+                                .map((entry) => {
+                                    const shown = sourcePage(sources, entry.source);
+                                    return (
+                                        <PageThumb
+                                            key={entry.key}
+                                            number={real ? shown.page : entry.source + 1}
+                                            size="fill"
+                                            lines={5}
+                                            rotation={turned[entry.key]}
+                                            accent={sources[fileOf(sources, entry.source)]?.colour}
+                                            selected={selected.includes(entry.key)}
+                                            onSelect={() => toggle(entry.key)}
+                                            preview={
+                                                shown.file ? (
+                                                    <PdfThumb
+                                                        file={shown.file}
+                                                        number={shown.page}
+                                                    />
+                                                ) : undefined
+                                            }
+                                        />
+                                    );
+                                })}
                         </ThumbGrid>
                     </Canvas>
                 )
@@ -324,7 +462,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                 ) : (
                     <>
                         <Text size="inherit" tone="muted">
-                            {entries.length} pages from {fileCount} files · {selected.length}{' '}
+                            {entries.length} pages from {sources.length} files · {selected.length}{' '}
                             selected
                         </Text>
                         <BarSpacer />
@@ -344,7 +482,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                     <>
                         <InspectorSection title="Files, in order">
                             <FileOrderList>
-                                {FILES.slice(0, fileCount).map((file) => (
+                                {sources.map((file) => (
                                     <FileOrderItem
                                         key={file.name}
                                         colour={file.colour}

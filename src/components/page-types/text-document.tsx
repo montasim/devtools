@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     FileEditIcon,
     LayoutTwoColumnIcon,
@@ -39,6 +39,11 @@ import { missingFormats } from '@/lib/download-formats';
 import type { HistorySeed } from '@/lib/tool-history';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { useStillPreview } from '@/hooks/use-still-preview';
+import { downloadText } from '@/lib/download';
+import { wordMarkdown } from '@/lib/docx-view';
+import { bytesText } from '@/lib/recording';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
@@ -126,6 +131,24 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const [exportAs, setExportAs] = useState('html');
     const latex = identity?.id === 'latex-editor';
     const definition = toolDefinition(identity?.id);
+    const still = useStillPreview();
+    const wordTool = Boolean(own?.file.endsWith('.docx')) && !definition;
+    const wordFile = useOpenedFiles(wordTool ? (identity?.id ?? '') : '')[0];
+    const [converted, setConverted] = useState<{ file: File; markdown: string }>();
+    useEffect(() => {
+        if (!wordTool || !wordFile) return;
+        let current = true;
+        void wordMarkdown(wordFile).then(
+            (markdown) => current && setConverted({ file: wordFile, markdown }),
+            () => current && setConverted({ file: wordFile, markdown: '' }),
+        );
+        return () => {
+            current = false;
+        };
+    }, [wordTool, wordFile]);
+    const markdown = wordFile && converted?.file === wordFile ? converted.markdown : undefined;
+    const word = wordTool && wordFile ? { file: wordFile, markdown } : undefined;
+    const markdownName = wordFile?.name.replace(/\.docx$/i, '') + '.md';
     const kind = definition ? DOCUMENT_KINDS[definition.id] : undefined;
     const values = useToolValuesStore((store) =>
         definition ? (store.tools[definition.id] ?? NO_VALUES) : NO_VALUES,
@@ -203,15 +226,34 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     return (
         <ToolWorkspace
             history={history}
+            guide={
+                wordTool
+                    ? {
+                          steps: [
+                              'Choose a Word (.docx) file. It opens on this device.',
+                              'The left side shows its real pages. Scroll, or use the arrows and the page box under the page.',
+                              'The Markdown on the right is made from its headings, paragraphs and lists.',
+                              'Download it as Markdown',
+                          ],
+                          tip: 'Pages are split where the Word file has page or section breaks.',
+                      }
+                    : undefined
+            }
             run={definition ? run : undefined}
             state={
-                live && (!state || state === 'ready')
-                    ? run.status === 'error'
-                        ? 'error'
-                        : run.status === 'work'
-                          ? 'work'
-                          : 'ready'
-                    : state
+                wordTool
+                    ? wordFile
+                        ? 'ready'
+                        : still
+                          ? state
+                          : 'empty'
+                    : live && (!state || state === 'ready')
+                      ? run.status === 'error'
+                          ? 'error'
+                          : run.status === 'work'
+                            ? 'work'
+                            : 'ready'
+                      : state
             }
             states={live && run.error ? { ...states, error: runMessage(run) } : states}
             title={title}
@@ -219,12 +261,19 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
             file={
                 live
                     ? undefined
-                    : {
-                          name: own?.file ?? 'notes.md',
-                          detail: '2.1 KB',
-                          icon: FileEditIcon,
-                          onRemove: () => undefined,
-                      }
+                    : word
+                      ? {
+                            name: word.file.name,
+                            detail: bytesText(word.file.size),
+                            icon: FileEditIcon,
+                            onRemove: () => undefined,
+                        }
+                      : {
+                            name: own?.file ?? 'notes.md',
+                            detail: '2.1 KB',
+                            icon: FileEditIcon,
+                            onRemove: () => undefined,
+                        }
             }
             canUndo
             mainAction={{
@@ -237,8 +286,14 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     .concat(live && definition ? missingFormats(definition.downloads) : [])
                     .map((label) => ({
                         label,
-                        onSelect:
-                            live && extensionFor(label) !== 'png' ? () => save(label) : undefined,
+                        onSelect: word
+                            ? () =>
+                                  markdown === undefined
+                                      ? undefined
+                                      : downloadText(markdownName, markdown, 'text/markdown')
+                            : live && extensionFor(label) !== 'png'
+                              ? () => save(label)
+                              : undefined,
                     })),
             }}
             sheetTitle="Outline and export"
@@ -292,6 +347,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     added={added}
                     resultOnly={layout === 'preview'}
                     live={live}
+                    word={word}
                 />
             )}
             status={
@@ -301,6 +357,12 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                         <StatusNote>
                             {run.summary.join(' · ') ||
                                 sourcePrompt(kind?.takes === 'Text' ? 'text' : kind?.takes)}
+                        </StatusNote>
+                    ) : word ? (
+                        <StatusNote>
+                            {markdown === undefined
+                                ? markdownName
+                                : `${markdownHeadings(markdown).length} headings · ${markdownName}`}
                         </StatusNote>
                     ) : (
                         <>
@@ -317,7 +379,13 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                     <>
                         <TextDocOutline
                             own={own}
-                            headings={live ? headings.map(({ title }) => title) : undefined}
+                            headings={
+                                live
+                                    ? headings.map(({ title }) => title)
+                                    : word
+                                      ? markdownHeadings(markdown ?? '').map(({ title }) => title)
+                                      : undefined
+                            }
                             current={
                                 live
                                     ? jump
@@ -325,9 +393,12 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                                               (heading) => heading.line === jump.line,
                                           )
                                         : -1
-                                    : 0
+                                    : word
+                                      ? -1
+                                      : 0
                             }
                             onPick={live ? pickHeading : undefined}
+                            empty={word ? 'None in this Word file' : undefined}
                         />
                         {own ? null : (
                             <InspectorSection title="Export">

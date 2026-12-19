@@ -1,9 +1,16 @@
 import { Text } from '@/components/ui/typography';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useMediaResult } from '@/hooks/use-media-result';
+import type { MediaFacts } from '@/lib/media-edit';
 
-export function MediaResultStatus({ kind }: { kind: 'video' | 'audio' }) {
-    const result = useMediaResult(kind);
+export function MediaResultStatus({
+    kind,
+    facts,
+}: {
+    kind: 'video' | 'audio';
+    facts?: MediaFacts;
+}) {
+    const result = useMediaResult(kind, facts);
     return (
         <>
             <Text size="inherit" tone="muted">

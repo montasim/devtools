@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { permissionReport, type PdfReport } from '@/components/page-types/pdf-read-tools';
-import { PdfResultLayout } from '@/components/page-types/pdf-result-layout';
+import { PdfResultLayout, type PdfShown } from '@/components/page-types/pdf-result-layout';
 import { settingOf } from '@/components/page-types/pdf-run';
 import { DataTable } from '@/components/ui/data-table';
 import { ResultPanel, Stat, StatGrid } from '@/components/ui/figures';
@@ -11,7 +11,15 @@ import { Text } from '@/components/ui/typography';
 import { useToolValues } from '@/hooks/use-tool-values';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 
-export function PdfReportView({ size, report: base }: { size: WorkspaceSize; report: PdfReport }) {
+export function PdfReportView({
+    size,
+    report: base,
+    shown,
+}: {
+    size: WorkspaceSize;
+    report: PdfReport;
+    shown?: PdfShown;
+}) {
     const values = useToolValues();
     const [edits, setEdits] = useState<Record<string, string>>({});
     const live = base.permissions
@@ -28,7 +36,7 @@ export function PdfReportView({ size, report: base }: { size: WorkspaceSize; rep
     const writing = report.editable && settingOf(values, 'metadataAction') === 'Write';
     const count = checked.filter(Boolean).length;
     return (
-        <PdfResultLayout size={size} title={report.title}>
+        <PdfResultLayout size={size} title={report.title} shown={shown}>
             <ResultPanel>
                 <StatGrid>
                     {report.stats.map(([label, value]) => (

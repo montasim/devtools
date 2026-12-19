@@ -20,6 +20,9 @@ type Children = { children: ReactNode };
 
 type LineTone = 'added' | 'removed' | undefined;
 
+const CURRENT_CHANGE =
+    'outline-2 -outline-offset-2 outline-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500';
+
 const lineVariants = cva('', {
     variants: {
         tone: {
@@ -35,13 +38,18 @@ function CodeBlock({
     numbered = true,
     tones,
     boxed,
+    starts,
+    current,
 }: {
     lines: ReactNode[];
     wrap?: boolean;
     boxed?: boolean;
     numbered?: boolean;
     tones?: LineTone[];
+    starts?: number[];
+    current?: number;
 }) {
+    const changeOf = new Map(starts?.map((line, change) => [line, change]));
     return (
         <div
             data-copy-source
@@ -55,7 +63,11 @@ function CodeBlock({
                 <div
                     key={index}
                     data-line={index + 1}
-                    className={lineVariants({ tone: tones?.[index] })}
+                    data-change={changeOf.get(index)}
+                    className={cn(
+                        lineVariants({ tone: tones?.[index] }),
+                        current !== undefined && changeOf.get(index) === current && CURRENT_CHANGE,
+                    )}
                 >
                     {numbered ? (
                         <span

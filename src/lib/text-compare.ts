@@ -1,3 +1,4 @@
+import { diffRows } from '@/lib/diff-rows';
 import { lineDiff } from '@/lib/md-diff';
 
 type Tone = 'added' | 'removed' | undefined;
@@ -32,6 +33,7 @@ export function compareLines(
             lines: ops.map((op) => mark(op.kind, op.text)),
             tones: ops.map((op): Tone => (op.kind === 'same' ? undefined : op.kind)),
         },
+        rows: diffRows(ops),
         removed,
         added,
     };

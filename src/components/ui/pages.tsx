@@ -22,6 +22,8 @@ const pageThumbVariants = cva(
     },
 );
 
+const thumbWidths = { sm: 'w-[54px]', md: 'w-[66px]', fill: 'w-full' };
+
 const THUMB_LINES = ['70%', '100%', '85%', '60%', '100%'];
 
 function PageThumb({
@@ -33,7 +35,9 @@ function PageThumb({
     lines = 4,
     marked,
     rotation = 0,
+    preview,
 }: VariantProps<typeof pageThumbVariants> & {
+    preview?: ReactNode;
     rotation?: 0 | 90 | 180 | 270;
     number: number;
     selected?: boolean;
@@ -54,7 +58,12 @@ function PageThumb({
             <div
                 aria-current={selected ? 'true' : undefined}
                 className={cn(
-                    pageThumbVariants({ size }),
+                    preview
+                        ? cn(
+                              'relative overflow-hidden rounded-[3px] border border-border-strong bg-white',
+                              thumbWidths[size ?? 'md'],
+                          )
+                        : pageThumbVariants({ size }),
                     selected && 'outline-2 outline-offset-2 outline-primary',
                 )}
                 style={{
@@ -63,14 +72,20 @@ function PageThumb({
                     transition: 'rotate 200ms',
                 }}
             >
-                {THUMB_LINES.slice(0, lines).map((width, index) => (
+                {preview}
+                {(preview ? [] : THUMB_LINES.slice(0, lines)).map((width, index) => (
                     <i
                         key={index}
                         className="block h-[3px] rounded-[1px] bg-[#cbd5e1]"
                         style={{ width }}
                     />
                 ))}
-                {marked ? <i className="block h-[3px] w-1/2 rounded-[1px] bg-[#111]" /> : null}
+                {marked && !preview ? (
+                    <i className="block h-[3px] w-1/2 rounded-[1px] bg-[#111]" />
+                ) : null}
+                {marked && preview ? (
+                    <i className="absolute top-1 right-1 size-2 rounded-full bg-[#ef4444]" />
+                ) : null}
             </div>
             {number}
         </Tag>

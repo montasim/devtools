@@ -11,14 +11,23 @@ import {
     TextLines,
 } from '@/components/ui/pages';
 import { Text } from '@/components/ui/typography';
+import { PdfLayers, PdfPages } from '@/components/ui/document-preview';
 import { Canvas } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { COMPARE_PAGES, comparePage } from '@/lib/pdf-compare';
 
-export function PdfCompareView({ size }: { size: WorkspaceSize }) {
+export function PdfCompareView({
+    size,
+    files,
+    total,
+}: {
+    size: WorkspaceSize;
+    files?: [File, File];
+    total?: number;
+}) {
     const values = useToolValues();
-    const page = comparePage(settingOf(values, 'page'));
+    const page = comparePage(settingOf(values, 'page'), total);
     const mode = String(settingOf(values, 'mode') ?? 'Side by side');
     const opacity = Number(settingOf(values, 'opacity') ?? 50);
     const [showRevised, setShowRevised] = useState(true);
@@ -27,6 +36,29 @@ export function PdfCompareView({ size }: { size: WorkspaceSize }) {
         const timer = setInterval(() => setShowRevised((current) => !current), 700);
         return () => clearInterval(timer);
     }, [mode]);
+    if (files) {
+        const turn = (next: number) => values?.set('page', next);
+        if (mode === 'Side by side') {
+            const panes = files.map((file, index) => (
+                <Pane key={index} title={file.name}>
+                    <PdfPages file={file} page={page} onPage={turn} short={size === 'phone'} />
+                </Pane>
+            ));
+            return size === 'phone' ? (
+                <StackedPanels>{panes}</StackedPanels>
+            ) : (
+                <PaneRow>{panes}</PaneRow>
+            );
+        }
+        return (
+            <PdfLayers
+                files={files}
+                page={page}
+                mode={mode === 'Difference' ? 'difference' : 'overlay'}
+                opacity={mode === 'Blink' ? (showRevised ? 100 : 0) : opacity}
+            />
+        );
+    }
     const { heading, changed } = COMPARE_PAGES[page - 1] ?? { heading: '', changed: 0 };
     const pageSize = size === 'desktop' ? 'tablet' : 'phone';
     const sheet = (revised: boolean) => (

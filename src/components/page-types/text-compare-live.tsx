@@ -1,17 +1,11 @@
 import { useState } from 'react';
 
-import {
-    CodeBlock,
-    CodeSurface,
-    Pane,
-    PaneRow,
-    PaneStack,
-    PhoneTabs,
-    Placeholder,
-} from '@/components/ui/code';
+import { Pane, PaneRow, PaneStack, PhoneTabs, Placeholder } from '@/components/ui/code';
+import { DiffView } from '@/components/ui/diff-view';
 import { TextSource } from '@/components/ui/text-source';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ResultEmpty } from '@/components/ui/result-empty';
+import { useCompareView } from '@/hooks/use-compare-view';
 import { compareLines } from '@/lib/text-compare';
 
 export function TextCompareLive({
@@ -22,7 +16,6 @@ export function TextCompareLive({
     onB,
     what,
     ignore,
-    sideBySide,
     wrap,
 }: {
     phone: boolean;
@@ -32,10 +25,10 @@ export function TextCompareLive({
     onB: (text: string) => void;
     what: string;
     ignore: { space: boolean; fold: boolean };
-    sideBySide: boolean;
     wrap: boolean;
 }) {
     const [tab, setTab] = useState('a');
+    const view = useCompareView();
     const original = (bare: boolean) => (
         <TextSource
             bare={bare}
@@ -57,11 +50,7 @@ export function TextCompareLive({
         />
     );
     const diff = compareLines(a.split('\n'), b.split('\n'), ignore);
-    const block = (lines: string[], tones: ('added' | 'removed' | undefined)[]) => (
-        <CodeSurface>
-            <CodeBlock lines={lines} tones={tones} wrap={wrap} />
-        </CodeSurface>
-    );
+    const ready = Boolean(a.trim() && b.trim()) && diff.added + diff.removed > 0;
     const changes =
         !a.trim() || !b.trim() ? (
             <ResultEmpty
@@ -74,19 +63,16 @@ export function TextCompareLive({
             />
         ) : diff.added + diff.removed === 0 ? (
             <Placeholder tone="muted">No differences</Placeholder>
-        ) : sideBySide && !phone ? (
-            <PaneRow>
-                <Pane title="Original" titleSize="xs">
-                    {block(diff.left.lines, diff.left.tones)}
-                </Pane>
-                <Pane title="Changed" titleSize="xs">
-                    {block(diff.right.lines, diff.right.tones)}
-                </Pane>
-            </PaneRow>
         ) : (
-            <Pane title="Changes" titleSize="xs">
-                {block(diff.unified.lines, diff.unified.tones)}
-            </Pane>
+            <DiffView
+                layout={view.layout}
+                onLayout={view.setLayout}
+                rows={diff.rows}
+                unified={diff.unified}
+                wrap={wrap}
+                collapsed={view.collapsed}
+                onCollapse={phone ? undefined : view.setCollapsed}
+            />
         );
     if (phone)
         return (
@@ -109,10 +95,12 @@ export function TextCompareLive({
         );
     return (
         <PaneStack>
-            <PaneRow>
-                {original(false)}
-                {changed(false)}
-            </PaneRow>
+            {ready && view.collapsed ? null : (
+                <PaneRow>
+                    {original(false)}
+                    {changed(false)}
+                </PaneRow>
+            )}
             {changes}
         </PaneStack>
     );

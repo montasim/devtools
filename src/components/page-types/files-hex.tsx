@@ -1,6 +1,7 @@
 import { BinaryIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 
+import { FileCompareMain } from '@/components/page-types/file-compare-main';
 import { FileDigestPane } from '@/components/page-types/file-digest-pane';
 import { FileDigestStatus } from '@/components/page-types/file-digest-status';
 import { FilesHexStatus } from '@/components/page-types/files-hex-status';
@@ -65,6 +66,17 @@ const BYTES = [
 
 const SELECTED: [number, number] = [0x18, 0x1c];
 
+const FILE_COMPARE_GUIDE = {
+    steps: [
+        'Drop the two files, or choose them, to compare them byte by byte on this device',
+        'Differences lists each byte range that differs. Unified shows the first file’s bytes (−) above the second’s (+); Side by side puts the first file on the left and the second on the right, with the differing bytes marked',
+        'Previous change and Next change jump from one range to the next and show where you are, like Change 2 of 3. N and Shift+N, or Alt+Down and Alt+Up, do the same',
+        'Full screen shows only the differences over the whole window. Exit full screen or Esc returns',
+        'Copy copies the list; Download saves it as text or CSV',
+    ],
+    tip: 'Unified or Side by side is remembered for next time.',
+};
+
 const HISTORY: HistorySeed[] = [
     { label: 'Open logo.png', kind: 'open', minutesAgo: 23 },
     { label: 'Go to 0x0400', kind: 'edit', minutesAgo: 20 },
@@ -120,6 +132,7 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
         return (
             <ToolWorkspace
                 history={[{ label: `Open ${own.file.name}`, kind: 'open', minutesAgo: 6 }]}
+                guide={identity?.id === 'file-compare' ? FILE_COMPARE_GUIDE : undefined}
                 state={state}
                 states={{ ...own.states, drop: { ...own.states.drop, icon: BinaryIcon } }}
                 title={title}
@@ -132,11 +145,15 @@ export function FilesHexPage({ title = 'Hex viewer', tasks, state }: PageTypePro
                     items: own.downloads.map((label) => ({ label })),
                 }}
                 main={
-                    <Pane title={own.paneTitle} titleSize="xs" actions={<CopyButton />}>
-                        <CodeSurface>
-                            <CodeBlock lines={own.lines} numbered={false} />
-                        </CodeSurface>
-                    </Pane>
+                    identity?.id === 'file-compare' ? (
+                        <FileCompareMain title={own.paneTitle} lines={own.lines} />
+                    ) : (
+                        <Pane title={own.paneTitle} titleSize="xs" actions={<CopyButton />}>
+                            <CodeSurface>
+                                <CodeBlock lines={own.lines} numbered={false} />
+                            </CodeSurface>
+                        </Pane>
+                    )
                 }
                 status={<FilesHexStatus tool={own} />}
                 inspectorLabel={own.section.title}

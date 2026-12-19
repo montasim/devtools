@@ -1,5 +1,3 @@
-import { ArrowDown01Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useMemo, useState } from 'react';
 
 import { JsonDiffMain } from '@/components/page-types/json-diff-main';
@@ -8,18 +6,10 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfComparePage } from '@/components/page-types/pdf-compare';
 import { TextCompareLive } from '@/components/page-types/text-compare-live';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    CodeBlock,
-    CodeSurface,
-    Pane,
-    PaneRow,
-    Placeholder,
-    StatusNote,
-} from '@/components/ui/code';
+import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
+import { DiffView, type DiffLayout } from '@/components/ui/diff-view';
 import { Label } from '@/components/ui/label';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
@@ -92,6 +82,33 @@ const CHANGED = [
 
 const DOWNLOADS: Record<string, string[]> = { compare: ['JSON Patch', 'HTML report'] };
 
+const MOVE_AND_FOCUS = [
+    'Previous change and Next change jump from one change to the next and show where you are, like Change 3 of 7. N and Shift+N, or Alt+Down and Alt+Up, do the same',
+    'Full screen shows only the changes over the whole window. Exit full screen or Esc returns',
+];
+
+const guideFor = (json: boolean, what: string) =>
+    json
+        ? {
+              steps: [
+                  'Changes lists each key that differs: ~ changed, + added, − removed',
+                  'Pick Unified for that list, or Side by side to see both documents formatted, with the same key on the same row and the changed values marked',
+                  ...MOVE_AND_FOCUS,
+                  'Ignore array order and Ignore case hide differences you don’t care about',
+              ],
+              tip: 'Unified or Side by side is remembered for next time.',
+          }
+        : {
+              steps: [
+                  `Paste, type or open the original ${what} in Original and the changed ${what} in Changed`,
+                  'Changes shows removed lines in red and added lines in green. Unified lists them in one column; Side by side puts the original on the left and the changed version on the right, with matching lines on the same row and changed words marked',
+                  ...MOVE_AND_FOCUS,
+                  'Hide the inputs gives Changes the full height; Show the inputs brings Original and Changed back',
+                  'Download saves the changes as a patch or an HTML report',
+              ],
+              tip: 'The ignore options hide spacing and case differences. Unified or Side by side and hidden inputs are remembered for next time.',
+          };
+
 const HISTORY: HistorySeed[] = [
     { label: 'Paste the original', kind: 'open', minutesAgo: 27 },
     { label: 'Paste the changed text', kind: 'open', minutesAgo: 26 },
@@ -105,8 +122,7 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
     const [fold, setFold] = useState(false);
     const diff = compareLines(ORIGINAL, CHANGED, { space, fold });
     const total = diff.removed + diff.added;
-    const [picked, setChange] = useState(1);
-    const [view, setView] = useState('side');
+    const [view, setView] = useState<DiffLayout>('unified');
     const json = identity?.id === 'json-diff';
     const markdown = identity?.id === 'markdown-diff';
     const definition = toolDefinition(identity?.id);
@@ -128,8 +144,6 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
     const catalogue = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const shownSpace = typing ? ignore.space : space;
     const shownFold = typing ? ignore.fold : fold;
-    const changeTotal = typing ? (result?.count ?? 0) : total;
-    const shownChange = Math.min(picked, Math.max(changeTotal, 1));
     if (identity?.id === 'compare-pdfs')
         return <PdfComparePage title={title} tasks={tasks} state={state} />;
     return (
@@ -160,6 +174,7 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             }
             states={typing && run.error ? { ...STATES, error: runMessage(run) } : STATES}
             title={title}
+            guide={guideFor(json, markdown ? 'Markdown' : 'text')}
             tasks={tasks ?? [{ label: title }]}
             canUndo
             mainAction={{
@@ -188,15 +203,6 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
             }}
             options={
                 <>
-                    <ToggleGroup
-                        type="single"
-                        value={view}
-                        onValueChange={(next) => next && setView(next)}
-                        aria-label="View"
-                    >
-                        <ToggleGroupItem value="side">Side by side</ToggleGroupItem>
-                        <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
-                    </ToggleGroup>
                     <Label kind="inline">
                         <Checkbox
                             checked={shownSpace}
@@ -219,28 +225,6 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         />
                         Ignore case
                     </Label>
-                    <BarSpacer />
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Previous change"
-                        disabled={shownChange <= 1}
-                        onClick={() => setChange(shownChange - 1)}
-                    >
-                        <HugeiconsIcon icon={ArrowUp02Icon} />
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Next change"
-                        disabled={shownChange >= changeTotal}
-                        onClick={() => setChange(shownChange + 1)}
-                    >
-                        <HugeiconsIcon icon={ArrowDown01Icon} />
-                    </Button>
-                    <StatusNote>
-                        {changeTotal ? `Change ${shownChange} of ${changeTotal}` : 'No changes'}
-                    </StatusNote>
                 </>
             }
             main={(size) =>
@@ -253,37 +237,17 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         onB={(text) => remember(definition.id, 'b', text)}
                         what={markdown ? 'Markdown' : 'text'}
                         ignore={ignore}
-                        sideBySide={
-                            catalogue
-                                ? values['list-side-by-side'] === 'Side by side'
-                                : view === 'side'
-                        }
                         wrap={catalogue ? values['wrap-lines'] === true : false}
                     />
                 ) : live ? (
-                    <JsonDiffMain
-                        phone={size === 'phone' || view === 'unified'}
-                        ignore={{ space, fold }}
-                    />
-                ) : size === 'phone' || view === 'unified' ? (
-                    <Pane>
-                        <CodeSurface>
-                            <CodeBlock lines={diff.unified.lines} tones={diff.unified.tones} />
-                        </CodeSurface>
-                    </Pane>
+                    <JsonDiffMain ignore={{ space, fold }} />
                 ) : (
-                    <PaneRow>
-                        <Pane>
-                            <CodeSurface>
-                                <CodeBlock lines={diff.left.lines} tones={diff.left.tones} />
-                            </CodeSurface>
-                        </Pane>
-                        <Pane>
-                            <CodeSurface>
-                                <CodeBlock lines={diff.right.lines} tones={diff.right.tones} />
-                            </CodeSurface>
-                        </Pane>
-                    </PaneRow>
+                    <DiffView
+                        layout={view}
+                        onLayout={setView}
+                        rows={diff.rows}
+                        unified={diff.unified}
+                    />
                 )
             }
             status={

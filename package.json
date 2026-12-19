@@ -39,6 +39,7 @@
         "cmdk": "^1.1.1",
         "cn": "^0.5.2",
         "docx": "9.16.2",
+        "docx-preview": "^0.4.1",
         "drizzle-orm": "0.45.4",
         "emojilib": "^4.0.3",
         "gpt-tokenizer": "4.0.0",

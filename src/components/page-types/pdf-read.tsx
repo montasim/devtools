@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-    ArrowLeft01Icon,
-    ArrowRight01Icon,
     BookOpen01Icon,
     DropletIcon,
     HighlighterIcon,
@@ -39,6 +37,7 @@ import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/typography';
 import {
     BarSpacer,
+    Canvas,
     InspectorSection,
     KeyValue,
     StripField,
@@ -47,6 +46,8 @@ import {
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import type { HistorySeed } from '@/lib/tool-history';
+import { usePdfDocument, usePdfPaper } from '@/hooks/use-pdf-document';
+import { pdfMessage } from '@/lib/pdf-view';
 
 const PAGES = 12;
 
@@ -80,12 +81,11 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const own = identity ? PDF_READ_TOOLS[identity.id] : undefined;
     const tool = own ?? PDF_READ_DEFAULT;
     const run = usePdfRun(state);
-    const [page, setPage] = useState(3);
+    const [turned, setTurned] = useState<{ file?: File; page: number }>({ page: 3 });
     const [marks, setMarks] = useState(4);
     const [scrub, setScrub] = useState(true);
     const [search, setFound] = useState<{ file?: File; hits: number[] } | null>(null);
     const [query, setQuery] = useState('Account no.');
-    const [pageText, setPageText] = useState<string>();
     const [presenting, setPresenting] = useState(false);
     const toolId = identity?.id ?? 'pdf-read';
     const opened = useOpenedFiles(toolId)[0];
@@ -106,6 +106,12 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
     const reading = Boolean(opened) && read?.file !== opened;
     const unreadable = Boolean(opened) && read?.file === opened && read.texts === null;
     const texts = opened && read?.file === opened ? read.texts : undefined;
+    const pdf = usePdfDocument(opened);
+    const paper = usePdfPaper(pdf?.doc);
+    const broken = pdf?.error;
+    const total = opened ? (pdf?.doc?.numPages ?? texts?.length ?? 1) : PAGES;
+    const page = Math.min(total, turned.file === opened ? turned.page : opened ? 1 : 3);
+    const setPage = (next: number) => setTurned({ file: opened, page: next });
     const [section, setSection] = useState('Redact');
     const rail = RAIL.map((item) => ({
         ...item,
@@ -137,18 +143,20 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                   ]
                 : REDACT_STEPS,
         },
-        error: unreadable
-            ? {
-                  title: 'This PDF can’t be read',
-                  detail: `${opened?.name ?? 'The file'} is damaged or password-protected. Try another copy of it.`,
-                  action: 'Choose another',
-                  onAction: run.open,
-              }
-            : {
-                  title: 'This PDF needs a password',
-                  detail: 'contract.pdf is protected. Enter its password to open it; it never leaves this device.',
-                  action: 'Enter password',
-              },
+        error: broken
+            ? { ...pdfMessage(broken), action: 'Choose another', onAction: run.open }
+            : unreadable
+              ? {
+                    title: 'This PDF can’t be read',
+                    detail: `${opened?.name ?? 'The file'} is damaged or password-protected. Try another copy of it.`,
+                    action: 'Choose another',
+                    onAction: run.open,
+                }
+              : {
+                    title: 'This PDF needs a password',
+                    detail: 'contract.pdf is protected. Enter its password to open it; it never leaves this device.',
+                    action: 'Enter password',
+                },
         warning: {
             title: 'Scanned pages',
             detail: 'Pages 4 to 6 are pictures of text, so their words can’t be selected or searched.',
@@ -160,17 +168,22 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
               { label: tool.work, kind: 'run', minutesAgo: 7 },
           ]
         : REDACT_HISTORY;
-    const goTo = (target: number) => {
-        setPageText(undefined);
-        if (Number.isFinite(target)) setPage(Math.min(PAGES, Math.max(1, Math.round(target))));
-    };
-    const turn = (step: number) => goTo(page + step);
+    const shown = opened ? { file: opened, page, onPage: setPage } : undefined;
     return (
         <ToolWorkspace
+            guide={{
+                steps: [
+                    'Choose a PDF. It opens on this device and is never uploaded.',
+                    'Scroll through its pages, or use the arrows and the page box under the page. Type a page number and press Enter to jump to it.',
+                    'Zoom with Fit, −, + and 100% in the status bar.',
+                    `${tool.present ? 'Present' : 'Download'} when it is ready`,
+                ],
+                tip: 'Click a thumbnail on the left to go to that page.',
+            }}
             fitPercent={75}
             history={history}
             state={
-                unreadable
+                unreadable || broken
                     ? 'error'
                     : opened
                       ? run.state === 'empty'
@@ -184,8 +197,8 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
             file={
                 opened && {
                     name: opened.name,
-                    detail: texts
-                        ? `${texts.length} pages · ${bytesText(opened.size)}`
+                    detail: pdf?.doc
+                        ? `${total} pages · ${bytesText(opened.size)}`
                         : bytesText(opened.size),
                     icon: Pdf01Icon,
                     onRemove: () => useChosenFiles.getState().choose(toolId, []),
@@ -247,7 +260,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                             setFound({ file: opened, hits });
                             setMarks(marks + total);
                             const first = hits.findIndex((count) => count > 0);
-                            if (first >= 0) setPage(Math.min(PAGES, first + 1));
+                            if (first >= 0) setPage(Math.min(total, first + 1));
                         }}
                     >
                         {found ? (foundTotal ? `${foundTotal} found` : 'Not found') : 'Find all'}
@@ -257,45 +270,17 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         Find faces
                     </Button>
                     <BarSpacer />
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Previous page"
-                        disabled={page === 1}
-                        onClick={() => turn(-1)}
-                    >
-                        <HugeiconsIcon icon={ArrowLeft01Icon} />
-                    </Button>
-                    <Input
-                        width="fit"
-                        value={pageText ?? `${page} / ${PAGES}`}
-                        onChange={(event) => setPageText(event.target.value)}
-                        onFocus={(event) => event.target.select()}
-                        onBlur={() => goTo(Number.parseInt(pageText ?? String(page), 10))}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter')
-                                goTo(Number.parseInt(pageText ?? String(page), 10));
-                            if (event.key === 'Escape') setPageText(undefined);
-                        }}
-                        aria-label="Page"
-                    />
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Next page"
-                        disabled={page === PAGES}
-                        onClick={() => turn(1)}
-                    >
-                        <HugeiconsIcon icon={ArrowRight01Icon} />
-                    </Button>
                 </>
             }
             main={(size) =>
-                tool.report ? (
-                    <PdfReportView size={size} report={tool.report} />
+                broken ? (
+                    <Canvas>{null}</Canvas>
+                ) : tool.report ? (
+                    <PdfReportView size={size} report={tool.report} shown={shown} />
                 ) : tool.text ? (
                     <PdfTextView
                         size={size}
+                        shown={shown}
                         text={
                             opened && texts
                                 ? { name: textName(opened.name), lines: pdfTextDocument(texts) }
@@ -306,8 +291,9 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     <PdfDocumentView
                         size={size}
                         page={page}
-                        total={PAGES}
+                        total={total}
                         onPage={setPage}
+                        file={opened}
                         stamp={tool.stamp}
                         strip={!presenting}
                         hits={found ?? undefined}
@@ -320,11 +306,11 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     {tool.report || tool.text ? null : (
                         <Text size="inherit" tone="muted">
                             {presenting
-                                ? `Presenting · page ${page} of ${PAGES}`
-                                : `Page ${page} of ${PAGES}`}
+                                ? `Presenting · page ${page} of ${total}`
+                                : `Page ${page} of ${total}`}
                         </Text>
                     )}
-                    <PdfReadNote stamp={tool.stamp} page={page} total={PAGES} />
+                    <PdfReadNote stamp={tool.stamp} page={page} total={total} />
                     {own ? null : (
                         <Text size="inherit" tone="muted">
                             {marks} areas marked
@@ -333,7 +319,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                     <BarSpacer />
                     {tool.report || tool.text ? null : (
                         <Text size="inherit" tone="muted">
-                            A4 · portrait
+                            {opened ? (paper ?? '') : 'A4 · portrait'}
                         </Text>
                     )}
                 </>
@@ -360,8 +346,10 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
                         </InspectorSection>
                     )}
                     <InspectorSection title="Document">
-                        <KeyValue label="Pages">{PAGES}</KeyValue>
-                        <KeyValue label="Size">2.4 MB</KeyValue>
+                        <KeyValue label="Pages">{total}</KeyValue>
+                        <KeyValue label="Size">
+                            {opened ? bytesText(opened.size) : '2.4 MB'}
+                        </KeyValue>
                         <KeyValue label="Protected">{tool.detail ? 'Yes' : 'No'}</KeyValue>
                     </InspectorSection>
                 </>

@@ -34,3 +34,19 @@ export const MEDIA_DOWNLOADS: Record<string, string[]> = {
     'audio-spectrogram': ['PNG'],
     'audio-to-wav-converter': ['WAV'],
 };
+
+export function openedFacts(
+    tool: MediaTool | undefined,
+    file: File | undefined,
+    clock: { duration: number; width: number; height: number },
+): MediaTool | undefined {
+    if (!tool || !file) return tool;
+    const facts: [string, string][] = [
+        ['Name', file.name],
+        ['Type', file.type || 'Unknown'],
+        ['Length', `${clock.duration.toFixed(2)} s`],
+        ['Size', `${file.size.toLocaleString()} bytes`],
+    ];
+    if (clock.width) facts.push(['Picture', `${clock.width} × ${clock.height}`]);
+    return { ...tool, facts };
+}

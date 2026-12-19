@@ -11,7 +11,9 @@ export function TextDocOutline({
     headings,
     current = 0,
     onPick,
+    empty = 'Start a line with # to add one',
 }: {
+    empty?: string;
     own?: TextDocTool;
     headings?: string[];
     current?: number;
@@ -24,7 +26,7 @@ export function TextDocOutline({
     if (headings && !headings.length)
         return (
             <InspectorSection title="Outline">
-                <KeyValue label="Headings">Start a line with # to add one</KeyValue>
+                <KeyValue label="Headings">{empty}</KeyValue>
             </InspectorSection>
         );
     return outline.length ? (

@@ -487,6 +487,7 @@ export function liveStamp(
     setting: Setting,
     page: number,
     total: number,
+    file = 'contract.pdf',
 ): PdfStamp {
     const text = (key: string, fallback: string) => {
         const value = setting(key);
@@ -502,7 +503,7 @@ export function liveStamp(
         value
             .replace('{page}', String(shown))
             .replace('{total}', String(total))
-            .replace('{file}', 'contract.pdf')
+            .replace('{file}', file)
             .replace('{date}', '16 Dec 2026');
     const place = (value: string): PdfStamp => {
         const position = text('position', 'Bottom center');

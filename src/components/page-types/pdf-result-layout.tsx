@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 import { Pane, PaneRow } from '@/components/ui/code';
 import { StackedPanels } from '@/components/ui/figures';
 import { DocumentPage, DocumentTitle, TextLines } from '@/components/ui/pages';
+import { PdfPages } from '@/components/ui/document-preview';
 import { Canvas } from '@/components/ui/workspace';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
+
+export type PdfShown = { file: File; page: number; onPage: (page: number) => void };
 
 export function PdfResultLayout({
     size,
@@ -12,14 +15,23 @@ export function PdfResultLayout({
     actions,
     wide,
     children,
+    shown,
 }: {
+    shown?: PdfShown;
     size: WorkspaceSize;
     title: string;
     actions?: ReactNode;
     wide?: boolean;
     children: ReactNode;
 }) {
-    const page = (
+    const page = shown ? (
+        <PdfPages
+            file={shown.file}
+            page={shown.page}
+            onPage={shown.onPage}
+            short={size === 'phone'}
+        />
+    ) : (
         <Canvas align="document">
             <DocumentPage size={size === 'desktop' ? 'tablet' : 'phone'}>
                 <DocumentTitle>Service agreement</DocumentTitle>

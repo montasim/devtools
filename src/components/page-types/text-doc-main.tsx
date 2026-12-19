@@ -25,6 +25,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { TextSource } from '@/components/ui/text-source';
 import { useTextDoc } from '@/hooks/use-text-doc';
+import { WordPages } from '@/components/ui/document-preview';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { markdownPage } from '@/lib/markdown';
 import { useThemeStore } from '@/stores/theme';
@@ -54,7 +55,9 @@ export function TextDocMain({
     added = [],
     resultOnly,
     live,
+    word,
 }: {
+    word?: { file: File; markdown?: string };
     own?: TextDocTool;
     size: WorkspaceSize;
     view: string;
@@ -131,37 +134,46 @@ export function TextDocMain({
         );
     }
     const showCode = own?.output && !(own.preview && view === 'preview');
-    const sourceView = own?.sourcePage ? (
+    const sourceView = word ? (
+        <WordPages file={word.file} />
+    ) : own?.sourcePage ? (
         <TextDocProse lines={own.sourcePage} />
     ) : (
         <CodeSurface pad="md">
             <CodeBlock lines={[...(own?.source ?? example), ...added]} />
         </CodeSurface>
     );
-    const result =
-        showCode && own?.output ? (
-            <CodeSurface pad="md">
-                <CodeBlock lines={own.output} />
-            </CodeSurface>
-        ) : own?.page ? (
-            <TextDocProse lines={own.page} />
+    const result = word ? (
+        word.markdown === undefined ? (
+            <ResultEmpty title="Markdown will appear here" hint="It is made from the Word file" />
         ) : (
-            <Prose>
-                <ProseTitle>Release notes</ProseTitle>
-                <ProseHeading>Fixed</ProseHeading>
-                <ProseList
-                    items={[
-                        <>
-                            Blur now works on <ProseStrong>iPhone</ProseStrong>
-                        </>,
-                        'Faster PDF merge',
-                    ]}
-                />
-                <ProseParagraph>
-                    See <ProseLink>docs</ProseLink>.
-                </ProseParagraph>
-            </Prose>
-        );
+            <CodeSurface pad="md">
+                <CodeBlock lines={word.markdown.split('\n')} />
+            </CodeSurface>
+        )
+    ) : showCode && own?.output ? (
+        <CodeSurface pad="md">
+            <CodeBlock lines={own.output} />
+        </CodeSurface>
+    ) : own?.page ? (
+        <TextDocProse lines={own.page} />
+    ) : (
+        <Prose>
+            <ProseTitle>Release notes</ProseTitle>
+            <ProseHeading>Fixed</ProseHeading>
+            <ProseList
+                items={[
+                    <>
+                        Blur now works on <ProseStrong>iPhone</ProseStrong>
+                    </>,
+                    'Faster PDF merge',
+                ]}
+            />
+            <ProseParagraph>
+                See <ProseLink>docs</ProseLink>.
+            </ProseParagraph>
+        </Prose>
+    );
     if (resultOnly && size !== 'phone') return <Pane>{result}</Pane>;
     if (size === 'phone')
         return (

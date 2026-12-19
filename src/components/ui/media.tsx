@@ -8,7 +8,15 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type PointerEvent,
+    type ReactNode,
+} from 'react';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { useZoomScale } from '@/hooks/use-zoom';
 import { scene, type PhotoSvg, type SceneBlock } from '@/lib/photo-effects';
@@ -21,8 +29,123 @@ import { cn } from '@/lib/utils';
 
 type Children = { children: ReactNode };
 
-function MediaStack({ children }: Children) {
-    return <div className="flex min-h-0 flex-1 flex-col">{children}</div>;
+function MediaStack({ children, onSpace }: Children & { onSpace?: () => void }) {
+    return (
+        <div
+            data-slot="media-stack"
+            tabIndex={onSpace ? -1 : undefined}
+            onKeyDown={(event) => {
+                if (!onSpace || event.key !== ' ') return;
+                if ((event.target as HTMLElement).closest('button, input, textarea, select, a'))
+                    return;
+                event.preventDefault();
+                onSpace();
+            }}
+            className="flex min-h-0 flex-1 flex-col outline-none"
+        >
+            {children}
+        </div>
+    );
+}
+
+function FileMedia({
+    file,
+    video,
+    onElement,
+}: {
+    file: File;
+    video?: boolean;
+    onElement: (node: HTMLMediaElement | null) => void;
+}) {
+    const attach = useCallback(
+        (node: HTMLMediaElement | null) => {
+            if (!node) return;
+            const url = URL.createObjectURL(file);
+            node.src = url;
+            onElement(node);
+            return () => {
+                node.pause();
+                onElement(null);
+                URL.revokeObjectURL(url);
+            };
+        },
+        [file, onElement],
+    );
+    if (video)
+        return (
+            <video
+                ref={attach}
+                playsInline
+                preload="metadata"
+                aria-label={file.name}
+                className="size-full bg-black object-contain"
+            />
+        );
+    return <audio ref={attach} preload="metadata" aria-label={file.name} className="hidden" />;
+}
+
+function Scrubber({
+    value,
+    label,
+    valueText,
+    onSeek,
+}: {
+    value: number;
+    label: string;
+    valueText: string;
+    onSeek: (fraction: number) => void;
+}) {
+    const [dragging, setDragging] = useState(false);
+    const seekAt = (event: PointerEvent<HTMLDivElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        onSeek(Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)));
+    };
+    const keys: Record<string, number> = {
+        ArrowLeft: value - 0.05,
+        ArrowRight: value + 0.05,
+        PageDown: value - 0.2,
+        PageUp: value + 0.2,
+        Home: 0,
+        End: 1,
+    };
+    return (
+        <div
+            role="slider"
+            tabIndex={0}
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(value * 100)}
+            aria-valuetext={valueText}
+            onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                setDragging(true);
+                seekAt(event);
+            }}
+            onPointerMove={(event) => {
+                if (dragging) seekAt(event);
+            }}
+            onPointerUp={() => setDragging(false)}
+            onPointerCancel={() => setDragging(false)}
+            onKeyDown={(event) => {
+                const next = keys[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                onSeek(Math.min(1, Math.max(0, next)));
+            }}
+            className="absolute inset-0 cursor-pointer touch-none rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        />
+    );
+}
+
+function WaveSkeleton() {
+    return (
+        <span
+            aria-label="Reading the sound"
+            role="img"
+            className="block h-full w-full bg-secondary motion-safe:animate-pulse"
+        />
+    );
 }
 
 const videoFrameVariants = cva(
@@ -41,7 +164,12 @@ function VideoFrame({
     size,
     time,
     look,
-}: VariantProps<typeof videoFrameVariants> & { time: string; look?: VideoLook }) {
+    children,
+}: VariantProps<typeof videoFrameVariants> & {
+    time: string;
+    look?: VideoLook;
+    children?: ReactNode;
+}) {
     const aspect = look?.aspect ?? 16 / 9;
     const tall = aspect < 16 / 9 - 0.01;
     const sheet = look?.sheet;
@@ -67,6 +195,7 @@ function VideoFrame({
                             {sheet.stamps[index] ?? ''}
                         </span>
                     ))}
+                    {children ? <span className="hidden">{children}</span> : null}
                 </div>
             ) : (
                 <span
@@ -76,7 +205,7 @@ function VideoFrame({
                         filter: look?.soft ? `blur(${look.soft}px)` : undefined,
                     }}
                 >
-                    <HugeiconsIcon icon={PlayIcon} className="size-[17px]" />
+                    {children ?? <HugeiconsIcon icon={PlayIcon} className="size-[17px]" />}
                     {look?.rotate || look?.flipX || look?.flipY ? (
                         <span className="absolute top-2 left-2.5 size-2 rounded-full bg-[#f59e0b]" />
                     ) : null}
@@ -595,6 +724,8 @@ function Waveform({
     density = 1,
     tint,
     ground,
+    peaks,
+    played,
 }: {
     bars: number;
     seed: number;
@@ -602,16 +733,35 @@ function Waveform({
     density?: number;
     tint?: string;
     ground?: string;
+    peaks?: number[];
+    played?: number;
 }) {
+    const shape = (index: number) =>
+        peaks
+            ? 100 * (peaks[index] ?? 0)
+            : 18 +
+              70 *
+                  Math.abs(
+                      Math.sin(index * 0.37 * density + seed) * Math.cos(index * 0.11 * density),
+                  );
     return (
-        <div className="flex h-full items-center gap-0.5" style={{ background: ground }}>
+        <div
+            data-slot="waveform"
+            className="flex h-full items-center gap-0.5"
+            style={{ background: ground }}
+        >
             {Array.from({ length: bars }, (_, index) => (
                 <i
                     key={index}
-                    className="flex-1 rounded-[1px] bg-primary opacity-75 transition-[height] duration-200"
+                    className={cn(
+                        'flex-1 rounded-[1px] bg-primary transition-[height,opacity] duration-200',
+                        played === undefined || (index + 0.5) / bars <= played
+                            ? 'opacity-75'
+                            : 'opacity-30',
+                    )}
                     style={{
                         background: tint,
-                        height: `${Math.min(100, Math.max(2, Math.round((18 + 70 * Math.abs(Math.sin(index * 0.37 * density + seed) * Math.cos(index * 0.11 * density))) * (levels?.[index] ?? 1))))}%`,
+                        height: `${Math.min(100, Math.max(2, Math.round(shape(index) * (levels?.[index] ?? 1))))}%`,
                     }}
                 />
             ))}
@@ -649,8 +799,8 @@ function Playhead({ at }: { at: number }) {
 function TimeScale({ labels }: { labels: string[] }) {
     return (
         <div className="flex justify-between text-2xs text-muted-foreground">
-            {labels.map((label) => (
-                <span key={label}>{label}</span>
+            {labels.map((label, index) => (
+                <span key={index}>{label}</span>
             ))}
         </div>
     );
@@ -719,16 +869,27 @@ function IconSlider({
     value,
     startIcon,
     endIcon,
+    onChange,
 }: {
     label: string;
     value: number;
     startIcon: IconSvgElement;
     endIcon?: IconSvgElement;
+    onChange?: (value: number) => void;
 }) {
     return (
         <span className="flex items-center gap-1.5 text-muted-foreground">
             <HugeiconsIcon icon={startIcon} className="size-[17px]" />
-            <Slider defaultValue={[value]} max={100} aria-label={label} />
+            {onChange ? (
+                <Slider
+                    value={[value]}
+                    max={100}
+                    aria-label={label}
+                    onValueChange={([next]) => onChange(next ?? 0)}
+                />
+            ) : (
+                <Slider defaultValue={[value]} max={100} aria-label={label} />
+            )}
             {endIcon ? <HugeiconsIcon icon={endIcon} className="size-[17px]" /> : null}
         </span>
     );
@@ -839,6 +1000,9 @@ function CapturePreview({
 
 export {
     CapturePreview,
+    FileMedia,
+    Scrubber,
+    WaveSkeleton,
     PhotoPreview,
     FileImage,
     IconSlider,

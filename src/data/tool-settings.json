@@ -6031,17 +6031,6 @@
                 "i": false
             },
             {
-                "key": "list-side-by-side",
-                "l": "Layout",
-                "k": "choice",
-                "i": "List",
-                "c": [
-                    "List",
-                    "Side by side"
-                ],
-                "view": 1
-            },
-            {
                 "key": "wrap-lines",
                 "l": "Wrap lines",
                 "k": "switch",
@@ -6750,17 +6739,6 @@
                 "key": "ignore-spacing",
                 "l": "Ignore spacing",
                 "k": "switch"
-            },
-            {
-                "key": "list-side-by-side",
-                "l": "Layout",
-                "k": "choice",
-                "i": "List",
-                "c": [
-                    "List",
-                    "Side by side"
-                ],
-                "view": 1
             },
             {
                 "key": "wrap-lines",
@@ -10142,17 +10120,6 @@
                 "l": "Ignore case",
                 "k": "switch",
                 "i": false
-            },
-            {
-                "key": "list-side-by-side",
-                "l": "Layout",
-                "k": "choice",
-                "i": "List",
-                "c": [
-                    "List",
-                    "Side by side"
-                ],
-                "view": 1
             },
             {
                 "key": "wrap-lines",

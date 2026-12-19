@@ -2,7 +2,7 @@ import { MusicNote01Icon } from '@hugeicons/core-free-icons';
 
 import { AudioPreview } from '@/components/page-types/audio-preview';
 import { MediaResultStatus } from '@/components/page-types/media-result-status';
-import { MEDIA_DOWNLOADS, MEDIA_TOOLS } from '@/components/page-types/media-tools';
+import { MEDIA_DOWNLOADS, MEDIA_TOOLS, openedFacts } from '@/components/page-types/media-tools';
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TranscriptLanguage } from '@/components/page-types/transcript-language';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
@@ -10,9 +10,13 @@ import { CodeBlock } from '@/components/ui/code';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
+import { useMediaPlayer } from '@/hooks/use-media-player';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { sizeText } from '@/lib/files-browse';
 import type { HistorySeed } from '@/lib/tool-history';
-import { audioResult } from '@/lib/media-edit';
+import { audioResult, clock } from '@/lib/media-edit';
+import { fileFacts, playError } from '@/lib/media-peaks';
 import { ownFields, settingsFor } from '@/lib/tool-settings';
 
 const TRIM = 'audio-trimmer';
@@ -69,9 +73,15 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
     const transcribe = id === 'speech-to-text';
     const example = !identity || !settingsFor(identity.id, identity.pageType);
     const fields = ownFields(id);
-    const facts = MEDIA_TOOLS[id];
-    const first = audioResult(id, Object.fromEntries(fields.map((field) => [field.key, field.i])));
-    const states: ToolStates = transcribe
+    const opened = useOpenedFiles(id)[0];
+    const player = useMediaPlayer(opened);
+    const facts = openedFacts(MEDIA_TOOLS[id], opened, player);
+    const first = audioResult(
+        id,
+        Object.fromEntries(fields.map((field) => [field.key, field.i])),
+        fileFacts(opened, player),
+    );
+    const given: ToolStates = transcribe
         ? TRANSCRIBE_STATES
         : {
               drop: DROP,
@@ -93,6 +103,8 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                   detail: 'Over an hour of audio needs about 1 GB of memory. Keep the tab open.',
               },
           };
+    const states: ToolStates =
+        opened && player.failed ? { ...given, error: playError(opened, 'MP3, WAV or M4A') } : given;
     return (
         <ToolWorkspace
             history={
@@ -105,13 +117,15 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                               : { label: `Download ${first.file}`, kind: 'export', minutesAgo: 4 },
                       ]
             }
-            state={state}
+            state={opened ? (player.failed ? 'error' : state) : 'empty'}
             states={states}
             title={title}
             tasks={tasks ?? [{ label: title }]}
             file={{
-                name: 'voice-note.m4a',
-                detail: '3:05 · 44.1 kHz · 4.4 MB',
+                name: opened?.name ?? 'voice-note.m4a',
+                detail: opened
+                    ? `${clock(player.duration)} · ${sizeText(opened.size / 1e6)}`
+                    : '3:05 · 44.1 kHz · 4.4 MB',
                 icon: MusicNote01Icon,
                 onRemove: () => undefined,
             }}
@@ -139,10 +153,14 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                                   : id === INSPECTOR
                                     ? 'Read the details in the side panel'
                                     : 'Nothing to set: play it to check the result',
+                              'Press Play or Space to listen; click or drag the waveform to jump',
                               id === INSPECTOR
                                   ? 'Download the details as JSON or text'
                                   : `Download ${first.file}`,
                           ],
+                          tip: first.spectrum
+                              ? undefined
+                              : 'The waveform is drawn from the file’s own sound. On the waveform, the arrow keys step through it.',
                       }
             }
             options={
@@ -154,7 +172,7 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                     </>
                 ) : undefined
             }
-            main={(size) => <AudioPreview size={size} />}
+            main={(size) => <AudioPreview size={size} file={opened} player={player} />}
             status={
                 transcribe ? (
                     <>
@@ -167,7 +185,7 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                         </Text>
                     </>
                 ) : (
-                    <MediaResultStatus kind="audio" />
+                    <MediaResultStatus kind="audio" facts={fileFacts(opened, player)} />
                 )
             }
             inspectorLabel={transcribe ? 'Transcript' : (facts?.title ?? 'Details')}
