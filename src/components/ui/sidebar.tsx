@@ -98,7 +98,7 @@ function SidebarHeader({ mode, children }: { mode: SidebarMode } & Children) {
 }
 
 function SidebarSearchRow({ children }: Children) {
-    return <div className="mb-[3px] flex h-[34px] flex-none items-center px-2">{children}</div>;
+    return <div className="mb-[3px] flex h-[42px] flex-none items-center px-2">{children}</div>;
 }
 
 function SidebarBody({ scroll = true, children }: { scroll?: boolean } & Children) {
