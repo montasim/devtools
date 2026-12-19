@@ -63,6 +63,11 @@ export const problemOf = (error: unknown) =>
 
 const PLAIN_INPUTS = new Set(['none', 'text', 'json']);
 
+const LARGE_INPUT = 50_000;
+const LARGE_PAUSE_MS = 400;
+
+const isLarge = (input: unknown) => typeof input === 'string' && input.length > LARGE_INPUT;
+
 export function fingerprintOf(value: unknown) {
     const text = JSON.stringify(value) ?? '';
     let a = 0xdeadbeef;
@@ -85,7 +90,9 @@ const holdsSecret = (values: Record<string, unknown>) =>
 function runOnPage(tool: AnyTool, input: unknown, options: Record<string, unknown>) {
     try {
         const result = tool.run(input, options, idleContext());
-        return result instanceof Promise ? undefined : { result };
+        if (!(result instanceof Promise)) return { result };
+        result.catch(() => undefined);
+        return undefined;
     } catch (error) {
         return { error: problemOf(error) };
     }
@@ -137,7 +144,9 @@ export function useToolRun(
     );
     const onPage = useMemo(
         () =>
-            !skip && !hit && tool.runsIn === 'page' ? runOnPage(tool, input, options) : undefined,
+            !skip && !hit && tool.runsIn === 'page' && !isLarge(input)
+                ? runOnPage(tool, input, options)
+                : undefined,
         [skip, hit, tool, input, options],
     );
     const [settled, setSettled] = useState<Settled>({ key: '', done: false });
@@ -164,7 +173,16 @@ export function useToolRun(
             tool.models && askBeforeDownload()
                 ? Promise.resolve(tool.models(options)).then(missingModels)
                 : Promise.resolve([])
-        ).then((missing) => (missing.length ? consentFor(missing, tool) : start()));
+        ).then((missing) =>
+            missing.length
+                ? consentFor(missing, tool)
+                : isLarge(input)
+                  ? new Promise((done) => {
+                        const timer = setTimeout(() => done(start()), LARGE_PAUSE_MS);
+                        controller.signal.addEventListener('abort', () => clearTimeout(timer));
+                    })
+                  : start(),
+        );
         work.then(
             (result) => {
                 if (controller.signal.aborted) return;

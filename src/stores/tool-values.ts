@@ -34,6 +34,7 @@ const isPlain = (value: unknown): boolean =>
         Object.values(value as object).every(isPlain));
 
 export const sizeOf = (result: unknown) => {
+    if (typeof result === 'string') return result.length + 2;
     if (!isPlain(result)) return Infinity;
     try {
         return JSON.stringify(result).length;

@@ -2,6 +2,7 @@ import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-i
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
+    memo,
     useCallback,
     useEffect,
     useRef,
@@ -34,6 +35,78 @@ const lineVariants = cva('', {
     },
 });
 
+type LineLook = {
+    wrap?: boolean;
+    numbered: boolean;
+    tones?: LineTone[];
+    changeOf: Map<number, number>;
+    current?: number;
+};
+
+const CHUNK = 200;
+
+function CodeLine({ line, index, look }: { line: ReactNode; index: number; look: LineLook }) {
+    return (
+        <div
+            data-line={index + 1}
+            data-change={look.changeOf.get(index)}
+            className={cn(
+                lineVariants({ tone: look.tones?.[index] }),
+                look.wrap && look.numbered && 'pl-[2.2em] -indent-[2.2em]',
+                look.current !== undefined &&
+                    look.changeOf.get(index) === look.current &&
+                    CURRENT_CHANGE,
+            )}
+        >
+            {look.numbered ? (
+                <span
+                    data-copy="skip"
+                    className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-60 select-none"
+                >
+                    {index + 1}
+                </span>
+            ) : null}
+            {line}
+        </div>
+    );
+}
+
+const sameChunk = (
+    before: { lines: ReactNode[]; from: number; look: LineLook },
+    after: { lines: ReactNode[]; from: number; look: LineLook },
+) =>
+    before.from === after.from &&
+    before.look.wrap === after.look.wrap &&
+    before.look.numbered === after.look.numbered &&
+    before.look.current === after.look.current &&
+    !after.look.tones &&
+    !before.look.tones &&
+    after.look.changeOf.size === 0 &&
+    before.look.changeOf.size === 0 &&
+    before.lines.length === after.lines.length &&
+    before.lines.every((line, at) => line === after.lines[at]);
+
+const CodeChunk = memo(function CodeChunk({
+    lines,
+    from,
+    look,
+}: {
+    lines: ReactNode[];
+    from: number;
+    look: LineLook;
+}) {
+    return (
+        <div
+            className="[content-visibility:auto]"
+            style={{ containIntrinsicBlockSize: `auto ${lines.length * 1.75}em` }}
+        >
+            {lines.map((line, at) => (
+                <CodeLine key={from + at} line={line} index={from + at} look={look} />
+            ))}
+        </div>
+    );
+}, sameChunk);
+
 function CodeBlock({
     lines,
     wrap,
@@ -51,7 +124,14 @@ function CodeBlock({
     starts?: number[];
     current?: number;
 }) {
-    const changeOf = new Map(starts?.map((line, change) => [line, change]));
+    const look: LineLook = {
+        wrap,
+        numbered,
+        tones,
+        current,
+        changeOf: new Map(starts?.map((line, change) => [line, change])),
+    };
+    const chunks = Array.from({ length: Math.ceil(lines.length / CHUNK) }, (_, at) => at * CHUNK);
     return (
         <div
             data-copy-source
@@ -61,28 +141,18 @@ function CodeBlock({
                 boxed && 'rounded-lg border border-border bg-muted px-2.5 py-2',
             )}
         >
-            {lines.map((line, index) => (
-                <div
-                    key={index}
-                    data-line={index + 1}
-                    data-change={changeOf.get(index)}
-                    className={cn(
-                        lineVariants({ tone: tones?.[index] }),
-                        wrap && numbered && 'pl-[2.2em] -indent-[2.2em]',
-                        current !== undefined && changeOf.get(index) === current && CURRENT_CHANGE,
-                    )}
-                >
-                    {numbered ? (
-                        <span
-                            data-copy="skip"
-                            className="inline-block w-[2.2em] indent-0 text-muted-foreground opacity-60 select-none"
-                        >
-                            {index + 1}
-                        </span>
-                    ) : null}
-                    {line}
-                </div>
-            ))}
+            {lines.length <= CHUNK
+                ? lines.map((line, index) => (
+                      <CodeLine key={index} line={line} index={index} look={look} />
+                  ))
+                : chunks.map((from) => (
+                      <CodeChunk
+                          key={from}
+                          lines={lines.slice(from, from + CHUNK)}
+                          from={from}
+                          look={look}
+                      />
+                  ))}
         </div>
     );
 }
