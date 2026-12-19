@@ -579,12 +579,16 @@ function StyleTile({
     text,
     index,
     art,
+    copy,
+    rest,
 }: {
     name: string;
     family: string;
     text: string;
     index: number;
     art?: boolean;
+    copy?: () => string;
+    rest?: string;
 }) {
     const [copied, setCopied] = useState(false);
     useEffect(() => {
@@ -598,7 +602,7 @@ function StyleTile({
             data-copy="keep"
             aria-label={`Copy ${name}`}
             onClick={() =>
-                navigator.clipboard.writeText(text).then(
+                navigator.clipboard.writeText(copy ? copy() : text).then(
                     () => setCopied(true),
                     () => setCopied(false),
                 )
@@ -635,6 +639,7 @@ function StyleTile({
             >
                 {text}
             </span>
+            {rest ? <span className="text-xs text-muted-foreground">{rest}</span> : null}
         </button>
     );
 }
@@ -751,7 +756,15 @@ function nearbyText(button: HTMLElement) {
     return '';
 }
 
-function CopyButton({ label = 'Copy', text }: { label?: string; text?: string }) {
+function CopyButton({
+    label = 'Copy',
+    text,
+    get,
+}: {
+    label?: string;
+    text?: string;
+    get?: () => string;
+}) {
     const [note, setNote] = useState('');
     useEffect(() => {
         if (!note) return;
@@ -764,7 +777,7 @@ function CopyButton({ label = 'Copy', text }: { label?: string; text?: string })
             size="sm"
             aria-live="polite"
             onClick={(event) => {
-                const value = (text ?? nearbyText(event.currentTarget)).trim();
+                const value = (get?.() ?? text ?? nearbyText(event.currentTarget)).trim();
                 if (!value) return setNote('Nothing to copy');
                 navigator.clipboard.writeText(value).then(
                     () => setNote('Copied'),

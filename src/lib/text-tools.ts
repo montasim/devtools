@@ -394,6 +394,24 @@ export function tokenEstimate(lines: string[]) {
     return pieces.reduce((sum, piece) => sum + Math.max(1, Math.ceil(piece.length / 4)), 0);
 }
 
+const PREVIEW_LINES = 40;
+const PREVIEW_CHARS = 4000;
+
+export function clipForPreview(text: string) {
+    const lines = text.split('\n');
+    let kept = lines.slice(0, PREVIEW_LINES);
+    while (kept.length > 1 && kept.join('\n').length > PREVIEW_CHARS) kept = kept.slice(0, -1);
+    const clipped = kept.join('\n').slice(0, PREVIEW_CHARS);
+    const hidden = lines.length - kept.length;
+    const rest =
+        clipped.length === text.length
+            ? ''
+            : hidden > 0
+              ? `Showing the first ${countOf(kept.length, 'line')} · Copy takes all ${lines.length.toLocaleString('en')}`
+              : 'Showing the start · Copy takes all of it';
+    return { text: clipped, rest };
+}
+
 console.assert(changeCase('user profile ID', 'camel') === 'userProfileId', 'camel case');
 console.assert(changeCase('the end of it', 'title') === 'The End of It', 'title keeps small words');
 console.assert(
@@ -466,3 +484,10 @@ console.assert(
 );
 console.assert(textStats(['One two.', '', 'Three']).paragraphs === 2, 'paragraphs');
 console.assert(duration(90) === '1 min 30 s', 'duration');
+console.assert(
+    clipForPreview('a\nb').rest === '' &&
+        clipForPreview(Array.from({ length: 100 }, () => 'x').join('\n')).rest ===
+            'Showing the first 40 lines · Copy takes all 100' &&
+        clipForPreview('y'.repeat(5000)).text.length === 4000,
+    'large inputs preview their start',
+);

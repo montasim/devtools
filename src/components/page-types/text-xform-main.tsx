@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { TextXformOutput, TextXformTool } from '@/components/page-types/text-xform-tools';
 import {
@@ -20,7 +20,7 @@ import { ResultEmpty } from '@/components/ui/result-empty';
 import { TextSource } from '@/components/ui/text-source';
 import { useTextXform } from '@/hooks/use-text-xform';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
-import { foundStyles } from '@/lib/text-tools';
+import { clipForPreview, foundStyles } from '@/lib/text-tools';
 
 export function TextXformMain({
     size,
@@ -44,7 +44,13 @@ export function TextXformMain({
     const shown = useTextXform(tool, fallback);
     const [side, setSide] = useState(editor ? 'input' : 'result');
     const typed = editor?.value.trim() ? editor.value : '';
-    const cards = typed && tool?.cards ? tool.cards(typed, group) : [];
+    const makeCards = tool?.cards;
+    const preview = useMemo(() => clipForPreview(typed), [typed]);
+    const cards = useMemo(
+        () => (preview.text && makeCards ? makeCards(preview.text, group) : []),
+        [preview.text, makeCards, group],
+    );
+    const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
     const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
     const empty = editor && !typed;
     const resultView = empty ? (
@@ -54,7 +60,14 @@ export function TextXformMain({
     ) : tool?.cards ? (
         <StyleGrid art={tool.art}>
             {cards.map((card, index) => (
-                <StyleTile key={`${index}-${card.name}`} index={index} art={tool.art} {...card} />
+                <StyleTile
+                    key={`${index}-${card.name}`}
+                    index={index}
+                    art={tool.art}
+                    {...card}
+                    copy={preview.rest ? () => fullCards()[index]?.text ?? card.text : undefined}
+                    rest={preview.rest || undefined}
+                />
             ))}
         </StyleGrid>
     ) : skeleton ? (
@@ -75,7 +88,14 @@ export function TextXformMain({
         </CodeSurface>
     );
     const copy = tool?.cards ? (
-        <CopyButton label="Copy all" text={cards.map((card) => card.text).join('\n\n')} />
+        <CopyButton
+            label="Copy all"
+            get={() =>
+                fullCards()
+                    .map((card) => card.text)
+                    .join('\n\n')
+            }
+        />
     ) : (
         <CopyButton />
     );
