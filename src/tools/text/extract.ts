@@ -12,14 +12,18 @@ const extractor = (
     kind: keyof typeof EXTRACTORS,
     one: string,
     description: string,
-    examples: { input: string; result: string }[],
+    examples: { input: string; options?: { unique?: boolean }; result: string }[],
 ) =>
     lineTool({
         id,
         description,
         api: ['text', id === 'extract-phone-numbers' ? 'extract-phones' : id],
-        lines: (lines) => extract(lines.join('\n'), kind),
-        summary: (result) => countOf(result.length, one),
+        options: z.object({
+            unique: z.boolean().default(false).describe(`List each ${one} once, keeping the first`),
+        }),
+        lines: (lines, options) => extract(lines.join('\n'), kind, options.unique),
+        summary: (result, options) =>
+            `${countOf(result.length, one)}${options.unique ? ' · each once' : ''}`,
         none: [`No ${one}s found`, `The text has no ${one}s. Paste text that contains some.`],
         examples,
     });
@@ -29,7 +33,14 @@ export const extractUrls = extractor(
     'urls',
     'URL',
     'List every web address in the text (http, https or www), one per line, without trailing punctuation.',
-    [{ input: NOTE, result: 'https://northwind.io/docs' }],
+    [
+        { input: NOTE, result: 'https://northwind.io/docs' },
+        {
+            input: 'See https://a.io, then https://a.io again.',
+            options: { unique: true },
+            result: 'https://a.io',
+        },
+    ],
 );
 
 export const extractEmails = extractor(
@@ -107,9 +118,22 @@ export const duplicateWordFinder = lineTool({
     id: 'duplicate-word-finder',
     api: ['text', 'duplicate-words'],
     description:
-        'Find words used more than once, how often, and where each first appears; words typed twice in a row come first.',
-    lines: (lines) => {
-        const words = repeatedWords(lines.join('\n'));
+        'Find words used more than once, how often, and where each first appears; words typed twice in a row come first. HTML tags are skipped; common words and short words can be left out.',
+    options: z.object({
+        ignoreCommon: z
+            .boolean()
+            .default(false)
+            .describe('Leave out common words such as the, and, of'),
+        shortest: z
+            .number()
+            .int()
+            .min(1)
+            .max(30)
+            .default(1)
+            .describe('Only list words with at least this many letters'),
+    }),
+    lines: (lines, options) => {
+        const words = repeatedWords(lines.join('\n'), options.ignoreCommon, options.shortest);
         const width = Math.max(0, ...words.map((entry) => entry.word.length)) + 3;
         return words.map(
             (entry) =>
@@ -122,6 +146,11 @@ export const duplicateWordFinder = lineTool({
         {
             input: 'It was the the best of of times.',
             result: 'the   ×2  at word 3 · 1 time in a row\nof    ×2  at word 6 · 1 time in a row',
+        },
+        {
+            input: 'The report and the summary: the report is long.',
+            options: { ignoreCommon: true, shortest: 4 },
+            result: 'report   ×2  at word 2',
         },
     ],
 });

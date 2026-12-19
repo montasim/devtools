@@ -5,9 +5,11 @@ import {
     CLEAN_STEPS,
     cleanLines,
     showWhitespace,
+    removeInvisible,
     singleSpaces,
     straightQuotes,
     stripTags,
+    uniqueLines,
     whitespaceCounts,
 } from '@/lib/text-lines';
 import { countOf, shuffleLines, sortLines } from '@/lib/text-tools';
@@ -20,7 +22,7 @@ export const textCleaner = lineTool({
     id: 'text-cleaner',
     api: ['text', 'clean'],
     description:
-        'Tidy text with the steps you choose, always run in this order: trim each line, single spaces, drop empty lines, drop duplicates, drop line numbers, strip HTML tags, straight quotes, sort A → Z.',
+        'Tidy text with the steps you choose, always run in this order: strip HTML tags, straight quotes, drop line numbers, remove web addresses, remove email addresses, single spaces, trim each line, drop empty lines, drop duplicates (exact, then any case), sort A → Z, sort Z → A, sort by length, reverse order.',
     options: z.object({
         steps: z
             .array(z.enum(CLEAN_STEP_IDS))
@@ -43,10 +45,20 @@ export const textCleaner = lineTool({
 export const removeDuplicateLines = lineTool({
     id: 'remove-duplicate-lines',
     api: ['text', 'duplicate-lines'],
-    description: 'Keep the first copy of every line and remove the repeats, keeping the order.',
-    lines: (lines) => [...new Set(lines)],
+    description:
+        'Keep the first copy of every line and remove the repeats, keeping the order. Ignore case treats lines that differ only in capitals as repeats.',
+    options: z.object({
+        ignoreCase: z
+            .boolean()
+            .default(false)
+            .describe('Treat lines that differ only in capitals as the same'),
+    }),
+    lines: (lines, options) => uniqueLines(lines, options.ignoreCase),
     summary: (result, _, input) => `${countOf(input.length - result.length, 'duplicate')} removed`,
-    examples: [{ input: 'red\ngreen\nred\nblue\ngreen', result: 'red\ngreen\nblue' }],
+    examples: [
+        { input: 'red\ngreen\nred\nblue\ngreen', result: 'red\ngreen\nblue' },
+        { input: 'Red\nred\nRED\nblue', options: { ignoreCase: true }, result: 'Red\nblue' },
+    ],
 });
 
 export const sortLinesTool = lineTool({
@@ -144,13 +156,53 @@ export const removeExtraSpaces = lineTool({
     examples: [{ input: 'too    many   spaces\nhere  too', result: 'too many spaces\nhere too' }],
 });
 
+const NUMBERED = /^\s*(?:\d+[.):|](?=\s|$)|\[\d+\]|\(\d+\)|\d+\t)[ \t]?/;
+
 export const lineNumbers = lineTool({
     id: 'line-numbers',
     api: ['text', 'add-line-numbers'],
-    description: 'Put the line number and a dot in front of every line.',
-    lines: (lines) => lines.map((line, index) => `${index + 1}. ${line}`),
-    summary: (result) => `${countOf(result.length, 'line')} numbered`,
-    examples: [{ input: 'alpha\nbeta\ngamma', result: '1. alpha\n2. beta\n3. gamma' }],
+    description:
+        'Put a number in front of every line, starting where you choose and followed by the separator you type, or take numbers like “1.”, “2)”, “[3]” off the start of lines.',
+    options: z.object({
+        mode: z.enum(['add', 'remove']).default('add').describe('Add numbers or remove them'),
+        start: z.number().int().min(0).max(1e9).default(1).describe('The first number'),
+        separator: z.string().max(10).default('. ').describe('What goes after each number'),
+        align: z.boolean().default(false).describe('Pad the numbers so the text lines up'),
+        skipEmpty: z
+            .boolean()
+            .default(false)
+            .describe('Leave empty lines without a number and do not count them'),
+    }),
+    lines: (lines, options) => {
+        if (options.mode === 'remove') return lines.map((line) => line.replace(NUMBERED, ''));
+        const counted = options.skipEmpty
+            ? lines.filter((line) => line.trim()).length
+            : lines.length;
+        const width = String(options.start + Math.max(0, counted - 1)).length;
+        let next = options.start;
+        return lines.map((line) => {
+            if (options.skipEmpty && !line.trim()) return line;
+            const number = String(next++);
+            return `${options.align ? number.padStart(width) : number}${options.separator}${line}`;
+        });
+    },
+    summary: (result, options, input) =>
+        options.mode === 'remove'
+            ? `${countOf(changed(input, result), 'number')} removed`
+            : `${countOf(options.skipEmpty ? input.filter((line) => line.trim()).length : input.length, 'line')} numbered`,
+    examples: [
+        { input: 'alpha\nbeta\ngamma', result: '1. alpha\n2. beta\n3. gamma' },
+        {
+            input: 'a\n\nb\nc',
+            options: { start: 9, separator: ') ', align: true, skipEmpty: true },
+            result: ' 9) a\n\n10) b\n11) c',
+        },
+        {
+            input: '1. alpha\n2) beta\n[3] gamma\n3.5 apples',
+            options: { mode: 'remove' },
+            result: 'alpha\nbeta\ngamma\n3.5 apples',
+        },
+    ],
 });
 
 export const stripHtmlTags = lineTool({
@@ -187,11 +239,25 @@ export const whitespaceVisualizer = lineTool({
     id: 'whitespace-visualizer',
     api: ['text', 'whitespace'],
     description:
-        'Show hidden characters: · for a space, → for a tab, ⍽ for a no-break space, ¶ at each line break, and names for zero-width characters.',
-    lines: (lines) =>
-        lines.map((line, index) => `${showWhitespace(line)}${index < lines.length - 1 ? '¶' : ''}`),
-    summary: (_, __, input) => {
+        'Show hidden characters: · for a space, → for a tab, ⍽ for a no-break space, ¶ at each line break, and names for zero-width characters. Or remove the invisible ones and get clean text back.',
+    options: z.object({
+        clean: z
+            .boolean()
+            .default(false)
+            .describe(
+                'Return the text with zero-width characters removed and no-break spaces made plain',
+            ),
+    }),
+    lines: (lines, options) =>
+        options.clean
+            ? lines.map(removeInvisible)
+            : lines.map(
+                  (line, index) => `${showWhitespace(line)}${index < lines.length - 1 ? '¶' : ''}`,
+              ),
+    summary: (_, options, input) => {
         const found = whitespaceCounts(input);
+        if (options.clean)
+            return `${countOf(found.invisible + found.noBreak, 'character')} cleaned`;
         return [
             countOf(found.tabs, 'tab'),
             countOf(found.noBreak, 'no-break space'),

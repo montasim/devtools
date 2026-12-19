@@ -148,6 +148,7 @@ function TextSource({
     onPaste,
     bare,
     compact,
+    extra,
 }: {
     title?: string;
     label?: string;
@@ -160,6 +161,7 @@ function TextSource({
     onPaste?: () => void;
     bare?: boolean;
     compact?: boolean;
+    extra?: ReactNode;
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const depth = useRef(0);
@@ -305,6 +307,7 @@ function TextSource({
             title={title}
             actions={
                 <>
+                    {extra}
                     <Button variant="ghost" size="sm" aria-pressed={pasted} onClick={paste}>
                         <HugeiconsIcon icon={ClipboardIcon} />
                         Paste

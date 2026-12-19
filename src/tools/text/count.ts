@@ -128,11 +128,25 @@ export const paragraphCounter = lineTool({
 export const lineCounter = lineTool({
     id: 'line-counter',
     api: ['text', 'line-count'],
-    description: 'Count lines, and how many of them are not empty.',
+    description: 'Count lines, how many of them are not empty, and which line is the longest.',
     lines: (lines) => {
         const stats = textStats(lines);
-        return [countOf(stats.lines, 'line'), `${stats.filled} not empty`];
+        const longest = lines.reduce(
+            (best, line, index) =>
+                [...line].length > best.size ? { size: [...line].length, index } : best,
+            { size: 0, index: 0 },
+        );
+        return [
+            countOf(stats.lines, 'line'),
+            `${stats.filled} not empty`,
+            `Longest: line ${longest.index + 1}, ${countOf(longest.size, 'character')}`,
+        ];
     },
     summary: (_, __, input) => countOf(textStats(input).words, 'word'),
-    examples: [{ input: 'alpha\n\nbeta\ngamma', result: '4 lines\n3 not empty' }],
+    examples: [
+        {
+            input: 'alpha\n\nbeta\ngamma',
+            result: '4 lines\n3 not empty\nLongest: line 1, 5 characters',
+        },
+    ],
 });

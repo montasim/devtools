@@ -11,6 +11,25 @@ export type DiffIgnoring = { ignoreSpace?: boolean; ignoreCase?: boolean };
 
 export const DIFF_LIMIT = 4_000_000;
 
+const sortKeys = (value: unknown): unknown =>
+    Array.isArray(value)
+        ? value.map(sortKeys)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(
+                Object.keys(value)
+                    .sort()
+                    .map((key) => [key, sortKeys((value as Record<string, unknown>)[key])]),
+            )
+          : value;
+
+export function canonicalJson(text: string) {
+    try {
+        return JSON.stringify(sortKeys(JSON.parse(text)), null, 2);
+    } catch {
+        return undefined;
+    }
+}
+
 export const lineKey =
     ({ ignoreSpace = false, ignoreCase = false }: DiffIgnoring) =>
     (line: string) => {
@@ -155,4 +174,9 @@ console.assert(
         'b',
     ])?.identical === true,
     'ignoring space and case',
+);
+console.assert(
+    canonicalJson('{"b":1,"a":{"d":2,"c":[3]}}') ===
+        canonicalJson('{ "a": {"c":[3],"d":2}, "b":1 }') && canonicalJson('{bad') === undefined,
+    'JSON compares by meaning, not key order or spacing',
 );

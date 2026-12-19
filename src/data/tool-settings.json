@@ -4708,7 +4708,59 @@
     },
     "text-to-pdf": {
         "n": "Text to PDF",
-        "f": [],
+        "f": [
+            {
+                "key": "paper",
+                "l": "Paper",
+                "k": "choice",
+                "i": "A4",
+                "c": [
+                    "A4",
+                    "Letter"
+                ]
+            },
+            {
+                "key": "font",
+                "l": "Font",
+                "k": "choice",
+                "i": "sans",
+                "c": [
+                    "sans",
+                    "serif",
+                    "mono"
+                ]
+            },
+            {
+                "key": "fontSize",
+                "l": "Font size",
+                "k": "number",
+                "i": 11,
+                "min": 8,
+                "max": 24,
+                "u": "pt"
+            },
+            {
+                "key": "margin",
+                "l": "Margins",
+                "k": "number",
+                "i": 20,
+                "min": 5,
+                "max": 50,
+                "u": "mm"
+            },
+            {
+                "key": "pageNumbers",
+                "l": "Page numbers",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "title",
+                "l": "Title",
+                "k": "text",
+                "i": ""
+            }
+        ],
         "out": [
             "PDF file document.pdf (direct, when the text is supported by the embedded font)",
             "Print / Save as PDF (browser print dialog)"
@@ -4716,7 +4768,59 @@
     },
     "markdown-to-pdf": {
         "n": "Markdown to PDF",
-        "f": [],
+        "f": [
+            {
+                "key": "paper",
+                "l": "Paper",
+                "k": "choice",
+                "i": "A4",
+                "c": [
+                    "A4",
+                    "Letter"
+                ]
+            },
+            {
+                "key": "font",
+                "l": "Font",
+                "k": "choice",
+                "i": "sans",
+                "c": [
+                    "sans",
+                    "serif",
+                    "mono"
+                ]
+            },
+            {
+                "key": "fontSize",
+                "l": "Font size",
+                "k": "number",
+                "i": 11,
+                "min": 8,
+                "max": 24,
+                "u": "pt"
+            },
+            {
+                "key": "margin",
+                "l": "Margins",
+                "k": "number",
+                "i": 20,
+                "min": 5,
+                "max": 50,
+                "u": "mm"
+            },
+            {
+                "key": "pageNumbers",
+                "l": "Page numbers",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "title",
+                "l": "Title",
+                "k": "text",
+                "i": ""
+            }
+        ],
         "out": [
             "Print / Save as PDF (browser print dialog, document.pdf)"
         ]
@@ -6684,6 +6788,18 @@
                 "k": "text"
             },
             {
+                "key": "matchCase",
+                "l": "Match case",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "wholeWords",
+                "l": "Whole words",
+                "k": "switch",
+                "i": false
+            },
+            {
                 "key": "literal",
                 "l": "Literal",
                 "k": "switch",
@@ -6736,15 +6852,16 @@
                 "i": false
             },
             {
-                "key": "ignore-spacing",
-                "l": "Ignore spacing",
-                "k": "switch"
-            },
-            {
                 "key": "wrap-lines",
                 "l": "Wrap lines",
                 "k": "switch",
                 "view": 1
+            },
+            {
+                "key": "json",
+                "l": "Compare as JSON",
+                "k": "switch",
+                "i": false
             }
         ]
     },
@@ -8502,11 +8619,50 @@
     },
     "slug-generator": {
         "n": "Slug Generator",
-        "f": []
+        "f": [
+            {
+                "key": "separator",
+                "l": "Separator",
+                "k": "choice",
+                "i": "-",
+                "c": [
+                    "-",
+                    "_",
+                    "."
+                ]
+            },
+            {
+                "key": "maxLength",
+                "l": "Max length",
+                "k": "number",
+                "i": 0,
+                "min": 0,
+                "max": 500
+            },
+            {
+                "key": "lowercase",
+                "l": "Lower case",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "stopWords",
+                "l": "Drop small words",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "whitespace-visualizer": {
         "n": "Whitespace Visualizer",
-        "f": []
+        "f": [
+            {
+                "key": "clean",
+                "l": "Remove invisible characters",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "constant-case": {
         "n": "CONSTANT_CASE",
@@ -9658,7 +9814,26 @@
     },
     "markdown-editor": {
         "n": "Markdown Editor",
-        "f": []
+        "f": [
+            {
+                "key": "remoteImages",
+                "l": "Load remote images",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "panes",
+                "l": "Panes",
+                "k": "choice",
+                "i": "split",
+                "c": [
+                    "editor",
+                    "split",
+                    "preview"
+                ],
+                "view": 1
+            }
+        ]
     },
     "text-cleaner": {
         "n": "Text Cleaner",
@@ -9676,7 +9851,13 @@
                     "numbers",
                     "tags",
                     "quotes",
-                    "sort"
+                    "urls",
+                    "emails",
+                    "duplicates-any-case",
+                    "sort",
+                    "sort-desc",
+                    "sort-length",
+                    "reverse"
                 ]
             }
         ]
@@ -9892,7 +10073,14 @@
     },
     "remove-duplicate-lines": {
         "n": "Remove Duplicate Lines",
-        "f": []
+        "f": [
+            {
+                "key": "ignoreCase",
+                "l": "Ignore case",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "sort-lines": {
         "n": "Sort Lines",
@@ -9926,19 +10114,47 @@
     },
     "extract-urls": {
         "n": "Extract URLs",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "extract-emails": {
         "n": "Extract Emails",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "extract-hashtags": {
         "n": "Extract Hashtags",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "extract-mentions": {
         "n": "Extract Mentions",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "case-converter": {
         "n": "Case Converter",
@@ -9947,8 +10163,9 @@
                 "key": "case",
                 "l": "Case",
                 "k": "choice",
-                "i": "title",
+                "i": "all",
                 "c": [
+                    "all",
                     "upper",
                     "lower",
                     "title",
@@ -9958,10 +10175,12 @@
                     "snake",
                     "constant",
                     "kebab",
+                    "train",
                     "dot",
                     "path",
                     "slug",
-                    "inverse"
+                    "inverse",
+                    "alternating"
                 ]
             }
         ]
@@ -10018,7 +10237,48 @@
     },
     "line-numbers": {
         "n": "Line Numbers",
-        "f": []
+        "f": [
+            {
+                "key": "mode",
+                "l": "Mode",
+                "k": "choice",
+                "i": "add",
+                "c": [
+                    "add",
+                    "remove"
+                ]
+            },
+            {
+                "key": "start",
+                "l": "Start at",
+                "k": "number",
+                "i": 1,
+                "min": 0,
+                "max": 1000000000,
+                "when": "Mode = add"
+            },
+            {
+                "key": "separator",
+                "l": "Separator",
+                "k": "text",
+                "i": ". ",
+                "when": "Mode = add"
+            },
+            {
+                "key": "align",
+                "l": "Align numbers",
+                "k": "switch",
+                "i": false,
+                "when": "Mode = add"
+            },
+            {
+                "key": "skipEmpty",
+                "l": "Skip empty lines",
+                "k": "switch",
+                "i": false,
+                "when": "Mode = add"
+            }
+        ]
     },
     "markdown-to-html": {
         "n": "Markdown to HTML",
@@ -10030,7 +10290,22 @@
     },
     "markdown-toc-generator": {
         "n": "Markdown TOC Generator",
-        "f": []
+        "f": [
+            {
+                "key": "deepest",
+                "l": "Deepest level",
+                "k": "number",
+                "i": 6,
+                "min": 1,
+                "max": 6
+            },
+            {
+                "key": "numbered",
+                "l": "Numbered",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "markdown-link-extractor": {
         "n": "Markdown Link Extractor",
@@ -10042,7 +10317,22 @@
     },
     "duplicate-word-finder": {
         "n": "Duplicate Word Finder",
-        "f": []
+        "f": [
+            {
+                "key": "ignoreCommon",
+                "l": "Ignore common words",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "shortest",
+                "l": "Shortest word",
+                "k": "number",
+                "i": 1,
+                "min": 1,
+                "max": 30
+            }
+        ]
     },
     "repeated-phrase-finder": {
         "n": "Repeated Phrase Finder",
@@ -10088,11 +10378,25 @@
     },
     "extract-numbers": {
         "n": "Extract Numbers",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "extract-phone-numbers": {
         "n": "Extract Phone Numbers",
-        "f": []
+        "f": [
+            {
+                "key": "unique",
+                "l": "Unique only",
+                "k": "switch",
+                "i": false
+            }
+        ]
     },
     "sentence-counter": {
         "n": "Sentence Counter",
@@ -10164,12 +10468,61 @@
                 "i": "mask",
                 "c": [
                     "mask",
-                    "placeholder"
+                    "placeholder",
+                    "last-4"
                 ]
             },
             {
-                "key": "personalData",
-                "l": "Personal data",
+                "key": "emails",
+                "l": "Emails",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "phones",
+                "l": "Phone numbers",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "cards",
+                "l": "Card numbers",
+                "k": "switch",
+                "i": true
+            },
+            {
+                "key": "ibans",
+                "l": "IBANs",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "ips",
+                "l": "IP addresses",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "urls",
+                "l": "URLs",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "ssns",
+                "l": "US SSNs",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "dates",
+                "l": "Dates",
+                "k": "switch",
+                "i": false
+            },
+            {
+                "key": "fullNames",
+                "l": "Full names",
                 "k": "switch",
                 "i": false
             },
@@ -10200,6 +10553,12 @@
                 "key": "password",
                 "l": "Password",
                 "k": "password"
+            },
+            {
+                "key": "confirm",
+                "l": "Confirm password",
+                "k": "password",
+                "when": "Password = set"
             }
         ]
     },

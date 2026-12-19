@@ -1,3 +1,5 @@
+import { STOP_WORDS } from '@/lib/meaning';
+
 export const CLEAN_STEPS = {
     'trim-lines': 'Trim each line',
     spaces: 'Single spaces',
@@ -6,7 +8,13 @@ export const CLEAN_STEPS = {
     numbers: 'Drop line numbers',
     tags: 'Strip HTML tags',
     quotes: 'Straight quotes',
+    urls: 'Remove web addresses',
+    emails: 'Remove email addresses',
+    'duplicates-any-case': 'Drop duplicates, any case',
     sort: 'Sort A → Z',
+    'sort-desc': 'Sort Z → A',
+    'sort-length': 'Sort by length',
+    reverse: 'Reverse order',
 } as const;
 
 export type CleanStep = keyof typeof CLEAN_STEPS;
@@ -19,7 +27,13 @@ export const CLEAN_STEP_HINTS: Record<CleanStep, string> = {
     numbers: 'Remove “1.”, “2)” or “[3]” at the start of lines',
     tags: 'Remove HTML tags like <b> and <p>',
     quotes: 'Turn curly quotes and … into plain ones',
+    urls: 'Delete http, https and www links from the lines',
+    emails: 'Delete email addresses from the lines',
+    'duplicates-any-case': 'Keep the first copy of lines that differ only in capitals',
     sort: 'Put the lines in order, numbers counted as numbers',
+    'sort-desc': 'Put the lines in reverse order, Z first',
+    'sort-length': 'Put the shortest lines first',
+    reverse: 'Turn the order upside down, last line first',
 };
 
 export const CLEAN_STEP_IDS = Object.keys(CLEAN_STEPS) as [CleanStep, ...CleanStep[]];
@@ -41,12 +55,32 @@ export function cleanLines(lines: string[], steps: readonly CleanStep[]) {
     if (on.has('tags')) result = result.map(stripTags);
     if (on.has('quotes')) result = result.map(straightQuotes);
     if (on.has('numbers')) result = result.map(dropLineNumber);
+    if (on.has('urls')) result = result.map((line) => removeAll(line, EXTRACTORS.urls.pattern));
+    if (on.has('emails')) result = result.map((line) => removeAll(line, EXTRACTORS.emails.pattern));
     if (on.has('spaces')) result = result.map(singleSpaces);
     if (on.has('trim-lines')) result = result.map((line) => line.trim());
     if (on.has('empty')) result = result.filter((line) => line.trim());
     if (on.has('duplicates')) result = [...new Set(result)];
+    if (on.has('duplicates-any-case')) result = uniqueLines(result, true);
     if (on.has('sort')) result = [...result].sort(NATURAL.compare);
+    if (on.has('sort-desc')) result = [...result].sort(NATURAL.compare).reverse();
+    if (on.has('sort-length'))
+        result = [...result].sort((a, b) => a.length - b.length || NATURAL.compare(a, b));
+    if (on.has('reverse')) result = [...result].reverse();
     return result;
+}
+
+const removeAll = (line: string, pattern: RegExp) =>
+    line.replace(new RegExp(`[ \\t]*(?:${pattern.source})`, pattern.flags), '');
+
+export function uniqueLines(lines: string[], ignoreCase: boolean) {
+    const seen = new Set<string>();
+    return lines.filter((line) => {
+        const key = ignoreCase ? line.toLowerCase() : line;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
 }
 
 const tidyUrl = (match: string) => {
@@ -76,14 +110,17 @@ export const EXTRACTORS = {
     },
     phones: {
         pattern:
-            /(?<![\w+])(?:\+?\d{1,3}[ .-])?(?:\(\d{2,4}\)|\d{2,4})[ .-]?\d{2,4}[ .-]?\d{3,5}(?!\w)/g,
+            /(?<![\w+])(?:\+?\d{1,3}[ .-])?(?:\(\d{2,4}\)|\d{2,4})(?:[ .-]?\d{2,4})?[ .-]?\d{3,5}(?!\w)/g,
         tidy: (match: string) => match,
+        keep: (match: string) => /^(?:\D*\d){7,15}\D*$/.test(match),
     },
 };
 
-export function extract(text: string, kind: keyof typeof EXTRACTORS) {
-    const { pattern, tidy } = EXTRACTORS[kind];
-    return [...text.matchAll(pattern)].map(([match]) => tidy(match));
+export function extract(text: string, kind: keyof typeof EXTRACTORS, unique = false) {
+    const extractor = EXTRACTORS[kind];
+    const found = [...text.matchAll(extractor.pattern)].map(([match]) => extractor.tidy(match));
+    const kept = 'keep' in extractor ? found.filter(extractor.keep) : found;
+    return unique ? uniqueLines(kept, kind !== 'numbers' && kind !== 'phones') : kept;
 }
 
 const MARKS: Record<string, string> = {
@@ -99,6 +136,9 @@ const MARKS: Record<string, string> = {
 
 export const showWhitespace = (line: string) =>
     `${line.replace(/[ \t\r\u00a0\u200b-\u200d\ufeff]/g, (char) => MARKS[char] ?? char)}`;
+
+export const removeInvisible = (line: string) =>
+    line.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/\u00a0/g, ' ');
 
 export function whitespaceCounts(lines: string[]) {
     const text = lines.join('\n');
@@ -121,8 +161,8 @@ export function markdownLinks(text: string) {
     );
 }
 
-export function repeatedWords(text: string) {
-    const words = text.match(/[\p{L}\p{M}\p{N}'’-]+/gu) ?? [];
+export function repeatedWords(text: string, ignoreCommon = false, shortest = 1) {
+    const words = text.replace(/<[^>]*>/g, ' ').match(/[\p{L}\p{M}\p{N}'’-]+/gu) ?? [];
     const found = new Map<string, { word: string; uses: number; next: number; first: number }>();
     words.forEach((word, index) => {
         const key = word.toLowerCase();
@@ -132,7 +172,12 @@ export function repeatedWords(text: string) {
         found.set(key, entry);
     });
     return [...found.values()]
-        .filter((entry) => entry.uses > 1)
+        .filter(
+            (entry) =>
+                entry.uses > 1 &&
+                [...entry.word].length >= shortest &&
+                !(ignoreCommon && STOP_WORDS.has(entry.word)),
+        )
         .sort((a, b) => b.next - a.next || b.uses - a.uses || a.first - b.first);
 }
 
@@ -144,6 +189,14 @@ console.assert(
     'clean runs every step in its fixed order',
 );
 console.assert(
+    cleanLines(
+        ['Mail ann@x.io or see https://x.io today', 'Apple', 'apple', 'kiwi'],
+        ['emails', 'urls', 'duplicates-any-case', 'sort-length', 'reverse'],
+    ).join('|') === 'Mail or see today|Apple|kiwi',
+    'new clean steps: addresses removed, duplicates in any case, longest first',
+);
+console.assert(cleanLines(['b', 'a', 'c'], ['sort-desc']).join() === 'c,b,a', 'sort Z to A');
+console.assert(
     extract('Go to https://example.com/a_(b)). or www.x.io,', 'urls').join() ===
         'https://example.com/a_(b),www.x.io',
     'urls drop trailing punctuation and an unmatched bracket',
@@ -154,11 +207,23 @@ console.assert(
 );
 console.assert(extract('a@b.io and @sam', 'mentions').join() === '@sam', 'mentions skip emails');
 console.assert(
+    extract('#Go #go #stop', 'hashtags', true).join() === '#Go,#stop',
+    'unique keeps the first of each, any case',
+);
+console.assert(
     extract('Call +44 20 7946 0958 or +1 (415) 555-2671.', 'phones').join() ===
         '+44 20 7946 0958,+1 (415) 555-2671',
     'phones',
 );
+console.assert(
+    extract('paid 42 dollars, call +1 555 0100.', 'phones').join() === '+1 555 0100',
+    'a short local number with a country code is a phone number',
+);
 console.assert(showWhitespace('a\tb ') === 'a→b·', 'whitespace marks');
+console.assert(
+    removeInvisible('a\u200bb\u00a0c\ufeff') === 'ab c',
+    'zero-width characters go, no-break spaces become spaces',
+);
 console.assert(
     markdownLinks('[a](https://x.io) ![p](/i.png "t")')
         .map((link) => `${link.label}|${link.url}|${link.image}|${link.relative}`)
@@ -170,4 +235,14 @@ console.assert(
         .map((entry) => `${entry.word}${entry.uses}${entry.next}`)
         .join() === 'the21,of21',
     'repeated words',
+);
+console.assert(
+    repeatedWords('<b>bold</b> and <b>more</b>').length === 0,
+    'HTML tags are not words',
+);
+console.assert(
+    repeatedWords('the cat and the cat and a dog dog', true, 3)
+        .map((entry) => entry.word)
+        .join() === 'dog,cat',
+    'common and short words can be left out',
 );

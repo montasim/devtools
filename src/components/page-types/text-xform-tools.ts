@@ -3,6 +3,7 @@ import type { WorkPlan } from '@/hooks/use-work-progress';
 import { groupByMeaning, keyPhrases, similarLines } from '@/lib/text-meaning';
 import { textAnalysis } from '@/lib/text-analysis';
 import {
+    allCases,
     CASE_NAMES,
     changeCase,
     countOf,
@@ -10,6 +11,8 @@ import {
     leetLevels,
     plainText,
     redact,
+    REDACT_KINDS,
+    type RedactKind,
     repeatedPhrases,
     shuffleLines,
     sortLines,
@@ -22,6 +25,8 @@ import type { HistorySeed } from '@/lib/tool-history';
 import { SAMPLE_SENTENCES, translateSample } from '@/lib/translate-sample';
 
 type Setting = (key: string) => ToolValue | undefined;
+
+const TEXT_CASES = new Set(['upper', 'lower', 'title', 'sentence', 'inverse', 'alternating']);
 
 export type TextXformOutput = {
     input: string[];
@@ -42,6 +47,7 @@ export type TextXformTool = TextXformOutput & {
     narrow?: boolean;
     loads?: string;
     cards?: (text: string, group: string) => StyleCard[];
+    cardsWhen?: (setting: Setting) => boolean;
     art?: boolean;
     found?: boolean;
     guide?: { steps: string[]; tip?: string };
@@ -357,7 +363,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
                 'Open Add a cleaning step to see every step with what it does; type in its search box to find one quickly',
                 'Pick steps to add them, pick a ticked step again to remove it; the list stays open so you can pick several',
                 'Each step you add shows as a chip; click the × on a chip to remove it',
-                'Steps always run in the same order: strip HTML tags, straight quotes, drop line numbers, single spaces, trim, drop empty lines, drop duplicates, then sort',
+                'Steps always run in the same order: strip HTML tags, straight quotes, drop line numbers, remove links, remove emails, single spaces, trim, drop empty lines, drop duplicates (exact, then ignoring case), then sort A to Z, Z to A or by length, then reverse',
                 'Copy the result, or Download it in any format',
             ],
         },
@@ -507,9 +513,22 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         result: [],
         resultTitle: '',
         summary: '',
+        cards: (text) =>
+            allCases(text.split('\n')).map((found) => ({
+                name: found.name,
+                family: TEXT_CASES.has(found.kind) ? 'Text' : 'Code',
+                text: found.text,
+            })),
+        cardsWhen: (setting) => String(setting('case') ?? 'all') === 'all',
         run: (input, setting) => {
             const lines = input ?? CASES;
-            const kind = String(setting('case') ?? 'title');
+            const kind = String(setting('case') ?? 'all');
+            if (kind === 'all')
+                return {
+                    result: allCases(lines).map((found) => `${found.name}  ${found.text}`),
+                    resultTitle: 'Cases',
+                    summary: `${countOf(lines.length, 'line')} in every case`,
+                };
             return {
                 result: lines.map((line) => changeCase(line, kind)),
                 resultTitle: CASE_NAMES[kind] ?? kind,
@@ -640,9 +659,19 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         resultTitle: 'Lines',
         summary: '',
         run: (input) => {
-            const stats = textStats(input ?? LINES);
+            const lines = input ?? LINES;
+            const stats = textStats(lines);
+            const longest = lines.reduce(
+                (best, line, index) =>
+                    [...line].length > best.size ? { size: [...line].length, index } : best,
+                { size: 0, index: 0 },
+            );
             return {
-                result: [countOf(stats.lines, 'line'), `${stats.filled} not empty`],
+                result: [
+                    countOf(stats.lines, 'line'),
+                    `${stats.filled} not empty`,
+                    `Longest: line ${longest.index + 1}, ${countOf(longest.size, 'character')}`,
+                ],
                 summary: countOf(stats.words, 'word'),
             };
         },
@@ -717,10 +746,16 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
                 .split(/[\n,]/)
                 .map((name) => name.trim())
                 .filter((name) => name && name !== '[]');
-            const placeholder = setting('style') === 'placeholder';
+            const style = String(setting('style') ?? 'mask');
+            const placeholder = style === 'placeholder';
             const { result, found } = redact(input ?? PERSONAL, {
-                placeholder,
-                personal: setting('personalData') === true,
+                style: style === 'placeholder' || style === 'last-4' ? style : 'mask',
+                kinds: (Object.keys(REDACT_KINDS) as RedactKind[]).filter(
+                    (kind) =>
+                        setting(kind) === true ||
+                        (setting(kind) === undefined &&
+                            ['emails', 'phones', 'cards'].includes(kind)),
+                ),
                 names,
             });
             const total = [...found.values()].reduce((sum, count) => sum + count, 0);

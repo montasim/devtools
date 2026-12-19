@@ -31,6 +31,7 @@ import { BarDivider, BarSpacer, InspectorField, InspectorSection } from '@/compo
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { DOCUMENT_KINDS, saveDocument } from '@/lib/document-export';
+import type { PageLayout } from '@/lib/page-layout';
 import { markdownHeadings } from '@/lib/markdown';
 import { countsLabel } from '@/lib/text-counts';
 import { sourcePrompt } from '@/lib/text-import';
@@ -157,6 +158,10 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
     const typed = typeof values.text === 'string' ? values.text : '';
     const run = useToolRun(definition, typed, values);
     const output = run.status === 'ready' ? String(run.result) : '';
+    const pageLayout =
+        definition?.id === 'text-to-pdf' || definition?.id === 'markdown-to-pdf'
+            ? (run.options as PageLayout)
+            : undefined;
     const preview = Boolean(kind?.html);
     const outlined = !kind || (preview && kind.takes === 'Markdown');
     const headings = outlined && kind ? markdownHeadings(typed) : [];
@@ -183,11 +188,22 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                   resultTitle: preview ? 'Preview' : kind.result,
                   result: output ? { kind: preview ? 'html' : 'code', text: output } : undefined,
                   jump,
+                  layout: pageLayout,
+                  ...(definition.id === 'markdown-editor'
+                      ? {
+                            panes:
+                                values.panes === 'editor' || values.panes === 'preview'
+                                    ? values.panes
+                                    : 'split',
+                            remoteImages: values.remoteImages !== false,
+                            copyHtml: true,
+                        }
+                      : {}),
               }
             : undefined;
     const save = (label: string) => {
         if (!definition || run.status !== 'ready') return;
-        saveDocument(label, { title, typed, output, kind });
+        saveDocument(label, { title, typed, output, kind, layout: pageLayout });
     };
     const states: ToolStates = latex
         ? STATES

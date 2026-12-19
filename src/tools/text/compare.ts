@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { compareTexts, type TextComparison } from '@/lib/text-diff';
+import { canonicalJson, compareTexts, type TextComparison } from '@/lib/text-diff';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, idleContext, ToolError } from '@/tools/define';
 
@@ -14,13 +14,36 @@ const options = z.object({
     ignoreCase: z.boolean().default(false).describe('Treat upper and lower case as the same'),
 });
 
+const textOptions = options.extend({
+    json: z
+        .boolean()
+        .default(false)
+        .describe(
+            'Read both texts as JSON and compare the data, whatever the key order or spacing',
+        ),
+});
+
+const asJson = (text: string, side: string) => {
+    const canonical = canonicalJson(text);
+    if (canonical === undefined)
+        throw new ToolError(
+            `The ${side} isn’t valid JSON`,
+            'Fix the JSON, or turn off Compare as JSON to compare the lines as they are.',
+        );
+    return canonical;
+};
+
 export const isPair = (input: unknown): input is ComparePair =>
     typeof input === 'object' &&
     input !== null &&
     typeof (input as ComparePair).a === 'string' &&
     typeof (input as ComparePair).b === 'string';
 
-function compare(input: unknown, ignoring: z.infer<typeof options>, names: [string, string]) {
+function compare(
+    input: unknown,
+    ignoring: z.infer<typeof options> & { json?: boolean },
+    names: [string, string],
+) {
     if (!isPair(input))
         throw new ToolError(
             'Two texts needed',
@@ -28,7 +51,14 @@ function compare(input: unknown, ignoring: z.infer<typeof options>, names: [stri
         );
     if (!input.a.trim() && !input.b.trim())
         throw new ToolError('Nothing to compare', 'Paste the original and the changed text.');
-    const result = compareTexts(input.a, input.b, ignoring, names);
+    const result = ignoring.json
+        ? compareTexts(
+              asJson(input.a, 'original'),
+              asJson(input.b, 'changed text'),
+              ignoring,
+              names,
+          )
+        : compareTexts(input.a, input.b, ignoring, names);
     if (!result)
         throw new ToolError(
             'Too long to compare',
@@ -50,7 +80,6 @@ const summary = (result: TextComparison) => {
 const shared = {
     input: 'json' as const,
     output: 'json' as const,
-    options,
     summary,
     downloads: ['Patch (.diff)', 'HTML report'],
     emailText: (result: TextComparison) => result.diff || 'The two texts are the same.',
@@ -58,11 +87,12 @@ const shared = {
     runsIn: 'page' as const,
 };
 
-export const textDiff = defineTool<typeof options, ComparePair, TextComparison>({
+export const textDiff = defineTool<typeof textOptions, ComparePair, TextComparison>({
     ...shared,
+    options: textOptions,
     id: 'text-diff',
     description:
-        'Compare two texts line by line (a is the original, b the changed text): every changed, removed and added line, and a unified diff.',
+        'Compare two texts line by line (a is the original, b the changed text): every changed, removed and added line, and a unified diff. With json, both are read as JSON and compared by their data.',
     run: (input, ignoring) => compare(input, ignoring, ['original.txt', 'changed.txt']),
     api: { group: 'text', slug: 'diff' },
     examples: [
@@ -79,11 +109,17 @@ export const textDiff = defineTool<typeof options, ComparePair, TextComparison>(
                 diff: '--- a/original.txt\n+++ b/changed.txt\n@@ -1,3 +1,3 @@\n milk\n-eggs\n bread\n+butter\n',
             },
         },
+        {
+            input: { a: '{"name":"Ada","age":36}', b: '{ "age": 36, "name": "Ada" }' },
+            options: { json: true },
+            result: { identical: true, count: 0, changes: [], diff: '' },
+        },
     ],
 });
 
 export const markdownDiff = defineTool<typeof options, ComparePair, TextComparison>({
     ...shared,
+    options,
     id: 'markdown-diff',
     description:
         'Compare two Markdown texts line by line (a is the original, b the changed one): every changed, removed and added line, and a unified diff.',
@@ -106,7 +142,8 @@ export const markdownDiff = defineTool<typeof options, ComparePair, TextComparis
 for (const tool of [textDiff, markdownDiff])
     for (const example of tool.examples)
         console.assert(
-            JSON.stringify(tool.run(example.input, options.parse({}), idleContext())) ===
-                JSON.stringify(example.result),
+            JSON.stringify(
+                tool.run(example.input, textOptions.parse(example.options), idleContext()),
+            ) === JSON.stringify(example.result),
             `${tool.id} example`,
         );

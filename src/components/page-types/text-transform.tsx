@@ -129,6 +129,10 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                       known.resultTitle ||
                       'Result',
                   summary: run.summary.join(' · ') || sourcePrompt(),
+                  cards:
+                      known.cardsWhen && !known.cardsWhen((key) => run.options[key] as ToolValue)
+                          ? undefined
+                          : known.cards,
                   run: undefined,
               }
             : known;

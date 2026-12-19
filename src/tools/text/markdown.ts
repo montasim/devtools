@@ -121,19 +121,31 @@ export const markdownTocGenerator = defineTool({
     ...common,
     id: 'markdown-toc-generator',
     description:
-        'Make a Markdown table of contents from the headings, nested by level, with GitHub-style anchors.',
-    run: (text: string) => {
+        'Make a Markdown table of contents from the headings, nested by level, with GitHub-style anchors. Choose the deepest heading level to include, and bullets or numbers.',
+    options: z.object({
+        deepest: z
+            .number()
+            .int()
+            .min(1)
+            .max(6)
+            .default(6)
+            .describe('The deepest heading level to include, from 1 (# only) to 6'),
+        numbered: z.boolean().default(false).describe('Number the entries instead of bullets'),
+    }),
+    run: (text: string, options) => {
         needText(text);
-        const toc = markdownToc(text);
+        const toc = markdownToc(text, options.deepest, options.numbered);
         if (!toc)
             throw new ToolError(
                 'No headings found',
-                'Start lines with # for headings, for example “## Install”.',
+                markdownHeadings(text).length
+                    ? `Every heading is deeper than level ${options.deepest}. Raise Deepest level.`
+                    : 'Start lines with # for headings, for example “## Install”.',
             );
         return toc;
     },
-    summary: (_, __, text) => {
-        const headings = markdownHeadings(text);
+    summary: (_, options, text) => {
+        const headings = markdownHeadings(text).filter(({ depth }) => depth <= options.deepest);
         return [
             countOf(headings.length, 'heading'),
             countOf(new Set(headings.map(({ depth }) => depth)).size, 'level'),
@@ -147,6 +159,11 @@ export const markdownTocGenerator = defineTool({
             options: {},
             result: '- [Notes](#notes)\n  - [More notes](#more-notes)',
         },
+        {
+            input: '# Guide\n\n## Install\n\n### Windows\n\n## Use',
+            options: { deepest: 2, numbered: true },
+            result: '1. [Guide](#guide)\n   1. [Install](#install)\n   2. [Use](#use)',
+        },
     ],
 });
 
@@ -159,6 +176,7 @@ for (const tool of [
 ])
     for (const example of tool.examples)
         console.assert(
-            tool.run(example.input, {}, idleContext()) === example.result,
+            tool.run(example.input, tool.options.parse(example.options) as never, idleContext()) ===
+                example.result,
             `${tool.id} example`,
         );

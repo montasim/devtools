@@ -236,6 +236,7 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         onB={(text) => remember(definition.id, 'b', text)}
                         what={markdown ? 'Markdown' : 'text'}
                         ignore={ignore}
+                        json={run.options.json === true}
                         wrap={catalogue ? values['wrap-lines'] === true : false}
                     />
                 ) : live ? (

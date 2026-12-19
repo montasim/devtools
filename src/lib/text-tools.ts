@@ -1,3 +1,4 @@
+import { sentencesOf } from '@/lib/text-counts';
 import { ART_STYLES } from '@/lib/text-styles/art-styles';
 import { autoDecodeFancy } from '@/lib/text-styles/fancy-decode';
 import { categorize } from '@/lib/text-styles/fancy-info';
@@ -15,9 +16,7 @@ export function textStats(lines: string[]) {
     const unique = new Set(
         words.map((word) => word.toLowerCase().replace(/[^\p{L}\p{N}@.']/gu, '')),
     );
-    const sentences = text
-        .split(/[.!?।॥]+(?:\s|$)|[。！？]+/)
-        .filter((part) => /\p{L}/u.test(part));
+    const sentences = sentencesOf(text);
     const paragraphs = text.split(/\n\s*\n/).filter((part) => part.trim());
     return {
         words: words.length,
@@ -64,13 +63,33 @@ const SMALL = new Set([
     'but',
     'by',
     'for',
+    'from',
     'in',
+    'into',
+    'nor',
     'of',
     'on',
+    'onto',
     'or',
+    'per',
     'the',
     'to',
+    'via',
+    'vs',
+    'with',
 ]);
+
+const TITLE_WORD = /\S*(?::\/\/|@|www\.)\S*|\p{L}[\p{L}']*/gu;
+const ADDRESS = /:\/\/|@|www\./;
+
+function titleCase(line: string) {
+    const last = [...line.matchAll(TITLE_WORD)].pop()?.index;
+    return line.replace(TITLE_WORD, (word: string, at: number) => {
+        if (ADDRESS.test(word)) return word;
+        const lower = word.toLowerCase();
+        return at > 0 && at !== last && SMALL.has(lower) ? lower : upperFirst(lower);
+    });
+}
 
 const wordsOf = (line: string) =>
     line
@@ -80,6 +99,31 @@ const wordsOf = (line: string) =>
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean)
         .map((word) => word.toLowerCase());
+export type SlugOptions = {
+    separator: string;
+    maxLength: number;
+    lowercase: boolean;
+    stopWords: boolean;
+};
+
+const SLUG: SlugOptions = { separator: '-', maxLength: 0, lowercase: true, stopWords: false };
+
+export function slugify(line: string, options: SlugOptions = SLUG) {
+    const words = line
+        .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word && !(options.stopWords && SMALL.has(word.toLowerCase())))
+        .map((word) => (options.lowercase ? word.toLowerCase() : word));
+    const slug = words.join(options.separator);
+    if (!options.maxLength || slug.length <= options.maxLength) return slug;
+    const cut = slug.slice(0, options.maxLength + 1);
+    const at = cut.lastIndexOf(options.separator);
+    return at > 0 ? cut.slice(0, at) : slug.slice(0, options.maxLength);
+}
+
 const upperFirst = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export const CASE_NAMES: Record<string, string> = {
@@ -92,11 +136,22 @@ export const CASE_NAMES: Record<string, string> = {
     snake: 'snake_case',
     constant: 'CONSTANT_CASE',
     kebab: 'kebab-case',
+    train: 'Train-Case',
     dot: 'dot.case',
     path: 'path/case',
     slug: 'slug',
     inverse: 'iNVERSE cASE',
+    alternating: 'aLtErNaTiNg',
 };
+
+export const EVERY_CASE = Object.keys(CASE_NAMES).filter((kind) => kind !== 'slug');
+
+export const allCases = (lines: string[]) =>
+    EVERY_CASE.map((kind) => ({
+        kind,
+        name: CASE_NAMES[kind] ?? kind,
+        text: lines.map((line) => changeCase(line, kind)).join('\n'),
+    }));
 
 export function changeCase(line: string, kind: string) {
     const words = wordsOf(line);
@@ -106,11 +161,7 @@ export function changeCase(line: string, kind: string) {
         case 'lower':
             return line.toLowerCase();
         case 'title':
-            return line
-                .toLowerCase()
-                .replace(/\p{L}[\p{L}']*/gu, (word, at: number) =>
-                    at > 0 && SMALL.has(word) ? word : upperFirst(word),
-                );
+            return titleCase(line);
         case 'sentence':
             return line
                 .toLowerCase()
@@ -128,12 +179,26 @@ export function changeCase(line: string, kind: string) {
             return words.join('_').toUpperCase();
         case 'kebab':
             return words.join('-');
+        case 'train':
+            return words.map(upperFirst).join('-');
         case 'slug':
-            return wordsOf(line.replace(/(\p{L})['’](\p{L})/gu, '$1$2')).join('-');
+            return slugify(line);
         case 'dot':
             return words.join('.');
         case 'path':
             return words.join('/');
+        case 'alternating': {
+            let letter = 0;
+            return [...line]
+                .map((char) =>
+                    /\p{L}/u.test(char)
+                        ? letter++ % 2
+                            ? char.toUpperCase()
+                            : char.toLowerCase()
+                        : char,
+                )
+                .join('');
+        }
         case 'inverse':
             return [...line]
                 .map((char) =>
@@ -270,24 +335,41 @@ export function textArt(text: string, group: string) {
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+export const REDACT_KINDS = {
+    urls: ['URL', /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)]/gi],
+    emails: ['EMAIL', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
+    ibans: ['IBAN', /\b[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?\b/g],
+    cards: ['CARD', /\b\d(?:[ -]?\d){12,18}\b/g],
+    ssns: ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+    ips: [
+        'IP',
+        /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|\b(?:[\da-f]{1,4}:){7}[\da-f]{1,4}\b/gi,
+    ],
+    phones: ['PHONE', /\+\d[\d ()-]{6,}\d|\b\d{3}[ -]\d{3,4}[ -]\d{4}\b/g],
+    dates: ['DATE', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g],
+    fullNames: ['NAME', /\b\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\b/gu],
+} as const satisfies Record<string, readonly [string, RegExp]>;
+
+export type RedactKind = keyof typeof REDACT_KINDS;
+export type RedactStyle = 'mask' | 'placeholder' | 'last-4';
+
+const keepLast = (match: string) => {
+    const kept = match.replace(/[^\p{L}\p{N}]/gu, '').slice(-4);
+    return `•••• ${kept}`;
+};
+
 export function redact(
     lines: string[],
-    { placeholder, personal, names }: { placeholder: boolean; personal: boolean; names: string[] },
+    { style, kinds, names }: { style: RedactStyle; kinds: RedactKind[]; names: string[] },
 ) {
     const found = new Map<string, number>();
-    const rules: [string, RegExp][] = [
+    const rules: (readonly [string, RegExp])[] = [
         ...names
             .filter(Boolean)
-            .map((name): [string, RegExp] => ['NAME', new RegExp(`\\b${escape(name)}\\b`, 'g')]),
-        ['EMAIL', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
-        ['CARD', /\b\d(?:[ -]?\d){12,18}\b/g],
-        ['PHONE', /\+\d[\d ()-]{6,}\d|\b\d{3}[ -]\d{3,4}[ -]\d{4}\b/g],
-        ...(personal
-            ? ([
-                  ['DATE', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g],
-                  ['NAME', /\b\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\b/gu],
-              ] as [string, RegExp][])
-            : []),
+            .map((name) => ['NAME', new RegExp(`\\b${escape(name)}\\b`, 'g')] as const),
+        ...(Object.keys(REDACT_KINDS) as RedactKind[])
+            .filter((kind) => kinds.includes(kind))
+            .map((kind) => REDACT_KINDS[kind]),
     ];
     const result = lines.map((line) =>
         rules.reduce(
@@ -295,7 +377,11 @@ export function redact(
                 text.replace(pattern, (match) => {
                     const count = (found.get(kind) ?? 0) + 1;
                     found.set(kind, count);
-                    return placeholder ? `[${kind}_${count}]` : '█'.repeat([...match].length);
+                    return style === 'placeholder'
+                        ? `[${kind}_${count}]`
+                        : style === 'last-4'
+                          ? keepLast(match)
+                          : '█'.repeat([...match].length);
                 }),
             line,
         ),
@@ -310,8 +396,32 @@ export function tokenEstimate(lines: string[]) {
 
 console.assert(changeCase('user profile ID', 'camel') === 'userProfileId', 'camel case');
 console.assert(changeCase('the end of it', 'title') === 'The End of It', 'title keeps small words');
+console.assert(
+    changeCase('a line with quotes and links to https://example.com/Docs', 'title') ===
+        'A Line with Quotes and Links to https://example.com/Docs',
+    'title keeps short words lower and leaves addresses alone',
+);
+console.assert(
+    changeCase('what it is for', 'title') === 'What It Is For',
+    'title ends on a capital',
+);
+console.assert(changeCase('user profile ID', 'train') === 'User-Profile-Id', 'train case');
+console.assert(changeCase('Hello, world', 'alternating') === 'hElLo, WoRlD', 'alternating case');
+console.assert(
+    allCases(['a b']).length === EVERY_CASE.length && !EVERY_CASE.includes('slug'),
+    'every case but slug',
+);
 console.assert(changeCase('Crème Brûlée!', 'slug') === 'creme-brulee', 'slug drops accents');
 console.assert(changeCase('What’s new', 'slug') === 'whats-new', 'slug joins apostrophes');
+console.assert(
+    slugify('The Art of War in 2027', {
+        separator: '_',
+        maxLength: 10,
+        lowercase: false,
+        stopWords: true,
+    }) === 'Art_War',
+    'slug options: separator, small words, case and a cut at a word',
+);
 console.assert(sortLines(['item 10', 'item 2'], 'natural', false)[0] === 'item 2', 'natural sort');
 console.assert(
     sortLines(['item 10', 'item 2'], 'alphabetical', false)[0] === 'item 10',
@@ -342,7 +452,16 @@ console.assert(
 console.assert(plainText('𝐇𝐞𝐥𝐥𝐨 𝓦𝓸𝓻𝓵𝓭 Ⓢⓘⓖⓝ') === 'Hello World Sign', 'mixed styles decode');
 console.assert(fancyStyles('a', 'Enclosed').length === 9, 'all nine enclosed styles');
 console.assert(
-    redact(['a@b.io'], { placeholder: true, personal: false, names: [] }).result[0] === '[EMAIL_1]',
+    redact(['a@b.io'], { style: 'placeholder', kinds: ['emails'], names: [] }).result[0] ===
+        '[EMAIL_1]',
+    'redact',
+);
+console.assert(
+    redact(['Card 4242 4242 4242 4242, IBAN DE89 3704 0044 0532 0130 00, IP 10.0.0.7'], {
+        style: 'last-4',
+        kinds: ['cards', 'ibans', 'ips'],
+        names: [],
+    }).result[0] === 'Card •••• 4242, IBAN •••• 3000, IP •••• 0007',
     'redact',
 );
 console.assert(textStats(['One two.', '', 'Three']).paragraphs === 2, 'paragraphs');

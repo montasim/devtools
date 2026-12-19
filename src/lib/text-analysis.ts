@@ -1,4 +1,5 @@
 import { STOP_WORDS } from '@/lib/meaning';
+import { sentencesOf } from '@/lib/text-counts';
 import { textStats, timeFor } from '@/lib/text-tools';
 
 const WIDTH = 22;
@@ -38,8 +39,7 @@ export function textAnalysis(lines: string[], readingSpeed: number, speakingSpee
             .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) ?? [];
     const text = lines.join('\n');
     const words = wordsIn(text);
-    const sentences = text
-        .split(/[.!?।॥]+(?:\s|$)|[。！？]+/)
+    const sentences = sentencesOf(text)
         .map((part) => wordsIn(part).length)
         .filter(Boolean);
     const longest = words.reduce((a, b) => ([...b].length > [...a].length ? b : a), '');

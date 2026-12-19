@@ -1,5 +1,8 @@
+import { ArrowDataTransferHorizontalIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Pane, PaneRow, PaneStack, PhoneTabs, Placeholder } from '@/components/ui/code';
 import { DiffView } from '@/components/ui/diff-view';
 import { TextSource } from '@/components/ui/text-source';
@@ -7,6 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { useCompareView } from '@/hooks/use-compare-view';
 import { compareLines } from '@/lib/text-compare';
+import { canonicalJson } from '@/lib/text-diff';
 
 export function TextCompareLive({
     phone,
@@ -17,6 +21,7 @@ export function TextCompareLive({
     what,
     ignore,
     wrap,
+    json = false,
 }: {
     phone: boolean;
     a: string;
@@ -26,6 +31,7 @@ export function TextCompareLive({
     what: string;
     ignore: { space: boolean; fold: boolean };
     wrap: boolean;
+    json?: boolean;
 }) {
     const [tab, setTab] = useState('a');
     const view = useCompareView();
@@ -39,6 +45,20 @@ export function TextCompareLive({
             onChange={onA}
         />
     );
+    const swap =
+        a || b ? (
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                    onA(b);
+                    onB(a);
+                }}
+            >
+                <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
+                Swap
+            </Button>
+        ) : null;
     const changed = (bare: boolean) => (
         <TextSource
             bare={bare}
@@ -47,11 +67,19 @@ export function TextCompareLive({
             what={`the changed ${what}`}
             value={b}
             onChange={onB}
+            extra={swap}
         />
     );
-    const diff = compareLines(a.split('\n'), b.split('\n'), ignore);
+    const left = json ? canonicalJson(a) : a;
+    const right = json ? canonicalJson(b) : b;
+    const diff = compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), ignore);
     const changes =
-        !a.trim() || !b.trim() ? (
+        a.trim() && b.trim() && (left === undefined || right === undefined) ? (
+            <ResultEmpty
+                title={`The ${left === undefined ? 'original' : 'changed text'} isn’t valid JSON`}
+                hint="Fix the JSON, or turn off Compare as JSON to compare the lines as they are"
+            />
+        ) : !a.trim() || !b.trim() ? (
             <ResultEmpty
                 title="The changes will appear here"
                 hint={
@@ -87,6 +115,7 @@ export function TextCompareLive({
                         <ToggleGroupItem value="diff">Changes</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
+                {tab === 'diff' ? swap : null}
                 {tab === 'a' ? original(true) : tab === 'b' ? changed(true) : changes}
             </Pane>
         );

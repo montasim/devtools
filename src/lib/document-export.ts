@@ -1,5 +1,6 @@
 import { downloadBlob, downloadText, printDocument } from '@/lib/download';
 import { markdownPage } from '@/lib/markdown';
+import type { PageLayout } from '@/lib/page-layout';
 import { plainTextPdf, supportsPlainPdf } from '@/lib/plain-pdf';
 import { extensionFor, fileNameFor } from '@/lib/shown-result';
 
@@ -41,32 +42,36 @@ export function saveDocument(
         typed,
         output,
         kind,
-    }: { title: string; typed: string; output: string; kind: DocumentKind | undefined },
+        layout,
+    }: {
+        title: string;
+        typed: string;
+        output: string;
+        kind: DocumentKind | undefined;
+        layout?: PageLayout;
+    },
 ) {
+    const page = () => markdownPage(output, { title: layout?.title || title, layout });
     const name = (extension: string) => fileNameFor(title, extension);
     const type = /^print/i.test(label)
         ? 'print'
         : /^pdf\b/i.test(label)
           ? 'pdf'
           : extensionFor(label);
-    if (type === 'print') return printDocument(markdownPage(output, { title }));
+    if (type === 'print') return printDocument(page());
     if (type === 'pdf')
-        return supportsPlainPdf(typed)
+        return supportsPlainPdf(typed) && supportsPlainPdf(layout?.title ?? '')
             ? downloadBlob(
                   name('pdf'),
-                  new Blob([plainTextPdf(typed)], { type: 'application/pdf' }),
+                  new Blob([plainTextPdf(typed, layout)], { type: 'application/pdf' }),
               )
-            : printDocument(markdownPage(output, { title }));
+            : printDocument(page());
     if (type === 'docx')
         return void import('@/lib/markdown-word').then(async ({ markdownWordDocument }) =>
             downloadBlob(name('docx'), await markdownWordDocument(typed)),
         );
     if (type === 'html')
-        return downloadText(
-            name('html'),
-            kind?.takes === 'HTML' ? typed : markdownPage(output, { title }),
-            'text/html',
-        );
+        return downloadText(name('html'), kind?.takes === 'HTML' ? typed : page(), 'text/html');
     if (type === 'md')
         return downloadText(
             name('md'),

@@ -1,6 +1,8 @@
 import { Marked, type Token, type Tokens } from 'marked';
 import TurndownService from 'turndown';
 
+import { layoutCss, type PageLayout } from '@/lib/page-layout';
+
 const page = new Marked({ gfm: true, breaks: true });
 const plain = new Marked({ gfm: true });
 
@@ -25,7 +27,7 @@ export function markdownStats(text: string): MarkdownStats {
     };
 }
 
-const escapeHtml = (text: string) =>
+export const escapeHtml = (text: string) =>
     text.replace(
         /[&<>"']/g,
         (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch,
@@ -61,15 +63,27 @@ input[type=checkbox]{margin-right:.4em}
 export const plainTextHtml = (text: string) =>
     `<div style="white-space: pre-wrap; overflow-wrap: anywhere">${escapeHtml(text)}</div>`;
 
-export function markdownPage(body: string, { dark = false, title = 'Document' } = {}) {
+export function markdownPage(
+    body: string,
+    {
+        dark = false,
+        title = 'Document',
+        layout,
+        remoteImages = true,
+    }: { dark?: boolean; title?: string; layout?: PageLayout; remoteImages?: boolean } = {},
+) {
     return `<!doctype html>
 <html lang="en"${dark ? ' class="dark"' : ''}>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">${
+        remoteImages
+            ? ''
+            : '\n<meta http-equiv="Content-Security-Policy" content="img-src data: blob:">'
+    }
 <base target="_blank">
 <title>${escapeHtml(title)}</title>
-<style>${MARKDOWN_CSS}</style>
+<style>${MARKDOWN_CSS}</style>${layout ? `\n<style>${layoutCss(layout)}</style>` : ''}
 </head>
 <body>
 ${body}
@@ -219,14 +233,19 @@ console.assert(
     'headings know their line',
 );
 
-export function markdownToc(text: string) {
-    const headings = markdownHeadings(text);
+export function markdownToc(text: string, deepest = 6, numbered = false) {
+    const headings = markdownHeadings(text).filter(({ depth }) => depth <= deepest);
     const first = Math.min(6, ...headings.map(({ depth }) => depth));
+    const counters: number[] = [];
     return headings
-        .map(
-            ({ depth, title, slug }) =>
-                `${'  '.repeat(depth - first)}- [${title.replace(/[\\[\]]/g, '\\$&')}](#${slug})`,
-        )
+        .map(({ depth, title, slug }) => {
+            const level = depth - first;
+            counters.length = level + 1;
+            counters[level] = (counters[level] ?? 0) + 1;
+            const marker = numbered ? `${counters[level]}.` : '-';
+            const indent = (numbered ? '   ' : '  ').repeat(level);
+            return `${indent}${marker} [${title.replace(/[\\[\]]/g, '\\$&')}](#${slug})`;
+        })
         .join('\n');
 }
 
@@ -234,6 +253,10 @@ console.assert(
     markdownToc('# Notes\n\n## More **notes**\n\n## More notes') ===
         '- [Notes](#notes)\n  - [More notes](#more-notes)\n  - [More notes](#more-notes-1)',
     'toc with GitHub anchors',
+);
+console.assert(
+    markdownToc('# A\n## B\n### C\n## D', 2, true) === '1. [A](#a)\n   1. [B](#b)\n   2. [D](#d)',
+    'toc stops at the deepest level and numbers each level',
 );
 console.assert(
     formatMarkdown('#Notes\n#tag\n\n* a\n+ b\n\n- [x] done') ===

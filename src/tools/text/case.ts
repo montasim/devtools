@@ -1,4 +1,6 @@
-import { changeCase, countOf } from '@/lib/text-tools';
+import { z } from 'zod';
+
+import { changeCase, countOf, slugify } from '@/lib/text-tools';
 import { lineTool } from '@/tools/text/line-tool';
 
 const NAMES = 'user profile id\nOrder Total (EUR)\nis_admin flag';
@@ -70,13 +72,40 @@ export const pathCase = caseTool(
     'user/profile/id\norder/total/eur\nis/admin/flag',
 );
 
-export const slugGenerator = caseTool(
-    'slug-generator',
-    'slug',
-    'Turn each line into a URL slug: accents removed, lower case, words joined by hyphens.',
-    'Crème Brûlée: 10 Tips & Tricks!\nWhat’s new in 2027?',
-    'creme-brulee-10-tips-tricks\nwhats-new-in-2027',
-);
+export const slugGenerator = lineTool({
+    id: 'slug-generator',
+    api: ['text', 'slug'],
+    description:
+        'Turn each line into a URL slug: accents removed, words joined by a hyphen, underscore or dot, in lower case unless you keep the capitals. Small words can be left out and long slugs cut at a word.',
+    options: z.object({
+        separator: z.enum(['-', '_', '.']).default('-').describe('What joins the words'),
+        maxLength: z
+            .number()
+            .int()
+            .min(0)
+            .max(500)
+            .default(0)
+            .describe('The longest slug in characters, cut at a word; 0 for no limit'),
+        lowercase: z.boolean().default(true).describe('Make every letter lower case'),
+        stopWords: z
+            .boolean()
+            .default(false)
+            .describe('Leave out small words such as a, the and of'),
+    }),
+    lines: (lines, options) => lines.map((line) => slugify(line, options)),
+    summary: (result) => `${countOf(result.filter(Boolean).length, 'slug')} made`,
+    examples: [
+        {
+            input: 'Crème Brûlée: 10 Tips & Tricks!\nWhat’s new in 2027?',
+            result: 'creme-brulee-10-tips-tricks\nwhats-new-in-2027',
+        },
+        {
+            input: 'The Art of Clean Code',
+            options: { separator: '_', stopWords: true, maxLength: 14 },
+            result: 'art_clean_code',
+        },
+    ],
+});
 
 export const lowercase = caseTool(
     'lowercase',

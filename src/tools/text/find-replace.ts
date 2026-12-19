@@ -24,6 +24,14 @@ const options = z.object({
         .describe(
             'Regular expression flags: g every match, i ignore case, m lines, s dot matches newlines, u Unicode, y sticky',
         ),
+    matchCase: z
+        .boolean()
+        .default(true)
+        .describe('Match capitals exactly; off finds any case, like the i flag'),
+    wholeWords: z
+        .boolean()
+        .default(false)
+        .describe('Only match whole words, not parts of longer words'),
     replace: z
         .string()
         .max(2000)
@@ -39,11 +47,13 @@ const escapePattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 
 export function findAndReplace(text: string, settings: z.infer<typeof options>): FindReplaceResult {
     if (!settings.pattern) throw new ToolError('Nothing to find', 'Type what to find in Pattern.');
-    const flags = [...new Set(settings.flags)].join('');
+    const flags = [...new Set(settings.flags + (settings.matchCase ? '' : 'i'))].join('');
+    const source = settings.literal ? escapePattern(settings.pattern) : settings.pattern;
+    const word = flags.includes('u') ? '[\\p{L}\\p{N}_]' : '\\w';
     let finder: RegExp;
     try {
         finder = new RegExp(
-            settings.literal ? escapePattern(settings.pattern) : settings.pattern,
+            settings.wholeWords ? `(?<!${word})(?:${source})(?!${word})` : source,
             flags,
         );
     } catch (error) {
@@ -67,7 +77,7 @@ export function findAndReplace(text: string, settings: z.infer<typeof options>):
 export const findAndReplaceTool = defineTool<typeof options, string, string>({
     id: 'find-and-replace',
     description:
-        'Find a pattern in the text (a regular expression, or plain text with literal) and replace every match, or delete them.',
+        'Find a pattern in the text (a regular expression, or plain text with literal) and replace every match, or delete them. Match case and Whole words narrow what counts as a match.',
     input: 'text',
     output: 'text',
     options,
@@ -99,6 +109,17 @@ export const findAndReplaceTool = defineTool<typeof options, string, string>({
             input: 'a.b.c',
             options: { pattern: '.', literal: true, replace: '$' },
             result: 'a$b$c',
+        },
+        {
+            input: 'Cat, cat and concatenate.',
+            options: {
+                pattern: 'cat',
+                literal: true,
+                wholeWords: true,
+                matchCase: false,
+                replace: 'dog',
+            },
+            result: 'dog, dog and concatenate.',
         },
     ],
 });

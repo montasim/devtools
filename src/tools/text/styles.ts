@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-import { countOf, fancyStyles, leetLevels, plainText, redact, textArt } from '@/lib/text-tools';
+import {
+    countOf,
+    fancyStyles,
+    leetLevels,
+    plainText,
+    redact,
+    REDACT_KINDS,
+    textArt,
+    type RedactKind,
+} from '@/lib/text-tools';
 import { lineTool } from '@/tools/text/line-tool';
 
 const groupName = (group: string) => (group === 'all' ? 'all groups' : group);
@@ -126,34 +135,43 @@ export const textArtTool = lineTool({
 
 const namesOf = (names: string[]) => names.map((name) => name.trim()).filter(Boolean);
 
+const kindSwitch = (what: string, on = false) => z.boolean().default(on).describe(`Hide ${what}`);
+
+const redactOptions = z.object({
+    style: z
+        .enum(['mask', 'placeholder', 'last-4'])
+        .default('mask')
+        .describe(
+            'mask hides with █ blocks; placeholder writes [EMAIL_1] and so on; last-4 keeps the last 4 letters or digits, like •••• 4242',
+        ),
+    emails: kindSwitch('email addresses', true),
+    phones: kindSwitch('phone numbers', true),
+    cards: kindSwitch('payment card numbers', true),
+    ibans: kindSwitch('IBAN bank account numbers'),
+    ips: kindSwitch('IP addresses'),
+    urls: kindSwitch('web addresses'),
+    ssns: kindSwitch('US Social Security numbers'),
+    dates: kindSwitch('dates like 2027-03-14 or 14/03/2027'),
+    fullNames: kindSwitch('capitalised full names like Ada Lovelace'),
+    names: z.array(z.string()).default([]).describe('Names or words to always hide'),
+});
+
+const redactWith = (lines: string[], options: z.infer<typeof redactOptions>) =>
+    redact(lines, {
+        style: options.style,
+        kinds: (Object.keys(REDACT_KINDS) as RedactKind[]).filter((kind) => options[kind]),
+        names: namesOf(options.names),
+    });
+
 export const textRedactor = lineTool({
     id: 'text-redactor',
     api: ['redactor', 'redact'],
     description:
-        'Hide emails, card numbers and phone numbers, and optionally dates, full names and names you list, with blocks or numbered placeholders.',
-    options: z.object({
-        style: z
-            .enum(['mask', 'placeholder'])
-            .default('mask')
-            .describe('mask hides with █ blocks; placeholder writes [EMAIL_1] and so on'),
-        personalData: z
-            .boolean()
-            .default(false)
-            .describe('Also hide dates and capitalised full names'),
-        names: z.array(z.string()).default([]).describe('Names or words to always hide'),
-    }),
-    lines: (lines, options) =>
-        redact(lines, {
-            placeholder: options.style === 'placeholder',
-            personal: options.personalData,
-            names: namesOf(options.names),
-        }).result,
+        'Hide what you choose: email addresses, phone numbers and card numbers by default, and IBANs, IP addresses, web addresses, US Social Security numbers, dates, full names and names you list. Replace them with blocks, numbered placeholders, or keep the last 4 characters.',
+    options: redactOptions,
+    lines: (lines, options) => redactWith(lines, options).result,
     summary: (_, options, input) => {
-        const { found } = redact(input, {
-            placeholder: options.style === 'placeholder',
-            personal: options.personalData,
-            names: namesOf(options.names),
-        });
+        const { found } = redactWith(input, options);
         const total = [...found.values()].reduce((sum, count) => sum + count, 0);
         const kinds = [...found.keys()].map((kind) => kind.toLowerCase()).join(', ');
         return `${countOf(total, 'item')} ${options.style === 'placeholder' ? 'replaced' : 'masked'} · ${kinds || 'nothing found'}`;
@@ -164,6 +182,11 @@ export const textRedactor = lineTool({
             input: 'Write to ana@northwind.io or call +44 20 7946 0958.',
             options: { style: 'placeholder' },
             result: 'Write to [EMAIL_1] or call [PHONE_1].',
+        },
+        {
+            input: 'Pay DE89 3704 0044 0532 0130 00 from 10.0.0.7',
+            options: { style: 'last-4', ibans: true, ips: true },
+            result: 'Pay •••• 3000 from •••• 0007',
         },
     ],
 });

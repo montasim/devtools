@@ -6,7 +6,12 @@ export type TextCounts = {
     bytes: number;
 };
 
-const SENTENCE = /[^.!?\s][^.!?]*?[.!?]+(?=["'”’)\]]*(?:\s|$))/g;
+const ENDING = /[.!?।॥]+(?=["'”’)\]]*(?:\s|$))|[。！？]+/;
+
+export const sentencesOf = (text: string) =>
+    text
+        .split(/[.!?।॥]+["'”’)\]]*(?:\s+|$)|[。！？]+|\n[\s\u200b]*\n/)
+        .filter((part) => /\p{L}/u.test(part));
 
 export function textCounts(text: string): TextCounts {
     const trimmed = text.trim();
@@ -14,7 +19,7 @@ export function textCounts(text: string): TextCounts {
         characters: [...text].length,
         words: trimmed ? trimmed.split(/\s+/).length : 0,
         lines: text ? text.split(/\r\n|\r|\n/).length : 0,
-        sentences: text.match(SENTENCE)?.length ?? 0,
+        sentences: ENDING.test(text) ? sentencesOf(text).length : 0,
         bytes: new TextEncoder().encode(text).length,
     };
 }
@@ -50,6 +55,10 @@ console.assert(
 console.assert(textCounts('héllo').bytes === 6, 'bytes are UTF-8 size');
 console.assert(textCounts('3.14 is pi').sentences === 0, 'a decimal point does not end a sentence');
 console.assert(textCounts('apple\npear').sentences === 0, 'a plain list has no sentences');
+console.assert(
+    textCounts('Hi there. Second one\n\nLast line').sentences === 3,
+    'a sentence without a full stop still counts, ending at a blank line',
+);
 console.assert(
     textCounts('').lines === 0 && textCounts('   ').words === 0,
     'blank text counts none',

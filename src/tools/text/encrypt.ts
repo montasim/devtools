@@ -36,6 +36,11 @@ const encryptOptions = z.object({
         .default('gcm')
         .describe('gcm (recommended), cbc, ctr, or openssl (AES-256-CBC, password only)'),
     password,
+    confirm: z
+        .string()
+        .max(1024)
+        .optional()
+        .describe('The password typed again; when given it must match. Never stored or logged'),
     key,
 });
 
@@ -56,6 +61,11 @@ export const encryptTextTool = defineTool<typeof encryptOptions, string, string>
             throw new ToolError(
                 'Password needed',
                 'Type a password in Password to encrypt the text.',
+            );
+        if (!useKey && settings.confirm && settings.confirm !== settings.password)
+            throw new ToolError(
+                'Passwords don’t match',
+                'Type the same password in Password and Confirm password.',
             );
         return encryptText(text, secret, { format: settings.cipher, useKey }).catch(
             (error: unknown) => failed(error, 'Can’t encrypt'),

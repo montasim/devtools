@@ -28,6 +28,7 @@ import { useTextDoc } from '@/hooks/use-text-doc';
 import { WordPages } from '@/components/ui/document-preview';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
 import { markdownPage } from '@/lib/markdown';
+import type { PageLayout } from '@/lib/page-layout';
 import { useThemeStore } from '@/stores/theme';
 
 export type TextDocLive = {
@@ -39,6 +40,10 @@ export type TextDocLive = {
     resultTitle: string;
     result?: { kind: 'html' | 'code'; text: string } | { kind: 'pdf'; pdf: Blob; text: string };
     jump?: { title: string; occurrence: number; line: number; at: number };
+    layout?: PageLayout;
+    panes?: 'editor' | 'split' | 'preview';
+    remoteImages?: boolean;
+    copyHtml?: boolean;
 };
 
 const darkTheme = (theme: string) =>
@@ -91,6 +96,8 @@ export function TextDocMain({
                 html={markdownPage(live.result.text, {
                     dark: darkTheme(theme),
                     title: live.resultTitle,
+                    layout: live.layout,
+                    remoteImages: live.remoteImages,
                 })}
             />
         ) : (
@@ -99,8 +106,13 @@ export function TextDocMain({
             </CodeSurface>
         );
         const copy =
-            live.result?.kind === 'code' ? <CopyButton text={live.result.text} /> : undefined;
-        if (resultOnly && size !== 'phone')
+            live.result?.kind === 'code' ? (
+                <CopyButton text={live.result.text} />
+            ) : live.result?.kind === 'html' && live.copyHtml ? (
+                <CopyButton label="Copy HTML" text={live.result.text} />
+            ) : undefined;
+        if (live.panes === 'editor' && size !== 'phone') return input(false);
+        if ((resultOnly || live.panes === 'preview') && size !== 'phone')
             return (
                 <Pane title={live.resultTitle} actions={copy}>
                     {output}
