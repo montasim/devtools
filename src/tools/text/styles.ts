@@ -7,10 +7,23 @@ import {
     plainText,
     redact,
     REDACT_KINDS,
+    SHORT_TEXT_LIMITS,
     textArt,
     type RedactKind,
 } from '@/lib/text-tools';
+import { ToolError } from '@/tools/define';
 import { lineTool } from '@/tools/text/line-tool';
+
+function shortText(lines: string[], id: string, what: string) {
+    const text = lines.join(' ');
+    const limit = SHORT_TEXT_LIMITS[id] ?? Infinity;
+    if (text.length > limit)
+        throw new ToolError(
+            'Text too long',
+            `${what} is for short text: use at most ${limit.toLocaleString('en')} characters.`,
+        );
+    return text;
+}
 
 const groupName = (group: string) => (group === 'all' ? 'all groups' : group);
 
@@ -35,7 +48,10 @@ export const fancyTextGenerator = lineTool({
             .describe('Which family of styles to show'),
     }),
     lines: (lines, options) => {
-        const styles = fancyStyles(lines.join(' '), options.group);
+        const styles = fancyStyles(
+            shortText(lines, 'fancy-text-generator', 'Fancy text'),
+            options.group,
+        );
         const width = Math.max(...styles.map((style) => [...style.text].length)) + 3;
         return styles.map(
             (style) =>
@@ -83,7 +99,7 @@ export const leetText = lineTool({
             .describe('Which family of levels to show'),
     }),
     lines: (lines, options) => {
-        const levels = leetLevels(lines.join(' '), options.group);
+        const levels = leetLevels(shortText(lines, 'leet-text', 'Leet text'), options.group);
         const width = Math.max(...levels.map((level) => level.text.length)) + 3;
         return levels.map((level) => `${level.text.padEnd(width)}${level.name}`);
     },
@@ -110,7 +126,7 @@ export const textArtTool = lineTool({
             .describe('Which drawing style to use'),
     }),
     lines: (lines, options) => {
-        const styles = textArt(lines.join(' '), options.group);
+        const styles = textArt(shortText(lines, 'text-art', 'Text art'), options.group);
         return styles.flatMap((style, at) => [
             ...(at ? [''] : []),
             ...(styles.length > 1 ? [style.name] : []),

@@ -12,6 +12,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { useDelayed } from '@/hooks/use-delayed';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { SHORT_TEXT_LIMITS } from '@/lib/text-tools';
 import {
     CLEAN_STEP_HINTS,
     CLEAN_STEP_IDS,
@@ -130,7 +131,9 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                       'Result',
                   summary: run.summary.join(' · ') || sourcePrompt(),
                   cards:
-                      known.cardsWhen && !known.cardsWhen((key) => run.options[key] as ToolValue)
+                      run.status === 'error' ||
+                      typed.length > (SHORT_TEXT_LIMITS[identity?.id ?? ''] ?? Infinity) ||
+                      (known.cardsWhen && !known.cardsWhen((key) => run.options[key] as ToolValue))
                           ? undefined
                           : known.cards,
                   run: undefined,
@@ -255,6 +258,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     onPaste={() => setPasted(true)}
                     skeleton={skeleton}
                     group={String(run.options.group ?? 'all')}
+                    problem={run.error}
                     editor={
                         definition && identity
                             ? {

@@ -397,6 +397,12 @@ export function tokenEstimate(lines: string[]) {
 const PREVIEW_LINES = 40;
 const PREVIEW_CHARS = 4000;
 
+export const SHORT_TEXT_LIMITS: Record<string, number> = {
+    'fancy-text-generator': 10_000,
+    'leet-text': 20_000,
+    'text-art': 200,
+};
+
 export function clipForPreview(text: string) {
     const lines = text.split('\n');
     let kept = lines.slice(0, PREVIEW_LINES);

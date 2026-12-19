@@ -27,8 +27,35 @@ const RIGHT = [
 type Op = { kind: 'same' | 'added' | 'removed'; text: string; before?: string };
 
 export function lineDiff(left: string[], right: string[], key: (line: string) => string) {
-    const a = left.map(key);
-    const b = right.map(key);
+    const keysA = left.map(key);
+    const keysB = right.map(key);
+    let head = 0;
+    while (head < keysA.length && head < keysB.length && keysA[head] === keysB[head]) head++;
+    let tail = 0;
+    while (
+        tail < keysA.length - head &&
+        tail < keysB.length - head &&
+        keysA[keysA.length - 1 - tail] === keysB[keysB.length - 1 - tail]
+    )
+        tail++;
+    const same = (from: number, to: number, shift: number): Op[] =>
+        right
+            .slice(from, to)
+            .map((text, at) => ({ kind: 'same', text, before: left[from + shift + at] }));
+    const middle = middleDiff(
+        left.slice(head, left.length - tail),
+        right.slice(head, right.length - tail),
+        keysA.slice(head, keysA.length - tail),
+        keysB.slice(head, keysB.length - tail),
+    );
+    return [
+        ...same(0, head, 0),
+        ...middle,
+        ...same(right.length - tail, right.length, left.length - right.length),
+    ];
+}
+
+function middleDiff(left: string[], right: string[], a: string[], b: string[]) {
     const table = Array.from({ length: a.length + 1 }, () =>
         new Array<number>(b.length + 1).fill(0),
     );
@@ -116,6 +143,12 @@ export function mdDiff(get: Get) {
 }
 
 console.assert(mdDiff(() => undefined).changes.length === 3, 'three changed lines');
+console.assert(
+    lineDiff(['a', 'b', 'c', 'd'], ['a', 'x', 'c', 'd', 'e'], (line) => line)
+        .map((op) => op.kind[0] + op.text + (op.before ?? ''))
+        .join(' ') === 'saa rb ax scc sdd ae',
+    'trims the shared start and end',
+);
 console.assert(
     mdDiff((key) => (key === 'ignoreSpace' ? true : undefined)).changes.length === 2,
     'spacing ignored',

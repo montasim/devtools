@@ -6841,7 +6841,7 @@
         "f": [
             {
                 "key": "ignoreSpace",
-                "l": "Ignore space",
+                "l": "Ignore whitespace",
                 "k": "switch",
                 "i": false
             },
@@ -10415,7 +10415,7 @@
         "f": [
             {
                 "key": "ignoreSpace",
-                "l": "Ignore space",
+                "l": "Ignore whitespace",
                 "k": "switch",
                 "i": false
             },

@@ -178,7 +178,10 @@ export function useToolRun(
                 ? consentFor(missing, tool)
                 : isLarge(input)
                   ? new Promise((done) => {
-                        const timer = setTimeout(() => done(start()), LARGE_PAUSE_MS);
+                        const timer = setTimeout(
+                            () => done(Promise.resolve().then(start)),
+                            LARGE_PAUSE_MS,
+                        );
                         controller.signal.addEventListener('abort', () => clearTimeout(timer));
                     })
                   : start(),

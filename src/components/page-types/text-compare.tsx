@@ -224,6 +224,28 @@ export function TextComparePage({ title = 'Text diff', tasks, state }: PageTypeP
                         />
                         Ignore case
                     </Label>
+                    {typing && definition ? (
+                        <Label kind="inline">
+                            <Checkbox
+                                checked={values['wrap-lines'] === true}
+                                onCheckedChange={(next) =>
+                                    remember(definition.id, 'wrap-lines', next === true)
+                                }
+                            />
+                            Wrap lines
+                        </Label>
+                    ) : null}
+                    {typing && definition?.id === 'text-diff' ? (
+                        <Label kind="inline">
+                            <Checkbox
+                                checked={run.options.json === true}
+                                onCheckedChange={(next) =>
+                                    remember(definition.id, 'json', next === true)
+                                }
+                            />
+                            Compare as JSON
+                        </Label>
+                    ) : null}
                 </>
             }
             main={(size) =>

@@ -31,6 +31,7 @@ export function TextXformMain({
     editor,
     group = 'all',
     skeleton,
+    problem,
 }: {
     size: WorkspaceSize;
     tool?: TextXformTool;
@@ -40,6 +41,7 @@ export function TextXformMain({
     editor?: { value: string; onChange: (value: string) => void; waiting: string };
     group?: string;
     skeleton?: number;
+    problem?: { title: string; detail: string };
 }) {
     const shown = useTextXform(tool, fallback);
     const [side, setSide] = useState(editor ? 'input' : 'result');
@@ -56,6 +58,10 @@ export function TextXformMain({
     const resultView = empty ? (
         <CodeSurface>
             <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
+        </CodeSurface>
+    ) : problem && !shown.result.length ? (
+        <CodeSurface>
+            <ResultEmpty title={problem.title} hint={problem.detail} />
         </CodeSurface>
     ) : tool?.cards ? (
         <StyleGrid art={tool.art}>

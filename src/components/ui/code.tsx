@@ -79,12 +79,13 @@ const sameChunk = (
     before.look.wrap === after.look.wrap &&
     before.look.numbered === after.look.numbered &&
     before.look.current === after.look.current &&
-    !after.look.tones &&
-    !before.look.tones &&
-    after.look.changeOf.size === 0 &&
-    before.look.changeOf.size === 0 &&
     before.lines.length === after.lines.length &&
-    before.lines.every((line, at) => line === after.lines[at]);
+    before.lines.every(
+        (line, at) =>
+            line === after.lines[at] &&
+            before.look.tones?.[after.from + at] === after.look.tones?.[after.from + at] &&
+            before.look.changeOf.get(after.from + at) === after.look.changeOf.get(after.from + at),
+    );
 
 const CodeChunk = memo(function CodeChunk({
     lines,
