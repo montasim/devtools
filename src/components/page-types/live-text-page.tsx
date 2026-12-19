@@ -4,6 +4,7 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { TextXformMain } from '@/components/page-types/text-xform-main';
 import { UnicodeDetails } from '@/components/page-types/unicode-details';
 import { UnicodeMain } from '@/components/page-types/unicode-main';
+import { useDelayed } from '@/hooks/use-delayed';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
@@ -115,8 +116,11 @@ export function LiveTextPage({
     const run = useToolRun(tool, typed, values);
     const [pasted, setPasted] = useState(false);
     const [picked, setPicked] = useState(0);
-    const result =
-        run.status !== 'ready' ? '' : setup.show ? setup.show(run.result) : String(run.result);
+    const shown = run.status === 'ready' ? run.result : run.previous;
+    const firstLoad = useDelayed(
+        Boolean(typed) && run.status === 'work' && run.previous === undefined,
+    );
+    const result = shown === undefined ? '' : setup.show ? setup.show(shown) : String(shown);
     const summary = run.summary.join(' · ') || setup.hint;
     const states: ToolStates = {
         work: { title: setup.work, steps: [{ label: setup.work, seconds: 0.5 }] },
@@ -197,7 +201,9 @@ export function LiveTextPage({
                             result: result.split('\n'),
                             resultTitle: setup.resultTitle,
                             summary,
+                            loads: setup.work,
                         }}
+                        skeleton={firstLoad ? 1 : undefined}
                         fallback={{
                             input: [],
                             result: [],

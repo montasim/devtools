@@ -13,6 +13,8 @@ import {
     StyleGrid,
     StyleTile,
 } from '@/components/ui/code';
+import { CodeLinesSkeleton, ResultFade } from '@/components/ui/code-lines-skeleton';
+import { SkeletonRegion } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { TextSource } from '@/components/ui/text-source';
@@ -28,6 +30,7 @@ export function TextXformMain({
     onPaste,
     editor,
     group = 'all',
+    skeleton,
 }: {
     size: WorkspaceSize;
     tool?: TextXformTool;
@@ -36,6 +39,7 @@ export function TextXformMain({
     onPaste: () => void;
     editor?: { value: string; onChange: (value: string) => void; waiting: string };
     group?: string;
+    skeleton?: number;
 }) {
     const shown = useTextXform(tool, fallback);
     const [side, setSide] = useState(editor ? 'input' : 'result');
@@ -53,9 +57,21 @@ export function TextXformMain({
                 <StyleTile key={`${index}-${card.name}`} index={index} art={tool.art} {...card} />
             ))}
         </StyleGrid>
+    ) : skeleton ? (
+        <CodeSurface>
+            <SkeletonRegion label={tool?.loads ?? 'Working'}>
+                <CodeLinesSkeleton count={skeleton} />
+            </SkeletonRegion>
+        </CodeSurface>
     ) : (
         <CodeSurface>
-            <CodeBlock lines={shown.result} wrap={tool?.narrow} />
+            {tool?.loads ? (
+                <ResultFade key={shown.result.length ? 'result' : 'none'}>
+                    <CodeBlock lines={shown.result} wrap={tool.narrow} />
+                </ResultFade>
+            ) : (
+                <CodeBlock lines={shown.result} wrap={tool?.narrow} />
+            )}
         </CodeSurface>
     );
     const copy = tool?.cards ? (

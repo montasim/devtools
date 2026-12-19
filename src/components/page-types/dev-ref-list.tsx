@@ -5,6 +5,7 @@ import {
     ReferenceRow,
     ReferenceTile,
 } from '@/components/ui/code';
+import { ReferenceGridSkeleton } from '@/components/ui/reference-skeleton';
 import { useRefRows } from '@/hooks/use-ref-rows';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 
@@ -22,8 +23,9 @@ export function DevRefList({
     onPick: (key: string) => void;
     noun: string;
 }) {
-    const { rows, filter } = useRefRows(all);
+    const { rows, filter, loading, skeleton } = useRefRows(all);
     const id = useToolIdentity()?.id ?? '';
+    if (loading) return <ReferenceGridSkeleton label={`Loading ${noun}`} shown={skeleton} />;
     if (!rows.length)
         return (
             <Placeholder tone="muted">

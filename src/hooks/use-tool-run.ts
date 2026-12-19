@@ -25,6 +25,7 @@ export type ToolRun = {
     input: unknown;
     options: Record<string, unknown>;
     result?: unknown;
+    previous?: unknown;
     summary: string[];
     error?: {
         title: string;
@@ -140,6 +141,7 @@ export function useToolRun(
         [skip, hit, tool, input, options],
     );
     const [settled, setSettled] = useState<Settled>({ key: '', done: false });
+    const [last, setLast] = useState<unknown>(undefined);
     useEffect(() => {
         if (skip || hit || onPage) return;
         const controller = new AbortController();
@@ -173,6 +175,7 @@ export function useToolRun(
                     modelsChanged();
                 }
                 setSettled({ key, done: true, result });
+                setLast(result);
             },
             (error: unknown) => {
                 if (!controller.signal.aborted)
@@ -201,6 +204,7 @@ export function useToolRun(
         input,
         options,
         result: status === 'ready' ? now?.result : undefined,
+        previous: status === 'work' ? last : undefined,
         summary: status === 'ready' && tool ? tool.summary(now?.result, options, input) : [],
         error: status === 'error' ? now?.error : undefined,
         progress: settled.key === key ? settled.progress : undefined,

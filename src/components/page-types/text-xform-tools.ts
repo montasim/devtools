@@ -40,6 +40,7 @@ export type TextXformTool = TextXformOutput & {
     error?: { title: string; detail: string; action?: string };
     waiting?: string;
     narrow?: boolean;
+    loads?: string;
     cards?: (text: string, group: string) => StyleCard[];
     art?: boolean;
     found?: boolean;
@@ -798,6 +799,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
     },
     'token-counter': {
         narrow: true,
+        loads: 'Counting tokens',
         input: NOTE,
         result: [],
         resultTitle: 'Tokens',

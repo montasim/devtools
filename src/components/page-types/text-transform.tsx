@@ -10,6 +10,7 @@ import { PaneRow, Placeholder, StatusNote } from '@/components/ui/code';
 import { SearchSelect } from '@/components/ui/search-select';
 import { BarSpacer } from '@/components/ui/workspace';
 import { ResultEmpty } from '@/components/ui/result-empty';
+import { useDelayed } from '@/hooks/use-delayed';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import {
     CLEAN_STEP_HINTS,
@@ -108,12 +109,21 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
     const fallback = { input: INPUT, result, resultTitle: 'Result', summary };
     const words = result.join(' ').split(/\s+/).filter(Boolean).length;
     const known = identity ? TEXT_XFORM_TOOLS[identity.id] : undefined;
+    const loads = Boolean(definition && known?.loads);
+    const held = loads && run.previous !== undefined ? run.previous : undefined;
+    const settled = run.status === 'ready' ? run.result : held;
+    const firstLoad = useDelayed(loads && run.status === 'work' && held === undefined);
+    const skeleton =
+        firstLoad && known
+            ? (known.run?.(typed.split('\n'), (key) => run.options[key] as ToolValue).result
+                  ?.length ?? 3)
+            : undefined;
     const listed: TextXformTool | undefined =
         definition && known
             ? {
                   ...known,
                   input: typed.split('\n'),
-                  result: run.status === 'ready' ? String(run.result).split('\n') : [],
+                  result: settled !== undefined ? String(settled).split('\n') : [],
                   resultTitle:
                       known.run?.(['x'], (key) => run.options[key] as ToolValue).resultTitle ||
                       known.resultTitle ||
@@ -175,7 +185,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                 definition && (!state || state === 'ready')
                     ? run.status === 'error'
                         ? 'error'
-                        : run.status === 'work'
+                        : run.status === 'work' && !loads
                           ? 'work'
                           : 'ready'
                     : state
@@ -239,6 +249,7 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
                     fallback={fallback}
                     pasted={pasted}
                     onPaste={() => setPasted(true)}
+                    skeleton={skeleton}
                     group={String(run.options.group ?? 'all')}
                     editor={
                         definition && identity

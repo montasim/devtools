@@ -1,11 +1,13 @@
 import type { DevRefTool } from '@/components/page-types/dev-ref-tools';
 import { CodeBlock } from '@/components/ui/code';
+import { InspectorSectionSkeleton } from '@/components/ui/reference-skeleton';
 import { Text } from '@/components/ui/typography';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useRefRows } from '@/hooks/use-ref-rows';
 
 export function DevRefDetails({ tool, picked }: { tool: DevRefTool; picked: string }) {
-    const { rows, detail: live } = useRefRows(tool.rows);
+    const { rows, detail: live, loading, skeleton } = useRefRows(tool.rows);
+    if (loading) return skeleton ? <InspectorSectionSkeleton /> : null;
     const row = rows.find((entry) => entry.join('|') === picked) ?? rows[0];
     if (!row)
         return (
