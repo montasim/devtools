@@ -11,7 +11,6 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { motionAllowed } from '@/lib/appearance';
 import { changedOps, changedRows, type DiffRow, type DiffSide } from '@/lib/diff-rows';
 import { cn } from '@/lib/utils';
@@ -52,23 +51,18 @@ function IconAction({
     onClick?: () => void;
 }) {
     return (
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <Button
-                    ref={ref}
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={label}
-                    aria-pressed={pressed}
-                    aria-expanded={expanded}
-                    disabled={disabled}
-                    onClick={onClick}
-                >
-                    <HugeiconsIcon icon={icon} />
-                </Button>
-            </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-        </Tooltip>
+        <Button
+            ref={ref}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+            aria-pressed={pressed}
+            aria-expanded={expanded}
+            disabled={disabled}
+            onClick={onClick}
+        >
+            <HugeiconsIcon icon={icon} />
+        </Button>
     );
 }
 

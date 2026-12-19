@@ -18,6 +18,7 @@ import {
 } from 'react';
 
 import { PrefsKeyCap } from '@/components/ui/prefs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { VoiceSearch } from '@/components/ui/voice-search';
 import { cn } from '@/lib/utils';
 
@@ -228,18 +229,22 @@ function ConnIconButton({
     onClick: () => void;
 }) {
     return (
-        <button
-            type="button"
-            aria-label={label}
-            title={label}
-            onClick={onClick}
-            className={cn(
-                'inline-flex flex-none cursor-pointer rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-primary-soft',
-                muted && 'text-muted-foreground',
-            )}
-        >
-            <HugeiconsIcon icon={icon} className="size-[17px] flex-none" />
-        </button>
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <button
+                    type="button"
+                    aria-label={label}
+                    onClick={onClick}
+                    className={cn(
+                        'inline-flex flex-none cursor-pointer rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-primary-soft',
+                        muted && 'text-muted-foreground',
+                    )}
+                >
+                    <HugeiconsIcon icon={icon} className="size-[17px] flex-none" />
+                </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{label}</TooltipContent>
+        </Tooltip>
     );
 }
 

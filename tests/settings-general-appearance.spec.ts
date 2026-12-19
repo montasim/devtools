@@ -192,7 +192,9 @@ test.describe('General', () => {
             await openTool(page, 'unicode-inspector');
             await inputFields(page).first().click({ button: 'right' });
             await page.getByRole('menuitem', { name: /^Copy/ }).first().click();
-            const notice = page.getByText('Nothing selected');
+            const notice = page
+                .getByRole('region', { name: 'Notifications' })
+                .getByText('Nothing selected');
             await expect(notice).toBeVisible();
             await page.waitForTimeout(7000);
             if (longer) await expect(notice).toBeVisible();

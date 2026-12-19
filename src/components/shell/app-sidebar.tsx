@@ -148,6 +148,7 @@ export function AppSidebar({
                         variant="ghost"
                         size="icon"
                         aria-label={rail ? 'Expand the sidebar' : 'Collapse the sidebar'}
+                        tooltipSide={rail ? 'right' : 'bottom'}
                         onClick={onToggle}
                     >
                         <HugeiconsIcon icon={LayoutLeftIcon} />

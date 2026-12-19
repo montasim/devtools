@@ -2,6 +2,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ArtStage } from '@/components/ui/tool-art';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Command as CommandPrimitive } from 'cmdk';
 import { useState, type CSSProperties, type ReactNode, type Ref } from 'react';
@@ -191,15 +192,19 @@ function SearchFileChip({
         <span className="mr-1 inline-flex h-8 max-w-[55%] min-w-0 flex-none items-center gap-1.5 rounded-lg border border-[color:color-mix(in_oklab,var(--primary)_30%,transparent)] bg-primary-soft pr-1 pl-2 text-sm text-primary-text motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
             <HugeiconsIcon icon={icon} className="size-4 flex-none text-primary" />
             <span className="truncate">{children}</span>
-            <button
-                type="button"
-                aria-label="Clear file"
-                title="Clear file"
-                onClick={onRemove}
-                className="tap-area inline-flex size-6 flex-none cursor-pointer items-center justify-center rounded-md hover:bg-[color:color-mix(in_oklab,var(--primary)_18%,transparent)] focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-[15px]"
-            >
-                <HugeiconsIcon icon={Cancel01Icon} />
-            </button>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <button
+                        type="button"
+                        aria-label="Clear file"
+                        onClick={onRemove}
+                        className="tap-area inline-flex size-6 flex-none cursor-pointer items-center justify-center rounded-md hover:bg-[color:color-mix(in_oklab,var(--primary)_18%,transparent)] focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-[15px]"
+                    >
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                    </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Clear file</TooltipContent>
+            </Tooltip>
         </span>
     );
 }

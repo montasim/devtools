@@ -3,6 +3,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
 const buttonVariants = cva(
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[17px]",
     {
@@ -38,26 +40,39 @@ const buttonVariants = cva(
     },
 );
 
+const ICON_ONLY = new Set(['icon', 'icon-sm', 'mini', 'bare']);
+
 function Button({
     className,
     variant = 'outline',
     size = 'default',
     asChild = false,
+    tooltipSide = 'bottom',
+    title,
     ...props
 }: React.ComponentProps<'button'> &
     VariantProps<typeof buttonVariants> & {
         asChild?: boolean;
+        tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
     }) {
     const Comp = asChild ? Slot.Root : 'button';
-
-    return (
+    const tip = ICON_ONLY.has(size ?? '') ? (title ?? props['aria-label']) : undefined;
+    const button = (
         <Comp
             data-slot="button"
             data-variant={variant}
             data-size={size}
+            title={tip ? undefined : title}
             className={cn(buttonVariants({ variant, size, className }))}
             {...props}
         />
+    );
+    if (!tip) return button;
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent side={tooltipSide}>{tip}</TooltipContent>
+        </Tooltip>
     );
 }
 
