@@ -110,7 +110,7 @@ export const EXTRACTORS = {
         tidy: (match: string) => match,
     },
     hashtags: {
-        pattern: /(?<![\p{L}\p{N}_])#[\p{L}\p{M}\p{N}_]+/gu,
+        pattern: /(?<![\p{L}\p{N}_&/])#(?=[\p{N}_]*[\p{L}\p{M}])[\p{L}\p{M}\p{N}_]+/gu,
         tidy: (match: string) => match,
     },
     mentions: {
@@ -118,12 +118,13 @@ export const EXTRACTORS = {
         tidy: (match: string) => match,
     },
     numbers: {
-        pattern: /[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?/gi,
+        pattern:
+            /(?:(?<![\p{L}\p{N}])[+-])?(?<![\p{L}\p{N}.,])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?(?:e[+-]?\d+(?!\p{L}))?|(?<![\p{L}\p{N}.])[+-]?\.\d+/giu,
         tidy: (match: string) => match,
     },
     phones: {
         pattern:
-            /(?<![\w+])(?:\+?\d{1,3}[ .-])?(?:\(\d{2,4}\)|\d{2,4})(?:[ .-]?\d{2,4})?[ .-]?\d{3,5}(?!\w)/g,
+            /(?<![\w+])(?:\+?\d{1,3}[ .-]?(?:\(0\)[ .-]?)?)?(?:\(\d{2,4}\)|\d{2,4})(?:[ .-]?\d{2,4})?[ .-]?\d{3,5}(?!\w)/g,
         tidy: (match: string) => match,
         keep: (match: string) => /^(?:\D*\d){7,15}\D*$/.test(match),
     },
@@ -131,7 +132,11 @@ export const EXTRACTORS = {
 
 export function extract(text: string, kind: keyof typeof EXTRACTORS, unique = false) {
     const extractor = EXTRACTORS[kind];
-    const found = [...text.matchAll(extractor.pattern)].map(([match]) => extractor.tidy(match));
+    const source =
+        kind === 'urls' || kind === 'emails'
+            ? text
+            : text.replace(EXTRACTORS.urls.pattern, ' ').replace(EXTRACTORS.emails.pattern, ' ');
+    const found = [...source.matchAll(extractor.pattern)].map(([match]) => extractor.tidy(match));
     const kept = 'keep' in extractor ? found.filter(extractor.keep) : found;
     return unique ? uniqueLines(kept, kind !== 'numbers' && kind !== 'phones') : kept;
 }
@@ -166,17 +171,6 @@ export function whitespaceCounts(lines: string[]) {
             0,
         ),
     };
-}
-
-export function markdownLinks(text: string) {
-    return [...text.matchAll(/(!?)\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)].map(
-        ([, image, label, url]) => ({
-            label: label ?? '',
-            url: url ?? '',
-            image: image === '!',
-            relative: !/^[a-z][a-z\d+.-]*:/i.test(url ?? ''),
-        }),
-    );
 }
 
 export function repeatedWords(text: string, ignoreCommon = false, shortest = 1) {
@@ -243,12 +237,6 @@ console.assert(
     'zero-width characters go, no-break spaces become spaces',
 );
 console.assert(
-    markdownLinks('[a](https://x.io) ![p](/i.png "t")')
-        .map((link) => `${link.label}|${link.url}|${link.image}|${link.relative}`)
-        .join() === 'a|https://x.io|false|false,p|/i.png|true|true',
-    'markdown links',
-);
-console.assert(
     repeatedWords('It was the the best of of times')
         .map((entry) => `${entry.word}${entry.uses}${entry.next}`)
         .join() === 'the21,of21',
@@ -279,4 +267,14 @@ console.assert(
         '<a title="a>b" href="/x">x</a> if a < b and c > d <!-- a > b -->kept<script>alert(1)</script><p\nclass="y">z</p>',
     ) === 'x if a < b and c > d keptz',
     'tags go, comparisons, comments and scripts are handled',
+);
+console.assert(
+    extract(
+        '1,204 on 2024-03-14, pages 10-20, v2 costs -3.5 and .5; COVID-19',
+        'numbers',
+    ).join() === '1,204,2024,03,14,10,20,-3.5,.5,19' &&
+        extract('#launch at https://a.io/#frag, #1 &#39; #día', 'hashtags').join() ===
+            '#launch,#día' &&
+        extract('Ring +44 (0)20 7946 0958', 'phones').join() === '+44 (0)20 7946 0958',
+    'numbers keep thousands and skip dashes between numbers; hashtags skip links; phones keep the country code',
 );

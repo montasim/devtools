@@ -27,6 +27,21 @@ export function markdownParts(text: string) {
     return parts;
 }
 
+export function markdownLinks(text: string) {
+    const links: { label: string; url: string; image: boolean; relative: boolean }[] = [];
+    plain.walkTokens(plain.lexer(text), (token) => {
+        if (token.type !== 'link' && token.type !== 'image') return;
+        const { href, text: label } = token as Tokens.Link;
+        links.push({
+            label,
+            url: href,
+            image: token.type === 'image',
+            relative: !/^[a-z][a-z\d+.-]*:/i.test(href),
+        });
+    });
+    return links;
+}
+
 export function markdownStats(text: string): MarkdownStats {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     return {
@@ -364,4 +379,16 @@ console.assert(
 console.assert(
     renderMarkdown('Some **bold**') === '<p>Some <strong>bold</strong></p>',
     'markdown to html',
+);
+console.assert(
+    markdownLinks('[a](https://x.io/a_(b)) [b](<my file.md>) [c][ref] `[d](e)`\n\n[ref]: /c')
+        .map(({ label, url }) => `${label}=${url}`)
+        .join() === 'a=https://x.io/a_(b),b=my file.md,c=/c',
+    'links with brackets, angle brackets and references; none from code',
+);
+console.assert(
+    markdownLinks('[a](https://x.io) ![p](/i.png "t")')
+        .map((link) => `${link.label}|${link.url}|${link.image}|${link.relative}`)
+        .join() === 'a|https://x.io|false|false,p|/i.png|true|true',
+    'markdown links',
 );

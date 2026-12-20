@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { extract, markdownLinks, repeatedWords, type EXTRACTORS } from '@/lib/text-lines';
+import { markdownLinks } from '@/lib/markdown';
+import { extract, repeatedWords, type EXTRACTORS } from '@/lib/text-lines';
 import { countOf, repeatedPhrases } from '@/lib/text-tools';
 import { lineTool } from '@/tools/text/line-tool';
 
