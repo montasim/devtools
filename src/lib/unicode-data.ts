@@ -1,4 +1,4 @@
-import emojiGroups from 'unicode-emoji-json/data-by-group.json';
+import emojiGroups from 'unicode-emoji-json/data-by-group.json' with { type: 'json' };
 export interface UnicodeEntry {
     char: string;
     codepoint: number;
