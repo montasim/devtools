@@ -1,3 +1,5 @@
+import RENAMES from '@/data/tool-renames.json';
+import type { PdfImagesFound } from '@/lib/pdf-images';
 import { megabytes, ratioOf } from '@/lib/photo-effects';
 import type { HistorySeed } from '@/lib/tool-history';
 import { valueText, type SettingField } from '@/lib/tool-settings';
@@ -23,6 +25,7 @@ export type BatchSource = {
     height: number;
     bytes: number;
     url?: string;
+    pdf?: PdfImagesFound;
 };
 
 export type BatchPlan = {
@@ -483,7 +486,31 @@ export function batchPlan(
                 action: 'Download',
             };
         }
-        case 'extract-images':
+        case 'extract-images': {
+            const pdf = source.pdf;
+            if (pdf) {
+                const captions = pdf.images.flatMap((count, page) =>
+                    Array.from(
+                        { length: count },
+                        (_, index) => `page-${page + 1}-image-${index + 1}.png`,
+                    ),
+                );
+                const withImages = pdf.images.filter(Boolean).length;
+                const pages = `${pdf.pages} ${pdf.pages === 1 ? 'page' : 'pages'}`;
+                const found = `${captions.length} ${captions.length === 1 ? 'image' : 'images'}`;
+                return {
+                    files: source.name,
+                    filesDetail: `${pages} · ${megabytes(source.bytes)}`,
+                    count: captions.length,
+                    captions,
+                    summary: `${found} from ${withImages} of ${pages} · PNG in a ZIP`,
+                    facts: [
+                        ['Source', `${source.name} · ${pages}`],
+                        ['Found', found],
+                    ],
+                    action: captions.length ? `Export ${captions.length}` : 'Export',
+                };
+            }
             return {
                 files: 'report.pdf',
                 filesDetail: '12 pages · 8.4 MB',
@@ -500,6 +527,7 @@ export function batchPlan(
                 ],
                 action: 'Export 18',
             };
+        }
         case 'svg-to-png': {
             const width = num('width', 1024);
             const height = num('height', 1024);
@@ -545,9 +573,22 @@ export function batchPlan(
     }
 }
 
+const KIND_OF: Record<string, string> = Object.fromEntries(
+    Object.entries(RENAMES as Record<string, string>)
+        .filter(([old]) => old.startsWith('image-workflow-'))
+        .map(([old, now]) => [now, old.replace(/^image-workflow-/, '')]),
+);
+
 export function batchKind(toolId: string) {
-    return toolId.replace(/^image-workflow-/, '');
+    return KIND_OF[toolId] ?? toolId.replace(/^image-workflow-/, '');
 }
+
+console.assert(
+    batchKind('extract-pdf-images') === 'extract-images' &&
+        batchKind('image-splitter') === 'split' &&
+        batchKind('batch-resize') === 'batch-resize',
+    'renamed batch tools keep their own plan',
+);
 
 export function batchHistory(
     title: string,

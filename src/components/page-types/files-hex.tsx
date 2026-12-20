@@ -55,7 +55,7 @@ const STATES: ToolStates = {
     },
     warning: {
         title: 'Large file',
-        detail: '1.2 GB. Bytes load as you scroll; Find searches the first 256 MB.',
+        detail: '148 MB. Bytes load as you scroll.',
     },
 };
 
@@ -70,7 +70,7 @@ const SELECTED: [number, number] = [0x18, 0x1c];
 
 const FILE_COMPARE_GUIDE = {
     steps: [
-        'Drop the two files, up to 10 GB each, or choose them, to compare them byte by byte on this device',
+        'Drop the two files, up to 160 MB each, or choose them, to compare them byte by byte on this device',
         'Differences lists each byte range that differs. Unified shows the first file’s bytes (−) above the second’s (+); Side by side puts the first file on the left and the second on the right, with the differing bytes marked',
         'Previous change and Next change jump from one range to the next and show where you are, like Change 2 of 3. N and Shift+N, or Alt+Down and Alt+Up, do the same',
         'Full screen shows only the differences over the whole window. Exit full screen or Esc returns',

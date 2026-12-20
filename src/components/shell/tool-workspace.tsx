@@ -12,6 +12,7 @@ import { pickFile, useToolShortcuts } from '@/hooks/use-tool-shortcuts';
 import { ToolTaskBar } from '@/components/shell/tool-task-bar';
 import { AiBar } from '@/components/ui/ai-dock';
 import { useChatLink } from '@/hooks/use-chat-link';
+import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { ApiView } from '@/components/ui/api-view';
 import { apiFor } from '@/lib/api-docs';
@@ -467,6 +468,14 @@ export function ToolWorkspace({
         return () => clearTimeout(timer);
     }, [toolKey]);
     const multiple = MULTIPLE.has(identity?.pageType ?? '');
+    const dropZone = states?.drop && states.drop.kind !== 'permission' ? states.drop : undefined;
+    useDroppedFiles(
+        (empty || state === 'error') && !readOnly && Boolean(dropZone) && !states?.empty,
+        (files) => {
+            (dropZone?.onFiles ?? open)(multiple ? files : files.slice(0, 1));
+            setClosed(false);
+        },
+    );
     const pick = () =>
         new Promise<boolean>((resolve) =>
             pickFile((chosen) => {

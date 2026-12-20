@@ -28,7 +28,7 @@ const ANY_FILE = {
 
 const LARGE = {
     title: 'Large file',
-    detail: '1.2 GB. Reading it can take a little while on this device.',
+    detail: 'Over 50 MB. Reading it can take a little while on this device.',
 };
 
 export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
@@ -56,7 +56,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
         },
         downloads: ['Report (.txt)', 'Report (.json)'],
         states: {
-            drop: ANY_FILE,
+            drop: { ...ANY_FILE, limit: FILE_LIMITS.inspect },
             work: {
                 title: 'Inspecting',
                 steps: [

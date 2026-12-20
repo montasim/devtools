@@ -185,7 +185,7 @@ export function HomeHeroSection({
             </HeroSuggestions>
             {phone ? null : (
                 <DropHint icon={Upload04Icon} onClick={() => pickFile(([file]) => onFile(file))}>
-                    Drop a file up to 10 GB anywhere on this page and we’ll suggest a tool
+                    Drop a file anywhere on this page and we’ll suggest a tool that takes it
                 </DropHint>
             )}
             <SpeechConsent dictation={voice} />

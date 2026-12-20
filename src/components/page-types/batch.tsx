@@ -5,6 +5,7 @@ import {
     Image01Icon,
     ListViewIcon,
     Album01Icon,
+    Pdf01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
@@ -15,12 +16,20 @@ import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DropZone } from '@/components/ui/state';
 import { SettingControl } from '@/components/ui/tool-settings';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import { BatchSourceContext } from '@/hooks/use-batch-plan';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { usePdfImages } from '@/hooks/use-pdf-images';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
+import { downloadBlob } from '@/lib/download';
+import { extractPdfImages, problemOf, type PdfImagesProblem } from '@/lib/pdf-images';
+import { byteLabel } from '@/lib/text-counts';
+import { makeZip } from '@/lib/zip';
 import { FILE_LIMITS } from '@/lib/file-limits';
 import {
     batchHistory,
@@ -55,6 +64,34 @@ const STATES: ToolStates = {
         title: 'Total is close to the limit',
         detail: '148 of 160 MB used. Adding more images may stop the export.',
     },
+};
+
+const PDF_WORK = {
+    reading: {
+        title: 'Reading the PDF',
+        steps: [{ label: 'Find the images on each page', seconds: 2 }],
+    },
+    exporting: {
+        title: 'Saving the images',
+        steps: [
+            { label: 'Save each image as PNG', seconds: 4 },
+            { label: 'Pack the ZIP', seconds: 1 },
+        ],
+    },
+};
+
+const PDF_GUIDE = {
+    steps: [
+        'Drop a PDF up to 80 MB and 250 pages, or choose it. It is read on this device',
+        'Every image inside is listed by page. An image drawn more than once on a page is saved once',
+        'Export saves every image as a PNG, together in one ZIP',
+    ],
+    tip: 'Text and drawings are not images, so a PDF that has only those has nothing to save.',
+};
+
+const NO_IMAGES = {
+    title: 'No images in this PDF',
+    detail: 'Its pages hold only text and drawings, so there is nothing to save. Try another PDF.',
 };
 
 const ONE_FILE = {
@@ -105,7 +142,51 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     const still = useStillPreview();
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const kind = batchKind(identity?.id ?? 'batch-resize');
-    const plan = batchPlan(kind, own?.f ?? FIELDS, {}, source);
+    const toolId = identity?.id ?? 'batch-resize';
+    const pdfMode = kind === 'extract-images';
+    const pdfFile = useOpenedFiles(pdfMode ? toolId : 'batch')[0];
+    const pdfRead = usePdfImages(pdfMode ? pdfFile : undefined);
+    const [exporting, setExporting] = useState(false);
+    const [exportProblem, setExportProblem] = useState<PdfImagesProblem>();
+    const pdfSource =
+        pdfFile && pdfRead?.found
+            ? { name: pdfFile.name, width: 0, height: 0, bytes: pdfFile.size, pdf: pdfRead.found }
+            : undefined;
+    const shown = pdfMode ? pdfSource : source;
+    const plan = batchPlan(kind, own?.f ?? FIELDS, {}, shown);
+    const pdfProblem =
+        exportProblem ??
+        pdfRead?.problem ??
+        (pdfRead?.found && !pdfRead.found.images.some(Boolean) ? NO_IMAGES : undefined);
+    const readDropped = (files: File[]) => {
+        if (files[0]) void readImage(files[0]).then(take);
+    };
+    const choosePdf = () =>
+        new Promise<boolean>((resolve) =>
+            pickFile((files) => {
+                setExportProblem(undefined);
+                useChosenFiles.getState().choose(toolId, files.slice(0, 1));
+                resolve(true);
+            }),
+        );
+    const pdfDrop = {
+        icon: Pdf01Icon,
+        title: 'Drop a PDF',
+        detail: 'Every image inside is saved as a PNG. It stays on this device.',
+        action: 'Choose PDF',
+        limit: FILE_LIMITS.pdfExtract,
+        onChoose: choosePdf,
+    };
+    const exportPdf = () => {
+        if (!pdfFile || exporting || pdfProblem) return;
+        setExporting(true);
+        void extractPdfImages(pdfFile, new AbortController().signal)
+            .then((files) =>
+                downloadBlob(`${pdfFile.name.replace(/\.pdf$/i, '')}-images.zip`, makeZip(files)),
+            )
+            .catch((error: unknown) => setExportProblem(problemOf(error)))
+            .finally(() => setExporting(false));
+    };
     const single = plan.action === 'Download';
     const oneFile = !/^\d/.test(plan.files);
     const open = source ?? SAMPLE_IMAGE;
@@ -137,57 +218,101 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
             return picked !== undefined;
         });
     return (
-        <BatchSourceContext.Provider value={source}>
+        <BatchSourceContext.Provider value={shown}>
             <ToolWorkspace
                 hints={
                     oneFile ? { width: String(open.width), height: String(open.height) } : undefined
                 }
                 keepInspector
+                guide={pdfMode ? PDF_GUIDE : undefined}
                 history={batchHistory(title, plan, own?.f ?? FIELDS)}
-                state={unreadable ? 'error' : source || still ? state : 'empty'}
+                state={
+                    pdfMode
+                        ? !pdfFile
+                            ? still
+                                ? state
+                                : 'empty'
+                            : pdfProblem
+                              ? 'error'
+                              : !pdfRead || exporting
+                                ? 'work'
+                                : state
+                        : unreadable
+                          ? 'error'
+                          : source || still
+                            ? state
+                            : 'empty'
+                }
                 states={{
                     ...STATES,
-                    drop: { ...DROP, onChoose: choose },
-                    ...(oneFile
+                    drop: { ...DROP, onChoose: choose, onFiles: readDropped },
+                    ...(pdfMode
                         ? {
-                              ...ONE_FILE,
-                              drop: { ...ONE_FILE.drop, onChoose: choose },
-                              error: { ...ONE_FILE.error, onAction: choose },
+                              drop: pdfDrop,
+                              error: {
+                                  ...(pdfProblem ?? NO_IMAGES),
+                                  action: 'Choose another PDF',
+                                  onAction: () => void choosePdf(),
+                              },
                           }
-                        : {}),
-                    work: batchWork(title, plan),
+                        : oneFile
+                          ? {
+                                ...ONE_FILE,
+                                drop: { ...ONE_FILE.drop, onChoose: choose, onFiles: readDropped },
+                                error: { ...ONE_FILE.error, onAction: choose },
+                            }
+                          : {}),
+                    work: pdfMode
+                        ? exporting
+                            ? PDF_WORK.exporting
+                            : PDF_WORK.reading
+                        : batchWork(title, plan),
                 }}
                 fields={own ? undefined : FIELDS}
                 title={title}
                 tasks={tasks ?? [{ label: title }]}
                 file={
-                    source
+                    pdfMode && pdfFile
                         ? {
-                              name: plan.files,
-                              detail: plan.filesDetail,
-                              icon: Image01Icon,
-                              onRemove: () => replace(undefined),
+                              name: pdfFile.name,
+                              detail: pdfSource ? plan.filesDetail : byteLabel(pdfFile.size),
+                              icon: Pdf01Icon,
+                              onRemove: () => {
+                                  setExportProblem(undefined);
+                                  useChosenFiles.getState().choose(toolId, []);
+                              },
                           }
-                        : undefined
+                        : !pdfMode && source
+                          ? {
+                                name: plan.files,
+                                detail: plan.filesDetail,
+                                icon: Image01Icon,
+                                onRemove: () => replace(undefined),
+                            }
+                          : undefined
                 }
                 canUndo
                 mainAction={{
-                    label: source ? plan.action : 'Export',
+                    label: shown ? plan.action : 'Export',
                     menuLabel: 'Export options',
-                    items: single
-                        ? [{ label: 'Download' }]
-                        : [{ label: 'ZIP of every file' }, { label: 'Each file separately' }],
+                    items: pdfMode
+                        ? [{ label: 'ZIP of every image', onSelect: exportPdf }]
+                        : single
+                          ? [{ label: 'Download' }]
+                          : [{ label: 'ZIP of every file' }, { label: 'Each file separately' }],
                 }}
                 sheetTitle="Resize and export"
                 options={
                     <>
-                        <Button size="sm" onClick={() => void choose()}>
-                            <HugeiconsIcon icon={Add01Icon} />
-                            Add images
+                        <Button size="sm" onClick={() => void (pdfMode ? choosePdf() : choose())}>
+                            <HugeiconsIcon icon={pdfMode ? Pdf01Icon : Add01Icon} />
+                            {pdfMode ? 'Choose another PDF' : 'Add images'}
                         </Button>
-                        <Text size="inherit" tone="muted">
-                            Select images to remove or reorder them
-                        </Text>
+                        {pdfMode ? null : (
+                            <Text size="inherit" tone="muted">
+                                Select images to remove or reorder them
+                            </Text>
+                        )}
                         <BarSpacer />
                         <ToggleGroup
                             type="single"
@@ -206,22 +331,26 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                         </ToggleGroup>
                     </>
                 }
-                main={(size) => (
-                    <Canvas align="top">
-                        <BatchThumbs
-                            columns={view === 'list' ? 1 : LAYOUT[size].columns}
-                            list={view === 'list'}
-                            selected={selected}
-                            onSelect={(index) =>
-                                setSelected((current) =>
-                                    current.includes(index)
-                                        ? current.filter((id) => id !== index)
-                                        : [...current, index],
-                                )
-                            }
-                        />
-                    </Canvas>
-                )}
+                main={(size) =>
+                    pdfMode && (!pdfSource || pdfProblem) ? (
+                        <DropZone {...pdfDrop} />
+                    ) : (
+                        <Canvas align="top">
+                            <BatchThumbs
+                                columns={view === 'list' ? 1 : LAYOUT[size].columns}
+                                list={view === 'list'}
+                                selected={selected}
+                                onSelect={(index) =>
+                                    setSelected((current) =>
+                                        current.includes(index)
+                                            ? current.filter((id) => id !== index)
+                                            : [...current, index],
+                                    )
+                                }
+                            />
+                        </Canvas>
+                    )
+                }
                 status={
                     <>
                         {selected.length > 0 && (
@@ -236,7 +365,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                 }
                 inspectorLabel={own ? 'Result' : 'Resize and export'}
                 inspector={
-                    own ? (
+                    pdfMode && (!pdfSource || pdfProblem) ? undefined : own ? (
                         <BatchFacts />
                     ) : (
                         <>

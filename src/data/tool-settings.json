@@ -8807,7 +8807,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "up to 160 MB"
             },
             {
                 "key": "mode",
@@ -11871,7 +11871,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "up to 10 GB, only the start is read"
             }
         ],
         "out": [
@@ -11959,7 +11959,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "up to 160 MB"
             }
         ],
         "out": [
@@ -12097,13 +12097,13 @@
                 "key": "first",
                 "l": "Drop the first file or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "up to 160 MB"
             },
             {
                 "key": "second",
                 "l": "Drop the second file or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "up to 160 MB"
             }
         ],
         "out": [

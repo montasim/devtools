@@ -14,6 +14,7 @@ export const FILE_LIMITS = {
     pdf: 'Up to 100 MB and 250 pages',
     pdfs: 'Up to 100 MB and 250 pages in all',
     pdfImages: 'Images up to 100 MB in all',
+    pdfExtract: 'Up to 80 MB and 250 pages',
     email: 'Up to 20 MB',
     audio: 'Up to 100 MB',
     video: 'Up to 250 MB',
@@ -22,8 +23,9 @@ export const FILE_LIMITS = {
     archive: 'Up to 2,000 files and 160 MB unpacked',
     folder: 'Up to 2,000 files and 160 MB in all',
     encrypt: 'Up to 80 MB',
-    any: 'Up to 10 GB, read in parts',
-    anyEach: 'Up to 10 GB each, read in parts',
+    any: 'Up to 160 MB',
+    anyEach: 'Up to 160 MB each',
+    inspect: 'Up to 10 GB: only the start is read',
     checksum: 'Files up to 10 GB, read on this device in parts',
 } as const;
 

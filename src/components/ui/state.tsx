@@ -26,7 +26,10 @@ function DropZone({
     detail: string;
     action: string;
     onChoose?: () => unknown;
-} & ({ kind?: 'file'; limit: string } | { kind: 'permission'; limit?: undefined })) {
+} & (
+    | { kind?: 'file'; limit: string; onFiles?: (files: File[]) => void }
+    | { kind: 'permission'; limit?: undefined; onFiles?: undefined }
+)) {
     return (
         <div className="flex min-h-0 flex-1 overflow-auto bg-canvas">
             <div className="m-auto grid w-[min(460px,calc(100%-40px))] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
