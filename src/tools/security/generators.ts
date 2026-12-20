@@ -143,7 +143,7 @@ const cased = (word: string, style: string) =>
           ? word.charAt(0).toUpperCase() + word.slice(1)
           : word;
 
-export const PASSPHRASE_WORDS = 279_937;
+export const PASSPHRASE_WORDS = 7_772;
 
 export const passphraseBits = (words: number, number: boolean) =>
     words * Math.log2(PASSPHRASE_WORDS) + (number ? Math.log2(10) + Math.log2(words) : 0);

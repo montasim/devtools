@@ -43,7 +43,7 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
                 'Set Count for how many passphrases to make',
                 'Press New for a fresh set, then Copy the one you like',
             ],
-            tip: `words come from a list of 279,937, so each word adds about 18 bits. ${VALUE_TIP}`,
+            tip: `words come from the EFF large word list (7,772 common words, CC BY 3.0), so each word adds about 12.9 bits: 6 words give about 78. ${VALUE_TIP}`,
         },
     },
     'random-string-generator': {
