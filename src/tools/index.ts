@@ -24,6 +24,7 @@ import { asn1Inspector, certificateDecoder, checksumTool } from '@/tools/securit
 import * as generatorTools from '@/tools/security/generators';
 import { keyPairGenerator, rsaKeyGenerator, sshKeyGenerator } from '@/tools/security/keys';
 import { totpGenerator } from '@/tools/security/totp';
+import * as socialPostTools from '@/tools/social/post';
 
 export type AnyTool = ToolDefinition<z.ZodObject, unknown, unknown>;
 
@@ -66,6 +67,12 @@ const DEFINED = [
     asn1Inspector,
     certificateDecoder,
     ...Object.values(filesTools),
+    socialPostTools.socialCharacterCounter,
+    socialPostTools.threadSplitter,
+    socialPostTools.captionFormatter,
+    socialPostTools.lineBreakFormatter,
+    socialPostTools.hashtagFormatter,
+    socialPostTools.shareText,
 ];
 
 export const TOOLS: Record<string, AnyTool> = Object.fromEntries(

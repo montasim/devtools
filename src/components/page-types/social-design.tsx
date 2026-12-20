@@ -1,276 +1,250 @@
-import { useState } from 'react';
-import {
-    ArrowExpandIcon,
-    Image01Icon,
-    PaintBoardIcon,
-    SquareIcon,
-    StickerIcon,
-    TextAlignCenterIcon,
-    TextBoldIcon,
-    TextFontIcon,
-} from '@hugeicons/core-free-icons';
+import { useCallback, useMemo, useState } from 'react';
+import { Image01Icon, TextFontIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { FILE_LIMITS } from '@/lib/file-limits';
-import { SquareGridIcon, StackedSquaresIcon } from '@/lib/icons';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
-import { SocialArtboard } from '@/components/page-types/social-artboard';
 import { SOCIAL_DESIGN_TOOLS } from '@/components/page-types/social-design-tools';
-import { SocialFrameText } from '@/components/page-types/social-frame-text';
-import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
-import { Button } from '@/components/ui/button';
+import { ToolWorkspace, type ToolState, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
-import { ColorField } from '@/components/ui/design';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    BarSpacer,
-    Canvas,
-    HistoryItem,
-    HistoryList,
-    InspectorSection,
-    KeyValue,
-    StripField,
-    StripTitle,
-} from '@/components/ui/workspace';
+import { Button } from '@/components/ui/button';
+import { SocialCanvas, SocialStage } from '@/components/ui/social';
+import { BarSpacer, Canvas } from '@/components/ui/workspace';
+import { pickFile } from '@/hooks/use-tool-shortcuts';
+import { useChosenFiles } from '@/stores/chosen-files';
+import { useDesignPhoto } from '@/hooks/use-design-photo';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
-import { ToolValuesContext, useToolValues } from '@/hooks/use-tool-values';
-import type { HistorySeed } from '@/lib/tool-history';
-import { settingsFor } from '@/lib/tool-settings';
+import { downloadBlob } from '@/lib/download';
+import { FILE_LIMITS } from '@/lib/file-limits';
+import { fileNameFor } from '@/lib/shown-result';
+import {
+    designSize,
+    drawDesign,
+    exportDesign,
+    IMAGE_FORMATS,
+    presetNamed,
+    type DesignOptions,
+    type DrawnDesign,
+} from '@/lib/social-design';
+import { settingsFor, type SettingField } from '@/lib/tool-settings';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 
-const FONTS: Record<string, string> = { serif: 'georgia', mono: 'monospace' };
+const NO_VALUES: Record<string, ToolValue> = {};
 
-const SIZES = ['1080 × 1080', '1080 × 1350', '1080 × 1920'];
-
-const RAIL = [
-    { label: 'Size', icon: SquareGridIcon },
-    { label: 'Text', icon: TextFontIcon },
-    { label: 'Image', icon: Image01Icon },
-    { label: 'Background', icon: PaintBoardIcon },
-    { label: 'Elements', icon: StickerIcon },
-    { label: 'Layers', icon: StackedSquaresIcon },
-];
-
-const STATES: ToolStates = {
-    drop: {
-        icon: SquareGridIcon,
-        title: 'Pick a size to start',
-        detail: 'Instagram post, Story, X, LinkedIn, YouTube thumbnail, Open Graph, or your own size.',
-        action: 'Choose a size',
-        limit: `Photos ${FILE_LIMITS.image.toLowerCase()}`,
-    },
-    work: {
-        title: 'Exporting',
-        steps: [
-            { label: 'Render at 2160 × 2160', seconds: 3 },
-            { label: 'Compress the PNG', seconds: 1.5, total: 3.4, unit: 'MB' },
-        ],
-    },
-    error: {
-        title: 'Image too small',
-        detail: 'The photo is 400 px wide; it will look blurry at 1080 px.',
-        action: 'Use anyway',
-    },
-    warning: {
-        title: 'Text near the edge',
-        detail: 'Part of the heading is outside Instagram’s safe area.',
-    },
+const DEFAULTS: DesignOptions = {
+    preset: 'Instagram post',
+    guides: false,
+    title: '',
+    secondary: '',
+    marker: '',
+    font: 'Sans-serif',
+    alignment: 'Left',
+    position: 'Middle',
+    scale: 9,
+    foreground: '#ffffff',
+    fit: 'Cover',
+    backgroundMode: 'Gradient',
+    background: '#172554',
+    accent: '#0f766e',
+    angle: 120,
+    zoom: 100,
+    x: 50,
+    y: 50,
+    overlay: 0,
+    round: false,
+    uppercase: false,
 };
 
-const HISTORY: HistorySeed[] = [
-    { label: 'Open team.jpg', kind: 'open', minutesAgo: 1445 },
-    { label: 'Instagram post 1080 × 1350', kind: 'setting', minutesAgo: 1440 },
-    { label: 'Add the headline', kind: 'edit', minutesAgo: 19 },
-    { label: 'Move the logo', kind: 'edit', minutesAgo: 6 },
-    { label: 'Export PNG', kind: 'export', minutesAgo: 2 },
-];
-
-export function SocialDesignPage({ title = 'Instagram post', tasks, state }: PageTypeProps) {
-    const identity = useToolIdentity();
-    const example = !identity || !settingsFor(identity.id, identity.pageType);
-    const own = identity ? SOCIAL_DESIGN_TOOLS[identity.id] : undefined;
-    const heading = own?.heading ?? 'Big news';
-    const text = own?.text ?? 'Spring sale starts Monday';
-    const platform = own?.platform ?? 'Instagram post';
-    const [section, setSection] = useState('Text');
-    const [bold, setBold] = useState(true);
-    const [centred, setCentred] = useState(false);
-    const [sizeIndex, setSizeIndex] = useState(0);
-    const [font, setFont] = useState<string>();
-    const [fontSize, setFontSize] = useState<string>();
-    const values = useToolValues();
-    const typed = {
-        ...(font ? { font: FONTS[font] ?? '' } : {}),
-        ...(Number(fontSize) > 0 ? { scale: (Number(fontSize) * 38) / 64 / 4.2 } : {}),
+function designOptions(
+    fields: SettingField[],
+    saved: Record<string, ToolValue>,
+    preset?: string,
+): DesignOptions {
+    const merged: Record<string, ToolValue> = { ...DEFAULTS };
+    for (const field of fields)
+        if (field.k !== 'file' && field.i !== undefined && field.i !== '')
+            merged[field.key] = field.i as ToolValue;
+    for (const [key, value] of Object.entries(saved)) merged[key] = value;
+    if (preset) merged.preset = preset;
+    if (!fields?.some((field) => field.key === 'overlay')) merged.overlay = 0;
+    return {
+        ...(merged as unknown as DesignOptions),
+        scale: Number(merged.scale) || DEFAULTS.scale,
+        angle: Number(merged.angle) || 0,
+        zoom: Number(merged.zoom) || 100,
+        x: Number.isFinite(Number(merged.x)) ? Number(merged.x) : 50,
+        y: Number.isFinite(Number(merged.y)) ? Number(merged.y) : 50,
+        overlay: Number(merged.overlay) || 0,
     };
-    const pixels = own?.pixels ?? SIZES[sizeIndex % SIZES.length];
-    const width = pixels.split(' × ')[0] ?? '1080';
-    const states: ToolStates = own
-        ? {
-              drop: {
-                  icon: Image01Icon,
-                  title: 'Add a photo or start with text',
-                  detail: `${own.platform} at ${pixels}. JPG, PNG or WebP.`,
-                  action: 'Choose photo',
-                  limit: FILE_LIMITS.image,
-                  ...own.drop,
-              },
-              work: {
-                  title: 'Exporting',
-                  steps: [
-                      { label: `Render at ${pixels}`, seconds: 3 },
-                      { label: 'Compress the PNG', seconds: 1.5 },
-                  ],
-              },
-              error: {
-                  title: 'Image too small',
-                  detail: `The photo is 400 px wide; it will look blurry at ${width} px.`,
-                  action: 'Use anyway',
-              },
-              warning: {
-                  title: 'Text near the edge',
-                  detail: `Part of the heading is outside the ${own.platform} safe area.`,
-              },
-          }
-        : STATES;
-    const frameText = (part: 'pixels' | 'platform' | 'note') => (
-        <SocialFrameText
-            part={part}
-            pixels={pixels}
-            platform={platform}
-            note={own?.note ?? 'Safe area shown'}
-        />
+}
+
+console.assert(
+    designOptions([], { preset: 'Pinterest pin' }, 'X / Twitter header').preset ===
+        'X / Twitter header' && designOptions([], { zoom: 'x' }).zoom === 100,
+    'fixed sizes win and bad numbers fall back',
+);
+
+export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
+    const identity = useToolIdentity();
+    const id = identity?.id ?? 'instagram-post';
+    const setup = SOCIAL_DESIGN_TOOLS[id] ?? SOCIAL_DESIGN_TOOLS['instagram-post'];
+    const fields = settingsFor(id, 'social-design')?.f;
+    const saved = useToolValuesStore((store) => store.tools[id] ?? NO_VALUES);
+    const remember = useToolValuesStore((store) => store.set);
+    const { file, photo, problem, reading } = useDesignPhoto(id);
+    const [drawn, setDrawn] = useState<DrawnDesign>({ width: 0, height: 0, notes: [] });
+    const notes = drawn.notes;
+    const [exportProblem, setExportProblem] = useState<{ title: string; detail: string }>();
+    const fixedPreset = setup?.preset;
+    const options = useMemo(
+        () => designOptions(fields ?? [], saved, fixedPreset),
+        [fields, saved, fixedPreset],
     );
-    const rail = RAIL.map((item) => ({
-        ...item,
-        active: item.label === section,
-        onClick: () => setSection(item.label),
-    }));
+    const kind = setup?.kind ?? 'poster';
+    const draw = useCallback(
+        (canvas: HTMLCanvasElement) => {
+            const next = drawDesign(canvas, kind, options, photo, true);
+            setDrawn((current) =>
+                JSON.stringify(current) === JSON.stringify(next) ? current : next,
+            );
+        },
+        [kind, options, photo],
+    );
+    if (!setup) return null;
+    const name = title ?? id;
+    const preset = presetNamed(options.preset);
+    const size = drawn.width ? drawn : designSize(kind, options, photo);
+    const pixels = `${size.width.toLocaleString()} × ${size.height.toLocaleString()}`;
+    const started =
+        saved.started === true ||
+        [options.title, options.secondary, options.marker].some((text) => text.trim());
+    const waiting = !file && (setup.needsPhoto || !started);
+    const kept = setup.needsPhoto && [options.title, options.secondary].some((text) => text.trim());
+    const usable = !waiting && !problem && !reading;
+    const shownState: ToolState =
+        state && state !== 'ready'
+            ? state
+            : waiting
+              ? 'empty'
+              : reading
+                ? 'work'
+                : problem || exportProblem
+                  ? 'error'
+                  : notes.length
+                    ? 'warning'
+                    : 'ready';
+    const states: ToolStates = {
+        drop: {
+            icon: Image01Icon,
+            title: kept
+                ? 'Add a photo for your text'
+                : setup.needsPhoto
+                  ? 'Add a photo to start'
+                  : 'Add a photo or start with text',
+            detail: kept
+                ? 'Your text and settings are ready. Photos stay on your device and aren’t saved with them.'
+                : setup.drop,
+            action: 'Choose photo',
+            limit: FILE_LIMITS.image,
+            multiple: false,
+            ...(setup.needsPhoto
+                ? {}
+                : {
+                      folder: 'Start with text',
+                      folderIcon: TextFontIcon,
+                      onFolder: () => remember(id, 'started', true),
+                  }),
+        },
+        work: { title: 'Opening the photo', steps: [{ label: 'Read the photo', seconds: 0.5 }] },
+        error: problem ?? exportProblem ?? { title: 'Something went wrong', detail: 'Try again.' },
+        warning: { title: notes[0] ?? 'Check the design', detail: notes.slice(1).join(' · ') },
+    };
+    const save = (format: string) => {
+        if (!usable) return Promise.resolve();
+        const chosen = IMAGE_FORMATS[format];
+        return exportDesign(kind, options, photo, format).then(
+            (blob) => {
+                setExportProblem(undefined);
+                downloadBlob(fileNameFor(name, chosen?.extension ?? 'png'), blob);
+            },
+            (error: unknown) =>
+                setExportProblem({
+                    title: 'The image couldn’t be made',
+                    detail: error instanceof Error ? error.message : 'Try PNG instead.',
+                }),
+        );
+    };
     return (
         <ToolWorkspace
-            history={
-                own?.history ??
-                (own
-                    ? [
-                          {
-                              label: `${own.platform} ${own.pixels}`,
-                              kind: 'setting',
-                              minutesAgo: 30,
-                          },
-                          { label: 'Add the headline', kind: 'edit', minutesAgo: 24 },
-                          { label: 'Export PNG', kind: 'export', minutesAgo: 20 },
-                      ]
-                    : HISTORY)
-            }
-            state={state}
+            history={[{ label: `${preset.name} ${pixels}`, kind: 'setting', minutesAgo: 1 }]}
+            guide={setup.guide}
+            keepSettings
+            secrets={{ photo: file?.name ?? '' }}
+            state={shownState}
             states={states}
-            title={title}
-            tasks={tasks ?? [{ label: title }]}
-            rail={rail}
-            railLabel="Design tools"
+            title={name}
+            tasks={tasks ?? [{ label: name }]}
+            file={
+                file
+                    ? {
+                          name: file.name,
+                          detail: photo
+                              ? `${photo.width.toLocaleString()} × ${photo.height.toLocaleString()} px`
+                              : `${(file.size / 1e6).toFixed(1)} MB`,
+                          icon: Image01Icon,
+                          onRemove: () => setExportProblem(undefined),
+                      }
+                    : undefined
+            }
             canUndo
+            exactFormats
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
-                items: [{ label: 'PNG' }, { label: 'JPEG' }, { label: 'WebP' }],
+                items: Object.keys(IMAGE_FORMATS).map((format) => ({
+                    label: format,
+                    onSelect: () => save(format),
+                })),
             }}
-            sheetTitle={section}
-            options={
-                <>
-                    <StripTitle>{section}</StripTitle>
-                    <StripField label="Font">
-                        <Select value={font ?? 'inter'} onValueChange={setFont}>
-                            <SelectTrigger aria-label="Font">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="inter">Inter</SelectItem>
-                                <SelectItem value="serif">Serif</SelectItem>
-                                <SelectItem value="mono">Mono</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </StripField>
-                    <Input
-                        width="fit"
-                        value={fontSize ?? '64'}
-                        onChange={(event) => setFontSize(event.target.value)}
-                        inputMode="numeric"
-                        aria-label="Font size"
-                    />
-                    <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label="Bold"
-                        aria-pressed={bold}
-                        onClick={() => setBold(!bold)}
+            main={() =>
+                !waiting ? (
+                    <SocialStage
+                        action={
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    pickFile((files) =>
+                                        useChosenFiles.getState().hand(id, files.slice(0, 1)),
+                                    )
+                                }
+                            >
+                                <HugeiconsIcon icon={Image01Icon} />
+                                {file ? 'Replace photo' : 'Add photo'}
+                            </Button>
+                        }
                     >
-                        <HugeiconsIcon icon={TextBoldIcon} />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label="Align centre"
-                        aria-pressed={centred}
-                        onClick={() => setCentred(!centred)}
-                    >
-                        <HugeiconsIcon icon={TextAlignCenterIcon} />
-                    </Button>
-                    <ColorField label="Text colour" color="#ffffff" name="White" outlined />
-                    <StatusNote>Options for the selected text</StatusNote>
-                </>
+                        {usable ? (
+                            <SocialCanvas
+                                label={`${kind === 'meme' || kind === 'caption' ? 'Image' : preset.name} preview, ${pixels} pixels`}
+                                round={kind === 'profile' && options.round}
+                                draw={draw}
+                            />
+                        ) : null}
+                    </SocialStage>
+                ) : (
+                    <Canvas>{null}</Canvas>
+                )
             }
-            main={(size) => (
-                <Canvas>
-                    <ToolValuesContext.Provider
-                        value={{
-                            fields: values?.fields ?? [],
-                            set: values?.set ?? (() => undefined),
-                            ...values,
-                            values: { ...values?.values, ...typed },
-                        }}
-                    >
-                        <SocialArtboard size={size} heading={heading} text={text} pixels={pixels} />
-                    </ToolValuesContext.Provider>
-                </Canvas>
-            )}
             status={
                 <>
-                    <StatusNote>{frameText('note')}</StatusNote>
+                    <StatusNote>
+                        {kind === 'meme' || kind === 'caption'
+                            ? `${pixels} px`
+                            : `${preset.name} · ${pixels} px`}
+                    </StatusNote>
                     <BarSpacer />
-                    <StatusNote>{example ? 'PNG' : <>{frameText('pixels')} · PNG</>}</StatusNote>
-                </>
-            }
-            inspectorLabel="Size and layers"
-            inspector={
-                <>
-                    <InspectorSection title="Size">
-                        <KeyValue label="Platform">{frameText('platform')}</KeyValue>
-                        <KeyValue label="Pixels">{frameText('pixels')}</KeyValue>
-                        {own ? null : (
-                            <Button size="sm" onClick={() => setSizeIndex(sizeIndex + 1)}>
-                                <HugeiconsIcon icon={ArrowExpandIcon} />
-                                Change size
-                            </Button>
-                        )}
-                    </InspectorSection>
-                    <InspectorSection title="Layers">
-                        <HistoryList label="Layers">
-                            {heading ? (
-                                <HistoryItem icon={TextFontIcon} current>
-                                    {heading}
-                                </HistoryItem>
-                            ) : null}
-                            {text ? <HistoryItem icon={TextFontIcon}>{text}</HistoryItem> : null}
-                            {own ? <HistoryItem icon={Image01Icon}>Photo</HistoryItem> : null}
-                            <HistoryItem icon={SquareIcon}>Background</HistoryItem>
-                        </HistoryList>
-                    </InspectorSection>
+                    <StatusNote>
+                        {preset.note && options.guides ? preset.note : 'Made on this device'}
+                    </StatusNote>
                 </>
             }
         />

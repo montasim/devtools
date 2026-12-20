@@ -7,8 +7,12 @@ export function splitRequest(message: string): ChatRequest {
     const colon = first.search(/:(?:\s|$)/);
     const quoted = first.match(/(?<=\S\s*)["“]([^"”]+)["”]/);
     const quoteFirst = quoted?.index !== undefined && (colon < 0 || quoted.index < colon);
-    if (colon > 0 && !quoteFirst && first.slice(colon + 1).trim())
-        return { ask: first.slice(0, colon).trim(), text: first.slice(colon + 1).trim() };
+    const after = first.slice(colon + 1).trim();
+    if (colon > 0 && !quoteFirst && after)
+        return {
+            ask: first.slice(0, colon).trim(),
+            text: after.match(/^["“]([^"”]+)["”]$/)?.[1] ?? after,
+        };
     if (quoted?.[1]?.trim())
         return {
             ask: first.replace(quoted[0], ' ').replace(/\s+/g, ' ').trim(),
@@ -25,6 +29,11 @@ console.assert(
 console.assert(
     splitRequest('Uppercase: hello there').text === 'hello there',
     'text after a colon is the input',
+);
+console.assert(
+    splitRequest('count characters for x: "Hello 👋🏽"').text === 'Hello 👋🏽' &&
+        splitRequest('Quote: "a" and "b"').text === '"a" and "b"',
+    'quotes around the whole input after a colon are not part of it',
 );
 console.assert(splitRequest('Make a password').text === '', 'a request alone has no input');
 console.assert(

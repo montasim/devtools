@@ -23,7 +23,7 @@ import { fillTool } from '@/lib/fill-tool';
 import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
 import { readSettings, specsOf, valuesOf, type WordSetting } from '@/lib/settings-from-words';
-import { isSecretField } from '@/lib/tool-settings';
+import { isSecretField, settingsFor } from '@/lib/tool-settings';
 import { toolLook } from '@/lib/tool-look';
 import { toolDefinition } from '@/tools';
 import type { MessageTrace, StoredMessage } from '@/stores/chats';
@@ -155,6 +155,7 @@ export function decidedTool(message: StoredMessage) {
     const input = definition?.input;
     const runs = Boolean(
         id &&
+        definition?.effects !== 'network' &&
         ((input === 'none' && !needsSecret(id)) ||
             (input === 'text' && request.text) ||
             (input === 'files' && !needsSecret(id) && attachedFiles(message))),
@@ -186,6 +187,15 @@ const needsSecret = (id: string) => {
 console.assert(
     needsSecret('totp-generator') && !needsSecret('password-generator'),
     'a tool that needs a secret to run is found',
+);
+
+const takesFiles = (id: string) =>
+    toolDefinition(id)?.input === 'files' ||
+    Boolean(settingsFor(id, '')?.f.some((field) => field.k === 'file'));
+
+console.assert(
+    takesFiles('meme-generator') && takesFiles('file-checksum') && !takesFiles('thread-splitter'),
+    'attached files go to tools that open files, photo tools included',
 );
 
 const nameOf = (id: string) => findTool(id)?.tool.name ?? id;
@@ -234,15 +244,18 @@ function traceOf(
               }
             : {
                   title: `Offered ${plural(message.hits.length, 'tool')}`,
-                  why: needsSecret(best)
-                      ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
-                      : toolDefinition(best)?.input === 'files'
-                        ? message.files.length
-                            ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
-                            : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
-                        : request.text
-                          ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                          : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                  why:
+                      toolDefinition(best)?.effects === 'network'
+                          ? `${nameOf(best)} makes a public link, so it opens on its own page with your text. Choose Create link there when you’re ready.`
+                          : needsSecret(best)
+                            ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
+                            : toolDefinition(best)?.input === 'files'
+                              ? message.files.length
+                                  ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
+                                  : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
+                              : request.text
+                                ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                                : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
               };
     return {
         request: request.ask || message.text,
@@ -305,8 +318,7 @@ export function ChatThread({
         const runnable = runs && id ? toolDefinition(id) : undefined;
         const files = attachedFiles(message);
         const openWithFiles = (toolId: string) => {
-            if (files && toolDefinition(toolId)?.input === 'files')
-                useChosenFiles.getState().hand(toolId, files);
+            if (files && takesFiles(toolId)) useChosenFiles.getState().hand(toolId, files);
             openTool(toolId);
         };
         const compact = Boolean(beside && id === beside && message === last);
@@ -375,7 +387,8 @@ export function ChatThread({
                                                     );
                                             if (
                                                 text &&
-                                                toolDefinition(hit.tool.id)?.input === 'text'
+                                                (toolDefinition(hit.tool.id)?.input === 'text' ||
+                                                    !toolDefinition(hit.tool.id))
                                             )
                                                 fillTool(
                                                     hit.tool.id,

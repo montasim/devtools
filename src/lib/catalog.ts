@@ -313,6 +313,15 @@ export function matchTools(request: string, limit = 3): ToolHit[] {
 }
 
 console.assert(
+    matchTools('split into a bluesky thread')[0]?.tool.id === 'thread-splitter' &&
+        matchTools('count characters for x')[0]?.tool.id === 'social-character-counter' &&
+        matchTools('hashtags for web dev, open source')[0]?.tool.id === 'hashtag-formatter' &&
+        matchTools('make a meme that says hi')[0]?.tool.id === 'meme-generator' &&
+        matchTools('split this pdf')[0]?.tool.id === 'split-pdf',
+    'social requests reach the social tools, and PDF splitting still reaches Split PDF',
+);
+
+console.assert(
     matchTools('merge these PDFs').some((hit) => hit.tool.name.toLowerCase().includes('merge')) &&
         matchTools('convert csv to json')[0]?.tool.name === 'CSV to JSON' &&
         matchTools('hello there').length === 0 &&

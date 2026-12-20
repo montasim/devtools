@@ -69,7 +69,10 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
     const name = findTool(toolId)?.tool.name ?? view.title ?? 'DevTools';
     const options = tool ? optionsOf(tool.options, view.options) : {};
     const given =
-        tool?.input === 'none' || tool?.input === 'files' || view.content === 'null'
+        tool?.input === 'none' ||
+        tool?.input === 'files' ||
+        view.content === 'null' ||
+        result === view.content
             ? ''
             : view.content;
     return {

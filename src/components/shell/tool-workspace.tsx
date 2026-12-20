@@ -132,6 +132,7 @@ type ToolWorkspaceProps = Omit<
     formResult?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     formless?: boolean;
     guide?: { steps: string[]; tip?: string };
+    keepSettings?: boolean;
     run?: ToolRun;
     idle?: boolean;
     secrets?: Record<string, ToolValue>;
@@ -232,6 +233,7 @@ export function ToolWorkspace({
     formResult,
     formless,
     guide,
+    keepSettings,
     run,
     idle,
     secrets: givenSecrets,
@@ -508,7 +510,7 @@ export function ToolWorkspace({
           ? { ...taskBar.file, ...chat.file }
           : taskBar.file;
     const file = shownFile && picked ? { ...shownFile, ...picked } : shownFile;
-    const canClose = Boolean(states?.drop || states?.empty);
+    const canClose = Boolean(!states || states.drop || states.empty);
     const closable = file && {
         ...file,
         onRemove:
@@ -620,7 +622,9 @@ export function ToolWorkspace({
                           lines: run.tool.emailText(run.result).split('\n'),
                           keep: run.tool.input === 'files',
                       }
-                    : undefined,
+                    : keepSettings && identity
+                      ? { toolId: identity.id }
+                      : undefined,
             ),
         );
         tell('Saved to Library', taskBar.title);
@@ -767,7 +771,8 @@ export function ToolWorkspace({
                                                           drop: {
                                                               ...states.drop,
                                                               onChoose: pick,
-                                                              ...(states.drop.folder
+                                                              ...(states.drop.folder &&
+                                                              !states.drop.onFolder
                                                                   ? { onFolder: pickDir }
                                                                   : {}),
                                                           },

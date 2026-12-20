@@ -22,6 +22,7 @@ function DropZone({
     limit,
     onChoose,
     folder,
+    folderIcon = FolderUploadIcon,
     onFolder,
 }: {
     icon: IconSvgElement;
@@ -30,6 +31,7 @@ function DropZone({
     action: string;
     onChoose?: () => unknown;
     folder?: string;
+    folderIcon?: IconSvgElement;
     onFolder?: () => unknown;
 } & (
     | {
@@ -53,7 +55,7 @@ function DropZone({
                     </Button>
                     {folder ? (
                         <Button onClick={() => void onFolder?.()}>
-                            <HugeiconsIcon icon={FolderUploadIcon} />
+                            <HugeiconsIcon icon={folderIcon} />
                             {folder}
                         </Button>
                     ) : null}

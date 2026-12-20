@@ -31,7 +31,6 @@ console.assert(
 
 export const EXAMPLE_TOOLS: Record<string, string> = {
     'img-edit': 'photo-editor',
-    'social-design': 'instagram-post',
     'text-xform': 'text-cleaner',
     'pdf-read': 'redact-pdf',
     'media-audio': 'audio-trimmer',
@@ -55,7 +54,6 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
     'files-browse': 'zip-extractor',
     'util-timer': 'pomodoro-timer',
     'biz-doc': 'invoice-generator',
-    'social-post': 'thread-splitter',
     'media-video': 'trim-video',
 };
 

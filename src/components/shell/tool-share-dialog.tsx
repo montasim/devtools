@@ -74,7 +74,7 @@ export function ToolShareDialog({
     const resultText = ready && tool && run ? tool.emailText(run.result) : '';
     const carried = made?.url ?? resultText;
     const why = !run
-        ? ''
+        ? 'What this tool makes stays on this device, so there’s no link to share. Download it and send the file.'
         : tool?.effects === 'secret'
           ? 'Results with secrets are never shared.'
           : 'Paste or type something first. There’s nothing to share yet.';
@@ -143,13 +143,7 @@ export function ToolShareDialog({
         }
     };
 
-    const linkTab = !run ? (
-        <ShareLinkPreview
-            url="devtoolsn.vercel.app/k3Lm9"
-            note="Copied · anyone with the link · expires in 7 days"
-            change="Change"
-        />
-    ) : !ready ? (
+    const linkTab = !ready ? (
         <OverlayText kind="muted-xs">{why}</OverlayText>
     ) : made ? (
         <ShareLinkPreview
@@ -211,7 +205,7 @@ export function ToolShareDialog({
                         {offered.map((assistant) => (
                             <Button
                                 key={assistant.name}
-                                disabled={!prompt.trim() || (Boolean(run) && !carried)}
+                                disabled={!prompt.trim() || !carried}
                                 onClick={() => {
                                     openAssistant(assistant.name, prompt, carried);
                                     onClose();
@@ -227,7 +221,7 @@ export function ToolShareDialog({
                             No assistant is ticked in Settings → AI workspace → Work with.
                         </OverlayText>
                     )}
-                    {run && !ready ? <OverlayText kind="muted-xs">{why}</OverlayText> : null}
+                    {!ready ? <OverlayText kind="muted-xs">{why}</OverlayText> : null}
                 </>
             ) : way === 'Email' ? (
                 <>
@@ -256,10 +250,7 @@ export function ToolShareDialog({
                         <OverlayText kind="spacer" />
                         <Button
                             variant="primary"
-                            disabled={
-                                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim()) ||
-                                (Boolean(run) && !carried)
-                            }
+                            disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim()) || !carried}
                             onClick={() => {
                                 openEmail(
                                     to,

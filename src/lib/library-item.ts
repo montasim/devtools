@@ -20,9 +20,9 @@ export function libraryItemFor(
     file: string | undefined,
     values: Values,
     now: Date,
-    result?: { toolId: string; lines: string[]; keep?: boolean },
+    result?: { toolId: string; lines?: string[]; keep?: boolean },
 ) {
-    const lines = result ? result.lines : shown(values);
+    const lines = result?.lines ?? shown(values);
     const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const bytes = new TextEncoder().encode(lines.join('\n')).length;
     const item: LibraryItem = {

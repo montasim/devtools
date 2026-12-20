@@ -1,4 +1,10 @@
 export const TEXT_INPUT_TOOLS = [
+    'social-character-counter',
+    'thread-splitter',
+    'caption-formatter',
+    'line-break-formatter',
+    'hashtag-formatter',
+    'share-text',
     'checksum',
     'asn-1-inspector',
     'certificate-decoder',

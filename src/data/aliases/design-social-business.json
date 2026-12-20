@@ -401,7 +401,20 @@
         "fit in a tweet",
         "sms length",
         "post length",
-        "meta description length"
+        "characters for x",
+        "character for x",
+        "count for x",
+        "count for twitter",
+        "count for bluesky",
+        "count for threads",
+        "count for mastodon",
+        "count for linkedin",
+        "x limit",
+        "twitter limit",
+        "bluesky limit",
+        "threads limit",
+        "mastodon limit",
+        "linkedin limit"
     ],
     "caption-formatter": [
         "format caption",
@@ -427,7 +440,14 @@
         "words to hashtags",
         "generate hashtags",
         "hashtag case",
-        "words into hashtags"
+        "words into hashtags",
+        "hashtags for",
+        "hashtag for",
+        "hashtags from",
+        "hashtag from",
+        "into hashtags",
+        "as hashtags",
+        "tags for my post"
     ],
     "thread-splitter": [
         "split into tweets",
@@ -436,7 +456,16 @@
         "split long post",
         "thread on x",
         "break into posts",
-        "numbered posts"
+        "numbered posts",
+        "bluesky thread",
+        "mastodon thread",
+        "threads thread",
+        "x thread",
+        "into a thread",
+        "split into a thread",
+        "thread for",
+        "sms parts",
+        "split into posts"
     ],
     "share-text": [
         "share text",
@@ -446,5 +475,11 @@
         "share with a link",
         "share with password",
         "expiring note"
+    ],
+    "meme-generator": [
+        "make a meme",
+        "meme that says",
+        "meme with",
+        "top and bottom text"
     ]
 }

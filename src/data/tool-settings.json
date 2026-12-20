@@ -2408,20 +2408,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -2483,7 +2472,7 @@
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "add-caption-to-image": {
@@ -2491,20 +2480,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -2570,7 +2548,7 @@
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "add-text-to-image": {
@@ -9192,7 +9170,7 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
+                "l": "Photo",
                 "k": "file",
                 "u": "up to 30 MB"
             },
@@ -9347,18 +9325,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "a photo is added"
-            },
-            {
-                "key": "show-safe-areas",
-                "l": "Show safe areas",
-                "k": "switch",
-                "i": true
             }
         ],
         "out": [
-            "open-graph.png (default)",
-            "open-graph.jpg",
-            "open-graph.webp"
+            "PNG",
+            "JPEG",
+            "WebP"
         ]
     },
     "env-files": {
@@ -16171,24 +16143,13 @@
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "selected preset has a safe area or avatar guide"
+                "view": 1
             },
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -16267,7 +16228,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -16311,7 +16272,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -16321,7 +16282,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -16331,7 +16292,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -16341,13 +16302,13 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "social-image-resizer": {
@@ -16380,18 +16341,13 @@
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "selected preset has a safe area or avatar guide"
+                "view": 1
             },
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "fit",
@@ -16403,7 +16359,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -16447,7 +16403,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -16457,7 +16413,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -16467,13 +16423,13 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "instagram-post": {
@@ -16481,20 +16437,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -16573,7 +16518,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -16617,7 +16562,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -16627,7 +16572,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -16637,7 +16582,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -16647,47 +16592,30 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
-            },
-            {
-                "key": "show-safe-areas",
-                "l": "Show safe areas",
-                "k": "switch",
-                "i": true
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "instagram-story": {
         "n": "Instagram Story",
         "f": [
             {
-                "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
                 "key": "guides",
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "preset has safe area/avatar guide"
+                "view": 1
             },
             {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "key": "photo",
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -16766,7 +16694,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -16810,7 +16738,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -16820,7 +16748,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -16830,7 +16758,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -16840,13 +16768,13 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "x-post": {
@@ -16854,20 +16782,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -16946,7 +16863,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -16990,7 +16907,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17000,7 +16917,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17010,7 +16927,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17020,47 +16937,30 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
-            },
-            {
-                "key": "show-safe-areas",
-                "l": "Show safe areas",
-                "k": "switch",
-                "i": true
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "x-header": {
         "n": "X Header",
         "f": [
             {
-                "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
                 "key": "guides",
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "preset has safe area/avatar guide"
+                "view": 1
             },
             {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "key": "photo",
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -17139,7 +17039,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -17183,7 +17083,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17193,7 +17093,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17203,7 +17103,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17213,13 +17113,13 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "linkedin-post": {
@@ -17227,20 +17127,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -17319,7 +17208,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -17363,7 +17252,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17373,7 +17262,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17383,7 +17272,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17393,47 +17282,30 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
-            },
-            {
-                "key": "show-safe-areas",
-                "l": "Show safe areas",
-                "k": "switch",
-                "i": true
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "linkedin-banner": {
         "n": "LinkedIn Banner",
         "f": [
             {
-                "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
                 "key": "guides",
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "preset has safe area/avatar guide"
+                "view": 1
             },
             {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "key": "photo",
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -17512,7 +17384,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -17556,7 +17428,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17566,7 +17438,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17576,7 +17448,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17586,34 +17458,30 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "youtube-thumbnail": {
         "n": "YouTube Thumbnail",
         "f": [
             {
+                "key": "guides",
+                "l": "Show safe areas",
+                "k": "switch",
+                "i": true,
+                "view": 1
+            },
+            {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -17692,7 +17560,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -17736,7 +17604,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17746,7 +17614,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17756,7 +17624,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17766,47 +17634,30 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
-            },
-            {
-                "key": "show-safe-areas",
-                "l": "Show safe areas",
-                "k": "switch",
-                "i": true
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "youtube-banner": {
         "n": "YouTube Banner",
         "f": [
             {
-                "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
                 "key": "guides",
                 "l": "Show safe areas",
                 "k": "switch",
                 "i": true,
-                "when": "preset has safe area/avatar guide"
+                "view": 1
             },
             {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "key": "photo",
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -17885,7 +17736,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -17929,7 +17780,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -17939,7 +17790,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -17949,7 +17800,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "overlay",
@@ -17959,13 +17810,13 @@
                 "u": "%",
                 "min": 0,
                 "max": 90,
-                "when": "photo added"
+                "when": "Photo is set"
             }
         ],
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "profile-picture-maker": {
@@ -17973,20 +17824,9 @@
         "f": [
             {
                 "key": "photo",
-                "l": "Add photo / replace photo",
-                "k": "button"
-            },
-            {
-                "key": "cutout",
-                "l": "Remove background\" until cached) / restore background",
-                "k": "button",
-                "when": "photo added"
-            },
-            {
-                "key": "removePhoto",
-                "l": "Remove photo",
-                "k": "button",
-                "when": "photo added"
+                "l": "Photo",
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "fit",
@@ -17998,7 +17838,7 @@
                     "Contain",
                     "Stretch"
                 ],
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "backgroundMode",
@@ -18042,7 +17882,7 @@
                 "u": "%",
                 "min": 100,
                 "max": 400,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "x",
@@ -18052,7 +17892,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "y",
@@ -18062,7 +17902,7 @@
                 "u": "%",
                 "min": 0,
                 "max": 100,
-                "when": "photo added"
+                "when": "Photo is set"
             },
             {
                 "key": "round",
@@ -18074,7 +17914,7 @@
         "out": [
             "PNG",
             "JPEG",
-            "WebP (at full output dimensions, file \"<slug>.<ext>\")"
+            "WebP"
         ]
     },
     "social-character-counter": {

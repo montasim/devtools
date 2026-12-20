@@ -1,170 +1,118 @@
-import type { ToolStates } from '@/components/shell/tool-workspace';
-import type { HistorySeed } from '@/lib/tool-history';
-import type { SocialPostKind } from '@/lib/social-post';
+export type SocialPostKind = 'counter' | 'thread' | 'caption' | 'hashtags' | 'share';
 
-export type SocialPostTool = {
+export type SocialPostSetup = {
     kind: SocialPostKind;
     input: string;
-    write: string;
-    preview: string;
-    history: HistorySeed[];
-    states: Omit<ToolStates, 'empty'>;
+    resultTitle: string;
+    waiting: string;
+    hint: string;
+    work: string;
+    guide: { steps: string[]; tip?: string };
 };
 
-export const SOCIAL_POST_TOOLS: Record<string, SocialPostTool> = {
-    'thread-splitter': {
-        kind: 'thread',
-        input: 'We rebuilt every tool page this month. Here’s what changed and why it matters for you. Settings no longer push the image off the screen. Tools sit on the left, the result fills the rest, and every page works on a phone. The task bar holds Save, Share and Download in the same place on every tool. Results update as you type, so there is no Run button to look for. Try it and tell us what you think.',
-        write: 'Write or paste your post',
-        preview: 'The posts will preview here',
-        history: [
-            { label: 'Paste the draft', kind: 'open', minutesAgo: 17 },
-            { label: 'Split for X', kind: 'setting', minutesAgo: 15 },
-            { label: 'Number the posts', kind: 'setting', minutesAgo: 14 },
-        ],
-        states: {
-            work: {
-                title: 'Splitting',
-                steps: [{ label: 'Split into posts', seconds: 1, total: 7, unit: 'sentences' }],
-            },
-            error: {
-                title: 'A sentence is too long',
-                detail: 'Sentence 4 has 312 characters, more than one post holds. It will be cut between words.',
-                action: 'Split it there',
-            },
-            warning: {
-                title: 'Links count as 23',
-                detail: 'Links count as 23 characters on X, whatever their length.',
-            },
-        },
-    },
+const CAPTION_STEPS = [
+    'Turn on Safe lines to put an invisible character on each blank line, so Instagram and LinkedIn keep them',
+    'Trim lines removes spaces at the start and end of each line; Collapse spaces turns runs of spaces into one',
+    'Move hashtags takes every hashtag out of the text and puts each one once at the end; Hashtag separator picks three dot lines, a blank line, or the last line',
+    'Keep blank lines keeps runs of blank lines; off, each run becomes one',
+    'Copy the result, or Download it as text',
+];
+
+export const SOCIAL_POST_TOOLS: Record<string, SocialPostSetup> = {
     'social-character-counter': {
         kind: 'counter',
-        input: 'Our spring workshop is open for sign-ups 🌱 Three evenings, small groups, all levels welcome. Details and tickets: https://northwind.io/workshops/spring-2027',
-        write: 'Write or paste your post',
-        preview: 'The count for each platform will appear here',
-        history: [
-            { label: 'Paste the post', kind: 'open', minutesAgo: 9 },
-            { label: 'Shorten the intro', kind: 'edit', minutesAgo: 4 },
-        ],
-        states: {
-            work: {
-                title: 'Counting',
-                steps: [{ label: 'Count characters', seconds: 0.5 }],
-            },
-            error: {
-                title: 'Too long for every platform',
-                detail: 'The post has 3,420 characters; the longest limit here is 500.',
-                action: 'Shorten it',
-            },
-            warning: {
-                title: 'Emoji count as one character',
-                detail: 'Some platforms count an emoji as two. The total may be a little higher there.',
-            },
+        input: 'Post',
+        resultTitle: 'Platforms',
+        waiting: 'The count for each platform will appear here',
+        hint: 'Write or paste your post',
+        work: 'Counting',
+        guide: {
+            steps: [
+                'Write or paste the post in Post',
+                'Each card shows how the platform counts it, the limit, and what is left or how much is over',
+                'X counts every link as 23, and emoji and Chinese, Japanese or Korean characters as 2',
+                'Mastodon counts links as 23; Bluesky counts what you see as one character, such as an emoji with a skin tone',
+                'SMS says how many messages it takes: 160 characters in one, or 70 when it has emoji or letters outside the GSM alphabet',
+            ],
+            tip: 'red cards are over the limit and say by how much.',
+        },
+    },
+    'thread-splitter': {
+        kind: 'thread',
+        input: 'Text',
+        resultTitle: 'Posts',
+        waiting: 'The posts will preview here',
+        hint: 'Write or paste the text to split',
+        work: 'Splitting',
+        guide: {
+            steps: [
+                'Write or paste the long text in Text',
+                'Pick the Platform: X, Threads, Bluesky, Mastodon or SMS, each with its own limit and way of counting',
+                'Pick Numbering: 1/3 at the end of each post, (1/3), or none',
+                'Posts break between sentences; a sentence longer than a post breaks between words',
+                'Copy all the posts, or Download them as text with a blank line between posts',
+            ],
+            tip: 'each card shows its count against the limit, counted the way the platform counts.',
         },
     },
     'caption-formatter': {
         kind: 'caption',
-        input: 'Big news from the studio!   Our new menu is live today.  \n\n\n\n  Come by from 11 am and try the spring bowls. #food #newmenu\n#vienna',
-        write: 'Write or paste your caption',
-        preview: 'The formatted caption will appear here',
-        history: [
-            { label: 'Paste the caption', kind: 'open', minutesAgo: 26 },
-            { label: 'Move hashtags to the end', kind: 'setting', minutesAgo: 24 },
-        ],
-        states: {
-            work: {
-                title: 'Formatting',
-                steps: [{ label: 'Format the caption', seconds: 0.5 }],
-            },
-            error: {
-                title: 'Caption too long',
-                detail: 'Instagram captions hold 2,200 characters; this one has 2,481.',
-                action: 'Shorten it',
-            },
-            warning: {
-                title: 'More than 30 hashtags',
-                detail: 'Instagram ignores captions with more than 30 hashtags.',
-            },
+        input: 'Caption',
+        resultTitle: 'Preview',
+        waiting: 'The formatted caption will appear here',
+        hint: 'Write or paste your caption',
+        work: 'Formatting',
+        guide: {
+            steps: ['Write or paste the caption in Caption', ...CAPTION_STEPS],
+            tip: 'the status bar says when the caption is over Instagram’s 2,200 characters or 30 hashtags.',
         },
     },
     'line-break-formatter': {
         kind: 'caption',
-        input: 'Three things we learned this year:\n\n\n1. Ship small.  \n\n  2. Ask early.\n\n3.   Write it down.   #lessons\n\n\nWhich one would you add?',
-        write: 'Write or paste your text',
-        preview: 'The text with safe line breaks will appear here',
-        history: [
-            { label: 'Paste the text', kind: 'open', minutesAgo: 14 },
-            { label: 'Make blank lines safe', kind: 'setting', minutesAgo: 12 },
-        ],
-        states: {
-            work: {
-                title: 'Formatting',
-                steps: [{ label: 'Fix the line breaks', seconds: 0.5 }],
-            },
-            error: {
-                title: 'No line breaks to fix',
-                detail: 'The text is one paragraph; there are no blank lines to keep.',
-                action: 'Add a line break',
-            },
-            warning: {
-                title: 'Safe lines use a blank character',
-                detail: 'Each kept blank line holds an invisible character, so it counts towards the limit.',
-            },
+        input: 'Text',
+        resultTitle: 'Preview',
+        waiting: 'The text with safe line breaks will appear here',
+        hint: 'Write or paste your text',
+        work: 'Formatting',
+        guide: {
+            steps: ['Write or paste the text in Text', ...CAPTION_STEPS],
+            tip: 'the blank lines look empty but hold an invisible character, which counts towards the limit.',
         },
     },
     'hashtag-formatter': {
         kind: 'hashtags',
-        input: 'tool pages, Design System, web dev, #DevTools, design system, product update',
-        write: 'Type topics, separated by commas or lines',
-        preview: 'The hashtags will appear here',
-        history: [
-            { label: 'Type the topics', kind: 'open', minutesAgo: 11 },
-            { label: 'Camel case', kind: 'setting', minutesAgo: 10 },
-        ],
-        states: {
-            work: {
-                title: 'Formatting',
-                steps: [{ label: 'Build the hashtags', seconds: 0.5 }],
-            },
-            error: {
-                title: 'No topics found',
-                detail: 'Type words or phrases, separated by commas or new lines.',
-                action: 'Add a topic',
-            },
-            warning: {
-                title: 'Hashtags left out',
-                detail: 'There are more topics than the maximum; the last ones are left out.',
-            },
+        input: 'Topics',
+        resultTitle: 'Hashtags',
+        waiting: 'The hashtags will appear here',
+        hint: 'Type topics, separated by commas or new lines',
+        work: 'Building the hashtags',
+        guide: {
+            steps: [
+                'Type topics in Topics, separated by commas or new lines; a # in front is fine',
+                'Pick the Hashtag case: camel (#WebDev), lower (#webdev) or typed (as you wrote it)',
+                'Set Maximum: topics after it are left out',
+                'Turn on Sort for A to Z',
+                'Copy the line of hashtags, or Download it',
+            ],
+            tip: 'duplicates are removed whatever their case, and numbers alone are skipped because they don’t work as hashtags.',
         },
     },
     'share-text': {
         kind: 'share',
-        input: '{\n  "release": "2.4.0",\n  "date": "2026-12-16",\n  "changes": ["Faster search", "New share links"]\n}',
-        write: 'Paste the text to share',
-        preview: 'The share link will appear here',
-        history: [
-            { label: 'Paste the text', kind: 'open', minutesAgo: 7 },
-            { label: 'Expire in 1 day', kind: 'setting', minutesAgo: 6 },
-            { label: 'Create the link', kind: 'run', minutesAgo: 5 },
-        ],
-        states: {
-            work: {
-                title: 'Creating the link',
-                steps: [
-                    { label: 'Encrypt the text', seconds: 0.5 },
-                    { label: 'Upload', seconds: 1 },
-                ],
-            },
-            error: {
-                title: 'Couldn’t create the link',
-                detail: 'The share service didn’t answer. The text is still here; try again.',
-                action: 'Try again',
-            },
-            warning: {
-                title: 'Anyone with the link can read it',
-                detail: 'Add a password if the text is private.',
-            },
+        input: 'Text',
+        resultTitle: 'Share link',
+        waiting: 'Create a link to the text here',
+        hint: 'Paste the text to share',
+        work: 'Checking the text',
+        guide: {
+            steps: [
+                'Paste the text in Text',
+                'Give it a Title, and pick the Format it is shown in, or keep auto to detect it',
+                'Pick when the link stops working in Expiry',
+                'Type a password in Require a password to make people type it before they see the text',
+                'Select Create link: the link is copied, and Stop link ends it at any time',
+            ],
+            tip: 'the text is stored on the DevTools server until the link expires or is stopped. The password is never kept in this browser or in Library.',
         },
     },
 };

@@ -2923,32 +2923,6 @@
                     ]
                 },
                 {
-                    "pageType": "social-design",
-                    "name": "Designer",
-                    "tools": [
-                        {
-                            "id": "profile-picture-maker",
-                            "name": "Profile picture maker"
-                        },
-                        {
-                            "id": "youtube-thumbnail",
-                            "name": "YouTube thumbnail"
-                        },
-                        {
-                            "id": "social-image-maker",
-                            "name": "Social image maker"
-                        },
-                        {
-                            "id": "meme-generator",
-                            "name": "Meme generator"
-                        },
-                        {
-                            "id": "add-caption-to-image",
-                            "name": "Add caption to image"
-                        }
-                    ]
-                },
-                {
                     "pageType": "text-xform",
                     "name": "Transform",
                     "tools": [

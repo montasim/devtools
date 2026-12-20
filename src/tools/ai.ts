@@ -26,7 +26,7 @@ const argsFor = (tool: AnyTool) =>
 
 export function aiTools(): AiTool[] {
     return Object.values(TOOLS)
-        .filter((tool) => tool.input !== 'files')
+        .filter((tool) => tool.input !== 'files' && tool.effects !== 'network')
         .map((tool) => ({
             name: tool.id,
             description: tool.description,

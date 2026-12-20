@@ -42,7 +42,9 @@ console.assert(extensionFor('Download') === 'txt', 'anything else saves as text'
 export function fileNameFor(name: string, extension: string) {
     const base =
         name
-            .replace(/\.[a-z0-9]{1,5}$/i, '')
+            .split(' ↔ ')
+            .map((part) => part.replace(/\.[a-z0-9]{1,5}$/i, ''))
+            .join('-vs-')
             .replace(/[^\w.-]+/g, '-')
             .replace(/^-+|-+$/g, '')
             .toLowerCase() || 'result';
@@ -51,6 +53,10 @@ export function fileNameFor(name: string, extension: string) {
 
 console.assert(fileNameFor('Hash generator', 'txt') === 'hash-generator.txt', 'names become files');
 console.assert(fileNameFor('photo.png', 'jpg') === 'photo.jpg', 'a new format swaps the extension');
+console.assert(
+    fileNameFor('notes.txt ↔ notes2.txt', 'md') === 'notes-vs-notes2.md',
+    'two compared files name the download after both',
+);
 
 export function resultPart(main: HTMLElement) {
     let node: HTMLElement = main;

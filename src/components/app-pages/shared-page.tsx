@@ -153,12 +153,23 @@ export default function SharedPage({ state, link: given }: { state: string; link
         if (toolId) void navigate({ to: '/tools/$toolId', params: { toolId } });
     };
     const home = () => void navigate({ to: '/' });
+    const unlock = () => {
+        if (link?.status === 'locked') {
+            void unlockShare({
+                data: { code: link.code, password },
+            }).then((answer) => (answer.ok ? setLink(answer.view) : setTries(tries + 1)));
+            return;
+        }
+        if (password.length >= 4) setUnlocked(true);
+        else setTries(tries + 1);
+    };
     return (
         <AppShell toolName="Opened share link" bare>
             {(size) => {
                 const phone = size === 'phone';
                 const opened = shown === 'ready' || shown === 'doc';
-                const shownView = view ?? (phone ? 'result' : 'side');
+                const noInput = real?.input.length === 0;
+                const shownView = noInput ? 'result' : (view ?? (phone ? 'result' : 'side'));
                 const top = (
                     <KeepLayout kind="top-bar">
                         <KeepRouteLink kind="home" to="/" aria-label="DevTools home">
@@ -274,6 +285,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                                 secret
                                                 value={password}
                                                 onValueChange={setPassword}
+                                                onEnter={password && tries < 5 ? unlock : undefined}
                                             >
                                                 Password
                                             </KeepField>
@@ -288,20 +300,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         <Button
                                             variant="primary"
                                             disabled={!password || tries >= 5}
-                                            onClick={() => {
-                                                if (link?.status === 'locked') {
-                                                    void unlockShare({
-                                                        data: { code: link.code, password },
-                                                    }).then((answer) =>
-                                                        answer.ok
-                                                            ? setLink(answer.view)
-                                                            : setTries(tries + 1),
-                                                    );
-                                                    return;
-                                                }
-                                                if (password.length >= 4) setUnlocked(true);
-                                                else setTries(tries + 1);
-                                            }}
+                                            onClick={unlock}
                                         >
                                             <HugeiconsIcon icon={SquareLock02Icon} />
                                             Unlock
@@ -490,21 +489,23 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     </>,
                                 )}
                                 <KeepLayout kind="tool-row">
-                                    <ToggleGroup
-                                        type="single"
-                                        value={shownView}
-                                        onValueChange={(value) => {
-                                            if (value) setView(value);
-                                        }}
-                                    >
-                                        <ToggleGroupItem value="result">Result</ToggleGroupItem>
-                                        <ToggleGroupItem value="input">Input</ToggleGroupItem>
-                                        {phone ? null : (
-                                            <ToggleGroupItem value="side">
-                                                Side by side
-                                            </ToggleGroupItem>
-                                        )}
-                                    </ToggleGroup>
+                                    {noInput ? null : (
+                                        <ToggleGroup
+                                            type="single"
+                                            value={shownView}
+                                            onValueChange={(value) => {
+                                                if (value) setView(value);
+                                            }}
+                                        >
+                                            <ToggleGroupItem value="result">Result</ToggleGroupItem>
+                                            <ToggleGroupItem value="input">Input</ToggleGroupItem>
+                                            {phone ? null : (
+                                                <ToggleGroupItem value="side">
+                                                    Side by side
+                                                </ToggleGroupItem>
+                                            )}
+                                        </ToggleGroup>
+                                    )}
                                     <KeepText kind="spacer" />
                                     <Button
                                         size="sm"
@@ -551,7 +552,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                             )}
                                         </KeepCard>
                                     )}
-                                    {shownView === 'result' || real?.input.length === 0 ? null : (
+                                    {shownView === 'result' ? null : (
                                         <KeepCard kind="pane-muted">
                                             <KeepText kind="label">Input</KeepText>
                                             <CodeBlock lines={real?.input ?? INPUT} />

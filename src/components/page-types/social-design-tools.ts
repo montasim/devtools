@@ -1,171 +1,117 @@
-import type { HistorySeed } from '@/lib/tool-history';
+import type { DesignKind } from '@/lib/social-design';
 
-export type SocialDesignTool = {
-    history?: HistorySeed[];
-    drop?: { title: string; detail: string; action: string };
-    heading: string;
-    text: string;
-    platform: string;
-    pixels: string;
-    note: string;
+export type SocialDesignSetup = {
+    kind: DesignKind;
+    preset?: string;
+    needsPhoto: boolean;
+    drop: string;
+    guide: { steps: string[]; tip?: string };
 };
 
-export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
-    'profile-picture-maker': {
-        drop: {
-            title: 'Add a photo to start',
-            detail: 'The background is removed on this device. JPG, PNG or WebP.',
-            action: 'Choose photo',
-        },
-        history: [
-            { label: 'Open portrait.jpg', kind: 'open', minutesAgo: 35 },
-            { label: 'Remove background', kind: 'ai', minutesAgo: 34 },
-            { label: 'Round crop', kind: 'setting', minutesAgo: 30 },
-            { label: 'Export PNG', kind: 'export', minutesAgo: 28 },
+const LOOK_STEPS = [
+    'Pick a Font, an Alignment and a Text position, and set Text size and Text color',
+    'Background is a Solid fill, a Gradient from Fill to Gradient end at the Angle you set, or Blurred, a soft copy of the photo',
+    'With a photo, Fit picks Cover (fills the image, cropping the edges), Contain (shows all of it) or Stretch; Zoom, Horizontal and Vertical move it, and Photo dim darkens it so text stands out',
+];
+
+const EXPORT_STEP =
+    'Download it as PNG, JPEG or WebP at full size. The photo and the image stay on this device';
+
+const poster = (preset: string, guides?: string): SocialDesignSetup => ({
+    kind: 'poster',
+    preset,
+    needsPhoto: false,
+    drop: `Add a photo, or start with just text. It’s sized for ${preset}.`,
+    guide: {
+        steps: [
+            'Add a photo, or choose Start with text',
+            'Type a Headline, a Subtitle and an optional Badge; long text is made smaller to fit, and the status bar says so',
+            ...LOOK_STEPS,
+            ...(guides
+                ? [`Show safe areas draws ${guides}. The lines aren’t in the download`]
+                : []),
+            EXPORT_STEP,
         ],
-        heading: '',
-        text: '',
-        platform: 'Profile picture',
-        pixels: '800 × 800',
-        note: 'Background removed',
+        tip: 'Save keeps the text and settings in Library, not the photo.',
     },
-    'youtube-thumbnail': {
-        drop: {
-            title: 'Add a photo to start',
-            detail: 'The background is removed on this device. JPG, PNG or WebP.',
-            action: 'Choose photo',
-        },
-        history: [
-            { label: 'Open selfie.jpg', kind: 'open', minutesAgo: 60 },
-            { label: 'Remove background', kind: 'ai', minutesAgo: 58 },
-            { label: 'Add the headline', kind: 'edit', minutesAgo: 50 },
-            { label: 'Export PNG', kind: 'export', minutesAgo: 45 },
-        ],
-        heading: 'I tried it for 30 days',
-        text: 'Here’s what happened',
-        platform: 'YouTube thumbnail',
-        pixels: '1280 × 720',
-        note: 'Safe area shown',
-    },
+});
+
+export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignSetup> = {
     'social-image-maker': {
-        history: [
-            { label: 'Instagram post 1080 × 1080', kind: 'setting', minutesAgo: 80 },
-            { label: 'Open team.jpg', kind: 'open', minutesAgo: 79 },
-            { label: 'Remove background', kind: 'ai', minutesAgo: 78 },
-            { label: 'Add the headline', kind: 'edit', minutesAgo: 70 },
-            { label: 'Export PNG', kind: 'export', minutesAgo: 66 },
-        ],
-        heading: 'Big news',
-        text: 'Spring sale starts Monday',
-        platform: 'Instagram post',
-        pixels: '1080 × 1080',
-        note: 'Safe area shown',
+        ...poster('Instagram post', 'what each platform covers'),
+        preset: undefined,
+        drop: 'Add a photo, or start with text. Pick the platform size in Size preset.',
+    },
+    'instagram-post': poster('Instagram post'),
+    'instagram-story': poster(
+        'Instagram story',
+        'where Instagram shows the name and the reply box',
+    ),
+    'x-post': poster('X / Twitter post image'),
+    'x-header': poster('X / Twitter header', 'where the profile picture covers the header'),
+    'linkedin-post': poster('LinkedIn post'),
+    'linkedin-banner': poster('LinkedIn banner', 'where the profile picture covers the banner'),
+    'youtube-thumbnail': poster('YouTube thumbnail', 'where YouTube shows the video length'),
+    'youtube-banner': poster('YouTube banner', 'the middle part that every device shows'),
+    'open-graph-image': poster('Open Graph image'),
+    'social-image-resizer': {
+        kind: 'resize',
+        needsPhoto: true,
+        drop: 'The photo is fitted to the platform size you pick. JPG, PNG, WebP or GIF.',
+        guide: {
+            steps: [
+                'Add the photo',
+                'Pick the platform in Size preset',
+                'Fit picks Cover (fills the size, cropping the edges), Contain (shows all of it, with the background around it) or Stretch',
+                'Zoom, Horizontal and Vertical choose the part that shows',
+                'Background is a Solid fill, a Gradient or Blurred, a soft copy of the photo, behind a contained photo',
+                'Show safe areas draws what the platform covers. The lines aren’t in the download',
+                EXPORT_STEP,
+            ],
+        },
+    },
+    'profile-picture-maker': {
+        kind: 'profile',
+        preset: 'Profile picture maker',
+        needsPhoto: true,
+        drop: 'Your photo becomes an 800 × 800 profile picture. JPG, PNG, WebP or GIF.',
+        guide: {
+            steps: [
+                'Add the photo',
+                'Zoom, Horizontal and Vertical frame your face; Fit picks Cover, Contain or Stretch',
+                'Background fills around a contained photo: Solid, Gradient or Blurred',
+                'Round crop cuts it into a circle with see-through corners (use PNG or WebP to keep them)',
+                EXPORT_STEP,
+            ],
+        },
     },
     'meme-generator': {
-        drop: {
-            title: 'Add a photo for the meme',
-            detail: 'The background is removed on this device. JPG, PNG or WebP.',
-            action: 'Choose photo',
+        kind: 'meme',
+        needsPhoto: true,
+        drop: 'Top and bottom text go on your photo, at its own size. JPG, PNG, WebP or GIF.',
+        guide: {
+            steps: [
+                'Add the photo',
+                'Type the Top text and the Bottom text; long text is made smaller to fit',
+                'Pick a Font and an Alignment, and set Text size and Text color; the text has a black outline',
+                'Uppercase writes the text in capitals',
+                EXPORT_STEP,
+            ],
+            tip: 'photos larger than 4096 px on a side are made smaller.',
         },
-        history: [
-            { label: 'Open build.png', kind: 'open', minutesAgo: 12 },
-            { label: 'Add top and bottom text', kind: 'edit', minutesAgo: 10 },
-            { label: 'Export PNG', kind: 'export', minutesAgo: 9 },
-        ],
-        heading: 'WHEN THE BUILD PASSES',
-        text: 'ON THE FIRST TRY',
-        platform: 'Meme',
-        pixels: '1080 × 1080',
-        note: 'Top and bottom text',
     },
     'add-caption-to-image': {
-        drop: {
-            title: 'Add a photo to caption',
-            detail: 'The background is removed on this device. JPG, PNG or WebP.',
-            action: 'Choose photo',
+        kind: 'caption',
+        needsPhoto: true,
+        drop: 'A caption bar is added above or below your photo. JPG, PNG, WebP or GIF.',
+        guide: {
+            steps: [
+                'Add the photo',
+                'Type the Caption; the bar grows to fit every line',
+                'Caption position puts the bar at the Top or the Bottom',
+                'Pick a Font and an Alignment, and set Text size, Text color and Caption fill',
+                EXPORT_STEP,
+            ],
         },
-        history: [
-            { label: 'Open harbour.jpg', kind: 'open', minutesAgo: 22 },
-            { label: 'Add the caption', kind: 'edit', minutesAgo: 20 },
-            { label: 'Export JPEG', kind: 'export', minutesAgo: 18 },
-        ],
-        heading: 'Sunrise over the harbour, 6:12 am',
-        text: '',
-        platform: 'Captioned image',
-        pixels: '1080 × 1350',
-        note: 'Caption at the bottom',
-    },
-    'social-image-resizer': {
-        drop: {
-            title: 'Add a photo to resize',
-            detail: 'Pick a platform size, then place the photo. JPG, PNG or WebP.',
-            action: 'Choose photo',
-        },
-        history: [
-            { label: 'Open beach.jpg', kind: 'open', minutesAgo: 40 },
-            { label: 'Size for Instagram story', kind: 'setting', minutesAgo: 38 },
-            { label: 'Export JPEG', kind: 'export', minutesAgo: 35 },
-        ],
-        heading: '',
-        text: '',
-        platform: 'Instagram post',
-        pixels: '1080 × 1080',
-        note: 'Safe area shown',
-    },
-    'instagram-post': {
-        heading: 'New menu is live',
-        text: 'Order from 11 am',
-        platform: 'Instagram post',
-        pixels: '1080 × 1350',
-        note: 'Safe area shown',
-    },
-    'instagram-story': {
-        heading: 'Swipe up',
-        text: 'Tickets on sale now',
-        platform: 'Instagram story',
-        pixels: '1080 × 1920',
-        note: 'Safe area shown',
-    },
-    'x-post': {
-        heading: 'We just shipped v2',
-        text: 'Faster, lighter, yours',
-        platform: 'X post',
-        pixels: '1600 × 900',
-        note: 'Safe area shown',
-    },
-    'x-header': {
-        heading: 'Northwind Studio',
-        text: 'Design · Code · Coffee',
-        platform: 'X header',
-        pixels: '1500 × 500',
-        note: 'Safe area shown',
-    },
-    'linkedin-post': {
-        heading: 'We are hiring',
-        text: 'Senior designer · Vienna',
-        platform: 'LinkedIn post',
-        pixels: '1200 × 1200',
-        note: 'Safe area shown',
-    },
-    'linkedin-banner': {
-        heading: 'Northwind Studio',
-        text: 'Product design for small teams',
-        platform: 'LinkedIn banner',
-        pixels: '1584 × 396',
-        note: 'Safe area shown',
-    },
-    'youtube-banner': {
-        heading: 'Weekly builds',
-        text: 'New video every Friday',
-        platform: 'YouTube banner',
-        pixels: '2560 × 1440',
-        note: 'Safe area shown',
-    },
-    'open-graph-image': {
-        heading: 'How we rebuilt our tools',
-        text: 'northwind.io/blog',
-        platform: 'Open Graph image',
-        pixels: '1200 × 630',
-        note: 'Safe area shown',
     },
 };

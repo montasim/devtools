@@ -1,89 +1,142 @@
 import { useState } from 'react';
 
-import type { SocialPostTool } from '@/components/page-types/social-post-tools';
-import {
-    CodeBlock,
-    CodeSurface,
-    CopyButton,
-    Pane,
-    PaneRow,
-    PhoneTabs,
-    StatusNote,
-} from '@/components/ui/code';
+import { ShareTextResult } from '@/components/page-types/share-text-result';
+import type { SocialPostSetup } from '@/components/page-types/social-post-tools';
+import { CopyButton, Pane, PaneRow, PhoneTabs } from '@/components/ui/code';
+import { ResultEmpty } from '@/components/ui/result-empty';
 import { PostCard, PostList } from '@/components/ui/social';
+import { TextSource } from '@/components/ui/text-source';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { BarSpacer } from '@/components/ui/workspace';
-import { useToolValues } from '@/hooks/use-tool-values';
+import type { useShareLink } from '@/hooks/use-share-link';
+import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
-import { socialPost } from '@/lib/social-post';
+import {
+    codePoints,
+    detectFormat,
+    FORMAT_NAMES,
+    platformCounts,
+    threadPlatform,
+} from '@/tools/social/post';
 
-const RESULT_TITLE = {
-    thread: 'Posts',
-    counter: 'Platforms',
-    caption: 'Preview',
-    hashtags: 'Preview',
-    share: 'Share link',
-};
+const PREVIEW_LINES = 40;
 
 export function SocialPostView({
-    part,
+    setup,
     size,
-    tool,
+    typed,
+    onChange,
+    pasted,
+    onPaste,
+    run,
+    share,
+    onCreate,
 }: {
-    part: 'main' | 'status';
+    setup: SocialPostSetup;
     size: WorkspaceSize;
-    tool: SocialPostTool;
+    typed: string;
+    onChange: (text: string) => void;
+    pasted: boolean;
+    onPaste: () => void;
+    run: ToolRun;
+    share: ReturnType<typeof useShareLink>;
+    onCreate: () => void;
 }) {
-    const ctx = useToolValues();
-    const [tab, setTab] = useState('preview');
-    const values = Object.fromEntries(
-        (ctx?.fields ?? []).map((field) => [
-            field.key,
-            field.key in (ctx?.values ?? {}) ? ctx?.values[field.key] : field.i,
-        ]),
-    );
-    const result = socialPost(tool.kind, tool.input, values);
-    if (part === 'status')
-        return (
-            <>
-                <StatusNote>{result.status}</StatusNote>
-                <BarSpacer />
-                <CopyButton
-                    label={tool.kind === 'share' ? 'Copy link' : 'Copy'}
-                    text={result.copy}
-                />
-            </>
-        );
+    const [side, setSide] = useState('input');
+    const options = run.options;
+    const settled = run.status === 'ready' ? run.result : run.previous;
+    const result = typeof settled === 'string' && typed.trim() ? settled : '';
+    const empty =
+        !typed.trim() || run.status === 'error' ? (
+            <ResultEmpty tone="canvas" title={setup.waiting} hint={setup.hint} />
+        ) : null;
+    const cards =
+        setup.kind === 'counter'
+            ? platformCounts(typed).map((count) => (
+                  <PostCard
+                      key={count.name}
+                      author={count.name}
+                      count={count.used}
+                      limit={count.limit}
+                      over={!count.fits}
+                  >
+                      {count.note}
+                  </PostCard>
+              ))
+            : setup.kind === 'thread'
+              ? result.split('\n\n').map((post, index, posts) => {
+                    const platform = threadPlatform(String(options.platform ?? 'x'));
+                    const used = platform.measure(post);
+                    return (
+                        <PostCard
+                            key={`${index}-${post.slice(0, 12)}`}
+                            author={`Post ${index + 1} of ${posts.length}`}
+                            count={used}
+                            limit={platform.limit}
+                            over={used > platform.limit}
+                        >
+                            {post}
+                        </PostCard>
+                    );
+                })
+              : setup.kind === 'hashtags'
+                ? [
+                      <PostCard
+                          key="tags"
+                          author="Hashtags"
+                          count={result.split(' ').filter(Boolean).length}
+                          limit={Number(options.maximum) || 30}
+                      >
+                          {result}
+                      </PostCard>,
+                  ]
+                : [
+                      <PostCard
+                          key="caption"
+                          author="Instagram caption"
+                          count={codePoints(result)}
+                          limit={2200}
+                          over={codePoints(result) > 2200}
+                      >
+                          {result}
+                      </PostCard>,
+                  ];
+    const format = String(options.format ?? 'auto');
     const shown =
-        tool.kind === 'share' ? (
-            <Pane title={RESULT_TITLE.share}>
-                <CodeSurface>
-                    <CodeBlock
-                        wrap
-                        numbered={false}
-                        lines={result.posts[0]?.text.split('\n') ?? []}
-                    />
-                </CodeSurface>
-            </Pane>
+        empty ??
+        (setup.kind === 'share' ? (
+            <ShareTextResult
+                title={String(options.title ?? '')}
+                preview={typed.split('\n').slice(0, PREVIEW_LINES).join('\n')}
+                characters={codePoints(typed)}
+                format={`${FORMAT_NAMES[format === 'auto' ? detectFormat(typed) : format] ?? format}${format === 'auto' ? ', detected' : ''}`}
+                made={share.made}
+                busy={share.busy}
+                problem={share.problem}
+                ready={run.status === 'ready'}
+                onCreate={onCreate}
+                onCopy={() => void navigator.clipboard?.writeText(share.made?.url ?? '')}
+                onStop={() => void share.stop()}
+            />
         ) : (
-            <PostList>
-                {result.posts.map((post, index) => (
-                    <PostCard
-                        key={`${post.position}-${index}`}
-                        author="Your name"
-                        count={post.count}
-                        limit={post.limit}
-                        position={post.position}
-                    >
-                        {post.text}
-                    </PostCard>
-                ))}
-            </PostList>
-        );
-    const input = (
-        <CodeSurface>
-            <CodeBlock wrap lines={tool.input.split('\n')} />
-        </CodeSurface>
+            <PostList>{result ? cards : null}</PostList>
+        ));
+    const copy =
+        setup.kind === 'share' ? (
+            share.made ? (
+                <CopyButton label="Copy link" text={share.made.url} />
+            ) : null
+        ) : result ? (
+            <CopyButton label={setup.kind === 'thread' ? 'Copy all' : 'Copy'} text={result} />
+        ) : null;
+    const source = (bare: boolean) => (
+        <TextSource
+            title={setup.input}
+            bare={bare}
+            value={typed}
+            onChange={onChange}
+            pasted={pasted}
+            onPaste={onPaste}
+        />
     );
     if (size === 'phone')
         return (
@@ -92,21 +145,23 @@ export function SocialPostView({
                     <ToggleGroup
                         type="single"
                         width="full"
-                        value={tab}
-                        onValueChange={(next) => (next ? setTab(next) : undefined)}
+                        value={side}
+                        onValueChange={(next) => (next ? setSide(next) : undefined)}
                         aria-label="Show"
                     >
-                        <ToggleGroupItem value="write">Write</ToggleGroupItem>
-                        <ToggleGroupItem value="preview">{RESULT_TITLE[tool.kind]}</ToggleGroupItem>
+                        <ToggleGroupItem value="input">{setup.input}</ToggleGroupItem>
+                        <ToggleGroupItem value="result">{setup.resultTitle}</ToggleGroupItem>
                     </ToggleGroup>
                 </PhoneTabs>
-                {tab === 'write' ? input : shown}
+                {side === 'input' ? source(true) : shown}
             </Pane>
         );
     return (
         <PaneRow>
-            <Pane title="Text">{input}</Pane>
-            {shown}
+            {source(false)}
+            <Pane title={setup.resultTitle} actions={copy}>
+                {shown}
+            </Pane>
         </PaneRow>
     );
 }

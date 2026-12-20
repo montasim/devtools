@@ -319,6 +319,7 @@ function KeepField({
     value,
     onValueChange,
     onClick,
+    onEnter,
     label,
     secret,
     children,
@@ -329,6 +330,7 @@ function KeepField({
     value?: string;
     onValueChange?: (value: string) => void;
     onClick?: () => void;
+    onEnter?: () => void;
     label?: string;
     secret?: boolean;
 } & Children) {
@@ -343,6 +345,9 @@ function KeepField({
                     value={value}
                     placeholder={typeof children === 'string' ? children : undefined}
                     onChange={(event) => onValueChange(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Enter' && onEnter) onEnter();
+                    }}
                     className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-foreground [&::-webkit-search-cancel-button]:hidden"
                 />
             ) : (
