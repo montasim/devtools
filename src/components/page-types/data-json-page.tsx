@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { jsonPath, type Json } from '@/lib/json-query';
 import { countOf } from '@/lib/text-tools';
 import { linesMatching, rowsMatching } from '@/lib/text-find';
@@ -41,8 +42,9 @@ const STATES: ToolStates = {
     drop: {
         icon: BracesIcon,
         title: 'Paste or drop JSON',
-        detail: 'Up to 50 MB. It opens as a tree you can fold, search and query.',
+        detail: 'It opens as a tree you can fold, search and query.',
         action: 'Choose file',
+        limit: FILE_LIMITS.json,
     },
     work: {
         title: 'Parsing',

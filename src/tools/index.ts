@@ -19,6 +19,10 @@ import * as styleTools from '@/tools/text/styles';
 import { tokenCounter } from '@/tools/text/token-counter';
 import { translator } from '@/tools/text/translate';
 import { TEXT_INPUT_TOOLS } from '@/tools/text-inputs';
+import { asn1Inspector, certificateDecoder, checksumTool } from '@/tools/security/decoders';
+import * as generatorTools from '@/tools/security/generators';
+import { keyPairGenerator, rsaKeyGenerator, sshKeyGenerator } from '@/tools/security/keys';
+import { totpGenerator } from '@/tools/security/totp';
 
 export type AnyTool = ToolDefinition<z.ZodObject, unknown, unknown>;
 
@@ -46,6 +50,20 @@ const DEFINED = [
     keyPhraseExtractor,
     translator,
     tokenCounter,
+    generatorTools.passwordGenerator,
+    generatorTools.passphraseGenerator,
+    generatorTools.randomStringGenerator,
+    generatorTools.secretKeyGenerator,
+    generatorTools.randomHexGenerator,
+    generatorTools.pinGenerator,
+    generatorTools.uuidGenerator,
+    totpGenerator,
+    keyPairGenerator,
+    sshKeyGenerator,
+    rsaKeyGenerator,
+    checksumTool,
+    asn1Inspector,
+    certificateDecoder,
 ];
 
 export const TOOLS: Record<string, AnyTool> = Object.fromEntries(

@@ -679,8 +679,10 @@ function CopyValue({ label, value }: { label: string; value: string }) {
 function KeyValue({ label, children }: { label: string } & Children) {
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span>{label}</span>
-            <span className="text-right text-foreground">{children}</span>
+            <span className="shrink-0">{label}</span>
+            <span className="min-w-0 text-right [overflow-wrap:anywhere] text-foreground">
+                {children}
+            </span>
         </div>
     );
 }

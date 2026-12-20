@@ -21,7 +21,8 @@ const docs = JSON.parse(
 );
 
 const sameAnswer = async (tool, output, expected, options) => {
-    if (!tool.varies) return assert.deepEqual(output, expected);
+    if (!tool.varies || options.at !== undefined || options.time !== undefined)
+        return assert.deepEqual(output, expected);
     assert.equal(typeof output, typeof expected, 'a varying answer keeps its type');
     const reader = tool.id === 'encrypt-text' ? TOOLS['decrypt-text'] : undefined;
     if (reader) {
@@ -110,6 +111,52 @@ for (const listed of aiTools()) {
                 : { input: 1 };
         assert.equal((await callTool(listed.name, wrong, idleContext())).kind, 'error');
     });
+}
+
+const toolSettings = JSON.parse(
+    await readFile(new URL('../src/data/tool-settings.json', import.meta.url), 'utf8'),
+);
+const engineField = (schema) => {
+    let field = schema;
+    let initial;
+    while (['default', 'optional'].includes(field.def.type)) {
+        if (field.def.type === 'default') initial = field.def.defaultValue;
+        field = field.def.innerType;
+    }
+    const choices =
+        field.def.type === 'enum'
+            ? Object.values(field.def.entries)
+            : field.def.type === 'union'
+              ? field.def.options.flatMap((option) => option.def.values ?? [])
+              : undefined;
+    return {
+        initial,
+        choices,
+        min: field.def.type === 'number' ? (field.minValue ?? undefined) : undefined,
+        max: field.def.type === 'number' ? (field.maxValue ?? undefined) : undefined,
+    };
+};
+const plain = (value) =>
+    (typeof value === 'string' ? value : JSON.stringify(value)).toLowerCase().replace(/\s/g, '');
+for (const tool of Object.values(TOOLS)) {
+    const fields = toolSettings[tool.id]?.f ?? [];
+    for (const field of fields.filter((item) => item.key in tool.options.shape)) {
+        await check(`${tool.id} setting ${field.key} matches the engine`, () => {
+            const engine = engineField(tool.options.shape[field.key]);
+            if (engine.initial !== undefined && engine.initial !== '')
+                assert.equal(plain(field.i ?? ''), plain(engine.initial), 'default');
+            if (field.k === 'number') {
+                assert.equal(field.min, engine.min, 'smallest value');
+                assert.equal(field.max, engine.max, 'largest value');
+            }
+            if (field.c && engine.choices)
+                assert.deepEqual(
+                    [...new Set(field.c.map(plain))].sort(),
+                    [...new Set(engine.choices.map(plain))].sort(),
+                    'choices',
+                );
+        });
+    }
 }
 
 await vite.close();

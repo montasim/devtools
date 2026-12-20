@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadBlob } from '@/lib/download';
 import { chosenZip, zipFiles } from '@/lib/zip-create';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -36,8 +37,9 @@ const STATES: ToolStates = {
     drop: {
         icon: Zip01Icon,
         title: 'Drop a ZIP or a folder',
-        detail: 'Browse, preview and extract without uploading. Up to 2 GB.',
+        detail: 'Browse, preview and extract without uploading.',
         action: 'Choose file',
+        limit: FILE_LIMITS.archive,
     },
     work: {
         title: 'Extracting',

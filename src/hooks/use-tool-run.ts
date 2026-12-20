@@ -69,8 +69,20 @@ const LARGE_PAUSE_MS = 400;
 const isLarge = (input: unknown, tool?: AnyTool) =>
     typeof input === 'string' && input.length > (tool?.workerFrom ?? LARGE_INPUT);
 
+const isFile = (value: unknown): value is Blob =>
+    typeof Blob !== 'undefined' && value instanceof Blob;
+
+const fileAware = (_key: string, value: unknown) =>
+    isFile(value)
+        ? {
+              file: value instanceof File ? value.name : '',
+              size: value.size,
+              modified: value instanceof File ? value.lastModified : 0,
+          }
+        : value;
+
 export function fingerprintOf(value: unknown) {
-    const text = JSON.stringify(value) ?? '';
+    const text = JSON.stringify(value, fileAware) ?? '';
     let a = 0xdeadbeef;
     let b = 0x41c6ce57;
     for (let index = 0; index < text.length; index++) {
@@ -104,7 +116,10 @@ export function useToolRun(
     typed: unknown,
     values: Record<string, unknown>,
 ): ToolRun {
-    const { input, pending, runNow } = useHeldInput(typed, Boolean(tool) && tool?.input !== 'none');
+    const { input, pending, runNow } = useHeldInput(
+        typed,
+        Boolean(tool) && tool?.input !== 'none' && !isFile(typed),
+    );
     const valuesKey = JSON.stringify(values);
     const options = useMemo(
         () =>
@@ -118,7 +133,7 @@ export function useToolRun(
     );
     const [attempt, setAttempt] = useState(0);
     const key = useMemo(
-        () => JSON.stringify([tool?.id, input, options, attempt]),
+        () => JSON.stringify([tool?.id, input, options, attempt], fileAware),
         [tool, input, options, attempt],
     );
     const skip = !tool || (tool.input !== 'none' && isEmpty(input));
@@ -127,7 +142,9 @@ export function useToolRun(
         onTool &&
         !skip &&
         tool.effects !== 'secret' &&
+        !tool.varies &&
         PLAIN_INPUTS.has(tool.input) &&
+        !isFile(input) &&
         !holdsSecret(options);
     const fingerprint = useMemo(
         () => (remembers ? fingerprintOf([tool.id, input, options]) : ''),
@@ -145,7 +162,12 @@ export function useToolRun(
     );
     const onPage = useMemo(
         () =>
-            !skip && !hit && tool.runsIn === 'page' && !isLarge(input, tool)
+            !skip &&
+            !hit &&
+            tool.runsIn === 'page' &&
+            !tool.varies &&
+            !isFile(input) &&
+            !isLarge(input, tool)
                 ? runOnPage(tool, input, options)
                 : undefined,
         [skip, hit, tool, input, options],
@@ -236,6 +258,11 @@ export function useToolRun(
         runNow,
     };
 }
+
+console.assert(
+    fingerprintOf([new Blob(['a'])]) !== fingerprintOf([new Blob(['ab'])]),
+    'files of different sizes have different fingerprints',
+);
 
 console.assert(fingerprintOf(['a', 1]) === fingerprintOf(['a', 1]), 'fingerprints are stable');
 console.assert(fingerprintOf(['a', 1]) !== fingerprintOf(['a', 2]), 'fingerprints follow settings');

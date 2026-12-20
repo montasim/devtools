@@ -28,10 +28,13 @@ export const API_LANGUAGES = [
 ];
 
 export function apiFor(id: string) {
-    const tool = AT[id];
+    const [tool, slug] = AT[id]?.split('/') ?? [];
     const endpoints = tool ? API[tool] : undefined;
     if (!tool || !endpoints?.length) return undefined;
-    const first = endpoints.find((endpoint) => id.endsWith(endpoint.slug)) ?? endpoints[0];
+    const first =
+        endpoints.find((endpoint) => endpoint.slug === slug) ??
+        endpoints.find((endpoint) => id.endsWith(endpoint.slug)) ??
+        endpoints[0];
     return { tool, endpoints, first: first.slug };
 }
 

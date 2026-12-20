@@ -11,8 +11,17 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
+import { isPrivateKey } from '@/lib/private-key';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
+import {
+    asnLines,
+    certLines,
+    checksumLines,
+    type AsnTree,
+    type CertReport,
+    type ChecksumResult,
+} from '@/tools/security/decoders';
 import { unicodeLines, type UnicodeReport } from '@/tools/text/unicode';
 
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -23,6 +32,7 @@ export type LiveTextSetup = {
     waiting: string;
     hint: string;
     work: string;
+    files?: boolean;
     history: string;
     show?: (result: unknown) => string;
     characters?: boolean;
@@ -30,6 +40,62 @@ export type LiveTextSetup = {
 };
 
 export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
+    checksum: {
+        toolId: 'checksum',
+        resultTitle: 'Checksum',
+        waiting: 'The checksum will appear here',
+        hint: 'Paste or type the text, or hex bytes with Encoding set to hex, or open any file',
+        work: 'Working out the checksum',
+        files: true,
+        history: 'Checksum',
+        show: (result) => checksumLines(result as ChecksumResult),
+        guide: {
+            steps: [
+                'Paste or type the text in Input; it is read as UTF-8 bytes',
+                'Or open or drop any file, of any size: its bytes are read on this device in parts, with progress, and Encoding does not apply',
+                'Set Encoding to hex to give the bytes themselves: spaces, colons and 0x are ignored',
+                'Pick the Preset: CRC-32/ISO-HDLC is the one zip, PNG and Ethernet use',
+                'Read the checksum in hex and decimal',
+            ],
+            tip: 'a CRC finds accidental changes, not deliberate ones: use a hash such as SHA-256 when someone might tamper with the data.',
+        },
+    },
+    'asn-1-inspector': {
+        toolId: 'asn-1-inspector',
+        resultTitle: 'Structure',
+        waiting: 'The ASN.1 structure will appear here',
+        hint: 'Paste DER as hex, Base64 or a PEM block',
+        work: 'Reading the structure',
+        history: 'Inspect',
+        show: (result) => asnLines(result as AsnTree),
+        guide: {
+            steps: [
+                'Paste the bytes in Input: hex, Base64, or one PEM block such as a certificate or key',
+                'Format auto tells them apart; pick hex, Base64 or PEM to be sure',
+                'Each line shows the byte offset, the type and the value; object identifiers are named',
+                'DER wrapped inside OCTET STRING and BIT STRING values is opened and indented',
+            ],
+            tip: 'only DER is read: BER with indefinite lengths shows an error saying so. Private keys pasted here stay on this device.',
+        },
+    },
+    'certificate-decoder': {
+        toolId: 'certificate-decoder',
+        resultTitle: 'Certificate',
+        waiting: 'What the certificate says will appear here',
+        hint: 'Paste a PEM certificate, a chain or a signing request',
+        work: 'Reading the certificate',
+        history: 'Decode',
+        show: (result) => certLines(result as CertReport),
+        guide: {
+            steps: [
+                'Paste the certificate in Input: the whole -----BEGIN CERTIFICATE----- block, a chain of several, or a CERTIFICATE REQUEST',
+                'Read who it is for, who issued it, when it is valid and how many days are left',
+                'Names lists every DNS name, IP address and email it covers',
+                'The fingerprints match what browsers and openssl x509 -fingerprint show',
+            ],
+            tip: 'nothing is fetched or checked online: the signature, revocation and the chain of trust are not verified.',
+        },
+    },
     'find-and-replace': {
         toolId: 'find-and-replace',
         resultTitle: 'Result',
@@ -107,13 +173,28 @@ export function LiveTextPage({
     tasks,
     state,
 }: PageTypeProps & { setup: LiveTextSetup }) {
-    const tool = toolDefinition(setup.toolId);
+    const definition = toolDefinition(setup.toolId);
     const saved = useToolValuesStore((store) => store.tools[setup.toolId] ?? NO_VALUES);
-    const remember = useToolValuesStore((store) => store.set);
+    const store = useToolValuesStore((state) => state.set);
     const [secrets, setSecrets] = useState<Record<string, ToolValue>>({});
+    const [held, setHeld] = useState<string>();
+    const [file, setFile] = useState<File>();
     const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
-    const typed = typeof saved.text === 'string' ? saved.text : '';
-    const run = useToolRun(tool, typed, values);
+    const typed = held ?? (typeof saved.text === 'string' ? saved.text : '');
+    const tool = useMemo(
+        () =>
+            definition && held !== undefined
+                ? { ...definition, effects: 'secret' as const }
+                : definition,
+        [definition, held],
+    );
+    const remember = (id: string, key: string, text: string) => {
+        const secret = isPrivateKey(text);
+        if (text) setFile(undefined);
+        setHeld(secret ? text : undefined);
+        store(id, key, secret ? '' : text);
+    };
+    const run = useToolRun(tool, file ?? typed, values);
     const [pasted, setPasted] = useState(false);
     const [picked, setPicked] = useState(0);
     const shown = run.status === 'ready' ? run.result : run.previous;
@@ -216,6 +297,21 @@ export function LiveTextPage({
                             value: typed,
                             onChange: (text) => remember(setup.toolId, 'text', text),
                             waiting: setup.waiting,
+                            ...(setup.files
+                                ? {
+                                      limit: 'Any file, any size. It is read on this device in parts.',
+                                      onFile: (chosen: File) => {
+                                          setHeld(undefined);
+                                          store(setup.toolId, 'text', '');
+                                          setFile(chosen);
+                                      },
+                                      file: file && {
+                                          name: file.name,
+                                          size: file.size,
+                                          onClose: () => setFile(undefined),
+                                      },
+                                  }
+                                : {}),
                         }}
                     />
                 )

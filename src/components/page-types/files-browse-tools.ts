@@ -1,4 +1,5 @@
 import type { WorkPlan } from '@/hooks/use-work-progress';
+import { FILE_LIMITS } from '@/lib/file-limits';
 
 type Message = { title: string; detail: string; action?: string };
 
@@ -10,7 +11,7 @@ export type FilesBrowseTool = {
     sections: { title: string; facts: [string, string][] }[];
     downloads: string[];
     states: {
-        drop: { title: string; detail: string; action: string };
+        drop: { title: string; detail: string; action: string; limit: string };
         work: WorkPlan;
         error: Message;
         warning: Message;
@@ -21,6 +22,7 @@ const FOLDER_DROP = {
     title: 'Drop files or a folder',
     detail: 'Everything is read on this device. Nothing is uploaded.',
     action: 'Choose folder',
+    limit: FILE_LIMITS.folder,
 };
 
 const PHOTOS = { name: 'photos', detail: '48 files · 210 MB' };
@@ -245,6 +247,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
                 title: 'Drop a ZIP',
                 detail: 'See every entry and its size without extracting. Nothing is uploaded.',
                 action: 'Choose file',
+                limit: FILE_LIMITS.archive,
             },
             work: {
                 title: 'Reading the archive',

@@ -10,6 +10,7 @@ import {
     TextFontIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { SquareGridIcon, StackedSquaresIcon } from '@/lib/icons';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -62,6 +63,7 @@ const STATES: ToolStates = {
         title: 'Pick a size to start',
         detail: 'Instagram post, Story, X, LinkedIn, YouTube thumbnail, Open Graph, or your own size.',
         action: 'Choose a size',
+        limit: `Photos ${FILE_LIMITS.image.toLowerCase()}`,
     },
     work: {
         title: 'Exporting',
@@ -114,8 +116,9 @@ export function SocialDesignPage({ title = 'Instagram post', tasks, state }: Pag
               drop: {
                   icon: Image01Icon,
                   title: 'Add a photo or start with text',
-                  detail: `${own.platform} at ${pixels}. JPG, PNG, WebP up to 30 MB.`,
+                  detail: `${own.platform} at ${pixels}. JPG, PNG or WebP.`,
                   action: 'Choose photo',
+                  limit: FILE_LIMITS.image,
                   ...own.drop,
               },
               work: {

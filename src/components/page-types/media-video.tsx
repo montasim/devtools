@@ -10,6 +10,7 @@ import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useMediaPlayer } from '@/hooks/use-media-player';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { sizeText } from '@/lib/files-browse';
 import { clock, videoResult } from '@/lib/media-edit';
 import { fileFacts, playError } from '@/lib/media-peaks';
@@ -39,6 +40,7 @@ export function MediaVideoPage({ title = 'Trim video', tasks, state }: PageTypeP
             title: 'Drop a video',
             detail: 'MP4, MOV, WebM. It stays on this device; nothing uploads.',
             action: 'Choose video',
+            limit: FILE_LIMITS.video,
         },
         work: {
             title: id === METADATA ? 'Reading the video' : `Making ${first.file}`,

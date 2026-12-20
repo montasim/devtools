@@ -21,6 +21,7 @@ import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, InspectorSection } from '@/components/ui/workspace';
 import { BatchSourceContext } from '@/hooks/use-batch-plan';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import {
     batchHistory,
     batchKind,
@@ -37,8 +38,9 @@ import { useStillPreview } from '@/hooks/use-still-preview';
 const DROP = {
     icon: Album01Icon,
     title: 'Drop images or a folder',
-    detail: 'Up to 100 images, 30 MB each, 160 MB in total.',
+    detail: 'Every image gets the same settings. They stay on this device.',
     action: 'Choose images',
+    limit: FILE_LIMITS.images,
 };
 
 const STATES: ToolStates = {
@@ -59,8 +61,9 @@ const ONE_FILE = {
     drop: {
         icon: Image01Icon,
         title: 'Drop a file',
-        detail: 'Up to 30 MB. It stays on this device.',
+        detail: 'It stays on this device.',
         action: 'Choose file',
+        limit: FILE_LIMITS.image,
     },
     error: {
         title: 'This file can’t be opened',

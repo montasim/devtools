@@ -8,7 +8,7 @@ export type ApiAnswer =
     | { status: 400 | 422; body: { error: { code: string; message: string; detail?: string } } };
 
 const bodySchema = z.object({
-    input: z.unknown(),
+    input: z.unknown().optional(),
     options: z.record(z.string(), z.unknown()).default({}),
 });
 

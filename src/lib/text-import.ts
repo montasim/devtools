@@ -18,6 +18,8 @@ export const TEXT_FILE_ACCEPT = [...TEXT_FILE_TYPES, 'text/plain'].join(',');
 
 export const MAX_TEXT_BYTES = 5 * 1024 * 1024;
 
+export const TEXT_LIMIT = 'Text files up to 5 MB';
+
 const TOO_BIG = 'is over the 5 MB limit. Open a smaller file.';
 
 const textType = (type: string) =>

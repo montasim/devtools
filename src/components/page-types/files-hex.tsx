@@ -28,6 +28,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarSpacer, InspectorSection, KeyValue, StripField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { hexRows, parseOffset } from '@/lib/hex-dump';
 import { findBytes } from '@/lib/hex-find';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -38,6 +39,7 @@ const STATES: ToolStates = {
         title: 'Drop any file',
         detail: 'See its bytes, type, signature and checksums. Nothing is uploaded.',
         action: 'Choose file',
+        limit: FILE_LIMITS.any,
     },
     work: {
         title: 'Hashing',

@@ -9,6 +9,7 @@ import { FileImage, PhotoPreview } from '@/components/ui/media';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { BarSpacer, Canvas } from '@/components/ui/workspace';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import type { HistorySeed } from '@/lib/tool-history';
 import { bytesText } from '@/lib/recording';
 import { useChosenFiles } from '@/stores/chosen-files';
@@ -56,6 +57,7 @@ export function ImageTransformPage({
             title: 'Drop an image',
             detail: `The ${chosen.output} result appears beside it. JPG, PNG, WebP or GIF; it stays on this device.`,
             action: 'Choose image',
+            limit: FILE_LIMITS.image,
         },
         work: {
             title: chosen.work,

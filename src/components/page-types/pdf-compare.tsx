@@ -10,6 +10,7 @@ import { Canvas } from '@/components/ui/workspace';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { usePdfDocuments } from '@/hooks/use-pdf-document';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { comparePdfPages, pdfMessage, type PdfDocument } from '@/lib/pdf-view';
 import { bytesText } from '@/lib/recording';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -67,6 +68,7 @@ export function PdfComparePage({ title = 'Compare PDFs', tasks, state }: PageTyp
             title: 'Drop two PDFs',
             detail: 'The older version first. Both stay on this device.',
             action: 'Choose PDFs',
+            limit: FILE_LIMITS.pdfs,
             onChoose: choose,
         },
         work: {

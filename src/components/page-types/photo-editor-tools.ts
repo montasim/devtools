@@ -20,7 +20,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
     'remove-background': {
         drop: {
             title: 'Drop a photo to remove its background',
-            detail: 'The subject is cut out on this device. JPG, PNG, WebP, HEIC up to 30 MB.',
+            detail: 'The subject is cut out on this device. JPG, PNG, WebP or HEIC.',
         },
         work: {
             title: 'Removing the background',
@@ -64,7 +64,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
     'upscale-image': {
         drop: {
             title: 'Drop an image to upscale',
-            detail: 'Doubles the width and height on this device. JPG, PNG, WebP up to 30 MB.',
+            detail: 'Doubles the width and height on this device. JPG, PNG or WebP.',
         },
         work: {
             title: 'Upscaling 2×',

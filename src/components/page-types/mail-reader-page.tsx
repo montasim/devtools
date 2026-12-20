@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/workspace';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { parseMsg } from '@/lib/msg';
 import { parseEml, safeHtml, SAMPLE_EML, type Mail } from '@/lib/eml';
@@ -28,6 +29,7 @@ const STATES: ToolStates = {
         title: 'Drop an email file',
         detail: 'Open .eml and Outlook .msg files on this device. Nothing is uploaded.',
         action: 'Choose file',
+        limit: FILE_LIMITS.email,
     },
     work: {
         title: 'Reading the message',

@@ -30,10 +30,12 @@ import { toolDefinition } from '@/tools/index';
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
-            <Placeholder>Paste or type text, or drop a .txt, .md or .csv file</Placeholder>
+            <Placeholder>
+                Paste or type text, or drop a .txt, .md or .csv file up to 5 MB
+            </Placeholder>
             <ResultEmpty
                 title="The cleaned text will appear here"
-                hint="Paste or type text, or drop a .txt, .md or .csv file"
+                hint="Paste or type text, or drop a .txt, .md or .csv file up to 5 MB"
             />
         </PaneRow>
     ),
@@ -147,10 +149,10 @@ export function TextTransformPage({ title = 'Text cleaner', tasks, state }: Page
             </PaneRow>
         ) : tool ? (
             <PaneRow>
-                <Placeholder>Paste or type text, or drop a .txt file</Placeholder>
+                <Placeholder>Paste or type text, or drop a .txt file up to 5 MB</Placeholder>
                 <ResultEmpty
                     title={waitingFor(tool.resultTitle)}
-                    hint="Paste or type text, or drop a .txt file"
+                    hint="Paste or type text, or drop a .txt file up to 5 MB"
                 />
             </PaneRow>
         ) : (

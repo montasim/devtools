@@ -10,6 +10,7 @@ import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useLatex } from '@/hooks/use-latex';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { downloadBlob } from '@/lib/download';
 import { latexHeadings } from '@/lib/latex';
 import { zipFiles } from '@/lib/zip-create';
@@ -51,6 +52,7 @@ export function LatexPage({ title = 'LaTeX editor', tasks, state }: PageTypeProp
             title: 'Start writing, or drop a .tex file',
             detail: 'The PDF updates when you stop typing.',
             action: 'Choose file',
+            limit: FILE_LIMITS.latex,
         },
         work: { title: 'Compiling', steps: [{ label: 'Compile', seconds: 3 }] },
         error: { title: 'LaTeX error', detail: compiled.error ?? 'Check the source.' },

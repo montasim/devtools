@@ -17,6 +17,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
 import { PdfDocumentView } from '@/components/page-types/pdf-document-view';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { findInPages } from '@/lib/pdf-sample-text';
 import { pdfPageLines, pdfPageTexts, pdfTextDocument } from '@/lib/pdf-text';
 import { downloadText } from '@/lib/download';
@@ -122,8 +123,9 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
         drop: {
             icon: Pdf01Icon,
             title: 'Drop a PDF',
-            detail: 'Up to 80 MB. Password-protected files ask for the password here.',
+            detail: 'Password-protected files ask for the password here.',
             action: 'Choose PDF',
+            limit: FILE_LIMITS.pdf,
             onChoose: () =>
                 new Promise<boolean>((resolve) =>
                     pickFile((files) => {

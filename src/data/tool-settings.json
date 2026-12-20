@@ -6980,7 +6980,7 @@
                 "k": "number",
                 "i": 5,
                 "min": 1,
-                "max": 50
+                "max": 1000
             }
         ]
     },
@@ -9014,7 +9014,7 @@
                 "l": "Length",
                 "k": "number",
                 "i": 32,
-                "min": 1,
+                "min": 16,
                 "max": 256,
                 "u": "bytes"
             },
@@ -9130,6 +9130,7 @@
                 "i": "ed25519",
                 "c": [
                     "ed25519",
+                    "ecdsa-p256",
                     "rsa-3072",
                     "rsa-4096"
                 ]
@@ -18288,16 +18289,6 @@
         "n": "Password Generator",
         "f": [
             {
-                "key": "type",
-                "l": "Type",
-                "k": "choice",
-                "i": "password",
-                "c": [
-                    "password",
-                    "passphrase"
-                ]
-            },
-            {
                 "key": "length",
                 "l": "Length",
                 "k": "number",
@@ -18325,39 +18316,13 @@
             },
             {
                 "key": "symbols",
-                "l": "Uppercase · Lowercase · Numbers · Symbols",
+                "l": "Symbols",
                 "k": "switch",
-                "i": false
+                "i": true
             },
             {
                 "key": "noLookAlikes",
-                "l": "No look-alikes",
-                "k": "switch",
-                "i": false
-            },
-            {
-                "key": "words",
-                "l": "Words",
-                "k": "number",
-                "i": 4,
-                "min": 3,
-                "max": 12
-            },
-            {
-                "key": "separator",
-                "l": "Separator",
-                "k": "choice",
-                "i": "-",
-                "c": [
-                    "-",
-                    ".",
-                    "_",
-                    " "
-                ]
-            },
-            {
-                "key": "includeNumber",
-                "l": "Include number",
+                "l": "Avoid look-alikes (I l 1 O 0 o)",
                 "k": "switch",
                 "i": false
             },
@@ -18365,45 +18330,9 @@
                 "key": "count",
                 "l": "Count",
                 "k": "number",
-                "i": 5,
+                "i": 1,
                 "min": 1,
                 "max": 50
-            },
-            {
-                "key": "words-separator-include-a-number",
-                "l": "Words or separator or include a number",
-                "k": "choice",
-                "i": "Words",
-                "c": [
-                    "Words",
-                    "Separator",
-                    "Include a number"
-                ]
-            },
-            {
-                "key": "algorithm",
-                "l": "Algorithm",
-                "k": "text"
-            },
-            {
-                "key": "cost-factor",
-                "l": "Cost factor",
-                "k": "text"
-            },
-            {
-                "key": "iterations-memory",
-                "l": "Iterations or memory",
-                "k": "choice",
-                "i": "Iterations",
-                "c": [
-                    "Iterations",
-                    "Memory"
-                ]
-            },
-            {
-                "key": "export-as",
-                "l": "Export as",
-                "k": "text"
             }
         ]
     },
@@ -18478,8 +18407,8 @@
                 "l": "Length",
                 "k": "number",
                 "i": 6,
-                "min": 1,
-                "max": 1024
+                "min": 4,
+                "max": 64
             }
         ]
     },
@@ -18519,11 +18448,12 @@
                 "key": "format",
                 "l": "Format",
                 "k": "choice",
-                "i": "hex",
+                "i": "auto",
                 "c": [
+                    "auto",
                     "hex",
-                    "pem",
-                    "base64"
+                    "base64",
+                    "pem"
                 ]
             }
         ]

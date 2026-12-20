@@ -104,7 +104,13 @@ export function ChatToolResult({
                     <HugeiconsIcon icon={CheckmarkCircle02Icon} />
                 </ChatText>
                 <ChatText kind="strong">
-                    {compact ? `${name} · ran on your text` : `Done: ${name} on your text`}
+                    {tool.input === 'none'
+                        ? compact
+                            ? `${name} · ran`
+                            : `Done: ${name}`
+                        : compact
+                          ? `${name} · ran on your text`
+                          : `Done: ${name} on your text`}
                 </ChatText>
                 <ChatText kind="spacer" />
                 <ChatTook since={began} />

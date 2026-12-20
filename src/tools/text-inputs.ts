@@ -1,4 +1,7 @@
 export const TEXT_INPUT_TOOLS = [
+    'checksum',
+    'asn-1-inspector',
+    'certificate-decoder',
     'case-converter',
     'camel-case',
     'constant-case',

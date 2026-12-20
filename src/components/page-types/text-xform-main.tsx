@@ -38,7 +38,14 @@ export function TextXformMain({
     fallback: TextXformOutput;
     pasted: boolean;
     onPaste: () => void;
-    editor?: { value: string; onChange: (value: string) => void; waiting: string };
+    editor?: {
+        value: string;
+        onChange: (value: string) => void;
+        waiting: string;
+        limit?: string;
+        onFile?: (file: File) => void;
+        file?: { name: string; size: number; onClose: () => void };
+    };
     group?: string;
     skeleton?: number;
     problem?: { title: string; detail: string };
@@ -54,7 +61,7 @@ export function TextXformMain({
     );
     const fullCards = () => (preview.rest && makeCards ? makeCards(typed, group) : cards);
     const found = tool?.found ? <FoundStyles found={foundStyles(typed)} /> : null;
-    const empty = editor && !typed;
+    const empty = editor && !typed && !editor.file;
     const resultView = empty ? (
         <CodeSurface>
             <ResultEmpty title={editor.waiting} hint="Type or paste text in the input to start" />
@@ -112,6 +119,9 @@ export function TextXformMain({
                 compact={Boolean(tool?.cards)}
                 value={editor.value}
                 onChange={editor.onChange}
+                limit={editor.limit}
+                onFile={editor.onFile}
+                file={editor.file}
                 pasted={pasted}
                 onPaste={onPaste}
             />

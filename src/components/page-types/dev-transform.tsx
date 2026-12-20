@@ -37,10 +37,10 @@ import type { HistorySeed } from '@/lib/tool-history';
 const STATES: ToolStates = {
     empty: (
         <PaneRow>
-            <Placeholder>Paste a token, or drop a file containing one</Placeholder>
+            <Placeholder>Paste a token, or drop a text file with one, up to 5 MB</Placeholder>
             <ResultEmpty
                 title="The decoded header and payload will appear here"
-                hint="Paste a token, or drop a file containing one"
+                hint="Paste a token, or drop a text file with one, up to 5 MB"
             />
         </PaneRow>
     ),
@@ -148,10 +148,10 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
               ...STATES,
               empty: (
                   <PaneRow>
-                      <Placeholder>Paste {data.input}, or drop a file</Placeholder>
+                      <Placeholder>Paste {data.input}, or drop a text file up to 5 MB</Placeholder>
                       <ResultEmpty
                           title={`The ${data.output} will appear here`}
-                          hint={`Paste ${data.input}, or drop a file`}
+                          hint={`Paste ${data.input}, or drop a text file up to 5 MB`}
                       />
                   </PaneRow>
               ),
@@ -184,7 +184,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
                 <CodeBlock lines={inputLines} />
             </CodeSurface>
         ) : (
-            <Placeholder>Paste {inputTitle}, or drop a file</Placeholder>
+            <Placeholder>Paste {inputTitle}, or drop a text file up to 5 MB</Placeholder>
         );
     const outputPane = filled ? (
         identity?.id === 'svg-optimizer' ? (
@@ -201,7 +201,7 @@ export function DevTransformPage({ title = 'JWT decoder', tasks, state }: PageTy
     ) : (
         <ResultEmpty
             title="The result will appear here"
-            hint={`Paste ${inputTitle}, or drop a file`}
+            hint={`Paste ${inputTitle}, or drop a text file up to 5 MB`}
         />
     );
     return (

@@ -40,7 +40,6 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
     'design-diagram': 'mermaid-renderer',
     'dev-net': 'http-client',
     'dev-ref': 'http-status-codes',
-    'sec-gen': 'password-generator',
     'dev-code': 'html-css-js-playground',
     'files-hex': 'hex-viewer',
     'design-check': 'contrast-checker',
@@ -87,8 +86,22 @@ export function valueText(value: SettingField['i']) {
     return text;
 }
 
+const KNOWN_NAMES: Record<string, string> = {
+    'system-ui': 'System',
+    'ecdsa-p256': 'ECDSA P-256',
+    'rsa-2048': 'RSA 2048',
+    'rsa-3072': 'RSA 3072',
+    'rsa-4096': 'RSA 4096',
+    openssh: 'OpenSSH',
+    pkcs8: 'PKCS #8',
+    pem: 'PEM',
+    'der-base64': 'DER as Base64',
+    base64url: 'URL-safe Base64',
+};
+
 export function pretty(value: string) {
-    if (value === 'system-ui') return 'System';
+    const known = KNOWN_NAMES[value];
+    if (known) return known;
     return /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value) && value.length > 2
         ? (value.charAt(0).toUpperCase() + value.slice(1)).replace(/-/g, ' ')
         : value;
@@ -286,6 +299,12 @@ console.assert(
     'password kind',
 );
 console.assert(isSecretField({ key: 'pin', l: 'Passphrase', k: 'text' }), 'passphrase label');
+console.assert(
+    pretty('pkcs8') === 'PKCS #8' &&
+        pretty('ecdsa-p256') === 'ECDSA P-256' &&
+        pretty('lower') === 'Lower',
+    'technical choices keep their names',
+);
 console.assert(isSecretField({ key: 'apiKey', l: 'Key', k: 'text' }), 'api key name');
 console.assert(isSecretField({ key: 'private-key', l: 'Key', k: 'text' }), 'private key name');
 console.assert(isSecretField({ key: 'authToken', l: 'Auth', k: 'text' }), 'token name');

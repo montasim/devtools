@@ -32,6 +32,7 @@ import {
     ThumbGrid,
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import type { HistorySeed } from '@/lib/tool-history';
 import { PdfThumb, WordPages } from '@/components/ui/document-preview';
 import { pickFile } from '@/hooks/use-tool-shortcuts';
@@ -183,8 +184,9 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                   detail:
                       tool.source === 'images'
                           ? 'JPG, PNG or WebP. Each image becomes one page.'
-                          : 'Up to 80 MB. It stays on this device.',
+                          : 'It stays on this device.',
                   action: tool.source === 'images' ? 'Choose images' : 'Choose file',
+                  limit: tool.source === 'images' ? FILE_LIMITS.images : FILE_LIMITS.pdf,
                   onChoose: reads ? choose : run.open,
               }
             : {
@@ -192,6 +194,7 @@ export function PdfOrganisePage({ title = 'Merge PDF', tasks, state }: PageTypeP
                   title: 'Drop PDFs to merge',
                   detail: 'Add two or more. Drag pages between files once they open.',
                   action: 'Choose PDFs',
+                  limit: FILE_LIMITS.pdfs,
                   onChoose: choose,
               },
         work: tool

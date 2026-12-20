@@ -28,7 +28,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ToolArt } from '@/components/ui/tool-art';
-import { fetchText, sourcePrompt, readTextFile, TEXT_FILE_ACCEPT } from '@/lib/text-import';
+import { byteLabel } from '@/lib/text-counts';
+import {
+    fetchText,
+    sourcePrompt,
+    readTextFile,
+    TEXT_FILE_ACCEPT,
+    TEXT_LIMIT,
+} from '@/lib/text-import';
 import { ART_HUES } from '@/lib/tool-art';
 import { cn } from '@/lib/utils';
 
@@ -149,6 +156,9 @@ function TextSource({
     bare,
     compact,
     extra,
+    limit = TEXT_LIMIT,
+    onFile,
+    file,
 }: {
     title?: string;
     label?: string;
@@ -162,6 +172,9 @@ function TextSource({
     bare?: boolean;
     compact?: boolean;
     extra?: ReactNode;
+    limit?: string;
+    onFile?: (file: File) => void;
+    file?: { name: string; size: number; onClose: () => void };
 }) {
     const picker = useRef<HTMLInputElement>(null);
     const depth = useRef(0);
@@ -172,9 +185,11 @@ function TextSource({
         setError('');
         onChange(text);
     };
-    const open = (file: File | undefined) => {
-        if (!file) return;
-        readTextFile(file).then(take, (problem: unknown) =>
+    const open = (chosen: File | undefined) => {
+        if (!chosen) return;
+        setError('');
+        if (onFile) return onFile(chosen);
+        readTextFile(chosen).then(take, (problem: unknown) =>
             setError(problem instanceof Error ? problem.message : String(problem)),
         );
     };
@@ -227,7 +242,29 @@ function TextSource({
                     short={compact}
                 />
             </CodeSurface>
-            {value ? null : (
+            {file && !value ? (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
+                    <div className="grid justify-items-center gap-2 text-center">
+                        <HugeiconsIcon icon={FileImportIcon} className="size-7 text-primary" />
+                        <span className="max-w-full text-sm font-medium break-all text-foreground">
+                            {file.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                            {byteLabel(file.size)} · read on this device
+                        </span>
+                        <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
+                            <Button size="sm" onClick={chooseFile}>
+                                <HugeiconsIcon icon={FolderOpenIcon} />
+                                Open another
+                            </Button>
+                            <Button size="sm" onClick={file.onClose}>
+                                Close file
+                            </Button>
+                        </span>
+                    </div>
+                </div>
+            ) : null}
+            {value || file ? null : (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-5">
                     <div
                         className={cn(
@@ -252,6 +289,7 @@ function TextSource({
                         <span className="text-sm font-medium text-foreground">
                             {sourcePrompt(what)}
                         </span>
+                        <span className="text-xs text-muted-foreground">{limit}</span>
                         {compact ? null : (
                             <span className="pointer-events-auto flex flex-wrap justify-center gap-2">
                                 <Button size="sm" onClick={paste}>
@@ -291,7 +329,7 @@ function TextSource({
             <input
                 ref={picker}
                 type="file"
-                accept={TEXT_FILE_ACCEPT}
+                accept={onFile ? undefined : TEXT_FILE_ACCEPT}
                 hidden
                 onChange={(event) => {
                     open(event.target.files?.[0]);

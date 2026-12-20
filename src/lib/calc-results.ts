@@ -1,6 +1,6 @@
 import { displayNumber, evaluate } from '@/lib/calculator';
 import { DEV_CALCS, type DevCalcResult } from '@/lib/dev-calc';
-import { below, fromPool, stream } from '@/lib/sec-gen';
+import { below, fromPool } from '@/lib/sec-gen';
 
 type Value = string | number | boolean;
 type Values = Record<string, Value | undefined>;
@@ -1092,13 +1092,13 @@ console.assert(
 );
 console.assert(calcResult('prime-number-checker', { value: 97 })?.value === 'Prime', '97 is prime');
 
-export function randomNumbers(values: Values, round: number, pool?: Uint8Array) {
+export function randomNumbers(values: Values, pool: Uint8Array) {
     const min = Math.ceil(n(values.min ?? 1));
     const max = Math.floor(n(values.max ?? 100));
     const span = max - min + 1;
     const unique = values.duplicates === 'Unique';
     const count = Math.min(Math.max(1, n(values.count ?? 5)), unique ? span : 1000, 50);
-    const source = pool ? fromPool(pool) : stream(round + 1);
+    const source = fromPool(pool);
     const next = () => min + below(source, span);
     const out: number[] = [];
     while (out.length < count) {
@@ -1111,7 +1111,12 @@ export function randomNumbers(values: Values, round: number, pool?: Uint8Array) 
 }
 
 console.assert(
-    new Set(randomNumbers({ min: 1, max: 5, count: 5, duplicates: 'Unique' }, 0)).size === 5,
+    new Set(
+        randomNumbers(
+            { min: 1, max: 5, count: 5, duplicates: 'Unique' },
+            crypto.getRandomValues(new Uint8Array(256)),
+        ),
+    ).size === 5,
     'unique draws never repeat',
 );
 

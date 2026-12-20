@@ -18,15 +18,15 @@ function DropZone({
     detail,
     action,
     kind = 'file',
+    limit,
     onChoose,
 }: {
     icon: IconSvgElement;
     title: string;
     detail: string;
     action: string;
-    kind?: 'file' | 'permission';
     onChoose?: () => unknown;
-}) {
+} & ({ kind?: 'file'; limit: string } | { kind: 'permission'; limit?: undefined })) {
     return (
         <div className="flex min-h-0 flex-1 overflow-auto bg-canvas">
             <div className="m-auto grid w-[min(460px,calc(100%-40px))] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
@@ -38,7 +38,9 @@ function DropZone({
                     {action}
                 </Button>
                 {kind === 'file' ? (
-                    <p className="m-0 text-sm text-muted-foreground">or paste with Ctrl+V</p>
+                    <p className="m-0 text-sm text-muted-foreground">
+                        {limit} · or paste with Ctrl+V
+                    </p>
                 ) : null}
             </div>
         </div>

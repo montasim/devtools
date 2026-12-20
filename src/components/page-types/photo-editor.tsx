@@ -11,6 +11,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { type IconSvgElement } from '@hugeicons/react';
 import { useState } from 'react';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { StackedSquaresIcon } from '@/lib/icons';
 
 import type { PageTypeProps } from '@/components/page-types/page-type-props';
@@ -129,8 +130,9 @@ const STATES: ToolStates = {
     drop: {
         icon: ImageUploadIcon,
         title: 'Drop an image to edit',
-        detail: 'Crop, adjust, add text, blur faces and frame it. JPG, PNG, WebP, HEIC up to 30 MB.',
+        detail: 'Crop, adjust, add text, blur faces and frame it. JPG, PNG, WebP or HEIC.',
         action: 'Choose image',
+        limit: FILE_LIMITS.image,
     },
     work: {
         title: 'Finding faces',
@@ -153,7 +155,7 @@ const STATES: ToolStates = {
 
 const GENERIC_DROP = {
     title: 'Drop an image',
-    detail: 'JPG, PNG, WebP, HEIC up to 30 MB. It stays on this device.',
+    detail: 'JPG, PNG, WebP or HEIC. It stays on this device.',
 };
 
 const HISTORY: HistorySeed[] = [

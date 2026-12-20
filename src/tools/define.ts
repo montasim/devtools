@@ -66,15 +66,40 @@ export const optionsOf = <Schema extends z.ZodObject>(
     schema: Schema,
     values: Record<string, unknown>,
 ): z.infer<Schema> => {
-    const parsed = schema.safeParse(
-        Object.fromEntries(
-            Object.entries(values)
-                .map(decodeList)
-                .map(([key, value]) => [key, choiceCase(schema.shape[key], value)]),
-        ),
+    const given: Record<string, unknown> = Object.fromEntries(
+        Object.entries(values)
+            .map(decodeList)
+            .map(([key, value]) => [key, choiceCase(schema.shape[key], value)]),
     );
-    return parsed.success ? parsed.data : schema.parse({});
+    const parsed = schema.safeParse(given);
+    if (parsed.success) return parsed.data;
+    for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? '');
+        const range = numberRange(schema.shape[key]);
+        const value = given[key];
+        if (range && typeof value === 'number' && Number.isFinite(value))
+            given[key] = Math.min(
+                range.maxValue ?? value,
+                Math.max(range.minValue ?? value, value),
+            );
+        else given[key] = undefined;
+    }
+    const kept = schema.safeParse(given);
+    return kept.success ? kept.data : schema.parse({});
 };
+
+type NumberField = {
+    type?: string;
+    minValue?: number | null;
+    maxValue?: number | null;
+    def?: { innerType?: unknown };
+};
+
+function numberRange(field: unknown) {
+    let inner = field as NumberField | undefined;
+    while (inner?.def?.innerType) inner = inner.def.innerType as NumberField;
+    return inner?.type === 'number' ? inner : undefined;
+}
 
 function choiceCase(field: unknown, value: unknown) {
     let inner = field;
@@ -96,6 +121,21 @@ function decodeList([key, value]: [string, unknown]): [string, unknown] {
         return [key, value];
     }
 }
+
+console.assert(
+    JSON.stringify(
+        optionsOf(
+            z.object({
+                length: z.number().int().min(1).max(1024).default(16),
+                characters: z.string().min(1).default('ABC'),
+            }),
+            { length: 2000, characters: 'abc' },
+        ),
+    ) === '{"length":1024,"characters":"abc"}' &&
+        optionsOf(z.object({ length: z.number().min(1).max(9).default(4) }), { length: 0 })
+            .length === 1,
+    'an out-of-range number is clamped and the other settings are kept',
+);
 
 console.assert(
     JSON.stringify(

@@ -13,6 +13,7 @@ import { BarSpacer, InspectorSection, KeyValue } from '@/components/ui/workspace
 import { useMediaPlayer } from '@/hooks/use-media-player';
 import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { sizeText } from '@/lib/files-browse';
 import type { HistorySeed } from '@/lib/tool-history';
 import { audioResult, clock } from '@/lib/media-edit';
@@ -27,6 +28,7 @@ const DROP: ToolStates['drop'] = {
     title: 'Drop an audio file',
     detail: 'MP3, WAV, M4A, OGG, FLAC. It stays on this device.',
     action: 'Choose audio',
+    limit: FILE_LIMITS.audio,
 };
 
 const TRANSCRIBE_STATES: ToolStates = {

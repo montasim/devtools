@@ -14,7 +14,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
     'profile-picture-maker': {
         drop: {
             title: 'Add a photo to start',
-            detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
+            detail: 'The background is removed on this device. JPG, PNG or WebP.',
             action: 'Choose photo',
         },
         history: [
@@ -32,7 +32,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
     'youtube-thumbnail': {
         drop: {
             title: 'Add a photo to start',
-            detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
+            detail: 'The background is removed on this device. JPG, PNG or WebP.',
             action: 'Choose photo',
         },
         history: [
@@ -64,7 +64,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
     'meme-generator': {
         drop: {
             title: 'Add a photo for the meme',
-            detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
+            detail: 'The background is removed on this device. JPG, PNG or WebP.',
             action: 'Choose photo',
         },
         history: [
@@ -81,7 +81,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
     'add-caption-to-image': {
         drop: {
             title: 'Add a photo to caption',
-            detail: 'The background is removed on this device. JPG, PNG, WebP up to 30 MB.',
+            detail: 'The background is removed on this device. JPG, PNG or WebP.',
             action: 'Choose photo',
         },
         history: [
@@ -98,7 +98,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignTool> = {
     'social-image-resizer': {
         drop: {
             title: 'Add a photo to resize',
-            detail: 'Pick a platform size, then place the photo. JPG, PNG, WebP up to 30 MB.',
+            detail: 'Pick a platform size, then place the photo. JPG, PNG or WebP.',
             action: 'Choose photo',
         },
         history: [

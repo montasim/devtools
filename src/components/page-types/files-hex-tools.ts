@@ -1,4 +1,5 @@
 import type { WorkPlan } from '@/hooks/use-work-progress';
+import { FILE_LIMITS } from '@/lib/file-limits';
 
 type Message = { title: string; detail: string; action?: string };
 
@@ -11,7 +12,7 @@ export type FilesHexTool = {
     section: { title: string; facts: [string, string][] };
     downloads: string[];
     states: {
-        drop: { title: string; detail: string; action: string };
+        drop: { title: string; detail: string; action: string; limit: string };
         work: WorkPlan;
         error: Message;
         warning: Message;
@@ -22,6 +23,7 @@ const ANY_FILE = {
     title: 'Drop any file',
     detail: 'It’s read on this device. Nothing is uploaded.',
     action: 'Choose file',
+    limit: FILE_LIMITS.any,
 };
 
 const LARGE = {
@@ -133,6 +135,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
                 title: 'Drop two files',
                 detail: 'Compared byte by byte on this device. Nothing is uploaded.',
                 action: 'Choose files',
+                limit: FILE_LIMITS.anyEach,
             },
             work: {
                 title: 'Comparing',
@@ -174,6 +177,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
                 title: 'Drop a file to encrypt',
                 detail: 'It’s encrypted on this device with your password. Nothing is uploaded.',
                 action: 'Choose file',
+                limit: FILE_LIMITS.encrypt,
             },
             work: {
                 title: 'Encrypting',
@@ -214,6 +218,7 @@ export const FILES_HEX_TOOLS: Record<string, FilesHexTool> = {
                 title: 'Drop an encrypted file',
                 detail: 'A .enc file made by Encrypt file. It’s decrypted on this device.',
                 action: 'Choose file',
+                limit: FILE_LIMITS.encrypt,
             },
             work: {
                 title: 'Decrypting',

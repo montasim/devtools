@@ -33,6 +33,7 @@ import {
     KeyValue,
 } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { TABLE_TOOL_IDS, tableView } from '@/lib/csv-tools';
 import { rowsMatching } from '@/lib/text-find';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -41,8 +42,9 @@ const STATES: ToolStates = {
     drop: {
         icon: Table01Icon,
         title: 'Drop a CSV or TSV',
-        detail: 'Or paste rows. Up to 50 MB; it opens as a table you can sort, filter and clean.',
+        detail: 'Or paste rows. It opens as a table you can sort, filter and clean.',
         action: 'Choose file',
+        limit: FILE_LIMITS.table,
     },
     work: {
         title: 'Reading orders.csv',
@@ -107,8 +109,9 @@ export function DataTablePage({ title = 'CSV cleaner', tasks, state }: PageTypeP
               drop: {
                   icon: Table01Icon,
                   title: 'Drop a CSV or TSV',
-                  detail: 'Or paste rows. Up to 50 MB.',
+                  detail: 'Or paste rows.',
                   action: 'Choose file',
+                  limit: FILE_LIMITS.table,
               },
               work: { ...STATES.work, title: `Reading ${opened?.name ?? 'orders.csv'}` },
           }

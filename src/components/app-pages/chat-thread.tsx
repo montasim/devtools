@@ -118,7 +118,12 @@ function wordsFor(id: string, request: ChatRequest): WordSetting[] {
 export function decidedTool(message: StoredMessage) {
     const request = messageRequest(message.text, message.chosen);
     const id = message.chosen ?? message.hits[0];
-    const runs = Boolean(request.text && id && toolDefinition(id)?.input === 'text');
+    const definition = id ? toolDefinition(id) : undefined;
+    const input = definition?.input;
+    const makesSecrets = input === 'none' && definition?.effects === 'secret';
+    const runs = Boolean(
+        id && ((input === 'none' && !makesSecrets) || (input === 'text' && request.text)),
+    );
     const words = id ? wordsFor(id, request) : [];
     const meant = (message.trace?.meant ?? []).filter(
         (row) => !words.some((word) => word.key === row.key),
@@ -149,7 +154,10 @@ function traceOf(
     const words = trace.by === 'words';
     const points = (score: number) => (words ? plural(score, 'point') : score.toFixed(2));
     const lead = next === undefined ? '' : `, leads the next by ${points(top - next)}`;
-    const ranText = 'and your message has text for it, so it ran on that text.';
+    const ranText =
+        best && toolDefinition(best)?.input === 'none'
+            ? 'and it needs no input, so it ran with the settings your message names.'
+            : 'and your message has text for it, so it ran on that text.';
     const decided = !best
         ? {
               title: 'No tool fits',
@@ -159,7 +167,7 @@ function traceOf(
           ? {
                 title: `You chose ${nameOf(best)}`,
                 why: runs
-                    ? 'You picked it with @, so it ran on your text without guessing.'
+                    ? `You picked it with @, so it ran ${request.text ? 'on your text ' : ''}without guessing.`
                     : 'You picked it with @, so it opens without guessing.',
             }
           : runs
@@ -172,9 +180,13 @@ function traceOf(
               }
             : {
                   title: `Offered ${plural(message.hits.length, 'tool')}`,
-                  why: request.text
-                      ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                      : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                  why:
+                      toolDefinition(best)?.input === 'none' &&
+                      toolDefinition(best)?.effects === 'secret'
+                          ? `${nameOf(best)} makes secrets, so it opens on its own page, where nothing it makes is saved, shared or kept in this chat.`
+                          : request.text
+                            ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                            : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
               };
     return {
         request: request.ask || message.text,
