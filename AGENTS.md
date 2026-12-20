@@ -54,6 +54,29 @@ Two gutters, used everywhere without exceptions. Measure them in the browser at 
   not in a column of its own).
 - A new page or panel picks one of the two and matches it exactly; nothing in between.
 
+Inside a tool page every region lines up on the 20px gutter set by the settings bar. These were each
+found by the user, one page at a time; check all of them on every page:
+
+- **Lists beside the work are content, not navigation.** A folder tree or side list inside a tool
+  starts its rows where the settings bar's first control starts (`FormPanel pad="tree"` is
+  `px-5`), not at the 12px navigation gutter.
+- **Tables start their first column on the gutter.** The first cell's text (or checkbox) sits 20px
+  from the table's left edge, in line with the settings bar's first label. `DataTable` does this
+  (`first:pl-5`); a hand-made table must do the same. A select column is only as wide as its
+  checkbox, and the header checkbox lines up with the row checkboxes.
+- **A borderless button that starts a bar** pulls left by its own padding so its icon sits on the
+  gutter (the task bar does this for the close X and the Chat back button).
+- **Neighbouring buttons are 8px apart**, plain buttons and menu buttons alike.
+- **Where actions go.** Download (with every format) is the task bar's last button, right of Share,
+  on every tool page. A page's own actions (Extract selected, Extract all…) sit together at the
+  right of its settings bar, never in place of Download.
+- **Side-panel values stay on one line.** Use `KeyValue` / `CopyValue`: a long value ends in
+  "…", shows in full on hover and has a copy button; labels never wrap. Don't hand-roll rows that
+  wrap (`overflow-wrap:anywhere`) or data that is already shortened ("9f2c…41ab").
+- **How to check:** in the browser, read `getBoundingClientRect().left` of the first control in the
+  settings bar, the first tree row, the first table cell's text, the status bar text and the task
+  bar's first icon. They must match; neighbouring buttons must differ by exactly 8px.
+
 ## Testing a tool group
 
 A group is done when a person can do real work with every tool, not when its pages load and give an
