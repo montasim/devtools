@@ -220,7 +220,10 @@ const INDEX = ALL_TOOLS.map((hit) => ({
     hit,
     name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
     about: new Set(stems(toolDescription(hit.tool.id))),
-    phrases: (ALIASES[hit.tool.id] ?? []).map(phrase).filter((alias) => /[a-z]/.test(alias)),
+    phrases: (ALIASES[hit.tool.id] ?? [])
+        .map(phrase)
+        .filter((alias) => /[a-z]/.test(alias) || alias.length > 2),
+    exact: phrase(hit.tool.name),
 }));
 
 const ENDINGS = /^(r|er|or|tor|ter|ion|ing|ed)$/;
@@ -250,9 +253,9 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
     const last = all.at(-1) ?? '';
     const typing =
         last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request) ? last : '';
-    if (words.length === 0 && !typing) return [];
-    const spaced = ` ${phrase(kept)} `;
-    return INDEX.map(({ hit, name, about, phrases }) => {
+    const asked = phrase(request);
+    const spaced = ` ${asked} `;
+    return INDEX.map(({ hit, name, about, phrases, exact }) => {
         const said = phrases.filter((alias) => spaced.includes(` ${alias} `));
         const started =
             typing && !named(name, typing) && [...name].some((part) => part.startsWith(typing))
@@ -261,10 +264,11 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
                     : 3
                 : 0;
         const score =
+            (asked === exact ? 6 : 0) +
             started +
             words.reduce(
                 (sum, word) => sum + (named(name, word) ? 3 : about.has(word) ? 1 : 0),
-                spaced.includes(` ${stems(hit.tool.name).join(' ')} `) ? 2 : 0,
+                spaced.includes(` ${exact} `) ? (exact.includes(' ') ? 8 : 2) : 0,
             ) +
             said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0);
         return { hit, score, named: words.map((word) => named(name, word)) };

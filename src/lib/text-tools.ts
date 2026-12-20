@@ -204,15 +204,16 @@ export const CASE_NAMES: Record<string, string> = {
 
 export const EVERY_CASE = Object.keys(CASE_NAMES);
 
-export const allCases = (lines: string[]) =>
-    EVERY_CASE.map((kind) => ({
+export function allCases(lines: string[]) {
+    const words = lines.map(wordsOf);
+    return EVERY_CASE.map((kind) => ({
         kind,
         name: CASE_NAMES[kind] ?? kind,
-        text: lines.map((line) => changeCase(line, kind)).join('\n'),
+        text: lines.map((line, at) => changeCase(line, kind, words[at])).join('\n'),
     }));
+}
 
-export function changeCase(line: string, kind: string) {
-    const words = wordsOf(line);
+export function changeCase(line: string, kind: string, words = wordsOf(line)) {
     switch (kind) {
         case 'upper':
             return line.toUpperCase();

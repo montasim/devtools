@@ -4,10 +4,11 @@ export function splitRequest(message: string): ChatRequest {
     const [first = '', ...rest] = message.replace(/\r/g, '').split('\n');
     const below = rest.join('\n').trim();
     if (below) return { ask: first.replace(/:\s*$/, '').trim(), text: below };
-    const colon = first.indexOf(':');
-    if (colon > 0 && first.slice(colon + 1).trim())
+    const colon = first.search(/:(?:\s|$)/);
+    const quoted = first.match(/(?<=\S\s*)["“]([^"”]+)["”]/);
+    const quoteFirst = quoted?.index !== undefined && (colon < 0 || quoted.index < colon);
+    if (colon > 0 && !quoteFirst && first.slice(colon + 1).trim())
         return { ask: first.slice(0, colon).trim(), text: first.slice(colon + 1).trim() };
-    const quoted = first.match(/["“]([^"”]+)["”]/);
     if (quoted?.[1]?.trim())
         return {
             ask: first.replace(quoted[0], ' ').replace(/\s+/g, ' ').trim(),
@@ -27,6 +28,12 @@ console.assert(
 );
 console.assert(splitRequest('Make a password').text === '', 'a request alone has no input');
 console.assert(
+    splitRequest('Extract URLs "See https://a.io, then b: c"').text ===
+        'See https://a.io, then b: c' &&
+        splitRequest('Extract URLs: see https://a.io now').text === 'see https://a.io now',
+    'a colon inside a URL or inside quotes does not split the request',
+);
+console.assert(
     splitRequest('make this text to uppercase "hello there"').text === 'hello there' &&
         splitRequest('make this text to uppercase "hello there"').ask ===
             'make this text to uppercase',
@@ -35,7 +42,8 @@ console.assert(
 
 export function messageRequest(message: string, chosen?: string): ChatRequest {
     const split = splitRequest(message);
-    return chosen && !split.text && message.trim()
+    const pasted = chosen && message.includes('\n') && !/:\s*$/.test(message.split('\n')[0] ?? '');
+    return chosen && (pasted || !split.text) && message.trim()
         ? { ask: message.trim(), text: message.trim() }
         : split;
 }
@@ -43,7 +51,9 @@ export function messageRequest(message: string, chosen?: string): ChatRequest {
 console.assert(
     messageRequest('hello world', 'uppercase').text === 'hello world' &&
         messageRequest('hello world').text === '' &&
-        messageRequest('to French: hi', 'translator').text === 'hi',
+        messageRequest('to French: hi', 'translator').text === 'hi' &&
+        messageRequest('a b\nc d', 'camel-case').text === 'a b\nc d' &&
+        messageRequest('with 4 words:\nc d', 'camel-case').text === 'c d',
     'with a chosen tool, a message without a request is all input',
 );
 

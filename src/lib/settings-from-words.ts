@@ -135,7 +135,7 @@ const phrase = (text: string) =>
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean)
         .map(stem)
-        .join('[\\s&/-]*');
+        .join('[\\s&/_-]*');
 
 const bounded = (body: string) => `(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`;
 
@@ -182,7 +182,8 @@ export const choiceLabel = (field: Field | undefined, values: unknown[], value: 
     value;
 
 function valueBody(value: string, shown: string) {
-    return [...new Set([phrase(value), phrase(shown), ...(VALUE_NAMES[value] ?? [])])]
+    const symbol = /[\p{L}\p{N}]/u.test(value) ? '' : value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return [...new Set([phrase(value), phrase(shown), symbol, ...(VALUE_NAMES[value] ?? [])])]
         .filter(Boolean)
         .join('|');
 }
@@ -215,10 +216,27 @@ function pickChoice(
             )
             .map((hit) => ({ ...hit, value, shown }));
     });
+    const inLabel = labels.flatMap((label) =>
+        [...findAll(ask, label)].map((each) => [each.index, each.index + each.words.length]),
+    );
+    const kept = hits.filter(
+        (hit) =>
+            !inLabel.some(([from = 0, to = 0]) => hit.index >= from && hit.index < to) &&
+            !hits.some(
+                (other) =>
+                    other.value !== hit.value &&
+                    other.words.length > hit.words.length &&
+                    other.index <= hit.index &&
+                    other.index + other.words.length >= hit.index + hit.words.length,
+            ),
+    );
+    hits.splice(0, hits.length, ...kept);
     const distinct = (list: typeof hits) => [...new Set(list.map((hit) => hit.value))];
     let chosen = distinct(hits);
     if (chosen.length > 1 && distinct(hits.filter((hit) => hit.near)).length)
         chosen = distinct(hits.filter((hit) => hit.near));
+    const exact = hits.filter((hit) => hit.words.toLowerCase() === hit.value.toLowerCase());
+    if (chosen.length > 1 && distinct(exact).length === 1) chosen = distinct(exact);
     if (chosen.length > 1 && distinct(hits.filter((hit) => hit.aimed)).length === 1)
         chosen = distinct(hits.filter((hit) => hit.aimed));
     const hit = chosen.length === 1 ? hits.find((each) => each.value === chosen[0]) : undefined;
