@@ -74,7 +74,14 @@ const quietOf = (ops: DiffOp[], skipBlank: boolean) =>
           )
         : ops.map(() => false);
 
-export function unifiedPatch(ops: DiffOp[], names: [string, string], quiet: boolean[] = []) {
+const NO_NEWLINE = '\\ No newline at end of file';
+
+export function unifiedPatch(
+    ops: DiffOp[],
+    names: [string, string],
+    quiet: boolean[] = [],
+    open: [a: number, b: number] = [0, 0],
+) {
     const out = [`--- a/${names[0]}`, `+++ b/${names[1]}`];
     const kind = (index: number) => (quiet[index] ? ' ' : (ops[index]?.t ?? ' '));
     let k = 0;
@@ -101,10 +108,22 @@ export function unifiedPatch(ops: DiffOp[], names: [string, string], quiet: bool
         const hunk = ops.slice(start, end);
         const before = ops.slice(0, start);
         const count = (list: DiffOp[], skip: string) => list.filter((op) => op.t !== skip).length;
-        out.push(
-            `@@ -${count(before, '+') + 1},${count(hunk, '+')} +${count(before, '-') + 1},${count(hunk, '-')} @@`,
-        );
-        for (const op of hunk) out.push(op.t + op.line);
+        const range = (skip: string) => {
+            const size = count(hunk, skip);
+            return `${count(before, skip) + (size ? 1 : 0)},${size}`;
+        };
+        out.push(`@@ -${range('+')} +${range('-')} @@`);
+        for (const op of hunk) {
+            const endsA = op.t !== '+' && op.a === open[0];
+            const endsB = op.t !== '-' && op.b === open[1];
+            if (op.t === ' ' && endsA !== endsB) {
+                out.push(`-${op.line}`, ...(endsA ? [NO_NEWLINE] : []), `+${op.line}`);
+                if (endsB) out.push(NO_NEWLINE);
+                continue;
+            }
+            out.push(op.t + op.line);
+            if (endsA || endsB) out.push(NO_NEWLINE);
+        }
         k = end;
     }
     return `${out.join('\n')}\n`;
@@ -150,26 +169,35 @@ export type TextComparison = {
     diff: string;
 };
 
+export const textLines = (text: string) => (text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : []);
+
 export function compareTexts(
     a: string,
     b: string,
     ignoring: DiffIgnoring,
     names: [string, string],
 ): TextComparison {
-    const ops = lineOps(a.split('\n'), b.split('\n'), lineKey(ignoring));
+    const left = textLines(a);
+    const right = textLines(b);
+    const ops = lineOps(left, right, lineKey(ignoring));
     const quiet = quietOf(ops, ignoring.ignoreSpace === true);
     const changes = lineChanges(ops, quiet);
+    const open: [number, number] = [
+        /\n$/.test(a) ? 0 : left.length,
+        /\n$/.test(b) ? 0 : right.length,
+    ];
     return {
         identical: changes.length === 0,
         count: changes.length,
         changes,
-        diff: changes.length ? unifiedPatch(ops, names, quiet) : '',
+        diff: changes.length ? unifiedPatch(ops, names, quiet, open) : '',
     };
 }
 
 const SAMPLE = compareTexts('milk\neggs\nbread', 'milk\nbread\nbutter', {}, ['a.txt', 'b.txt']);
 console.assert(
-    SAMPLE?.diff === '--- a/a.txt\n+++ b/b.txt\n@@ -1,3 +1,3 @@\n milk\n-eggs\n bread\n+butter\n' &&
+    SAMPLE?.diff ===
+        '--- a/a.txt\n+++ b/b.txt\n@@ -1,3 +1,3 @@\n milk\n-eggs\n-bread\n\\ No newline at end of file\n+bread\n+butter\n\\ No newline at end of file\n' &&
         SAMPLE.changes.map((change) => change.kind).join() === 'removed,added',
     'text comparison',
 );
@@ -182,8 +210,15 @@ console.assert(
 );
 console.assert(
     compareTexts('a\n\nb\nc', 'a\nb\nC', { ignoreSpace: true }, ['x', 'y']).diff ===
-        '--- a/x\n+++ b/y\n@@ -1,4 +1,3 @@\n a\n-\n b\n-c\n+C\n',
+        '--- a/x\n+++ b/y\n@@ -1,4 +1,3 @@\n a\n-\n b\n-c\n\\ No newline at end of file\n+C\n\\ No newline at end of file\n',
     'blank-only changes are skipped, and the patch still counts them',
+);
+console.assert(
+    compareTexts('a\nb\n', 'a\nc\n', {}, ['x', 'y']).diff ===
+        '--- a/x\n+++ b/y\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n' &&
+        compareTexts('', 'new\n', {}, ['x', 'y']).diff ===
+            '--- a/x\n+++ b/y\n@@ -0,0 +1,1 @@\n+new\n',
+    'a closing line break is not a line, and an empty side starts at 0',
 );
 console.assert(
     canonicalJson('{"b":1,"a":{"d":2,"c":[3]}}') ===

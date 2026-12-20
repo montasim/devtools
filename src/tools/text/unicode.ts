@@ -59,9 +59,9 @@ export const unicodeInspector = defineTool<typeof options, string, UnicodeReport
                     {
                         char: 'é',
                         codepoint: 233,
-                        name: 'Letter U+00E9',
+                        name: 'Latin Small Letter E With Acute',
                         category: 'Letter',
-                        block: '—',
+                        block: 'Latin-1 Supplement',
                         htmlDecimal: '&#233;',
                         htmlHex: '&#x00E9;',
                         css: '\\00E9',

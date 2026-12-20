@@ -38,14 +38,18 @@ function wrap(line: string, room: number, layout: PageLayout) {
             continue;
         }
         if (current) out.push(current.trimEnd());
-        let rest = word;
-        while (!fits(rest.trimEnd())) {
-            let cut = rest.length - 1;
-            while (cut > 1 && !fits(rest.slice(0, cut))) cut -= 1;
-            out.push(rest.slice(0, cut));
-            rest = rest.slice(cut);
+        const chars = Array.from(word);
+        let from = 0;
+        let width = 0;
+        for (let at = 0; at < chars.length; at++) {
+            width += charWidth(chars[at] ?? '', layout.font) * layout.fontSize;
+            if (width > room && at > from && chars[at] !== ' ') {
+                out.push(chars.slice(from, at).join(''));
+                from = at;
+                width = charWidth(chars[at] ?? '', layout.font) * layout.fontSize;
+            }
         }
-        current = rest;
+        current = chars.slice(from).join('');
     }
     out.push(current.trimEnd());
     return out;

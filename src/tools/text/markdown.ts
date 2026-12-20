@@ -105,12 +105,12 @@ export const markdownFormatter = defineTool({
         return formatMarkdown(text);
     },
     summary: (formatted, _, text) => {
-        const before = text.split('\n');
-        const changed = formatted
-            .trimEnd()
-            .split('\n')
-            .filter((line) => !before.includes(line)).length;
-        return [changed ? countOf(changed, 'line') + ' changed' : 'Already tidy'];
+        const before = text.trimEnd().split('\n');
+        const after = formatted.trimEnd().split('\n');
+        const changed =
+            after.filter((line) => !before.includes(line)).length +
+            before.filter((line) => !after.includes(line)).length;
+        return [changed ? `${countOf(changed, 'line')} changed` : 'Already tidy'];
     },
     downloads: ['Markdown'],
     api: { group: 'markdown', slug: 'format' },

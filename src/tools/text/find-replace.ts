@@ -49,9 +49,12 @@ export function findAndReplace(text: string, settings: z.infer<typeof options>):
     if (!settings.pattern) throw new ToolError('Nothing to find', 'Type what to find in Pattern.');
     const flags = [...new Set(settings.flags + (settings.matchCase ? '' : 'i'))].join('');
     const source = settings.literal ? escapePattern(settings.pattern) : settings.pattern;
-    const word = flags.includes('u') ? '[\\p{L}\\p{N}_]' : '\\w';
+    const word = flags.includes('u')
+        ? '[\\p{L}\\p{M}\\p{N}_]'
+        : '[\\wÀ-ÖØ-öø-\\u02FF\\u0370-\\u052F\\u0590-\\u06FF\\u0900-\\u0EFF\\u1E00-\\u1FFF\\u3040-\\u30FF\\u3400-\\u9FFF\\uAC00-\\uD7AF]';
     let finder: RegExp;
     try {
+        new RegExp(source, flags);
         finder = new RegExp(
             settings.wholeWords ? `(?<!${word})(?:${source})(?!${word})` : source,
             flags,
@@ -130,3 +133,13 @@ for (const example of findAndReplaceTool.examples)
             example.result,
         `find and replace: ${example.input}`,
     );
+
+console.assert(
+    findAndReplace('café cafés caf', {
+        ...options.parse({}),
+        pattern: 'caf',
+        replace: 'K',
+        wholeWords: true,
+    }).text === 'café cafés K',
+    'whole words count accented letters as part of a word',
+);

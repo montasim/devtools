@@ -389,11 +389,162 @@ function categoryOf(ch: string): UnicodeCategory {
     if (/\p{Cf}/u.test(ch)) return 'Format';
     return 'Other';
 }
+const BLOCKS: [start: number, name: string][] = [
+    [0x0000, 'Basic Latin'],
+    [0x0080, 'Latin-1 Supplement'],
+    [0x0100, 'Latin Extended-A'],
+    [0x0180, 'Latin Extended-B'],
+    [0x0250, 'IPA Extensions'],
+    [0x02b0, 'Spacing Modifier Letters'],
+    [0x0300, 'Combining Diacritical Marks'],
+    [0x0370, 'Greek and Coptic'],
+    [0x0400, 'Cyrillic'],
+    [0x0530, 'Armenian'],
+    [0x0590, 'Hebrew'],
+    [0x0600, 'Arabic'],
+    [0x0700, 'Syriac'],
+    [0x0780, 'Thaana'],
+    [0x07c0, 'NKo'],
+    [0x0800, 'Samaritan'],
+    [0x0900, 'Devanagari'],
+    [0x0980, 'Bengali'],
+    [0x0a00, 'Gurmukhi'],
+    [0x0a80, 'Gujarati'],
+    [0x0b00, 'Oriya'],
+    [0x0b80, 'Tamil'],
+    [0x0c00, 'Telugu'],
+    [0x0c80, 'Kannada'],
+    [0x0d00, 'Malayalam'],
+    [0x0d80, 'Sinhala'],
+    [0x0e00, 'Thai'],
+    [0x0e80, 'Lao'],
+    [0x0f00, 'Tibetan'],
+    [0x1000, 'Myanmar'],
+    [0x10a0, 'Georgian'],
+    [0x1100, 'Hangul Jamo'],
+    [0x1200, 'Ethiopic'],
+    [0x13a0, 'Cherokee'],
+    [0x1400, 'Unified Canadian Aboriginal Syllabics'],
+    [0x1680, 'Ogham'],
+    [0x16a0, 'Runic'],
+    [0x1700, 'Tagalog'],
+    [0x1780, 'Khmer'],
+    [0x1800, 'Mongolian'],
+    [0x1d00, 'Phonetic Extensions'],
+    [0x1e00, 'Latin Extended Additional'],
+    [0x1f00, 'Greek Extended'],
+    [0x2000, 'General Punctuation'],
+    [0x2070, 'Superscripts and Subscripts'],
+    [0x20a0, 'Currency Symbols'],
+    [0x20d0, 'Combining Diacritical Marks for Symbols'],
+    [0x2100, 'Letterlike Symbols'],
+    [0x2150, 'Number Forms'],
+    [0x2190, 'Arrows'],
+    [0x2200, 'Mathematical Operators'],
+    [0x2300, 'Miscellaneous Technical'],
+    [0x2400, 'Control Pictures'],
+    [0x2460, 'Enclosed Alphanumerics'],
+    [0x2500, 'Box Drawing'],
+    [0x2580, 'Block Elements'],
+    [0x25a0, 'Geometric Shapes'],
+    [0x2600, 'Miscellaneous Symbols'],
+    [0x2700, 'Dingbats'],
+    [0x27c0, 'Miscellaneous Mathematical Symbols-A'],
+    [0x2800, 'Braille Patterns'],
+    [0x2900, 'Supplemental Arrows-B'],
+    [0x2c00, 'Glagolitic'],
+    [0x2e80, 'CJK Radicals Supplement'],
+    [0x3000, 'CJK Symbols and Punctuation'],
+    [0x3040, 'Hiragana'],
+    [0x30a0, 'Katakana'],
+    [0x3100, 'Bopomofo'],
+    [0x3130, 'Hangul Compatibility Jamo'],
+    [0x3200, 'Enclosed CJK Letters and Months'],
+    [0x3400, 'CJK Unified Ideographs Extension A'],
+    [0x4dc0, 'Yijing Hexagram Symbols'],
+    [0x4e00, 'CJK Unified Ideographs'],
+    [0xa000, 'Yi Syllables'],
+    [0xac00, 'Hangul Syllables'],
+    [0xd800, 'Surrogates'],
+    [0xe000, 'Private Use Area'],
+    [0xf900, 'CJK Compatibility Ideographs'],
+    [0xfb00, 'Alphabetic Presentation Forms'],
+    [0xfe00, 'Variation Selectors'],
+    [0xfe10, 'Vertical Forms'],
+    [0xfe20, 'Combining Half Marks'],
+    [0xfe30, 'CJK Compatibility Forms'],
+    [0xfe70, 'Arabic Presentation Forms-B'],
+    [0xff00, 'Halfwidth and Fullwidth Forms'],
+    [0xfff0, 'Specials'],
+    [0x10000, 'Supplementary planes'],
+    [0x1d400, 'Mathematical Alphanumeric Symbols'],
+    [0x1d800, 'Supplementary planes'],
+    [0x1f000, 'Mahjong and game symbols'],
+    [0x1f100, 'Enclosed Alphanumeric Supplement'],
+    [0x1f200, 'Enclosed Ideographic Supplement'],
+    [0x1f300, 'Miscellaneous Symbols and Pictographs'],
+    [0x1f600, 'Emoticons'],
+    [0x1f650, 'Ornamental Dingbats'],
+    [0x1f680, 'Transport and Map Symbols'],
+    [0x1f700, 'Alchemical and geometric symbols'],
+    [0x1f900, 'Supplemental Symbols and Pictographs'],
+    [0x1fa00, 'Chess Symbols'],
+    [0x1fa70, 'Symbols and Pictographs Extended-A'],
+    [0x1fb00, 'Symbols for Legacy Computing'],
+    [0x20000, 'CJK Unified Ideographs Extension B and later'],
+    [0x30000, 'CJK Unified Ideographs Extension G and later'],
+    [0xe0000, 'Tags'],
+    [0xe0100, 'Variation Selectors Supplement'],
+    [0xf0000, 'Supplementary Private Use Area'],
+];
+
+export const blockOf = (cp: number) => BLOCKS.findLast(([start]) => start <= cp)?.[1] ?? 'Unknown';
+
+const MARK_NAMES: Record<string, string> = {
+    '\u0300': 'Grave',
+    '\u0301': 'Acute',
+    '\u0302': 'Circumflex',
+    '\u0303': 'Tilde',
+    '\u0304': 'Macron',
+    '\u0306': 'Breve',
+    '\u0307': 'Dot Above',
+    '\u0308': 'Diaeresis',
+    '\u030a': 'Ring Above',
+    '\u030b': 'Double Acute',
+    '\u030c': 'Caron',
+    '\u0323': 'Dot Below',
+    '\u0327': 'Cedilla',
+    '\u0328': 'Ogonek',
+};
+
+const DIGITS = 'Zero One Two Three Four Five Six Seven Eight Nine'.split(' ');
+
+function nameOf(ch: string, cp: number): string | undefined {
+    if (/^[0-9]$/.test(ch)) return `Digit ${DIGITS[cp - 48]}`;
+    if (/^[A-Za-z]$/.test(ch))
+        return `Latin ${ch === ch.toUpperCase() ? 'Capital' : 'Small'} Letter ${ch.toUpperCase()}`;
+    if ((cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0x3400 && cp <= 0x4dbf) || cp >= 0x20000)
+        if (/\p{L}/u.test(ch)) return `CJK Unified Ideograph-${cp.toString(16).toUpperCase()}`;
+    const [base, ...marks] = ch.normalize('NFD');
+    if (base && /^[A-Za-z]$/.test(base) && marks.length && marks.every((mark) => MARK_NAMES[mark]))
+        return `${nameOf(base, base.charCodeAt(0))} With ${marks.map((mark) => MARK_NAMES[mark]).join(' And ')}`;
+    return undefined;
+}
+
 export function describeChar(ch: string): UnicodeEntry {
     const cp = ch.codePointAt(0) ?? 0;
     const known = getAllEntries().find((e) => e.codepoint === cp);
     if (known) return known;
     const cat = categoryOf(ch);
     const hex = cp.toString(16).toUpperCase().padStart(4, '0');
-    return buildEntry({ cp, name: `${cat} U+${hex}`, cat, block: '—' });
+    return buildEntry({ cp, name: nameOf(ch, cp) ?? `${cat} U+${hex}`, cat, block: blockOf(cp) });
 }
+
+console.assert(
+    describeChar('A').name === 'Latin Capital Letter A' &&
+        describeChar('é').name === 'Latin Small Letter E With Acute' &&
+        describeChar('é').block === 'Latin-1 Supplement' &&
+        describeChar('日').block === 'CJK Unified Ideographs' &&
+        describeChar('😀').block === 'Emoticons',
+    'characters get a name and a block',
+);

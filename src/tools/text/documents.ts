@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { escapeHtml, markdownStats, plainTextHtml, renderMarkdown } from '@/lib/markdown';
+import { escapeHtml, markdownParts, plainTextHtml, renderMarkdown } from '@/lib/markdown';
 import { paperName } from '@/lib/page-layout';
 import { plainPdfPages, supportsPlainPdf } from '@/lib/plain-pdf';
 import { countOf } from '@/lib/text-tools';
@@ -19,7 +19,7 @@ const common = {
     runsIn: 'page' as const,
 };
 
-const lineCount = (text: string) => text.split(/\r\n?|\n/).length;
+const lineCount = (text: string) => text.replace(/(?:\r\n?|\n)$/, '').split(/\r\n?|\n/).length;
 
 const layoutOptions = z.object({
     paper: z
@@ -76,12 +76,12 @@ export const textToPdf = defineTool({
 });
 
 const markdownSummary = (text: string) => {
-    const tables = text.split('\n').filter((line) => /^\s*\|?\s*:?-{3,}/.test(line)).length;
-    const links = (text.match(/\]\([^)]+\)/g) ?? []).length;
+    const parts = markdownParts(text);
     return [
-        countOf(markdownStats(text).headings, 'heading'),
-        countOf(tables, 'table'),
-        countOf(links, 'link'),
+        countOf(parts.headings, 'heading'),
+        countOf(parts.tables, 'table'),
+        countOf(parts.links, 'link'),
+        ...(parts.images ? [countOf(parts.images, 'image')] : []),
     ];
 };
 

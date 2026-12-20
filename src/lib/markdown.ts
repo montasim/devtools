@@ -16,13 +16,24 @@ export type MarkdownStats = {
     minutes: number;
 };
 
+export function markdownParts(text: string) {
+    const parts = { headings: 0, tables: 0, links: 0, images: 0 };
+    plain.walkTokens(plain.lexer(text), (token) => {
+        if (token.type === 'heading') parts.headings++;
+        if (token.type === 'table') parts.tables++;
+        if (token.type === 'link') parts.links++;
+        if (token.type === 'image') parts.images++;
+    });
+    return parts;
+}
+
 export function markdownStats(text: string): MarkdownStats {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     return {
         words,
         chars: text.length,
         lines: text ? text.split('\n').length : 0,
-        headings: (text.match(/^#{1,6}\s/gm) ?? []).length,
+        headings: markdownParts(text).headings,
         minutes: Math.max(1, Math.round(words / 200)),
     };
 }
@@ -96,7 +107,10 @@ const turndown = new TurndownService({
     bulletListMarker: '-',
     codeBlockStyle: 'fenced',
     emDelimiter: '*',
+    hr: '---',
 });
+const escapeMarkdown = turndown.escape.bind(turndown);
+turndown.escape = (text: string) => escapeMarkdown(text).replace(/<(?=[a-z/!?])/gi, '\\<');
 turndown.remove(['script', 'style', 'iframe', 'object', 'template', 'noscript', 'textarea']);
 turndown.addRule('strikethrough', {
     filter: ['del', 's'],
@@ -147,9 +161,22 @@ turndown.addRule('table', {
         const width = Math.max(0, ...rows.map((row) => row.length));
         const head = rows[0];
         if (!width || !head) return '';
+        const firstRow = (node as Element).querySelector('tr');
+        const aligns = Array.from(firstRow?.children ?? []).map((cell) => {
+            const align =
+                cell.getAttribute('align') ??
+                /text-align:\s*(\w+)/.exec(cell.getAttribute('style') ?? '')?.[1];
+            return align === 'center'
+                ? ':---:'
+                : align === 'right'
+                  ? '---:'
+                  : align === 'left'
+                    ? ':---'
+                    : '---';
+        });
         const line = (row: string[]) =>
             `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
-        return `\n\n${[line(head), line(Array<string>(width).fill('---')), ...rows.slice(1).map(line)].join('\n')}\n\n`;
+        return `\n\n${[line(head), line(Array.from({ length: width }, (_, i) => aligns[i] ?? '---')), ...rows.slice(1).map(line)].join('\n')}\n\n`;
     },
 });
 
@@ -159,19 +186,62 @@ export const htmlToMarkdown = (html: string) => unescapeWords(turndown.turndown(
 
 function tidySource(text: string) {
     let fence = false;
+    let code = false;
+    let previous = '';
+    let lastText = '';
     return text
         .split('\n')
         .map((line) => {
             if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-            return fence
-                ? line
-                : line.replace(/^(#{1,6})(?=\p{Lu})/u, '$1 ').replace(/^(\s*)[*+](?= )/, '$1-');
+            const indented = /^(?: {4}|\t)/.test(line);
+            code =
+                indented &&
+                (code ||
+                    (!previous.trim() &&
+                        !/^\s*(?:[-*+]|\d+[.)])\s/.test(lastText) &&
+                        !/^\s/.test(lastText)));
+            let tidy = line;
+            if (!fence && !code) {
+                if (!previous.trim()) tidy = tidy.replace(/^(#{1,6})(?=\p{Lu})/u, '$1 ');
+                if (!/^\s*([*_-])(?:\s*\1){2,}\s*$/.test(tidy))
+                    tidy = tidy.replace(/^(\s*)[*+](?= )/, '$1-');
+            }
+            previous = line;
+            if (line.trim()) lastText = line;
+            return tidy;
         })
         .join('\n');
 }
 
-export const formatMarkdown = (text: string) =>
-    `${htmlToMarkdown(plain.parse(tidySource(text), { async: false }))}\n`;
+let keeping = false;
+const RAW_HTML = new Set([
+    'DIV',
+    'DETAILS',
+    'SUMMARY',
+    'KBD',
+    'SUP',
+    'SUB',
+    'U',
+    'MARK',
+    'ABBR',
+    'CENTER',
+]);
+turndown.addRule('rawHtml', {
+    filter: (node) => keeping && RAW_HTML.has(node.nodeName),
+    replacement: (_, node) =>
+        /^(?:DIV|DETAILS|CENTER)$/.test(node.nodeName)
+            ? `\n\n${(node as Element).outerHTML}\n\n`
+            : (node as Element).outerHTML,
+});
+
+export function formatMarkdown(text: string) {
+    keeping = true;
+    try {
+        return `${htmlToMarkdown(page.parse(tidySource(text), { async: false }))}\n`;
+    } finally {
+        keeping = false;
+    }
+}
 
 const inlineText = (tokens: Token[] = []): string =>
     tokens
@@ -190,15 +260,19 @@ const inlineText = (tokens: Token[] = []): string =>
 
 export function headingSlugs() {
     const seen = new Map<string, number>();
+    const used = new Set<string>();
     return (title: string) => {
         const base = title
             .toLowerCase()
             .trim()
             .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
             .replace(/ /g, '-');
-        const count = seen.get(base) ?? 0;
+        let count = seen.get(base) ?? 0;
+        let slug = count ? `${base}-${count}` : base;
+        while (used.has(slug)) slug = `${base}-${++count}`;
         seen.set(base, count + 1);
-        return count ? `${base}-${count}` : base;
+        used.add(slug);
+        return slug;
     };
 }
 
@@ -237,13 +311,18 @@ export function markdownToc(text: string, deepest = 6, numbered = false) {
     const headings = markdownHeadings(text).filter(({ depth }) => depth <= deepest);
     const first = Math.min(6, ...headings.map(({ depth }) => depth));
     const counters: number[] = [];
+    const indents = [''];
+    let previous = -1;
     return headings
         .map(({ depth, title, slug }) => {
-            const level = depth - first;
+            const level = Math.min(depth - first, previous + 1);
+            previous = level;
             counters.length = level + 1;
             counters[level] = (counters[level] ?? 0) + 1;
             const marker = numbered ? `${counters[level]}.` : '-';
-            const indent = (numbered ? '   ' : '  ').repeat(level);
+            const indent = indents[level] ?? '';
+            indents.length = level + 1;
+            indents[level + 1] = indent + ' '.repeat(marker.length + 1);
             return `${indent}${marker} [${title.replace(/[\\[\]]/g, '\\$&')}](#${slug})`;
         })
         .join('\n');
@@ -262,6 +341,25 @@ console.assert(
     formatMarkdown('#Notes\n#tag\n\n* a\n+ b\n\n- [x] done') ===
         '# Notes\n\n#tag\n\n- a\n- b\n- [x] done\n',
     'formatter fixes headings, bullets and task boxes',
+);
+console.assert(
+    markdownToc('# A\n# A\n# A-1') === '- [A](#a)\n- [A](#a-1)\n- [A-1](#a-1-1)' &&
+        markdownToc('#### a\n## b') === '- [a](#a)\n- [b](#b)',
+    'toc anchors never repeat and the first entry is never indented',
+);
+console.assert(
+    formatMarkdown('a\n\n---\n\nb') === 'a\n\n---\n\nb\n' &&
+        formatMarkdown('* * *') === '---\n' &&
+        formatMarkdown('| a | b |\n|:-:|--:|\n| 1 | 2 |') ===
+            '| a | b |\n| :---: | ---: |\n| 1 | 2 |\n' &&
+        formatMarkdown('x\n#Not heading') === 'x  \n#Not heading\n' &&
+        formatMarkdown('<div>\n*html*\n</div>') === '<div>*html*</div>\n' &&
+        formatMarkdown('    code\n    * not a list') === '```\ncode\n* not a list\n```\n',
+    'formatting keeps rules, table alignment, raw HTML and what is not a heading',
+);
+console.assert(
+    htmlToMarkdown('<p>Use &lt;div&gt; tags</p>') === 'Use \\<div> tags',
+    'text that looks like a tag stays text',
 );
 console.assert(
     renderMarkdown('Some **bold**') === '<p>Some <strong>bold</strong></p>',

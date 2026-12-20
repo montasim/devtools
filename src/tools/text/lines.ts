@@ -8,7 +8,8 @@ import {
     removeInvisible,
     singleSpaces,
     straightQuotes,
-    stripTags,
+    stripTagLines,
+    TAG,
     uniqueLines,
     whitespaceCounts,
 } from '@/lib/text-lines';
@@ -30,6 +31,7 @@ export const textCleaner = lineTool({
             .describe(`The steps to apply: ${CLEAN_STEP_IDS.join(', ')}`),
     }),
     lines: (lines, options) => cleanLines(lines, options.steps),
+    none: ['Nothing left', 'The steps you chose removed every line.'],
     summary: (result, options, input) =>
         `${countOf(input.length, 'line')} → ${result.length} · ${options.steps.length > 2 ? countOf(options.steps.length, 'step') : options.steps.map((step) => CLEAN_STEPS[step].replace(/^\p{Lu}(?=\p{Ll})/u, (first) => first.toLowerCase())).join(', ') || 'no steps'}`,
     examples: [
@@ -156,7 +158,7 @@ export const removeExtraSpaces = lineTool({
     examples: [{ input: 'too    many   spaces\nhere  too', result: 'too many spaces\nhere too' }],
 });
 
-const NUMBERED = /^\s*(?:\d+[.):|](?=\s|$)|\[\d+\]|\(\d+\)|\d+\t)[ \t]?/;
+const NUMBERED = /^\s*(?:\d+[.):|](?=\s)(?<!\d{4}:)|\[\d+\]|\(\d+\)|\d+\t)[ \t]?(?=\S)/;
 
 export const lineNumbers = lineTool({
     id: 'line-numbers',
@@ -209,9 +211,9 @@ export const stripHtmlTags = lineTool({
     id: 'strip-html-tags',
     api: ['text', 'strip-tags'],
     description: 'Remove HTML tags and keep the text inside them.',
-    lines: (lines) => lines.map(stripTags),
+    lines: stripTagLines,
     summary: (_, __, input) =>
-        `${countOf(input.join('\n').match(/<[^>]*>/g)?.length ?? 0, 'tag')} removed`,
+        `${countOf(input.join('\n').match(TAG)?.length ?? 0, 'tag')} removed`,
     examples: [
         {
             input: '<p>Hello <b>world</b>!</p>\n<a href="/x">Link</a>',
@@ -248,11 +250,14 @@ export const whitespaceVisualizer = lineTool({
                 'Return the text with zero-width characters removed and no-break spaces made plain',
             ),
     }),
+    keepReturns: true,
+    none: ['Nothing left', 'The text held only invisible characters, and they are removed.'],
     lines: (lines, options) =>
         options.clean
             ? lines.map(removeInvisible)
             : lines.map(
-                  (line, index) => `${showWhitespace(line)}${index < lines.length - 1 ? '¶' : ''}`,
+                  (line, index) =>
+                      `${showWhitespace(line)}${index < lines.length - 1 || line.endsWith('\r') ? '¶' : ''}`,
               ),
     summary: (_, options, input) => {
         const found = whitespaceCounts(input);

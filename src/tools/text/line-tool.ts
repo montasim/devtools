@@ -12,10 +12,13 @@ type LineSpec<Schema extends z.ZodObject> = {
     effects?: ToolEffects;
     api?: [group: string, slug: string];
     workerFrom?: number;
+    keepReturns?: boolean;
     examples: { input: string; options?: Partial<z.infer<Schema>>; result: string }[];
 };
 
 const NO_OPTIONS = z.object({});
+
+const linesOf = (text: string) => (text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : []);
 
 export function lineTool<Schema extends z.ZodObject = typeof NO_OPTIONS>(spec: LineSpec<Schema>) {
     const options = (spec.options ?? NO_OPTIONS) as Schema;
@@ -31,12 +34,15 @@ export function lineTool<Schema extends z.ZodObject = typeof NO_OPTIONS>(spec: L
                     'Nothing to work on',
                     'The input is empty. Paste or type text.',
                 );
-            const result = spec.lines(text.split(/\r?\n/), chosen);
+            const end = spec.keepReturns ? '\n' : text.includes('\r\n') ? '\r\n' : '\n';
+            const last = text.endsWith('\n') ? end : '';
+            const body = text.replace(spec.keepReturns ? /\n$/ : /\r?\n$/, '');
+            const result = spec.lines(body.split(spec.keepReturns ? '\n' : /\r?\n/), chosen);
             if (spec.none && !result.some((line) => line.trim())) throw new ToolError(...spec.none);
-            return result.join('\n');
+            return result.length ? result.join(end) + last : '';
         },
         summary: (result, chosen, input) =>
-            [spec.summary(result.split('\n'), chosen, input.split(/\r?\n/))].filter(Boolean),
+            [spec.summary(linesOf(result), chosen, linesOf(input))].filter(Boolean),
         downloads: ['Text'],
         emailText: (result) => result,
         effects: spec.effects ?? 'none',
@@ -55,3 +61,8 @@ export function lineTool<Schema extends z.ZodObject = typeof NO_OPTIONS>(spec: L
     }
     return tool;
 }
+
+console.assert(
+    linesOf('a\r\nb\n').length === 2 && linesOf('').length === 0,
+    'a closing line break does not add a line',
+);

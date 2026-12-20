@@ -91,7 +91,7 @@ export const textDiff = defineTool<typeof textOptions, ComparePair, TextComparis
     api: { group: 'text', slug: 'diff' },
     examples: [
         {
-            input: { a: 'milk\neggs\nbread', b: 'milk\nbread\nbutter' },
+            input: { a: 'milk\neggs\nbread\n', b: 'milk\nbread\nbutter\n' },
             options: {},
             result: {
                 identical: false,
@@ -121,7 +121,7 @@ export const markdownDiff = defineTool<typeof options, ComparePair, TextComparis
     api: { group: 'markdown', slug: 'compare' },
     examples: [
         {
-            input: { a: '# Notes\n\n- one\n- two', b: '# Notes\n\n- one\n- three' },
+            input: { a: '# Notes\n\n- one\n- two\n', b: '# Notes\n\n- one\n- three\n' },
             options: {},
             result: {
                 identical: false,

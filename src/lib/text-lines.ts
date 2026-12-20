@@ -40,23 +40,30 @@ export const CLEAN_STEP_IDS = Object.keys(CLEAN_STEPS) as [CleanStep, ...CleanSt
 
 const NATURAL = new Intl.Collator('en', { numeric: true });
 
-export const stripTags = (line: string) => line.replace(/<[^>]*>/g, '');
+export const TAG =
+    /<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<\/?[a-z][^\s/>]*(?:[^>"']|"[^"]*"|'[^']*')*>|<![a-z][^>]*>/gi;
+
+export const stripTags = (text: string) => text.replace(TAG, '');
+
+export const stripTagLines = (lines: string[]) => stripTags(lines.join('\n')).split('\n');
 
 export const straightQuotes = (line: string) =>
     line.replace(/[“”„]/g, '"').replace(/[‘’‚]/g, "'").replace(/…/g, '...');
 
-export const dropLineNumber = (line: string) => line.replace(/^\s*(?:\d+[.)]|\[\d+\])\s*/, '');
+export const LINE_NUMBER = /^(\s*)(?:\d+[.)|](?=\s)|\[\d+\]|\(\d+\)|\d+\t)[ \t]*(?=\S)/;
+
+export const dropLineNumber = (line: string) => line.replace(LINE_NUMBER, '$1');
 
 export const singleSpaces = (line: string) => line.replace(/[ \t\u00a0]+/g, ' ');
 
 export function cleanLines(lines: string[], steps: readonly CleanStep[]) {
     const on = new Set(steps);
     let result = lines;
-    if (on.has('tags')) result = result.map(stripTags);
+    if (on.has('tags')) result = stripTagLines(result);
     if (on.has('quotes')) result = result.map(straightQuotes);
     if (on.has('numbers')) result = result.map(dropLineNumber);
-    if (on.has('urls')) result = result.map((line) => removeAll(line, EXTRACTORS.urls.pattern));
-    if (on.has('emails')) result = result.map((line) => removeAll(line, EXTRACTORS.emails.pattern));
+    if (on.has('urls')) result = result.map((line) => removeAll(line, EXTRACTORS.urls));
+    if (on.has('emails')) result = result.map((line) => removeAll(line, EXTRACTORS.emails));
     if (on.has('spaces')) result = result.map(singleSpaces);
     if (on.has('trim-lines')) result = result.map((line) => line.trim());
     if (on.has('empty')) result = result.filter((line) => line.trim());
@@ -70,8 +77,14 @@ export function cleanLines(lines: string[], steps: readonly CleanStep[]) {
     return result;
 }
 
-const removeAll = (line: string, pattern: RegExp) =>
-    line.replace(new RegExp(`[ \\t]*(?:${pattern.source})`, pattern.flags), '');
+const removeAll = (
+    line: string,
+    { pattern, tidy }: { pattern: RegExp; tidy: (match: string) => string },
+) =>
+    line.replace(new RegExp(`[ \\t]*(?:${pattern.source})`, pattern.flags), (match) => {
+        const found = match.trimStart();
+        return found.slice(tidy(found).length);
+    });
 
 export function uniqueLines(lines: string[], ignoreCase: boolean) {
     const seen = new Set<string>();
@@ -132,10 +145,12 @@ const MARKS: Record<string, string> = {
     '\u200c': '[ZWNJ]',
     '\u200d': '[ZWJ]',
     '\ufeff': '[BOM]',
+    '\u2060': '[WJ]',
+    '\u00ad': '[SHY]',
 };
 
 export const showWhitespace = (line: string) =>
-    `${line.replace(/[ \t\r\u00a0\u200b-\u200d\ufeff]/g, (char) => MARKS[char] ?? char)}`;
+    `${line.replace(/[ \t\r\u00a0\u200b-\u200d\ufeff\u2060\u00ad]/g, (char) => MARKS[char] ?? char)}`;
 
 export const removeInvisible = (line: string) =>
     line.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/\u00a0/g, ' ');
@@ -145,8 +160,11 @@ export function whitespaceCounts(lines: string[]) {
     return {
         tabs: text.match(/\t/g)?.length ?? 0,
         noBreak: text.match(/\u00a0/g)?.length ?? 0,
-        invisible: text.match(/[\u200b-\u200d\ufeff]/g)?.length ?? 0,
-        trailing: lines.reduce((sum, line) => sum + (line.match(/[ \t]+$/)?.[0].length ?? 0), 0),
+        invisible: text.match(/[\u200b-\u200d\ufeff\u2060\u00ad]/g)?.length ?? 0,
+        trailing: lines.reduce(
+            (sum, line) => sum + (line.match(/[ \t]+(?=\r?$)/)?.[0].length ?? 0),
+            0,
+        ),
     };
 }
 
@@ -245,4 +263,20 @@ console.assert(
         .map((entry) => entry.word)
         .join() === 'dog,cat',
     'common and short words can be left out',
+);
+
+console.assert(
+    cleanLines(['(see https://x.io/docs). Next', 'Visit www.y.org.'], ['urls']).join('|') ===
+        '(see). Next|Visit.' &&
+        cleanLines(
+            ['3.5 apples', '  2.  Visit', '2024: a year', '3 < 5 and 6 > 4'],
+            ['numbers', 'tags'],
+        ).join('|') === '3.5 apples|  Visit|2024: a year|3 < 5 and 6 > 4',
+    'cleaning keeps punctuation, decimals, indents and comparisons',
+);
+console.assert(
+    stripTags(
+        '<a title="a>b" href="/x">x</a> if a < b and c > d <!-- a > b -->kept<script>alert(1)</script><p\nclass="y">z</p>',
+    ) === 'x if a < b and c > d keptz',
+    'tags go, comparisons, comments and scripts are handled',
 );
