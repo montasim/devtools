@@ -38,7 +38,7 @@ const keepLayoutVariants = cva('', {
                 'flex flex-none items-center gap-2 border-b border-border px-4 py-2.5 max-sm:px-4',
             'library-skeletons': 'grid max-w-[1080px] gap-3.5 p-4',
             'library-head':
-                'grid flex-none gap-3 border-b border-border px-6 pt-5 pb-3 max-sm:px-3.5 max-sm:pt-3.5',
+                'grid flex-none gap-3 border-b border-border px-5 pt-5 pb-3 max-sm:px-3.5 max-sm:pt-3.5',
             'library-title': 'flex min-w-0 items-baseline gap-2.5',
             'library-tools': 'flex min-w-0 max-w-[1080px] flex-wrap items-center gap-2',
             'library-list': 'grid max-w-[1080px] content-start gap-px pt-1 pb-6',
@@ -250,7 +250,7 @@ function KeepNavItem({
             onClick={onSelect}
             aria-current={current ? 'page' : undefined}
             className={cn(
-                'mx-1.5 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-3 text-left text-ellipsis whitespace-nowrap',
+                'mx-1.5 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-1.5 text-left text-ellipsis whitespace-nowrap',
                 onSelect &&
                     'cursor-pointer outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
                 current && 'bg-primary-soft font-semibold text-primary-text',
