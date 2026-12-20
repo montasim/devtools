@@ -8,7 +8,10 @@ export interface ArtStyle {
 }
 function glyphFor(glyphs: Record<string, string[]>, ch: string) {
     const base = ch.normalize('NFD').charAt(0);
-    return glyphs[ch] ?? glyphs[base] ?? STANDARD_GLYPHS[ch] ?? STANDARD_GLYPHS[base];
+    const height = glyphs.A?.length ?? 5;
+    const own = glyphs[ch] ?? glyphs[base];
+    if (own || height !== 5) return own;
+    return STANDARD_GLYPHS[ch] ?? STANDARD_GLYPHS[base];
 }
 function renderGlyphFont(
     text: string,
@@ -16,7 +19,7 @@ function renderGlyphFont(
     spaceBetween = true,
 ): string {
     const chars = Array.from(text.toUpperCase());
-    const height = 5;
+    const height = glyphs.A?.length ?? 5;
     const sep = spaceBetween ? ' ' : '';
     const rows: string[] = [];
     for (let row = 0; row < height; row++) {
@@ -24,11 +27,14 @@ function renderGlyphFont(
         for (const ch of chars) {
             const glyph = glyphFor(glyphs, ch);
             if (glyph) {
-                line += (glyph[row] ?? '') + sep;
+                const width = Math.max(...glyph.map((part) => part.length));
+                line += (glyph[row] ?? '').padEnd(width) + sep;
             } else if (ch === ' ') {
-                line += ' '.repeat(4) + sep;
+                line += ' '.repeat(height === 5 ? 4 : 2) + sep;
             } else {
-                line += (row === 2 ? ` ${ch} ` : ' '.repeat(2 + [...ch].length)) + sep;
+                line +=
+                    (row === Math.floor(height / 2) ? ` ${ch} ` : ' '.repeat(2 + [...ch].length)) +
+                    sep;
             }
         }
         rows.push(line.trimEnd());
@@ -257,34 +263,111 @@ const THICK_GLYPHS: Record<string, string[]> = {
     ' ': ['     ', '     ', '     ', '     ', '     '],
 };
 const SMALL_GLYPHS: Record<string, string[]> = {
-    A: [' _ ', '| _|', '|_|'],
-    B: ['|_ ', '|_|', '|_ '],
-    C: [' _ ', '| ', '|_ '],
-    D: ['|_ ', '| |', '|_ '],
+    A: [' _ ', '|_|', '| |'],
+    B: [' _ ', '|_)', '|_)'],
+    C: [' _ ', '|  ', '|_ '],
+    D: [' _ ', '| \\', '|_/'],
     E: [' _ ', '|_ ', '|_ '],
-    F: [' _ ', '|_ ', '| '],
-    G: [' _ ', '| ', '|_|'],
-    H: ['| |', '|_|', '| |'],
-    I: [' _ ', ' | ', ' _ '],
-    J: [' _ ', ' | ', '| '],
-    K: ['| |', '|_', '| |'],
-    L: ['| ', '| ', '|_ '],
-    M: ['|  |', '|\\/|', '|  |'],
-    N: ['|\\ |', '| \\|', '|  |'],
-    O: [' _ ', '| |', '|_|'],
-    P: ['|_ ', '|_|', '| '],
-    Q: [' _ ', '| |', '|_|'],
-    R: ['|_ ', '|_|', '| |'],
-    S: [' _ ', '|_ ', ' _|'],
-    T: [' _ ', ' | ', ' | '],
-    U: ['| |', '| |', '|_|'],
-    V: ['| |', '| |', ' v '],
-    W: ['| |', '| |', '|W|'],
-    X: ['| |', ' x ', '| |'],
-    Y: ['| |', ' Y ', ' | '],
-    Z: [' _ ', '/ ', '_ '],
+    F: [' _ ', '|_ ', '|  '],
+    G: [' _ ', '| _', '|_|'],
+    H: ['   ', '|_|', '| |'],
+    I: ['___', ' | ', '_|_'],
+    J: ['   ', '  |', '|_|'],
+    K: ['   ', '|/ ', '|\\ '],
+    L: ['   ', '|  ', '|_ '],
+    M: ['    ', '|\\/|', '|  |'],
+    N: ['    ', '|\\ |', '| \\|'],
+    O: [' _ ', '/ \\', '\\_/'],
+    P: [' _ ', '|_|', '|  '],
+    Q: [' _ ', '| |', '|_\\'],
+    R: [' _ ', '|_|', '| \\'],
+    S: [' _ ', '(_ ', ' _)'],
+    T: ['___', ' | ', ' | '],
+    U: ['   ', '| |', '|_|'],
+    V: ['    ', '\\  /', ' \\/ '],
+    W: ['    ', '|  |', '|/\\|'],
+    X: ['   ', '\\_/', '/ \\'],
+    Y: ['   ', '\\ /', ' | '],
+    Z: ['__ ', ' / ', '/_ '],
+    0: [' _ ', '| |', '|_|'],
+    1: ['   ', '  |', '  |'],
+    2: [' _ ', ' _|', '|_ '],
+    3: [' _ ', ' _|', ' _|'],
+    4: ['   ', '|_|', '  |'],
+    5: [' _ ', '|_ ', ' _|'],
+    6: [' _ ', '|_ ', '|_|'],
+    7: [' _ ', '  |', '  |'],
+    8: [' _ ', '|_|', '|_|'],
+    9: [' _ ', '|_|', ' _|'],
+    '.': ['  ', '  ', '. '],
+    ',': ['  ', '  ', ', '],
+    '!': ['  ', '| ', '. '],
+    '?': ['_ ', ' )', '. '],
+    '-': ['  ', '__', '  '],
+    "'": ['| ', '  ', '  '],
+    ':': ['  ', '. ', '. '],
     ' ': ['   ', '   ', '   '],
 };
+const TINY_GLYPHS: Record<string, string[]> = Object.fromEntries(
+    Object.entries({
+        A: ' # |# #|###|# #|# #',
+        B: '## |# #|## |# #|## ',
+        C: ' ##|#  |#  |#  | ##',
+        D: '## |# #|# #|# #|## ',
+        E: '###|#  |## |#  |###',
+        F: '###|#  |## |#  |#  ',
+        G: ' ##|#  |# #|# #| ##',
+        H: '# #|# #|###|# #|# #',
+        I: '###| # | # | # |###',
+        J: '  #|  #|  #|# #| # ',
+        K: '# #|# #|## |# #|# #',
+        L: '#  |#  |#  |#  |###',
+        M: '# #|###|###|# #|# #',
+        N: '## |# #|# #|# #|# #',
+        O: ' # |# #|# #|# #| # ',
+        P: '## |# #|## |#  |#  ',
+        Q: ' # |# #|# #|## | ##',
+        R: '## |# #|## |# #|# #',
+        S: ' ##|#  | # |  #|## ',
+        T: '###| # | # | # | # ',
+        U: '# #|# #|# #|# #|###',
+        V: '# #|# #|# #|# #| # ',
+        W: '# #|# #|###|###|# #',
+        X: '# #|# #| # |# #|# #',
+        Y: '# #|# #| # | # | # ',
+        Z: '###|  #| # |#  |###',
+        0: '###|# #|# #|# #|###',
+        1: ' # |## | # | # |###',
+        2: '## |  #| # |#  |###',
+        3: '## |  #| # |  #|## ',
+        4: '# #|# #|###|  #|  #',
+        5: '###|#  |## |  #|## ',
+        6: ' ##|#  |###|# #|###',
+        7: '###|  #| # | # | # ',
+        8: '###|# #|###|# #|###',
+        9: '###|# #|###|  #|## ',
+        '.': '   |   |   |   | # ',
+        ',': '   |   |   | # |#  ',
+        '!': ' # | # | # |   | # ',
+        '?': '## |  #| # |   | # ',
+        '-': '   |   |###|   |   ',
+        "'": ' # | # |   |   |   ',
+        ':': '   | # |   | # |   ',
+        ' ': '   |   |   |   |   ',
+    }).map(([key, rows]) => [key, rows.replace(/#/g, '█').split('|')]),
+);
+const uniqueGlyphs = (glyphs: Record<string, string[]>) =>
+    new Set(Object.values(glyphs).map((rows) => rows.join('|'))).size ===
+    Object.keys(glyphs).length;
+console.assert(
+    uniqueGlyphs(SMALL_GLYPHS) &&
+        uniqueGlyphs(TINY_GLYPHS) &&
+        Object.values(SMALL_GLYPHS).every(
+            (rows) => rows.length === 3 && rows.every((row) => row.length === rows[0].length),
+        ) &&
+        !/[A-Z]/.test(Object.values(SMALL_GLYPHS).flat().join('')),
+    'small fonts: every glyph distinct, rows of one width, no letter drawn with itself',
+);
 const ASCII_BANNER_STYLES: ArtStyle[] = [
     {
         id: 'banner-standard',
@@ -521,158 +604,171 @@ const ASCII_BANNER_STYLES: ArtStyle[] = [
         generate: (text) => renderGlyphFont(text.toUpperCase(), STANDARD_GLYPHS).replace(/█/g, '▄'),
     },
 ];
+const WIDE =
+    /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\u{1F300}-\u{1F64F}\u{1F900}-\u{1F9FF}\u{20000}-\u{3FFFD}\u{1F680}-\u{1F6FF}\u{1FA70}-\u{1FAFF}]|\uFE0F/u;
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const columns = (text: string) =>
+    [...graphemes.segment(text)].reduce(
+        (sum, { segment }) => sum + (WIDE.test(segment) ? 2 : /^\p{M}+$/u.test(segment) ? 0 : 1),
+        0,
+    );
+const padColumns = (text: string, width: number) => text + ' '.repeat(width - columns(text));
+console.assert(
+    columns('東京 ok') === 7 && columns('😀a') === 3 && columns('é') === 1,
+    'boxes measure text in screen columns',
+);
 function boxSingle(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┌' + '─'.repeat(maxLen + 2) + '┐';
     const bot = '└' + '─'.repeat(maxLen + 2) + '┘';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxDouble(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '╔' + '═'.repeat(maxLen + 2) + '╗';
     const bot = '╚' + '═'.repeat(maxLen + 2) + '╝';
-    const body = lines.map((l) => '║ ' + l.padEnd(maxLen) + ' ║').join('\n');
+    const body = lines.map((l) => '║ ' + padColumns(l, maxLen) + ' ║').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxRounded(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '╭' + '─'.repeat(maxLen + 2) + '╮';
     const bot = '╰' + '─'.repeat(maxLen + 2) + '╯';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxBold(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┏' + '━'.repeat(maxLen + 2) + '┓';
     const bot = '┗' + '━'.repeat(maxLen + 2) + '┛';
-    const body = lines.map((l) => '┃ ' + l.padEnd(maxLen) + ' ┃').join('\n');
+    const body = lines.map((l) => '┃ ' + padColumns(l, maxLen) + ' ┃').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxStar(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '*' + '*'.repeat(maxLen + 2) + '*';
     const bot = '*' + '*'.repeat(maxLen + 2) + '*';
-    const body = lines.map((l) => '* ' + l.padEnd(maxLen) + ' *').join('\n');
+    const body = lines.map((l) => '* ' + padColumns(l, maxLen) + ' *').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxHash(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '#' + '#'.repeat(maxLen + 2) + '#';
     const bot = '#' + '#'.repeat(maxLen + 2) + '#';
-    const body = lines.map((l) => '# ' + l.padEnd(maxLen) + ' #').join('\n');
+    const body = lines.map((l) => '# ' + padColumns(l, maxLen) + ' #').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxDots(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '·' + '─'.repeat(maxLen + 2) + '·';
     const bot = '·' + '─'.repeat(maxLen + 2) + '·';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxArrow(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '▶' + '═'.repeat(maxLen + 2) + '◀';
     const bot = '▶' + '═'.repeat(maxLen + 2) + '◀';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxClassic(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '+' + '-'.repeat(maxLen + 2) + '+';
     const bot = '+' + '-'.repeat(maxLen + 2) + '+';
-    const body = lines.map((l) => '| ' + l.padEnd(maxLen) + ' |').join('\n');
+    const body = lines.map((l) => '| ' + padColumns(l, maxLen) + ' |').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxDashed(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┌' + '╌'.repeat(maxLen + 2) + '┐';
     const bot = '└' + '╌'.repeat(maxLen + 2) + '┘';
-    const body = lines.map((l) => '╎ ' + l.padEnd(maxLen) + ' ╎').join('\n');
+    const body = lines.map((l) => '╎ ' + padColumns(l, maxLen) + ' ╎').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxMixed(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '╓' + '─'.repeat(maxLen + 2) + '╖';
     const bot = '╙' + '─'.repeat(maxLen + 2) + '╜';
-    const body = lines.map((l) => '║ ' + l.padEnd(maxLen) + ' ║').join('\n');
+    const body = lines.map((l) => '║ ' + padColumns(l, maxLen) + ' ║').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxSpeech(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '╭' + '─'.repeat(maxLen + 2) + '╮';
     const bot = '╰' + '─'.repeat(maxLen + 2) + '╯';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     const tailPos = Math.max(1, Math.floor((maxLen + 4) / 3));
     const tail = ' '.repeat(tailPos) + '╰─◂';
     return `${top}\n${body}\n${bot}\n${tail}`;
 }
 function boxCode(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┌' + '─'.repeat(maxLen + 2) + '┐';
     const bot = '└' + '─'.repeat(maxLen + 2) + '┘';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxDoubleH(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '╒' + '═'.repeat(maxLen + 2) + '╕';
     const bot = '╘' + '═'.repeat(maxLen + 2) + '╛';
-    const body = lines.map((l) => '│ ' + l.padEnd(maxLen) + ' │').join('\n');
+    const body = lines.map((l) => '│ ' + padColumns(l, maxLen) + ' │').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxDoubleV(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┌' + '─'.repeat(maxLen + 2) + '┐';
     const bot = '└' + '─'.repeat(maxLen + 2) + '┘';
-    const body = lines.map((l) => '║ ' + l.padEnd(maxLen) + ' ║').join('\n');
+    const body = lines.map((l) => '║ ' + padColumns(l, maxLen) + ' ║').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxThickDashed(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '┏' + '╌'.repeat(maxLen + 2) + '┓';
     const bot = '┗' + '╌'.repeat(maxLen + 2) + '┛';
-    const body = lines.map((l) => '╎ ' + l.padEnd(maxLen) + ' ╎').join('\n');
+    const body = lines.map((l) => '╎ ' + padColumns(l, maxLen) + ' ╎').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxWave(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '~' + '~'.repeat(maxLen + 2) + '~';
     const bot = '~' + '~'.repeat(maxLen + 2) + '~';
-    const body = lines.map((l) => '| ' + l.padEnd(maxLen) + ' |').join('\n');
+    const body = lines.map((l) => '| ' + padColumns(l, maxLen) + ' |').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxOrnate(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '❰' + '═'.repeat(maxLen + 2) + '❱';
     const bot = '❰' + '═'.repeat(maxLen + 2) + '❱';
-    const body = lines.map((l) => '┃ ' + l.padEnd(maxLen) + ' ┃').join('\n');
+    const body = lines.map((l) => '┃ ' + padColumns(l, maxLen) + ' ┃').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 function boxBrace(text: string): string {
     const lines = text.split('\n');
-    const maxLen = Math.max(...lines.map((l) => l.length));
+    const maxLen = Math.max(...lines.map(columns));
     const top = '{' + '-'.repeat(maxLen + 2) + '}';
     const bot = '{' + '-'.repeat(maxLen + 2) + '}';
-    const body = lines.map((l) => '| ' + l.padEnd(maxLen) + ' |').join('\n');
+    const body = lines.map((l) => '| ' + padColumns(l, maxLen) + ' |').join('\n');
     return `${top}\n${body}\n${bot}`;
 }
 const TEXT_BOX_STYLES: ArtStyle[] = [
@@ -1032,7 +1128,7 @@ const BRAILLE_DOT_MAP: [number, number][][] = [
 ];
 function generateBrailleArt(text: string, glyphs: Record<string, string[]>): string {
     const chars = Array.from(text.toUpperCase());
-    const GLYPH_HEIGHT = glyphs === SMALL_GLYPHS ? 3 : 5;
+    const GLYPH_HEIGHT = glyphs.A?.length ?? 5;
     const targetHeight = Math.ceil(GLYPH_HEIGHT / 4) * 4;
     const brailleRows: string[] = [];
     for (let baseRow = 0; baseRow < targetHeight; baseRow += 4) {
@@ -1092,7 +1188,7 @@ const BRAILLE_ART_STYLES: ArtStyle[] = [
         name: 'Braille Small',
         category: 'Braille Art',
         description: 'Compact braille art from small font',
-        generate: (t) => generateBrailleArt(t, SMALL_GLYPHS),
+        generate: (t) => generateBrailleArt(t, TINY_GLYPHS),
     },
     {
         id: 'braille-shadow',

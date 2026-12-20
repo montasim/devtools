@@ -159,6 +159,26 @@ export const removeExtraSpaces = lineTool({
 });
 
 const NUMBERED = /^\s*(?:\d+[.):|](?=\s)(?<!\d{4}:)[ \t]?|\[\d+\][ \t]?|\(\d+\)[ \t]?|\d+\t)(?=.)/;
+const SPACED = /^\s*(\d+) /;
+
+const countedWithSpaces = (lines: string[]) => {
+    const numbers = lines.filter((line) => line.trim()).map((line) => SPACED.exec(line)?.[1]);
+    return (
+        numbers.length >= 2 &&
+        numbers.every(
+            (number, at) =>
+                number !== undefined && (!at || Number(number) === Number(numbers[at - 1]) + 1),
+        )
+    );
+};
+
+console.assert(
+    countedWithSpaces(['1 alpha', '2 beta', '', '3 gamma']) &&
+        !countedWithSpaces(['3 apples']) &&
+        !countedWithSpaces(['1 a', '3 b']) &&
+        !countedWithSpaces(['1 a', 'b']),
+    'line numbers with a space come off only when every line is numbered in order',
+);
 
 export const lineNumbers = lineTool({
     id: 'line-numbers',
@@ -176,7 +196,10 @@ export const lineNumbers = lineTool({
             .describe('Leave empty lines without a number and do not count them'),
     }),
     lines: (lines, options) => {
-        if (options.mode === 'remove') return lines.map((line) => line.replace(NUMBERED, ''));
+        if (options.mode === 'remove') {
+            const numbering = countedWithSpaces(lines) ? SPACED : NUMBERED;
+            return lines.map((line) => line.replace(numbering, ''));
+        }
         const counted = options.skipEmpty
             ? lines.filter((line) => line.trim()).length
             : lines.length;

@@ -1,3 +1,4 @@
+import emojiGroups from 'unicode-emoji-json/data-by-group.json';
 export interface UnicodeEntry {
     char: string;
     codepoint: number;
@@ -515,7 +516,67 @@ const MARK_NAMES: Record<string, string> = {
     '\u0323': 'Dot Below',
     '\u0327': 'Cedilla',
     '\u0328': 'Ogonek',
+    '\u0309': 'Hook Above',
+    '\u031b': 'Horn',
+    '\u0326': 'Comma Below',
+    '\u0331': 'Line Below',
 };
+
+const NAMED: Record<number, string> = Object.fromEntries(
+    `A0 No-Break Space|A1 Inverted Exclamation Mark|A2 Cent Sign|A3 Pound Sign|A4 Currency Sign|A5 Yen Sign|A6 Broken Bar|A7 Section Sign|A8 Diaeresis|A9 Copyright Sign|AA Feminine Ordinal Indicator|AB Left-Pointing Double Angle Quotation Mark|AC Not Sign|AD Soft Hyphen|AE Registered Sign|AF Macron|B0 Degree Sign|B1 Plus-Minus Sign|B2 Superscript Two|B3 Superscript Three|B4 Acute Accent|B5 Micro Sign|B6 Pilcrow Sign|B7 Middle Dot|B8 Cedilla|B9 Superscript One|BA Masculine Ordinal Indicator|BB Right-Pointing Double Angle Quotation Mark|BC Vulgar Fraction One Quarter|BD Vulgar Fraction One Half|BE Vulgar Fraction Three Quarters|BF Inverted Question Mark|C6 Latin Capital Letter Ae|D0 Latin Capital Letter Eth|D7 Multiplication Sign|D8 Latin Capital Letter O With Stroke|DE Latin Capital Letter Thorn|DF Latin Small Letter Sharp S|E6 Latin Small Letter Ae|F0 Latin Small Letter Eth|F7 Division Sign|F8 Latin Small Letter O With Stroke|FE Latin Small Letter Thorn|110 Latin Capital Letter D With Stroke|111 Latin Small Letter D With Stroke|126 Latin Capital Letter H With Stroke|127 Latin Small Letter H With Stroke|131 Latin Small Letter Dotless I|132 Latin Capital Ligature Ij|133 Latin Small Ligature Ij|138 Latin Small Letter Kra|13F Latin Capital Letter L With Middle Dot|140 Latin Small Letter L With Middle Dot|141 Latin Capital Letter L With Stroke|142 Latin Small Letter L With Stroke|149 Latin Small Letter N Preceded By Apostrophe|14A Latin Capital Letter Eng|14B Latin Small Letter Eng|152 Latin Capital Ligature Oe|153 Latin Small Ligature Oe|166 Latin Capital Letter T With Stroke|167 Latin Small Letter T With Stroke|17F Latin Small Letter Long S|1E9E Latin Capital Letter Sharp S|401 Cyrillic Capital Letter Io|451 Cyrillic Small Letter Io|3C2 Greek Small Letter Final Sigma|2002 En Space|2003 Em Space|2009 Thin Space|200B Zero Width Space|200C Zero Width Non-Joiner|200D Zero Width Joiner|200E Left-To-Right Mark|200F Right-To-Left Mark|2010 Hyphen|2011 Non-Breaking Hyphen|2013 En Dash|2014 Em Dash|2018 Left Single Quotation Mark|2019 Right Single Quotation Mark|201A Single Low-9 Quotation Mark|201C Left Double Quotation Mark|201D Right Double Quotation Mark|201E Double Low-9 Quotation Mark|2020 Dagger|2021 Double Dagger|2022 Bullet|2026 Horizontal Ellipsis|2028 Line Separator|2029 Paragraph Separator|202F Narrow No-Break Space|2030 Per Mille Sign|2032 Prime|2033 Double Prime|2039 Single Left-Pointing Angle Quotation Mark|203A Single Right-Pointing Angle Quotation Mark|2060 Word Joiner|20A6 Naira Sign|20A9 Won Sign|20AA New Sheqel Sign|20AC Euro Sign|20B1 Peso Sign|20B9 Indian Rupee Sign|20BA Turkish Lira Sign|20BD Ruble Sign|20BF Bitcoin Sign|9F3 Bengali Rupee Sign|E3F Thai Currency Symbol Baht|2103 Degree Celsius|2109 Degree Fahrenheit|2116 Numero Sign|2122 Trade Mark Sign|2190 Leftwards Arrow|2191 Upwards Arrow|2192 Rightwards Arrow|2193 Downwards Arrow|2194 Left Right Arrow|21D2 Rightwards Double Arrow|21D4 Left Right Double Arrow|2202 Partial Differential|2206 Increment|220F N-Ary Product|2211 N-Ary Summation|2212 Minus Sign|221A Square Root|221E Infinity|222B Integral|2248 Almost Equal To|2260 Not Equal To|2264 Less-Than Or Equal To|2265 Greater-Than Or Equal To|FEFF Zero Width No-Break Space|FFFD Replacement Character`
+        .split('|')
+        .map((entry) => [
+            parseInt(entry.slice(0, entry.indexOf(' ')), 16),
+            entry.slice(entry.indexOf(' ') + 1),
+        ]),
+);
+
+const GREEK =
+    'Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lamda Mu Nu Xi Omicron Pi Rho - Sigma Tau Upsilon Phi Chi Psi Omega'.split(
+        ' ',
+    );
+const CYRILLIC =
+    'A,Be,Ve,Ghe,De,Ie,Zhe,Ze,I,Short I,Ka,El,Em,En,O,Pe,Er,Es,Te,U,Ef,Ha,Tse,Che,Sha,Shcha,Hard Sign,Yeru,Soft Sign,E,Yu,Ya'.split(
+        ',',
+    );
+const HANGUL_LEAD = 'G,Gg,N,D,Dd,R,M,B,Bb,S,Ss,,J,Jj,C,K,T,P,H'.split(',');
+const HANGUL_VOWEL = 'a,ae,ya,yae,eo,e,yeo,ye,o,wa,wae,oe,yo,u,weo,we,wi,yu,eu,yi,i'.split(',');
+const HANGUL_TAIL = ',g,gg,gs,n,nj,nh,d,l,lg,lm,lb,ls,lt,lp,lh,m,b,bs,s,ss,ng,j,c,k,t,p,h'.split(
+    ',',
+);
+
+const titled = (name: string) =>
+    name.replace(
+        /(^|[\s-])(\p{L})/gu,
+        (_, gap: string, letter: string) => gap + letter.toUpperCase(),
+    );
+
+const EMOJI_NAMES = new Map(
+    emojiGroups.flatMap(({ emojis }) =>
+        emojis.map(({ emoji, name }) => [emoji.replace(/\uFE0F/g, ''), titled(name)] as const),
+    ),
+);
+
+function scriptName(cp: number): string | undefined {
+    if (NAMED[cp]) return NAMED[cp];
+    const greek =
+        cp >= 0x391 && cp <= 0x3a9 ? cp - 0x391 : cp >= 0x3b1 && cp <= 0x3c9 ? cp - 0x3b1 : -1;
+    if (greek >= 0 && GREEK[greek] !== '-')
+        return `Greek ${cp < 0x3b1 ? 'Capital' : 'Small'} Letter ${GREEK[greek]}`;
+    if (cp >= 0x410 && cp <= 0x44f)
+        return `Cyrillic ${cp < 0x430 ? 'Capital' : 'Small'} Letter ${CYRILLIC[(cp - 0x410) % 32]}`;
+    if (cp >= 0xac00 && cp <= 0xd7a3) {
+        const at = cp - 0xac00;
+        const syllable =
+            HANGUL_LEAD[Math.floor(at / 588)] +
+            HANGUL_VOWEL[Math.floor((at % 588) / 28)] +
+            HANGUL_TAIL[at % 28];
+        return `Hangul Syllable ${syllable.charAt(0).toUpperCase()}${syllable.slice(1)}`;
+    }
+    return EMOJI_NAMES.get(String.fromCodePoint(cp));
+}
+
+const GREEK_MARKS: Record<string, string> = { '\u0301': 'Tonos', '\u0308': 'Dialytika' };
 
 const DIGITS = 'Zero One Two Three Four Five Six Seven Eight Nine'.split(' ');
 
@@ -525,10 +586,22 @@ function nameOf(ch: string, cp: number): string | undefined {
         return `Latin ${ch === ch.toUpperCase() ? 'Capital' : 'Small'} Letter ${ch.toUpperCase()}`;
     if ((cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0x3400 && cp <= 0x4dbf) || cp >= 0x20000)
         if (/\p{L}/u.test(ch)) return `CJK Unified Ideograph-${cp.toString(16).toUpperCase()}`;
+    const own = scriptName(cp);
+    if (own) return own;
     const [base, ...marks] = ch.normalize('NFD');
-    if (base && /^[A-Za-z]$/.test(base) && marks.length && marks.every((mark) => MARK_NAMES[mark]))
-        return `${nameOf(base, base.charCodeAt(0))} With ${marks.map((mark) => MARK_NAMES[mark]).join(' And ')}`;
-    return undefined;
+    const baseCode = base?.codePointAt(0) ?? 0;
+    const baseName =
+        base && base !== ch ? (nameOf(base, baseCode) ?? scriptName(baseCode)) : undefined;
+    if (
+        baseName &&
+        /Letter/.test(baseName) &&
+        marks.length &&
+        marks.every((mark) => MARK_NAMES[mark])
+    )
+        return `${baseName} With ${marks
+            .map((mark) => (baseName.startsWith('Greek') && GREEK_MARKS[mark]) || MARK_NAMES[mark])
+            .join(' And ')}`;
+    return scriptName(cp);
 }
 
 export function describeChar(ch: string): UnicodeEntry {
@@ -545,6 +618,18 @@ console.assert(
         describeChar('é').name === 'Latin Small Letter E With Acute' &&
         describeChar('é').block === 'Latin-1 Supplement' &&
         describeChar('日').block === 'CJK Unified Ideographs' &&
-        describeChar('😀').block === 'Emoticons',
+        describeChar('😀').block === 'Emoticons' &&
+        describeChar('ß').name === 'Latin Small Letter Sharp S' &&
+        describeChar('😀').name === 'Grinning Face' &&
+        describeChar('❤').name === 'Heavy Black Heart' &&
+        describeChar('Ё').name === 'Cyrillic Capital Letter Io' &&
+        describeChar('й').name === 'Cyrillic Small Letter Short I' &&
+        describeChar('ω').name === 'Greek Small Letter Omega' &&
+        describeChar('Ж').name === 'Cyrillic Capital Letter Zhe' &&
+        describeChar('한').name === 'Hangul Syllable Han' &&
+        describeChar('ș').name === 'Latin Small Letter S With Comma Below' &&
+        describeChar('ệ').name === 'Latin Small Letter E With Dot Below And Circumflex' &&
+        describeChar('ώ').name === 'Greek Small Letter Omega With Tonos' &&
+        describeChar('—').name === 'Em Dash',
     'characters get a name and a block',
 );

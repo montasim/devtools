@@ -195,7 +195,7 @@ const redactOptions = z.object({
     ips: kindSwitch('IP addresses'),
     urls: kindSwitch('web addresses'),
     ssns: kindSwitch('US Social Security numbers'),
-    dates: kindSwitch('dates like 2027-03-14 or 14/03/2027'),
+    dates: kindSwitch('real calendar dates like 2027-03-14, 14/03/2027 or 14.03.2027'),
     fullNames: kindSwitch('capitalised full names like Ada Lovelace'),
     names: z.array(z.string()).default([]).describe('Names or words to always hide'),
 });

@@ -212,16 +212,21 @@ function decodeUpsideDown(text: string): string {
     }
     return out;
 }
+const UNSTYLED_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const unstyled = (char: string) =>
+    UNSTYLED_SCRIPT.test(char) || /^[A-Za-z]\p{M}+$/u.test(char.normalize('NFD'));
+export const plainEnough = (text: string) =>
+    [...text].every((char) => /[\x20-\x7e]/.test(char) || unstyled(char));
 function scoreDecoded(decoded: string, original: string): number {
     if (decoded === original) return 0;
-    const counted = decoded.replace(/[\s\p{P}\d]/gu, '');
+    const counted = [...decoded.replace(/[\s\p{P}\d]/gu, '')].filter((char) => !unstyled(char));
     if (counted.length === 0) return 0;
-    const asciiLetters = (decoded.match(/[a-zA-Z]/g) || []).length;
+    const asciiLetters = counted.filter((char) => /[a-zA-Z]/.test(char)).length;
     return asciiLetters / counted.length;
 }
 export function autoDecodeFancy(original: string): DecodeResult {
     const text = withoutMarks(original);
-    if (text !== original && /^[\x20-\x7e]+$/.test(text))
+    if (text !== original && plainEnough(text))
         return { decoded: text, styleId: 'marks', styleName: 'Marked letters', confidence: 1 };
     let best: DecodeResult = {
         decoded: text,

@@ -1,6 +1,6 @@
 import { characterCount, sentencesOf, wordsOf as textWords } from '@/lib/text-counts';
 import { ART_STYLES } from '@/lib/text-styles/art-styles';
-import { autoDecodeFancy } from '@/lib/text-styles/fancy-decode';
+import { autoDecodeFancy, plainEnough } from '@/lib/text-styles/fancy-decode';
 import { categorize } from '@/lib/text-styles/fancy-info';
 import { STYLE_DEFS } from '@/lib/text-styles/fancy-styles';
 import { ALL_LEVELS, leetEncode, upsideDownEncode } from '@/lib/text-styles/leet';
@@ -122,10 +122,32 @@ function sentenceCase(line: string) {
         );
 }
 
-const wordsOf = (line: string) =>
-    line
+const SPELLED: Record<string, string> = {
+    ß: 'ss',
+    ẞ: 'SS',
+    æ: 'ae',
+    Æ: 'Ae',
+    œ: 'oe',
+    Œ: 'Oe',
+    ø: 'o',
+    Ø: 'O',
+    ł: 'l',
+    Ł: 'L',
+    đ: 'd',
+    Đ: 'D',
+    ð: 'd',
+    Ð: 'D',
+    þ: 'th',
+    Þ: 'Th',
+    ı: 'i',
+};
+const latin = (text: string) =>
+    text
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[ßẞæÆœŒøØłŁđĐðÐþÞı]/g, (char) => SPELLED[char] ?? char);
+const wordsOf = (line: string) =>
+    latin(line)
         .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2')
         .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1 $2')
         .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
@@ -144,9 +166,8 @@ const SLUG: SlugOptions = { separator: '-', maxLength: 0, lowercase: true, stopW
 export function slugify(line: string, options: SlugOptions = SLUG) {
     const words = line
         .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
         .split(/[^\p{L}\p{N}]+/u)
+        .map(latin)
         .filter((word) => word && !(options.stopWords && SMALL.has(word.toLowerCase())))
         .map((word) => (options.lowercase ? word.toLowerCase() : word));
     const slug = words.join(options.separator);
@@ -155,6 +176,11 @@ export function slugify(line: string, options: SlugOptions = SLUG) {
     const at = cut.lastIndexOf(options.separator);
     return at > 0 ? cut.slice(0, at) : slug.slice(0, options.maxLength);
 }
+
+console.assert(
+    slugify('Über Straße, Ærø and Łódź') === 'uber-strasse-aero-and-lodz',
+    'slugs spell out letters that have no accent to drop',
+);
 
 const upperFirst = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -306,19 +332,39 @@ const folded = (word: string) =>
 const FANCY_BLOCKS =
     /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u2100-\u214F\u2460-\u24FF\uFF00-\uFFEF\u1D00-\u1D7F\u0250-\u02AF\u2700-\u27BF\u2800-\u28FF\u1680-\u16FF\u2C00-\u2C5F\u2C80-\u2CFF]/u;
 
-const undecorated = (word: string) => {
-    const split = word.normalize('NFD');
-    const marks = split.match(/\p{M}/gu)?.length ?? 0;
-    const letters = split.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
-    return marks >= 2 && marks * 2 >= letters
-        ? split.replace(/\p{M}/gu, '').normalize('NFC')
-        : word;
+const undecorated = (text: string) => {
+    const split = [...text.normalize('NFD')];
+    const isMark = (char: string) => /\p{M}/u.test(char);
+    const carried = new Map<string, number>();
+    let bases = 0;
+    let onBase = new Set<string>();
+    for (const char of split) {
+        if (isMark(char)) {
+            if (!onBase.has(char)) carried.set(char, (carried.get(char) ?? 0) + 1);
+            onBase.add(char);
+            continue;
+        }
+        onBase = new Set();
+        if (/\S/u.test(char)) bases += 1;
+    }
+    if (bases < 2 || !carried.size) return text;
+    const decoration = new Set(
+        [...carried].filter(([, count]) => count >= bases * 0.7).map(([mark]) => mark),
+    );
+    const left = split.filter((char) => !decoration.has(char));
+    const dense = bases >= 4 && left.filter(isMark).length >= bases;
+    return decoration.size || dense
+        ? left
+              .filter((char) => !dense || !isMark(char))
+              .join('')
+              .normalize('NFC')
+        : text;
 };
 
 const plainWord = (word: string) => {
     const bare = undecorated(word);
     const quick = folded(bare);
-    if (!/[^\p{ASCII}]/u.test(quick)) return quick;
+    if (plainEnough(quick)) return quick;
     if (!FANCY_BLOCKS.test(bare) && !/[A-Za-z]/.test(bare)) return word;
     const guess = autoDecodeFancy(bare);
     return guess.confidence >= 0.9 ? guess.decoded : quick;
@@ -356,7 +402,9 @@ export const plainText = (text: string) => {
     };
     return text
         .split('\n')
-        .map((line) => (upsideDownLine(line) ? unflip(line) : line.replace(/\S+/g, word)))
+        .map((line) =>
+            upsideDownLine(line) ? unflip(line) : undecorated(line).replace(/\S+/g, word),
+        )
         .join('\n');
 };
 
@@ -422,23 +470,26 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const NOT_A_NAME =
     'Dear|Hi|Hello|Hey|Mr|Mrs|Ms|Miss|Dr|Prof|Sir|Madam|The|This|That|Thanks|Thank|Regards|Best|From|To|And|Or|But|In|On|At|For|With|Yours|Kind|Sincerely|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
-const WORD = "\\p{Lu}\\p{Ll}+(?:[-’']\\p{Lu}\\p{Ll}+)?";
+const WORD = "(?:\\p{Lu}[’']|Ma?c)?\\p{Lu}\\p{Ll}+(?:[-’']\\p{Lu}\\p{Ll}+)?";
 
 export const REDACT_KINDS = {
     urls: ['URL', /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)]/gi],
     emails: ['EMAIL', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
-    ibans: ['IBAN', /\b[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?\b/g],
+    ibans: ['IBAN', /\b[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?\b/gi],
     cards: ['CARD', /(?<![\p{L}\d])\d(?:[ -]?\d){12,18}(?![\p{L}\d])/gu],
-    ssns: ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
+    ssns: ['SSN', /\b\d{3}([- ])\d{2}\1\d{4}\b/g],
     ips: [
         'IP',
-        /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|(?<![\w:])(?:[\da-f]{1,4}:){7}[\da-f]{1,4}(?![\w:])|(?<![\w:])(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?::(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?(?![\w:])/gi,
+        /(?<![\w.]|\b(?:v|ver|version)\.? ?)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|(?<![\w:])(?:[\da-f]{1,4}:){7}[\da-f]{1,4}(?![\w:])|(?<![\w:])(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?::(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?(?![\w:])/gi,
     ],
     phones: [
         'PHONE',
         /\+\d[\d ().-]{6,}\d|\(\d{3}\) ?\d{3}[ .-]\d{4}\b|\b\d{3}[ .-]\d{3,4}[ .-]\d{4}\b|\b0\d{4} ?\d{6}\b/g,
     ],
-    dates: ['DATE', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g],
+    dates: [
+        'DATE',
+        /(?<![\d.])(?:\d{4}([-/.])\d{1,2}\1\d{1,2}|\d{1,2}([-/.])\d{1,2}\2(?:\d{4}|\d{2}))(?!\.?\d)/g,
+    ],
     fullNames: [
         'NAME',
         new RegExp(
@@ -460,8 +511,29 @@ const luhn = (digits: string) => {
     return sum % 10 === 0;
 };
 
+const ibanValid = (match: string) => {
+    const plain = match.replace(/ /g, '').toUpperCase();
+    const moved = plain.slice(4) + plain.slice(0, 4);
+    let rest = 0;
+    for (const char of moved) rest = (rest * (char <= '9' ? 10 : 100) + parseInt(char, 36)) % 97;
+    return rest === 1;
+};
+
+const dayExists = (year: number, month: number, day: number) =>
+    month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+const dateValid = (match: string) => {
+    const parts = match.split(/[-/.]/).map(Number);
+    if (match.search(/[-/.]/) === 4) return dayExists(parts[0], parts[1], parts[2]);
+    const year = parts[2] < 100 ? 2000 + parts[2] : parts[2];
+    return dayExists(year, parts[1], parts[0]) || dayExists(year, parts[0], parts[1]);
+};
+
 const REAL: Partial<Record<RedactKind, (match: string) => boolean>> = {
     cards: (match) => luhn(match.replace(/\D/g, '')),
+    ibans: ibanValid,
+    dates: dateValid,
+    ssns: (match) => !/^(?:000|666|9)|^\d{3}\D00|0000$/.test(match),
     ips: (match) => /[\da-f]/i.test(match.replace(/:/g, '')),
 };
 
@@ -567,6 +639,17 @@ console.assert(
     'redaction: one label per value, whole names, IPv6, phone formats, IBANs left whole',
 );
 
+console.assert(
+    redacted("Please ask Seán O'Brien", ['fullNames']) === 'Please ask [NAME_1]' &&
+        redacted('14.03.2025, 03/14/2025, 13/13/2025, 2025-02-30', ['dates']) ===
+            '[DATE_1], [DATE_2], 13/13/2025, 2025-02-30' &&
+        redacted('de89 3704 0044 0532 0130 00, DE00 3704 0044 0532 0130 00', ['ibans']) ===
+            '[IBAN_1], DE00 3704 0044 0532 0130 00' &&
+        redacted('123 45 6789, 000-12-3456', ['ssns']) === '[SSN_1], 000-12-3456' &&
+        redacted('version 1.2.3.4 at 10.0.0.7', ['ips']) === 'version 1.2.3.4 at [IP_1]',
+    'redaction: apostrophe names, real dates only, IBAN checksum, spaced SSNs, versions are not IPs',
+);
+
 export function tokenEstimate(lines: string[]) {
     const pieces = lines.join('\n').match(/[\p{L}\p{N}]+|[^\p{L}\p{N}\s]/gu) ?? [];
     return pieces.reduce((sum, piece) => sum + Math.max(1, Math.ceil(piece.length / 4)), 0);
@@ -657,6 +740,13 @@ console.assert(
     'bold decodes',
 );
 console.assert(plainText('ʜɪ') === 'hi', 'small caps decode');
+console.assert(
+    plainText('C̶a̶f̶é̶ ̶c̶r̶è̶m̶e̶') === 'Café crème' &&
+        plainText('🅒afé crème, Ⓡéⓢⓤⓜé 東京') === 'Café crème, Résumé 東京' &&
+        plainText('Tôi yêu Việt Nam, Hồ') === 'Tôi yêu Việt Nam, Hồ' &&
+        plainText('cAfé CrèMe') === 'cAfé CrèMe',
+    'fancy to plain: decoration marks go, real accents and plain accented words stay',
+);
 console.assert(
     foundStyles(`Hi ${fancyStyles('Bold', 'Mathematical')[0]?.text ?? ''} 🙂`).length === 2 &&
         foundStyles('Hi there')[0]?.words.length === 2,
