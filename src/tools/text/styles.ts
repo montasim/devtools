@@ -164,7 +164,7 @@ const redactOptions = z.object({
         .enum(['mask', 'placeholder', 'last-4'])
         .default('mask')
         .describe(
-            'mask hides with █ blocks; placeholder writes [EMAIL_1] and so on; last-4 keeps the last 4 letters or digits, like •••• 4242',
+            'mask hides with █ blocks; placeholder writes [EMAIL_1] and so on, the same label for the same value; last-4 keeps the last 4 digits of card, IBAN, phone and SSN numbers, like •••• 4242, and hides everything else',
         ),
     emails: kindSwitch('email addresses', true),
     phones: kindSwitch('phone numbers', true),
@@ -208,7 +208,7 @@ export const textRedactor = lineTool({
         {
             input: 'Pay DE89 3704 0044 0532 0130 00 from 10.0.0.7',
             options: { style: 'last-4', ibans: true, ips: true },
-            result: 'Pay •••• 3000 from •••• 0007',
+            result: 'Pay •••• 3000 from ••••',
         },
     ],
 });

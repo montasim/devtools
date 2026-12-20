@@ -394,59 +394,137 @@ export function textArt(text: string, group: string) {
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const NOT_A_NAME =
+    'Dear|Hi|Hello|Hey|Mr|Mrs|Ms|Miss|Dr|Prof|Sir|Madam|The|This|That|Thanks|Thank|Regards|Best|From|To|And|Or|But|In|On|At|For|With|Yours|Kind|Sincerely|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
+const WORD = '\\p{Lu}\\p{Ll}+(?:[-’\']\\p{Lu}\\p{Ll}+)?';
+
 export const REDACT_KINDS = {
     urls: ['URL', /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)]/gi],
     emails: ['EMAIL', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
     ibans: ['IBAN', /\b[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?\b/g],
-    cards: ['CARD', /\b\d(?:[ -]?\d){12,18}\b/g],
+    cards: ['CARD', /(?<![\p{L}\d])\d(?:[ -]?\d){12,18}(?![\p{L}\d])/gu],
     ssns: ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
     ips: [
         'IP',
-        /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|\b(?:[\da-f]{1,4}:){7}[\da-f]{1,4}\b/gi,
+        /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|(?<![\w:])(?:[\da-f]{1,4}:){7}[\da-f]{1,4}(?![\w:])|(?<![\w:])(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?::(?:[\da-f]{1,4}(?::[\da-f]{1,4}){0,6})?(?![\w:])/gi,
     ],
-    phones: ['PHONE', /\+\d[\d ()-]{6,}\d|\b\d{3}[ -]\d{3,4}[ -]\d{4}\b/g],
+    phones: [
+        'PHONE',
+        /\+\d[\d ().-]{6,}\d|\(\d{3}\) ?\d{3}[ .-]\d{4}\b|\b\d{3}[ .-]\d{3,4}[ .-]\d{4}\b|\b0\d{4} ?\d{6}\b/g,
+    ],
     dates: ['DATE', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g],
-    fullNames: ['NAME', /\b\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\b/gu],
+    fullNames: [
+        'NAME',
+        new RegExp(`(?<![\\p{L}\\p{N}])(?!(?:${NOT_A_NAME})\\b)${WORD}(?: (?!(?:${NOT_A_NAME})\\b)${WORD}){1,3}(?![\\p{L}\\p{N}])`, 'gu'),
+    ],
 } as const satisfies Record<string, readonly [string, RegExp]>;
 
 export type RedactKind = keyof typeof REDACT_KINDS;
 export type RedactStyle = 'mask' | 'placeholder' | 'last-4';
 
-const keepLast = (match: string) => {
-    const kept = match.replace(/[^\p{L}\p{N}]/gu, '').slice(-4);
-    return `•••• ${kept}`;
+const luhn = (digits: string) => {
+    let sum = 0;
+    [...digits].reverse().forEach((digit, at) => {
+        const value = Number(digit) * (at % 2 ? 2 : 1);
+        sum += value > 9 ? value - 9 : value;
+    });
+    return sum % 10 === 0;
 };
+
+const REAL: Partial<Record<RedactKind, (match: string) => boolean>> = {
+    cards: (match) => luhn(match.replace(/\D/g, '')),
+    ips: (match) => /[\da-f]/i.test(match.replace(/:/g, '')),
+};
+
+const KEEPS_DIGITS = new Set(['CARD', 'IBAN', 'PHONE', 'SSN']);
+
+const keepLast = (kind: string, match: string) => {
+    const plain = match.replace(/[^\p{L}\p{N}]/gu, '');
+    return KEEPS_DIGITS.has(kind) && plain.length >= 8 ? `•••• ${plain.slice(-4)}` : '••••';
+};
+
+type Span = { start: number; end: number; kind: string; hide: boolean };
 
 export function redact(
     lines: string[],
     { style, kinds, names }: { style: RedactStyle; kinds: RedactKind[]; names: string[] },
 ) {
     const found = new Map<string, number>();
-    const rules: (readonly [string, RegExp])[] = [
-        ...names
-            .filter(Boolean)
-            .map((name) => ['NAME', new RegExp(`\\b${escape(name)}\\b`, 'g')] as const),
+    const numbers = new Map<string, number>();
+    const given = new Map<string, number>();
+    const rules = [
         ...(Object.keys(REDACT_KINDS) as RedactKind[])
-            .filter((kind) => kinds.includes(kind))
-            .map((kind) => REDACT_KINDS[kind]),
+            .filter((kind) => kinds.includes(kind) || kind === 'ibans')
+            .map((kind) => ({
+                kind: REDACT_KINDS[kind][0] as string,
+                pattern: REDACT_KINDS[kind][1] as RegExp,
+                real: REAL[kind],
+                hide: kinds.includes(kind),
+            })),
+        ...names.filter(Boolean).map((name) => ({
+            kind: 'NAME',
+            pattern: new RegExp(`(?<![\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, 'giu'),
+            real: undefined,
+            hide: true,
+        })),
     ];
-    const result = lines.map((line) =>
-        rules.reduce(
-            (text, [kind, pattern]) =>
-                text.replace(pattern, (match) => {
-                    const count = (found.get(kind) ?? 0) + 1;
-                    found.set(kind, count);
-                    return style === 'placeholder'
-                        ? `[${kind}_${count}]`
-                        : style === 'last-4'
-                          ? keepLast(match)
-                          : '█'.repeat([...match].length);
-                }),
-            line,
-        ),
-    );
+    const label = (kind: string, match: string) => {
+        const key = `${kind}\u0000${match.toLowerCase().replace(/\s+/g, ' ')}`;
+        let number = given.get(key);
+        if (!number) {
+            number = (numbers.get(kind) ?? 0) + 1;
+            numbers.set(kind, number);
+            given.set(key, number);
+        }
+        return `[${kind}_${number}]`;
+    };
+    const result = lines.map((line) => {
+        const spans: Span[] = [];
+        for (const { kind, pattern, real, hide } of rules)
+            for (const match of line.matchAll(pattern))
+                if (!real || real(match[0]))
+                    spans.push({ start: match.index, end: match.index + match[0].length, kind, hide });
+        spans.sort((a, b) => a.start - b.start || b.end - a.end);
+        let out = '';
+        let at = 0;
+        for (const span of spans) {
+            if (span.start < at) continue;
+            const match = line.slice(span.start, span.end);
+            out += line.slice(at, span.start);
+            at = span.end;
+            if (!span.hide) {
+                out += match;
+                continue;
+            }
+            found.set(span.kind, (found.get(span.kind) ?? 0) + 1);
+            out +=
+                style === 'placeholder'
+                    ? label(span.kind, match)
+                    : style === 'last-4'
+                      ? keepLast(span.kind, match)
+                      : '█'.repeat([...match].length);
+        }
+        return out + line.slice(at);
+    });
     return { result, found };
 }
+
+const redacted = (text: string, kinds: RedactKind[], names: string[] = [], style: RedactStyle = 'placeholder') =>
+    redact([text], { style, kinds, names }).result[0];
+
+console.assert(
+    redacted('a@b.io, then a@b.io', ['emails']) === '[EMAIL_1], then [EMAIL_1]' &&
+        redacted('Dear Ada Lovelace and Jean-Luc Picard, Mary Ann Smith', ['fullNames']) ===
+            'Dear [NAME_1] and [NAME_2], [NAME_3]' &&
+        redacted('ana@northwind.io and Ana', ['emails'], ['ana']) === '[EMAIL_1] and [NAME_1]' &&
+        redacted('Bob and Al', [], ['Bob', 'Al'], 'last-4') === '•••• and ••••' &&
+        redacted('2001:db8::8a2e:370:7334 ::1 fe80::1 at 12:30', ['ips']) === '[IP_1] [IP_2] [IP_3] at 12:30' &&
+        redacted('(212) 555-0187, 555.123.4567, 07700 900123, +880 1712-345678', ['phones', 'cards']) ===
+            '[PHONE_1], [PHONE_2], [PHONE_3], [PHONE_4]' &&
+        redacted('DE89 3704 0044 0532 0130 00 and 4242 4242 4242 4242', ['cards']) ===
+            'DE89 3704 0044 0532 0130 00 and [CARD_1]',
+    'redaction: one label per value, whole names, IPv6, phone formats, IBANs left whole',
+);
 
 export function tokenEstimate(lines: string[]) {
     const pieces = lines.join('\n').match(/[\p{L}\p{N}]+|[^\p{L}\p{N}\s]/gu) ?? [];
@@ -559,7 +637,7 @@ console.assert(
         style: 'last-4',
         kinds: ['cards', 'ibans', 'ips'],
         names: [],
-    }).result[0] === 'Card •••• 4242, IBAN •••• 3000, IP •••• 0007',
+    }).result[0] === 'Card •••• 4242, IBAN •••• 3000, IP ••••',
     'redact',
 );
 console.assert(textStats(['One two.', '', 'Three']).paragraphs === 2, 'paragraphs');
