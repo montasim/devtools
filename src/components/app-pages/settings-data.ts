@@ -390,12 +390,6 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         }),
         group('In the chat'),
         row(
-            'Each step’s settings',
-            'How a proposed tool shows its settings in the chat.',
-            seg(['Collapsed', 'Open'], 0),
-            NEW,
-        ),
-        row(
             'Show how it decided',
             'The steps and scores behind each proposed tool, above the answer.',
             seg(['Folded', 'Opened', 'Hidden'], 0),

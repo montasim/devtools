@@ -21,7 +21,8 @@ import { messageRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
 import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
 import { MEANING_ENGINE, settingsByMeaning } from '@/lib/settings-by-meaning';
-import { readSettings, valuesOf, type WordSetting } from '@/lib/settings-from-words';
+import { readSettings, specsOf, valuesOf, type WordSetting } from '@/lib/settings-from-words';
+import { isSecretField } from '@/lib/tool-settings';
 import { toolLook } from '@/lib/tool-look';
 import { toolDefinition } from '@/tools';
 import type { MessageTrace, StoredMessage } from '@/stores/chats';
@@ -120,9 +121,8 @@ export function decidedTool(message: StoredMessage) {
     const id = message.chosen ?? message.hits[0];
     const definition = id ? toolDefinition(id) : undefined;
     const input = definition?.input;
-    const makesSecrets = input === 'none' && definition?.effects === 'secret';
     const runs = Boolean(
-        id && ((input === 'none' && !makesSecrets) || (input === 'text' && request.text)),
+        id && ((input === 'none' && !needsSecret(id)) || (input === 'text' && request.text)),
     );
     const words = id ? wordsFor(id, request) : [];
     const meant = (message.trace?.meant ?? []).filter(
@@ -137,6 +137,21 @@ export function decidedTool(message: StoredMessage) {
         values: valuesOf(settings),
     };
 }
+
+const needsSecret = (id: string) => {
+    const tool = toolDefinition(id);
+    return Boolean(
+        tool &&
+        Object.entries(specsOf(tool.options)).some(
+            ([key, spec]) => !spec.default && isSecretField({ key, l: key, k: '' }),
+        ),
+    );
+};
+
+console.assert(
+    needsSecret('totp-generator') && !needsSecret('password-generator'),
+    'a tool that needs a secret to run is found',
+);
 
 const nameOf = (id: string) => findTool(id)?.tool.name ?? id;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -156,7 +171,9 @@ function traceOf(
     const lead = next === undefined ? '' : `, leads the next by ${points(top - next)}`;
     const ranText =
         best && toolDefinition(best)?.input === 'none'
-            ? 'and it needs no input, so it ran with the settings your message names.'
+            ? toolDefinition(best)?.effects === 'secret'
+                ? 'and it needs no input, so it ran with the settings your message names. What it makes is never kept in this chat: reopening the chat makes new ones.'
+                : 'and it needs no input, so it ran with the settings your message names.'
             : 'and your message has text for it, so it ran on that text.';
     const decided = !best
         ? {
@@ -180,13 +197,11 @@ function traceOf(
               }
             : {
                   title: `Offered ${plural(message.hits.length, 'tool')}`,
-                  why:
-                      toolDefinition(best)?.input === 'none' &&
-                      toolDefinition(best)?.effects === 'secret'
-                          ? `${nameOf(best)} makes secrets, so it opens on its own page, where nothing it makes is saved, shared or kept in this chat.`
-                          : request.text
-                            ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                            : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                  why: needsSecret(best)
+                      ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
+                      : request.text
+                        ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                        : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
               };
     return {
         request: request.ask || message.text,

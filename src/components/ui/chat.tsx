@@ -436,6 +436,49 @@ function pickFiles(): Promise<File[]> {
     });
 }
 
+const NO_RECALL: string[] = [];
+
+function recallMove(
+    event: { key: string; shiftKey: boolean; altKey: boolean; metaKey: boolean; ctrlKey: boolean },
+    field: { value: string; selectionStart: number; selectionEnd: number },
+    menuOpen: boolean,
+    count: number,
+    at: number | undefined,
+) {
+    if (menuOpen || !count || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey)
+        return undefined;
+    if (field.selectionStart !== field.selectionEnd) return undefined;
+    if (event.key === 'ArrowUp') {
+        if (field.value.slice(0, field.selectionStart).includes('\n')) return undefined;
+        const next = (at ?? count) - 1;
+        return next >= 0 ? next : undefined;
+    }
+    if (event.key === 'ArrowDown' && at !== undefined) {
+        if (field.value.slice(field.selectionEnd).includes('\n')) return undefined;
+        return at + 1;
+    }
+    return undefined;
+}
+
+const KEY = { shiftKey: false, altKey: false, metaKey: false, ctrlKey: false };
+const at = (value: string, caret = value.length) => ({
+    value,
+    selectionStart: caret,
+    selectionEnd: caret,
+});
+console.assert(
+    recallMove({ key: 'ArrowUp', ...KEY }, at(''), false, 3, undefined) === 2 &&
+        recallMove({ key: 'ArrowUp', ...KEY }, at('b'), false, 3, 2) === 1 &&
+        recallMove({ key: 'ArrowUp', ...KEY }, at('a'), false, 3, 0) === undefined &&
+        recallMove({ key: 'ArrowDown', ...KEY }, at('a'), false, 3, 0) === 1 &&
+        recallMove({ key: 'ArrowDown', ...KEY }, at('c'), false, 3, 2) === 3 &&
+        recallMove({ key: 'ArrowDown', ...KEY }, at('draft'), false, 3, undefined) === undefined &&
+        recallMove({ key: 'ArrowUp', ...KEY }, at('one\ntwo'), false, 3, undefined) === undefined &&
+        recallMove({ key: 'ArrowUp', ...KEY }, at('one\ntwo', 2), false, 3, undefined) === 2 &&
+        recallMove({ key: 'ArrowUp', ...KEY }, at(''), true, 3, undefined) === undefined,
+    'Up recalls earlier messages from the first line, Down goes back toward the draft',
+);
+
 function ChatComposer({
     placeholder,
     files = [],
@@ -443,6 +486,7 @@ function ChatComposer({
     note,
     width,
     mentions = false,
+    recall = NO_RECALL,
     onSend,
 }: {
     placeholder: string;
@@ -450,8 +494,10 @@ function ChatComposer({
     draft?: string;
     note?: ReactNode;
     mentions?: boolean;
+    recall?: string[];
     onSend?: (text: string, files: ChatAttachment[], tool?: string) => void;
 } & VariantProps<typeof chatComposerVariants>) {
+    const [recalled, setRecalled] = useState<{ at: number; draft: string } | null>(null);
     const [attached, setAttached] = useState(files);
     const [text, setText] = useState(draft);
     const [caret, setCaret] = useState(draft.length);
@@ -484,6 +530,7 @@ function ChatComposer({
     const send = () => {
         if (!ready) return;
         onSend?.(text.trim(), attached, chosen?.id);
+        setRecalled(null);
         setText('');
         setCaret(0);
         setAttached([]);
@@ -586,6 +633,7 @@ function ChatComposer({
                     placeholder={chosen ? `What should ${chosen.name} do?` : placeholder}
                     value={text}
                     onChange={(event) => {
+                        setRecalled(null);
                         setText(event.target.value);
                         setCaret(event.target.selectionStart);
                     }}
@@ -615,6 +663,32 @@ function ChatComposer({
                             event.preventDefault();
                             event.stopPropagation();
                             setClosed(found.start);
+                            return;
+                        }
+                        const field = event.currentTarget;
+                        const recallStep = recallMove(
+                            event,
+                            field,
+                            open,
+                            recall.length,
+                            recalled?.at,
+                        );
+                        if (recallStep !== undefined) {
+                            event.preventDefault();
+                            const shown =
+                                recallStep < recall.length
+                                    ? (recall[recallStep] ?? '')
+                                    : (recalled?.draft ?? '');
+                            setRecalled(
+                                recallStep < recall.length
+                                    ? { at: recallStep, draft: recalled?.draft ?? text }
+                                    : null,
+                            );
+                            setText(shown);
+                            setCaret(shown.length);
+                            requestAnimationFrame(() =>
+                                box.current?.setSelectionRange(shown.length, shown.length),
+                            );
                             return;
                         }
                         if (

@@ -220,7 +220,7 @@ const INDEX = ALL_TOOLS.map((hit) => ({
     hit,
     name: new Set(stems(`${hit.tool.name} ${hit.tool.id.replaceAll('-', ' ')}`)),
     about: new Set(stems(toolDescription(hit.tool.id))),
-    phrases: (ALIASES[hit.tool.id] ?? []).map(phrase),
+    phrases: (ALIASES[hit.tool.id] ?? []).map(phrase).filter((alias) => /[a-z]/.test(alias)),
 }));
 
 const ENDINGS = /^(r|er|or|tor|ter|ion|ing|ed)$/;
@@ -234,8 +234,16 @@ const named = (name: Set<string>, word: string) => {
     );
 };
 
+const firstOwn = (a: boolean[], b: boolean[]) => {
+    const at = a.findIndex((own, index) => own !== b[index]);
+    return at < 0 ? 0 : a[at] ? -1 : 1;
+};
+
+const NEGATED = /\b(?:no|not|without|never|don['’]?t|dont|exclud\w*)\s+(?:any\s+|the\s+)?[\w-]+/gi;
+
 export function rankTools(request: string, limit = 3): { hit: ToolHit; score: number }[] {
-    const all = stems(request);
+    const kept = request.replace(NEGATED, ' ');
+    const all = stems(kept);
     const words = all.filter(
         (word) => (word.length > 2 || SHORT.has(word)) && !SKIP.has(word) && !FILLER.has(word),
     );
@@ -243,7 +251,7 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
     const typing =
         last.length > 1 && !SKIP.has(last) && !FILLER.has(last) && !/\s$/.test(request) ? last : '';
     if (words.length === 0 && !typing) return [];
-    const spaced = ` ${phrase(request)} `;
+    const spaced = ` ${phrase(kept)} `;
     return INDEX.map(({ hit, name, about, phrases }) => {
         const said = phrases.filter((alias) => spaced.includes(` ${alias} `));
         const started =
@@ -259,11 +267,17 @@ export function rankTools(request: string, limit = 3): { hit: ToolHit; score: nu
                 spaced.includes(` ${stems(hit.tool.name).join(' ')} `) ? 2 : 0,
             ) +
             said.reduce((sum, alias) => sum + 3 + alias.split(' ').length, 0);
-        return { hit, score };
+        return { hit, score, named: words.map((word) => named(name, word)) };
     })
         .filter((item) => item.score >= 3)
-        .sort((a, b) => b.score - a.score || a.hit.tool.name.length - b.hit.tool.name.length)
-        .slice(0, limit);
+        .sort(
+            (a, b) =>
+                b.score - a.score ||
+                firstOwn(a.named, b.named) ||
+                a.hit.tool.name.length - b.hit.tool.name.length,
+        )
+        .slice(0, limit)
+        .map(({ hit, score }) => ({ hit, score }));
 }
 
 export function matchTools(request: string, limit = 3): ToolHit[] {
@@ -281,4 +295,9 @@ console.assert(
         matchTools('json valid')[0]?.tool.id === 'json-validator' &&
         matchTools('find and replace')[0]?.tool.id === 'find-and-replace',
     'requests are matched to tools by whole words and their search phrases',
+);
+console.assert(
+    matchTools('password with no numbers')[0]?.tool.id === 'password-generator' &&
+        matchTools('generate an ssh key with rsa 4096')[0]?.tool.id === 'ssh-key-generator',
+    'negated words don’t pick a tool, and a tie goes to the tool named first',
 );

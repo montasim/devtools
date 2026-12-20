@@ -10,6 +10,7 @@ export type WordSetting = {
     value: WordValue;
     shown: string;
     score?: number;
+    at?: number;
 };
 export type ToolShape = { id: string; options: z.ZodObject };
 export type OptionSpec = {
@@ -20,8 +21,9 @@ export type OptionSpec = {
     maximum?: number;
     description?: string;
     items?: { enum?: unknown[] };
+    anyOf?: { enum?: unknown[]; const?: unknown }[];
 };
-type Field = { key: string; l: string; c?: string[] };
+type Field = { key: string; l: string; c?: string[]; u?: string };
 type Found = { index: number; words: string; negated: boolean; near: boolean; aimed: boolean };
 
 const FIELDS = SETTINGS as Record<string, { f: Field[] }>;
@@ -41,6 +43,12 @@ const VALUE_NAMES: Record<string, string[]> = {
     tags: ['html'],
     'trim-lines': ['trim\\p{L}*'],
     spaces: ['extra\\s+spaces?', 'double\\s+spaces?'],
+    '.': ['dots?', 'full\\s+stops?'],
+    '-': ['dash\\p{L}*', 'hyphen\\p{L}*'],
+    _: ['underscores?'],
+    ' ': ['spaces'],
+    'ecdsa-p256': ['ecdsa', 'p-?256'],
+    ed25519: ['ed-?25519'],
 };
 
 const LABEL_NAMES: Record<string, string[]> = {
@@ -69,6 +77,17 @@ const SWITCH_WORDS: Record<string, { on?: string[]; off?: string[] }> = {
     },
     start: { off: ['without\\s+(?:the\\s+)?["“]?lorem\\s+ipsum'] },
     literal: { on: ['plain\\s+text\\s+match\\p{L}*', 'not\\s+(?:a\\s+)?regex'] },
+    includeNumber: {
+        on: [
+            'with\\s+(?:a\\s+|one\\s+)?(?:number|digit)',
+            'add\\p{L}*\\s+(?:a\\s+|one\\s+)?(?:number|digit)',
+        ],
+    },
+    noLookAlikes: {
+        on: [
+            '(?:no|without)\\s+(?:any\\s+)?(?:look[\\s-]*alikes?|similar\\s+characters|ambiguous\\s+characters)',
+        ],
+    },
 };
 
 const NUMBER_WORDS: Record<string, string[]> = {
@@ -78,6 +97,24 @@ const NUMBER_WORDS: Record<string, string[]> = {
     context: ['context(?:\\s+window)?'],
     expectedOutput: ['output(?:\\s+tokens?)?'],
     'lorem-ipsum.count': ['paragraph\\p{L}*', 'sentence\\p{L}*', 'words?', 'items?', 'bullets?'],
+    'rsa-key-generator.size': ['bits?', 'rsa(?:\\s+keys?)?'],
+};
+
+const ONE_OF: Record<string, string> = {
+    'password-generator.count': 'password',
+    'passphrase-generator.count': 'pass\\s*phrase',
+    'uuid-generator.count': '(?:uuid|guid|id)',
+};
+
+const WORDS_AFTER: Record<string, string[]> = {
+    'password-generator.length': ['char\\p{L}*', 'digits?', 'letters?', 'long'],
+    'password-generator.count': ['passwords?'],
+    'passphrase-generator.words': ['words?'],
+    'passphrase-generator.count': ['passphrases?', 'pass\\s+phrases?'],
+    'uuid-generator.count': ['uuids?', 'guids?', 'ids?'],
+    'pin-generator.size': ['digits?', 'long'],
+    'random-string-generator.size': ['char\\p{L}*', 'letters?', 'long'],
+    'random-hex-generator.size': ['bytes?'],
 };
 
 const NEGATION =
@@ -165,9 +202,14 @@ function pickChoice(
     );
     const hits = values.flatMap((value) => {
         const shown = choiceLabel(field, values, value);
-        const tight = shared || value === spec.default || value.length < 3;
+        const symbol = !/[\p{L}\p{N}]/u.test(value);
+        const tight =
+            shared ||
+            value === spec.default ||
+            (value.length < 3 && !symbol && !/^\p{L}\d+$/u.test(value));
         return found(ask, valueBody(value, shown), labels)
             .filter((hit) => !hit.negated)
+            .filter((hit) => !symbol || hit.near || hit.aimed)
             .filter((hit) =>
                 !tight ? true : shared ? labelFirst.test(ask.slice(0, hit.index)) : hit.near,
             )
@@ -232,22 +274,47 @@ function pickNumber(
         ...(NUMBER_WORDS[key] ?? []),
         ...(NUMBER_WORDS[`${toolId}.${key}`] ?? []),
     ].join('|');
+    const unit =
+        field?.u && /^\p{L}{2,}$/u.test(field.u) ? [`${escape(field.u.replace(/s$/, ''))}s?`] : [];
+    const after = [anchors, ...unit, ...(WORDS_AFTER[`${toolId}.${key}`] ?? [])]
+        .filter(Boolean)
+        .join('|');
     const shapes = [
-        `(?:${anchors})\\s*(?:of|to|at|=|:|is|as|about|around)?\\s*${NUMBER}`,
-        `${NUMBER}[\\s-]*(?:\\p{L}+[\\s-]+)?(?:${anchors})`,
+        ...(anchors ? [`(?:${anchors})\\s*(?:of|to|at|=|:|is|as|about|around)?\\s*${NUMBER}`] : []),
+        `${NUMBER}[\\s-]*(?:[\\p{L}\\p{N}]+[\\s-]+)?(?:${after})`,
     ];
     const hits = shapes.flatMap((body) =>
-        [...findAll(ask, body)].map(({ words, groups }) => ({
+        [...findAll(ask, body)].map(({ index, words, groups }) => ({
             words,
+            at: index + words.indexOf(groups[0] ?? ''),
             value: readNumber(groups[0] ?? '', groups[1]),
         })),
     );
-    const numbers = new Set(hits.map((hit) => hit.value));
-    const hit = hits[0];
+    const single = ONE_OF[`${toolId}.${key}`];
+    const ones = single
+        ? [
+              ...findAll(
+                  ask,
+                  `(?:a|an|one|single)\\s+(?:[\\p{L}\\p{N}-]+\\s+){0,3}?${single}(?!s)`,
+              ),
+          ].map(({ index, words }) => ({ words, at: index, value: 1 }))
+        : [];
+    const inOne = (at: number) => ones.some((one) => at > one.at && at < one.at + one.words.length);
+    const counted = hits.filter((each) => !inOne(each.at));
+    const chosenHits = counted.length ? counted : ones;
+    const numbers = new Set(chosenHits.map((each) => each.value));
+    const hit = chosenHits[0];
     if (numbers.size !== 1 || !hit || !Number.isFinite(hit.value)) return undefined;
     const whole = spec.type === 'integer' ? Math.round(hit.value) : hit.value;
     const value = Math.min(spec.maximum ?? Infinity, Math.max(spec.minimum ?? -Infinity, whole));
-    return { key, label: field?.l ?? humanKey(key), words: hit.words, value, shown: String(value) };
+    return {
+        key,
+        label: field?.l ?? humanKey(key),
+        words: hit.words,
+        value,
+        shown: String(value),
+        at: hit.at,
+    };
 }
 
 function pickSteps(
@@ -343,7 +410,16 @@ export function specsOf(options: z.ZodObject) {
     return specs;
 }
 
-export const enumValues = (spec: OptionSpec) => (spec.enum ?? spec.items?.enum ?? []).map(String);
+export const enumValues = (spec: OptionSpec) => [
+    ...new Set(
+        (
+            spec.enum ??
+            spec.items?.enum ??
+            spec.anyOf?.flatMap((part) => part.enum ?? ('const' in part ? [part.const] : [])) ??
+            []
+        ).map(String),
+    ),
+];
 const isCount = (values: string[]) => values.length > 0 && values.every((v) => /^\d+$/.test(v));
 
 export function sharedEnum(specs: Record<string, OptionSpec>, spec: OptionSpec) {
@@ -388,7 +464,15 @@ export function readSettings(tool: ToolShape, ask: string): WordSetting[] {
         const row = pickOne(tool.id, rest, key, spec, specs);
         return row ? [row] : [];
     });
-    return [...swap.rows, ...read];
+    const closest = read.filter(
+        (row) =>
+            row.at === undefined ||
+            !read.some(
+                (other) =>
+                    other !== row && other.at === row.at && other.words.length < row.words.length,
+            ),
+    );
+    return [...swap.rows, ...closest];
 }
 
 export const valuesOf = (rows: WordSetting[]): Record<string, WordValue> =>
@@ -435,6 +519,41 @@ const replaceShape = {
         replace: z.string().default(''),
     }),
 };
+const uuidShape = {
+    id: 'uuid-generator',
+    options: z.object({
+        version: z.enum(['v4', 'v7', 'v1']).default('v4'),
+        count: z.number().int().min(1).max(1000).default(5),
+    }),
+};
+const passwordShape = {
+    id: 'password-generator',
+    options: z.object({
+        length: z.number().int().min(4).max(128).default(16),
+        count: z.number().int().min(1).max(50).default(1),
+    }),
+};
+const passphraseShape = {
+    id: 'passphrase-generator',
+    options: z.object({
+        words: z.number().int().min(3).max(12).default(4),
+        count: z.number().int().min(1).max(50).default(5),
+    }),
+};
+
+console.assert(
+    JSON.stringify(requestValues(uuidShape, 'generate 6 uuid')) === '{"count":6}' &&
+        JSON.stringify(requestValues(uuidShape, '20 v7 uuids')) === '{"version":"v7","count":20}' &&
+        JSON.stringify(requestValues(uuidShape, 'make a uuid')) === '{"count":1}' &&
+        JSON.stringify(requestValues(passwordShape, 'give me 10 digit password')) ===
+            '{"length":10}' &&
+        JSON.stringify(requestValues(passwordShape, '3 passwords of 24 characters')) ===
+            '{"length":24,"count":3}' &&
+        JSON.stringify(requestValues(passphraseShape, 'a 5 word passphrase')) ===
+            '{"words":5,"count":1}',
+    'item words count, size words measure, and the closer word wins a shared number',
+);
+
 const phrasesShape = {
     id: 'key-phrase-extractor',
     options: z.object({ count: z.enum(['5', '10', '15']).default('10') }),

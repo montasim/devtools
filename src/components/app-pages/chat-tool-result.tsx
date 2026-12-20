@@ -1,7 +1,5 @@
 import {
-    ArrowDown01Icon,
     ArrowRight02Icon,
-    ArrowUp01Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
     Download04Icon,
@@ -19,12 +17,10 @@ import { useToolRun } from '@/hooks/use-tool-run';
 import { DOCUMENT_KINDS, documentAction, saveDocument } from '@/lib/document-export';
 import { downloadText } from '@/lib/download';
 import { fillTool } from '@/lib/fill-tool';
-import { useSetting } from '@/stores/settings';
 import type { AnyTool } from '@/tools';
 import { optionsOf } from '@/tools/define';
 
 const NO_VALUES: Record<string, string | number | boolean> = {};
-const STEP_KEY = 'AI workspace: Each step’s settings';
 
 const shownValue = (value: unknown) =>
     Array.isArray(value) ? value.join(', ') : typeof value === 'object' ? '…' : String(value);
@@ -45,8 +41,6 @@ export function ChatToolResult({
     onOpen?: (toolId: string) => void;
 }) {
     const navigate = useNavigate();
-    const stepSettings = useSetting<string>(STEP_KEY, 'Collapsed');
-    const [settingsOpen, setSettingsOpen] = useState(stepSettings === 'Open');
     const used = Object.entries(optionsOf(tool.options, values));
     const run = useToolRun(tool, text, values);
     const [began] = useState(() => performance.now());
@@ -60,26 +54,13 @@ export function ChatToolResult({
         else void navigate({ to: '/tools/$toolId', params: { toolId: tool.id } });
     };
     const settings = used.length ? (
-        <>
-            <Button
-                variant="ghost"
-                size="sm"
-                aria-expanded={settingsOpen}
-                onClick={() => setSettingsOpen(!settingsOpen)}
-            >
-                Settings · {used.length}
-                <HugeiconsIcon icon={settingsOpen ? ArrowUp01Icon : ArrowDown01Icon} />
-            </Button>
-            {settingsOpen ? (
-                <ChatLayout kind="actions">
-                    {used.map(([key, value]) => (
-                        <ChatSetting key={key} words={key} arrow={ArrowRight02Icon}>
-                            <ChatText kind="strong">{shownValue(value)}</ChatText>
-                        </ChatSetting>
-                    ))}
-                </ChatLayout>
-            ) : null}
-        </>
+        <ChatLayout kind="actions">
+            {used.map(([key, value]) => (
+                <ChatSetting key={key} words={key} arrow={ArrowRight02Icon}>
+                    <ChatText kind="strong">{shownValue(value)}</ChatText>
+                </ChatSetting>
+            ))}
+        </ChatLayout>
     ) : null;
     if (run.status === 'work' || run.status === 'empty')
         return <ChatShimmer>Running {name} on this device…</ChatShimmer>;

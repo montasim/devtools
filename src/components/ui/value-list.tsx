@@ -1,0 +1,57 @@
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { useEffect, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+function ValueRow({ index, value }: { index: number; value: string }) {
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (!copied) return;
+        const timer = setTimeout(() => setCopied(false), 1600);
+        return () => clearTimeout(timer);
+    }, [copied]);
+    const label = copied ? 'Copied' : `Copy ${index + 1}`;
+    return (
+        <li className="group flex items-center gap-2 rounded-md py-0.5 pr-1 pl-2.5 hover:bg-secondary">
+            <span className="w-5 flex-none font-mono text-xs text-muted-foreground opacity-60 select-none">
+                {index + 1}
+            </span>
+            <output className="min-w-0 flex-1 font-mono text-xs leading-[1.75] [overflow-wrap:anywhere] text-foreground">
+                {value}
+            </output>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={label}
+                        aria-live="polite"
+                        onClick={() =>
+                            void navigator.clipboard.writeText(value).then(() => setCopied(true))
+                        }
+                    >
+                        <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+        </li>
+    );
+}
+
+function ValueList({ values }: { values: string[] }) {
+    return (
+        <ol
+            aria-label="Generated values"
+            className="m-0 grid list-none gap-0.5 rounded-lg border border-border bg-muted p-1"
+        >
+            {values.map((value, index) => (
+                <ValueRow key={`${index}:${value}`} index={index} value={value} />
+            ))}
+        </ol>
+    );
+}
+
+export { ValueList };

@@ -54,3 +54,34 @@ console.assert(
     tookTime(0.2) === '1 ms' && tookTime(420) === '420 ms' && tookTime(4210) === '4.2 s',
     'times under a second read in milliseconds',
 );
+
+export function sentMessages(
+    threads: Record<string, { text: string; at?: number }[]>,
+    hidden: string[],
+) {
+    const texts = Object.entries(threads)
+        .filter(([chat]) => !hidden.includes(chat))
+        .flatMap(([, messages]) => messages)
+        .filter((message) => message.text.trim())
+        .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
+        .map((message) => message.text);
+    return texts.filter((text, index) => text !== texts[index - 1]);
+}
+
+console.assert(
+    sentMessages(
+        {
+            a: [
+                { text: 'first', at: 1 },
+                { text: 'third', at: 3 },
+            ],
+            b: [
+                { text: 'second', at: 2 },
+                { text: 'third', at: 4 },
+            ],
+            gone: [{ text: 'hidden', at: 5 }],
+        },
+        ['gone'],
+    ).join() === 'first,second,third',
+    'sent messages come oldest first, without hidden chats or a repeat in a row',
+);

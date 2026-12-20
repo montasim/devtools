@@ -13,7 +13,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 
 import { PAGE_TYPES } from '@/components/page-types/registry';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
@@ -21,7 +21,7 @@ import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
 import { useStillPreview } from '@/hooks/use-still-preview';
 import { findTool } from '@/lib/catalog';
-import { splitRequest } from '@/lib/chat-request';
+import { sentMessages, splitRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
 import { toolDefinition } from '@/tools';
 import { useLearntChoices } from '@/stores/learnt-choices';
@@ -193,6 +193,7 @@ export default function AiPage({ state }: { state: string }) {
     );
     const renamed = useChatsStore((store) => store.renamed);
     const deleted = useChatsStore((store) => store.hidden);
+    const recall = useMemo(() => sentMessages(threads, deleted), [threads, deleted]);
     const [sharing, setSharing] = useState(false);
     const renameChat = useChatsStore((store) => store.rename);
     const hideChat = useChatsStore((store) => store.hide);
@@ -592,6 +593,7 @@ export default function AiPage({ state }: { state: string }) {
                             placeholder={empty ? starting.hint : 'Say what to do next…'}
                             key={current ?? 'new'}
                             mentions
+                            recall={recall}
                             onSend={(text, files, chosen) => void send(text, files, chosen)}
                             draft={current ? '' : draft}
                             files={

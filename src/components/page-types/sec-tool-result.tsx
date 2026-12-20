@@ -3,12 +3,13 @@ import { HugeiconsIcon } from '@hugeicons/react';
 
 import type { SecToolSetup } from '@/components/page-types/sec-tool-setups';
 import { Button } from '@/components/ui/button';
-import { CodeBlock, CopyButton } from '@/components/ui/code';
+import { CopyButton } from '@/components/ui/code';
 import { ControlRow, Meter, ResultCard, SecretValue } from '@/components/ui/figures';
 import { KeyBlock } from '@/components/ui/key-block';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { LinesSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/typography';
+import { ValueList } from '@/components/ui/value-list';
 import { Canvas, KeyValue } from '@/components/ui/workspace';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
@@ -125,7 +126,7 @@ export function SecToolResult({
                 {lines.length === 1 ? (
                     <SecretValue size="md">{lines[0]}</SecretValue>
                 ) : (
-                    <CodeBlock lines={lines} boxed wrap />
+                    <ValueList values={lines} />
                 )}
                 <ControlRow>
                     <CopyButton
