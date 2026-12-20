@@ -592,19 +592,32 @@ function KeepListRow({
                     : 'hover:bg-secondary',
             )}
         >
-            {check ? (
+            <span className="relative flex flex-none">
                 <span
                     className={cn(
-                        'relative z-1 flex motion-safe:transition-opacity',
-                        selected
-                            ? 'opacity-100'
-                            : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=checked]]:opacity-100',
+                        'flex motion-safe:transition-opacity',
+                        faded && 'opacity-55 grayscale',
+                        check &&
+                            (selected
+                                ? 'opacity-0'
+                                : 'group-focus-within:opacity-0 group-hover:opacity-0 group-has-[[data-state=checked]]:opacity-0'),
                     )}
                 >
-                    {check}
+                    {leading}
                 </span>
-            ) : null}
-            <span className={cn('flex flex-none', faded && 'opacity-55 grayscale')}>{leading}</span>
+                {check ? (
+                    <span
+                        className={cn(
+                            'absolute inset-0 z-1 flex items-center justify-center motion-safe:transition-opacity',
+                            selected
+                                ? 'opacity-100'
+                                : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=checked]]:opacity-100',
+                        )}
+                    >
+                        {check}
+                    </span>
+                ) : null}
+            </span>
             <button
                 type="button"
                 onClick={onSelect ?? onOpen}
