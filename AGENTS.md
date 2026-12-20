@@ -42,16 +42,65 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 
 ## Testing a tool group
 
-A group is not done because its pages load and give an output. Every group is tested this way, and the
-report says what was not tested.
+A group is done when a person can do real work with every tool, not when its pages load and give an
+output. The text group took many rounds because each round tested less than this. Every group gets
+all of it, and the report lists what was not tested.
 
-1. Every option combination is checked against answers worked out independently: Unicode tables,
-   `git apply`, openssl, CommonMark, hand-worked results. Never against the tool's own output, and
-   never with examples copied from the code.
-2. Odd input on every tool: empty, whitespace only, CRLF, a closing line break, emoji, accents, other
-   scripts, and very long text. Each gives a correct result or a clear error, never a crash, a hang
-   or a blank result.
-3. Real tasks in the browser at 1440, 1200 and 375px, with a screenshot of each state, compared with
-   the neighbouring tools for alignment, icons and spacing.
-4. The whole workflow: cold load, reload, Save, My library and reopen, Share, history.
-5. A reviewer not anchored on the first results, plus a report that lists what wasn't tested.
+### Why groups kept coming back
+
+- **Testing that a tool runs, not that its answer is right.** An audit passed 68 of 70 text tools;
+  checking every option combination against independent answers then found about 60 real bugs.
+- **Expected answers taken from the code.** Examples written from the tool's own output confirm its
+  bugs (Title case "expected" NASA → Nasa). Tests then pass for the wrong reason.
+- **Engines tested apart from the page.** Correct engines still shipped a blank grid on cold load, an
+  empty-looking page after reload, misaligned icons and tooltips that differ between tools.
+- **Testing warm.** Waiting for network idle on a compiled dev server with a fast CPU hides cold-load,
+  slow-machine and timing bugs.
+- **Fixing the one reported case.** The same mistake lived in several places (splitting text with
+  `split('')` broke emoji in four tools; every line tool mishandled a closing line break). Fixing one
+  left the rest for the user to find.
+- **Shared parts owned by no group.** The sidebar, tooltips, skeletons, task bar and library belong to
+  every group's review.
+- **Calling it done because checks passed**, without looking at every state or saying what was
+  untested.
+- **Promises in descriptions never checked.** "A wrong password is an error, never garbage" was false
+  for AES-CTR until it was tested 200 times.
+- **Limits instead of scaling.** Slow work got a fixed length cap ("Too long to compare") instead of a
+  better algorithm, a worker or deferral, and the notice then showed while the result was drawn.
+- **Hand-typed standard data.** Unicode tables, glyph maps and code points typed by hand were wrong
+  (unassigned code points, ℳ for K, Coptic capitals from a different table).
+- **Copies that drift.** `src/data/api-docs.json`, `reference/design-spec.html` and guide text repeat
+  what the code does; a change to one must change the others in the same commit.
+- **Measuring once on an idle machine.** Speed must be measured under load too, and with a real paste:
+  Playwright's `fill` of large text is itself slow and is not the app's speed.
+- **Blaming load, or never blaming it.** A test that fails under four workers is re-run alone before it
+  is called flaky or real; an intermittent warning that can't be reproduced gets a test that fails
+  if it ever comes back.
+
+### How every group is tested
+
+1. **Every option combination against independent answers**: Unicode tables, `git apply`, openssl,
+   CommonMark/GFM, standards, hand-worked results. Never the tool's own output.
+2. **Odd input on every tool**: empty, whitespace only, `{}`, `[]`, CRLF, a closing line break, emoji
+   with skin tones and ZWJ, accents and combining marks, other scripts and right-to-left text,
+   invisible characters, one very long line and very many lines. Each gives a correct result or a
+   clear error: never a crash, a hang, garbage or a blank result.
+3. **Round trips and idempotence**: encode → decode, encrypt → decrypt, a patch → `git apply`,
+   format twice gives the same text, export → open the file.
+4. **Summaries agree with results**: counts, plurals ("1 item"), thousands separators, "nothing
+   changed" only when nothing changed.
+5. **Privacy**: redaction leaves nothing recognisable (whole names, every format of a value), and no
+   secret reaches Save, Share, email, history or the URL.
+6. **Real tasks in the browser** at 1440, 1200 and 375px, from a cold load with 4× CPU throttling,
+   with a screenshot of each state (empty, typing, result, error, odd input, reload with saved input)
+   looked at by eye and compared with neighbouring tools for alignment, icons, spacing and tooltips.
+   Measure sideways overflow, control heights, 8px button gaps, icon-to-label centring, cut-off text
+   and overlapping controls automatically as well.
+7. **The whole workflow**: cold load, reload, Save, My library and reopen, Share link and email,
+   history, send to another tool, the API with its documented examples.
+8. **Speed with real-sized input**, typing and pasting, on an idle and a busy machine.
+9. **Fix by class**: after each bug, search the whole app for the same pattern, fix every case, and
+   add a self-check or test so it can't return.
+10. **A reviewer not anchored on the first results**, given the code and the tools, not the
+    conclusions, plus a report that lists what was tested, what was found and fixed, and what was not
+    tested.
