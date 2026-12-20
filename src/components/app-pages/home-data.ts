@@ -10,7 +10,16 @@ import {
     RegexIcon,
 } from '@hugeicons/core-free-icons';
 
-import { findGroup, findTool, toolCount, type ToolHit } from '@/lib/catalog';
+import {
+    AI_COLLECTION,
+    byName,
+    findGroup,
+    findTool,
+    GROUPS,
+    showcaseTools,
+    toolCount,
+    type ToolHit,
+} from '@/lib/catalog';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
 
 export const GROUP_HUES: Record<string, string> = {
@@ -45,7 +54,9 @@ export function catalogGroup(id: string) {
     const names = featured[id]?.toLowerCase().split(' · ');
     const lead = names
         ? names.flatMap((name) => hits.filter((hit) => hit.tool.name.toLowerCase() === name))
-        : hits.slice(0, 3);
+        : showcaseTools(id)
+              .slice(0, 3)
+              .flatMap((tool) => hits.filter((hit) => hit.tool.id === tool));
     return {
         label: group?.label ?? id,
         count: group ? toolCount(group) : 0,
@@ -63,23 +74,11 @@ export const LARGE_SCREEN = 1320;
 export const largeScreenFor = (width: number) => (width >= LARGE_SCREEN ? 'desktop' : 'tablet');
 
 export const wideGroups = (large: boolean) =>
-    large ? ['images', 'pdf'] : ['images', 'pdf', 'developer'];
+    large ? ['images', 'text'] : ['images', 'pdf', 'text'];
 
-export const EXPLORE_GROUPS = [
-    'images',
-    'pdf',
-    'developer',
-    'data',
-    'ai',
-    'text',
-    'design',
-    'files',
-    'utilities',
-    'business',
-    'social',
-    'security',
-    'media',
-];
+export const EXPLORE_GROUPS = [...GROUPS, AI_COLLECTION]
+    .sort((a, b) => byName(a.label, b.label))
+    .map((group) => group.id);
 
 export const TOOLKIT = [
     { icon: BracesIcon, hue: ART_HUES.amber, label: 'JSON', tool: 'json-studio' },

@@ -22,6 +22,7 @@ import {
 import { ToolArt } from '@/components/ui/tool-art';
 import { useFavourites } from '@/hooks/use-favourites';
 import {
+    byName,
     type CatalogGroup,
     type CatalogTool,
     AI_COLLECTION,
@@ -75,7 +76,9 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                 new Map<string, CatalogTool[]>(),
             )
             .entries(),
-    ];
+    ]
+        .map(([name, tools]) => [name, [...tools].sort((a, b) => byName(a.name, b.name))] as const)
+        .sort(([a], [b]) => byName(a, b));
     const words = query.toLowerCase().trim();
     const matches = (tool: CatalogTool) =>
         tool.name.toLowerCase().includes(words) ||
@@ -104,6 +107,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                         ? []
                         : relatedTools(group.id)
                               .filter((hit) => matches(hit.tool))
+                              .sort((a, b) => byName(a.tool.name, b.tool.name))
                               .slice(0, words ? undefined : 8);
                 const headed = section === '' && (sections.length > 1 || elsewhere.length > 0);
                 const open = (id: string) =>

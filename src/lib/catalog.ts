@@ -35,9 +35,33 @@ type CatalogEntry = CatalogGroup & { collection?: boolean; related?: string[] };
 
 const ENTRIES: CatalogEntry[] = catalog.groups;
 
-export const GROUPS: CatalogGroup[] = ENTRIES.filter((group) => !group.collection);
+export const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+
+export const GROUPS: CatalogGroup[] = ENTRIES.filter((group) => !group.collection)
+    .map((group) => ({
+        ...group,
+        sections: group.sections
+            .map((section) => ({
+                ...section,
+                tools: [...section.tools].sort((a, b) => byName(a.name, b.name)),
+            }))
+            .sort((a, b) => byName(a.name, b.name)),
+    }))
+    .sort((a, b) => byName(a.label, b.label));
+
+console.assert(
+    GROUPS.every(
+        (group, at) => at === 0 || byName((GROUPS[at - 1] as CatalogGroup).label, group.label) <= 0,
+    ),
+    'groups, their sections and their tools are listed A to Z',
+);
 
 export const AI_ID = 'ai';
+
+export const showcaseTools = (groupId: string) =>
+    ENTRIES.find((group) => group.id === groupId)?.sections.flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ) ?? [];
 
 const AI_TOOLS = new Set(
     ENTRIES.find((group) => group.id === AI_ID)?.sections.flatMap((section) =>

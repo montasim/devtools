@@ -45,6 +45,7 @@ import { useFavourites } from '@/hooks/use-favourites';
 import {
     AI_COLLECTION,
     AI_ID,
+    byName,
     GROUPS,
     TOOL_TOTAL,
     findTool,
@@ -112,7 +113,9 @@ export function AppSidebar({
     const navigate = useNavigate();
     const onFavouritesPage = useParams({ strict: false }).groupId === 'favourites';
     const [expanded, setExpanded] = useState<string[]>([]);
-    const favourites = useFavourites().ids.flatMap((id) => findTool(id) ?? []);
+    const favourites = useFavourites()
+        .ids.flatMap((id) => findTool(id) ?? [])
+        .sort((a, b) => byName(a.tool.name, b.tool.name));
     const recentShown = parseInt(
         useSetting<string>('General: Recent tools in the sidebar', '5 tools'),
         10,
@@ -251,6 +254,32 @@ export function AppSidebar({
                         ) : (
                             <SidebarLabel count={TOOL_TOTAL}>Tools</SidebarLabel>
                         )}
+                        {recent.length && !rail ? (
+                            <SidebarItem
+                                icon={Clock01Icon}
+                                hue={ART_HUES.slate}
+                                label="Recent"
+                                count={recent.length}
+                                chevron
+                                open={showRecent}
+                                state={showRecent ? 'inside' : 'default'}
+                                onClick={() => setShowRecent(!showRecent)}
+                            />
+                        ) : null}
+                        {showRecent && !rail
+                            ? recent.map((hit) => (
+                                  <SidebarItem
+                                      key={hit.tool.id}
+                                      toolId={hit.tool.id}
+                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
+                                      ai={isAiTool(hit.tool.id)}
+                                      label={hit.tool.name}
+                                      indent
+                                      state={hit.tool.id === toolId ? 'current' : 'default'}
+                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
+                                  />
+                              ))
+                            : null}
                         <SidebarItem
                             icon={StarIcon}
                             hue={ART_HUES.orange}
@@ -296,32 +325,6 @@ export function AppSidebar({
                                 ))
                             )
                         ) : null}
-                        {recent.length && !rail ? (
-                            <SidebarItem
-                                icon={Clock01Icon}
-                                hue={ART_HUES.slate}
-                                label="Recent"
-                                count={recent.length}
-                                chevron
-                                open={showRecent}
-                                state={showRecent ? 'inside' : 'default'}
-                                onClick={() => setShowRecent(!showRecent)}
-                            />
-                        ) : null}
-                        {showRecent && !rail
-                            ? recent.map((hit) => (
-                                  <SidebarItem
-                                      key={hit.tool.id}
-                                      toolId={hit.tool.id}
-                                      {...toolLook(hit.tool, hit.group.id, hit.section.name)}
-                                      ai={isAiTool(hit.tool.id)}
-                                      label={hit.tool.name}
-                                      indent
-                                      state={hit.tool.id === toolId ? 'current' : 'default'}
-                                      onClick={() => onTool(hit.tool.id, hit.group.id)}
-                                  />
-                              ))
-                            : null}
                         <SidebarItem
                             icon={groupIcon(AI_ID)}
                             hue={GROUP_HUES[AI_ID]}
