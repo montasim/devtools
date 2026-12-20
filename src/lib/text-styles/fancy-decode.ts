@@ -37,27 +37,18 @@ function extractForwardMap(styleId: string): Map<string, string> | null {
     const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const digits = '0123456789';
     const forward = new Map<string, string>();
-    for (const src of [lower, upper, digits]) {
-        const encoded = style.transform(src);
-        const srcChars = Array.from(src);
-        const encChars = Array.from(encoded);
-        if (srcChars.length !== encChars.length) return null;
-        for (let i = 0; i < srcChars.length; i++) {
-            if (srcChars[i] !== encChars[i]) {
-                forward.set(srcChars[i], encChars[i]);
-            }
-        }
+    for (const char of lower + upper + digits) {
+        const encoded = style.transform(char).replace(/[\u169B\u169C]/g, '');
+        if (encoded && encoded !== char) forward.set(char, encoded);
     }
     if (forward.size === 0) return null;
     return forward;
 }
+const COMMON = 'etaoinshrdlcumwfgypbvkjxqzETAOINSHRDLCUMWFGYPBVKJXQZ0123456789';
 function reverseForwardMap(forward: Map<string, string>): Map<string, string> {
     const rev = new Map<string, string>();
-    for (const [src, dst] of forward) {
-        if (!rev.has(dst)) {
-            rev.set(dst, src);
-        }
-    }
+    for (const [src, dst] of [...forward].sort(([a], [b]) => COMMON.indexOf(a) - COMMON.indexOf(b)))
+        if (!rev.has(dst)) rev.set(dst, src);
     return rev;
 }
 const reverseMaps = new Map<string, Map<string, string>>();
@@ -133,12 +124,30 @@ const SKIP_STYLES = new Set([
     'title-case',
 ]);
 function decodeWithMap(text: string, map: Map<string, string>): string {
+    const chars = Array.from(text);
+    const longest = Math.max(1, ...[...map.keys()].map((key) => Array.from(key).length));
     let out = '';
-    for (const ch of text) {
-        out += map.get(ch) ?? ch;
+    for (let at = 0; at < chars.length;) {
+        let size = Math.min(longest, chars.length - at);
+        while (size > 1 && !map.has(chars.slice(at, at + size).join(''))) size--;
+        const piece = chars.slice(at, at + size).join('');
+        out += map.get(piece) ?? piece;
+        at += size;
     }
     return out;
 }
+
+const BRAILLE_NUMBER = /\u283C([\u281A\u2801\u2803\u2809\u2819\u2811\u280B\u281B\u2813\u280A]+)/g;
+const BRAILLE_DIGIT = '\u281A\u2801\u2803\u2809\u2819\u2811\u280B\u281B\u2813\u280A';
+const withoutMarks = (text: string) =>
+    text
+        .replace(/[\u169B\u169C\u200B]/g, '')
+        .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, (flag) =>
+            String.fromCharCode(97 + (flag.codePointAt(0) ?? 0) - 0x1f1e6),
+        )
+        .replace(BRAILLE_NUMBER, (_, cells: string) =>
+            [...cells].map((cell) => BRAILLE_DIGIT.indexOf(cell)).join(''),
+        );
 function reverseString(text: string): string {
     return Array.from(text).reverse().join('');
 }
@@ -205,12 +214,15 @@ function decodeUpsideDown(text: string): string {
 }
 function scoreDecoded(decoded: string, original: string): number {
     if (decoded === original) return 0;
-    const nonSpace = decoded.replace(/\s/g, '');
-    if (nonSpace.length === 0) return 0;
+    const counted = decoded.replace(/[\s\p{P}\d]/gu, '');
+    if (counted.length === 0) return 0;
     const asciiLetters = (decoded.match(/[a-zA-Z]/g) || []).length;
-    return asciiLetters / nonSpace.length;
+    return asciiLetters / counted.length;
 }
-export function autoDecodeFancy(text: string): DecodeResult {
+export function autoDecodeFancy(original: string): DecodeResult {
+    const text = withoutMarks(original);
+    if (text !== original && /^[\x20-\x7e]+$/.test(text))
+        return { decoded: text, styleId: 'marks', styleName: 'Marked letters', confidence: 1 };
     let best: DecodeResult = {
         decoded: text,
         styleId: 'none',

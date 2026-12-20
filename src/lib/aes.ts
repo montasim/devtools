@@ -8,6 +8,8 @@ export const AES_FORMAT_NAMES: Record<AesFormat, string> = {
     openssl: 'OpenSSL (AES-256-CBC)',
 };
 const VERSION = 1;
+const SIGNED = 2;
+const TAG = 32;
 const ITERATIONS = 600000;
 const OPENSSL_ITERATIONS = 10000;
 const MODES: AesMode[] = ['gcm', 'cbc', 'ctr'];
@@ -83,6 +85,19 @@ const params = (mode: AesMode, iv: Uint8Array) =>
     mode === 'ctr'
         ? { name: 'AES-CTR', counter: iv as Uint8Array<ArrayBuffer>, length: 64 }
         : { name: WEB_NAME[mode], iv: iv as Uint8Array<ArrayBuffer> };
+async function tagOf(raw: Uint8Array, data: Uint8Array) {
+    const material = await subtle().digest('SHA-256', concat(raw, new TextEncoder().encode('mac')));
+    const key = await subtle().importKey(
+        'raw',
+        material,
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign'],
+    );
+    return new Uint8Array(await subtle().sign('HMAC', key, data as Uint8Array<ArrayBuffer>));
+}
+const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+    a.length === b.length && a.reduce((diff, value, at) => diff | (value ^ (b[at] ?? 0)), 0) === 0;
 const wrap64 = (s: string) => s.match(/.{1,64}/g)?.join('\n') ?? '';
 export interface EncryptOptions {
     format: AesFormat;
@@ -105,8 +120,13 @@ export async function encryptText(text: string, secret: string, o: EncryptOption
     const iv = random(mode === 'gcm' ? 12 : 16);
     if (mode === 'ctr') iv.fill(0, 8);
     const ct = await subtle().encrypt(params(mode, iv), await aesKey(raw, mode), plain);
-    const head = Uint8Array.of(VERSION, MODES.indexOf(mode), o.useKey ? 1 : 0);
-    return toBase64(concat(head, salt, iv, new Uint8Array(ct)));
+    const head = Uint8Array.of(
+        mode === 'ctr' ? SIGNED : VERSION,
+        MODES.indexOf(mode),
+        o.useKey ? 1 : 0,
+    );
+    const body = concat(head, salt, iv, new Uint8Array(ct));
+    return toBase64(mode === 'ctr' ? concat(body, await tagOf(raw, body)) : body);
 }
 export interface Decrypted {
     text: string;
@@ -120,7 +140,7 @@ export function inspectCipher(input: string): {
     const b = fromBase64(input);
     if (b.length >= 16 && SALTED.every((v, i) => b[i] === v))
         return { format: 'openssl', usedKey: false };
-    if (b[0] !== VERSION || (b[1] ?? 9) > 2 || (b[2] ?? 9) > 1)
+    if ((b[0] !== VERSION && b[0] !== SIGNED) || (b[1] ?? 9) > 2 || (b[2] ?? 9) > 1)
         throw new Error(
             'This isn’t text this tool encrypted, nor OpenSSL’s “Salted__” format: check it was copied whole',
         );
@@ -136,7 +156,9 @@ const utf8 = (bytes: ArrayBuffer) => {
 export async function decryptText(input: string, secret: string): Promise<Decrypted> {
     const { format, usedKey } = inspectCipher(input);
     if (!secret) throw new Error(usedKey ? 'Enter the key' : 'Enter the password');
-    const b = fromBase64(input);
+    const whole = fromBase64(input);
+    const signed = whole[0] === SIGNED;
+    const b = signed ? whole.subarray(0, -TAG) : whole;
     if (format === 'openssl') {
         const kiv = await pbkdf2(secret, b.subarray(8, 16), OPENSSL_ITERATIONS, 384);
         const key = await aesKey(kiv.subarray(0, 32), 'cbc');
@@ -161,6 +183,8 @@ export async function decryptText(input: string, secret: string): Promise<Decryp
             );
         }
     } else raw = await pbkdf2(secret, b.subarray(3, saltEnd), ITERATIONS, 256);
+    if (signed && !sameBytes(await tagOf(raw, b), whole.subarray(-TAG)))
+        throw new Error(usedKey ? 'Wrong key or damaged text' : WRONG);
     let pt: ArrayBuffer;
     try {
         pt = await subtle().decrypt(

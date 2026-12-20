@@ -287,7 +287,7 @@ const folded = (word: string) =>
         .join('');
 
 const FANCY_BLOCKS =
-    /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u2100-\u214F\u2460-\u24FF\uFF00-\uFFEF\u1D00-\u1D7F\u0250-\u02AF]/u;
+    /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u2100-\u214F\u2460-\u24FF\uFF00-\uFFEF\u1D00-\u1D7F\u0250-\u02AF\u2700-\u27BF\u2800-\u28FF\u1680-\u16FF\u2C00-\u2C5F\u2C80-\u2CFF]/u;
 
 const undecorated = (word: string) => {
     const split = word.normalize('NFD');
@@ -396,7 +396,7 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const NOT_A_NAME =
     'Dear|Hi|Hello|Hey|Mr|Mrs|Ms|Miss|Dr|Prof|Sir|Madam|The|This|That|Thanks|Thank|Regards|Best|From|To|And|Or|But|In|On|At|For|With|Yours|Kind|Sincerely|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
-const WORD = '\\p{Lu}\\p{Ll}+(?:[-’\']\\p{Lu}\\p{Ll}+)?';
+const WORD = "\\p{Lu}\\p{Ll}+(?:[-’']\\p{Lu}\\p{Ll}+)?";
 
 export const REDACT_KINDS = {
     urls: ['URL', /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)]/gi],
@@ -415,7 +415,10 @@ export const REDACT_KINDS = {
     dates: ['DATE', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g],
     fullNames: [
         'NAME',
-        new RegExp(`(?<![\\p{L}\\p{N}])(?!(?:${NOT_A_NAME})\\b)${WORD}(?: (?!(?:${NOT_A_NAME})\\b)${WORD}){1,3}(?![\\p{L}\\p{N}])`, 'gu'),
+        new RegExp(
+            `(?<![\\p{L}\\p{N}])(?!(?:${NOT_A_NAME})\\b)${WORD}(?: (?!(?:${NOT_A_NAME})\\b)${WORD}){1,3}(?![\\p{L}\\p{N}])`,
+            'gu',
+        ),
     ],
 } as const satisfies Record<string, readonly [string, RegExp]>;
 
@@ -483,7 +486,12 @@ export function redact(
         for (const { kind, pattern, real, hide } of rules)
             for (const match of line.matchAll(pattern))
                 if (!real || real(match[0]))
-                    spans.push({ start: match.index, end: match.index + match[0].length, kind, hide });
+                    spans.push({
+                        start: match.index,
+                        end: match.index + match[0].length,
+                        kind,
+                        hide,
+                    });
         spans.sort((a, b) => a.start - b.start || b.end - a.end);
         let out = '';
         let at = 0;
@@ -509,8 +517,12 @@ export function redact(
     return { result, found };
 }
 
-const redacted = (text: string, kinds: RedactKind[], names: string[] = [], style: RedactStyle = 'placeholder') =>
-    redact([text], { style, kinds, names }).result[0];
+const redacted = (
+    text: string,
+    kinds: RedactKind[],
+    names: string[] = [],
+    style: RedactStyle = 'placeholder',
+) => redact([text], { style, kinds, names }).result[0];
 
 console.assert(
     redacted('a@b.io, then a@b.io', ['emails']) === '[EMAIL_1], then [EMAIL_1]' &&
@@ -518,9 +530,12 @@ console.assert(
             'Dear [NAME_1] and [NAME_2], [NAME_3]' &&
         redacted('ana@northwind.io and Ana', ['emails'], ['ana']) === '[EMAIL_1] and [NAME_1]' &&
         redacted('Bob and Al', [], ['Bob', 'Al'], 'last-4') === '•••• and ••••' &&
-        redacted('2001:db8::8a2e:370:7334 ::1 fe80::1 at 12:30', ['ips']) === '[IP_1] [IP_2] [IP_3] at 12:30' &&
-        redacted('(212) 555-0187, 555.123.4567, 07700 900123, +880 1712-345678', ['phones', 'cards']) ===
-            '[PHONE_1], [PHONE_2], [PHONE_3], [PHONE_4]' &&
+        redacted('2001:db8::8a2e:370:7334 ::1 fe80::1 at 12:30', ['ips']) ===
+            '[IP_1] [IP_2] [IP_3] at 12:30' &&
+        redacted('(212) 555-0187, 555.123.4567, 07700 900123, +880 1712-345678', [
+            'phones',
+            'cards',
+        ]) === '[PHONE_1], [PHONE_2], [PHONE_3], [PHONE_4]' &&
         redacted('DE89 3704 0044 0532 0130 00 and 4242 4242 4242 4242', ['cards']) ===
             'DE89 3704 0044 0532 0130 00 and [CARD_1]',
     'redaction: one label per value, whole names, IPv6, phone formats, IBANs left whole',

@@ -1,3 +1,4 @@
+import { withTone } from '@/lib/emoji-tone';
 import type { Get } from '@/lib/csv-table';
 
 type Row = [string, string, string];
@@ -148,7 +149,7 @@ function emoji(rows: Row[], category: string, tone: string) {
         .filter(([, , meaning]) => category === 'all' || meaning.endsWith(`· ${category}`))
         .map(([glyph, name, meaning]): Row => {
             const group = meaning.split(' · ')[1] ?? '';
-            const toned = mark && group === 'People & Body' ? glyph + mark : glyph;
+            const toned = mark && group === 'People & Body' ? withTone(glyph, mark) : glyph;
             return [toned, name, `${codePoints(toned)} · ${group}`];
         });
     return {

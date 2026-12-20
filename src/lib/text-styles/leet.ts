@@ -305,8 +305,7 @@ export function leetEncode(text: string, level: LeetLevel): string {
         .join('');
 }
 export function upsideDownEncode(text: string): string {
-    return text
-        .split('')
+    return Array.from(text)
         .map((char) => UPSIDE_DOWN_MAP[char] || char)
         .reverse()
         .join('');
@@ -436,3 +435,5 @@ export const ALL_LEVELS: (LeetLevel & {
         isUpsideDown: true,
     },
 ];
+
+console.assert(upsideDownEncode('ab 😀') === '😀 qɐ', 'upside down keeps emoji whole');

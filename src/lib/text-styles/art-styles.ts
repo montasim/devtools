@@ -6,19 +6,23 @@ export interface ArtStyle {
     description: string;
     generate: (text: string) => string;
 }
+function glyphFor(glyphs: Record<string, string[]>, ch: string) {
+    const base = ch.normalize('NFD').charAt(0);
+    return glyphs[ch] ?? glyphs[base] ?? STANDARD_GLYPHS[ch] ?? STANDARD_GLYPHS[base];
+}
 function renderGlyphFont(
     text: string,
     glyphs: Record<string, string[]>,
     spaceBetween = true,
 ): string {
-    const chars = text.toUpperCase().split('');
+    const chars = Array.from(text.toUpperCase());
     const height = 5;
     const sep = spaceBetween ? ' ' : '';
     const rows: string[] = [];
     for (let row = 0; row < height; row++) {
         let line = '';
         for (const ch of chars) {
-            const glyph = glyphs[ch] ?? STANDARD_GLYPHS[ch];
+            const glyph = glyphFor(glyphs, ch);
             if (glyph) {
                 line += (glyph[row] ?? '') + sep;
             } else if (ch === ' ') {
@@ -834,7 +838,7 @@ const BLOCK_FONT: Record<string, string[]> = {
     Y: ['█   █', ' █ █ ', '  █  ', '  █  ', '  █  '],
     Z: ['█████', '   █ ', '  █  ', ' █   ', '█████'],
     ' ': ['   ', '   ', '   ', '   ', '   '],
-    '0': [' ██ ', '█ ██', '█ █ █', '██ █', ' ██ '],
+    '0': [' ██ ', '█ ██', '█  █', '██ █', ' ██ '],
     '1': [' █ ', '██ ', ' █ ', ' █ ', '███'],
     '2': [' ██ ', '█  █', '  █ ', ' █  ', '████'],
     '3': ['███ ', '   █', ' ██ ', '   █', '███ '],
@@ -846,16 +850,20 @@ const BLOCK_FONT: Record<string, string[]> = {
     '9': [' ██ ', '█  █', ' ███', '   █', ' ██ '],
 };
 function generateBlockArt(text: string, block: string, empty: string): string {
-    const chars = text.toUpperCase().split('');
+    const chars = Array.from(text.toUpperCase());
     const rows: string[] = [];
     for (let row = 0; row < 5; row++) {
         let line = '';
         for (const ch of chars) {
-            const glyph = BLOCK_FONT[ch];
+            const glyph = glyphFor(BLOCK_FONT, ch);
             if (glyph) {
-                line += (glyph[row] || '').replace(/█/g, block).replace(/ /g, empty) + empty;
+                const width = Math.max(...glyph.map((part) => part.length));
+                line +=
+                    (glyph[row] ?? '')
+                        .padEnd(width)
+                        .replace(/[^ ]| /g, (cell) => (cell === ' ' ? empty : block)) + empty;
             } else {
-                line += empty.repeat(4);
+                line += (row === 2 ? ` ${ch} ` : empty.repeat(4)) + empty;
             }
         }
         rows.push(line);
@@ -1023,16 +1031,16 @@ const BRAILLE_DOT_MAP: [number, number][][] = [
     ],
 ];
 function generateBrailleArt(text: string, glyphs: Record<string, string[]>): string {
-    const chars = text.toUpperCase().split('');
+    const chars = Array.from(text.toUpperCase());
     const GLYPH_HEIGHT = glyphs === SMALL_GLYPHS ? 3 : 5;
     const targetHeight = Math.ceil(GLYPH_HEIGHT / 4) * 4;
     const brailleRows: string[] = [];
     for (let baseRow = 0; baseRow < targetHeight; baseRow += 4) {
         let brailleLine = '';
         for (const ch of chars) {
-            const glyph = glyphs[ch] || glyphs[' '];
+            const glyph = ch === ' ' ? (glyphs[' '] ?? ['  ']) : glyphFor(glyphs, ch);
             if (!glyph) {
-                brailleLine += '  ';
+                brailleLine += baseRow === 0 ? `${ch} ` : '   ';
                 continue;
             }
             const width = glyph[0]?.length ?? 0;

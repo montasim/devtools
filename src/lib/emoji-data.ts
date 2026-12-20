@@ -1,3 +1,4 @@
+import { withTone } from '@/lib/emoji-tone';
 import dataByGroup from 'unicode-emoji-json/data-by-group.json';
 import emojilib from 'emojilib';
 import components from 'unicode-emoji-json/data-emoji-components.json';
@@ -80,12 +81,14 @@ export function searchEmojis(query: string, groups: EmojiGroup[]): EmojiGroup[] 
     if (!query.trim()) return groups;
     const q = query.toLowerCase().trim();
     const terms = q.split(/\s+/);
+    const glyph = bareEmoji(q);
     return groups
         .map((group) => ({
             ...group,
             emojis: group.emojis.filter((e) => {
-                const haystack = `${e.name} ${e.keywords.join(' ')}`.toLowerCase();
-                return terms.every((term) => haystack.includes(term));
+                if (/\p{Extended_Pictographic}/u.test(q)) return bareEmoji(e.emoji) === glyph;
+                const words = `${e.name} ${e.keywords.join(' ')}`.toLowerCase().split(/[\s_:-]+/);
+                return terms.every((term) => words.some((word) => word.startsWith(term)));
             }),
         }))
         .filter((g) => g.emojis.length > 0);
@@ -103,8 +106,8 @@ export const SKIN_TONES = [
     { id: 'dark', label: 'Dark', tone: components.dark_skin_tone },
 ] as const;
 export type SkinToneId = (typeof SKIN_TONES)[number]['id'];
+const bareEmoji = (emoji: string) => emoji.replace(/\uFE0F|\p{Emoji_Modifier}/gu, '');
+
 export function applySkinTone(emoji: string, toneId: SkinToneId): string {
-    if (toneId === 'default') return emoji;
-    const tone = SKIN_TONES.find((t) => t.id === toneId);
-    return tone ? emoji + tone.tone : emoji;
+    return withTone(emoji, SKIN_TONES.find((t) => t.id === toneId)?.tone ?? '');
 }
