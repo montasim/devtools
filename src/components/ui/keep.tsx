@@ -250,7 +250,7 @@ function KeepNavItem({
             onClick={onSelect}
             aria-current={current ? 'page' : undefined}
             className={cn(
-                'mx-1.5 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-1.5 text-left text-ellipsis whitespace-nowrap',
+                'mx-3 flex min-h-8 flex-none items-center gap-2 overflow-hidden rounded-lg px-2.5 text-left text-ellipsis whitespace-nowrap',
                 onSelect &&
                     'cursor-pointer outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-primary-soft',
                 current && 'bg-primary-soft font-semibold text-primary-text',
