@@ -1,4 +1,4 @@
-import { characterCount, sentencesOf } from '@/lib/text-counts';
+import { characterCount, sentencesOf, wordsOf as textWords } from '@/lib/text-counts';
 import { ART_STYLES } from '@/lib/text-styles/art-styles';
 import { autoDecodeFancy } from '@/lib/text-styles/fancy-decode';
 import { categorize } from '@/lib/text-styles/fancy-info';
@@ -12,7 +12,7 @@ export const countOf = plural;
 
 export function textStats(lines: string[]) {
     const text = lines.join('\n');
-    const words = text.match(/\S+/g) ?? [];
+    const words = textWords(text);
     const unique = new Set(
         words.map((word) => {
             const bare = word
@@ -53,7 +53,7 @@ const ALPHA = new Intl.Collator('en', { sensitivity: 'base' });
 export function sortLines(lines: string[], order: string, descending: boolean) {
     const sorted = [...lines].sort((a, b) =>
         order === 'length'
-            ? a.length - b.length || NATURAL.compare(a, b)
+            ? characterCount(a) - characterCount(b) || NATURAL.compare(a, b)
             : order === 'alphabetical'
               ? ALPHA.compare(a, b)
               : NATURAL.compare(a, b),
@@ -96,17 +96,39 @@ function titleCase(line: string) {
         if (ADDRESS.test(word)) return word;
         if (!shouting && /\p{Lu}/u.test(word.slice(1))) return word;
         const lower = word.toLowerCase();
-        return at > 0 && at !== last && SMALL.has(lower) ? lower : upperFirst(lower);
+        const opens = at === 0 || /[:?!]\s*$/.test(line.slice(0, at));
+        return !opens && at !== last && SMALL.has(lower) ? lower : upperFirst(lower);
     });
+}
+
+const ABBREVIATION = /(?:^|[\s(])(?:(?:\p{L}\.)+\p{L}?|etc|vs|cf|approx|incl|ca)\.$/iu;
+
+function sentenceCase(line: string) {
+    const shouting = !/\p{Ll}/u.test(line);
+    return line
+        .replace(TITLE_WORD, (word: string) =>
+            ADDRESS.test(word) ||
+            /^I(?:['’]\p{L}+)?$/u.test(word) ||
+            (!shouting && /\p{Lu}/u.test(word.slice(1)))
+                ? word
+                : word.toLowerCase(),
+        )
+        .replace(
+            /(^\s*|[.!?]\s+)(\p{L})/gu,
+            (match: string, lead: string, letter: string, at: number, whole: string) =>
+                at > 0 && ABBREVIATION.test(whole.slice(0, at + 1))
+                    ? match
+                    : lead + letter.toUpperCase(),
+        );
 }
 
 const wordsOf = (line: string) =>
     line
-        .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2')
         .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1 $2')
+        .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean)
         .map((word) => word.toLowerCase());
@@ -173,12 +195,7 @@ export function changeCase(line: string, kind: string) {
         case 'title':
             return titleCase(line);
         case 'sentence':
-            return line
-                .toLowerCase()
-                .replace(
-                    /(^\s*|[.!?]\s+)(\p{L})/gu,
-                    (_, lead: string, letter: string) => lead + letter.toUpperCase(),
-                );
+            return sentenceCase(line);
         case 'camel':
             return words.map((word, at) => (at ? upperFirst(word) : word)).join('');
         case 'pascal':
@@ -328,11 +345,20 @@ const unflip = (line: string) =>
         .map((char) => UNFLIP.get(char) ?? char)
         .join('');
 
-export const plainText = (text: string) =>
-    text
+export const plainText = (text: string) => {
+    const seen = new Map<string, string>();
+    const word = (part: string) => {
+        const known = seen.get(part);
+        if (known !== undefined) return known;
+        const plain = plainWord(part);
+        seen.set(part, plain);
+        return plain;
+    };
+    return text
         .split('\n')
-        .map((line) => (upsideDownLine(line) ? unflip(line) : line.replace(/\S+/g, plainWord)))
+        .map((line) => (upsideDownLine(line) ? unflip(line) : line.replace(/\S+/g, word)))
         .join('\n');
+};
 
 export type FoundStyle = { name: string; words: string[]; sure?: number };
 
@@ -663,4 +689,12 @@ console.assert(
             'Showing the first 40 lines · Copy takes all 100' &&
         clipForPreview('y'.repeat(5000)).text.length === 4000,
     'large inputs preview their start',
+);
+
+console.assert(
+    changeCase('e.g. this works. NASA and iPhone, i think I can.', 'sentence') ===
+        'E.g. this works. NASA and iPhone, i think I can.' &&
+        changeCase("NASA's new iPhone app", 'snake') === 'nasas_new_i_phone_app' &&
+        changeCase('the plan: the end', 'title') === 'The Plan: The End',
+    'sentence case, apostrophes after humps, title after colon',
 );

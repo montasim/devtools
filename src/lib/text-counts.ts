@@ -8,7 +8,8 @@ export type TextCounts = {
 
 const ENDING = /[.!?।॥]+(?=["'”’)\]]*(?:\s|$))|[。！？]+/;
 
-const BREAK = /[.!?।॥]+["'”’)\]]*(?:\s+|$)|[。！？]+|\n[\s\u200b]*\n/gu;
+const BREAK =
+    /[.!?।॥]+["'”’)\]]*(?:\s+|$)|[。！？]+|\n[\s\u200b]*\n|\n(?=[ \t]*(?:\d{1,3}[.)]|[-*•])[ \t])/gu;
 const TITLES = new Set([
     'mr',
     'mrs',
@@ -30,9 +31,11 @@ const SHORT = new Set(
 );
 
 function continues(before: string, mark: string, after: string) {
-    if (mark.trim() !== '.' || !after) return false;
-    const word = before.match(/[\p{L}.]+$/u)?.[0] ?? '';
     const next = after.trimStart().charAt(0);
+    if (/[!?]["'”’)\]]+$/.test(mark.trim()) && /\p{Ll}/u.test(next)) return true;
+    if (mark.trim() !== '.' || !after) return false;
+    if (/(?:^|\n)[ \t]*\d{1,3}$/.test(before)) return true;
+    const word = before.match(/[\p{L}.]+$/u)?.[0] ?? '';
     const lower = word.toLowerCase();
     if (TITLES.has(lower) || /^\p{Lu}$/u.test(word)) return true;
     if (SHORT.has(lower) || /\p{L}\.\p{L}/u.test(word)) return !/\p{Lu}/u.test(next);
@@ -57,6 +60,9 @@ export function sentencesOf(text: string) {
 
 const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
+export const wordsOf = (text: string) =>
+    (text.normalize('NFC').match(/\S+/g) ?? []).filter((word) => /[\p{L}\p{N}]/u.test(word));
+
 export const characterCount = (text: string) =>
     /[^\t-\u02FF]/.test(text) ? [...graphemes.segment(text)].length : text.length;
 
@@ -64,7 +70,7 @@ export function textCounts(text: string): TextCounts {
     const trimmed = text.trim();
     return {
         characters: characterCount(text),
-        words: trimmed ? trimmed.split(/\s+/).length : 0,
+        words: wordsOf(trimmed).length,
         lines: text ? text.split(/\r\n|\r|\n/).length : 0,
         sentences: ENDING.test(text) ? sentencesOf(text).length : 0,
         bytes: new TextEncoder().encode(text).length,

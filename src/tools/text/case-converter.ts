@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { allCases, CASE_NAMES, changeCase, countOf } from '@/lib/text-tools';
 import { defineTool, idleContext, ToolError } from '@/tools/define';
 
+const linesOf = (text: string) => text.replace(/\r?\n$/, '').split(/\r?\n/);
+
 const CASES = [
     'all',
     'upper',
@@ -37,18 +39,27 @@ export const caseConverter = defineTool({
     run: (text, options) => {
         if (!text.trim())
             throw new ToolError('Nothing to convert', 'The input is empty. Paste or type text.');
-        const lines = text.split(/\r?\n/);
+        const end = text.includes('\r\n') ? '\r\n' : '\n';
+        const last = /\r?\n$/.test(text) ? end : '';
+        const lines = linesOf(text);
         if (options.case === 'all')
-            return allCases(lines)
-                .map((found) => `${found.name}\n${found.text}`)
-                .join('\n\n');
-        return lines.map((line) => changeCase(line, options.case)).join('\n');
+            return (
+                allCases(lines)
+                    .map((found) => `${found.name}${end}${found.text.split('\n').join(end)}`)
+                    .join(end + end) + last
+            );
+        return lines.map((line) => changeCase(line, options.case) || line).join(end) + last;
     },
-    summary: (result, options, input) => [
-        options.case === 'all'
-            ? `${countOf(input.split(/\r?\n/).length, 'line')} in ${countOf(allCases([]).length, 'case')}`
-            : `${countOf(result.split('\n').length, 'line')} changed to ${CASE_NAMES[options.case] ?? options.case}`,
-    ],
+    summary: (result, options, input) => {
+        const before = linesOf(input);
+        if (options.case === 'all')
+            return [`${countOf(before.length, 'line')} in ${countOf(allCases([]).length, 'case')}`];
+        const after = linesOf(result);
+        const changed = before.filter((line, at) => line !== after[at]).length;
+        return [
+            `${countOf(changed, 'line')} changed to ${CASE_NAMES[options.case] ?? options.case}`,
+        ];
+    },
     downloads: ['Text'],
     emailText: (result) => result,
     effects: 'none',

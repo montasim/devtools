@@ -12,7 +12,8 @@ const caseTool = (id: string, kind: string, description: string, input: string, 
         description,
         api: ['text', id === 'slug-generator' ? 'slug' : id],
         lines: (lines) => lines.map((line) => changeCase(line, kind)),
-        summary: (result) => `${countOf(result.length, 'line')} converted`,
+        none: ['No words to convert', 'The text has no letters or digits. Type words to convert.'],
+        summary: (result) => `${countOf(result.filter(Boolean).length, 'line')} converted`,
         examples: [{ input, result }],
     });
 
@@ -95,6 +96,10 @@ export const slugGenerator = lineTool({
             .describe('Leave out small words such as a, the and of'),
     }),
     lines: (lines, options) => lines.map((line) => slugify(line, options)),
+    none: [
+        'No slug left',
+        'The text has no letters or digits, or only small words. Type words, or turn off Drop small words.',
+    ],
     summary: (result) => `${countOf(result.filter(Boolean).length, 'slug')} made`,
     examples: [
         {
@@ -136,7 +141,7 @@ export const titleCase = caseTool(
 export const sentenceCase = caseTool(
     'sentence-case',
     'sentence',
-    'Capitalise the first letter of each sentence and lower-case the rest.',
+    'Capitalise the first letter of each sentence and lower-case the rest, keeping acronyms and names such as NASA and iPhone.',
     SENTENCES,
-    'The quick brown fox. It jumps over the lazy dog!\nA new release is out today.',
+    'The QUICK brown fox. It jumps over the lazy dog!\nA NEW release is out today.',
 );

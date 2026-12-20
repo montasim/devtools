@@ -105,11 +105,17 @@ export const markdownFormatter = defineTool({
         return formatMarkdown(text);
     },
     summary: (formatted, _, text) => {
-        const before = text.trimEnd().split('\n');
-        const after = formatted.trimEnd().split('\n');
-        const changed =
-            after.filter((line) => !before.includes(line)).length +
-            before.filter((line) => !after.includes(line)).length;
+        const counts = new Map<string, number>();
+        for (const line of text.replace(/\r\n?/g, '\n').trimEnd().split('\n'))
+            counts.set(line, (counts.get(line) ?? 0) + 1);
+        let added = 0;
+        for (const line of formatted.trimEnd().split('\n')) {
+            const left = counts.get(line) ?? 0;
+            if (left) counts.set(line, left - 1);
+            else added++;
+        }
+        const removed = [...counts.values()].reduce((sum, left) => sum + left, 0);
+        const changed = Math.max(added, removed);
         return [changed ? `${countOf(changed, 'line')} changed` : 'Already tidy'];
     },
     downloads: ['Markdown'],

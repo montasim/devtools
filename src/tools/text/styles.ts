@@ -17,10 +17,17 @@ import { lineTool } from '@/tools/text/line-tool';
 
 const GROWTH = { fancy: 1.2, leet: 2, art: 25 };
 
-function sized(lines: string[], kind: keyof typeof GROWTH, group: string) {
+function sized(
+    lines: string[],
+    kind: keyof typeof GROWTH,
+    group: string,
+    measure?: (sample: string) => number,
+) {
     const text = lines.join('\n');
     const count = styleCount(kind, group);
-    const size = text.length * count * GROWTH[kind];
+    const sample = text.slice(0, 400);
+    const growth = measure && sample ? measure(sample) / sample.length : count * GROWTH[kind];
+    const size = text.length * growth;
     if (size > STYLE_OUTPUT_LIMIT)
         throw new ToolError(
             'Too much to write at once',
@@ -56,7 +63,15 @@ export const fancyTextGenerator = lineTool({
             .describe('Which family of styles to show'),
     }),
     lines: (lines, options) => {
-        const styles = fancyStyles(sized(lines, 'fancy', options.group), options.group);
+        const styles = fancyStyles(
+            sized(lines, 'fancy', options.group, (sample) =>
+                fancyStyles(sample, options.group).reduce(
+                    (sum, style) => sum + style.text.length * 2 + style.name.length,
+                    0,
+                ),
+            ),
+            options.group,
+        );
         if (lines.length > 1) return blocks(styles);
         const width = Math.max(...styles.map((style) => [...style.text].length)) + 3;
         return styles.map(
@@ -77,17 +92,16 @@ export const fancyTextGenerator = lineTool({
 
 export const fancyTextToPlainText = lineTool({
     id: 'fancy-text-to-plain-text',
+    workerFrom: 20_000,
     api: ['fancy-text', 'decode'],
     description:
         'Turn Unicode letter styles (bold, script, circled, small caps…) back into plain letters.',
     lines: (lines) => lines.map(plainText),
     summary: (result, _, input) => {
-        const changed = input.reduce(
-            (sum, line, at) =>
-                sum +
-                [...line].filter((char, index) => char !== [...(result[at] ?? '')][index]).length,
-            0,
-        );
+        const changed = input.reduce((sum, line, at) => {
+            const after = [...(result[at] ?? '')];
+            return sum + [...line].filter((char, index) => char !== after[index]).length;
+        }, 0);
         return `${countOf(changed, 'character')} converted`;
     },
     examples: [{ input: '𝐇𝐞𝐥𝐥𝐨 𝓦𝓸𝓻𝓵𝓭\nⓈⓘⓖⓝ ᴜᴘ', result: 'Hello World\nSign up' }],
@@ -106,7 +120,15 @@ export const leetText = lineTool({
             .describe('Which family of levels to show'),
     }),
     lines: (lines, options) => {
-        const levels = leetLevels(sized(lines, 'leet', options.group), options.group);
+        const levels = leetLevels(
+            sized(lines, 'leet', options.group, (sample) =>
+                leetLevels(sample, options.group).reduce(
+                    (sum, level) => sum + level.text.length * 2 + level.name.length,
+                    0,
+                ),
+            ),
+            options.group,
+        );
         if (lines.length > 1) return blocks(levels);
         const width = Math.max(...levels.map((level) => level.text.length)) + 3;
         return levels.map((level) => `${level.text.padEnd(width)}${level.name}`);

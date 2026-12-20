@@ -148,7 +148,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
     },
     'sentence-case': {
         input: SENTENCES,
-        result: ['The quick brown fox. It jumps over the lazy dog!', 'A new release is out today.'],
+        result: ['The QUICK brown fox. It jumps over the lazy dog!', 'A NEW release is out today.'],
         resultTitle: 'Result',
         summary: '3 sentences',
     },

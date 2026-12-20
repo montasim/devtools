@@ -1,5 +1,5 @@
 import { STOP_WORDS } from '@/lib/meaning';
-import { sentencesOf } from '@/lib/text-counts';
+import { sentencesOf, wordsOf } from '@/lib/text-counts';
 import { textStats, timeFor } from '@/lib/text-tools';
 
 const WIDTH = 22;
@@ -33,14 +33,13 @@ const ease = (score: number) =>
 
 export function textAnalysis(lines: string[], readingSpeed: number, speakingSpeed: number) {
     const stats = textStats(lines);
-    const wordsIn = (part: string) =>
-        part
-            .replace(/https?:\/\/\S+|www\.\S+|\S+@\S+/g, ' ')
-            .match(/\p{L}(?:\.\p{L})+\.?|[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) ?? [];
     const text = lines.join('\n');
-    const words = wordsIn(text);
+    const words = wordsOf(text)
+        .filter((word) => !/^(?:https?:\/\/|www\.)|@/.test(word))
+        .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.]+$/gu, ''))
+        .map((word) => (/\p{L}\.\p{L}/u.test(word) ? word : word.replace(/\.+$/, '')));
     const sentences = sentencesOf(text)
-        .map((part) => wordsIn(part).length)
+        .map((part) => wordsOf(part).length)
         .filter(Boolean);
     const longest = words.reduce((a, b) => ([...b].length > [...a].length ? b : a), '');
     const letters = words.reduce((sum, word) => sum + [...word].length, 0);
@@ -56,7 +55,8 @@ export function textAnalysis(lines: string[], readingSpeed: number, speakingSpee
         .filter(([, count]) => count > 1)
         .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
         .slice(0, 5);
-    const perSentence = words.length / Math.max(1, sentences.length);
+    const perSentence =
+        sentences.reduce((sum, count) => sum + count, 0) / Math.max(1, sentences.length);
     const out = [
         'Counts',
         row('Words', stats.words),
@@ -137,7 +137,7 @@ console.assert(
 );
 console.assert(
     textAnalysis(['Write to a@b.org. Then wait.'], 200, 130).some((line) =>
-        line.endsWith('longest 2'),
+        line.endsWith('longest 3'),
     ),
     'an address ending a sentence keeps the sentences apart',
 );

@@ -2,6 +2,7 @@ import { Marked, type Token, type Tokens } from 'marked';
 import TurndownService from 'turndown';
 
 import { layoutCss, type PageLayout } from '@/lib/page-layout';
+import { wordsOf } from '@/lib/text-counts';
 
 const page = new Marked({ gfm: true, breaks: true });
 const plain = new Marked({ gfm: true });
@@ -43,7 +44,12 @@ export function markdownLinks(text: string) {
 }
 
 export function markdownStats(text: string): MarkdownStats {
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const words = wordsOf(
+        plain
+            .parse(text, { async: false })
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&(?:amp|lt|gt|quot|#39);/g, 'x'),
+    ).length;
     return {
         words,
         chars: text.length,
@@ -199,63 +205,133 @@ const unescapeWords = (markdown: string) => markdown.replace(/(\w)\\_(?=\w)/g, '
 
 export const htmlToMarkdown = (html: string) => unescapeWords(turndown.turndown(html)).trim();
 
-function tidySource(text: string) {
-    let fence = false;
-    let code = false;
-    let previous = '';
-    let lastText = '';
-    return text
+const rendered = (markdown: string) =>
+    plain
+        .parse(markdown, { async: false })
+        .split(/(<pre>[\s\S]*?<\/pre>)/)
+        .map((part) => (part.startsWith('<pre>') ? part : part.replace(/\s+/g, ' ')))
+        .join('')
+        .trim();
+
+const fenceFor = (code: string) =>
+    '`'.repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((run) => run[0].length + 1)));
+
+const inline = (tokens: Token[] = []): string =>
+    tokens
+        .map((token) =>
+            token.type === 'strong'
+                ? `**${inline((token as Tokens.Strong).tokens)}**`
+                : token.type === 'em'
+                  ? `*${inline((token as Tokens.Em).tokens)}*`
+                  : token.raw,
+        )
+        .join('');
+
+const tidyLines = (text: string) =>
+    text
         .split('\n')
-        .map((line) => {
-            if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-            const indented = /^(?: {4}|\t)/.test(line);
-            code =
-                indented &&
-                (code ||
-                    (!previous.trim() &&
-                        !/^\s*(?:[-*+]|\d+[.)])\s/.test(lastText) &&
-                        !/^\s/.test(lastText)));
-            let tidy = line;
-            if (!fence && !code) {
-                if (!previous.trim()) tidy = tidy.replace(/^(#{1,6})(?=\p{Lu})/u, '$1 ');
-                if (!/^\s*([*_-])(?:\s*\1){2,}\s*$/.test(tidy))
-                    tidy = tidy.replace(/^(\s*)[*+](?= )/, '$1-');
-            }
-            previous = line;
-            if (line.trim()) lastText = line;
-            return tidy;
-        })
+        .map((line) => (/ {2,}$/.test(line) ? line.replace(/ {2,}$/, '  ') : line.trimEnd()))
         .join('\n');
+
+const indent = (text: string, by: string, first: string) =>
+    text
+        .split('\n')
+        .map((line, at) => (at ? (line ? by + line : '') : first + line))
+        .join('\n');
+
+const cellText = (text: string) => text.trim().replace(/(?<!\\)\|/g, '\\|');
+
+function formatTable(table: Tokens.Table) {
+    const rows = [table.header, ...table.rows].map((row) => row.map((cell) => cellText(cell.text)));
+    const widths = table.align.map((_, at) =>
+        Math.max(3, ...rows.map((row) => [...(row[at] ?? '')].length)),
+    );
+    const line = (cells: string[]) =>
+        `| ${cells.map((cell, at) => cell + ' '.repeat((widths[at] ?? 3) - [...cell].length)).join(' | ')} |`;
+    const rule = table.align.map((align, at) => {
+        const dashes = '-'.repeat((widths[at] ?? 3) - (align === 'center' ? 2 : align ? 1 : 0));
+        return align === 'center'
+            ? `:${dashes}:`
+            : align === 'left'
+              ? `:${dashes}`
+              : align === 'right'
+                ? `${dashes}:`
+                : dashes;
+    });
+    return [line(rows[0] ?? []), `| ${rule.join(' | ')} |`, ...rows.slice(1).map(line)].join('\n');
 }
 
-let keeping = false;
-const RAW_HTML = new Set([
-    'DIV',
-    'DETAILS',
-    'SUMMARY',
-    'KBD',
-    'SUP',
-    'SUB',
-    'U',
-    'MARK',
-    'ABBR',
-    'CENTER',
-]);
-turndown.addRule('rawHtml', {
-    filter: (node) => keeping && RAW_HTML.has(node.nodeName),
-    replacement: (_, node) =>
-        /^(?:DIV|DETAILS|CENTER)$/.test(node.nodeName)
-            ? `\n\n${(node as Element).outerHTML}\n\n`
-            : (node as Element).outerHTML,
-});
+function formatList(list: Tokens.List, bullet: string) {
+    const delimiter = /^\s*\d+([.)])/.exec(list.raw)?.[1] ?? '.';
+    const start = typeof list.start === 'number' ? list.start : 1;
+    return list.items
+        .map((item, at) => {
+            const marker = list.ordered ? `${start + at}${delimiter}` : bullet;
+            const body = item.text ? formatBlocks(item.text) : '';
+            return indent(body, ' '.repeat(marker.length + 1), body ? `${marker} ` : marker);
+        })
+        .join(list.loose ? '\n\n' : '\n');
+}
+
+function formatBlock(token: Token, bullet: string): string {
+    switch (token.type) {
+        case 'heading': {
+            const heading = token as Tokens.Heading;
+            const text = inline(heading.tokens)
+                .replace(/\s*\n\s*/g, ' ')
+                .trim();
+            return `${'#'.repeat(heading.depth)} ${text.replace(/(\s)(#+)$/, '$1\\$2')}`.trimEnd();
+        }
+        case 'hr':
+            return '---';
+        case 'code': {
+            const code = token as Tokens.Code;
+            const fence = fenceFor(code.text);
+            return `${fence}${code.lang ?? ''}\n${code.text ? `${code.text}\n` : ''}${fence}`;
+        }
+        case 'paragraph':
+            return tidyLines(inline((token as Tokens.Paragraph).tokens));
+        case 'blockquote': {
+            const inner = formatBlocks((token as Tokens.Blockquote).text);
+            return inner
+                .split('\n')
+                .map((line) => (line ? `> ${line}` : '>'))
+                .join('\n');
+        }
+        case 'list':
+            return formatList(token as Tokens.List, bullet);
+        case 'table':
+            return formatTable(token as Tokens.Table);
+        default:
+            return token.raw.replace(/\n+$/, '');
+    }
+}
+
+function formatBlocks(text: string) {
+    const blocks: string[] = [];
+    let lastBullet = '';
+    for (const token of plain.lexer(text)) {
+        if (token.type === 'space') continue;
+        const bullet =
+            token.type === 'list' && !(token as Tokens.List).ordered && lastBullet === '-'
+                ? '*'
+                : '-';
+        const kept = token.raw.replace(/^\n+|\n+$/g, '');
+        const formatted = formatBlock(token, bullet);
+        const safe = rendered(formatted) === rendered(kept) ? formatted : kept;
+        blocks.push(safe);
+        lastBullet =
+            token.type === 'list' && !(token as Tokens.List).ordered
+                ? (/^\s*([-*+])/.exec(safe)?.[1] ?? '')
+                : '';
+    }
+    return blocks.join('\n\n');
+}
 
 export function formatMarkdown(text: string) {
-    keeping = true;
-    try {
-        return `${htmlToMarkdown(page.parse(tidySource(text), { async: false }))}\n`;
-    } finally {
-        keeping = false;
-    }
+    const source = text.replace(/\r\n?/g, '\n');
+    const formatted = `${formatBlocks(source)}\n`;
+    return rendered(formatted) === rendered(source) ? formatted : `${source.trimEnd()}\n`;
 }
 
 const inlineText = (tokens: Token[] = []): string =>
@@ -353,9 +429,9 @@ console.assert(
     'toc stops at the deepest level and numbers each level',
 );
 console.assert(
-    formatMarkdown('#Notes\n#tag\n\n* a\n+ b\n\n- [x] done') ===
-        '# Notes\n\n#tag\n\n- a\n- b\n- [x] done\n',
-    'formatter fixes headings, bullets and task boxes',
+    formatMarkdown('Notes\n=====\n#tag\n\n* a\n+ b\n\n- [x] done\n\n__b__ _i_') ===
+        '# Notes\n\n#tag\n\n- a\n\n* b\n\n- [x] done\n\n**b** *i*\n',
+    'formatter writes one style and never joins or splits lists',
 );
 console.assert(
     markdownToc('# A\n# A\n# A-1') === '- [A](#a)\n- [A](#a-1)\n- [A-1](#a-1-1)' &&
@@ -366,9 +442,11 @@ console.assert(
     formatMarkdown('a\n\n---\n\nb') === 'a\n\n---\n\nb\n' &&
         formatMarkdown('* * *') === '---\n' &&
         formatMarkdown('| a | b |\n|:-:|--:|\n| 1 | 2 |') ===
-            '| a | b |\n| :---: | ---: |\n| 1 | 2 |\n' &&
-        formatMarkdown('x\n#Not heading') === 'x  \n#Not heading\n' &&
-        formatMarkdown('<div>\n*html*\n</div>') === '<div>*html*</div>\n' &&
+            '| a   | b   |\n| :-: | --: |\n| 1   | 2   |\n' &&
+        formatMarkdown('x\n#Not heading') === 'x\n#Not heading\n' &&
+        formatMarkdown('<div>\n*html*\n</div>\n\n<!-- note -->') ===
+            '<div>\n*html*\n</div>\n\n<!-- note -->\n' &&
+        formatMarkdown('1) a\n2) b\n\n1. x\n1. y') === '1) a\n2) b\n\n1. x\n2. y\n' &&
         formatMarkdown('    code\n    * not a list') === '```\ncode\n* not a list\n```\n',
     'formatting keeps rules, table alignment, raw HTML and what is not a heading',
 );

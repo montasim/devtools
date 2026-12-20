@@ -33,7 +33,7 @@ export const textCleaner = lineTool({
     lines: (lines, options) => cleanLines(lines, options.steps),
     none: ['Nothing left', 'The steps you chose removed every line.'],
     summary: (result, options, input) =>
-        `${countOf(input.length, 'line')} → ${result.length} · ${options.steps.length > 2 ? countOf(options.steps.length, 'step') : options.steps.map((step) => CLEAN_STEPS[step].replace(/^\p{Lu}(?=\p{Ll})/u, (first) => first.toLowerCase())).join(', ') || 'no steps'}`,
+        `${countOf(input.length, 'line')} → ${result.length.toLocaleString('en')} · ${options.steps.length > 2 ? countOf(options.steps.length, 'step') : options.steps.map((step) => CLEAN_STEPS[step].replace(/^\p{Lu}(?=\p{Ll})/u, (first) => first.toLowerCase())).join(', ') || 'no steps'}`,
     examples: [
         {
             input: '  1. banana  \n\n2. apple\n3.   banana',
@@ -158,7 +158,7 @@ export const removeExtraSpaces = lineTool({
     examples: [{ input: 'too    many   spaces\nhere  too', result: 'too many spaces\nhere too' }],
 });
 
-const NUMBERED = /^\s*(?:\d+[.):|](?=\s)(?<!\d{4}:)|\[\d+\]|\(\d+\)|\d+\t)[ \t]?(?=\S)/;
+const NUMBERED = /^\s*(?:\d+[.):|](?=\s)(?<!\d{4}:)[ \t]?|\[\d+\][ \t]?|\(\d+\)[ \t]?|\d+\t)(?=.)/;
 
 export const lineNumbers = lineTool({
     id: 'line-numbers',
@@ -212,6 +212,10 @@ export const stripHtmlTags = lineTool({
     api: ['text', 'strip-tags'],
     description: 'Remove HTML tags and keep the text inside them.',
     lines: stripTagLines,
+    none: [
+        'No text left',
+        'The input only has tags, such as images or empty elements, with no text in them.',
+    ],
     summary: (_, __, input) =>
         `${countOf(input.join('\n').match(TAG)?.length ?? 0, 'tag')} removed`,
     examples: [

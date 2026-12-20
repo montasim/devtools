@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { markdownLinks } from '@/lib/markdown';
 import { extract, repeatedWords, type EXTRACTORS } from '@/lib/text-lines';
 import { countOf, repeatedPhrases } from '@/lib/text-tools';
+import { ToolError } from '@/tools/define';
 import { lineTool } from '@/tools/text/line-tool';
 
 const NOTE =
@@ -134,7 +135,13 @@ export const duplicateWordFinder = lineTool({
             .describe('Only list words with at least this many letters'),
     }),
     lines: (lines, options) => {
-        const words = repeatedWords(lines.join('\n'), options.ignoreCommon, options.shortest);
+        const text = lines.join('\n');
+        const words = repeatedWords(text, options.ignoreCommon, options.shortest);
+        if (!words.length && repeatedWords(text).length)
+            throw new ToolError(
+                'No repeated words left',
+                'Only common or short words repeat. Turn off Leave out common words or lower the shortest length to see them.',
+            );
         const width = Math.max(0, ...words.map((entry) => entry.word.length)) + 3;
         return words.map(
             (entry) =>

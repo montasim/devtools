@@ -1,4 +1,5 @@
 import { STOP_WORDS } from '@/lib/meaning';
+import { characterCount } from '@/lib/text-counts';
 
 export const CLEAN_STEPS = {
     'trim-lines': 'Trim each line',
@@ -43,7 +44,47 @@ const NATURAL = new Intl.Collator('en', { numeric: true });
 export const TAG =
     /<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<\/?[a-z][^\s/>]*(?:[^>"']|"[^"]*"|'[^']*')*>|<![a-z][^>]*>/gi;
 
-export const stripTags = (text: string) => text.replace(TAG, '');
+const ENTITIES: Record<string, string> = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: '\u00a0',
+    copy: '©',
+    reg: '®',
+    trade: '™',
+    hellip: '…',
+    mdash: '—',
+    ndash: '–',
+    lsquo: '‘',
+    rsquo: '’',
+    ldquo: '“',
+    rdquo: '”',
+    euro: '€',
+    pound: '£',
+    middot: '·',
+};
+
+const decodeEntities = (text: string) =>
+    text.replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi, (whole, decimal, hex, name: string) => {
+        const code = decimal ? Number(decimal) : hex ? parseInt(hex, 16) : undefined;
+        if (code !== undefined)
+            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+        return ENTITIES[name.toLowerCase()] ?? whole;
+    });
+
+const BLOCK_BREAK =
+    /<br\s*\/?>|<\/(?:p|div|li|h[1-6]|tr|section|article|header|footer|blockquote|pre|ul|ol|table|dt|dd)\s*>/gi;
+
+export const stripTags = (text: string) =>
+    decodeEntities(
+        text
+            .replace(BLOCK_BREAK, (tag) => `${tag}\uE000`)
+            .replace(TAG, '')
+            .replace(/\uE000+(?=[ \t]*(?:\n|$))/g, '')
+            .replace(/\uE000+/g, '\n'),
+    );
 
 export const stripTagLines = (lines: string[]) => stripTags(lines.join('\n')).split('\n');
 
@@ -72,7 +113,9 @@ export function cleanLines(lines: string[], steps: readonly CleanStep[]) {
     if (on.has('sort')) result = [...result].sort(NATURAL.compare);
     if (on.has('sort-desc')) result = [...result].sort(NATURAL.compare).reverse();
     if (on.has('sort-length'))
-        result = [...result].sort((a, b) => a.length - b.length || NATURAL.compare(a, b));
+        result = [...result].sort(
+            (a, b) => characterCount(a) - characterCount(b) || NATURAL.compare(a, b),
+        );
     if (on.has('reverse')) result = [...result].reverse();
     return result;
 }
@@ -119,7 +162,7 @@ export const EXTRACTORS = {
     },
     numbers: {
         pattern:
-            /(?:(?<![\p{L}\p{N}])[+-])?(?<![\p{L}\p{N}.,])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?(?:e[+-]?\d+(?!\p{L}))?|(?<![\p{L}\p{N}.])[+-]?\.\d+/giu,
+            /(?<![\p{L}\p{N}.])\d+(?:\.\d+){2,}(?![.\d])|(?:(?<![\p{L}\p{N}])[+-])?(?<![\p{L}\p{N}.])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?(?:e[+-]?\d+(?!\p{L}))?|(?<![\p{L}\p{N}.])[+-]?\.\d+/giu,
         tidy: (match: string) => match,
     },
     phones: {
@@ -174,7 +217,11 @@ export function whitespaceCounts(lines: string[]) {
 }
 
 export function repeatedWords(text: string, ignoreCommon = false, shortest = 1) {
-    const words = text.replace(/<[^>]*>/g, ' ').match(/[\p{L}\p{M}\p{N}'’-]+/gu) ?? [];
+    const words =
+        text
+            .normalize('NFC')
+            .replace(/<[^>]*>/g, ' ')
+            .match(/[\p{L}\p{M}\p{N}'’-]+/gu) ?? [];
     const found = new Map<string, { word: string; uses: number; next: number; first: number }>();
     words.forEach((word, index) => {
         const key = word.toLowerCase();

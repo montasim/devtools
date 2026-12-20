@@ -85,7 +85,7 @@ export const findAndReplaceTool = defineTool<typeof options, string, string>({
     output: 'text',
     options,
     run: (text, settings) => {
-        if (!text.trim())
+        if (!text)
             throw new ToolError('Nothing to change', 'The input is empty. Paste or type text.');
         return findAndReplace(text, settings).text;
     },
