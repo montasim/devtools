@@ -423,3 +423,40 @@ export async function downloadShownResult(name: string, label: string) {
     downloadText(PICTURES.has(extension) ? fileNameFor(name, 'txt') : file, `${text}\n`);
     return true;
 }
+
+export async function downloadTextAs(
+    name: string,
+    label: string,
+    text: string,
+    picture?: HTMLElement | null,
+) {
+    const extension = extensionFor(label);
+    const file = fileNameFor(name, extension);
+    if (!text) return false;
+    if (extension === 'pdf') {
+        if (supportsPlainPdf(text)) {
+            downloadBlob(file, new Blob([plainTextPdf(text)], { type: 'application/pdf' }));
+            return true;
+        }
+        const page = picture ? await jpegPage(picture) : null;
+        if (!page) return false;
+        downloadBlob(file, pdf([page]));
+        return true;
+    }
+    if (extension === 'docx') {
+        downloadBlob(file, docx(text.split('\n')));
+        return true;
+    }
+    if (extension === 'html') {
+        downloadText(file, markdownPage(plainTextHtml(text), { title: name }), 'text/html');
+        return true;
+    }
+    if (PICTURES.has(extension)) {
+        const blob = picture ? await snapshot(picture, 'image/png') : null;
+        if (!blob) return false;
+        downloadBlob(fileNameFor(name, 'png'), blob);
+        return true;
+    }
+    downloadText(file, `${text}\n`);
+    return true;
+}

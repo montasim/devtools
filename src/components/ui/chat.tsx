@@ -14,7 +14,15 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type CSSProperties,
+    type ReactNode,
+    type Ref,
+} from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -118,8 +126,16 @@ const chatTextVariants = cva('min-w-0', {
     defaultVariants: { kind: 'plain' },
 });
 
-function ChatText({ kind, children }: VariantProps<typeof chatTextVariants> & Children) {
-    return <span className={chatTextVariants({ kind })}>{children}</span>;
+function ChatText({
+    kind,
+    ref,
+    children,
+}: VariantProps<typeof chatTextVariants> & { ref?: Ref<HTMLSpanElement> } & Children) {
+    return (
+        <span ref={ref} className={chatTextVariants({ kind })}>
+            {children}
+        </span>
+    );
 }
 
 function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {

@@ -1,5 +1,7 @@
 import {
+    ArrowDown01Icon,
     ArrowRight02Icon,
+    ArrowUp01Icon,
     CheckmarkCircle02Icon,
     Copy01Icon,
     Download04Icon,
@@ -8,15 +10,19 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { SEC_TOOL_PAGES } from '@/components/page-types/sec-tool-setups';
 import { Button } from '@/components/ui/button';
 import { ChatLayout, ChatSetting, ChatShimmer, ChatText } from '@/components/ui/chat';
 import { ChatTook } from '@/components/ui/chat-took';
+import { MenuButton } from '@/components/ui/workspace';
 import { useToolRun } from '@/hooks/use-tool-run';
 import { DOCUMENT_KINDS, documentAction, saveDocument } from '@/lib/document-export';
 import { downloadText } from '@/lib/download';
+import { missingFormats } from '@/lib/download-formats';
 import { fillTool } from '@/lib/fill-tool';
+import { downloadTextAs, fileNameFor } from '@/lib/shown-result';
 import type { AnyTool } from '@/tools';
 import { optionsOf } from '@/tools/define';
 
@@ -45,6 +51,8 @@ export function ChatToolResult({
     const run = useToolRun(tool, text, values);
     const [began] = useState(() => performance.now());
     const [copied, setCopied] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(true);
+    const resultBox = useRef<HTMLSpanElement>(null);
     const ready = run.status === 'ready' ? String(tool.emailText(run.result)) : '';
     const document = DOCUMENT_KINDS[tool.id]?.html ? ready : '';
     const shown = document ? '' : ready;
@@ -54,14 +62,53 @@ export function ChatToolResult({
         else void navigate({ to: '/tools/$toolId', params: { toolId: tool.id } });
     };
     const settings = used.length ? (
-        <ChatLayout kind="actions">
-            {used.map(([key, value]) => (
-                <ChatSetting key={key} words={key} arrow={ArrowRight02Icon}>
-                    <ChatText kind="strong">{shownValue(value)}</ChatText>
-                </ChatSetting>
-            ))}
-        </ChatLayout>
+        <>
+            <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={settingsOpen}
+                onClick={() => setSettingsOpen(!settingsOpen)}
+            >
+                Settings · {used.length}
+                <HugeiconsIcon icon={settingsOpen ? ArrowUp01Icon : ArrowDown01Icon} />
+            </Button>
+            {settingsOpen ? (
+                <ChatLayout kind="actions">
+                    {used.map(([key, value]) => (
+                        <ChatSetting key={key} words={key} arrow={ArrowRight02Icon}>
+                            <ChatText kind="strong">{shownValue(value)}</ChatText>
+                        </ChatSetting>
+                    ))}
+                </ChatLayout>
+            ) : null}
+        </>
     ) : null;
+    const asText = (label: string) => () =>
+        void downloadTextAs(name, label, shown, resultBox.current);
+    const ownDownloads = (tool.downloads.length ? tool.downloads : ['Text']).map((label) => ({
+        label,
+        onSelect: () => {
+            const file =
+                run.status === 'ready'
+                    ? SEC_TOOL_PAGES[tool.id]?.files?.[label]?.(run.result)
+                    : undefined;
+            if (file) return downloadText(file.name, file.text, file.type);
+            if (label === 'JSON' && run.status === 'ready')
+                return downloadText(
+                    fileNameFor(name, 'json'),
+                    `${JSON.stringify(run.result, null, 2)}\n`,
+                    'application/json',
+                );
+            return asText(label)();
+        },
+    }));
+    const downloads = [
+        ...ownDownloads,
+        ...missingFormats(ownDownloads.map((item) => item.label)).map((label) => ({
+            label,
+            onSelect: asText(label),
+        })),
+    ];
     if (run.status === 'work' || run.status === 'empty')
         return <ChatShimmer>Running {name} on this device…</ChatShimmer>;
     if (run.status === 'error')
@@ -99,7 +146,11 @@ export function ChatToolResult({
             {settings}
             {compact ? null : (
                 <>
-                    {shown ? <ChatText kind="result">{shown}</ChatText> : null}
+                    {shown ? (
+                        <ChatText kind="result" ref={resultBox}>
+                            {shown}
+                        </ChatText>
+                    ) : null}
                     <ChatLayout kind="actions">
                         <Button size="sm" onClick={open}>
                             <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -140,14 +191,12 @@ export function ChatToolResult({
                               ))
                             : null}
                         {shown ? (
-                            <Button
-                                size="sm"
-                                variant="primary"
-                                onClick={() => downloadText(`${tool.id}.txt`, shown)}
-                            >
-                                <HugeiconsIcon icon={Download04Icon} />
-                                Download
-                            </Button>
+                            <MenuButton
+                                label="Download"
+                                menuLabel="Download options"
+                                icon={Download04Icon}
+                                items={downloads}
+                            />
                         ) : null}
                     </ChatLayout>
                 </>
