@@ -34,10 +34,10 @@ const connBoxVariants = cva('', {
             'nav-wide':
                 'flex w-[220px] flex-none flex-col gap-px overflow-y-auto border-r border-border bg-background py-2.5',
             'search-bar': 'flex flex-none items-center gap-2 border-b border-border px-5 py-3',
-            'tool-search': 'flex flex-none gap-2 border-b border-border px-4 py-2.5',
-            chips: 'flex flex-none gap-2 overflow-x-auto border-b border-border px-3.5 py-2 [mask-image:linear-gradient(90deg,#000_85%,transparent)] [scrollbar-width:none]',
+            'tool-search': 'flex flex-none gap-2 border-b border-border px-5 py-2.5',
+            chips: 'flex flex-none gap-2 overflow-x-auto border-b border-border px-5 py-2 [mask-image:linear-gradient(90deg,#000_85%,transparent)] [scrollbar-width:none]',
             settings: cn(
-                'grid min-h-0 max-w-[820px] flex-1 auto-rows-max content-start gap-0.5 overflow-y-auto [scrollbar-width:none] px-4 pt-1.5 pb-5',
+                'grid min-h-0 max-w-[820px] flex-1 auto-rows-max content-start gap-0.5 overflow-y-auto [scrollbar-width:none] px-5 pt-1.5 pb-5',
                 SCROLLS,
             ),
             'settings-tablet': cn(
@@ -49,26 +49,26 @@ const connBoxVariants = cva('', {
                 SCROLLS,
             ),
             models: cn(
-                'grid max-w-[820px] flex-1 content-start gap-2 overflow-y-auto [scrollbar-width:none] px-6 py-4',
+                'grid max-w-[820px] flex-1 content-start gap-2 overflow-y-auto [scrollbar-width:none] px-5 py-4',
                 SCROLLS,
             ),
             'models-phone': cn(
-                'grid max-w-[820px] flex-1 content-start gap-2 overflow-y-auto [scrollbar-width:none] px-2.5 py-4',
+                'grid max-w-[820px] flex-1 content-start gap-2 overflow-y-auto [scrollbar-width:none] px-5 py-4',
                 SCROLLS,
             ),
-            keys: 'grid max-w-[860px] flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] px-7 py-[18px]',
+            keys: 'grid max-w-[860px] flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] p-5',
             'keys-phone':
-                'grid max-w-[860px] flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] px-3.5 py-[18px]',
+                'grid max-w-[860px] flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] p-5',
             page: cn(
-                'grid flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] px-7 py-[18px]',
+                'grid flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] p-5',
                 SCROLLS,
             ),
             'page-phone': cn(
-                'grid flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] px-3.5 py-[18px]',
+                'grid flex-1 content-start gap-3.5 overflow-y-auto [scrollbar-width:none] p-5',
                 SCROLLS,
             ),
-            'page-open': 'grid flex-1 content-start gap-3.5 px-7 py-[18px]',
-            'page-open-phone': 'grid flex-1 content-start gap-3.5 px-3.5 py-[18px]',
+            'page-open': 'grid flex-1 content-start gap-3.5 p-5',
+            'page-open-phone': 'grid flex-1 content-start gap-3.5 p-5',
             columns: 'flex gap-4',
             'columns-stack': 'flex flex-col gap-4',
             stack: 'grid min-w-0 flex-1 content-start gap-3',
@@ -635,13 +635,13 @@ function ConnCode({ lines }: { lines: string[] }) {
 
 function ConnTopBar({ children }: Children) {
     return (
-        <div className="flex h-12 flex-none items-center gap-2 border-b border-border px-3 whitespace-nowrap">
+        <div className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap">
             {children}
         </div>
     );
 }
 
-const connColumnsVariants = cva(cn('min-w-0 flex-1 px-[18px] py-3.5 [column-gap:24px]', SCROLLS), {
+const connColumnsVariants = cva(cn('min-w-0 flex-1 p-5 [column-gap:24px]', SCROLLS), {
     variants: {
         count: {
             1: 'columns-1',

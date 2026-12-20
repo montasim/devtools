@@ -20,8 +20,8 @@ function McpScroll({ children }: Children) {
 const mcpColumnVariants = cva('mx-auto grid w-full max-w-[1180px] content-start', {
     variants: {
         size: {
-            wide: 'gap-5 px-6 pt-5 pb-10',
-            phone: 'gap-3.5 px-3.5 pt-3.5 pb-8',
+            wide: 'gap-5 px-5 pt-5 pb-10',
+            phone: 'gap-3.5 px-5 pt-5 pb-8',
         },
     },
     defaultVariants: { size: 'wide' },

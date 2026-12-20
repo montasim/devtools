@@ -83,7 +83,7 @@ function ArtboardText({ children }: Children) {
 
 function PostList({ children }: Children) {
     return (
-        <div className="grid min-h-0 flex-1 content-start gap-2.5 overflow-auto bg-canvas p-3">
+        <div className="grid min-h-0 flex-1 content-start gap-2.5 overflow-auto bg-canvas p-5">
             {children}
         </div>
     );

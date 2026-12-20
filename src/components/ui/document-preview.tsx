@@ -354,7 +354,7 @@ function PdfLayers({
     return (
         <div
             ref={measure}
-            className="flex min-h-0 flex-1 justify-center overflow-auto bg-canvas p-4"
+            className="flex min-h-0 flex-1 justify-center overflow-auto bg-canvas p-5"
         >
             <div className="isolate grid h-max *:col-start-1 *:row-start-1">
                 {layer(first)}

@@ -8,10 +8,10 @@ type Children = { children: ReactNode };
 const formPanelVariants = cva('grid min-h-0 content-start overflow-auto bg-card', {
     variants: {
         pad: {
-            md: 'gap-3 p-4',
-            document: 'gap-3 px-4 py-3.5',
-            note: 'gap-2.5 p-4',
-            tree: 'gap-1 p-2.5',
+            md: 'gap-3 p-5',
+            document: 'gap-3 p-5',
+            note: 'gap-2.5 p-5',
+            tree: 'gap-1 p-3',
         },
     },
     defaultVariants: { pad: 'md' },
@@ -31,7 +31,7 @@ function FormPanel({ pad, children }: VariantProps<typeof formPanelVariants> & C
 
 function ResultPanel({ children }: Children) {
     return (
-        <div className="grid min-h-0 min-w-0 flex-1 content-start gap-3.5 overflow-auto bg-card p-[18px]">
+        <div className="grid min-h-0 min-w-0 flex-1 content-start gap-3.5 overflow-auto bg-card p-5">
             {children}
         </div>
     );

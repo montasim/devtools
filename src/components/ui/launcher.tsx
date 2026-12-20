@@ -38,8 +38,8 @@ const homeColumnVariants = cva(
     {
         variants: {
             large: {
-                false: 'max-w-[1180px] px-7',
-                true: 'max-w-[1560px] px-10',
+                false: 'max-w-[1180px] px-5',
+                true: 'max-w-[1560px] px-5',
             },
         },
         defaultVariants: { large: false },
@@ -52,7 +52,7 @@ function HomeColumn({ large, children }: VariantProps<typeof homeColumnVariants>
 
 function HomeHero({ children }: Children) {
     return (
-        <div className="relative isolate z-10 -mx-7 grid justify-items-center gap-4 overflow-x-clip px-6 pt-10 pb-7 text-center before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[image:radial-gradient(60%_90%_at_50%_0%,light-dark(rgb(33_128_79/.16),rgb(76_184_128/.13)),transparent_70%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-[image:radial-gradient(var(--border-strong)_1px,transparent_1.25px)] after:[mask-image:radial-gradient(55%_80%_at_50%_25%,#000,transparent)] after:bg-size-[20px_20px] after:opacity-70 after:content-['']">
+        <div className="relative isolate z-10 -mx-5 grid justify-items-center gap-4 overflow-x-clip px-5 pt-10 pb-7 text-center before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[image:radial-gradient(60%_90%_at_50%_0%,light-dark(rgb(33_128_79/.16),rgb(76_184_128/.13)),transparent_70%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-[image:radial-gradient(var(--border-strong)_1px,transparent_1.25px)] after:[mask-image:radial-gradient(55%_80%_at_50%_25%,#000,transparent)] after:bg-size-[20px_20px] after:opacity-70 after:content-['']">
             {children}
         </div>
     );

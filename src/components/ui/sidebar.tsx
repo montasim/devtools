@@ -86,8 +86,8 @@ function Sidebar({ label, mode, children }: { label: string; mode: SidebarMode }
 const sidebarHeaderVariants = cva('flex flex-none items-center', {
     variants: {
         mode: {
-            open: 'h-12 gap-2 border-b border-transparent pr-2 pl-3 [body:has([data-slot=task-bar])_&]:border-border',
-            drawer: 'h-12 gap-2 border-b border-transparent pr-2 pl-3 [body:has([data-slot=task-bar])_&]:border-border',
+            open: 'h-12 gap-2 border-b border-transparent px-3 [body:has([data-slot=task-bar])_&]:border-border',
+            drawer: 'h-12 gap-2 border-b border-transparent px-3 [body:has([data-slot=task-bar])_&]:border-border',
             rail: 'flex-col gap-1.5 pt-2.5 pb-1.5',
         },
     },
@@ -98,14 +98,14 @@ function SidebarHeader({ mode, children }: { mode: SidebarMode } & Children) {
 }
 
 function SidebarSearchRow({ children }: Children) {
-    return <div className="mb-[3px] flex h-[42px] flex-none items-center px-2">{children}</div>;
+    return <div className="mb-[3px] flex h-[42px] flex-none items-center px-3">{children}</div>;
 }
 
 function SidebarBody({ scroll = true, children }: { scroll?: boolean } & Children) {
     return (
         <div
             className={cn(
-                'flex min-h-0 flex-1 flex-col gap-px px-2 py-0.5',
+                'flex min-h-0 flex-1 flex-col gap-px px-3 py-0.5',
                 scroll && '[scrollbar-width:none] overflow-y-auto',
             )}
         >
@@ -119,7 +119,7 @@ function SidebarScroll({ label, children }: { label: string } & Children) {
         <div
             role="region"
             aria-label={label}
-            className="-mx-2 flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2 pb-2"
+            className="-mx-3 flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-3 pb-2"
         >
             {children}
         </div>
@@ -233,7 +233,7 @@ function SidebarSection({ children }: Children) {
 
 function SidebarLabel({ count, children }: { count?: number } & Children) {
     return (
-        <span className="sticky -top-px z-10 flex flex-none items-center bg-(--side-bg) px-2.5 pt-2.5 pb-1 text-2xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+        <span className="sticky -top-px z-10 flex flex-none items-center bg-(--side-bg) pt-2.5 pb-1 text-2xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
             {children}
             {count === undefined ? null : (
                 <span className="ml-auto pr-[22px] tracking-normal tabular-nums">{count}</span>
@@ -243,7 +243,7 @@ function SidebarLabel({ count, children }: { count?: number } & Children) {
 }
 
 function SidebarDivider() {
-    return <span aria-hidden className="mx-2 my-1.5 h-px flex-none bg-border" />;
+    return <span aria-hidden className="my-1.5 h-px flex-none bg-border" />;
 }
 
 function SidebarGroupHeading({
@@ -275,8 +275,8 @@ function SidebarGroupHeading({
 const sidebarFooterVariants = cva('flex flex-none gap-1 border-t border-border', {
     variants: {
         mode: {
-            open: 'h-[33px] items-center px-2',
-            drawer: 'h-[33px] items-center px-2',
+            open: 'h-[33px] items-center px-3',
+            drawer: 'h-[33px] items-center px-3',
             rail: 'flex-col items-center p-2',
         },
     },
@@ -323,7 +323,7 @@ function SearchTrigger({
 
 function AppBar({ children }: Children) {
     return (
-        <header className="flex h-[52px] flex-none items-center gap-2 border-b border-border bg-card px-3.5">
+        <header className="flex h-[52px] flex-none items-center gap-2 border-b border-border bg-card px-3">
             {children}
         </header>
     );

@@ -177,16 +177,11 @@ function GameGlassButton({
     );
 }
 
-function GamesLibrary({
-    compact,
-    loading,
-    children,
-}: { compact?: boolean; loading?: boolean } & Children) {
+function GamesLibrary({ loading, children }: { loading?: boolean } & Children) {
     return (
         <div
             className={cn(
-                'grid min-h-0 flex-1 content-start overflow-x-hidden overflow-y-auto pt-5 pb-8',
-                compact ? 'px-3.5' : 'px-7',
+                'grid min-h-0 flex-1 content-start overflow-x-hidden overflow-y-auto px-5 pt-5 pb-8',
                 loading && 'overflow-hidden',
                 loading ? 'gap-[18px]' : 'gap-4',
             )}
@@ -679,7 +674,7 @@ function GameSide({ full, children }: { full?: boolean } & Children) {
     return (
         <aside
             className={cn(
-                'flex flex-none [scrollbar-width:thin] flex-col gap-5 overflow-y-auto bg-card p-4 pb-5 text-base motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 [&>:last-child]:mt-auto',
+                'flex flex-none [scrollbar-width:thin] flex-col gap-5 overflow-y-auto bg-card p-5 text-base motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 [&>:last-child]:mt-auto',
                 full
                     ? 'min-h-0 w-full flex-1'
                     : 'w-[300px] border-l border-border motion-safe:slide-in-from-right-2',

@@ -29,7 +29,7 @@ function DropZone({
 }) {
     return (
         <div className="flex min-h-0 flex-1 overflow-auto bg-canvas">
-            <div className="m-auto grid w-[min(460px,86%)] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
+            <div className="m-auto grid w-[min(460px,calc(100%-40px))] justify-items-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card px-[22px] py-[30px] text-center">
                 <HugeiconsIcon icon={icon} className="size-[30px] text-primary" />
                 <span className="text-lg font-semibold text-foreground">{title}</span>
                 <p className="m-0 text-sm text-muted-foreground">{detail}</p>

@@ -46,9 +46,9 @@ const chatLayoutVariants = cva('min-w-0', {
             main: 'flex min-w-0 flex-1 flex-col',
             'side-chat': 'flex min-h-0 w-[380px] flex-none flex-col border-r border-border',
             messages:
-                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-[max(14px,calc((100%-720px)/2))] py-4',
+                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-[max(20px,calc((100%-720px)/2))] py-5',
             'messages-phone':
-                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto px-3 py-4',
+                'grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-5',
             empty: 'flex flex-1 flex-col items-center justify-center gap-3 p-5',
             starters:
                 'grid w-[min(640px,100%)] gap-2 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:justify-self-center sm:[&>*:last-child:nth-child(odd)]:w-[calc(50%-4px)] [&>*:nth-child(2)]:delay-[60ms] [&>*:nth-child(3)]:delay-[120ms] [&>*:nth-child(4)]:delay-[180ms] [&>*:nth-child(5)]:delay-[240ms]',
@@ -131,7 +131,7 @@ function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {
             {children}
             <span className="flex-1" />
             {footer ? (
-                <div className="flex-none border-t border-border px-3.5 py-2.5 text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
+                <div className="flex-none border-t border-border px-3 py-2.5 text-xs text-muted-foreground [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]">
                     {footer}
                 </div>
             ) : null}
@@ -140,13 +140,13 @@ function ChatHistory({ footer, children }: { footer?: ReactNode } & Children) {
 }
 
 function ChatHistoryActions({ children }: Children) {
-    return <div className="flex gap-2 p-2.5 [&>*:first-child]:flex-1">{children}</div>;
+    return <div className="flex gap-2 p-3 [&>*:first-child]:flex-1">{children}</div>;
 }
 
 const chatHistoryLabelVariants = cva(
     'flex-none text-2xs font-semibold tracking-[.05em] text-muted-foreground uppercase [&>svg]:inline-block [&>svg]:size-[17px] [&>svg]:align-[-2.55px]',
     {
-        variants: { first: { true: 'px-3.5 py-1', false: 'px-3.5 pt-2.5 pb-1' } },
+        variants: { first: { true: 'px-3 py-1', false: 'px-3 pt-2.5 pb-1' } },
         defaultVariants: { first: false },
     },
 );
@@ -186,7 +186,7 @@ function ChatHistoryItem({
     return (
         <div
             className={cn(
-                'group/chat mx-1.5 flex min-h-8 flex-none items-center gap-0.5 overflow-hidden rounded-lg pr-1 hover:bg-secondary',
+                'group/chat mx-3 flex min-h-8 flex-none items-center gap-0.5 overflow-hidden rounded-lg pr-1 hover:bg-secondary',
                 current && 'bg-primary-soft font-semibold text-primary-text hover:bg-primary-soft',
             )}
         >
@@ -251,7 +251,7 @@ function ChatHistorySearch({
     onClose: () => void;
 }) {
     return (
-        <label className="mx-2.5 mb-1.5 flex h-8 flex-none items-center gap-2 rounded-lg border border-border-strong bg-card px-2.5 text-muted-foreground focus-within:border-primary focus-within:ring-3 focus-within:ring-primary-soft motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 [&>svg]:size-[17px] [&>svg]:flex-none">
+        <label className="mx-3 mb-1.5 flex h-8 flex-none items-center gap-2 rounded-lg border border-border-strong bg-card px-2.5 text-muted-foreground focus-within:border-primary focus-within:ring-3 focus-within:ring-primary-soft motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 [&>svg]:size-[17px] [&>svg]:flex-none">
             <HugeiconsIcon icon={Search01Icon} />
             <input
                 type="search"
@@ -270,12 +270,12 @@ function ChatHistorySearch({
 }
 
 function ChatHistoryNote({ children }: Children) {
-    return <div className="px-3.5 py-3 text-muted-foreground">{children}</div>;
+    return <div className="px-3 py-3 text-muted-foreground">{children}</div>;
 }
 
 function ChatHeader({ children }: Children) {
     return (
-        <header className="flex h-12 flex-none items-center gap-2 border-b border-border px-3 whitespace-nowrap [&>[data-slot=button]]:shrink">
+        <header className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&>[data-slot=button]]:shrink">
             {children}
         </header>
     );

@@ -103,7 +103,7 @@ export default function GamesPage({ state }: { state: string }) {
                     return (
                         <LauncherBody>
                             {header}
-                            <GamesLibrary compact={phone} loading>
+                            <GamesLibrary loading>
                                 <KeepSkeleton width="100%" height={phone ? 260 : 300} />
                                 {phone ? null : (
                                     <>
@@ -131,7 +131,7 @@ export default function GamesPage({ state }: { state: string }) {
                 return (
                     <LauncherBody>
                         {header}
-                        <GamesLibrary compact={phone}>
+                        <GamesLibrary>
                             <GamesHero
                                 game={featured}
                                 description={featured.description}

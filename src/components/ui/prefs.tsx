@@ -11,7 +11,7 @@ type Children = { children?: ReactNode };
 const prefsLayoutVariants = cva('', {
     variants: {
         kind: {
-            column: 'grid w-full max-w-[880px] content-start gap-7 px-6 pt-5 pb-12 max-sm:gap-6 max-sm:px-3.5 max-sm:pt-4',
+            column: 'grid w-full max-w-[880px] content-start gap-7 px-5 pt-5 pb-12 max-sm:gap-6',
             block: 'grid min-w-0 gap-2 motion-safe:animate-in motion-safe:fill-mode-backwards motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
             stack: 'grid min-w-0 gap-3',
             cards: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3',

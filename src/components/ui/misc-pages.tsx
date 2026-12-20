@@ -108,7 +108,7 @@ function NotFoundColumn({ compact, children }: { compact?: boolean } & Children)
             <div
                 className={cn(
                     'grid w-[min(620px,100%)] content-start gap-4',
-                    compact ? 'px-4 py-6' : 'px-6 py-16',
+                    compact ? 'px-5 py-6' : 'px-5 py-16',
                 )}
             >
                 {children}
@@ -296,7 +296,7 @@ function LegalBody({ children }: Children) {
 
 function LegalContents({ children }: Children) {
     return (
-        <nav className="grid w-[250px] flex-none content-start gap-1 border-r border-border pt-7 pr-[18px] pb-[18px] pl-6">
+        <nav className="grid w-[250px] flex-none content-start gap-1 border-r border-border px-3 pt-7 pb-[18px]">
             {children}
         </nav>
     );
@@ -390,7 +390,7 @@ function LegalArticle({
     );
     if (compact)
         return scroller(
-            <article className={cn(column, 'p-4')}>
+            <article className={cn(column, 'p-5')}>
                 {header}
                 {children}
             </article>,
@@ -398,9 +398,9 @@ function LegalArticle({
     return (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex flex-none [scrollbar-gutter:stable] justify-center overflow-y-hidden">
-                <div className={cn(column, 'px-9 pt-8')}>{header}</div>
+                <div className={cn(column, 'px-5 pt-8')}>{header}</div>
             </div>
-            {scroller(<article className={cn(column, 'px-9 pt-[18px] pb-8')}>{children}</article>)}
+            {scroller(<article className={cn(column, 'px-5 pt-[18px] pb-8')}>{children}</article>)}
         </div>
     );
 }

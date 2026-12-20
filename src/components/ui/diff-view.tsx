@@ -215,7 +215,7 @@ function DiffView({
     const heading = <b className="font-semibold text-foreground">{title}</b>;
     const view = (big: boolean) => (
         <>
-            <header className="flex min-h-[34px] flex-none flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-[3px] text-xs text-muted-foreground">
+            <header className="flex min-h-[34px] flex-none flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-5 py-[3px] text-xs text-muted-foreground">
                 {big ? <DialogPrimitive.Title asChild>{heading}</DialogPrimitive.Title> : heading}
                 <span className="flex-1" />
                 <span aria-live="polite" className="whitespace-nowrap">
@@ -277,7 +277,7 @@ function DiffView({
                 <div
                     ref={big ? overlay : inline}
                     data-layout="unified"
-                    className="min-h-0 flex-1 overflow-auto bg-card p-3"
+                    className="min-h-0 flex-1 overflow-auto bg-card p-5"
                 >
                     <CodeBlock
                         lines={unified.lines}

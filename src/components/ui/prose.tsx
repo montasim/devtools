@@ -4,7 +4,7 @@ type Children = { children: ReactNode };
 
 function Prose({ children }: Children) {
     return (
-        <article className="min-h-0 flex-1 overflow-auto bg-card px-[22px] py-[18px] text-foreground">
+        <article className="min-h-0 flex-1 overflow-auto bg-card p-5 text-foreground">
             {children}
         </article>
     );

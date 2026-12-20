@@ -155,7 +155,7 @@ function ApiView({
     return (
         <div
             className={cn(
-                'flex min-h-0 flex-1 gap-3 overflow-auto bg-canvas p-3',
+                'flex min-h-0 flex-1 gap-3 overflow-auto bg-canvas p-5',
                 phone ? 'flex-col' : 'grid grid-cols-2',
             )}
         >

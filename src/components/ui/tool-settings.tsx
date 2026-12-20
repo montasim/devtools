@@ -344,10 +344,10 @@ function ToolForm({
             data-form
             className={
                 phone
-                    ? 'grid flex-none content-start gap-3 bg-card px-4 py-3.5'
+                    ? 'grid flex-none content-start gap-3 bg-card p-5'
                     : width === 300
-                      ? 'grid w-[300px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card px-4 py-3.5'
-                      : 'grid w-[360px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card px-4 py-3.5'
+                      ? 'grid w-[300px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card p-5'
+                      : 'grid w-[360px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card p-5'
             }
         >
             {needed.length ? (
@@ -423,7 +423,7 @@ function FormResult({
     );
     const result = identity ? calcResult(identity.id, values) : undefined;
     return (
-        <div className="grid flex-1 content-start gap-2.5 bg-card p-[18px]">
+        <div className="grid flex-1 content-start gap-2.5 bg-card p-5">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Result</span>
             <span
                 className={cn(
@@ -498,7 +498,7 @@ function SettingsCode() {
 
 function CodeResult({ name }: { name: string }) {
     return (
-        <div className="grid flex-1 content-start gap-2 bg-card px-[18px] py-4">
+        <div className="grid flex-1 content-start gap-2 bg-card p-5">
             <span className="flex items-center">
                 <span className="text-xs font-semibold text-muted-foreground uppercase">
                     Result

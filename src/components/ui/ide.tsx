@@ -180,7 +180,7 @@ function LivePreview({
 }: { toolbar: ReactNode } & VariantProps<typeof previewVariants> & Children) {
     return (
         <section aria-label="Preview" className={previewVariants({ width })}>
-            <div className="flex flex-none items-center gap-1.5 border-b border-border bg-secondary px-2.5 py-1.5 text-xs text-muted-foreground">
+            <div className="flex flex-none items-center gap-1.5 border-b border-border bg-secondary px-5 py-1.5 text-xs text-muted-foreground">
                 {toolbar}
             </div>
             <div className="flex flex-1 items-center justify-center bg-white">{children}</div>
@@ -211,7 +211,7 @@ function OutputPanel({
 }: { tabs: ReactNode; actions?: ReactNode } & Children) {
     return (
         <section className="flex h-[120px] flex-none flex-col border-t border-border bg-card">
-            <div className="flex items-center gap-[18px] border-b border-border px-3 py-1.5 text-[11.5px] font-semibold text-muted-foreground">
+            <div className="flex items-center gap-[18px] border-b border-border px-5 py-1.5 text-[11.5px] font-semibold text-muted-foreground">
                 {tabs}
                 <span className="flex-1" />
                 {actions}

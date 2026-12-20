@@ -40,10 +40,10 @@ function ReferenceGridSkeleton({ label, shown }: { label: string; shown: boolean
 function InspectorSectionSkeleton() {
     return (
         <div aria-hidden className="border-b border-border">
-            <div className="flex h-[38px] items-center px-3.5">
+            <div className="flex h-[38px] items-center px-5">
                 <Skeleton width="45%" />
             </div>
-            <div className="grid gap-2 px-3.5 pb-3 text-sm">
+            <div className="grid gap-2 px-5 pb-3 text-sm">
                 {['92%', '70%', '55%', '62%'].map((width) => (
                     <span key={width} className="flex h-5 items-center">
                         <Skeleton width={width} />

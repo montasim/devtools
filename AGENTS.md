@@ -40,6 +40,20 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
   mockup. Copy stays in result headers.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
 
+## Spacing
+
+Two gutters, used everywhere without exceptions. Measure them in the browser at 1440 and 375px.
+
+- **Navigation panels** (the main sidebar, the Library and Settings menus, any list of places to
+  go): an item's highlighted box sits 12px from both edges of the panel, and section labels start
+  at the same 12px, so labels and boxes share one edge. Icons and text sit inside the box.
+- **Content areas** (every page's title, search, filters, section labels, cards, list rows and
+  bars): everything starts 20px from the panel's left edge and ends 20px from its right edge, with
+  20px above the first line and below the last one. Phones use the same 20px.
+- A hidden control never keeps space it doesn't show (a select box appears in place of the icon,
+  not in a column of its own).
+- A new page or panel picks one of the two and matches it exactly; nothing in between.
+
 ## Testing a tool group
 
 A group is done when a person can do real work with every tool, not when its pages load and give an

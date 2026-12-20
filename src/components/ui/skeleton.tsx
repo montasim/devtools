@@ -47,7 +47,7 @@ function LinesSkeleton() {
             role="status"
             aria-busy="true"
             aria-label="Loading"
-            className="flex min-h-full w-full flex-1 flex-col gap-3.5 bg-card p-4"
+            className="flex min-h-full w-full flex-1 flex-col gap-3.5 bg-card p-5"
         >
             {LINE_WIDTHS.map((width) => (
                 <Skeleton key={width} width={width} />

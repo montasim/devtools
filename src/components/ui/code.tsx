@@ -203,7 +203,7 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
         <div
             className={cn(
                 'flex flex-none flex-wrap items-center border-b border-border',
-                size === 'default' ? 'gap-2.5 px-3 py-2' : 'gap-1.5 px-2.5 py-1.5',
+                size === 'default' ? 'gap-2.5 px-5 py-2' : 'gap-1.5 px-5 py-1.5',
             )}
         >
             {children}
@@ -213,7 +213,7 @@ function PaneToolbar({ size = 'default', children }: { size?: 'default' | 'compa
 
 const codeSurfaceVariants = cva('min-h-0 flex-1', {
     variants: {
-        pad: { sm: 'bg-card p-3', md: 'bg-card p-3.5' },
+        pad: { sm: 'bg-card p-5', md: 'bg-card p-5' },
         overflow: { scroll: 'overflow-auto', clip: 'overflow-hidden' },
     },
     defaultVariants: { pad: 'sm', overflow: 'scroll' },
@@ -439,7 +439,7 @@ function Pane({
     return (
         <section className={paneVariants({ width })}>
             {title ? (
-                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-3 text-xs text-muted-foreground">
+                <header className="flex h-[34px] flex-none items-center gap-2 border-b border-border px-5 text-xs text-muted-foreground">
                     <b
                         className={cn(
                             'font-semibold text-foreground',
@@ -475,7 +475,7 @@ function Placeholder({ tone, children }: VariantProps<typeof placeholderVariants
 
 function TextSurface({ children }: Children) {
     return (
-        <div className="min-h-0 flex-1 overflow-auto bg-card p-3.5 text-[13px] leading-[1.6] text-foreground">
+        <div className="min-h-0 flex-1 overflow-auto bg-card p-5 text-[13px] leading-[1.6] text-foreground">
             {children}
         </div>
     );
@@ -483,7 +483,7 @@ function TextSurface({ children }: Children) {
 
 function PhoneTabs({ children }: Children) {
     return (
-        <div className="flex flex-none gap-1.5 border-b border-border bg-canvas px-3 py-2">
+        <div className="flex flex-none gap-1.5 border-b border-border bg-canvas px-5 py-2">
             {children}
         </div>
     );
@@ -525,7 +525,7 @@ function ReferenceRow({
             aria-current={selected ? 'true' : undefined}
             onClick={onClick}
             className={cn(
-                'flex w-full cursor-pointer items-center gap-3 border-b border-border px-3.5 py-2.5 text-left hover:bg-secondary',
+                'flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-2.5 text-left hover:bg-secondary',
                 selected && 'bg-primary-soft hover:bg-primary-soft',
             )}
         >
@@ -572,7 +572,7 @@ function ReferenceGrid({ children }: Children) {
     return (
         <div
             onKeyDown={moveAcrossTiles}
-            className="grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(260px,1fr))] content-start gap-2 overflow-auto bg-card p-3"
+            className="grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(260px,1fr))] content-start gap-2 overflow-auto bg-card p-5"
         >
             {children}
         </div>
@@ -633,7 +633,7 @@ function StyleGrid({ art, children }: { art?: boolean } & Children) {
         <div
             onKeyDown={moveAcrossTiles}
             className={cn(
-                'grid min-h-0 flex-1 auto-rows-min content-start gap-2 overflow-auto bg-card p-3',
+                'grid min-h-0 flex-1 auto-rows-min content-start gap-2 overflow-auto bg-card p-5',
                 art
                     ? 'grid-cols-[repeat(auto-fill,minmax(420px,1fr))]'
                     : 'grid-cols-[repeat(auto-fill,minmax(260px,1fr))]',
@@ -720,7 +720,7 @@ function FoundStyles({ found }: { found: { name: string; words: string[]; sure?:
         <div
             aria-label="Styles found in the input"
             role="group"
-            className="flex flex-none flex-wrap items-center gap-1.5 bg-card px-3 py-2 text-xs text-muted-foreground"
+            className="flex flex-none flex-wrap items-center gap-1.5 bg-card px-5 py-2 text-xs text-muted-foreground"
         >
             <span>{found.length ? 'Found' : 'The styles found in the text will appear here'}</span>
             {found.map((item) => (

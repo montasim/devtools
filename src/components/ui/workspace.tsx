@@ -84,7 +84,7 @@ function TaskBar({ children }: Children) {
     return (
         <header
             data-slot="task-bar"
-            className="flex h-12 flex-none items-center gap-2 border-b border-border px-3 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0"
+            className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0"
         >
             {children}
         </header>
@@ -138,7 +138,7 @@ const fileChipVariants = cva(
         variants: {
             placement: {
                 bar: 'h-7 min-w-24 shrink-[4] rounded-md bg-secondary pr-1.5 pl-2',
-                row: 'border-b border-border px-3 py-1.5 text-xs whitespace-nowrap [&_svg]:size-[17px] [&>button]:size-[17px]',
+                row: 'border-b border-border px-5 py-1.5 text-xs whitespace-nowrap [&_svg]:size-[17px] [&>button]:size-[17px]',
             },
         },
         defaultVariants: { placement: 'bar' },
@@ -253,7 +253,7 @@ function OptionsStrip({ children }: Children) {
         <div
             data-copy="skip"
             data-slot="options-strip"
-            className="flex flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
+            className="flex flex-none flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-5 py-[7px] text-sm text-muted-foreground [&>[data-slot=button]:not([data-size=field])+[data-slot=button]:not([data-size=field])]:-ml-1.5"
         >
             {children}
         </div>
@@ -392,15 +392,15 @@ function ToolRail({
 const canvasVariants = cva('relative flex min-h-0 flex-1 bg-canvas [scrollbar-width:none]', {
     variants: {
         align: {
-            center: 'items-center justify-center overflow-hidden',
-            top: 'items-start overflow-auto p-3.5',
-            document: 'items-start justify-center overflow-auto p-4',
-            sheet: 'items-start justify-center overflow-auto p-[18px]',
-            stack: 'flex-col items-stretch justify-center gap-2.5 overflow-auto p-[18px]',
-            column: 'flex-col items-center justify-center gap-3.5 overflow-auto p-4',
+            center: 'items-center justify-center overflow-hidden p-5',
+            top: 'items-start overflow-auto p-5',
+            document: 'items-start justify-center overflow-auto p-5',
+            sheet: 'items-start justify-center overflow-auto p-5',
+            stack: 'flex-col items-stretch justify-center gap-2.5 overflow-auto p-5',
+            column: 'flex-col items-center justify-center gap-3.5 overflow-auto p-5',
         },
         gap: { md: 'gap-4', lg: 'gap-[18px]' },
-        pad: { lg: 'p-[18px]' },
+        pad: { lg: 'p-5' },
     },
     defaultVariants: { align: 'center' },
 });
@@ -591,7 +591,7 @@ function Inspector({
                 <header
                     className={cn(
                         'flex h-[34px] flex-none items-center gap-2 border-b border-border',
-                        open ? 'pr-1.5 pl-3.5' : 'justify-center',
+                        open ? 'pr-3.5 pl-5' : 'justify-center',
                     )}
                 >
                     {open ? (
@@ -633,14 +633,14 @@ function InspectorSection({
 }: { title: string; defaultOpen?: boolean } & Children) {
     return (
         <Collapsible defaultOpen={defaultOpen} className="group/section border-b border-border">
-            <CollapsibleTrigger className="flex h-[38px] w-full cursor-pointer items-center justify-between px-3.5 text-sm font-bold outline-none focus-visible:bg-secondary">
+            <CollapsibleTrigger className="flex h-[38px] w-full cursor-pointer items-center justify-between px-5 text-sm font-bold outline-none focus-visible:bg-secondary">
                 {title}
                 <HugeiconsIcon
                     icon={ArrowUp01Icon}
                     className="size-3.5 text-muted-foreground transition-transform group-data-[state=closed]/section:rotate-180"
                 />
             </CollapsibleTrigger>
-            <CollapsibleContent className="grid gap-2 px-3.5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+            <CollapsibleContent className="grid gap-2 px-5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
                 {children}
             </CollapsibleContent>
         </Collapsible>
@@ -813,7 +813,7 @@ function StatusBar({ children }: Children) {
         <footer
             data-slot="status-bar"
             data-copy="skip"
-            className="flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-3 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0"
+            className="flex h-[33px] flex-none [scrollbar-width:none] items-center gap-2.5 overflow-x-auto border-t border-border px-5 text-xs whitespace-nowrap text-muted-foreground [&_[data-slot=input]]:h-6 [&_[data-slot=select-trigger]]:h-6 [&_[data-slot=toggle-group-item]]:px-2 [&_[data-slot=toggle-group-item]]:text-xs [&_[data-slot=toggle-group]]:h-6 [&>*]:shrink-0"
         >
             {children}
         </footer>
@@ -855,7 +855,7 @@ function SettingsSheet({
                 type="button"
                 onClick={grow}
                 aria-expanded={height !== 'closed'}
-                className="flex cursor-pointer items-center justify-between px-3.5 pb-1.5 font-semibold aria-[expanded=false]:font-medium aria-[expanded=false]:text-muted-foreground"
+                className="flex cursor-pointer items-center justify-between px-5 pb-1.5 font-semibold aria-[expanded=false]:font-medium aria-[expanded=false]:text-muted-foreground"
             >
                 {title}
                 <HugeiconsIcon
@@ -867,7 +867,7 @@ function SettingsSheet({
                 <div
                     ref={fade}
                     className={cn(
-                        '[scrollbar-width:none] overflow-y-auto px-3.5 pb-2.5 text-sm text-muted-foreground',
+                        '[scrollbar-width:none] overflow-y-auto px-5 pb-2.5 text-sm text-muted-foreground',
                         SCROLL_FADE,
                         height === 'options' ? 'max-h-[120px]' : 'max-h-[360px]',
                     )}
