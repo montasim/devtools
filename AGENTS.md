@@ -68,6 +68,9 @@ all of it, and the report lists what was not tested.
   bugs (Title case "expected" NASA → Nasa). Tests then pass for the wrong reason.
 - **Engines tested apart from the page.** Correct engines still shipped a blank grid on cold load, an
   empty-looking page after reload, misaligned icons and tooltips that differ between tools.
+- **A test runner kinder than the real loaders.** A scratch loader that accepted JSON imports
+  without `with { type: 'json' }` passed code that Node and the Playwright runner refuse. Run
+  engine checks with the same module rules as the tests, or run the tests too.
 - **Testing warm.** Waiting for network idle on a compiled dev server with a fast CPU hides cold-load,
   slow-machine and timing bugs.
 - **Fixing the one reported case.** The same mistake lived in several places (splitting text with
