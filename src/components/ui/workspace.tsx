@@ -84,7 +84,7 @@ function TaskBar({ children }: Children) {
     return (
         <header
             data-slot="task-bar"
-            className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0"
+            className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2"
         >
             {children}
         </header>
