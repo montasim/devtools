@@ -39,3 +39,19 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 - Save, Share, Guide and the main action (Download, Export, Merge…) live in the task bar, as in the
   mockup. Copy stays in result headers.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
+
+## Testing a tool group
+
+A group is not done because its pages load and give an output. Every group is tested this way, and the
+report says what was not tested.
+
+1. Every option combination is checked against answers worked out independently: Unicode tables,
+   `git apply`, openssl, CommonMark, hand-worked results. Never against the tool's own output, and
+   never with examples copied from the code.
+2. Odd input on every tool: empty, whitespace only, CRLF, a closing line break, emoji, accents, other
+   scripts, and very long text. Each gives a correct result or a clear error, never a crash, a hang
+   or a blank result.
+3. Real tasks in the browser at 1440, 1200 and 375px, with a screenshot of each state, compared with
+   the neighbouring tools for alignment, icons and spacing.
+4. The whole workflow: cold load, reload, Save, My library and reopen, Share, history.
+5. A reviewer not anchored on the first results, plus a report that lists what wasn't tested.
