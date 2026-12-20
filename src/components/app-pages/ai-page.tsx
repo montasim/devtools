@@ -103,7 +103,7 @@ const STARTERS: Record<string, { hint: string; starters: string[] }> = {
         ],
     },
     PDF: {
-        hint: 'Say what to do, and attach the PDF (up to 80 MB)…',
+        hint: 'Say what to do, and attach the PDF (up to 100 MB)…',
         starters: [
             'Merge these PDFs',
             'Compress this PDF for email',

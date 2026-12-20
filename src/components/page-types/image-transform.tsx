@@ -57,7 +57,7 @@ export function ImageTransformPage({
             title: 'Drop an image',
             detail: `The ${chosen.output} result appears beside it. JPG, PNG, WebP or GIF; it stays on this device.`,
             action: 'Choose image',
-            limit: FILE_LIMITS.image,
+            limit: toolId === 'image-to-base64' ? FILE_LIMITS.dataUrl : FILE_LIMITS.image,
         },
         work: {
             title: chosen.work,

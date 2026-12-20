@@ -40,7 +40,7 @@ export function MediaVideoPage({ title = 'Trim video', tasks, state }: PageTypeP
             title: 'Drop a video',
             detail: 'MP4, MOV, WebM. It stays on this device; nothing uploads.',
             action: 'Choose video',
-            limit: FILE_LIMITS.video,
+            limit: id === 'video-metadata-cleaner' ? FILE_LIMITS.cleanVideo : FILE_LIMITS.video,
         },
         work: {
             title: id === METADATA ? 'Reading the video' : `Making ${first.file}`,
@@ -92,7 +92,7 @@ export function MediaVideoPage({ title = 'Trim video', tasks, state }: PageTypeP
             fields={example ? fields : undefined}
             guide={{
                 steps: [
-                    'Drop a video up to 2 GB; it stays on this device',
+                    'Drop a video up to 250 MB; it stays on this device',
                     usable.length
                         ? `Set ${usable
                               .slice(0, 3)

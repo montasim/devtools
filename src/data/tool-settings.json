@@ -3540,7 +3540,7 @@
                         "key": "signaturePad",
                         "l": "Draw a signature",
                         "k": "file",
-                        "u": "up to 30 MB"
+                        "u": "up to 20 MB"
                     },
                     {
                         "key": "clearSignature",
@@ -3744,7 +3744,7 @@
                         "key": "signaturePad",
                         "l": "Draw a signature",
                         "k": "file",
-                        "u": "up to 30 MB"
+                        "u": "up to 20 MB"
                     },
                     {
                         "key": "clearSignature",
@@ -5405,7 +5405,7 @@
                 "key": "projectFiles",
                 "l": "Project files",
                 "k": "file",
-                "u": "up to 30 MB each"
+                "u": "up to 20 MB in all"
             }
         ],
         "out": [
@@ -9399,7 +9399,7 @@
                 "key": "file",
                 "l": "Drop a HAR file here or browse",
                 "k": "file",
-                "u": "up to 100 MB"
+                "u": "up to 5 MB"
             },
             {
                 "key": "query",
@@ -9773,7 +9773,7 @@
                 "key": "file",
                 "l": "Drop an email file here or browse",
                 "k": "file",
-                "u": "up to 50 MB"
+                "u": "up to 20 MB"
             },
             {
                 "key": "view",
@@ -11885,7 +11885,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 2 GB"
+                "u": "up to 2,000 files and 160 MB unpacked"
             },
             {
                 "key": "query",
@@ -11920,7 +11920,7 @@
                 "key": "files",
                 "l": "Drop files here or browse",
                 "k": "file",
-                "u": "up to 2 GB in all"
+                "u": "up to 2,000 files and 160 MB in all"
             },
             {
                 "key": "folder",
@@ -11973,7 +11973,7 @@
                 "key": "files",
                 "l": "Drop files here or browse",
                 "k": "file",
-                "u": "up to 2 GB in all"
+                "u": "up to 2,000 files and 160 MB in all"
             },
             {
                 "key": "folder",
@@ -11998,7 +11998,7 @@
                 "key": "files",
                 "l": "Drop files here or browse",
                 "k": "file",
-                "u": "up to 2 GB in all"
+                "u": "up to 2,000 files and 160 MB in all"
             },
             {
                 "key": "folder",
@@ -12072,7 +12072,7 @@
                 "key": "files",
                 "l": "Drop files here or browse",
                 "k": "file",
-                "u": "up to 2 GB in all"
+                "u": "up to 2,000 files and 160 MB in all"
             },
             {
                 "key": "folder",
@@ -12117,7 +12117,7 @@
                 "key": "files",
                 "l": "Drop files here or browse",
                 "k": "file",
-                "u": "up to 2 GB in all"
+                "u": "up to 2,000 files and 160 MB in all"
             },
             {
                 "key": "folder",
@@ -12142,7 +12142,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 2 GB"
+                "u": "up to 2,000 files and 160 MB unpacked"
             },
             {
                 "key": "query",
@@ -12162,7 +12162,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 1 GB"
+                "u": "up to 80 MB"
             },
             {
                 "key": "password",
@@ -12182,7 +12182,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 1 GB"
+                "u": "up to 80 MB"
             },
             {
                 "key": "password",

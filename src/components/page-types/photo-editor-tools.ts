@@ -1,5 +1,6 @@
 import type { ToolValue } from '@/hooks/use-tool-values';
 import type { WorkPlan } from '@/hooks/use-work-progress';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { markCount, type PhotoLook } from '@/lib/photo-look';
 import type { HistorySeed } from '@/lib/tool-history';
 
@@ -7,7 +8,7 @@ type Setting = (key: string) => ToolValue | undefined;
 
 export type PhotoEditorTool = {
     status: string | ((setting: Setting) => string);
-    drop?: { title: string; detail: string };
+    drop?: { title: string; detail: string; limit?: string };
     work?: WorkPlan;
     history?: HistorySeed[];
     result: string;
@@ -132,6 +133,7 @@ export const PHOTO_EDITOR_TOOLS: Record<string, PhotoEditorTool> = {
         drop: {
             title: 'Drop a photo to redact',
             detail: 'Find faces or drag boxes over what to hide. Nothing leaves this device.',
+            limit: FILE_LIMITS.redact,
         },
         history: [
             { label: 'Open IMG_0160.png', kind: 'open', minutesAgo: 25 },

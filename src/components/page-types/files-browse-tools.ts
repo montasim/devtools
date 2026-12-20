@@ -64,8 +64,8 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
                 action: 'Choose files',
             },
             warning: {
-                title: 'Large archive',
-                detail: 'Over 2 GB of files. Creating the ZIP can take a few minutes.',
+                title: 'Close to the limit',
+                detail: '148 of 160 MB used. Adding more files may stop the ZIP.',
             },
         },
     },

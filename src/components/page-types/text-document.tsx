@@ -30,7 +30,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { BarDivider, BarSpacer, InspectorField, InspectorSection } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
-import { FILE_LIMITS } from '@/lib/file-limits';
+import { FILE_LIMITS, limitForFile } from '@/lib/file-limits';
 import { DOCUMENT_KINDS, saveDocument } from '@/lib/document-export';
 import type { PageLayout } from '@/lib/page-layout';
 import { markdownHeadings } from '@/lib/markdown';
@@ -215,7 +215,7 @@ export function TextDocumentPage({ title = 'Markdown to HTML', tasks, state }: P
                   icon: FileEditIcon,
                   detail: 'The preview updates as you type.',
                   action: 'Choose file',
-                  limit: FILE_LIMITS.text,
+                  limit: limitForFile(fileExtension(own?.file)),
                   title: `Start writing, or drop a ${fileExtension(own?.file)} file`,
               },
               work: {

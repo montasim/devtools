@@ -125,7 +125,7 @@ export function PdfReadPage({ title = 'Redact PDF', tasks, state }: PageTypeProp
             title: 'Drop a PDF',
             detail: 'Password-protected files ask for the password here.',
             action: 'Choose PDF',
-            limit: FILE_LIMITS.pdf,
+            limit: toolId === 'redact-pdf' ? FILE_LIMITS.redact : FILE_LIMITS.pdf,
             onChoose: () =>
                 new Promise<boolean>((resolve) =>
                     pickFile((files) => {
