@@ -13,7 +13,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text', 'Data URL'],
         error: {
             title: 'Nothing to encode',
-            detail: 'The input is empty. Paste text or drop a file.',
+            detail: 'The input is empty. Paste text or drop a text file up to 5 MB.',
         },
     },
     'base64-decoder': {
@@ -105,7 +105,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         downloads: ['Text', 'JSON'],
         error: {
             title: 'Nothing to hash',
-            detail: 'The input is empty. Paste text or drop a file.',
+            detail: 'The input is empty. Paste text or drop a text file up to 5 MB.',
         },
     },
     'sql-formatter': {
@@ -983,7 +983,7 @@ export const DEV_XFORM_TOOLS: Record<string, DataXformTool> = {
         },
         guide: {
             steps: [
-                'Paste a PEM certificate, or drop a .pem or .crt file',
+                'Paste a PEM certificate, or drop a .pem or .crt file up to 5 MB',
                 'Read the subject, issuer, validity dates, names and key',
                 'Download the details as JSON',
             ],

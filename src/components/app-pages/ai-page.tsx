@@ -93,7 +93,7 @@ const BESIDE = findTool('remove-background');
 const ALL_CHATS = HISTORY.flatMap(([, chats]) => chats);
 const STARTERS: Record<string, { hint: string; starters: string[] }> = {
     Image: {
-        hint: 'Say what to do, and attach or paste the image…',
+        hint: 'Say what to do, and attach or paste the image (up to 30 MB)…',
         starters: [
             'Remove the background and make it square',
             'Blur every face in this photo',
@@ -103,7 +103,7 @@ const STARTERS: Record<string, { hint: string; starters: string[] }> = {
         ],
     },
     PDF: {
-        hint: 'Say what to do, and attach the PDF…',
+        hint: 'Say what to do, and attach the PDF (up to 80 MB)…',
         starters: [
             'Merge these PDFs',
             'Compress this PDF for email',
@@ -113,7 +113,7 @@ const STARTERS: Record<string, { hint: string; starters: string[] }> = {
         ],
     },
     Text: {
-        hint: 'Say what to do, and paste the text…',
+        hint: 'Say what to do, and paste the text (up to 5 MB)…',
         starters: [
             'Fix the grammar',
             'Turn this list into a table',

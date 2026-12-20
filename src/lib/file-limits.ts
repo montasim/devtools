@@ -1,5 +1,7 @@
 import { TEXT_LIMIT } from '@/lib/text-import';
 
+export const MAX_READ_BYTES = 10 * 1024 ** 3;
+
 export const FILE_LIMITS = {
     text: TEXT_LIMIT,
     latex: '.tex files up to 1 MB',
@@ -15,6 +17,7 @@ export const FILE_LIMITS = {
     archive: 'Up to 2 GB',
     folder: 'Up to 2 GB in all',
     encrypt: 'Up to 1 GB',
-    any: 'Any size: read in parts',
-    anyEach: 'Any size each: read in parts',
+    any: 'Up to 10 GB, read in parts',
+    anyEach: 'Up to 10 GB each, read in parts',
+    checksum: 'Text up to 5 MB, or any file up to 10 GB',
 } as const;

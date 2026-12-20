@@ -146,7 +146,7 @@ export function MediaAudioPage({ title = 'Audio trimmer', tasks, state }: PageTy
                     ? undefined
                     : {
                           steps: [
-                              'Drop an audio file; it stays on this device',
+                              'Drop an audio file up to 500 MB; it stays on this device',
                               fields.length
                                   ? `Set ${fields
                                         .slice(0, 3)

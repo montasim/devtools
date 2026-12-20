@@ -3539,7 +3539,8 @@
                     {
                         "key": "signaturePad",
                         "l": "Draw a signature",
-                        "k": "file"
+                        "k": "file",
+                        "u": "up to 30 MB"
                     },
                     {
                         "key": "clearSignature",
@@ -3742,7 +3743,8 @@
                     {
                         "key": "signaturePad",
                         "l": "Draw a signature",
-                        "k": "file"
+                        "k": "file",
+                        "u": "up to 30 MB"
                     },
                     {
                         "key": "clearSignature",
@@ -4289,7 +4291,8 @@
                 "key": "choose-image",
                 "l": "Choose image",
                 "k": "file",
-                "when": "Watermark = Image"
+                "when": "Watermark = Image",
+                "u": "up to 30 MB"
             }
         ]
     },
@@ -5401,7 +5404,8 @@
             {
                 "key": "projectFiles",
                 "l": "Project files",
-                "k": "file"
+                "k": "file",
+                "u": "up to 30 MB each"
             }
         ],
         "out": [
@@ -8802,7 +8806,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             },
             {
                 "key": "mode",
@@ -9037,7 +9042,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             },
             {
                 "key": "algorithm",
@@ -9184,7 +9190,8 @@
             {
                 "key": "photo",
                 "l": "Add photo / replace photo",
-                "k": "file"
+                "k": "file",
+                "u": "up to 30 MB"
             },
             {
                 "key": "title",
@@ -9391,7 +9398,8 @@
             {
                 "key": "file",
                 "l": "Drop a HAR file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 100 MB"
             },
             {
                 "key": "query",
@@ -9764,7 +9772,8 @@
             {
                 "key": "file",
                 "l": "Drop an email file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 50 MB"
             },
             {
                 "key": "view",
@@ -11861,7 +11870,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             }
         ],
         "out": [
@@ -11874,7 +11884,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB"
             },
             {
                 "key": "query",
@@ -11908,7 +11919,8 @@
             {
                 "key": "files",
                 "l": "Drop files here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB in all"
             },
             {
                 "key": "folder",
@@ -11946,7 +11958,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             }
         ],
         "out": [
@@ -11959,7 +11972,8 @@
             {
                 "key": "files",
                 "l": "Drop files here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB in all"
             },
             {
                 "key": "folder",
@@ -11983,7 +11997,8 @@
             {
                 "key": "files",
                 "l": "Drop files here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB in all"
             },
             {
                 "key": "folder",
@@ -12056,7 +12071,8 @@
             {
                 "key": "files",
                 "l": "Drop files here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB in all"
             },
             {
                 "key": "folder",
@@ -12080,12 +12096,14 @@
             {
                 "key": "first",
                 "l": "Drop the first file or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             },
             {
                 "key": "second",
                 "l": "Drop the second file or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 10 GB"
             }
         ],
         "out": [
@@ -12098,7 +12116,8 @@
             {
                 "key": "files",
                 "l": "Drop files here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB in all"
             },
             {
                 "key": "folder",
@@ -12122,7 +12141,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB"
             },
             {
                 "key": "query",
@@ -12141,7 +12161,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 1 GB"
             },
             {
                 "key": "password",
@@ -12160,7 +12181,8 @@
             {
                 "key": "file",
                 "l": "Drop a file here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 1 GB"
             },
             {
                 "key": "password",
@@ -19466,7 +19488,8 @@
             {
                 "key": "file",
                 "l": "Drop a video here or browse",
-                "k": "file"
+                "k": "file",
+                "u": "up to 2 GB"
             },
             {
                 "key": "clearDates",

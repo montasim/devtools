@@ -11,6 +11,7 @@ import { BarSpacer } from '@/components/ui/workspace';
 import { useToolRun, runMessage } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
+import { FILE_LIMITS } from '@/lib/file-limits';
 import { isPrivateKey } from '@/lib/private-key';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
@@ -52,7 +53,7 @@ export const LIVE_TEXT_PAGES: Record<string, LiveTextSetup> = {
         guide: {
             steps: [
                 'Paste or type the text in Input; it is read as UTF-8 bytes',
-                'Or open or drop any file, of any size: its bytes are read on this device in parts, with progress, and Encoding does not apply',
+                'Or open or drop any file up to 10 GB: its bytes are read on this device in parts, with progress, and Encoding does not apply',
                 'Set Encoding to hex to give the bytes themselves: spaces, colons and 0x are ignored',
                 'Pick the Preset: CRC-32/ISO-HDLC is the one zip, PNG and Ethernet use',
                 'Read the checksum in hex and decimal',
@@ -299,7 +300,7 @@ export function LiveTextPage({
                             waiting: setup.waiting,
                             ...(setup.files
                                 ? {
-                                      limit: 'Any file, any size. It is read on this device in parts.',
+                                      limit: FILE_LIMITS.checksum,
                                       onFile: (chosen: File) => {
                                           setHeld(undefined);
                                           store(setup.toolId, 'text', '');

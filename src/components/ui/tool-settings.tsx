@@ -220,6 +220,9 @@ function FileControl({ field }: { field: SettingField }) {
         <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong bg-card px-2.5 text-sm font-medium [&>svg]:size-[17px]">
             <HugeiconsIcon icon={Upload04Icon} />
             {name ?? 'Choose a file'}
+            {field.u && !name ? (
+                <span className="text-xs font-normal text-muted-foreground">{field.u}</span>
+            ) : null}
             <input
                 type="file"
                 className="sr-only"

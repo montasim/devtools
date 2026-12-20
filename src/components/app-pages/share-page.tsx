@@ -197,7 +197,7 @@ export default function SharePage({ state }: { state: string }) {
                 It becomes a read-only page anyone with the link can open. Markdown and code are
                 shown formatted.
             </KeepText>
-            <KeepText>Or drop a text file here.</KeepText>
+            <KeepText>Or drop a text file up to 1 MB here.</KeepText>
         </KeepLayout>
     );
     return (

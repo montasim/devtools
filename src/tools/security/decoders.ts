@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { AsnError, hexText, parseAsn1, type AsnNode } from '@/lib/asn1';
 import { crc, crcEnd, crcStart, crcUpdate, CRC_PRESETS, type CrcPreset } from '@/lib/crc';
+import { MAX_READ_BYTES } from '@/lib/file-limits';
+import { byteLabel } from '@/lib/text-counts';
 import { countOf } from '@/lib/text-tools';
 import { base64Bytes, nameText, pemBlocks, readCertificate, type CertDetails } from '@/lib/x509';
 import { defineTool, ToolError, type RunContext } from '@/tools/define';
@@ -46,6 +48,11 @@ export type ChecksumResult = {
 const FILE_PART = 8 * 1024 * 1024;
 
 async function fileCrc(file: Blob, preset: CrcPreset, context: RunContext) {
+    if (file.size > MAX_READ_BYTES)
+        throw new ToolError(
+            'File too large',
+            `${file instanceof File ? `“${file.name}”` : 'This file'} is ${byteLabel(file.size)}. The checksum reads files up to 10 GB.`,
+        );
     const state = crcStart(preset);
     for (let at = 0; at < file.size; at += FILE_PART) {
         if (context.signal.aborted) throw new ToolError('Stopped', 'The checksum was stopped.');

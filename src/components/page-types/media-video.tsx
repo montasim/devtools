@@ -92,7 +92,7 @@ export function MediaVideoPage({ title = 'Trim video', tasks, state }: PageTypeP
             fields={example ? fields : undefined}
             guide={{
                 steps: [
-                    'Drop a video; it stays on this device',
+                    'Drop a video up to 2 GB; it stays on this device',
                     usable.length
                         ? `Set ${usable
                               .slice(0, 3)

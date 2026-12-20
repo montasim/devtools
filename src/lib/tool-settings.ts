@@ -20,6 +20,15 @@ export type ToolSettings = { n: string; f: SettingField[]; tl?: SubTool[]; out?:
 
 const ALL: Record<string, ToolSettings> = SETTINGS;
 
+console.assert(
+    Object.values(ALL).every((tool) =>
+        [...tool.f, ...(tool.tl ?? []).flatMap((sub) => sub.f)].every(
+            (field) => field.k !== 'file' || Boolean(field.u),
+        ),
+    ),
+    'every file setting names its largest file size',
+);
+
 export const EXAMPLE_TOOLS: Record<string, string> = {
     'img-edit': 'photo-editor',
     'social-design': 'instagram-post',

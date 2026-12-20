@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/overlays';
 
 const STEPS = [
-    'Paste JSON or drop a file on the left',
+    'Paste JSON or drop a file up to 5 MB on the left',
     'Pick an indent and turn on Repair if needed',
     'Copy or download the result',
 ];
@@ -25,7 +25,7 @@ const STEPS = [
 const TOUR = [
     {
         title: 'Put your JSON in',
-        text: 'Paste JSON or drop a file on the left. The formatted result appears on the right as you type.',
+        text: 'Paste JSON or drop a file up to 5 MB on the left. The formatted result appears on the right as you type.',
     },
     {
         title: 'Keep it or send it',
