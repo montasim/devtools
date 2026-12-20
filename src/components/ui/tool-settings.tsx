@@ -25,7 +25,13 @@ import { Slider } from '@/components/ui/slider';
 import { SearchSelect } from '@/components/ui/search-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { isSegmented, pretty, valueText, type SettingField } from '@/lib/tool-settings';
+import {
+    isSegmented,
+    pretty,
+    segmentedFitsRow,
+    valueText,
+    type SettingField,
+} from '@/lib/tool-settings';
 
 function savedValue(field: SettingField, ctx: ToolValues | null) {
     return ctx && field.key in ctx.values ? ctx.values[field.key] : field.i;
@@ -287,27 +293,45 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
         Number.isFinite(max) &&
         max > min &&
         max - min <= 1000;
-    const tall = ['multiline', 'list', 'file', 'textarea'].includes(field.k);
-    if (place === 'panel' && !range && !tall && !isSegmented(field))
+    const tall =
+        ['multiline', 'list', 'file', 'textarea'].includes(field.k) ||
+        (field.k === 'text' && Number(field.max ?? 0) > 80);
+    const Row = isSegmented(field) ? 'div' : 'label';
+    const group = isSegmented(field) ? { role: 'group', 'aria-label': field.l } : {};
+    if (place === 'panel' && !range && !tall && (!isSegmented(field) || segmentedFitsRow(field)))
         return (
-            <label
+            <Row
+                {...group}
                 data-setting={field.key}
                 data-kind={field.k}
                 className="flex min-h-7 items-center justify-between gap-2 [&_[data-slot=input]:not(.w-11)]:w-36! [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!"
             >
                 <span className="text-xs text-muted-foreground">{field.l}</span>
                 <Control key={String(hydrated)} field={field} place={place} />
-            </label>
+            </Row>
+        );
+    if (place === 'panel' && range)
+        return (
+            <Row
+                {...group}
+                data-setting={field.key}
+                data-kind={field.k}
+                className="flex min-h-7 items-center gap-3 [&_[data-slot=slider]]:min-w-12! [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1"
+            >
+                <span className="shrink-0 text-xs text-muted-foreground">{field.l}</span>
+                <Control key={String(hydrated)} field={field} place={place} />
+            </Row>
         );
     return (
-        <label
+        <Row
+            {...group}
             data-setting={field.key}
             data-kind={field.k}
             className="grid gap-1 [&>span:first-child]:text-xs [&>span:first-child]:text-muted-foreground"
         >
             <span>{field.l}</span>
             <Control key={String(hydrated)} field={field} place={place} />
-        </label>
+        </Row>
     );
 }
 

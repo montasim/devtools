@@ -1,4 +1,4 @@
-export type SocialPostKind = 'counter' | 'thread' | 'caption' | 'hashtags' | 'share';
+export type SocialPostKind = 'counter' | 'thread' | 'caption' | 'hashtags';
 
 export type SocialPostSetup = {
     kind: SocialPostKind;
@@ -95,24 +95,6 @@ export const SOCIAL_POST_TOOLS: Record<string, SocialPostSetup> = {
                 'Copy the line of hashtags, or Download it',
             ],
             tip: 'duplicates are removed whatever their case, and numbers alone are skipped because they don’t work as hashtags.',
-        },
-    },
-    'share-text': {
-        kind: 'share',
-        input: 'Text',
-        resultTitle: 'Share link',
-        waiting: 'Create a link to the text here',
-        hint: 'Paste the text to share',
-        work: 'Checking the text',
-        guide: {
-            steps: [
-                'Paste the text in Text',
-                'Give it a Title, and pick the Format it is shown in, or keep auto to detect it',
-                'Pick when the link stops working in Expiry',
-                'Type a password in Require a password to make people type it before they see the text',
-                'Select Create link: the link is copied, and Stop link ends it at any time',
-            ],
-            tip: 'the text is stored on the DevTools server until the link expires or is stopped. The password is never kept in this browser or in Library.',
         },
     },
 };

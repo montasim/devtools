@@ -20,6 +20,7 @@ import { ToolValuesContext, type ToolValue } from '@/hooks/use-tool-values';
 import { FIT_PERCENT, ZoomContext, type Zoom } from '@/hooks/use-zoom';
 import {
     FORM_PAGE_TYPES,
+    PANEL_PAGE_TYPES,
     isNeeded,
     isSecretField,
     layoutSettings,
@@ -47,6 +48,7 @@ import {
     FileChip,
     Inspector,
     InspectorSection,
+    InspectorSettings,
     KeyValue,
     OptionsStrip,
     SettingsSheet,
@@ -324,14 +326,26 @@ export function ToolWorkspace({
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const api = identity && state !== 'readonly' ? apiFor(identity.id) : undefined;
     const form = Boolean(own && identity && FORM_PAGE_TYPES.has(identity.pageType));
-    const laid = own ? layoutSettings(own, size, Boolean(inspector), subTool, values) : undefined;
+    const laid = own
+        ? layoutSettings(
+              own,
+              size,
+              Boolean(inspector),
+              subTool,
+              values,
+              PANEL_PAGE_TYPES.has(identity?.pageType ?? ''),
+          )
+        : undefined;
     const noSettings = Boolean(
         laid && laid.list.length + laid.views.length + laid.canvas.length === 0,
     );
     const chosenOptions =
         laid &&
         !form &&
-        !((phone || chat || (!laid.current && laid.strip.length === 0)) && noSettings) ? (
+        !((phone || chat || (!laid.current && laid.strip.length === 0)) && noSettings) &&
+        (phone ||
+            Boolean(laid.current) ||
+            laid.strip.length + laid.canvas.length + laid.views.length > 0) ? (
             <>
                 {laid.current ? <StripTitle>{laid.current.name}</StripTitle> : null}
                 {laid.strip.map((field) => (
@@ -373,13 +387,11 @@ export function ToolWorkspace({
     ) : form ? undefined : laid.rest.length ? (
         <>
             {keepInspector ? inspector : null}
-            <InspectorSection
-                title={laid.rest.length ? `Settings · ${laid.rest.length}` : 'Settings'}
-            >
+            <InspectorSettings>
                 {laid.rest.map((field) => (
                     <SettingControl key={field.key} field={field} place="panel" />
                 ))}
-            </InspectorSection>
+            </InspectorSettings>
             {otherTools ? (
                 <InspectorSection title="Other tools" defaultOpen={false}>
                     {otherTools.slice(1, 8).map((tool) => (
@@ -524,7 +536,8 @@ export function ToolWorkspace({
                   }
                 : undefined,
     };
-    const shownOptions = empty ? undefined : readOnly && chosenOptions ? (
+    const shownOptions = empty ? undefined : readOnly &&
+      (chosenOptions || (laid && !form && !noSettings)) ? (
         <>
             <HugeiconsIcon icon={SlidersHorizontalIcon} size={17} />
             Settings used: as saved · open a copy to change them

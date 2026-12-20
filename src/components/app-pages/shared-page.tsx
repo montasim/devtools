@@ -128,6 +128,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
             ? goneText(link.status)
             : undefined;
     const toolName = real?.name ?? 'JSON formatter';
+    const sharedText = real?.toolId === 'share-text';
     const [view, setView] = useState<string | null>(null);
     const [plain, setPlain] = useState(false);
     const [password, setPassword] = useState('');
@@ -143,6 +144,11 @@ export default function SharedPage({ state, link: given }: { state: string; link
           ? 'ready'
           : state;
     const openTool = () => {
+        if (real && sharedText) {
+            useToolValuesStore.getState().set('share-text', 'text', real.resultText);
+            void navigate({ to: '/share' });
+            return;
+        }
         if (real) {
             const { set } = useToolValuesStore.getState();
             for (const [key, value] of Object.entries(real.values)) set(real.toolId, key, value);
@@ -198,7 +204,7 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                     }
                                 >
                                     <HugeiconsIcon icon={Edit02Icon} />
-                                    {shown === 'doc'
+                                    {shown === 'doc' || sharedText
                                         ? 'Edit a copy'
                                         : phone
                                           ? 'Open'
@@ -559,19 +565,21 @@ export default function SharedPage({ state, link: given }: { state: string; link
                                         </KeepCard>
                                     )}
                                 </KeepLayout>
-                                <KeepCard kind="made-with">
-                                    <KeepTileIcon icon={BracesIcon} tone="quiet" />
-                                    <KeepText kind="grow">
-                                        <KeepText kind="strong-ink">
-                                            Made with the {toolName}.
-                                        </KeepText>{' '}
-                                        Open it with this input to change the settings or try your
-                                        own.
-                                    </KeepText>
-                                    {phone ? null : (
-                                        <Button onClick={openTool}>Open in {toolName}</Button>
-                                    )}
-                                </KeepCard>
+                                {sharedText ? null : (
+                                    <KeepCard kind="made-with">
+                                        <KeepTileIcon icon={BracesIcon} tone="quiet" />
+                                        <KeepText kind="grow">
+                                            <KeepText kind="strong-ink">
+                                                Made with the {toolName}.
+                                            </KeepText>{' '}
+                                            Open it with this input to change the settings or try
+                                            your own.
+                                        </KeepText>
+                                        {phone ? null : (
+                                            <Button onClick={openTool}>Open in {toolName}</Button>
+                                        )}
+                                    </KeepCard>
+                                )}
                             </KeepLayout>
                         </KeepLayout>
                         {foot}

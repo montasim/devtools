@@ -1,24 +1,14 @@
 import { useState } from 'react';
 
-import { ShareTextResult } from '@/components/page-types/share-text-result';
 import type { SocialPostSetup } from '@/components/page-types/social-post-tools';
 import { CopyButton, Pane, PaneRow, PhoneTabs } from '@/components/ui/code';
 import { ResultEmpty } from '@/components/ui/result-empty';
 import { PostCard, PostList } from '@/components/ui/social';
 import { TextSource } from '@/components/ui/text-source';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { useShareLink } from '@/hooks/use-share-link';
 import type { ToolRun } from '@/hooks/use-tool-run';
 import type { WorkspaceSize } from '@/hooks/use-workspace-size';
-import {
-    codePoints,
-    detectFormat,
-    FORMAT_NAMES,
-    platformCounts,
-    threadPlatform,
-} from '@/tools/social/post';
-
-const PREVIEW_LINES = 40;
+import { codePoints, platformCounts, threadPlatform } from '@/tools/social/post';
 
 export function SocialPostView({
     setup,
@@ -28,8 +18,6 @@ export function SocialPostView({
     pasted,
     onPaste,
     run,
-    share,
-    onCreate,
 }: {
     setup: SocialPostSetup;
     size: WorkspaceSize;
@@ -38,8 +26,6 @@ export function SocialPostView({
     pasted: boolean;
     onPaste: () => void;
     run: ToolRun;
-    share: ReturnType<typeof useShareLink>;
-    onCreate: () => void;
 }) {
     const [side, setSide] = useState('input');
     const options = run.options;
@@ -100,34 +86,10 @@ export function SocialPostView({
                           {result}
                       </PostCard>,
                   ];
-    const format = String(options.format ?? 'auto');
-    const shown =
-        empty ??
-        (setup.kind === 'share' ? (
-            <ShareTextResult
-                title={String(options.title ?? '')}
-                preview={typed.split('\n').slice(0, PREVIEW_LINES).join('\n')}
-                characters={codePoints(typed)}
-                format={`${FORMAT_NAMES[format === 'auto' ? detectFormat(typed) : format] ?? format}${format === 'auto' ? ', detected' : ''}`}
-                made={share.made}
-                busy={share.busy}
-                problem={share.problem}
-                ready={run.status === 'ready'}
-                onCreate={onCreate}
-                onCopy={() => void navigator.clipboard?.writeText(share.made?.url ?? '')}
-                onStop={() => void share.stop()}
-            />
-        ) : (
-            <PostList>{result ? cards : null}</PostList>
-        ));
-    const copy =
-        setup.kind === 'share' ? (
-            share.made ? (
-                <CopyButton label="Copy link" text={share.made.url} />
-            ) : null
-        ) : result ? (
-            <CopyButton label={setup.kind === 'thread' ? 'Copy all' : 'Copy'} text={result} />
-        ) : null;
+    const shown = empty ?? <PostList>{result ? cards : null}</PostList>;
+    const copy = result ? (
+        <CopyButton label={setup.kind === 'thread' ? 'Copy all' : 'Copy'} text={result} />
+    ) : null;
     const source = (bare: boolean) => (
         <TextSource
             title={setup.input}

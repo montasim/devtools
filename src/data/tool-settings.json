@@ -2415,13 +2415,13 @@
             {
                 "key": "title",
                 "l": "Top text",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Bottom text",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -2434,17 +2434,6 @@
                     "Georgia",
                     "Monospace",
                     "Impact"
-                ]
-            },
-            {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Center",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
                 ]
             },
             {
@@ -2461,6 +2450,17 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Center",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
             },
             {
                 "key": "uppercase",
@@ -2487,7 +2487,7 @@
             {
                 "key": "title",
                 "l": "Caption",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -2503,8 +2503,23 @@
                 ]
             },
             {
+                "key": "scale",
+                "l": "Text size",
+                "k": "number",
+                "i": 5,
+                "u": "%",
+                "min": 2,
+                "max": 25
+            },
+            {
+                "key": "foreground",
+                "l": "Text color",
+                "k": "color",
+                "i": "#ffffff"
+            },
+            {
                 "key": "alignment",
-                "l": "Alignment",
+                "l": "Horizontal align",
                 "k": "choice",
                 "i": "Left",
                 "c": [
@@ -2522,21 +2537,6 @@
                     "Top",
                     "Bottom"
                 ]
-            },
-            {
-                "key": "scale",
-                "l": "Text size",
-                "k": "number",
-                "i": 5,
-                "u": "%",
-                "min": 2,
-                "max": 25
-            },
-            {
-                "key": "foreground",
-                "l": "Text color",
-                "k": "color",
-                "i": "#ffffff"
             },
             {
                 "key": "background",
@@ -9177,13 +9177,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -9205,28 +9205,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -9240,6 +9218,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -9298,7 +9298,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -9308,7 +9308,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16154,13 +16154,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -16182,28 +16182,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -16217,6 +16195,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -16276,7 +16276,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16286,7 +16286,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16407,7 +16407,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16417,7 +16417,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16444,13 +16444,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -16472,28 +16472,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -16507,6 +16485,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -16566,7 +16566,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16576,7 +16576,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16620,13 +16620,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -16648,28 +16648,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -16683,6 +16661,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -16742,7 +16742,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16752,7 +16752,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16789,13 +16789,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -16817,28 +16817,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -16852,6 +16830,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -16911,7 +16911,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16921,7 +16921,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -16965,13 +16965,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -16993,28 +16993,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -17028,6 +17006,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -17087,7 +17087,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17097,7 +17097,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17134,13 +17134,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -17162,28 +17162,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -17197,6 +17175,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -17256,7 +17256,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17266,7 +17266,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17310,13 +17310,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -17338,28 +17338,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -17373,6 +17351,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -17432,7 +17432,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17442,7 +17442,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17486,13 +17486,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -17514,28 +17514,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -17549,6 +17527,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -17608,7 +17608,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17618,7 +17618,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17662,13 +17662,13 @@
             {
                 "key": "title",
                 "l": "Headline",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
                 "key": "secondary",
                 "l": "Subtitle",
-                "k": "text",
+                "k": "multiline",
                 "max": 320
             },
             {
@@ -17690,28 +17690,6 @@
                 ]
             },
             {
-                "key": "alignment",
-                "l": "Alignment",
-                "k": "choice",
-                "i": "Left",
-                "c": [
-                    "Left",
-                    "Center",
-                    "Right"
-                ]
-            },
-            {
-                "key": "position",
-                "l": "Text position",
-                "k": "choice",
-                "i": "Middle",
-                "c": [
-                    "Top",
-                    "Middle",
-                    "Bottom"
-                ]
-            },
-            {
                 "key": "scale",
                 "l": "Text size",
                 "k": "number",
@@ -17725,6 +17703,28 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "alignment",
+                "l": "Horizontal align",
+                "k": "choice",
+                "i": "Left",
+                "c": [
+                    "Left",
+                    "Center",
+                    "Right"
+                ]
+            },
+            {
+                "key": "position",
+                "l": "Vertical align",
+                "k": "choice",
+                "i": "Middle",
+                "c": [
+                    "Top",
+                    "Middle",
+                    "Bottom"
+                ]
             },
             {
                 "key": "fit",
@@ -17784,7 +17784,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17794,7 +17794,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17886,7 +17886,7 @@
             },
             {
                 "key": "x",
-                "l": "Horizontal",
+                "l": "Photo left–right",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -17896,7 +17896,7 @@
             },
             {
                 "key": "y",
-                "l": "Vertical",
+                "l": "Photo up–down",
                 "k": "number",
                 "i": 50,
                 "u": "%",
@@ -18071,53 +18071,6 @@
                     "parentheses",
                     "none"
                 ]
-            }
-        ]
-    },
-    "share-text": {
-        "n": "Share",
-        "f": [
-            {
-                "key": "title",
-                "l": "Title",
-                "k": "text"
-            },
-            {
-                "key": "format",
-                "l": "Format",
-                "k": "choice",
-                "i": "auto",
-                "c": [
-                    "auto",
-                    "text",
-                    "json",
-                    "markdown",
-                    "yaml",
-                    "xml",
-                    "html",
-                    "csv",
-                    "sql",
-                    "css",
-                    "code"
-                ]
-            },
-            {
-                "key": "expiry",
-                "l": "Expiry",
-                "k": "choice",
-                "i": "1d",
-                "c": [
-                    "1h",
-                    "1d",
-                    "7d",
-                    "30d",
-                    "never"
-                ]
-            },
-            {
-                "key": "password",
-                "l": "Require a password",
-                "k": "password"
             }
         ]
     },

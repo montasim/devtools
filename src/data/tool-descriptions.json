@@ -453,7 +453,6 @@
     "reverse-lines": "Flip the order of lines so the last line comes first",
     "sentence-case": "Capitalize only the first word of each line, like a sentence",
     "sentence-counter": "Count sentences and get a readability estimate for the text",
-    "share-text": "Share text as a link with an expiry date and an optional password",
     "shuffle-lines": "Put lines in random order, repeatable with a seed",
     "slug-generator": "Turn each line into a lowercase, URL-safe slug",
     "snake-case": "Rewrite each line in snake_case, as in my_variable_name",

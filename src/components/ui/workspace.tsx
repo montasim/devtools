@@ -647,6 +647,14 @@ function InspectorSection({
     );
 }
 
+function InspectorSettings({ children }: Children) {
+    return (
+        <div className="grid gap-2 border-b border-border px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+            {children}
+        </div>
+    );
+}
+
 function CopyValue({
     label,
     value,
@@ -928,6 +936,7 @@ export {
     HistoryList,
     Inspector,
     InspectorSection,
+    InspectorSettings,
     KeyValue,
     OptionsStrip,
     MenuButton,

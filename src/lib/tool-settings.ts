@@ -59,6 +59,8 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
 
 export const FORM_PAGE_TYPES = new Set(['util-calc', 'dev-build', 'biz-doc']);
 
+export const PANEL_PAGE_TYPES = new Set(['social-design']);
+
 const DOC_NEEDED = new Set(['number', 'from', 'to', 'date', 'items']);
 const OPTIONAL =
     /note|reference|deadline|due|discount|shipping|tax|logo|subtitle|badge|caption|description|title|prefix|suffix|label|alt|canonical|header|footer|filter|replace/i;
@@ -122,6 +124,39 @@ export function isSegmented(field: SettingField) {
         field.c.join('').length <= 28
     );
 }
+
+export function segmentedFitsRow(field: SettingField, width = 260) {
+    if (!isSegmented(field)) return false;
+    const choices = field.c ?? [];
+    const control = choices.reduce((sum, choice) => sum + pretty(choice).length * 6.6 + 18, 2);
+    return field.l.length * 5.5 + 8 + control <= width;
+}
+
+console.assert(
+    segmentedFitsRow({
+        key: 'p',
+        l: 'Text position',
+        k: 'choice',
+        c: ['top', 'middle', 'bottom'],
+    }) &&
+        segmentedFitsRow({
+            key: 'b',
+            l: 'Background',
+            k: 'choice',
+            c: ['solid', 'gradient', 'blurred'],
+        }) &&
+        segmentedFitsRow({
+            key: 'h',
+            l: 'Horizontal align',
+            k: 'choice',
+            c: ['Left', 'Center', 'Right'],
+        }) &&
+        !segmentedFitsRow(
+            { key: 'f', l: 'Fit', k: 'choice', c: ['cover', 'contain', 'stretch', 'center'] },
+            160,
+        ),
+    'a short segmented choice sits on one row beside its label',
+);
 
 function fieldWidth(field: SettingField) {
     const label = field.l.length * 6.6 + 10;
@@ -206,6 +241,7 @@ export function layoutSettings(
     hasInspector: boolean,
     subTool = 0,
     values: Record<string, string | number | boolean> = {},
+    allInPanel = false,
 ) {
     const shown = (field: SettingField) => fieldShown(field, settings.f, values);
     const usable = (field: SettingField) =>
@@ -223,7 +259,13 @@ export function layoutSettings(
     let used = 0;
     for (const field of list) {
         const width = fieldWidth(field);
-        if (size !== 'phone' && strip.length < 6 && used + width <= budget && width < 999) {
+        if (
+            !allInPanel &&
+            size !== 'phone' &&
+            strip.length < 6 &&
+            used + width <= budget &&
+            width < 999
+        ) {
             strip.push(field);
             used += width + 14;
         } else rest.push(field);
@@ -231,9 +273,9 @@ export function layoutSettings(
     return {
         list,
         strip: size === 'phone' ? list : strip,
-        rest: size === 'phone' ? [] : rest,
+        rest: size === 'phone' ? [] : allInPanel ? [...rest, ...views] : rest,
         hidden,
-        views,
+        views: allInPanel && size !== 'phone' ? [] : views,
         canvas,
         tools,
         current,

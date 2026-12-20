@@ -12,7 +12,7 @@ import type { IconSvgElement } from '@hugeicons/react';
 
 import { artFor } from '@/components/app-pages/home-data';
 import { findToolByName } from '@/lib/catalog';
-import { ART_HUES } from '@/lib/tool-art';
+import { ART_HUES, toolArt } from '@/lib/tool-art';
 import { TOOL_ICONS } from '@/lib/tool-icons';
 
 export type Preview = 'code' | 'invoice' | 'photo' | 'pages' | 'palette';
@@ -153,7 +153,10 @@ export const toolIdOf = (tool: string) => TOOLS[tool]?.id ?? findToolByName(tool
 export const iconFor = (tool: string) =>
     TOOLS[tool]?.icon ?? TOOL_ICONS[toolIdOf(tool) ?? ''] ?? Share08Icon;
 
-export const artOf = (tool: string) => artFor(toolIdOf(tool) ?? '');
+const SHARE_ART = toolArt({ id: 'share-text', name: 'Share text' }, 'social', 'Composer');
+
+export const artOf = (tool: string) =>
+    tool === 'Share' ? SHARE_ART : artFor(toolIdOf(tool) ?? '');
 
 export const hueFor = (tool: string) => artOf(tool)?.hue ?? ART_HUES.slate;
 

@@ -5,7 +5,9 @@ import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 
 const textKey = (toolId: string) =>
     !toolDefinition(toolId) &&
-    settingsFor(toolId, '')?.f.some((field) => field.key === 'title' && field.k === 'text')
+    settingsFor(toolId, '')?.f.some(
+        (field) => field.key === 'title' && ['text', 'multiline'].includes(field.k),
+    )
         ? 'title'
         : 'text';
 

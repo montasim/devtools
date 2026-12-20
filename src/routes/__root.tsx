@@ -7,6 +7,7 @@ import { useFavicon } from '@/hooks/use-favicon';
 import { useStartPage } from '@/hooks/use-start-page';
 import { useTheme } from '@/hooks/use-theme';
 import { APPEARANCE_SCRIPT } from '@/lib/appearance';
+import { EARLY_CLICK_SCRIPT } from '@/lib/early-clicks';
 import { tidyOnStart } from '@/stores/housekeeping';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import appCss from '@/styles/app.css?url';
@@ -22,7 +23,11 @@ export const Route = createRootRoute({
             { rel: 'stylesheet', href: appCss },
             { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         ],
-        scripts: [{ children: THEME_SCRIPT }, { children: APPEARANCE_SCRIPT }],
+        scripts: [
+            { children: THEME_SCRIPT },
+            { children: APPEARANCE_SCRIPT },
+            { children: EARLY_CLICK_SCRIPT },
+        ],
     }),
     component: RootComponent,
 });

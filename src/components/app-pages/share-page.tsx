@@ -14,8 +14,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 
-import { SHARED_LINKS, sharedDetail, sharedHref } from '@/components/app-pages/link-data';
-import { LinkResultCard, newLinkId } from '@/components/app-pages/link-result-card';
+import { sharedDetail } from '@/components/app-pages/link-data';
+import { LinkResultCard } from '@/components/app-pages/link-result-card';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code';
@@ -35,18 +35,10 @@ import {
     KeepTextButton,
 } from '@/components/ui/keep';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-
-const DRAFT = [
-    '# Deploy checklist',
-    '',
-    'Before Friday’s release:',
-    '',
-    '1. Run the migrations on staging',
-    '2. Turn on the new-checkout flag for 10%',
-    '3. Watch the error rate for 15 min',
-].join('\n');
-
-const SAMPLE_SECRET = '\n\nDB_PASSWORD=hunter2-prod';
+import { useShareLink } from '@/hooks/use-share-link';
+import type { Expiry } from '@/server/share-inputs';
+import { useSharedLinks } from '@/stores/shared-links';
+import { useToolValuesStore } from '@/stores/tool-values';
 
 const SECRET_LINE =
     /^(\s*(?:export\s+)?[\w.-]*(?:pass(?:word|wd)?|secret|token|api[_-]?key)[\w.-]*\s*[=:]\s*)(\S.*)$/i;
@@ -55,27 +47,17 @@ const EXPIRY = ['1 hour', '1 day', '7 days', '30 days', 'Always'];
 
 const FORMATS = ['Auto', 'Markdown', 'Code', 'Plain text'];
 
-const SAMPLE_LINK = {
-    id: 'k3Lm9',
-    href: 'https://devtoolsn.vercel.app/k3Lm9',
-    expires: 'Expires 19 Dec',
-    left: 'in 7 days',
-    password: false,
-    text: DRAFT,
+const FORMAT_KEYS: Record<string, string> = {
+    Auto: 'auto',
+    Markdown: 'markdown',
+    Code: 'code',
+    'Plain text': 'text',
 };
 
-type Made = typeof SAMPLE_LINK;
+const SHARE_LIMIT = 1_000_000;
 
-function expiryText(expiry: string) {
-    if (expiry === 'Always') return { expires: 'Never expires', left: 'never' };
-    const [amount = '1', unit = 'day'] = expiry.split(' ');
-    const hours = Number(amount) * (unit.startsWith('hour') ? 1 : 24);
-    const end = new Date(Date.now() + hours * 3600 * 1000);
-    return {
-        expires: `Expires ${end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`,
-        left: `in ${expiry}`,
-    };
-}
+const serverExpiry = (expiry: string): Expiry =>
+    expiry === 'Always' ? 'Never' : (expiry as Expiry);
 
 function detect(text: string) {
     if (/^\s*[{[<]/.test(text)) return 'Code';
@@ -83,17 +65,21 @@ function detect(text: string) {
     return 'Plain text';
 }
 
-export default function SharePage({ state }: { state: string }) {
+export default function SharePage() {
     const navigate = useNavigate();
-    const [text, setText] = useState(
-        state === 'empty' ? '' : state === 'secret' ? DRAFT + SAMPLE_SECRET : DRAFT,
-    );
+    const draft = useToolValuesStore((store) => store.tools['share-text']?.text);
+    const remember = useToolValuesStore((store) => store.set);
+    const text = typeof draft === 'string' ? draft : '';
+    const setText = (next: string) => remember('share-text', 'text', next);
     const [mode, setMode] = useState('write');
     const [format, setFormat] = useState('Auto');
     const [expiry, setExpiry] = useState('7 days');
     const [password, setPassword] = useState(false);
-    const [link, setLink] = useState<Made | null>(state === 'made' ? SAMPLE_LINK : null);
-    const [recent, setRecent] = useState(state === 'empty' ? [] : SHARED_LINKS);
+    const [secretWord, setSecretWord] = useState('');
+    const [sharedText, setSharedText] = useState('');
+    const share = useShareLink('share-text', 'Share');
+    const link = share.made;
+    const recent = useSharedLinks((store) => store.links);
 
     const typing = text.trim() !== '';
     const rows = text.split('\n');
@@ -115,31 +101,26 @@ export default function SharePage({ state }: { state: string }) {
             row
         );
     });
-    const copyLink = (id: string) => void navigator.clipboard.writeText(sharedHref(id));
-    const openLink = (id: string) => void navigate({ to: '/s/$id', params: { id } });
+    const tooLong = text.length > SHARE_LIMIT;
+    const wordTooShort = password && (secretWord.length < 4 || secretWord.length > 200);
+    const ready = typing && !tooLong && !wordTooShort && !share.busy;
+    const copyLink = (url: string) =>
+        void navigator.clipboard.writeText(url).catch(() => undefined);
+    const openLink = (code: string) => void navigate({ to: '/s/$id', params: { id: code } });
     const create = () => {
-        const id = newLinkId();
-        const href = sharedHref(id);
-        setLink({ id, href, password, text, ...expiryText(expiry) });
-        setRecent((all) => [
-            {
-                id,
-                title,
-                tool: 'Share',
-                password,
-                expiry,
-                views: 0,
-                created: 'Just now',
-                ended: false,
-            },
-            ...all.filter((row) => row.id !== id),
-        ]);
-        void navigator.clipboard.writeText(href).catch(() => undefined);
+        setSharedText(text);
+        void share.create({
+            title: title === 'Untitled' ? '' : title.slice(0, 80),
+            content: text,
+            options: { format: FORMAT_KEYS[format] ?? 'auto' },
+            expiry: serverExpiry(expiry),
+            password: password ? secretWord : undefined,
+        });
     };
-    const stop = () => {
-        if (!link) return;
-        setRecent((all) => all.map((row) => (row.id === link.id ? { ...row, ended: true } : row)));
-        setLink(null);
+    const stop = () => void share.stop();
+    const replace = async () => {
+        if (share.busy) return;
+        if (await share.stop()) create();
     };
     const removeSecret = () => setText(rows.filter((_, index) => index !== secretAt).join('\n'));
 
@@ -182,7 +163,7 @@ export default function SharePage({ state }: { state: string }) {
                             detail={sharedDetail(row)}
                             faded={row.ended}
                             icon={Copy01Icon}
-                            onCopy={row.ended ? undefined : () => copyLink(row.id)}
+                            onCopy={row.ended ? undefined : () => copyLink(row.url)}
                         />
                     ))
             )}
@@ -264,8 +245,42 @@ export default function SharePage({ state }: { state: string }) {
                         </KeepLayout>
                     </KeepLayout>
                 );
+                const passwordField = (
+                    <KeepLayout kind="field-group">
+                        <KeepField
+                            width="full"
+                            label="Password for the link"
+                            secret
+                            tone={secretWord && wordTooShort ? 'invalid' : undefined}
+                            value={secretWord}
+                            onValueChange={setSecretWord}
+                        >
+                            Password for the link
+                        </KeepField>
+                        <KeepText kind="muted-xs">
+                            4 to 200 characters. It isn’t kept on this device; send it separately.
+                        </KeepText>
+                    </KeepLayout>
+                );
+                const notes =
+                    share.problem || tooLong ? (
+                        <KeepCallout tone="warning" icon={Alert02Icon}>
+                            {tooLong
+                                ? `A link holds up to 1,000,000 characters; this text has ${text.length.toLocaleString('en')}.`
+                                : share.problem}
+                        </KeepCallout>
+                    ) : null;
+                const stopButton = (
+                    <ConfirmButton
+                        confirmation={{ title: 'Stop this shared link?', action: 'Stop link' }}
+                        variant="outline-danger"
+                        onClick={stop}
+                    >
+                        Stop the link
+                    </ConfirmButton>
+                );
                 const createButton = (
-                    <Button variant="primary" disabled={!typing} onClick={create}>
+                    <Button variant="primary" disabled={!ready} onClick={create}>
                         <HugeiconsIcon icon={Link01Icon} />
                         {secret ? 'Share anyway' : 'Create link'}
                     </Button>
@@ -280,11 +295,12 @@ export default function SharePage({ state }: { state: string }) {
                             {link ? (
                                 <KeepLayout kind="phone-sheet">
                                     <LinkResultCard
-                                        href={link.href}
-                                        detail={`${link.expires} · 0 views`}
+                                        href={link.url}
+                                        detail={link.note}
                                         phone
-                                        onOpen={() => openLink(link.id)}
+                                        onOpen={() => openLink(link.code)}
                                     />
+                                    {stopButton}
                                 </KeepLayout>
                             ) : (
                                 <KeepLayout kind="phone-bar">
@@ -305,6 +321,10 @@ export default function SharePage({ state }: { state: string }) {
                                     {createButton}
                                 </KeepLayout>
                             )}
+                            {!link && password ? (
+                                <KeepLayout kind="warning-slot">{passwordField}</KeepLayout>
+                            ) : null}
+                            {notes ? <KeepLayout kind="warning-slot">{notes}</KeepLayout> : null}
                         </KeepLayout>
                     );
                 }
@@ -316,37 +336,34 @@ export default function SharePage({ state }: { state: string }) {
                                 <KeepLayout kind="panel">
                                     <KeepHeading size="md">Link</KeepHeading>
                                     <LinkResultCard
-                                        href={link.href}
-                                        detail={`${link.expires} · password ${link.password ? 'on' : 'off'}`}
-                                        onOpen={() => openLink(link.id)}
+                                        href={link.url}
+                                        detail={link.note}
+                                        onOpen={() => openLink(link.code)}
                                     />
                                     <KeepStats
                                         items={[
-                                            { label: 'Views', value: '0' },
-                                            { label: 'Expires', value: link.left },
-                                            { label: 'Made', value: 'just now' },
+                                            {
+                                                label: 'Works for',
+                                                value: expiry === 'Always' ? 'Always' : expiry,
+                                            },
+                                            { label: 'Password', value: password ? 'On' : 'Off' },
+                                            { label: 'Made', value: 'Just now' },
                                         ]}
                                     />
-                                    <KeepCallout icon={InformationCircleIcon}>
-                                        Edits from now on aren’t in this link.{' '}
-                                        <KeepTextButton
-                                            kind="underline"
-                                            onClick={() => setLink({ ...link, text })}
-                                        >
-                                            Update the link
-                                        </KeepTextButton>{' '}
-                                        to share them.
-                                    </KeepCallout>
-                                    <ConfirmButton
-                                        confirmation={{
-                                            title: 'Stop this shared link?',
-                                            action: 'Stop link',
-                                        }}
-                                        variant="outline-danger"
-                                        onClick={stop}
-                                    >
-                                        Stop the link
-                                    </ConfirmButton>
+                                    {text !== sharedText ? (
+                                        <KeepCallout icon={InformationCircleIcon}>
+                                            Your edits aren’t in this link.{' '}
+                                            <KeepTextButton
+                                                kind="underline"
+                                                onClick={() => void replace()}
+                                            >
+                                                Replace the link
+                                            </KeepTextButton>{' '}
+                                            to share them; the old one stops.
+                                        </KeepCallout>
+                                    ) : null}
+                                    {stopButton}
+                                    {notes}
                                     {recentList}
                                 </KeepLayout>
                             ) : (
@@ -386,8 +403,10 @@ export default function SharePage({ state }: { state: string }) {
                                         <HugeiconsIcon icon={Globe02Icon} size={17} />
                                         Anyone with the link can read it. Nobody can change it.
                                     </KeepLayout>
+                                    {password ? passwordField : null}
                                     {secret ? warning : null}
                                     {createButton}
+                                    {notes}
                                     {typing ? null : (
                                         <KeepText kind="muted-center">
                                             Add some text to create a link

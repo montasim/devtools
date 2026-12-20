@@ -2580,10 +2580,6 @@
                         {
                             "id": "thread-splitter",
                             "name": "Thread splitter"
-                        },
-                        {
-                            "id": "share-text",
-                            "name": "Share text"
                         }
                     ]
                 }

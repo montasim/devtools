@@ -6,24 +6,14 @@ import { SocialPostView } from '@/components/page-types/social-post-view';
 import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspace';
 import { StatusNote } from '@/components/ui/code';
 import { BarSpacer } from '@/components/ui/workspace';
-import { useShareLink } from '@/hooks/use-share-link';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { runMessage, useToolRun } from '@/hooks/use-tool-run';
 import { downloadText } from '@/lib/download';
 import { fileNameFor } from '@/lib/shown-result';
-import type { Expiry } from '@/server/share-inputs';
 import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { toolDefinition } from '@/tools/index';
 
 const NO_VALUES: Record<string, ToolValue> = {};
-
-const EXPIRIES: Record<string, Expiry> = {
-    '1h': '1 hour',
-    '1d': '1 day',
-    '7d': '7 days',
-    '30d': '30 days',
-    never: 'Never',
-};
 
 export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
@@ -37,9 +27,7 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
     const typed = typeof saved.text === 'string' ? saved.text : '';
     const run = useToolRun(definition, typed, saved);
     const name = title ?? setup?.input ?? id;
-    const share = useShareLink(id, name);
     if (!setup) return null;
-    const password = typeof secrets.password === 'string' ? secrets.password : '';
     const states: ToolStates = {
         work: { title: setup.work, steps: [{ label: setup.work, seconds: 0.3 }] },
         error: runMessage(run),
@@ -63,7 +51,6 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
             guide={setup.guide}
             secrets={secrets}
             onSecret={(key, value) => {
-                share.forget();
                 setSecrets((current) => ({ ...current, [key]: value }));
             }}
             state={shownState}
@@ -85,23 +72,10 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
                     setup={setup}
                     size={size}
                     typed={typed}
-                    onChange={(text) => {
-                        share.forget();
-                        remember(id, 'text', text);
-                    }}
+                    onChange={(text) => remember(id, 'text', text)}
                     pasted={pasted}
                     onPaste={() => setPasted(true)}
                     run={run}
-                    share={share}
-                    onCreate={() =>
-                        void share.create({
-                            title: String(run.options.title ?? ''),
-                            content: typed,
-                            options: run.options,
-                            expiry: EXPIRIES[String(run.options.expiry)] ?? '1 day',
-                            password,
-                        })
-                    }
                 />
             )}
             status={
@@ -112,11 +86,7 @@ export function SocialPostPage({ title, tasks, state }: PageTypeProps) {
                             : 'Updates as you type'}
                     </StatusNote>
                     <BarSpacer />
-                    <StatusNote>
-                        {setup.kind === 'share'
-                            ? 'The password is never saved or shared'
-                            : 'Worked out on this device'}
-                    </StatusNote>
+                    <StatusNote>Worked out on this device</StatusNote>
                 </>
             }
         />

@@ -60,14 +60,16 @@ export function useShareLink(tool: string, name: string) {
     };
 
     const stop = async () => {
-        if (!made) return;
+        if (!made) return true;
         setBusy(true);
         try {
             await revokeShare({ data: { code: made.code, ownerToken: made.ownerToken } });
             endLink(made.code);
             setMade(null);
+            return true;
         } catch (error) {
             setProblem(error instanceof Error ? error.message : 'The link couldn’t be stopped.');
+            return false;
         } finally {
             setBusy(false);
         }
