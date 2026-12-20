@@ -2586,16 +2586,6 @@
                             "name": "Share text"
                         }
                     ]
-                },
-                {
-                    "pageType": "dev-net",
-                    "name": "Request",
-                    "tools": [
-                        {
-                            "id": "url-shortener",
-                            "name": "URL shortener"
-                        }
-                    ]
                 }
             ],
             "related": [

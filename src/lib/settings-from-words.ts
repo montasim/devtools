@@ -30,6 +30,10 @@ const FIELDS = SETTINGS as Record<string, { f: Field[] }>;
 
 const VALUE_NAMES: Record<string, string[]> = {
     Bengali: ['Bangla'],
+    Close: ['strict\\p{L}*', 'tight\\p{L}*', 'near[\\s-]*duplicates?', 'almost\\s+the\\s+same'],
+    Loose: ['relaxed', 'broad\\p{L}*', 'fuzzy'],
+    'Downloaded model': ['offline', 'm2m100'],
+    Browser: ['built[\\s-]*in'],
     Chinese: ['Mandarin'],
     Indonesian: ['Bahasa Indonesia', 'Bahasa'],
     Norwegian: ['Bokmål', 'Bokmal'],
@@ -135,7 +139,9 @@ const phrase = (text: string) =>
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean)
         .map(stem)
-        .join('[\\s&/_-]*');
+        .join('[\\s&/_"“”‘’-]*');
+
+const bareLabel = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
 
 const bounded = (body: string) => `(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`;
 
@@ -170,7 +176,7 @@ export const labelOf = (toolId: string, key: string) => fieldOf(toolId, key)?.l 
 function labelWords(field: Field | undefined, key: string) {
     const label = field?.l ?? humanKey(key);
     return [
-        phrase(label),
+        phrase(bareLabel(label)),
         phrase(humanKey(key)),
         ...(LABEL_NAMES[label.toLowerCase()] ?? []),
     ].filter(Boolean);
@@ -253,7 +259,7 @@ function pickChoice(
 
 function pickSwitch(ask: string, field: Field | undefined, key: string): WordSetting | undefined {
     const extra = SWITCH_WORDS[key] ?? {};
-    const on = [phrase(field?.l ?? humanKey(key)), ...(extra.on ?? [])].join('|');
+    const on = [phrase(bareLabel(field?.l ?? humanKey(key))), ...(extra.on ?? [])].join('|');
     const hits = [
         ...found(ask, on, []).map((hit) => ({ ...hit, value: !hit.negated })),
         ...(extra.off ? found(ask, extra.off.join('|'), []) : []).map((hit) => ({

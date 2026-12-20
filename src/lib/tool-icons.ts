@@ -680,7 +680,6 @@ export const TOOL_ICONS: Record<string, IconSvgElement> = {
     'time-zone-converter': GlobeIcon,
     'url-decoder': Link01Icon,
     'url-encoder': Link01Icon,
-    'url-shortener': Link01Icon,
     'age-calculator': BirthdayCakeIcon,
     'amount-in-words': ArrangeByNumbersOneNineIcon,
     'area-converter': CubeIcon,

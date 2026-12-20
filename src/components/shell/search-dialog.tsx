@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { SearchMore } from '@/components/shell/search-more';
 import { downloadLine } from '@/components/ui/model-consent-dialog';
+import { pagesFor } from '@/lib/app-routes';
 import { matchTools, toolDescription, type ToolHit } from '@/lib/catalog';
 import { useSearchMeaning } from '@/stores/search-meaning';
 import { ART_HUES } from '@/lib/tool-art';
@@ -120,6 +121,7 @@ export function SearchDialog({
     const found: SearchRow[] = tools ?? hitRows(keywordHits, openTool);
     const shown = typed ? found : [];
     const hits = shown.length > 0;
+    const pages = typed ? pagesFor(query) : [];
     const model = useSearchMeaning();
     return (
         <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
@@ -152,6 +154,24 @@ export function SearchDialog({
                                 title={`Nothing matches “${query.trim()}”`}
                                 hint="Try a tool name like “resize”, or describe what you want to do."
                             />
+                        ) : null}
+                        {pages.length ? (
+                            <CommandGroup heading="Pages">
+                                {pages.map((page) => (
+                                    <CommandItem
+                                        key={page.label}
+                                        value={`page ${page.label}`}
+                                        icon={page.icon}
+                                        hue={ART_HUES.cyan}
+                                        title={page.label}
+                                        detail="Page"
+                                        onSelect={() => {
+                                            onPage?.(page.label);
+                                            close();
+                                        }}
+                                    />
+                                ))}
+                            </CommandGroup>
                         ) : null}
                         {hits ? (
                             <CommandGroup heading={`Tools · ${shown.length}`} scroll="short">

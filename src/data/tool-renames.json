@@ -510,7 +510,6 @@
     "social-hashtags": "hashtag-formatter",
     "social-thread": "thread-splitter",
     "text-share": "share-text",
-    "url-shorten": "url-shortener",
     "password-generate": "password-generator",
     "passphrase-generate": "passphrase-generator",
     "random-hex": "random-hex-generator",

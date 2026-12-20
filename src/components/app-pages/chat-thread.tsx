@@ -52,7 +52,7 @@ export function chatMessage(
     chosen?: string,
 ): StoredMessage & { trace: MessageTrace } {
     const began = performance.now();
-    const asked = messageRequest(text, chosen).ask || files.map((file) => file.label).join(' ');
+    const asked = requestOf(text, chosen).ask || files.map((file) => file.label).join(' ');
     const learns = learning();
     const ranked = chosen ? [] : rankTools(asked);
     const learnt =
@@ -95,7 +95,7 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
     }
     const id = chosen ?? message.hits[0];
     const tool = toolDefinition(id);
-    const request = messageRequest(text, chosen);
+    const request = requestOf(text, chosen, id);
     if (id && tool && useSearchMeaning.getState().status === 'ready') {
         const meant = await settingsByMeaning(
             tool,
@@ -109,6 +109,12 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
     return message;
 }
 
+function requestOf(text: string, chosen?: string, id = chosen) {
+    if (id && toolDefinition(id)?.input === 'none') return { ask: text.trim(), text: '' };
+    const tool = chosen ? toolDefinition(chosen) : undefined;
+    return messageRequest(text, chosen, (ask) => !tool || readSettings(tool, ask).length > 0);
+}
+
 function wordsFor(id: string, request: ChatRequest): WordSetting[] {
     const tool = toolDefinition(id);
     return tool && (request.ask !== request.text || tool.input !== 'text')
@@ -117,8 +123,8 @@ function wordsFor(id: string, request: ChatRequest): WordSetting[] {
 }
 
 export function decidedTool(message: StoredMessage) {
-    const request = messageRequest(message.text, message.chosen);
     const id = message.chosen ?? message.hits[0];
+    const request = requestOf(message.text, message.chosen, id);
     const definition = id ? toolDefinition(id) : undefined;
     const input = definition?.input;
     const runs = Boolean(

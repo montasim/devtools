@@ -481,37 +481,7 @@ function emailCheck(base: DevNetTool, get: Get, free: boolean): DevNetTool {
     };
 }
 
-const SHORT_EXPIRY: Record<string, { days: number; label: string }> = {
-    '1d': { days: 1, label: 'Expires in 1 day' },
-    '7d': { days: 7, label: 'Expires in 7 days' },
-    '30d': { days: 30, label: 'Expires in 30 days' },
-    never: { days: 0, label: 'Never expires' },
-};
-
-export function urlShorten(base: DevNetTool, get: Get): DevNetTool {
-    const expiry = SHORT_EXPIRY[text(get, 'expiry', '30d')] ?? SHORT_EXPIRY['30d'];
-    const audience = text(get, 'works-for', 'Anyone with the link');
-    const date = expiry.days
-        ? new Date(Date.UTC(2026, 11, 16 + expiry.days)).toLocaleDateString('en-GB', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-          })
-        : 'Never';
-    return {
-        ...base,
-        note: expiry.label,
-        rows: base.rows.map(([short = '', target = '']) => [short, target, date]),
-        summary: [
-            ['Works for', audience],
-            ['Clicks', '0'],
-        ],
-    };
-}
-
 const RUNS: Record<string, (base: DevNetTool, get: Get) => DevNetTool> = {
-    'url-shortener': urlShorten,
     'websocket-tester': wsTest,
     'cors-checker': corsCheck,
     'dns-lookup': dnsLookup,
@@ -531,12 +501,6 @@ export function netTool(id: string, base: DevNetTool, get: Get) {
 }
 
 const none = () => undefined;
-console.assert(
-    urlShorten({ rows: [['a', 'b', '']] } as DevNetTool, (key) =>
-        key === 'expiry' ? '7d' : undefined,
-    ).rows[0]?.[2] === '23 Dec 2026',
-    'seven days from 16 Dec',
-);
 console.assert(robotsVerdict('/admin/users', '*').allowed === false, 'admin is blocked');
 console.assert(robotsVerdict('/blog', '*').allowed === true, 'blog is allowed');
 console.assert(robotsVerdict('/blog', 'GPTBot').allowed === false, 'GPTBot is blocked everywhere');

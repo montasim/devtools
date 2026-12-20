@@ -2,7 +2,6 @@ import {
     BracesIcon,
     Image01Icon,
     Invoice01Icon,
-    Link01Icon,
     PaintBoardIcon,
     Pdf01Icon,
     Share08Icon,
@@ -143,7 +142,6 @@ const TOOLS: Record<string, { id: string; icon: IconSvgElement }> = {
     'PDF editor': { id: 'pdf-editor', icon: Pdf01Icon },
     'Palette generator': { id: 'palette-generator', icon: PaintBoardIcon },
     Share: { id: 'share-text', icon: Share08Icon },
-    'URL shortener': { id: 'url-shortener', icon: Link01Icon },
 };
 
 export const toolIdOf = (tool: string) => TOOLS[tool]?.id ?? findToolByName(tool)?.tool.id;

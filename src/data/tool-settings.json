@@ -18238,28 +18238,6 @@
             }
         ]
     },
-    "url-shortener": {
-        "n": "URL shortener",
-        "f": [
-            {
-                "key": "expiry",
-                "l": "Expiry",
-                "k": "choice",
-                "i": "30d",
-                "c": [
-                    "1d",
-                    "7d",
-                    "30d",
-                    "never"
-                ]
-            },
-            {
-                "key": "works-for",
-                "l": "Works for",
-                "k": "text"
-            }
-        ]
-    },
     "share-text": {
         "n": "Share",
         "f": [

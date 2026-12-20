@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+    Download04Icon,
     FileExportIcon,
     Zip01Icon,
     Folder01Icon,
@@ -144,6 +145,11 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
             sum + (checked[index] ? parseFloat(file[1]) / (file[1].endsWith('KB') ? 1000 : 1) : 0),
         0,
     );
+    const download = {
+        label: 'Download',
+        menuLabel: 'Download options',
+        items: [{ label: 'All files (.zip)' }, { label: 'As a folder' }],
+    };
     return (
         <ToolWorkspace
             history={HISTORY}
@@ -158,11 +164,7 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                 onRemove: () => undefined,
             }}
             canUndo
-            mainAction={{
-                label: 'Extract all',
-                menuLabel: 'Extract options',
-                items: [{ label: 'Extract as folder' }, { label: 'Extract selected' }],
-            }}
+            mainAction={download}
             sheetTitle="Preview"
             options={
                 <>
@@ -186,6 +188,13 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                     >
                         <HugeiconsIcon icon={FileExportIcon} />
                         Extract selected
+                    </Button>
+                    <Button
+                        size="sm"
+                        onClick={() => setExtracted(`Extracted ${FILES.length} files`)}
+                    >
+                        <HugeiconsIcon icon={Download04Icon} />
+                        Extract all
                     </Button>
                 </>
             }

@@ -276,17 +276,4 @@ export const DEV_NET_TOOLS: Record<string, DevNetTool> = {
             ['Own domains', '3'],
         ],
     },
-    'url-shortener': {
-        action: 'Shorten',
-        tone: 'success',
-        verdict: 'Short link ready',
-        note: 'Expires in 30 days',
-        columns: ['Short link', 'Goes to', 'Expires'],
-        rows: [['devtools.link/k7Rv9q', 'https://example.com/blog/launch-notes', '15 Jan 2027']],
-        summaryTitle: 'Link',
-        summary: [
-            ['Works for', 'Anyone with the link'],
-            ['Clicks', '0'],
-        ],
-    },
 };

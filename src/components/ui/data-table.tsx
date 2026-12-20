@@ -36,9 +36,10 @@ function DataTable({
                             <th
                                 scope="col"
                                 aria-label="Select"
-                                className="sticky top-0 border-r border-b border-border bg-secondary"
+                                className="sticky top-0 w-px border-r border-b border-border bg-secondary px-2.5 py-[7px] text-left"
                             >
                                 <Checkbox
+                                    className="align-[-2.55px]"
                                     aria-label={
                                         checked.some(Boolean)
                                             ? 'Clear selection'

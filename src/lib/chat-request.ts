@@ -40,8 +40,15 @@ console.assert(
     'text in double quotes is the input',
 );
 
-export function messageRequest(message: string, chosen?: string): ChatRequest {
+export function messageRequest(
+    message: string,
+    chosen?: string,
+    readsSettings: (ask: string) => boolean = () => true,
+): ChatRequest {
     const split = splitRequest(message);
+    const oneLine = !message.trim().includes('\n');
+    if (chosen && oneLine && split.text && !readsSettings(split.ask))
+        return { ask: message.trim(), text: message.trim() };
     const pasted = chosen && message.includes('\n') && !/:\s*$/.test(message.split('\n')[0] ?? '');
     return chosen && (pasted || !split.text) && message.trim()
         ? { ask: message.trim(), text: message.trim() }
@@ -53,7 +60,8 @@ console.assert(
         messageRequest('hello world').text === '' &&
         messageRequest('to French: hi', 'translator').text === 'hi' &&
         messageRequest('a b\nc d', 'camel-case').text === 'a b\nc d' &&
-        messageRequest('with 4 words:\nc d', 'camel-case').text === 'c d',
+        messageRequest('with 4 words:\nc d', 'camel-case').text === 'c d' &&
+        messageRequest('The report: is long', 'x', () => false).text === 'The report: is long',
     'with a chosen tool, a message without a request is all input',
 );
 

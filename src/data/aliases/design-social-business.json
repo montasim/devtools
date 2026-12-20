@@ -446,15 +446,5 @@
         "share with a link",
         "share with password",
         "expiring note"
-    ],
-    "url-shortener": [
-        "shorten link",
-        "shorten url",
-        "short link",
-        "shorten a link",
-        "tiny url",
-        "tinyurl",
-        "make link shorter",
-        "bitly"
     ]
 }
