@@ -87,7 +87,7 @@ export const textDiff = defineTool<typeof textOptions, ComparePair, TextComparis
     id: 'text-diff',
     description:
         'Compare two texts line by line (a is the original, b the changed text): every changed, removed and added line, and a unified diff. With json, both are read as JSON and compared by their data.',
-    run: (input, ignoring) => compare(input, ignoring, ['original.txt', 'changed.txt']),
+    run: (input, ignoring) => compare(input, ignoring, ['text.txt', 'text.txt']),
     api: { group: 'text', slug: 'diff' },
     examples: [
         {
@@ -100,7 +100,7 @@ export const textDiff = defineTool<typeof textOptions, ComparePair, TextComparis
                     { kind: 'removed', path: 'Line 2', from: 'eggs' },
                     { kind: 'added', path: 'Line 3 (new)', to: 'butter' },
                 ],
-                diff: '--- a/original.txt\n+++ b/changed.txt\n@@ -1,3 +1,3 @@\n milk\n-eggs\n bread\n+butter\n',
+                diff: '--- a/text.txt\n+++ b/text.txt\n@@ -1,3 +1,3 @@\n milk\n-eggs\n bread\n+butter\n',
             },
         },
         {
@@ -117,7 +117,7 @@ export const markdownDiff = defineTool<typeof options, ComparePair, TextComparis
     id: 'markdown-diff',
     description:
         'Compare two Markdown texts line by line (a is the original, b the changed one): every changed, removed and added line, and a unified diff.',
-    run: (input, ignoring) => compare(input, ignoring, ['original.md', 'changed.md']),
+    run: (input, ignoring) => compare(input, ignoring, ['document.md', 'document.md']),
     api: { group: 'markdown', slug: 'compare' },
     examples: [
         {
@@ -127,7 +127,7 @@ export const markdownDiff = defineTool<typeof options, ComparePair, TextComparis
                 identical: false,
                 count: 1,
                 changes: [{ kind: 'changed', path: 'Line 4', from: '- two', to: '- three' }],
-                diff: '--- a/original.md\n+++ b/changed.md\n@@ -1,4 +1,4 @@\n # Notes\n \n - one\n-- two\n+- three\n',
+                diff: '--- a/document.md\n+++ b/document.md\n@@ -1,4 +1,4 @@\n # Notes\n \n - one\n-- two\n+- three\n',
             },
         },
     ],

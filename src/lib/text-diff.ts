@@ -81,9 +81,22 @@ export function unifiedPatch(
     names: [string, string],
     quiet: boolean[] = [],
     open: [a: number, b: number] = [0, 0],
+    raw?: [a: string[], b: string[]],
 ) {
     const out = [`--- a/${names[0]}`, `+++ b/${names[1]}`];
-    const kind = (index: number) => (quiet[index] ? ' ' : (ops[index]?.t ?? ' '));
+    const textA = (op: DiffOp) => raw?.[0][op.a - 1] ?? op.line;
+    const textB = (op: DiffOp) => raw?.[1][op.b - 1] ?? op.line;
+    const ends = (op: DiffOp) =>
+        op.t === ' ' &&
+        ((op.a === open[0]) !== (op.b === open[1]) ||
+            (textA(op) !== textB(op) &&
+                textA(op).replace(/\r$/, '') === textB(op).replace(/\r$/, '')));
+    const kind = (index: number) => {
+        const op = ops[index];
+        if (!op) return ' ';
+        if (ends(op)) return '!';
+        return quiet[index] ? ' ' : op.t;
+    };
     let k = 0;
     while (k < ops.length) {
         if (kind(k) === ' ') {
@@ -116,12 +129,12 @@ export function unifiedPatch(
         for (const op of hunk) {
             const endsA = op.t !== '+' && op.a === open[0];
             const endsB = op.t !== '-' && op.b === open[1];
-            if (op.t === ' ' && endsA !== endsB) {
-                out.push(`-${op.line}`, ...(endsA ? [NO_NEWLINE] : []), `+${op.line}`);
+            if (ends(op)) {
+                out.push(`-${textA(op)}`, ...(endsA ? [NO_NEWLINE] : []), `+${textB(op)}`);
                 if (endsB) out.push(NO_NEWLINE);
                 continue;
             }
-            out.push(op.t + op.line);
+            out.push(op.t + (op.t === '+' ? textB(op) : textA(op)));
             if (endsA || endsB) out.push(NO_NEWLINE);
         }
         k = end;
@@ -179,6 +192,10 @@ export function compareTexts(
 ): TextComparison {
     const left = textLines(a);
     const right = textLines(b);
+    const raw: [string[], string[]] = [
+        a ? a.replace(/\n$/, '').split('\n') : [],
+        b ? b.replace(/\n$/, '').split('\n') : [],
+    ];
     const ops = lineOps(left, right, lineKey(ignoring));
     const quiet = quietOf(ops, ignoring.ignoreSpace === true);
     const changes = lineChanges(ops, quiet);
@@ -186,11 +203,27 @@ export function compareTexts(
         /\n$/.test(a) ? 0 : left.length,
         /\n$/.test(b) ? 0 : right.length,
     ];
+    const last = ops.at(-1);
+    if (!changes.length && last?.t === ' ' && (last.a === open[0]) !== (last.b === open[1]))
+        changes.push({
+            kind: 'changed',
+            path: `Line ${last.b} · ${last.b === open[1] ? 'no line break' : 'line break'} at the end`,
+            from: last.line,
+            to: last.line,
+        });
+    const patch = unifiedPatch(ops, names, quiet, open, raw);
+    if (!changes.length && patch.includes('\n@@'))
+        changes.push({
+            kind: 'changed',
+            path: 'Line endings',
+            from: a.includes('\r\n') ? 'Windows (CRLF)' : 'Unix (LF)',
+            to: b.includes('\r\n') ? 'Windows (CRLF)' : 'Unix (LF)',
+        });
     return {
         identical: changes.length === 0,
         count: changes.length,
         changes,
-        diff: changes.length ? unifiedPatch(ops, names, quiet, open) : '',
+        diff: changes.length ? patch : '',
     };
 }
 
