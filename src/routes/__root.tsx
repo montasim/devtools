@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { Document } from '@/components/ui/document';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useFavicon } from '@/hooks/use-favicon';
 import { useStartPage } from '@/hooks/use-start-page';
 import { useTheme } from '@/hooks/use-theme';
 import { APPEARANCE_SCRIPT } from '@/lib/appearance';
@@ -17,7 +18,10 @@ export const Route = createRootRoute({
             { name: 'viewport', content: 'width=device-width, initial-scale=1' },
             { title: 'DevTools' },
         ],
-        links: [{ rel: 'stylesheet', href: appCss }],
+        links: [
+            { rel: 'stylesheet', href: appCss },
+            { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        ],
         scripts: [{ children: THEME_SCRIPT }, { children: APPEARANCE_SCRIPT }],
     }),
     component: RootComponent,
@@ -26,6 +30,7 @@ export const Route = createRootRoute({
 function RootComponent() {
     useTheme();
     useAppearance();
+    useFavicon();
     useStartPage();
     useEffect(() => tidyOnStart(), []);
     return (
