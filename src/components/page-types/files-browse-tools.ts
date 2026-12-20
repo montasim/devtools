@@ -154,7 +154,7 @@ export const FILES_BROWSE_TOOLS: Record<string, FilesBrowseTool> = {
                 title: 'Group A',
                 facts: [
                     ['Files', '2'],
-                    ['SHA-256', '9f2c…41ab'],
+                    ['SHA-256', '9f2c7a1e5b3d8c4f0a6e2b9d7c1f3e5a8b4d6c2e0f9a7b3d5c1e8f4a2b6d41ab'],
                     ['Keep', 'photos/2025'],
                 ],
             },

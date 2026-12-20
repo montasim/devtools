@@ -36,7 +36,7 @@ function DataTable({
                             <th
                                 scope="col"
                                 aria-label="Select"
-                                className="sticky top-0 w-px border-r border-b border-border bg-secondary px-2.5 py-[7px] text-left"
+                                className="sticky top-0 w-px border-r border-b border-border bg-secondary px-2.5 py-[7px] text-left first:pl-5"
                             >
                                 <Checkbox
                                     className="align-[-2.55px]"
@@ -57,7 +57,7 @@ function DataTable({
                                 key={column}
                                 scope="col"
                                 className={cn(
-                                    'sticky top-0 border-r border-b border-border px-2.5 py-[7px] text-left font-semibold whitespace-nowrap',
+                                    'sticky top-0 border-r border-b border-border px-2.5 py-[7px] text-left font-semibold whitespace-nowrap first:pl-5',
                                     column === selectedColumn ? 'bg-primary-soft' : 'bg-secondary',
                                 )}
                             >
@@ -73,7 +73,7 @@ function DataTable({
                             className={cn(rowIndex === selectedRow && 'bg-primary-soft')}
                         >
                             {checked ? (
-                                <td className="border-r border-b border-border px-2.5 py-1.5">
+                                <td className="border-r border-b border-border px-2.5 py-1.5 first:pl-5">
                                     <Checkbox
                                         className="align-[-2.55px]"
                                         checked={checked[rowIndex]}
@@ -94,7 +94,7 @@ function DataTable({
                                     <td
                                         key={columnIndex}
                                         className={cn(
-                                            'border-r border-b border-border px-2.5 py-1.5',
+                                            'border-r border-b border-border px-2.5 py-1.5 first:pl-5',
                                             wrap
                                                 ? 'break-words whitespace-normal'
                                                 : 'whitespace-nowrap',
@@ -118,7 +118,7 @@ function DataTable({
                             {columns.map((column, index) => (
                                 <td
                                     key={column}
-                                    className="border-r border-b border-border px-2.5 py-1.5 text-muted-foreground"
+                                    className="border-r border-b border-border px-2.5 py-1.5 text-muted-foreground first:pl-5"
                                 >
                                     {index === 0 ? addRow : null}
                                 </td>

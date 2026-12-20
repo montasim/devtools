@@ -647,42 +647,70 @@ function InspectorSection({
     );
 }
 
-function CopyValue({ label, value }: { label: string; value: string }) {
+function CopyValue({
+    label,
+    value,
+    mono = true,
+}: {
+    label: string;
+    value: string;
+    mono?: boolean;
+}) {
     const [copied, setCopied] = useState(false);
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
-            <span>{label}</span>
-            <button
-                type="button"
-                aria-label={`Copy ${label}: ${value}`}
-                onClick={() =>
-                    navigator.clipboard.writeText(value).then(
-                        () => {
-                            setCopied(true);
-                            setTimeout(() => setCopied(false), 1400);
-                        },
-                        () => setCopied(false),
-                    )
-                }
-                className="group flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 font-mono text-foreground hover:bg-secondary [&_svg]:size-[13px] [&_svg]:flex-none"
-            >
-                <span className="truncate">{copied ? 'Copied' : value}</span>
-                <HugeiconsIcon
-                    icon={copied ? Tick02Icon : Copy01Icon}
-                    className="text-muted-foreground opacity-60 group-hover:opacity-100"
-                />
-            </button>
+            <span className="shrink-0 whitespace-nowrap">{label}</span>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <button
+                        type="button"
+                        aria-label={`Copy ${label}: ${value}`}
+                        onClick={() =>
+                            navigator.clipboard.writeText(value).then(
+                                () => {
+                                    setCopied(true);
+                                    setTimeout(() => setCopied(false), 1400);
+                                },
+                                () => setCopied(false),
+                            )
+                        }
+                        className={cn(
+                            'group flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 text-foreground hover:bg-secondary [&_svg]:size-[13px] [&_svg]:flex-none',
+                            mono && 'font-mono',
+                        )}
+                    >
+                        <span className="truncate">{copied ? 'Copied' : value}</span>
+                        <HugeiconsIcon
+                            icon={copied ? Tick02Icon : Copy01Icon}
+                            className="text-muted-foreground opacity-60 group-hover:opacity-100"
+                        />
+                    </button>
+                </TooltipTrigger>
+                <TooltipContent
+                    className={cn('max-w-80 [overflow-wrap:anywhere]', mono && 'font-mono')}
+                >
+                    {copied ? 'Copied' : value}
+                </TooltipContent>
+            </Tooltip>
         </div>
     );
 }
 
+const copyable = (value: ReactNode): value is string =>
+    typeof value === 'string' && value.length >= 16;
+
+console.assert(
+    copyable('9f2c3b7e5a1d4c8f0e6b2a9d') && copyable('A long sentence here') && !copyable('3.8 MB'),
+    'long values are kept to one line with a copy button',
+);
+
 function KeyValue({ label, children }: { label: string } & Children) {
+    if (copyable(children))
+        return <CopyValue label={label} value={children} mono={!/\s/.test(children)} />;
     return (
         <div className="flex items-center justify-between gap-2.5 text-muted-foreground">
             <span className="shrink-0">{label}</span>
-            <span className="min-w-0 text-right [overflow-wrap:anywhere] text-foreground">
-                {children}
-            </span>
+            <span className="min-w-0 truncate text-right text-foreground">{children}</span>
         </div>
     );
 }

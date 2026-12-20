@@ -262,7 +262,9 @@ export function FilesBrowsePage({ title = 'ZIP extractor', tasks, state }: PageT
                         <PreviewTile color="#9fe1cb" label="Preview of IMG_0102.jpg" />
                         <KeyValue label="Size">3.8 MB</KeyValue>
                         <KeyValue label="Dimensions">4032 × 3024</KeyValue>
-                        <KeyValue label="SHA-256">9f2c…41ab</KeyValue>
+                        <KeyValue label="SHA-256">
+                            9f2c7a1e5b3d8c4f0a6e2b9d7c1f3e5a8b4d6c2e0f9a7b3d5c1e8f4a2b6d41ab
+                        </KeyValue>
                     </InspectorSection>
                     <InspectorSection title="Archive">
                         <KeyValue label="Compressed">210 → 236 MB</KeyValue>
