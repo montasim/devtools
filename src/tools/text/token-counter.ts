@@ -3,8 +3,6 @@ import { z } from 'zod';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, ToolError } from '@/tools/define';
 
-const LIMIT = 200_000;
-
 export async function countTokens(text: string) {
     const { encode } = await import('gpt-tokenizer/encoding/o200k_base');
     return encode(text, { disallowedSpecial: new Set() }).length;
@@ -35,23 +33,19 @@ export const tokenCounter = defineTool({
     run: async (text: string, options) => {
         if (!text.trim())
             throw new ToolError('Nothing to count', 'The input is empty. Paste or type text.');
-        if (text.length > LIMIT)
-            throw new ToolError(
-                'Text too long',
-                `Use at most ${LIMIT.toLocaleString('en')} characters.`,
-            );
         const tokens = await countTokens(text);
         const used = tokens + options.expectedOutput;
-        const share = (used / options.context) * 100;
+        const exact = (used / options.context) * 100;
+        const share = used < options.context ? Math.floor(exact * 100) / 100 : exact;
         return [
             `${countOf(tokens, 'token')} in the text`,
             ...(options.expectedOutput
                 ? [`${countOf(options.expectedOutput, 'token')} expected back`]
                 : []),
-            `Context window ${options.context.toLocaleString('en')} · ${share < 0.01 ? '<0.01' : share.toFixed(2)}% used`,
+            `Context window ${options.context.toLocaleString('en')} · ${share < 0.01 ? '<0.01' : share.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% used`,
             used > options.context
-                ? `${(used - options.context).toLocaleString('en')} tokens over the limit`
-                : `${(options.context - used).toLocaleString('en')} tokens left`,
+                ? `${countOf(used - options.context, 'token')} over the limit`
+                : `${countOf(options.context - used, 'token')} left`,
         ].join('\n');
     },
     summary: () => ['o200k_base tokenizer · other models within about 20%'],

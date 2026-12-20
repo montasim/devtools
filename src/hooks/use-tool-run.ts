@@ -66,7 +66,8 @@ const PLAIN_INPUTS = new Set(['none', 'text', 'json']);
 const LARGE_INPUT = 50_000;
 const LARGE_PAUSE_MS = 400;
 
-const isLarge = (input: unknown) => typeof input === 'string' && input.length > LARGE_INPUT;
+const isLarge = (input: unknown, tool?: AnyTool) =>
+    typeof input === 'string' && input.length > (tool?.workerFrom ?? LARGE_INPUT);
 
 export function fingerprintOf(value: unknown) {
     const text = JSON.stringify(value) ?? '';
@@ -144,7 +145,7 @@ export function useToolRun(
     );
     const onPage = useMemo(
         () =>
-            !skip && !hit && tool.runsIn === 'page' && !isLarge(input)
+            !skip && !hit && tool.runsIn === 'page' && !isLarge(input, tool)
                 ? runOnPage(tool, input, options)
                 : undefined,
         [skip, hit, tool, input, options],
@@ -166,7 +167,7 @@ export function useToolRun(
             stage: (label: string) => setSettled({ key, done: false, stage: label }),
         };
         const start = () =>
-            tool.runsIn === 'worker'
+            tool.runsIn === 'worker' || (tool.workerFrom && isLarge(input, tool))
                 ? runInWorker(tool.id, input, options, context)
                 : Promise.resolve(tool.run(input, options, context));
         const work = (
@@ -176,7 +177,7 @@ export function useToolRun(
         ).then((missing) =>
             missing.length
                 ? consentFor(missing, tool)
-                : isLarge(input)
+                : isLarge(input, tool)
                   ? new Promise((done) => {
                         const timer = setTimeout(
                             () => done(Promise.resolve().then(start)),

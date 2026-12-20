@@ -10,6 +10,7 @@ import {
     expectResult,
     firstLines,
     freshPage,
+    hydrationWarnings,
     inputFields,
     main,
     menuItems,
@@ -348,6 +349,10 @@ function checksFor(tool: Tool): [string, Check][] {
     ];
     return list;
 }
+
+test.afterEach(({ page }) => {
+    expect(hydrationWarnings(page), 'the page hydrates without warnings').toEqual([]);
+});
 
 for (const tool of TEXT_TOOLS) {
     const { id } = tool;

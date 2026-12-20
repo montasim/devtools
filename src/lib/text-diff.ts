@@ -1,3 +1,5 @@
+import { lineDiff, pairLines } from '@/lib/md-diff';
+
 export type DiffOp = { t: ' ' | '-' | '+'; line: string; a: number; b: number };
 
 export type LineChange = {
@@ -8,8 +10,6 @@ export type LineChange = {
 };
 
 export type DiffIgnoring = { ignoreSpace?: boolean; ignoreCase?: boolean };
-
-export const DIFF_LIMIT = 4_000_000;
 
 const sortKeys = (value: unknown): unknown =>
     Array.isArray(value)
@@ -41,39 +41,42 @@ export function lineOps(
     left: string[],
     right: string[],
     key: (line: string) => string = (line) => line,
-): DiffOp[] | null {
-    if (left.length * right.length > DIFF_LIMIT) return null;
-    const keysA = left.map(key);
-    const keysB = right.map(key);
-    const width = right.length + 1;
-    const table = new Uint32Array((left.length + 1) * width);
-    const at = (x: number, y: number) => table[x * width + y] ?? 0;
-    for (let x = left.length - 1; x >= 0; x--)
-        for (let y = right.length - 1; y >= 0; y--)
-            table[x * width + y] =
-                keysA[x] === keysB[y] ? at(x + 1, y + 1) + 1 : Math.max(at(x + 1, y), at(x, y + 1));
-    const ops: DiffOp[] = [];
-    let x = 0;
-    let y = 0;
-    while (x < left.length || y < right.length) {
-        if (x < left.length && y < right.length && keysA[x] === keysB[y]) {
-            ops.push({ t: ' ', line: left[x] ?? '', a: x + 1, b: y + 1 });
-            x++;
-            y++;
-        } else if (x < left.length && (y >= right.length || at(x + 1, y) >= at(x, y + 1))) {
-            ops.push({ t: '-', line: left[x] ?? '', a: x + 1, b: y });
-            x++;
-        } else {
-            ops.push({ t: '+', line: right[y] ?? '', a: x, b: y + 1 });
-            y++;
-        }
-    }
-    return ops;
+): DiffOp[] {
+    let a = 0;
+    let b = 0;
+    return lineDiff(left, right, key).map((op): DiffOp => {
+        if (op.kind === 'same') return { t: ' ', line: op.before ?? op.text, a: ++a, b: ++b };
+        if (op.kind === 'removed') return { t: '-', line: op.text, a: ++a, b };
+        return { t: '+', line: op.text, a, b: ++b };
+    });
 }
 
-export function unifiedPatch(ops: DiffOp[], names: [string, string]) {
+export function blankOnly(changed: boolean[], texts: string[]) {
+    const quiet = changed.map(() => false);
+    let at = 0;
+    while (at < changed.length) {
+        if (!changed[at]) {
+            at++;
+            continue;
+        }
+        const from = at;
+        while (at < changed.length && changed[at]) at++;
+        if (texts.slice(from, at).every((text) => !text.trim())) quiet.fill(true, from, at);
+    }
+    return quiet;
+}
+
+const quietOf = (ops: DiffOp[], skipBlank: boolean) =>
+    skipBlank
+        ? blankOnly(
+              ops.map((op) => op.t !== ' '),
+              ops.map((op) => op.line),
+          )
+        : ops.map(() => false);
+
+export function unifiedPatch(ops: DiffOp[], names: [string, string], quiet: boolean[] = []) {
     const out = [`--- a/${names[0]}`, `+++ b/${names[1]}`];
-    const kind = (index: number) => ops[index]?.t ?? ' ';
+    const kind = (index: number) => (quiet[index] ? ' ' : (ops[index]?.t ?? ' '));
     let k = 0;
     while (k < ops.length) {
         if (kind(k) === ' ') {
@@ -107,11 +110,11 @@ export function unifiedPatch(ops: DiffOp[], names: [string, string]) {
     return `${out.join('\n')}\n`;
 }
 
-export function lineChanges(ops: DiffOp[]): LineChange[] {
+export function lineChanges(ops: DiffOp[], quiet: boolean[] = []): LineChange[] {
     const changes: LineChange[] = [];
     let k = 0;
     while (k < ops.length) {
-        if (ops[k]?.t === ' ') {
+        if (ops[k]?.t === ' ' || quiet[k]) {
             k++;
             continue;
         }
@@ -119,9 +122,12 @@ export function lineChanges(ops: DiffOp[]): LineChange[] {
         const added: DiffOp[] = [];
         while (ops[k]?.t === '-') gone.push(ops[k++] as DiffOp);
         while (ops[k]?.t === '+') added.push(ops[k++] as DiffOp);
-        for (let i = 0; i < Math.max(gone.length, added.length); i++) {
-            const was = gone[i];
-            const now = added[i];
+        for (const [from, to] of pairLines(
+            gone.map((op) => op.line),
+            added.map((op) => op.line),
+        )) {
+            const was = from === undefined ? undefined : gone[from];
+            const now = to === undefined ? undefined : added[to];
             if (was && now)
                 changes.push({
                     kind: 'changed',
@@ -149,16 +155,15 @@ export function compareTexts(
     b: string,
     ignoring: DiffIgnoring,
     names: [string, string],
-): TextComparison | null {
-    const all = lineOps(a.split('\n'), b.split('\n'), lineKey(ignoring));
-    if (!all) return null;
-    const ops = ignoring.ignoreSpace ? all.filter((op) => op.t === ' ' || op.line.trim()) : all;
-    const changes = lineChanges(ops);
+): TextComparison {
+    const ops = lineOps(a.split('\n'), b.split('\n'), lineKey(ignoring));
+    const quiet = quietOf(ops, ignoring.ignoreSpace === true);
+    const changes = lineChanges(ops, quiet);
     return {
         identical: changes.length === 0,
         count: changes.length,
         changes,
-        diff: changes.length ? unifiedPatch(ops, names) : '',
+        diff: changes.length ? unifiedPatch(ops, names, quiet) : '',
     };
 }
 
@@ -174,6 +179,11 @@ console.assert(
         'b',
     ])?.identical === true,
     'ignoring space and case',
+);
+console.assert(
+    compareTexts('a\n\nb\nc', 'a\nb\nC', { ignoreSpace: true }, ['x', 'y']).diff ===
+        '--- a/x\n+++ b/y\n@@ -1,4 +1,3 @@\n a\n-\n b\n-c\n+C\n',
+    'blank-only changes are skipped, and the patch still counts them',
 );
 console.assert(
     canonicalJson('{"b":1,"a":{"d":2,"c":[3]}}') ===

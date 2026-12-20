@@ -38,7 +38,18 @@ declare global {
     }
 }
 
+const hydration = new WeakMap<Page, string[]>();
+
+export const hydrationWarnings = (page: Page) => hydration.get(page) ?? [];
+
 export async function stubBrowser(page: Page) {
+    if (!hydration.has(page)) {
+        const seen: string[] = [];
+        hydration.set(page, seen);
+        page.on('console', (message) => {
+            if (/hydrat/i.test(message.text())) seen.push(message.text());
+        });
+    }
     const visitor = [...test.info().titlePath.join()].reduce(
         (sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0,
         7,

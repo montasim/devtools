@@ -85,7 +85,9 @@ export const slugGenerator = lineTool({
             .min(0)
             .max(500)
             .default(0)
-            .describe('The longest slug in characters, cut at a word; 0 for no limit'),
+            .describe(
+                'The longest slug in characters, cut at a word when the first word fits; 0 for no limit',
+            ),
         lowercase: z.boolean().default(true).describe('Make every letter lower case'),
         stopWords: z
             .boolean()
@@ -128,7 +130,7 @@ export const titleCase = caseTool(
     'title',
     'Capitalise each word, keeping small words such as “of” and “the” lower case.',
     SENTENCES,
-    'The Quick Brown Fox. It Jumps Over the Lazy Dog!\nA New Release Is Out Today.',
+    'The QUICK Brown Fox. It Jumps Over the Lazy Dog!\nA NEW Release Is Out Today.',
 );
 
 export const sentenceCase = caseTool(

@@ -37,7 +37,7 @@ export const caseConverter = defineTool({
     run: (text, options) => {
         if (!text.trim())
             throw new ToolError('Nothing to convert', 'The input is empty. Paste or type text.');
-        const lines = text.split('\n');
+        const lines = text.split(/\r?\n/);
         if (options.case === 'all')
             return allCases(lines)
                 .map((found) => `${found.name}\n${found.text}`)
@@ -46,7 +46,7 @@ export const caseConverter = defineTool({
     },
     summary: (result, options, input) => [
         options.case === 'all'
-            ? `${countOf(input.split('\n').length, 'line')} in ${countOf(allCases([]).length, 'case')}`
+            ? `${countOf(input.split(/\r?\n/).length, 'line')} in ${countOf(allCases([]).length, 'case')}`
             : `${countOf(result.split('\n').length, 'line')} changed to ${CASE_NAMES[options.case] ?? options.case}`,
     ],
     downloads: ['Text'],

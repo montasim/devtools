@@ -142,7 +142,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
     },
     'title-case': {
         input: SENTENCES,
-        result: ['The Quick Brown Fox. It Jumps Over the Lazy Dog!', 'A New Release Is Out Today.'],
+        result: ['The QUICK Brown Fox. It Jumps Over the Lazy Dog!', 'A NEW Release Is Out Today.'],
         resultTitle: 'Result',
         summary: '2 lines · small words kept lower case',
     },
@@ -685,7 +685,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             })),
         guide: {
             steps: [
-                'Type or paste a word or a short line in Input',
+                'Type or paste text in Input: each line keeps its own line in every style',
                 'Each style appears as a card with its name and family',
                 'Click a card to copy that style, or Copy all for every style',
                 'Pick a family in Group to see only those styles',
@@ -779,6 +779,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
                 'Each leet level appears as a card with its name and group',
                 'Click a card to copy it, or Copy all for every level',
                 'Pick Standard, ASCII Art or Themed in Group to narrow the list',
+                'Long text works too: the cards show the start, and Copy, Copy all and Download give all of it',
             ],
         },
         input: ['elite hacker'],
@@ -805,7 +806,7 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
         art: true,
         guide: {
             steps: [
-                'Type a short word in Input: banners get wide quickly',
+                'Type text in Input: each line becomes its own banner, and banners get wide quickly',
                 'Each style appears as a card, drawn in a fixed-width font',
                 'Click a card to copy the drawing, or Copy all for every style',
                 'Pick a family in Group to narrow the list',

@@ -31,7 +31,7 @@ export const textCleaner = lineTool({
     }),
     lines: (lines, options) => cleanLines(lines, options.steps),
     summary: (result, options, input) =>
-        `${countOf(input.length, 'line')} → ${result.length} · ${options.steps.map((step) => CLEAN_STEPS[step].toLowerCase()).join(', ') || 'no steps'}`,
+        `${countOf(input.length, 'line')} → ${result.length} · ${options.steps.length > 2 ? countOf(options.steps.length, 'step') : options.steps.map((step) => CLEAN_STEPS[step].replace(/^\p{Lu}(?=\p{Ll})/u, (first) => first.toLowerCase())).join(', ') || 'no steps'}`,
     examples: [
         {
             input: '  1. banana  \n\n2. apple\n3.   banana',

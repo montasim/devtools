@@ -1,4 +1,4 @@
-import { lineDiff } from '@/lib/md-diff';
+import { lineDiff, pairLines } from '@/lib/md-diff';
 
 export type LineOp = { kind: 'same' | 'added' | 'removed'; text: string; before?: string };
 
@@ -80,11 +80,16 @@ export function diffRows(ops: LineOp[], marked?: { left: boolean[]; right: boole
             if (next.kind === 'removed') removed.push({ no: ++a, text: next.text, op: at });
             else added.push({ no: ++b, text: next.text, op: at });
         }
-        const pairs = Math.min(removed.length, added.length);
-        for (let k = 0; k < pairs; k++)
-            rows.push(paired(removed[k] as DiffSide, added[k] as DiffSide));
-        removed.slice(pairs).forEach((left) => rows.push({ kind: 'removed', left }));
-        added.slice(pairs).forEach((right) => rows.push({ kind: 'added', right }));
+        for (const [from, to] of pairLines(
+            removed.map((side) => side.text),
+            added.map((side) => side.text),
+        )) {
+            const left = from === undefined ? undefined : removed[from];
+            const right = to === undefined ? undefined : added[to];
+            if (left && right) rows.push(paired(left, right));
+            else if (left) rows.push({ kind: 'removed', left });
+            else if (right) rows.push({ kind: 'added', right });
+        }
     }
     return rows;
 }

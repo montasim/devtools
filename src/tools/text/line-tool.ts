@@ -11,6 +11,7 @@ type LineSpec<Schema extends z.ZodObject> = {
     none?: [title: string, detail: string];
     effects?: ToolEffects;
     api?: [group: string, slug: string];
+    workerFrom?: number;
     examples: { input: string; options?: Partial<z.infer<Schema>>; result: string }[];
 };
 
@@ -40,6 +41,7 @@ export function lineTool<Schema extends z.ZodObject = typeof NO_OPTIONS>(spec: L
         emailText: (result) => result,
         effects: spec.effects ?? 'none',
         runsIn: 'page',
+        workerFrom: spec.workerFrom,
         api: { group: spec.api?.[0] ?? 'text', slug: spec.api?.[1] ?? spec.id },
         examples: spec.examples.map((example) => ({
             input: example.input,

@@ -7,28 +7,36 @@ import {
     plainText,
     redact,
     REDACT_KINDS,
-    SHORT_TEXT_LIMITS,
+    STYLE_OUTPUT_LIMIT,
+    styleCount,
     textArt,
     type RedactKind,
 } from '@/lib/text-tools';
 import { ToolError } from '@/tools/define';
 import { lineTool } from '@/tools/text/line-tool';
 
-function shortText(lines: string[], id: string, what: string) {
-    const text = lines.join(' ');
-    const limit = SHORT_TEXT_LIMITS[id] ?? Infinity;
-    if (text.length > limit)
+const GROWTH = { fancy: 1.2, leet: 2, art: 25 };
+
+function sized(lines: string[], kind: keyof typeof GROWTH, group: string) {
+    const text = lines.join('\n');
+    const count = styleCount(kind, group);
+    const size = text.length * count * GROWTH[kind];
+    if (size > STYLE_OUTPUT_LIMIT)
         throw new ToolError(
-            'Text too long',
-            `${what} is for short text: use at most ${limit.toLocaleString('en')} characters.`,
+            'Too much to write at once',
+            `${countOf(count, 'style')} of this text would be about ${Math.round((size * 2) / 1e6)} MB. ${group === 'all' ? 'Pick one family in Group' : 'Use less text'}, or split the text into parts.`,
         );
     return text;
 }
+
+const blocks = (styles: { name: string; text: string }[]) =>
+    styles.flatMap((style, at) => [...(at ? [''] : []), style.name, style.text]);
 
 const groupName = (group: string) => (group === 'all' ? 'all groups' : group);
 
 export const fancyTextGenerator = lineTool({
     id: 'fancy-text-generator',
+    workerFrom: 3_000,
     api: ['fancy-text', 'generate'],
     description:
         'Write the text in Unicode letter styles (bold, italic, script, circled, small caps and more), one style per line with its name.',
@@ -48,18 +56,16 @@ export const fancyTextGenerator = lineTool({
             .describe('Which family of styles to show'),
     }),
     lines: (lines, options) => {
-        const styles = fancyStyles(
-            shortText(lines, 'fancy-text-generator', 'Fancy text'),
-            options.group,
-        );
+        const styles = fancyStyles(sized(lines, 'fancy', options.group), options.group);
+        if (lines.length > 1) return blocks(styles);
         const width = Math.max(...styles.map((style) => [...style.text].length)) + 3;
         return styles.map(
             (style) =>
                 `${style.text}${' '.repeat(Math.max(1, width - [...style.text].length))}${style.name}`,
         );
     },
-    summary: (result, options) =>
-        `${countOf(result.length, 'style')} · ${groupName(options.group)}`,
+    summary: (_, options) =>
+        `${countOf(styleCount('fancy', options.group), 'style')} · ${groupName(options.group)}`,
     examples: [
         {
             input: 'Hi',
@@ -89,6 +95,7 @@ export const fancyTextToPlainText = lineTool({
 
 export const leetText = lineTool({
     id: 'leet-text',
+    workerFrom: 20_000,
     api: ['leet-text', 'encode'],
     description:
         'Write the text in leet speak at several levels, one level per line with its name.',
@@ -99,12 +106,13 @@ export const leetText = lineTool({
             .describe('Which family of levels to show'),
     }),
     lines: (lines, options) => {
-        const levels = leetLevels(shortText(lines, 'leet-text', 'Leet text'), options.group);
+        const levels = leetLevels(sized(lines, 'leet', options.group), options.group);
+        if (lines.length > 1) return blocks(levels);
         const width = Math.max(...levels.map((level) => level.text.length)) + 3;
         return levels.map((level) => `${level.text.padEnd(width)}${level.name}`);
     },
-    summary: (result, options) =>
-        `${countOf(result.length, 'level')} · ${groupName(options.group)}`,
+    summary: (_, options) =>
+        `${countOf(styleCount('leet', options.group), 'level')} · ${groupName(options.group)}`,
     examples: [
         {
             input: 'elite',
@@ -116,6 +124,7 @@ export const leetText = lineTool({
 
 export const textArtTool = lineTool({
     id: 'text-art',
+    workerFrom: 500,
     api: ['text-art', 'generate'],
     description:
         'Draw the text as large letters: ASCII banner, a box, Unicode blocks or Braille dots.',
@@ -126,19 +135,16 @@ export const textArtTool = lineTool({
             .describe('Which drawing style to use'),
     }),
     lines: (lines, options) => {
-        const styles = textArt(shortText(lines, 'text-art', 'Text art'), options.group);
+        const styles = textArt(sized(lines, 'art', options.group), options.group);
         return styles.flatMap((style, at) => [
             ...(at ? [''] : []),
             ...(styles.length > 1 ? [style.name] : []),
             ...style.lines,
         ]);
     },
-    summary: (_, options, input) => {
-        const styles = textArt(input.join(' '), options.group);
-        const first = styles[0];
-        return styles.length === 1 && first
-            ? `${first.name} · ${countOf(first.lines.length, 'row')}`
-            : countOf(styles.length, 'style');
+    summary: (result, options) => {
+        const count = styleCount('art', options.group);
+        return count === 1 ? `${countOf(result.length, 'row')}` : countOf(count, 'style');
     },
     examples: [
         {

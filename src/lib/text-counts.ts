@@ -8,15 +8,62 @@ export type TextCounts = {
 
 const ENDING = /[.!?।॥]+(?=["'”’)\]]*(?:\s|$))|[。！？]+/;
 
-export const sentencesOf = (text: string) =>
-    text
-        .split(/[.!?।॥]+["'”’)\]]*(?:\s+|$)|[。！？]+|\n[\s\u200b]*\n/)
-        .filter((part) => /\p{L}/u.test(part));
+const BREAK = /[.!?।॥]+["'”’)\]]*(?:\s+|$)|[。！？]+|\n[\s\u200b]*\n/gu;
+const TITLES = new Set([
+    'mr',
+    'mrs',
+    'ms',
+    'dr',
+    'prof',
+    'sr',
+    'jr',
+    'st',
+    'mt',
+    'rev',
+    'gen',
+    'capt',
+]);
+const SHORT = new Set(
+    'etc vs approx fig no vol dept est inc ltd co corp jan feb mar apr jun jul aug sep sept oct nov dec'.split(
+        ' ',
+    ),
+);
+
+function continues(before: string, mark: string, after: string) {
+    if (mark.trim() !== '.' || !after) return false;
+    const word = before.match(/[\p{L}.]+$/u)?.[0] ?? '';
+    const next = after.trimStart().charAt(0);
+    const lower = word.toLowerCase();
+    if (TITLES.has(lower) || /^\p{Lu}$/u.test(word)) return true;
+    if (SHORT.has(lower) || /\p{L}\.\p{L}/u.test(word)) return !/\p{Lu}/u.test(next);
+    return false;
+}
+
+export function sentencesOf(text: string) {
+    const parts: string[] = [];
+    let from = 0;
+    let open = 0;
+    for (const found of text.matchAll(BREAK)) {
+        const at = found.index;
+        const end = at + found[0].length;
+        if (continues(text.slice(open, at), found[0], text.slice(end))) continue;
+        parts.push(text.slice(from, end));
+        from = end;
+        open = end;
+    }
+    parts.push(text.slice(from));
+    return parts.filter((part) => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(part));
+}
+
+const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+export const characterCount = (text: string) =>
+    /[^\t-\u02FF]/.test(text) ? [...graphemes.segment(text)].length : text.length;
 
 export function textCounts(text: string): TextCounts {
     const trimmed = text.trim();
     return {
-        characters: [...text].length,
+        characters: characterCount(text),
         words: trimmed ? trimmed.split(/\s+/).length : 0,
         lines: text ? text.split(/\r\n|\r|\n/).length : 0,
         sentences: ENDING.test(text) ? sentencesOf(text).length : 0,
@@ -53,6 +100,15 @@ console.assert(
     'counts characters, words, lines and sentences',
 );
 console.assert(textCounts('héllo').bytes === 6, 'bytes are UTF-8 size');
+console.assert(
+    sentencesOf('Mr. and Mrs. Jones met Prof. Lee at 3 p.m. on Jan. 5. It was fine.').length ===
+        2 && sentencesOf('I woke at 9 a.m. Then I ran. J. Smith came.').length === 3,
+    'titles, initials, months and dotted abbreviations do not end a sentence',
+);
+console.assert(
+    characterCount('I ❤️ NY 👋🏽 🇬🇧 e\u0301') === 12 && characterCount('abc') === 3,
+    'characters are counted as people see them',
+);
 console.assert(textCounts('3.14 is pi').sentences === 0, 'a decimal point does not end a sentence');
 console.assert(textCounts('apple\npear').sentences === 0, 'a plain list has no sentences');
 console.assert(

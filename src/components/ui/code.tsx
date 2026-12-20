@@ -704,7 +704,7 @@ function StyleTile({
             </span>
             <span
                 className={cn(
-                    'min-w-0 text-[15px] leading-relaxed break-words',
+                    'min-w-0 text-[15px] leading-relaxed break-words whitespace-pre-line',
                     art && 'overflow-x-auto font-mono text-xs leading-tight whitespace-pre',
                 )}
             >

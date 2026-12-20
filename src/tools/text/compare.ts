@@ -51,7 +51,7 @@ function compare(
         );
     if (!input.a.trim() && !input.b.trim())
         throw new ToolError('Nothing to compare', 'Paste the original and the changed text.');
-    const result = ignoring.json
+    return ignoring.json
         ? compareTexts(
               asJson(input.a, 'original'),
               asJson(input.b, 'changed text'),
@@ -59,12 +59,6 @@ function compare(
               names,
           )
         : compareTexts(input.a, input.b, ignoring, names);
-    if (!result)
-        throw new ToolError(
-            'Too long to compare',
-            'The two texts have too many lines together. Compare smaller parts.',
-        );
-    return result;
 }
 
 const summary = (result: TextComparison) => {
@@ -73,7 +67,7 @@ const summary = (result: TextComparison) => {
         ? ['No differences']
         : [
               countOf(result.count, 'change'),
-              `${count('changed')} changed · ${count('removed')} removed · ${count('added')} added`,
+              `${count('changed').toLocaleString('en')} changed · ${count('removed').toLocaleString('en')} removed · ${count('added').toLocaleString('en')} added`,
           ];
 };
 

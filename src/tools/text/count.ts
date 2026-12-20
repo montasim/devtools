@@ -109,7 +109,9 @@ export const sentenceCounter = lineTool({
         const stats = textStats(lines);
         return [
             countOf(stats.sentences, 'sentence'),
-            `${(stats.words / Math.max(1, stats.sentences)).toFixed(1)} words per sentence`,
+            ...(stats.sentences
+                ? [`${(stats.words / stats.sentences).toFixed(1)} words per sentence`]
+                : []),
         ];
     },
     summary: (_, __, input) => countOf(textStats(input).words, 'word'),

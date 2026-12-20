@@ -36,19 +36,27 @@ const italic = makeOffsetStyle('italic', 'Italic', offsetMap(0x1d434, 0x1d44e), 
 const boldItalic = makeOffsetStyle('bold-italic', 'Bold Italic', offsetMap(0x1d468, 0x1d482));
 const script = makeOffsetStyle('script', 'Script', offsetMap(0x1d49c, 0x1d4b6), {
     B: '\u212C',
-    D: '\u2145',
+    E: '\u2130',
     F: '\u2131',
     H: '\u210B',
     I: '\u2110',
-    K: '\u2133',
     L: '\u2112',
+    M: '\u2133',
+    R: '\u211B',
+    e: '\u212F',
+    g: '\u210A',
+    o: '\u2134',
 });
+console.assert(
+    script.transform('KDMRego') === '\u{1D4A6}\u{1D49F}\u2133\u211B\u212F\u210A\u2134',
+    'script letters use the letterlike forms only where Unicode has holes',
+);
 const boldScript = makeOffsetStyle('bold-script', 'Bold Script', offsetMap(0x1d4d0, 0x1d4ea));
 const fraktur = makeOffsetStyle('fraktur', 'Fraktur', offsetMap(0x1d504, 0x1d51e), {
     C: '\u212D',
     H: '\u210C',
     I: '\u2111',
-    R: '\u211B',
+    R: '\u211C',
     Z: '\u2128',
 });
 const boldFraktur = makeOffsetStyle('bold-fraktur', 'Bold Fraktur', offsetMap(0x1d56c, 0x1d586));
@@ -1535,12 +1543,16 @@ const scriptUnderline: StyleDef = {
             applyMap(text, {
                 ...offsetMap(0x1d49c, 0x1d4b6),
                 B: '\u212C',
-                D: '\u2145',
+                E: '\u2130',
                 F: '\u2131',
                 H: '\u210B',
                 I: '\u2110',
-                K: '\u2133',
                 L: '\u2112',
+                M: '\u2133',
+                R: '\u211B',
+                e: '\u212F',
+                g: '\u210A',
+                o: '\u2134',
             }),
             '\u0332',
         ),
@@ -1555,7 +1567,7 @@ const frakturStrikethrough: StyleDef = {
                 C: '\u212D',
                 H: '\u210C',
                 I: '\u2111',
-                R: '\u211B',
+                R: '\u211C',
                 Z: '\u2128',
             }),
             '\u0336',

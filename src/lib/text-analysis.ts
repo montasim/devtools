@@ -36,7 +36,7 @@ export function textAnalysis(lines: string[], readingSpeed: number, speakingSpee
     const wordsIn = (part: string) =>
         part
             .replace(/https?:\/\/\S+|www\.\S+|\S+@\S+/g, ' ')
-            .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) ?? [];
+            .match(/\p{L}(?:\.\p{L})+\.?|[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) ?? [];
     const text = lines.join('\n');
     const words = wordsIn(text);
     const sentences = sentencesOf(text)

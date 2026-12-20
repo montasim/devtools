@@ -1,6 +1,6 @@
 import { ArrowDataTransferHorizontalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Pane, PaneRow, PaneStack, PhoneTabs, Placeholder } from '@/components/ui/code';
@@ -70,9 +70,15 @@ export function TextCompareLive({
             extra={swap}
         />
     );
-    const left = json ? canonicalJson(a) : a;
-    const right = json ? canonicalJson(b) : b;
-    const diff = compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), ignore);
+    const shownA = useDeferredValue(a);
+    const shownB = useDeferredValue(b);
+    const left = useMemo(() => (json ? canonicalJson(shownA) : shownA), [json, shownA]);
+    const right = useMemo(() => (json ? canonicalJson(shownB) : shownB), [json, shownB]);
+    const { space, fold } = ignore;
+    const diff = useMemo(
+        () => compareLines((left ?? '').split('\n'), (right ?? '').split('\n'), { space, fold }),
+        [left, right, space, fold],
+    );
     const changes =
         a.trim() && b.trim() && (left === undefined || right === undefined) ? (
             <ResultEmpty

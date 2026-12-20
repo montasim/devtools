@@ -1,4 +1,4 @@
-import { sentencesOf } from '@/lib/text-counts';
+import { characterCount, sentencesOf } from '@/lib/text-counts';
 import { ART_STYLES } from '@/lib/text-styles/art-styles';
 import { autoDecodeFancy } from '@/lib/text-styles/fancy-decode';
 import { categorize } from '@/lib/text-styles/fancy-info';
@@ -14,15 +14,21 @@ export function textStats(lines: string[]) {
     const text = lines.join('\n');
     const words = text.match(/\S+/g) ?? [];
     const unique = new Set(
-        words.map((word) => word.toLowerCase().replace(/[^\p{L}\p{N}@.']/gu, '')),
+        words.map((word) => {
+            const bare = word
+                .toLowerCase()
+                .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+                .replace(/[^\p{L}\p{N}@.'’-]/gu, '');
+            return bare || word;
+        }),
     );
     const sentences = sentencesOf(text);
     const paragraphs = text.split(/\n\s*\n/).filter((part) => part.trim());
     return {
         words: words.length,
         unique: unique.size,
-        characters: [...text].length,
-        noSpaces: [...text.replace(/\s/g, '')].length,
+        characters: characterCount(text),
+        noSpaces: characterCount(text.replace(/\s/g, '')),
         lines: lines.length,
         filled: lines.filter((line) => line.trim()).length,
         sentences: sentences.length,
@@ -31,9 +37,10 @@ export function textStats(lines: string[]) {
 }
 
 export function duration(seconds: number) {
-    if (seconds < 60) return `${Math.max(1, Math.round(seconds))} s`;
-    const minutes = Math.floor(seconds / 60);
-    const rest = Math.round(seconds % 60);
+    const total = Math.round(seconds);
+    if (total < 60) return `${Math.max(1, total)} s`;
+    const minutes = Math.floor(total / 60);
+    const rest = total % 60;
     return rest ? `${minutes} min ${rest} s` : `${minutes} min`;
 }
 
@@ -79,13 +86,15 @@ const SMALL = new Set([
     'with',
 ]);
 
-const TITLE_WORD = /\S*(?::\/\/|@|www\.)\S*|\p{L}[\p{L}']*/gu;
+const TITLE_WORD = /\S*(?::\/\/|@|www\.)\S*|[\p{L}\p{N}][\p{L}\p{N}'’]*/gu;
 const ADDRESS = /:\/\/|@|www\./;
 
 function titleCase(line: string) {
     const last = [...line.matchAll(TITLE_WORD)].pop()?.index;
+    const shouting = !/\p{Ll}/u.test(line);
     return line.replace(TITLE_WORD, (word: string, at: number) => {
         if (ADDRESS.test(word)) return word;
+        if (!shouting && /\p{Lu}/u.test(word.slice(1))) return word;
         const lower = word.toLowerCase();
         return at > 0 && at !== last && SMALL.has(lower) ? lower : upperFirst(lower);
     });
@@ -93,9 +102,11 @@ function titleCase(line: string) {
 
 const wordsOf = (line: string) =>
     line
+        .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
         .normalize('NFKD')
-        .replace(/[̀-ͯ]/g, '')
-        .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2')
+        .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1 $2')
         .split(/[^\p{L}\p{N}]+/u)
         .filter(Boolean)
         .map((word) => word.toLowerCase());
@@ -113,7 +124,6 @@ export function slugify(line: string, options: SlugOptions = SLUG) {
         .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
-        .replace(/([a-z\d])([A-Z])/g, '$1 $2')
         .split(/[^\p{L}\p{N}]+/u)
         .filter((word) => word && !(options.stopWords && SMALL.has(word.toLowerCase())))
         .map((word) => (options.lowercase ? word.toLowerCase() : word));
@@ -144,7 +154,7 @@ export const CASE_NAMES: Record<string, string> = {
     alternating: 'aLtErNaTiNg',
 };
 
-export const EVERY_CASE = Object.keys(CASE_NAMES).filter((kind) => kind !== 'slug');
+export const EVERY_CASE = Object.keys(CASE_NAMES);
 
 export const allCases = (lines: string[]) =>
     EVERY_CASE.map((kind) => ({
@@ -255,7 +265,10 @@ export function fancyStyles(text: string, group: string) {
         (style) => ({
             name: style.name,
             group: categorize(style.id),
-            text: style.transform(text, seeded(1)),
+            text: text
+                .split('\n')
+                .map((line) => style.transform(line, seeded(1)))
+                .join('\n'),
         }),
     );
 }
@@ -273,14 +286,53 @@ const folded = (word: string) =>
         })
         .join('');
 
+const FANCY_BLOCKS =
+    /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u2100-\u214F\u2460-\u24FF\uFF00-\uFFEF\u1D00-\u1D7F\u0250-\u02AF]/u;
+
+const undecorated = (word: string) => {
+    const split = word.normalize('NFD');
+    const marks = split.match(/\p{M}/gu)?.length ?? 0;
+    const letters = split.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+    return marks >= 2 && marks * 2 >= letters
+        ? split.replace(/\p{M}/gu, '').normalize('NFC')
+        : word;
+};
+
 const plainWord = (word: string) => {
-    const quick = folded(word);
+    const bare = undecorated(word);
+    const quick = folded(bare);
     if (!/[^\p{ASCII}]/u.test(quick)) return quick;
-    const guess = autoDecodeFancy(word);
+    if (!FANCY_BLOCKS.test(bare) && !/[A-Za-z]/.test(bare)) return word;
+    const guess = autoDecodeFancy(bare);
     return guess.confidence >= 0.9 ? guess.decoded : quick;
 };
 
-export const plainText = (text: string) => text.replace(/\S+/g, plainWord);
+const FLIP_STYLE = STYLE_DEFS.find((style) => style.id === 'upside-down');
+const UNFLIP = new Map(
+    [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ?!.,;()[]{}<>&_\'"']
+        .map((char) => [FLIP_STYLE?.transform(char) ?? char, char] as const)
+        .filter(([flipped, char]) => flipped !== char)
+        .reverse(),
+);
+const FLIPPED_ONLY = new Set([...UNFLIP.keys()].filter((char) => /[^\p{ASCII}]/u.test(char)));
+
+const upsideDownLine = (line: string) => {
+    const letters = line.match(/\S/gu) ?? [];
+    const flipped = letters.filter((char) => FLIPPED_ONLY.has(char)).length;
+    return flipped >= 2 && flipped * 8 >= letters.length;
+};
+
+const unflip = (line: string) =>
+    [...line]
+        .reverse()
+        .map((char) => UNFLIP.get(char) ?? char)
+        .join('');
+
+export const plainText = (text: string) =>
+    text
+        .split('\n')
+        .map((line) => (upsideDownLine(line) ? unflip(line) : line.replace(/\S+/g, plainWord)))
+        .join('\n');
 
 export type FoundStyle = { name: string; words: string[]; sure?: number };
 
@@ -318,7 +370,12 @@ export function leetLevels(text: string, group: string) {
         (level) => ({
             name: level.name,
             group: level.category,
-            text: level.isUpsideDown ? upsideDownEncode(text) : leetEncode(text, level),
+            text: text
+                .split('\n')
+                .map((line) =>
+                    level.isUpsideDown ? upsideDownEncode(line) : leetEncode(line, level),
+                )
+                .join('\n'),
         }),
     );
 }
@@ -328,7 +385,9 @@ export function textArt(text: string, group: string) {
         (style) => ({
             name: style.name,
             group: style.category,
-            lines: style.generate(text).split('\n'),
+            lines: text
+                .split('\n')
+                .flatMap((line, at) => [...(at ? [''] : []), ...style.generate(line).split('\n')]),
         }),
     );
 }
@@ -397,11 +456,13 @@ export function tokenEstimate(lines: string[]) {
 const PREVIEW_LINES = 40;
 const PREVIEW_CHARS = 4000;
 
-export const SHORT_TEXT_LIMITS: Record<string, number> = {
-    'fancy-text-generator': 10_000,
-    'leet-text': 20_000,
-    'text-art': 200,
-};
+export const STYLE_OUTPUT_LIMIT = 40_000_000;
+
+export const styleCount = (kind: 'fancy' | 'leet' | 'art', group: string) =>
+    (kind === 'fancy'
+        ? STYLE_DEFS.map((style) => categorize(style.id))
+        : (kind === 'leet' ? ALL_LEVELS : ART_STYLES).map((style) => style.category)
+    ).filter((family) => group === 'all' || family === group).length;
 
 export function clipForPreview(text: string) {
     const lines = text.split('\n');
@@ -418,6 +479,19 @@ export function clipForPreview(text: string) {
     return { text: clipped, rest };
 }
 
+console.assert(
+    plainText('ʇxǝʇ uʍop ǝpısdn\n321 plɹoM ollǝH') === 'upside down text\nHello World 123' &&
+        plainText('H̰ḛl̰l̰o̰ αβγ Crème') === 'Hello αβγ Crème',
+    'upside-down lines and decorated letters decode; real accents and scripts stay',
+);
+console.assert(
+    changeCase("XMLHttpRequest don't", 'snake') === 'xml_http_request_dont' &&
+        changeCase('this is NASA on iPhone version2 10x', 'title') ===
+            'This Is NASA on iPhone Version2 10x' &&
+        changeCase('THE END OF IT', 'title') === 'The End of It' &&
+        slugify('iPhone 15 Pro') === 'iphone-15-pro',
+    'words split at acronym humps, keep apostrophes and brand names',
+);
 console.assert(changeCase('user profile ID', 'camel') === 'userProfileId', 'camel case');
 console.assert(changeCase('the end of it', 'title') === 'The End of It', 'title keeps small words');
 console.assert(
@@ -432,8 +506,8 @@ console.assert(
 console.assert(changeCase('user profile ID', 'train') === 'User-Profile-Id', 'train case');
 console.assert(changeCase('Hello, world', 'alternating') === 'hElLo, WoRlD', 'alternating case');
 console.assert(
-    allCases(['a b']).length === EVERY_CASE.length && !EVERY_CASE.includes('slug'),
-    'every case but slug',
+    allCases(['a b']).length === EVERY_CASE.length && EVERY_CASE.includes('slug'),
+    'every case, slug included',
 );
 console.assert(changeCase('Crème Brûlée!', 'slug') === 'creme-brulee', 'slug drops accents');
 console.assert(changeCase('What’s new', 'slug') === 'whats-new', 'slug joins apostrophes');

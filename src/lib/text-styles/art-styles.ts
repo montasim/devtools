@@ -18,13 +18,13 @@ function renderGlyphFont(
     for (let row = 0; row < height; row++) {
         let line = '';
         for (const ch of chars) {
-            const glyph = glyphs[ch];
+            const glyph = glyphs[ch] ?? STANDARD_GLYPHS[ch];
             if (glyph) {
                 line += (glyph[row] ?? '') + sep;
             } else if (ch === ' ') {
                 line += ' '.repeat(4) + sep;
             } else {
-                line += ' ? ' + sep;
+                line += (row === 2 ? ` ${ch} ` : ' '.repeat(2 + [...ch].length)) + sep;
             }
         }
         rows.push(line.trimEnd());
@@ -74,6 +74,10 @@ const STANDARD_GLYPHS: Record<string, string[]> = {
     '.': ['     ', '     ', '     ', '     ', '  █  '],
     '-': ['     ', '     ', '█████', '     ', '     '],
 };
+console.assert(
+    renderGlyphFont('A1,', { A: ['A', 'A', 'A', 'A', 'A'] }).split('\n')[2] === 'A   █    ,',
+    'missing glyphs borrow the standard font, unknown characters show as themselves',
+);
 const BLOCK_GLYPHS: Record<string, string[]> = {
     A: ['█████', '█   █', '█████', '█   █', '█   █'],
     B: ['████ ', '█   █', '████ ', '█   █', '████ '],

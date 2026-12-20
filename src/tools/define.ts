@@ -48,6 +48,7 @@ export type ToolDefinition<
     emailText: (result: Result) => string;
     effects: ToolEffects;
     runsIn: ToolPlace;
+    workerFrom?: number;
     api?: { group: string; slug: string };
     varies?: boolean;
     models?: (options: z.infer<Schema>) => ModelNeed[] | Promise<ModelNeed[]>;
