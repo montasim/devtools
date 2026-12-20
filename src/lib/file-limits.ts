@@ -19,5 +19,5 @@ export const FILE_LIMITS = {
     encrypt: 'Up to 1 GB',
     any: 'Up to 10 GB, read in parts',
     anyEach: 'Up to 10 GB each, read in parts',
-    checksum: 'Text up to 5 MB, or any file up to 10 GB',
+    checksum: 'Files up to 10 GB, read on this device in parts',
 } as const;
