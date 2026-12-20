@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/chat';
 import { ChatToolResult } from '@/components/app-pages/chat-tool-result';
 import { findTool, rankTools, toolDescription } from '@/lib/catalog';
+import { chatFiles, toolsForFiles } from '@/lib/chat-files';
 import { messageRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
 import { askMeaning, wantsMeaning } from '@/lib/meaning-search';
@@ -28,6 +29,7 @@ import { toolDefinition } from '@/tools';
 import type { MessageTrace, StoredMessage } from '@/stores/chats';
 import { learning, learntTool, putFirst, useLearntChoices } from '@/stores/learnt-choices';
 import { useSearchMeaning } from '@/stores/search-meaning';
+import { useChosenFiles } from '@/stores/chosen-files';
 import { useSetting } from '@/stores/settings';
 
 const OPEN_KEY = 'AI workspace: Open a tool from the chat';
@@ -55,6 +57,7 @@ export function chatMessage(
     const asked = requestOf(text, chosen).ask || files.map((file) => file.label).join(' ');
     const learns = learning();
     const ranked = chosen ? [] : rankTools(asked);
+    const byKind = chosen ? [] : toolsForFiles(files.map((file) => file.label));
     const learnt =
         chosen || !learns ? undefined : learntTool(useLearntChoices.getState().choices, asked);
     return {
@@ -65,7 +68,13 @@ export function chatMessage(
         hits: chosen
             ? [chosen]
             : putFirst(
-                  ranked.map((item) => item.hit.tool.id),
+                  files.length
+                      ? withFileTools(
+                            ranked.map((item) => item.hit.tool.id),
+                            byKind,
+                            Boolean(requestOf(text, chosen).ask),
+                        )
+                      : ranked.map((item) => item.hit.tool.id),
                   learnt,
               ),
         at: Date.now(),
@@ -109,6 +118,23 @@ export async function decideMessage(text: string, files: ChatAttachment[], chose
     return message;
 }
 
+function withFileTools(ranked: string[], byKind: string[], typed = true) {
+    if (!typed && byKind.length) return byKind;
+    const forFiles = ranked.filter((id) => toolDefinition(id)?.input === 'files');
+    return [...new Set([...forFiles, ...byKind, ...ranked])].slice(0, 3);
+}
+
+console.assert(
+    withFileTools(['hash-generator', 'file-checksum'], ['file-inspector']).join() ===
+        'file-checksum,file-inspector,hash-generator',
+    'with files attached, the tools that open files come first',
+);
+
+export const attachedFiles = (message: StoredMessage) => {
+    const files = chatFiles(message.files.map((file) => file.id));
+    return files.length && files.length === message.files.length ? files : undefined;
+};
+
 function requestOf(text: string, chosen?: string, id = chosen) {
     if (id && toolDefinition(id)?.input === 'none') return { ask: text.trim(), text: '' };
     const tool = chosen ? toolDefinition(chosen) : undefined;
@@ -128,7 +154,10 @@ export function decidedTool(message: StoredMessage) {
     const definition = id ? toolDefinition(id) : undefined;
     const input = definition?.input;
     const runs = Boolean(
-        id && ((input === 'none' && !needsSecret(id)) || (input === 'text' && request.text)),
+        id &&
+        ((input === 'none' && !needsSecret(id)) ||
+            (input === 'text' && request.text) ||
+            (input === 'files' && !needsSecret(id) && attachedFiles(message))),
     );
     const words = id ? wordsFor(id, request) : [];
     const meant = (message.trace?.meant ?? []).filter(
@@ -176,11 +205,13 @@ function traceOf(
     const points = (score: number) => (words ? plural(score, 'point') : score.toFixed(2));
     const lead = next === undefined ? '' : `, leads the next by ${points(top - next)}`;
     const ranText =
-        best && toolDefinition(best)?.input === 'none'
-            ? toolDefinition(best)?.effects === 'secret'
-                ? 'and it needs no input, so it ran with the settings your message names. What it makes is never kept in this chat: reopening the chat makes new ones.'
-                : 'and it needs no input, so it ran with the settings your message names.'
-            : 'and your message has text for it, so it ran on that text.';
+        best && toolDefinition(best)?.input === 'files'
+            ? 'and you attached files for it, so it ran on them on this device. Nothing was uploaded.'
+            : best && toolDefinition(best)?.input === 'none'
+              ? toolDefinition(best)?.effects === 'secret'
+                  ? 'and it needs no input, so it ran with the settings your message names. What it makes is never kept in this chat: reopening the chat makes new ones.'
+                  : 'and it needs no input, so it ran with the settings your message names.'
+              : 'and your message has text for it, so it ran on that text.';
     const decided = !best
         ? {
               title: 'No tool fits',
@@ -205,9 +236,13 @@ function traceOf(
                   title: `Offered ${plural(message.hits.length, 'tool')}`,
                   why: needsSecret(best)
                       ? `${nameOf(best)} needs your secret, so it opens on its own page. Type the secret there: it’s never kept in this chat.`
-                      : request.text
-                        ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
-                        : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
+                      : toolDefinition(best)?.input === 'files'
+                        ? message.files.length
+                            ? 'Attached files stay on this device only while this page is open. Open the tool and choose them again.'
+                            : `${nameOf(best)} works on files. Attach them with the paperclip, or open the tool and choose them there.`
+                        : request.text
+                          ? `${nameOf(best)} doesn’t work on pasted text, so the tools that fit are offered to open.`
+                          : 'There’s no text in the message to run on, so the tools that fit are offered to open.',
               };
     return {
         request: request.ask || message.text,
@@ -268,6 +303,12 @@ export function ChatThread({
         const { ask, text } = request;
         const best = hits[0];
         const runnable = runs && id ? toolDefinition(id) : undefined;
+        const files = attachedFiles(message);
+        const openWithFiles = (toolId: string) => {
+            if (files && toolDefinition(toolId)?.input === 'files')
+                useChosenFiles.getState().hand(toolId, files);
+            openTool(toolId);
+        };
         const compact = Boolean(beside && id === beside && message === last);
         const look = best ? toolLook(best.tool, best.group.id, best.section.name) : undefined;
         const answer =
@@ -277,9 +318,10 @@ export function ChatThread({
                         tool={runnable}
                         name={best.tool.name}
                         text={text}
+                        files={runnable.input === 'files' ? files : undefined}
                         values={values}
                         compact={compact}
-                        onOpen={openTool}
+                        onOpen={openWithFiles}
                     />
                 </ChatCard>
             ) : message.chosen && best && look ? (
@@ -301,7 +343,7 @@ export function ChatThread({
                                 variant="primary"
                                 onClick={() => {
                                     fillTool(best.tool.id, text, values);
-                                    openTool(best.tool.id);
+                                    openWithFiles(best.tool.id);
                                 }}
                             >
                                 <HugeiconsIcon icon={LinkSquare02Icon} />
@@ -340,7 +382,7 @@ export function ChatThread({
                                                     text,
                                                     valuesOf(wordsFor(hit.tool.id, request)),
                                                 );
-                                            openTool(hit.tool.id);
+                                            openWithFiles(hit.tool.id);
                                         }}
                                     >
                                         <HugeiconsIcon icon={LinkSquare02Icon} />

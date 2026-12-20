@@ -1,78 +1,17 @@
+import { makeZip } from '@/lib/zip';
+
 const encoder = new TextEncoder();
 
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-    let c = n;
-    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    return c >>> 0;
-});
-
-export function crc32(bytes: Uint8Array) {
-    let crc = 0xffffffff;
-    for (const byte of bytes) crc = (CRC_TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
-    return (crc ^ 0xffffffff) >>> 0;
-}
-
-console.assert(
-    crc32(encoder.encode('123456789')) === 0xcbf43926,
-    'crc32 matches the standard check value',
-);
+export { crc32 } from '@/lib/zip';
 
 export type ZipEntry = { name: string; data: Uint8Array };
+
+export const zip = (entries: ZipEntry[]) => makeZip(entries);
 
 function header(size: number, fill: (view: DataView) => void) {
     const bytes = new Uint8Array(size);
     fill(new DataView(bytes.buffer));
     return bytes;
-}
-
-export function zip(entries: ZipEntry[]) {
-    const parts: Uint8Array[] = [];
-    const central: Uint8Array[] = [];
-    let offset = 0;
-    for (const entry of entries) {
-        const name = encoder.encode(entry.name);
-        const crc = crc32(entry.data);
-        const size = entry.data.length;
-        const local = header(30, (view) => {
-            view.setUint32(0, 0x04034b50, true);
-            view.setUint16(4, 20, true);
-            view.setUint16(6, 0x0800, true);
-            view.setUint32(14, crc, true);
-            view.setUint32(18, size, true);
-            view.setUint32(22, size, true);
-            view.setUint16(26, name.length, true);
-        });
-        central.push(
-            header(46, (view) => {
-                view.setUint32(0, 0x02014b50, true);
-                view.setUint16(4, 20, true);
-                view.setUint16(6, 20, true);
-                view.setUint16(8, 0x0800, true);
-                view.setUint32(16, crc, true);
-                view.setUint32(20, size, true);
-                view.setUint32(24, size, true);
-                view.setUint16(28, name.length, true);
-                view.setUint32(42, offset, true);
-            }),
-            name,
-        );
-        parts.push(local, name, entry.data);
-        offset += local.length + name.length + size;
-    }
-    const directory = central.reduce((sum, part) => sum + part.length, 0);
-    const end = header(22, (view) => {
-        view.setUint32(0, 0x06054b50, true);
-        view.setUint16(8, entries.length, true);
-        view.setUint16(10, entries.length, true);
-        view.setUint32(12, directory, true);
-        view.setUint32(16, offset, true);
-    });
-    return new Blob(
-        [...parts, ...central, end].map((part) => part.slice().buffer),
-        {
-            type: 'application/zip',
-        },
-    );
 }
 
 export function uniqueNames(names: string[]) {

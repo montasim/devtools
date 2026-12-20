@@ -20,6 +20,7 @@ import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
 import { useStoredList } from '@/hooks/use-stored-list';
 import { useStillPreview } from '@/hooks/use-still-preview';
+import { keepChatFile } from '@/lib/chat-files';
 import { findTool } from '@/lib/catalog';
 import { sentMessages, splitRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
@@ -65,7 +66,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AiDecision, type DecisionTrace } from '@/components/app-pages/ai-decision';
 import { ChatAbilities } from '@/components/app-pages/chat-abilities';
-import { ChatThread, decideMessage, decidedTool } from '@/components/app-pages/chat-thread';
+import {
+    attachedFiles,
+    ChatThread,
+    decideMessage,
+    decidedTool,
+} from '@/components/app-pages/chat-thread';
 import { ToolShareDialog } from '@/components/shell/tool-share-dialog';
 import type { WorkPlan } from '@/hooks/use-work-progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -204,11 +210,11 @@ export default function AiPage({ state }: { state: string }) {
     const [sent, setSent] = useState(false);
     const [draft] = useState(() => useChatDraft.getState().take());
     const [dropped] = useState(() =>
-        (useChosenFiles.getState().take('ai') ?? []).map((file, at) => ({
-            id: `dropped-${at}`,
-            label: file.name,
-            image: file.type.startsWith('image/'),
-        })),
+        (useChosenFiles.getState().take('ai') ?? []).map((file) => {
+            const id = crypto.randomUUID();
+            keepChatFile(id, file);
+            return { id, label: file.name, image: file.type.startsWith('image/') };
+        }),
     );
     const checkMeaning = useSearchMeaning((store) => store.check);
     useEffect(() => checkMeaning(), [checkMeaning]);
@@ -277,6 +283,9 @@ export default function AiPage({ state }: { state: string }) {
         if (current === null) open(chat);
         if (decision.id && !fullPage) {
             fillTool(decision.id, decision.request.text, decision.values);
+            const handed = attachedFiles(message);
+            if (handed && toolDefinition(decision.id)?.input === 'files')
+                useChosenFiles.getState().hand(decision.id, handed);
             setBesideId(decision.id);
             setBeside(null);
         }

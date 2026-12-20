@@ -38,6 +38,7 @@ import { ChatMention } from '@/components/ui/chat-mention';
 import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { useMentionTools } from '@/hooks/use-mention-tools';
+import { keepChatFile } from '@/lib/chat-files';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { mentionAt, withoutMention } from '@/lib/mention';
 import { MEANING_NEED } from '@/lib/sentence-model';
@@ -574,11 +575,11 @@ function ChatComposer({
         void pickFiles().then((picked) =>
             setAttached((old) => [
                 ...old,
-                ...picked.map((file) => ({
-                    id: crypto.randomUUID(),
-                    label: file.name,
-                    image: file.type.startsWith('image/'),
-                })),
+                ...picked.map((file) => {
+                    const id = crypto.randomUUID();
+                    keepChatFile(id, file);
+                    return { id, label: file.name, image: file.type.startsWith('image/') };
+                }),
             ]),
         );
     return (

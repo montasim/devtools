@@ -8807,7 +8807,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 160 MB"
+                "u": "any file up to 10 GB"
             },
             {
                 "key": "mode",
@@ -8846,7 +8846,8 @@
             }
         ],
         "out": [
-            "hex-page.txt (current 256-byte page)"
+            "hex dump of this page (.txt)",
+            "bytes of this page (.bin)"
         ]
     },
     "px-to-rem": {
@@ -9043,7 +9044,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 10 GB"
+                "u": "any file up to 10 GB"
             },
             {
                 "key": "algorithm",
@@ -9054,19 +9055,21 @@
                     "SHA-256",
                     "SHA-384",
                     "SHA-512",
-                    "SHA-1"
+                    "SHA-1",
+                    "MD5"
                 ],
                 "when": "a file is chosen"
             },
             {
                 "key": "expected",
-                "l": "Expected hex digest",
+                "l": "Expected digest",
                 "k": "text",
                 "when": "a file is chosen"
             }
         ],
         "out": [
-            "checksum.txt"
+            "<name>.sha256 (or .sha384, .sha512, .sha1, .md5)",
+            "report (.txt)"
         ]
     },
     "totp-generator": {
@@ -11871,11 +11874,12 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 10 GB, only the start is read"
+                "u": "any file up to 10 GB"
             }
         ],
         "out": [
-            "file-report.txt"
+            "report (.txt)",
+            "report (.json)"
         ]
     },
     "zip-extractor": {
@@ -11885,20 +11889,13 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB unpacked"
+                "u": "ZIP, TAR, TAR.GZ or GZ up to 4 GB"
             },
             {
                 "key": "query",
-                "l": "Filter results",
+                "l": "Filter files",
                 "k": "text",
                 "when": "archive is open"
-            },
-            {
-                "key": "selectAll",
-                "l": "Select visible entries",
-                "k": "switch",
-                "i": false,
-                "when": "extractable entries visible"
             },
             {
                 "key": "selected",
@@ -11909,8 +11906,9 @@
             }
         ],
         "out": [
-            "one entry: the file itself",
-            "several entries: <zip name>-selected.zip (max 160 MB uncompressed per extract)"
+            "one file: the file itself",
+            "several files: <archive name>-selected.zip",
+            "all files: <archive name>.zip, or into a folder where the browser allows it"
         ]
     },
     "zip-creator": {
@@ -11918,14 +11916,9 @@
         "f": [
             {
                 "key": "files",
-                "l": "Drop files here or browse",
+                "l": "Drop files or a folder here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB in all"
-            },
-            {
-                "key": "folder",
-                "l": "Choose folder",
-                "k": "button"
+                "u": "up to 50,000 files and 2 GB in all"
             },
             {
                 "key": "archiveName",
@@ -11949,7 +11942,9 @@
             }
         ],
         "out": [
-            "<archive name>.zip"
+            "<archive name>.zip",
+            "report (.txt)",
+            "file list (.csv)"
         ]
     },
     "file-type-detector": {
@@ -11959,11 +11954,12 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 160 MB"
+                "u": "any file up to 10 GB"
             }
         ],
         "out": [
-            "file-report.txt"
+            "report (.txt)",
+            "report (.json)"
         ]
     },
     "file-size-analyzer": {
@@ -11971,14 +11967,9 @@
         "f": [
             {
                 "key": "files",
-                "l": "Drop files here or browse",
+                "l": "Drop files or a folder here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB in all"
-            },
-            {
-                "key": "folder",
-                "l": "Choose folder",
-                "k": "button"
+                "u": "up to 50,000 files"
             },
             {
                 "key": "query",
@@ -11996,14 +11987,9 @@
         "f": [
             {
                 "key": "files",
-                "l": "Drop files here or browse",
+                "l": "Drop files or a folder here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB in all"
-            },
-            {
-                "key": "folder",
-                "l": "Choose folder",
-                "k": "button"
+                "u": "up to 50,000 files · renamed copies up to 2 GB"
             },
             {
                 "key": "pattern",
@@ -12025,6 +12011,13 @@
                 "when": "files chosen"
             },
             {
+                "key": "regex",
+                "l": "Find as a regular expression",
+                "k": "switch",
+                "i": false,
+                "when": "files chosen"
+            },
+            {
                 "key": "letterCase",
                 "l": "Letter case",
                 "k": "choice",
@@ -12032,7 +12025,10 @@
                 "c": [
                     "Keep",
                     "Lowercase",
-                    "Uppercase"
+                    "Uppercase",
+                    "Title case",
+                    "kebab-case",
+                    "snake_case"
                 ],
                 "when": "files chosen"
             },
@@ -12062,7 +12058,9 @@
             }
         ],
         "out": [
-            "renamed-files.zip"
+            "renamed-files.zip",
+            "rename list (.csv)",
+            "report (.txt)"
         ]
     },
     "duplicate-file-finder": {
@@ -12070,14 +12068,9 @@
         "f": [
             {
                 "key": "files",
-                "l": "Drop files here or browse",
+                "l": "Drop files or a folder here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB in all"
-            },
-            {
-                "key": "folder",
-                "l": "Choose folder",
-                "k": "button"
+                "u": "up to 50,000 files"
             },
             {
                 "key": "query",
@@ -12094,20 +12087,15 @@
         "n": "File Compare",
         "f": [
             {
-                "key": "first",
-                "l": "Drop the first file or browse",
+                "key": "files",
+                "l": "Drop the two files or browse",
                 "k": "file",
-                "u": "up to 160 MB"
-            },
-            {
-                "key": "second",
-                "l": "Drop the second file or browse",
-                "k": "file",
-                "u": "up to 160 MB"
+                "u": "two files up to 10 GB each"
             }
         ],
         "out": [
-            "file-report.txt"
+            "report (.txt)",
+            "report (.json)"
         ]
     },
     "folder-overview": {
@@ -12115,14 +12103,9 @@
         "f": [
             {
                 "key": "files",
-                "l": "Drop files here or browse",
+                "l": "Drop files or a folder here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB in all"
-            },
-            {
-                "key": "folder",
-                "l": "Choose folder",
-                "k": "button"
+                "u": "up to 50,000 files"
             },
             {
                 "key": "query",
@@ -12142,7 +12125,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 2,000 files and 160 MB unpacked"
+                "u": "ZIP, TAR, TAR.GZ or GZ up to 4 GB"
             },
             {
                 "key": "query",
@@ -12152,7 +12135,9 @@
             }
         ],
         "out": [
-            "zip-entries.tsv (Path, Bytes, Compressed bytes)"
+            "entry list (.tsv)",
+            "entry list (.csv)",
+            "report (.txt)"
         ]
     },
     "encrypt-file": {
@@ -12162,17 +12147,28 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 80 MB"
+                "u": "up to 1 GB"
             },
             {
                 "key": "password",
                 "l": "Password",
                 "k": "password",
                 "when": "a file is chosen"
+            },
+            {
+                "key": "format",
+                "l": "Format",
+                "k": "choice",
+                "i": "AES-256-GCM",
+                "c": [
+                    "AES-256-GCM",
+                    "OpenSSL (AES-256-CBC)"
+                ],
+                "when": "a file is chosen"
             }
         ],
         "out": [
-            "<name>.enc (AES-256-GCM)"
+            "<name>.enc"
         ]
     },
     "decrypt-file": {
@@ -12182,7 +12178,7 @@
                 "key": "file",
                 "l": "Drop a file here or browse",
                 "k": "file",
-                "u": "up to 80 MB"
+                "u": "up to 1 GB"
             },
             {
                 "key": "password",

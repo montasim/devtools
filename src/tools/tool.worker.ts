@@ -1,14 +1,18 @@
 import { ToolError } from '@/tools/define';
+import * as filesTools from '@/tools/files/index';
 import type { AnyTool } from '@/tools/index';
 import * as meaningTools from '@/tools/text/meaning';
 import { fancyTextGenerator, leetText, textArtTool } from '@/tools/text/styles';
 import type { WorkerReply, WorkerJob } from '@/tools/worker-pool';
 
 const TOOLS: Record<string, AnyTool | undefined> = Object.fromEntries(
-    [...Object.values(meaningTools), fancyTextGenerator, leetText, textArtTool].map((tool) => [
-        tool.id,
-        tool as unknown as AnyTool,
-    ]),
+    [
+        ...Object.values(meaningTools),
+        fancyTextGenerator,
+        leetText,
+        textArtTool,
+        ...Object.values(filesTools).filter((tool) => tool.runsIn === 'worker'),
+    ].map((tool) => [tool.id, tool as unknown as AnyTool]),
 );
 
 const reply = (message: WorkerReply) => postMessage(message);

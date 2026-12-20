@@ -26,7 +26,11 @@ export type LibraryItem = {
     size: string;
     kind: Preview;
     preview: string[];
-    reopen?: { toolId: string; values: Record<string, string | number | boolean> };
+    reopen?: {
+        toolId: string;
+        values: Record<string, string | number | boolean>;
+        lines?: string[];
+    };
     at?: number;
 };
 

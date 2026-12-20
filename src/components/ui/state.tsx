@@ -2,6 +2,7 @@ import {
     Alert02Icon,
     AlertCircleIcon,
     Cancel01Icon,
+    FolderUploadIcon,
     Link01Icon,
     Upload04Icon,
 } from '@hugeicons/core-free-icons';
@@ -20,14 +21,23 @@ function DropZone({
     kind = 'file',
     limit,
     onChoose,
+    folder,
+    onFolder,
 }: {
     icon: IconSvgElement;
     title: string;
     detail: string;
     action: string;
     onChoose?: () => unknown;
+    folder?: string;
+    onFolder?: () => unknown;
 } & (
-    | { kind?: 'file'; limit: string; onFiles?: (files: File[]) => void }
+    | {
+          kind?: 'file';
+          limit: string;
+          onFiles?: (files: File[]) => void;
+          multiple?: boolean;
+      }
     | { kind: 'permission'; limit?: undefined; onFiles?: undefined }
 )) {
     return (
@@ -36,10 +46,18 @@ function DropZone({
                 <HugeiconsIcon icon={icon} className="size-[30px] text-primary" />
                 <span className="text-lg font-semibold text-foreground">{title}</span>
                 <p className="m-0 text-sm text-muted-foreground">{detail}</p>
-                <Button variant="primary" onClick={() => void onChoose?.()}>
-                    {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
-                    {action}
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                    <Button variant="primary" onClick={() => void onChoose?.()}>
+                        {kind === 'file' ? <HugeiconsIcon icon={Upload04Icon} /> : null}
+                        {action}
+                    </Button>
+                    {folder ? (
+                        <Button onClick={() => void onFolder?.()}>
+                            <HugeiconsIcon icon={FolderUploadIcon} />
+                            {folder}
+                        </Button>
+                    ) : null}
+                </div>
                 {kind === 'file' ? (
                     <p className="m-0 text-sm text-muted-foreground">
                         {limit} · or paste with Ctrl+V

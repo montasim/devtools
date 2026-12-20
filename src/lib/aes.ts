@@ -197,3 +197,103 @@ export async function decryptText(input: string, secret: string): Promise<Decryp
     }
     return { text: utf8(pt), format, usedKey };
 }
+
+export const WRONG_FILE = 'Wrong password or damaged file';
+
+const BASE64_FILE = /^[A-Za-z0-9+/=\s_-]+$/;
+
+export async function encryptBytes(plain: Uint8Array, secret: string, o: EncryptOptions) {
+    if (!secret) throw new Error(o.useKey ? 'Enter the key' : 'Enter a password');
+    if (o.format === 'openssl') {
+        if (o.useKey) throw new Error('OpenSSL format works with a password, not a raw key');
+        const salt = random(8);
+        const kiv = await pbkdf2(secret, salt, OPENSSL_ITERATIONS, 384);
+        const key = await aesKey(kiv.subarray(0, 32), 'cbc');
+        const ct = await subtle().encrypt(
+            params('cbc', kiv.subarray(32)),
+            key,
+            plain as Uint8Array<ArrayBuffer>,
+        );
+        return concat(Uint8Array.from(SALTED), salt, new Uint8Array(ct));
+    }
+    const mode = o.format;
+    const salt = o.useKey ? new Uint8Array(0) : random(16);
+    const raw = o.useKey ? parseKey(secret) : await pbkdf2(secret, salt, ITERATIONS, 256);
+    const iv = random(mode === 'gcm' ? 12 : 16);
+    if (mode === 'ctr') iv.fill(0, 8);
+    const ct = await subtle().encrypt(
+        params(mode, iv),
+        await aesKey(raw, mode),
+        plain as Uint8Array<ArrayBuffer>,
+    );
+    const head = Uint8Array.of(
+        mode === 'ctr' ? SIGNED : VERSION,
+        MODES.indexOf(mode),
+        o.useKey ? 1 : 0,
+    );
+    const body = concat(head, salt, iv, new Uint8Array(ct));
+    return mode === 'ctr' ? concat(body, await tagOf(raw, body)) : body;
+}
+
+export function bytesCipher(data: Uint8Array): {
+    bytes: Uint8Array;
+    format: AesFormat;
+    usedKey: boolean;
+    text: boolean;
+} {
+    if (data.length >= 16 && SALTED.every((v, i) => data[i] === v))
+        return { bytes: data, format: 'openssl', usedKey: false, text: false };
+    if ((data[0] === VERSION || data[0] === SIGNED) && (data[1] ?? 9) <= 2 && (data[2] ?? 9) <= 1)
+        return {
+            bytes: data,
+            format: MODES[data[1] ?? 0] ?? 'gcm',
+            usedKey: data[2] === 1,
+            text: false,
+        };
+    const text = new TextDecoder().decode(data.subarray(0, 4096));
+    if (data.length < 64 * 1024 * 1024 && BASE64_FILE.test(text.trim() || '!')) {
+        const decoded = fromBase64(new TextDecoder().decode(data));
+        return { ...bytesCipher(decoded), text: true };
+    }
+    throw new Error(
+        'This file wasn’t encrypted with this tool, Encrypt text or OpenSSL (enc -aes-256-cbc -pbkdf2)',
+    );
+}
+
+export async function decryptBytes(data: Uint8Array, secret: string) {
+    const { bytes: whole, format, usedKey } = bytesCipher(data);
+    if (!secret) throw new Error(usedKey ? 'Enter the key' : 'Enter the password');
+    const signed = whole[0] === SIGNED && format !== 'openssl';
+    const b = signed ? whole.subarray(0, -TAG) : whole;
+    if (format === 'openssl') {
+        if (b.length < 32 || (b.length - 16) % 16)
+            throw new Error('This file is cut short or damaged');
+        const kiv = await pbkdf2(secret, b.subarray(8, 16), OPENSSL_ITERATIONS, 384);
+        const key = await aesKey(kiv.subarray(0, 32), 'cbc');
+        try {
+            const pt = await subtle().decrypt(params('cbc', kiv.subarray(32)), key, b.slice(16));
+            return { bytes: new Uint8Array(pt), format, usedKey };
+        } catch {
+            throw new Error(WRONG_FILE);
+        }
+    }
+    const mode = format as AesMode;
+    const saltEnd = 3 + (usedKey ? 0 : 16);
+    const ivEnd = saltEnd + (mode === 'gcm' ? 12 : 16);
+    if (b.length <= ivEnd) throw new Error('This file is cut short or damaged');
+    let raw: Uint8Array;
+    if (usedKey) raw = parseKey(secret);
+    else raw = await pbkdf2(secret, b.subarray(3, saltEnd), ITERATIONS, 256);
+    if (signed && !sameBytes(await tagOf(raw, b), whole.subarray(-TAG)))
+        throw new Error(usedKey ? 'Wrong key or damaged file' : WRONG_FILE);
+    try {
+        const pt = await subtle().decrypt(
+            params(mode, b.subarray(saltEnd, ivEnd)),
+            await aesKey(raw, mode),
+            b.slice(ivEnd),
+        );
+        return { bytes: new Uint8Array(pt), format, usedKey };
+    } catch {
+        throw new Error(usedKey ? 'Wrong key or damaged file' : WRONG_FILE);
+    }
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { droppedFiles } from '@/lib/file-paths';
+
 const carriesFiles = (types?: readonly string[]) => Boolean(types?.includes('Files'));
 
 const typing = (target: EventTarget | null) =>
@@ -19,10 +21,11 @@ export function useDroppedFiles(enabled: boolean, onFiles: (files: File[]) => vo
             if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
         };
         const drop = (event: DragEvent) => {
-            const files = [...(event.dataTransfer?.files ?? [])];
-            if (!files.length) return;
+            if (!carriesFiles(event.dataTransfer?.types)) return;
             event.preventDefault();
-            handler.current(files);
+            void Promise.resolve(droppedFiles(event.dataTransfer)).then((files) => {
+                if (files.length) handler.current(files);
+            });
         };
         const paste = (event: ClipboardEvent) => {
             const files = [...(event.clipboardData?.files ?? [])];

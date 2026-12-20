@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { ToolDefinition } from '@/tools/define';
+import * as filesTools from '@/tools/files/index';
 import * as caseTools from '@/tools/text/case';
 import { caseConverter } from '@/tools/text/case-converter';
 import * as countTools from '@/tools/text/count';
@@ -64,6 +65,7 @@ const DEFINED = [
     checksumTool,
     asn1Inspector,
     certificateDecoder,
+    ...Object.values(filesTools),
 ];
 
 export const TOOLS: Record<string, AnyTool> = Object.fromEntries(

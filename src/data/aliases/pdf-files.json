@@ -507,7 +507,11 @@
         "detect file type",
         "wrong extension",
         "unknown file",
-        "what format is"
+        "what format is",
+        "what kind of file",
+        "kind of file",
+        "what file is this",
+        "what is this file"
     ],
     "file-compare": [
         "compare file",
@@ -532,5 +536,13 @@
         "open enc file",
         "enc file",
         "unlock encrypted file"
+    ],
+    "file-checksum": [
+        "file hash",
+        "file checksum",
+        "checksum of file",
+        "hash of file",
+        "verify download",
+        "hash of this file"
     ]
 }

@@ -25,14 +25,16 @@ const argsFor = (tool: AnyTool) =>
     });
 
 export function aiTools(): AiTool[] {
-    return Object.values(TOOLS).map((tool) => ({
-        name: tool.id,
-        description: tool.description,
-        input_schema: z.toJSONSchema(argsFor(tool), { io: 'input' }),
-        takes: tool.input,
-        gives: tool.output,
-        examples: tool.examples.map(({ input, options }) => ({ input, options })),
-    }));
+    return Object.values(TOOLS)
+        .filter((tool) => tool.input !== 'files')
+        .map((tool) => ({
+            name: tool.id,
+            description: tool.description,
+            input_schema: z.toJSONSchema(argsFor(tool), { io: 'input' }),
+            takes: tool.input,
+            gives: tool.output,
+            examples: tool.examples.map(({ input, options }) => ({ input, options })),
+        }));
 }
 
 export async function callTool(
@@ -42,7 +44,8 @@ export async function callTool(
     confirmed = false,
 ): Promise<AiCall> {
     const tool = TOOLS[name];
-    if (!tool) return { kind: 'error', title: 'Unknown tool', detail: name };
+    if (!tool || tool.input === 'files')
+        return { kind: 'error', title: 'Unknown tool', detail: name };
     const parsed = argsFor(tool).safeParse(args);
     if (!parsed.success)
         return {

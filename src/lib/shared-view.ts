@@ -48,7 +48,7 @@ console.assert(
 
 export function sharedResult(view: OpenView): string | Promise<string> {
     const tool = TOOLS[currentToolId(view.tool)];
-    if (!tool) return view.content;
+    if (!tool || tool.input === 'files') return view.content;
     const options = optionsOf(tool.options, view.options);
     try {
         const ran = runEither(view.content, (input) => tool.run(input, options, idleContext()));
@@ -68,7 +68,10 @@ export function sharedContent(view: OpenView, result: string, now = new Date()) 
     const tool = TOOLS[toolId];
     const name = findTool(toolId)?.tool.name ?? view.title ?? 'DevTools';
     const options = tool ? optionsOf(tool.options, view.options) : {};
-    const given = tool?.input === 'none' || view.content === 'null' ? '' : view.content;
+    const given =
+        tool?.input === 'none' || tool?.input === 'files' || view.content === 'null'
+            ? ''
+            : view.content;
     return {
         toolId,
         name,

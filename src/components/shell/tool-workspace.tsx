@@ -77,6 +77,7 @@ import { useWorkProgress, type WorkPlan, type WorkProgress } from '@/hooks/use-w
 import { useWorkspaceSize, type WorkspaceSize } from '@/hooks/use-workspace-size';
 import { libraryItemFor } from '@/lib/library-item';
 import { downloadChoices } from '@/lib/download-choices';
+import { chosenLabel, pickFolder } from '@/lib/file-paths';
 import { sizeText } from '@/lib/files-browse';
 import { fingerprintOf, type ToolRun } from '@/hooks/use-tool-run';
 import { downloadShownResult, kindFor } from '@/lib/shown-result';
@@ -135,6 +136,7 @@ type ToolWorkspaceProps = Omit<
     idle?: boolean;
     secrets?: Record<string, ToolValue>;
     onSecret?: (key: string, value: ToolValue) => void;
+    exactFormats?: boolean;
 };
 
 const NO_VALUES: Record<string, ToolValue> = {};
@@ -168,11 +170,17 @@ function stateMain(
         if (states.empty) return states.empty;
         if (states.drop) {
             const choose = states.drop.onChoose;
+            const folder = states.drop.onFolder;
             return (
                 <DropZone
                     {...states.drop}
                     onChoose={() =>
                         void Promise.resolve(choose?.()).then((picked) => {
+                            if (picked !== false) reopen();
+                        })
+                    }
+                    onFolder={() =>
+                        void Promise.resolve(folder?.()).then((picked) => {
                             if (picked !== false) reopen();
                         })
                     }
@@ -216,6 +224,7 @@ export function ToolWorkspace({
     inspector,
     inspectorLabel = 'Details',
     keepInspector = false,
+    exactFormats = false,
     hints,
     fitPercent = FIT_PERCENT,
     history: historySeeds,
@@ -444,7 +453,7 @@ export function ToolWorkspace({
     const readOnly = state === 'readonly';
     const busy = empty || idle || run?.status === 'empty' || (state === 'work' && !work.dismissed);
     const open = (chosen: File[]) => {
-        const name = chosen.length > 1 ? `${chosen.length} files` : (chosen[0]?.name ?? 'File');
+        const name = chosenLabel(chosen);
         const bytes = chosen.reduce((sum, one) => sum + one.size, 0);
         useChosenFiles.getState().choose(toolKey, chosen);
         setPicked({ name, detail: sizeText(bytes / 1e6) });
@@ -460,14 +469,17 @@ export function ToolWorkspace({
     useEffect(() => {
         openRef.current = open;
     });
+    const handedNow = useChosenFiles((store) => store.handed);
     useEffect(() => {
         const timer = setTimeout(() => {
             const handed = useChosenFiles.getState().take(toolKey);
             if (handed?.length) openRef.current(handed);
         });
         return () => clearTimeout(timer);
-    }, [toolKey]);
-    const multiple = MULTIPLE.has(identity?.pageType ?? '');
+    }, [toolKey, handedNow]);
+    const multiple =
+        (states?.drop && 'multiple' in states.drop ? states.drop.multiple : undefined) ??
+        MULTIPLE.has(identity?.pageType ?? '');
     const dropZone = states?.drop && states.drop.kind !== 'permission' ? states.drop : undefined;
     useDroppedFiles(
         (empty || state === 'error') && !readOnly && Boolean(dropZone) && !states?.empty,
@@ -482,6 +494,13 @@ export function ToolWorkspace({
                 open(chosen);
                 resolve(true);
             }, multiple),
+        );
+    const pickDir = () =>
+        new Promise<boolean>((resolve) =>
+            pickFolder((chosen) => {
+                open(chosen);
+                resolve(true);
+            }),
         );
     const shownFile = empty
         ? undefined
@@ -570,9 +589,10 @@ export function ToolWorkspace({
             ...pageAction,
             items: [
                 ...pageAction.items,
-                ...missingFormats(pageAction.items.map((item) => item.label)).map((label) => ({
-                    label,
-                })),
+                ...(exactFormats
+                    ? []
+                    : missingFormats(pageAction.items.map((item) => item.label))
+                ).map((label) => ({ label })),
             ],
         },
         file?.name ?? taskBar.title,
@@ -588,19 +608,21 @@ export function ToolWorkspace({
     useLeaveGuard(Boolean(runPrint) && runPrint !== savedPrint);
     const save = () => {
         setSavedPrint(runPrint);
-        useLibraryStore
-            .getState()
-            .save(
-                libraryItemFor(
-                    taskBar.title,
-                    file?.name,
-                    saved,
-                    new Date(),
-                    run?.tool && run.status === 'ready' && run.tool.effects !== 'secret'
-                        ? { toolId: run.tool.id, lines: run.tool.emailText(run.result).split('\n') }
-                        : undefined,
-                ),
-            );
+        useLibraryStore.getState().save(
+            libraryItemFor(
+                taskBar.title,
+                file?.name,
+                saved,
+                new Date(),
+                run?.tool && run.status === 'ready' && run.tool.effects !== 'secret'
+                    ? {
+                          toolId: run.tool.id,
+                          lines: run.tool.emailText(run.result).split('\n'),
+                          keep: run.tool.input === 'files',
+                      }
+                    : undefined,
+            ),
+        );
         tell('Saved to Library', taskBar.title);
     };
     useEffect(() => {
@@ -742,7 +764,13 @@ export function ToolWorkspace({
                                                     states.drop.kind !== 'permission'
                                                     ? {
                                                           ...states,
-                                                          drop: { ...states.drop, onChoose: pick },
+                                                          drop: {
+                                                              ...states.drop,
+                                                              onChoose: pick,
+                                                              ...(states.drop.folder
+                                                                  ? { onFolder: pickDir }
+                                                                  : {}),
+                                                          },
                                                       }
                                                     : states,
                                                 typeof chosenMain === 'function'
@@ -948,9 +976,23 @@ function withNotice(
             action.onClick ??
             action.items[0]?.onSelect ??
             fallback(action.items[0]?.label ?? action.label, name),
-        items: action.items.map((item) => ({
-            ...item,
-            onSelect: item.onSelect ?? fallback(item.label, `${name} · ${item.label}`),
-        })),
+        items: action.items.map((item) => {
+            const select = item.onSelect;
+            return {
+                ...item,
+                onSelect: select
+                    ? () => {
+                          const done: unknown = select();
+                          if (done instanceof Promise)
+                              done.catch((error: unknown) =>
+                                  tell(
+                                      'Couldn’t download',
+                                      error instanceof Error ? error.message : item.label,
+                                  ),
+                              );
+                      }
+                    : fallback(item.label, `${name} · ${item.label}`),
+            };
+        }),
     };
 }

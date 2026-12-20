@@ -95,9 +95,11 @@ export function ToolShareDialog({
                     tool: tool.id,
                     title,
                     content:
-                        typeof run.input === 'string'
-                            ? run.input
-                            : JSON.stringify(run.input ?? null),
+                        tool.input === 'files'
+                            ? resultText
+                            : typeof run.input === 'string'
+                              ? run.input
+                              : JSON.stringify(run.input ?? null),
                     options: run.options,
                     expiry,
                     password: locked ? password : undefined,
