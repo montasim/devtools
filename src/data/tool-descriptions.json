@@ -573,5 +573,12 @@
     "yaml-to-json": "Convert YAML to JSON or JSON back to YAML with your own indent",
     "archive-browser": "List what a ZIP holds, with sizes and compression, without extracting",
     "zip-creator": "Pack files or a whole folder into a ZIP with your own archive name",
-    "zip-extractor": "Pick files from a ZIP and save one alone or several as a new ZIP"
+    "zip-extractor": "Pick files from a ZIP and save one alone or several as a new ZIP",
+    "bold-text-generator": "Bold Unicode letters for posts, bios and names",
+    "italic-text-generator": "Italic Unicode letters that paste anywhere",
+    "cursive-text-generator": "Cursive script Unicode letters",
+    "strikethrough-text": "Crossed-out text that stays struck through when pasted",
+    "upside-down-text": "Flip text upside down",
+    "small-caps-text": "Small capital letters that paste anywhere",
+    "bubble-text": "Circled and squared letters"
 }

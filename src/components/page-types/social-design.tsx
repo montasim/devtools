@@ -45,6 +45,10 @@ const DEFAULTS: DesignOptions = {
     backgroundMode: 'Gradient',
     background: '#172554',
     accent: '#0f766e',
+    accent2: '#f59e0b',
+    accent3: '#e11d48',
+    panel: 'None',
+    outline: '#000000',
     angle: 120,
     zoom: 100,
     x: 50,
@@ -225,7 +229,7 @@ export function SocialDesignPage({ title, tasks, state }: PageTypeProps) {
                         {usable ? (
                             <SocialCanvas
                                 label={`${kind === 'meme' || kind === 'caption' ? 'Image' : preset.name} preview, ${pixels} pixels`}
-                                round={kind === 'profile' && options.round}
+                                round={options.round}
                                 draw={draw}
                             />
                         ) : null}

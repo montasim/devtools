@@ -2582,6 +2582,40 @@
                             "name": "Thread splitter"
                         }
                     ]
+                },
+                {
+                    "pageType": "text-xform",
+                    "name": "Transform",
+                    "tools": [
+                        {
+                            "id": "bold-text-generator",
+                            "name": "Bold text generator"
+                        },
+                        {
+                            "id": "italic-text-generator",
+                            "name": "Italic text generator"
+                        },
+                        {
+                            "id": "cursive-text-generator",
+                            "name": "Cursive text generator"
+                        },
+                        {
+                            "id": "strikethrough-text",
+                            "name": "Strikethrough text"
+                        },
+                        {
+                            "id": "upside-down-text",
+                            "name": "Upside down text"
+                        },
+                        {
+                            "id": "small-caps-text",
+                            "name": "Small caps text"
+                        },
+                        {
+                            "id": "bubble-text",
+                            "name": "Bubble text"
+                        }
+                    ]
                 }
             ],
             "related": [

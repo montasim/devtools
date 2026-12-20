@@ -1149,6 +1149,48 @@ export const MCP_GROUPS: McpGroup[] = [
                 'Every style with its whole alphabet and its character map (a → 𝐚). Leave input out for all of them.',
                 '/api/v1/tools/fancy-text/characters',
             ],
+            [
+                'fancy_text_bold',
+                'Bold text',
+                'The text in bold Unicode letters: serif, sans, italic, script or gothic.',
+                '/api/v1/tools/fancy-text/bold',
+            ],
+            [
+                'fancy_text_italic',
+                'Italic text',
+                'The text in italic Unicode letters, serif or sans, plain or bold.',
+                '/api/v1/tools/fancy-text/italic',
+            ],
+            [
+                'fancy_text_cursive',
+                'Cursive text',
+                'The text in cursive script Unicode letters, plain or bold.',
+                '/api/v1/tools/fancy-text/cursive',
+            ],
+            [
+                'fancy_text_strikethrough',
+                'Strikethrough',
+                'The text struck through with combining marks: a line, a short line or a slash.',
+                '/api/v1/tools/fancy-text/strikethrough',
+            ],
+            [
+                'fancy_text_upside_down',
+                'Upside down',
+                'The text turned upside down; several lines come out in reverse order.',
+                '/api/v1/tools/fancy-text/upside-down',
+            ],
+            [
+                'fancy_text_small_caps',
+                'Small caps',
+                'Lower-case letters written as small capitals.',
+                '/api/v1/tools/fancy-text/small-caps',
+            ],
+            [
+                'fancy_text_bubble',
+                'Bubble',
+                'The text in circled or squared Unicode letters, outlined or filled.',
+                '/api/v1/tools/fancy-text/bubble',
+            ],
         ],
     ],
     [

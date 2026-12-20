@@ -59,6 +59,13 @@ export const PRESETS: Preset[] = [
     { name: 'Profile picture maker', width: 800, height: 800, avatar: { x: 0.5, y: 0.5, r: 0.5 } },
     { name: 'TikTok cover', width: 1080, height: 1920, safe: STORY_SAFE },
     { name: 'Facebook post', width: 1200, height: 630 },
+    {
+        name: 'Facebook cover',
+        width: 1640,
+        height: 624,
+        safe: { x: 0.04, y: 0.08, w: 0.92, h: 0.62 },
+        note: 'Phones crop the sides, and the profile picture and name cover the bottom',
+    },
     { name: 'Pinterest pin', width: 1000, height: 1500 },
 ];
 
@@ -81,6 +88,10 @@ export type DesignOptions = {
     backgroundMode: string;
     background: string;
     accent: string;
+    accent2: string;
+    accent3: string;
+    panel: string;
+    outline: string;
     angle: number;
     zoom: number;
     x: number;
@@ -99,6 +110,7 @@ const FONTS: Record<string, string> = {
     georgia: 'Georgia, "Times New Roman", serif',
     monospace: 'ui-monospace, Menlo, Consolas, monospace',
     impact: 'Impact, "Arial Black", "Helvetica Neue", sans-serif',
+    handwritten: '"Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive',
 };
 
 const fontOf = (name: string) => FONTS[name.toLowerCase()] ?? (FONTS['sans-serif'] as string);
@@ -115,6 +127,127 @@ export function designSize(kind: DesignKind, options: DesignOptions, photo?: Pho
     const preset = presetNamed(options.preset);
     return { width: preset.width, height: preset.height };
 }
+
+const isColor = (value: string) => /^#|^rgb/i.test(value);
+
+function linear(ctx: Ctx, angle: number, width: number, height: number) {
+    const radians = ((angle - 90) * Math.PI) / 180;
+    const half = (Math.abs(width * Math.cos(radians)) + Math.abs(height * Math.sin(radians))) / 2;
+    return ctx.createLinearGradient(
+        width / 2 - Math.cos(radians) * half,
+        height / 2 - Math.sin(radians) * half,
+        width / 2 + Math.cos(radians) * half,
+        height / 2 + Math.sin(radians) * half,
+    );
+}
+
+function addGrain(ctx: Ctx, width: number, height: number) {
+    const image = ctx.getImageData(0, 0, width, height);
+    let seed = 7;
+    for (let at = 0; at < image.data.length; at += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const shift = ((seed >>> 24) / 255 - 0.5) * 46;
+        image.data[at] = (image.data[at] ?? 0) + shift;
+        image.data[at + 1] = (image.data[at + 1] ?? 0) + shift;
+        image.data[at + 2] = (image.data[at + 2] ?? 0) + shift;
+    }
+    ctx.putImageData(image, 0, 0);
+}
+
+function drawPattern(ctx: Ctx, mode: string, color: string, width: number, height: number) {
+    const unit = Math.max(8, Math.min(width, height) / 14);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const rows = (step: number, draw: (y: number, row: number) => void) => {
+        for (let row = 0, y = -step; y < height + step; row += 1, y += step) draw(y, row);
+    };
+    const across = (step: number, draw: (x: number, column: number) => void) => {
+        for (let column = 0, x = -step; x < width + step; column += 1, x += step) draw(x, column);
+    };
+    if (mode === 'dots')
+        rows(unit, (y, row) =>
+            across(unit, (x) => {
+                ctx.beginPath();
+                ctx.arc(x + (row % 2 ? unit / 2 : 0), y, unit * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+            }),
+        );
+    if (mode === 'grid') {
+        ctx.lineWidth = unit * 0.05;
+        across(unit, (x) => ctx.strokeRect(x, -1, 0, height + 2));
+        rows(unit, (y) => ctx.strokeRect(-1, y, width + 2, 0));
+    }
+    if (mode === 'stripes') across(unit, (x) => ctx.fillRect(x, 0, unit / 2, height));
+    if (mode === 'diagonal') {
+        ctx.lineWidth = unit * 0.16;
+        for (let x = -height; x < width + height; x += unit * 0.6) {
+            ctx.beginPath();
+            ctx.moveTo(x, height);
+            ctx.lineTo(x + height, 0);
+            ctx.stroke();
+        }
+    }
+    if (mode === 'checkers')
+        rows(unit, (y, row) =>
+            across(unit, (x, column) => {
+                if ((row + column) % 2) ctx.fillRect(x, y, unit, unit);
+            }),
+        );
+    if (mode === 'waves' || mode === 'zigzag') {
+        ctx.lineWidth = unit * 0.12;
+        rows(unit * 0.8, (y) => {
+            ctx.beginPath();
+            for (let x = -unit; x <= width + unit; x += mode === 'waves' ? unit / 8 : unit / 2) {
+                const lift =
+                    mode === 'waves'
+                        ? Math.sin((x / unit) * Math.PI) * unit * 0.22
+                        : (Math.round(x / (unit / 2)) % 2 ? 1 : -1) * unit * 0.2;
+                ctx.lineTo(x, y + lift);
+            }
+            ctx.stroke();
+        });
+    }
+    if (mode === 'triangles')
+        rows(unit, (y, row) =>
+            across(unit, (x, column) => {
+                if ((row + column) % 2) return;
+                ctx.beginPath();
+                ctx.moveTo(x, y + unit);
+                ctx.lineTo(x + unit / 2, y);
+                ctx.lineTo(x + unit, y + unit);
+                ctx.fill();
+            }),
+        );
+    if (mode === 'circles') {
+        ctx.lineWidth = unit * 0.18;
+        const reach = Math.hypot(width, height) / 2;
+        for (let radius = unit * 0.6; radius < reach; radius += unit * 0.7) {
+            ctx.beginPath();
+            ctx.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    }
+}
+
+export const BACKGROUNDS = [
+    'Solid',
+    'Gradient',
+    'Radial',
+    'Mesh',
+    'Grain',
+    'Dots',
+    'Grid',
+    'Stripes',
+    'Diagonal',
+    'Checkers',
+    'Waves',
+    'Zigzag',
+    'Triangles',
+    'Circles',
+    'Blurred',
+];
 
 function fillBackground(
     ctx: Ctx,
@@ -141,25 +274,55 @@ function fillBackground(
             return;
         }
     }
-    if (mode === 'solid' || !/^#|^rgb/i.test(options.accent)) {
-        ctx.fillStyle = options.background;
-        ctx.fillRect(0, 0, width, height);
-        return;
-    }
-    const radians = ((options.angle - 90) * Math.PI) / 180;
-    const half = (Math.abs(width * Math.cos(radians)) + Math.abs(height * Math.sin(radians))) / 2;
-    const cx = width / 2;
-    const cy = height / 2;
-    const gradient = ctx.createLinearGradient(
-        cx - Math.cos(radians) * half,
-        cy - Math.sin(radians) * half,
-        cx + Math.cos(radians) * half,
-        cy + Math.sin(radians) * half,
-    );
-    gradient.addColorStop(0, options.background);
-    gradient.addColorStop(1, options.accent);
-    ctx.fillStyle = gradient;
+    const second = isColor(options.accent) ? options.accent : options.background;
+    ctx.save();
+    if (mode === 'gradient' || mode === 'grain') {
+        const gradient = linear(ctx, options.angle, width, height);
+        gradient.addColorStop(0, options.background);
+        gradient.addColorStop(1, second);
+        ctx.fillStyle = gradient;
+    } else if (mode === 'radial') {
+        const gradient = ctx.createRadialGradient(
+            width / 2,
+            height / 2,
+            0,
+            width / 2,
+            height / 2,
+            Math.hypot(width, height) / 2,
+        );
+        gradient.addColorStop(0, options.background);
+        gradient.addColorStop(1, second);
+        ctx.fillStyle = gradient;
+    } else ctx.fillStyle = options.background;
     ctx.fillRect(0, 0, width, height);
+    if (mode === 'mesh') {
+        const colors = [second, options.accent2, options.accent3].filter((color) =>
+            /^#[0-9a-f]{6}$/i.test(color),
+        );
+        const spots = [
+            [width, 0],
+            [0, height],
+            [width, height],
+        ];
+        colors.forEach((color, at) => {
+            const [x, y] = spots[at] as [number, number];
+            const gradient = ctx.createRadialGradient(
+                x,
+                y,
+                0,
+                x,
+                y,
+                Math.max(width, height) * 0.85,
+            );
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(1, `${color}00`);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+        });
+    }
+    if (mode === 'grain') addGrain(ctx, width, height);
+    else drawPattern(ctx, mode, second, width, height);
+    ctx.restore();
 }
 
 function drawCover(
@@ -271,6 +434,13 @@ function textBox(options: DesignOptions, width: number, height: number): Box {
     return { x: pad, y: pad, w: width - pad * 2, h: height - pad * 2 };
 }
 
+export function isLight(color: string) {
+    const hex = /^#([0-9a-f]{6})$/i.exec(color.trim())?.[1];
+    if (!hex) return false;
+    const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+    return 0.299 * (r ?? 0) + 0.587 * (g ?? 0) + 0.114 * (b ?? 0) > 160;
+}
+
 function drawPoster(
     ctx: Ctx,
     options: DesignOptions,
@@ -309,10 +479,26 @@ function drawPoster(
               : box.y + (box.h - used) / 2;
     const align = options.alignment.toLowerCase() as CanvasTextAlign;
     const x = align === 'center' ? box.x + box.w / 2 : align === 'right' ? box.x + box.w : box.x;
-    ctx.fillStyle = options.foreground;
+    const panel = options.panel.toLowerCase();
+    if (panel === 'light' || panel === 'dark') {
+        const wide = Math.max(
+            ...laid.flatMap((block) => {
+                ctx.font = `${block.weight} ${block.size}px ${family}`;
+                return block.lines.map((line) => ctx.measureText(line).width);
+            }),
+        );
+        const pad = base * 0.45;
+        const left = align === 'center' ? x - wide / 2 : align === 'right' ? x - wide : x;
+        ctx.fillStyle = panel === 'light' ? 'rgb(255 255 255 / 0.9)' : 'rgb(15 23 42 / 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(left - pad, top - pad, wide + pad * 2, used + pad * 2, base * 0.3);
+        ctx.fill();
+    }
+    ctx.fillStyle =
+        panel === 'light' && isLight(options.foreground) ? '#0f172a' : options.foreground;
     ctx.textAlign = align;
     ctx.textBaseline = 'top';
-    ctx.shadowColor = 'rgb(0 0 0 / 0.25)';
+    ctx.shadowColor = panel === 'none' || panel === '' ? 'rgb(0 0 0 / 0.25)' : 'transparent';
     ctx.shadowBlur = base * 0.12;
     laid.forEach((block, index) => {
         if (index) top += block.gap * factor;
@@ -355,7 +541,7 @@ function drawMemeText(
         ctx.textBaseline = 'top';
         ctx.lineJoin = 'round';
         ctx.lineWidth = Math.max(2, block.size / 7);
-        ctx.strokeStyle = '#000000';
+        ctx.strokeStyle = isColor(options.outline) ? options.outline : '#000000';
         ctx.fillStyle = options.foreground;
         let top = bottom ? height - pad - used : pad;
         for (const line of block.lines) {
@@ -368,8 +554,11 @@ function drawMemeText(
     draw(shout(options.secondary), true);
 }
 
+const captionText = (options: DesignOptions) =>
+    (options.uppercase ? options.title.toLocaleUpperCase() : options.title).trim();
+
 export function captionHeight(ctx: Ctx, options: DesignOptions, width: number) {
-    const text = options.title.trim();
+    const text = captionText(options);
     if (!text) return 0;
     const size = (width * options.scale) / 100;
     ctx.font = `600 ${size}px ${fontOf(options.font)}`;
@@ -384,7 +573,7 @@ function drawCaption(ctx: Ctx, options: DesignOptions, width: number, band: numb
     ctx.fillRect(0, top, width, band);
     ctx.font = `600 ${size}px ${family}`;
     const pad = size * 0.8;
-    const lines = wrapLines(ctx, options.title.trim(), width - pad * 2);
+    const lines = wrapLines(ctx, captionText(options), width - pad * 2);
     const align = options.alignment.toLowerCase() as CanvasTextAlign;
     const x = align === 'center' ? width / 2 : align === 'right' ? width - pad : pad;
     ctx.fillStyle = options.foreground;
@@ -452,7 +641,7 @@ export function drawDesign(
         return { width, height, notes };
     }
     ctx.save();
-    if (kind === 'profile' && options.round) {
+    if (options.round) {
         ctx.beginPath();
         ctx.arc(width / 2, height / 2, Math.min(width, height) / 2, 0, Math.PI * 2);
         ctx.clip();
@@ -525,4 +714,8 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
 }
 
 console.assert(presetNamed('youtube banner').width === 2560, 'presets are found by name');
+console.assert(
+    isLight('#ffffff') && !isLight('#172554') && !isLight('white'),
+    'light colours are told apart from dark ones',
+);
 console.assert(presetNamed('nope').name === 'Instagram post', 'an unknown preset falls back');

@@ -104,8 +104,8 @@ const ALL_TOOLS: ToolHit[] = GROUPS.flatMap((group) =>
 export const TOOL_TOTAL = ALL_TOOLS.length;
 
 console.assert(
-    GROUPS.length === 12 && ALL_TOOLS.length === 575,
-    'the catalogue must hold 12 groups and all 575 tools',
+    GROUPS.length === 12 && ALL_TOOLS.length === 582,
+    'the catalogue must hold 12 groups and all 582 tools',
 );
 console.assert(
     new Set(ALL_TOOLS.map((hit) => hit.tool.id)).size === ALL_TOOLS.length,

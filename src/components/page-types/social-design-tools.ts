@@ -10,9 +10,13 @@ export type SocialDesignSetup = {
 
 const LOOK_STEPS = [
     'Pick a Font, set Text size and Text color, then Horizontal align and Vertical align place the text',
-    'Background is a Solid fill, a Gradient from Fill to Gradient end at the Angle you set, or Blurred, a soft copy of the photo',
+    'Text panel puts a Light or Dark box behind the text; on a Light panel, light text is written in dark so it stays readable',
+    'Background is a Solid Color 1; a Gradient, Radial or Grain from Color 1 to Color 2 (Angle turns the gradient); Mesh, which blends Color 1 to Color 4; a pattern of Color 2 on Color 1 (Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles or Circles); or Blurred, a soft copy of the photo',
     'With a photo, Fit picks Cover (fills the image, cropping the edges), Contain (shows all of it) or Stretch; Zoom, Photo left–right and Photo up–down move it, and Photo dim darkens it so text stands out',
 ];
+
+const ROUND_STEP =
+    'Round crop cuts the image into a circle with see-through corners (use PNG or WebP to keep them)';
 
 const EXPORT_STEP =
     'Download it as PNG, JPEG or WebP at full size. The photo and the image stay on this device';
@@ -30,6 +34,7 @@ const poster = (preset: string, guides?: string): SocialDesignSetup => ({
             ...(guides
                 ? [`Show safe areas draws ${guides}. The lines aren’t in the download`]
                 : []),
+            ROUND_STEP,
             EXPORT_STEP,
         ],
         tip: 'Save keeps the text and settings in Library, not the photo.',
@@ -64,8 +69,9 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignSetup> = {
                 'Pick the platform in Size preset',
                 'Fit picks Cover (fills the size, cropping the edges), Contain (shows all of it, with the background around it) or Stretch',
                 'Zoom, Photo left–right and Photo up–down choose the part that shows',
-                'Background is a Solid fill, a Gradient or Blurred, a soft copy of the photo, behind a contained photo',
+                'Behind a contained photo, Background is a Solid Color 1; a Gradient, Radial or Grain from Color 1 to Color 2 (Angle turns the gradient); Mesh, which blends Color 1 to Color 4; a pattern of Color 2 on Color 1 (Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles or Circles); or Blurred, a soft copy of the photo',
                 'Show safe areas draws what the platform covers. The lines aren’t in the download',
+                ROUND_STEP,
                 EXPORT_STEP,
             ],
         },
@@ -79,7 +85,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignSetup> = {
             steps: [
                 'Add the photo',
                 'Zoom, Photo left–right and Photo up–down frame your face; Fit picks Cover, Contain or Stretch',
-                'Background fills around a contained photo: Solid, Gradient or Blurred',
+                'Around a contained photo, Background is a Solid Color 1; a Gradient, Radial or Grain from Color 1 to Color 2 (Angle turns the gradient); Mesh, which blends Color 1 to Color 4; a pattern of Color 2 on Color 1 (Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles or Circles); or Blurred, a soft copy of the photo',
                 'Round crop cuts it into a circle with see-through corners (use PNG or WebP to keep them)',
                 EXPORT_STEP,
             ],
@@ -93,7 +99,7 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignSetup> = {
             steps: [
                 'Add the photo',
                 'Type the Top text and the Bottom text; long text is made smaller to fit',
-                'Pick a Font, set Text size and Text color, and choose a Horizontal align; the text has a black outline',
+                'Pick a Font, set Text size, Text color and Outline color, and choose a Horizontal align',
                 'Uppercase writes the text in capitals',
                 EXPORT_STEP,
             ],
@@ -109,7 +115,8 @@ export const SOCIAL_DESIGN_TOOLS: Record<string, SocialDesignSetup> = {
                 'Add the photo',
                 'Type the Caption; the bar grows to fit every line',
                 'Caption position puts the bar at the Top or the Bottom',
-                'Pick a Font, set Text size, Text color and Caption fill, and choose a Horizontal align and Caption position',
+                'Pick a Font, set Text size, Text color and Caption fill, and choose a Horizontal align',
+                'Uppercase writes the caption in capitals',
                 EXPORT_STEP,
             ],
         },

@@ -298,6 +298,18 @@ console.assert(layoutSettings(sample, 'phone', true).strip.length === 2, 'phone 
 console.assert(isNeeded({ key: 'from', l: 'From', k: 'text' }, 'biz-doc'), 'document needs from');
 console.assert(valueText('["a",{"name":"b"}]') === 'a, b', 'lists read as text');
 console.assert(pretty('dark-mode') === 'Dark mode', 'slugs read as words');
+const designer = settingsFor('instagram-post', 'social-design')?.f ?? [];
+const colorTwo = designer.find((field) => field.key === 'accent');
+const angle = designer.find((field) => field.key === 'angle');
+const showsFor = (field: SettingField | undefined, mode: string) =>
+    Boolean(field && fieldShown(field, designer, { backgroundMode: mode }));
+console.assert(
+    ['Gradient', 'Dots', 'Mesh'].every((mode) => showsFor(colorTwo, mode)) &&
+        !['Solid', 'Blurred'].some((mode) => showsFor(colorTwo, mode)) &&
+        showsFor(angle, 'Grain') &&
+        !showsFor(angle, 'Grid'),
+    'designer colours and angle show only for the backgrounds that use them',
+);
 
 console.assert(
     fieldShown(

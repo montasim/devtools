@@ -108,6 +108,26 @@ const naming = (result: string[]): TextXformTool => ({
     summary: '3 lines converted',
 });
 
+const letters = (
+    input: string[],
+    result: string[],
+    pick: string | undefined,
+    tip: string,
+): TextXformTool => ({
+    input,
+    result,
+    resultTitle: 'Styled text',
+    summary: '',
+    guide: {
+        steps: [
+            'Type or paste text in Input: each line keeps its own line',
+            ...(pick ? [pick] : []),
+            'Copy the styled text and paste it into a post, bio or name',
+        ],
+        tip,
+    },
+});
+
 export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
     'camel-case': naming(['userProfileId', 'orderTotalEur', 'isAdminFlag']),
     'pascal-case': naming(['UserProfileId', 'OrderTotalEur', 'IsAdminFlag']),
@@ -736,6 +756,48 @@ export const TEXT_XFORM_TOOLS: Record<string, TextXformTool> = {
             return { result, summary: `${countOf(changed, 'character')} converted` };
         },
     },
+    'bold-text-generator': letters(
+        ['Hi 2'],
+        ['𝐇𝐢 2'],
+        'Pick Serif, Sans, Serif italic, Sans italic, Script or Gothic in Style',
+        'digits stay plain in the serif bold style; these are Unicode letters, so they paste anywhere, but screen readers may read them oddly: keep important words plain. Fancy text to plain text turns them back.',
+    ),
+    'italic-text-generator': letters(
+        ['Hi'],
+        ['𝐻𝑖'],
+        'Pick Serif, Sans, Bold serif or Bold sans in Style',
+        'these are Unicode letters, so they paste anywhere, but screen readers may read them oddly: keep important words plain. Fancy text to plain text turns them back.',
+    ),
+    'cursive-text-generator': letters(
+        ['Hi'],
+        ['ℋ𝒾'],
+        'Pick Script or Bold script in Style',
+        'these are Unicode letters, so they paste anywhere, but screen readers may read them oddly: keep important words plain. Fancy text to plain text turns them back.',
+    ),
+    'strikethrough-text': letters(
+        ['no way'],
+        ['n\u0336o\u0336 w\u0336a\u0336y\u0336'],
+        'Pick Line, Short line or Slash in Style',
+        'the strike is a combining mark after each letter, so spaces stay clear; some apps draw it a little off.',
+    ),
+    'upside-down-text': letters(
+        ['hello', 'world'],
+        ['plɹoʍ', 'ollǝɥ'],
+        undefined,
+        'several lines come out in reverse order, as if the whole text were turned round; letters without a flipped form stay as they are.',
+    ),
+    'small-caps-text': letters(
+        ['Hello'],
+        ['Hᴇʟʟᴏ'],
+        undefined,
+        'only lower-case letters change: capitals and digits stay as they are.',
+    ),
+    'bubble-text': letters(
+        ['Hi 1'],
+        ['Ⓗⓘ ①'],
+        'Pick Circles, Filled circles, Squares or Filled squares in Style',
+        'filled circles and squares exist only as capitals, so those styles write every letter in capitals.',
+    ),
     'text-redactor': {
         input: PERSONAL,
         result: [],

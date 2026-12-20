@@ -472,5 +472,56 @@
         "meme that says",
         "meme with",
         "top and bottom text"
+    ],
+    "bold-text-generator": [
+        "bold text",
+        "bold font",
+        "bold letters",
+        "bold for instagram",
+        "bold for linkedin",
+        "bold unicode"
+    ],
+    "italic-text-generator": [
+        "italic text",
+        "italic font",
+        "slanted text",
+        "italics for instagram",
+        "italic unicode"
+    ],
+    "cursive-text-generator": [
+        "cursive text",
+        "cursive font",
+        "script font",
+        "handwriting font",
+        "calligraphy text",
+        "fancy cursive"
+    ],
+    "strikethrough-text": [
+        "strikethrough",
+        "strike through",
+        "crossed out text",
+        "cross out text",
+        "strikeout"
+    ],
+    "upside-down-text": [
+        "upside down",
+        "flip text",
+        "turn text upside down",
+        "rotate text 180",
+        "australian text"
+    ],
+    "small-caps-text": [
+        "small caps",
+        "small capitals",
+        "tiny caps",
+        "smallcaps font"
+    ],
+    "bubble-text": [
+        "bubble text",
+        "bubble letters",
+        "circled letters",
+        "circle text",
+        "squared letters",
+        "box letters"
     ]
 }

@@ -13,6 +13,7 @@ import {
     type RedactKind,
 } from '@/lib/text-tools';
 import { ToolError } from '@/tools/define';
+import { transformText } from '@/lib/text-styles/fancy-styles';
 import { lineTool } from '@/tools/text/line-tool';
 
 const GROWTH = { fancy: 1.2, leet: 2, art: 25 };
@@ -234,3 +235,129 @@ export const textRedactor = lineTool({
         },
     ],
 });
+
+const MARKS: Record<string, string> = { line: '\u0336', short: '\u0335', slash: '\u0338' };
+
+const styled = (line: string, style: string) =>
+    MARKS[style]
+        ? [...line].map((char) => (char === ' ' ? char : char + MARKS[style])).join('')
+        : transformText(line, style);
+
+const letterTool = (
+    id: string,
+    slug: string,
+    description: string,
+    choices: [label: string, style: string][],
+    example: { input: string; result: string },
+) => {
+    const labels = choices.map(([label]) => label) as [string, ...string[]];
+    const styleOf = new Map(choices);
+    const flip = slug === 'upside-down';
+    return lineTool({
+        id,
+        workerFrom: 20_000,
+        api: ['fancy-text', slug],
+        description,
+        options: z.object({
+            style: z
+                .enum(labels)
+                .default(labels[0])
+                .describe('Which letter style to write the text in'),
+        }),
+        lines: (lines, options) => {
+            const style = styleOf.get(options.style) ?? choices[0]?.[1] ?? '';
+            const size = lines.reduce((sum, line) => sum + line.length * 3, 0);
+            if (size > STYLE_OUTPUT_LIMIT)
+                throw new ToolError(
+                    'Too much to write at once',
+                    `The styled text would be about ${Math.round((size * 2) / 1e6)} MB. Use less text, or split it into parts.`,
+                );
+            const result = lines.map((line) => styled(line, style));
+            return flip ? result.reverse() : result;
+        },
+        none: ['No letters to style', 'The text has no letters or digits. Type words to style.'],
+        summary: (result, options) =>
+            `${countOf(result.filter(Boolean).length, 'line')} styled${labels.length > 1 ? ` · ${options.style}` : ''}`,
+        examples: [example],
+    });
+};
+
+export const boldTextGenerator = letterTool(
+    'bold-text-generator',
+    'bold',
+    'Write the text in bold Unicode letters that paste into posts, bios and names.',
+    [
+        ['Serif', 'bold'],
+        ['Sans', 'sans-bold'],
+        ['Serif italic', 'bold-italic'],
+        ['Sans italic', 'sans-bold-italic'],
+        ['Script', 'bold-script'],
+        ['Gothic', 'bold-fraktur'],
+    ],
+    { input: 'Hi 2', result: '𝐇𝐢 2' },
+);
+
+export const italicTextGenerator = letterTool(
+    'italic-text-generator',
+    'italic',
+    'Write the text in italic Unicode letters that paste into posts, bios and names.',
+    [
+        ['Serif', 'italic'],
+        ['Sans', 'sans-italic'],
+        ['Bold serif', 'bold-italic'],
+        ['Bold sans', 'sans-bold-italic'],
+    ],
+    { input: 'Hi', result: '𝐻𝑖' },
+);
+
+export const cursiveTextGenerator = letterTool(
+    'cursive-text-generator',
+    'cursive',
+    'Write the text in cursive script Unicode letters that paste into posts, bios and names.',
+    [
+        ['Script', 'script'],
+        ['Bold script', 'bold-script'],
+    ],
+    { input: 'Hi', result: 'ℋ𝒾' },
+);
+
+export const strikethroughText = letterTool(
+    'strikethrough-text',
+    'strikethrough',
+    'Strike through the text with combining marks, so it stays crossed out when pasted.',
+    [
+        ['Line', 'line'],
+        ['Short line', 'short'],
+        ['Slash', 'slash'],
+    ],
+    { input: 'no way', result: 'n\u0336o\u0336 w\u0336a\u0336y\u0336' },
+);
+
+export const upsideDownText = letterTool(
+    'upside-down-text',
+    'upside-down',
+    'Turn the text upside down with flipped Unicode letters; several lines come out in reverse order, as if the text were rotated.',
+    [['Upside down', 'upside-down']],
+    { input: 'hello\nworld', result: 'plɹoʍ\nollǝɥ' },
+);
+
+export const smallCapsText = letterTool(
+    'small-caps-text',
+    'small-caps',
+    'Write lower-case letters as small capitals that paste into posts, bios and names.',
+    [['Small caps', 'small-caps']],
+    { input: 'Hello', result: 'Hᴇʟʟᴏ' },
+);
+
+export const bubbleText = letterTool(
+    'bubble-text',
+    'bubble',
+    'Write the text in circled or squared Unicode letters; filled circles and squares exist only as capitals.',
+    [
+        ['Circles', 'circled'],
+        ['Filled circles', 'negative-circled-caps'],
+        ['Squares', 'squared-caps'],
+        ['Filled squares', 'squared-negative-caps'],
+    ],
+    { input: 'Hi 1', result: 'Ⓗⓘ ①' },
+);

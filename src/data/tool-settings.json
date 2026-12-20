@@ -2433,7 +2433,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -2450,6 +2451,12 @@
                 "l": "Text color",
                 "k": "color",
                 "i": "#ffffff"
+            },
+            {
+                "key": "outline",
+                "l": "Outline color",
+                "k": "color",
+                "i": "#000000"
             },
             {
                 "key": "alignment",
@@ -2499,7 +2506,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -2543,6 +2551,12 @@
                 "l": "Caption fill",
                 "k": "color",
                 "i": "#172554"
+            },
+            {
+                "key": "uppercase",
+                "l": "Uppercase",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -9201,7 +9215,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -9242,6 +9257,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -9261,21 +9287,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -9284,7 +9336,7 @@
                 "i": 120,
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -9325,6 +9377,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "a photo is added"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16135,6 +16193,7 @@
                     "Instagram portrait",
                     "TikTok cover",
                     "Facebook post",
+                    "Facebook cover",
                     "Pinterest pin"
                 ]
             },
@@ -16178,7 +16237,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -16219,6 +16279,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -16238,21 +16309,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -16262,7 +16359,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -16303,6 +16400,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16333,6 +16436,7 @@
                     "Instagram portrait",
                     "TikTok cover",
                     "Facebook post",
+                    "Facebook cover",
                     "Pinterest pin"
                 ]
             },
@@ -16369,21 +16473,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -16393,7 +16523,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -16424,6 +16554,12 @@
                 "min": 0,
                 "max": 100,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16468,7 +16604,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -16509,6 +16646,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -16528,21 +16676,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -16552,7 +16726,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -16593,6 +16767,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16644,7 +16824,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -16685,6 +16866,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -16704,21 +16896,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -16728,7 +16946,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -16769,6 +16987,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16813,7 +17037,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -16854,6 +17079,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -16873,21 +17109,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -16897,7 +17159,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -16938,6 +17200,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -16989,7 +17257,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -17030,6 +17299,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -17049,21 +17329,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17073,7 +17379,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -17114,6 +17420,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -17158,7 +17470,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -17199,6 +17512,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -17218,21 +17542,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17242,7 +17592,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -17283,6 +17633,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -17334,7 +17690,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -17375,6 +17732,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -17394,21 +17762,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17418,7 +17812,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -17459,6 +17853,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -17510,7 +17910,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -17551,6 +17952,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -17570,21 +17982,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17594,7 +18032,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -17635,6 +18073,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -17686,7 +18130,8 @@
                     "Sans-serif",
                     "Georgia",
                     "Monospace",
-                    "Impact"
+                    "Impact",
+                    "Handwritten"
                 ]
             },
             {
@@ -17727,6 +18172,17 @@
                 ]
             },
             {
+                "key": "panel",
+                "l": "Text panel",
+                "k": "choice",
+                "i": "None",
+                "c": [
+                    "None",
+                    "Light",
+                    "Dark"
+                ]
+            },
+            {
                 "key": "fit",
                 "l": "Fit",
                 "k": "choice",
@@ -17746,21 +18202,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17770,7 +18252,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -17811,6 +18293,12 @@
                 "min": 0,
                 "max": 90,
                 "when": "Photo is set"
+            },
+            {
+                "key": "round",
+                "l": "Round crop",
+                "k": "switch",
+                "i": false
             }
         ],
         "out": [
@@ -17848,21 +18336,47 @@
                 "c": [
                     "Solid",
                     "Gradient",
+                    "Radial",
+                    "Mesh",
+                    "Grain",
+                    "Dots",
+                    "Grid",
+                    "Stripes",
+                    "Diagonal",
+                    "Checkers",
+                    "Waves",
+                    "Zigzag",
+                    "Triangles",
+                    "Circles",
                     "Blurred"
                 ]
             },
             {
                 "key": "background",
-                "l": "Fill",
+                "l": "Color 1",
                 "k": "color",
                 "i": "#172554"
             },
             {
                 "key": "accent",
-                "l": "Gradient end",
+                "l": "Color 2",
                 "k": "color",
                 "i": "#0f766e",
-                "when": "Background = Gradient"
+                "when": "Background is two-colour (Gradient, Radial, Mesh, Grain, Dots, Grid, Stripes, Diagonal, Checkers, Waves, Zigzag, Triangles, Circles)"
+            },
+            {
+                "key": "accent2",
+                "l": "Color 3",
+                "k": "color",
+                "i": "#f59e0b",
+                "when": "Background = Mesh"
+            },
+            {
+                "key": "accent3",
+                "l": "Color 4",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Background = Mesh"
             },
             {
                 "key": "angle",
@@ -17872,7 +18386,7 @@
                 "u": "°",
                 "min": 0,
                 "max": 360,
-                "when": "Background = Gradient"
+                "when": "Background is linear (Gradient, Grain)"
             },
             {
                 "key": "zoom",
@@ -19282,6 +19796,98 @@
         ],
         "out": [
             "cleaned video in its own format (name from cleanVideoName)"
+        ]
+    },
+    "bold-text-generator": {
+        "n": "Bold Text Generator",
+        "f": [
+            {
+                "key": "style",
+                "l": "Style",
+                "k": "choice",
+                "i": "Serif",
+                "c": [
+                    "Serif",
+                    "Sans",
+                    "Serif italic",
+                    "Sans italic",
+                    "Script",
+                    "Gothic"
+                ]
+            }
+        ]
+    },
+    "italic-text-generator": {
+        "n": "Italic Text Generator",
+        "f": [
+            {
+                "key": "style",
+                "l": "Style",
+                "k": "choice",
+                "i": "Serif",
+                "c": [
+                    "Serif",
+                    "Sans",
+                    "Bold serif",
+                    "Bold sans"
+                ]
+            }
+        ]
+    },
+    "cursive-text-generator": {
+        "n": "Cursive Text Generator",
+        "f": [
+            {
+                "key": "style",
+                "l": "Style",
+                "k": "choice",
+                "i": "Script",
+                "c": [
+                    "Script",
+                    "Bold script"
+                ]
+            }
+        ]
+    },
+    "strikethrough-text": {
+        "n": "Strikethrough Text",
+        "f": [
+            {
+                "key": "style",
+                "l": "Style",
+                "k": "choice",
+                "i": "Line",
+                "c": [
+                    "Line",
+                    "Short line",
+                    "Slash"
+                ]
+            }
+        ]
+    },
+    "upside-down-text": {
+        "n": "Upside Down Text",
+        "f": []
+    },
+    "small-caps-text": {
+        "n": "Small Caps Text",
+        "f": []
+    },
+    "bubble-text": {
+        "n": "Bubble Text",
+        "f": [
+            {
+                "key": "style",
+                "l": "Style",
+                "k": "choice",
+                "i": "Circles",
+                "c": [
+                    "Circles",
+                    "Filled circles",
+                    "Squares",
+                    "Filled squares"
+                ]
+            }
         ]
     }
 }
