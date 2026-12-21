@@ -27,7 +27,12 @@ import {
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
-import { BarSpacer, Canvas, StripField } from '@/components/ui/workspace';
+import {
+    BarSpacer,
+    Canvas,
+    InspectorSettings,
+    StripField,
+} from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import {
     INVOICE_DRAFT,
@@ -222,6 +227,12 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
             title={title}
             tasks={tasks ?? [{ label: title }]}
             settingsRight
+            inspector={
+                !own
+                    ? (size) =>
+                          size === 'phone' ? undefined : <InspectorSettings>{form}</InspectorSettings>
+                    : undefined
+            }
             file={{
                 name: number ?? 'INV-0042',
                 icon: Invoice01Icon,
@@ -286,7 +297,9 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
                     </Pane>
                 ) : (
                     <PaneRow>
-                        <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{form}</Pane>
+                        {own ? (
+                            <Pane width={size === 'tablet' ? 'narrow' : 'source'}>{form}</Pane>
+                        ) : null}
                         {paper(size === 'tablet' ? 'sheet-sm' : 'sheet', draft, chosen)}
                     </PaneRow>
                 )
