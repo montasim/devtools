@@ -3,8 +3,9 @@ import ABOUT from '@/data/tool-about.json';
 export type ToolAboutText = {
     title: string;
     lead: string;
-    facts: [string, string][];
-    faq: [string, string][];
+    stages: [string, string][];
+    facts: [string, string, string][];
+    faq: [string, string, string][];
 };
 
 const ABOUTS = ABOUT as unknown as Record<string, ToolAboutText>;
@@ -16,8 +17,9 @@ console.assert(
         (about) =>
             about.title &&
             about.lead &&
-            about.facts.every((pair) => pair.length === 2) &&
-            about.faq.every((pair) => pair.length === 2),
+            about.stages.length === 4 &&
+            about.facts.every((row) => row.length === 3) &&
+            about.faq.every((row) => row.length === 3),
     ),
-    'every tool page text has a title, a lead, facts and questions',
+    'every tool page text has a title, a lead, four stages, facts and questions with icons',
 );

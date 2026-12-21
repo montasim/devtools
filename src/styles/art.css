@@ -3,6 +3,32 @@
     opacity: 0;
 }
 
+@keyframes about-progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes about-open {
+    from {
+        height: 0;
+        opacity: 0;
+    }
+    to {
+        height: var(--radix-collapsible-content-height);
+    }
+}
+
+@keyframes about-close {
+    from {
+        height: var(--radix-collapsible-content-height);
+    }
+    to {
+        height: 0;
+        opacity: 0;
+    }
+}
+
 @keyframes art-type {
     from {
         transform: scaleX(0);
@@ -123,6 +149,18 @@
 }
 
 :root[data-motion='on'] {
+    [data-about-progress] {
+        animation: about-progress var(--about-seconds, 5s) linear both;
+    }
+
+    [data-about-answer][data-state='open'] {
+        animation: about-open 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-about-answer][data-state='closed'] {
+        animation: about-close 0.22s ease-in;
+    }
+
     [data-move] {
         transform-box: fill-box;
         transform-origin: center;

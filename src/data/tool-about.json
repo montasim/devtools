@@ -2,52 +2,81 @@
     "instagram-post": {
         "title": "How to make an Instagram post image",
         "lead": "Make a square 1080 × 1080 image for an Instagram post: start from a photo or just text, add a headline, and download it at full size. Everything is drawn in this browser.",
-        "facts": [
+        "stages": [
             [
-                "Size",
-                "1080 × 1080 px, the square Instagram post. For a 1080 × 1350 portrait post, pick Instagram portrait in Social image maker."
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text."
             ],
             [
-                "Backgrounds",
-                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours."
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge. Long text shrinks to fit."
             ],
             [
-                "Text",
-                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind."
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur."
             ],
             [
                 "Download",
-                "PNG, JPEG or WebP at 1080 × 1080. The photo and the image never leave this device."
+                "PNG, JPEG or WebP at 1080 × 1080, made on this device."
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1080 × 1080 px, the square Instagram post. For a 1080 × 1350 portrait post, pick Instagram portrait in Social image maker.",
+                "size"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours.",
+                "background"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1080 × 1080. The photo and the image never leave this device.",
+                "download"
             ]
         ],
         "faq": [
             [
                 "What size is an Instagram post image?",
-                "A square post is 1080 × 1080 px, which is what this tool makes. Instagram also takes 1080 × 1350 portrait posts: use Instagram portrait in Social image maker, or Instagram story for 1080 × 1920."
+                "A square post is 1080 × 1080 px, which is what this tool makes. Instagram also takes 1080 × 1350 portrait posts: use Instagram portrait in Social image maker, or Instagram story for 1080 × 1920.",
+                "size"
             ],
             [
                 "Is my photo uploaded anywhere?",
-                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server."
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy"
             ],
             [
                 "Which photos can I use?",
-                "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it with Ctrl+V. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out."
+                "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it with Ctrl+V. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out.",
+                "photo"
             ],
             [
                 "My headline is long. Will it fit?",
-                "Long text is made smaller until it fits, and the status bar under the image says so. Line breaks you type in Headline and Subtitle show on the image."
+                "Long text is made smaller until it fits, and the status bar under the image says so. Line breaks you type in Headline and Subtitle show on the image.",
+                "text"
             ],
             [
                 "Why does my photo look soft?",
-                "A photo enlarged more than 1.5× to fill the square can look soft, and the status bar warns you. A photo at least 1080 px on its short side stays sharp."
+                "A photo enlarged more than 1.5× to fill the square can look soft, and the status bar warns you. A photo at least 1080 px on its short side stays sharp.",
+                "soft"
             ],
             [
                 "Can I make a round image?",
-                "Turn on Round crop. PNG and WebP keep the corners see-through; JPEG has no transparency, so they are filled white."
+                "Turn on Round crop. PNG and WebP keep the corners see-through; JPEG has no transparency, so they are filled white.",
+                "round"
             ],
             [
                 "Does Save keep my photo?",
-                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device."
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save"
             ]
         ]
     }
