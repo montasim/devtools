@@ -4,9 +4,9 @@ import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool
 export type ToolAboutText = {
     title: string;
     lead: string;
-    stages: [string, string][];
+    stages: [string, string, string][];
     facts: [string, string, string][];
-    faq: [string, string, string][];
+    faq: [string, string, string, string][];
 };
 
 const ABOUTS = ABOUT as unknown as Record<string, ToolAboutText>;
@@ -19,10 +19,12 @@ console.assert(
             about.title &&
             about.lead &&
             about.stages.length === 4 &&
+            about.stages.every((row) => row.length === 3) &&
             about.facts.every((row) => row.length === 3) &&
-            about.faq.every((row) => row.length === 3),
+            [5, 7].includes(about.faq.length) &&
+            about.faq.every((row) => row.length === 4),
     ),
-    'every tool page text has a title, a lead, four stages, facts and questions with icons',
+    'every tool page text has a title, a lead, four stages with scenes, facts, and five or seven questions with icons and scenes',
 );
 
 export type AboutSetting = {
@@ -92,7 +94,11 @@ export function aboutSettingsFor(toolId: string): AboutSettingGroup[] {
         : [];
     return [
         ...groups,
-        { name: 'More', icon: 'help', settings: rest },
+        {
+            name: groups.some((group) => group.settings.length) ? 'More' : 'Settings',
+            icon: 'help',
+            settings: rest,
+        },
         { name: 'Download', icon: 'download', settings: download },
     ].filter((group) => group.settings.length > 0);
 }

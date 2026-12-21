@@ -5,19 +5,23 @@
         "stages": [
             [
                 "Add a photo",
-                "Choose, drop or paste a photo, or start with just text."
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
             ],
             [
                 "Write your text",
-                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit."
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
             ],
             [
                 "Make it yours",
-                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur."
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
             ],
             [
                 "Download",
-                "PNG, JPEG or WebP at 1080 × 1080, made on this device."
+                "PNG, JPEG or WebP at 1080 × 1080, made on this device.",
+                "download"
             ]
         ],
         "facts": [
@@ -46,37 +50,2248 @@
             [
                 "What size is an Instagram post image?",
                 "A square post is 1080 × 1080 px, which is what this tool makes. Instagram also takes 1080 × 1350 portrait posts: use Instagram portrait in Social image maker, or Instagram story for 1080 × 1920.",
+                "size",
                 "size"
             ],
             [
                 "Is my photo uploaded anywhere?",
                 "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
                 "privacy"
             ],
             [
                 "Which photos can I use?",
                 "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it with Ctrl+V. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out.",
+                "photo",
                 "photo"
             ],
             [
                 "My headline is long. Will it fit?",
                 "Long text is made smaller until it fits, and the status bar under the image says so. Line breaks you type in Headline and Subtitle show on the image.",
-                "text"
+                "text",
+                "text-fit"
             ],
             [
                 "Why does my photo look soft?",
                 "A photo enlarged more than 1.5× to fill the square can look soft, and the status bar warns you. A photo at least 1080 px on its short side stays sharp.",
+                "soft",
                 "soft"
             ],
             [
                 "Can I make a round image?",
                 "Turn on Round crop. PNG and WebP keep the corners see-through; JPEG has no transparency, so they are filled white.",
+                "round",
                 "round"
             ],
             [
                 "Does Save keep my photo?",
                 "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
                 "save"
+            ]
+        ]
+    },
+    "social-image-maker": {
+        "title": "How to make a social media image in any platform size",
+        "lead": "Pick a platform in Size preset, add a photo or just text, and download the image at that platform’s full size. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Pick a size",
+                "Size preset has 15 sizes, from Instagram post to Pinterest pin.",
+                "resize"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at the full size of the preset, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Sizes",
+                "15 presets: Instagram, X / Twitter, LinkedIn, YouTube, Open Graph, TikTok cover, Facebook, Pinterest pin and a profile picture.",
+                "size"
+            ],
+            [
+                "Safe areas",
+                "Show safe areas draws what the platform covers, on the presets that have it. The lines aren’t in the download.",
+                "platform"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at the preset’s full size. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Which sizes can I pick?",
+                "Instagram post 1080 × 1080, portrait 1080 × 1350, story 1080 × 1920; X post 1600 × 900, header 1500 × 500; LinkedIn post 1200 × 627, banner 1584 × 396; YouTube thumbnail 1280 × 720, banner 2560 × 1440; and more.",
+                "size",
+                "size"
+            ],
+            [
+                "What else is in Size preset?",
+                "Open Graph image 1200 × 630, Profile picture maker 800 × 800, TikTok cover 1080 × 1920, Facebook post 1200 × 630, Facebook cover 1640 × 624 and Pinterest pin 1000 × 1500.",
+                "platform",
+                "resize"
+            ],
+            [
+                "What does Show safe areas do?",
+                "It draws dashed lines where the platform covers the image: stories, TikTok covers, X and LinkedIn headers, YouTube thumbnails and banners, Facebook covers. For most, the status bar says what covers it. The lines aren’t in the download.",
+                "platform",
+                "safe-area"
+            ],
+            [
+                "Why is my text in a smaller area on some sizes?",
+                "On sizes with a safe area, the Headline, Subtitle and Badge are kept inside it, so what the platform covers doesn’t hide them. Other sizes keep the text 7% of the short side away from the edges.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the chosen size can look soft, and the status bar warns you with its size. Large sizes such as YouTube banner at 2560 × 1440 need a large photo.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "instagram-story": {
+        "title": "How to make an Instagram story image",
+        "lead": "Make a tall 1080 × 1920 image for an Instagram story, with guides for where Instagram shows the name and the reply box. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1080 × 1920, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1080 × 1920 px, the full-screen Instagram story. TikTok cover in Social image maker has the same size and safe area.",
+                "size"
+            ],
+            [
+                "Safe area",
+                "Show safe areas marks where Instagram shows the name and reply box. Text stays clear of them; the lines aren’t in the download.",
+                "platform"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1080 × 1920. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is an Instagram story?",
+                "This tool makes 1080 × 1920 px. For a feed post use Instagram post (1080 × 1080), or Instagram portrait (1080 × 1350) in Social image maker.",
+                "size",
+                "size"
+            ],
+            [
+                "Where should I keep my text?",
+                "Keep text out of the top and bottom, where Instagram shows the name and reply box. Show safe areas draws the clear area with dashed lines, and the Headline, Subtitle and Badge are always placed inside it.",
+                "platform",
+                "safe-area"
+            ],
+            [
+                "Are the guide lines in my download?",
+                "No. The dashed lines only show on the preview. Turn Show safe areas off to see the image without them.",
+                "download",
+                "download"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the safe area, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The story image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1080 × 1920 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "x-post": {
+        "title": "How to make an image for a post on X",
+        "lead": "Make a 1600 × 900 image for a post on X: start from a photo or just text, add a headline, and download it at full size. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1600 × 900, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1600 × 900 px, a wide image for a post on X. For the profile header, use X header at 1500 × 500.",
+                "size"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours.",
+                "background"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1600 × 900. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is an image for a post on X?",
+                "This tool makes 1600 × 900 px, a wide image. For the profile header, use X header, which makes 1500 × 500 with a guide for the profile picture.",
+                "size",
+                "size"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Which photos can I use?",
+                "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out.",
+                "photo",
+                "photo"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the margins, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1600 × 900 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Can I make a round image?",
+                "Turn on Round crop. The circle is as wide as the short side, so on a 1600 × 900 image it is 900 px across. PNG and WebP keep the corners see-through; JPEG fills them white.",
+                "round",
+                "round"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "x-header": {
+        "title": "How to make a header image for X",
+        "lead": "Make a 1500 × 500 profile header for X, with a guide for where your profile picture covers it. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1500 × 500, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1500 × 500 px, the X / Twitter profile header.",
+                "size"
+            ],
+            [
+                "Profile picture",
+                "Show safe areas draws a circle where the profile picture covers the bottom left, and a box for your text.",
+                "profile"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1500 × 500. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is an X header?",
+                "This tool makes 1500 × 500 px. For an image inside a post, use X post, which makes 1600 × 900.",
+                "size",
+                "size"
+            ],
+            [
+                "Will my profile picture cover the header?",
+                "Yes, it covers the bottom left. Show safe areas draws a circle where it sits, and a dashed box to the right of it. The Headline, Subtitle and Badge are placed inside that box.",
+                "profile",
+                "avatar"
+            ],
+            [
+                "Are the guide lines in my download?",
+                "No. The circle and the dashed box only show on the preview. Turn Show safe areas off to see the image without them.",
+                "download",
+                "download"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the box clear of the profile picture, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The header is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1500 × 500 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "linkedin-post": {
+        "title": "How to make a LinkedIn post image",
+        "lead": "Make a 1200 × 627 image for a LinkedIn feed post or article cover: start from a photo or just text, add a headline, and download it. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1200 × 627, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1200 × 627 px, for a LinkedIn feed post or article cover. For the profile banner, use LinkedIn banner.",
+                "size"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours.",
+                "background"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1200 × 627. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is a LinkedIn post image?",
+                "This tool makes 1200 × 627 px. For the profile banner, use LinkedIn banner, which makes 1584 × 396 with a guide for the profile picture.",
+                "size",
+                "size"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Which photos can I use?",
+                "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out.",
+                "photo",
+                "photo"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the margins, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1200 × 627 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Can I make a round image?",
+                "Turn on Round crop. The circle is as wide as the short side, so on a 1200 × 627 image it is 627 px across. PNG and WebP keep the corners see-through; JPEG fills them white.",
+                "round",
+                "round"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "linkedin-banner": {
+        "title": "How to make a LinkedIn banner",
+        "lead": "Make a 1584 × 396 LinkedIn profile banner, with a guide for where your profile picture covers it. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1584 × 396, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1584 × 396 px, the LinkedIn profile banner.",
+                "size"
+            ],
+            [
+                "Profile picture",
+                "Show safe areas draws a circle where the profile picture covers the left, and a box for your text.",
+                "profile"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1584 × 396. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is a LinkedIn banner?",
+                "This tool makes 1584 × 396 px. For an image in a feed post, use LinkedIn post, which makes 1200 × 627.",
+                "size",
+                "size"
+            ],
+            [
+                "Will my profile picture cover the banner?",
+                "Yes, it covers the left. Show safe areas draws a circle where it sits and a dashed box to the right of it. The Headline, Subtitle and Badge are placed inside that box.",
+                "profile",
+                "avatar"
+            ],
+            [
+                "Are the guide lines in my download?",
+                "No. The circle and the dashed box only show on the preview. Turn Show safe areas off to see the image without them.",
+                "download",
+                "download"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the box clear of the profile picture, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The banner is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1584 × 396 image can look soft, and the status bar warns you with its size. Use a wider photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "youtube-thumbnail": {
+        "title": "How to make a YouTube thumbnail",
+        "lead": "Make a 1280 × 720 video thumbnail with a bold headline over a photo, with a guide for where YouTube shows the video length. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "A Font such as Impact, colours, a text panel, and a background or your photo.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1280 × 720, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1280 × 720 px, the YouTube video thumbnail.",
+                "size"
+            ],
+            [
+                "Video length",
+                "The video length covers the bottom right. Show safe areas marks the area clear of it, and your text stays there.",
+                "platform"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1280 × 720. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is a YouTube thumbnail?",
+                "This tool makes 1280 × 720 px. For channel art, use YouTube banner, which makes 2560 × 1440.",
+                "size",
+                "size"
+            ],
+            [
+                "Will the video length cover my text?",
+                "The video length covers the bottom right. Show safe areas draws a dashed box clear of it, and the Headline, Subtitle and Badge are always placed inside that box. The lines aren’t in the download.",
+                "platform",
+                "safe-area"
+            ],
+            [
+                "How do I make the headline stand out?",
+                "Pick Impact in Font and raise Text size, up to 25%. Photo dim darkens the photo behind the text, and Text panel puts a Light or Dark box behind it.",
+                "text",
+                "style"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the safe area, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The thumbnail is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1280 × 720 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "youtube-banner": {
+        "title": "How to make a YouTube banner",
+        "lead": "Make 2560 × 1440 YouTube channel art, with a guide for the middle part that every device shows. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 2560 × 1440, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "2560 × 1440 px, YouTube channel art.",
+                "size"
+            ],
+            [
+                "Safe area",
+                "Only the middle 1546 × 423 shows on every device. Show safe areas marks it, and your text stays inside it.",
+                "platform"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours.",
+                "background"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 2560 × 1440. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is a YouTube banner?",
+                "This tool makes 2560 × 1440 px. Only the middle 1546 × 423 shows on every device, so the text is kept there. For a video thumbnail, use YouTube thumbnail at 1280 × 720.",
+                "size",
+                "size"
+            ],
+            [
+                "Why is my text so small on the banner?",
+                "The Headline, Subtitle and Badge are placed inside the middle 1546 × 423, the part every device shows. Raise Text size to make it bigger; long text is made smaller to fit there.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "What does Show safe areas draw?",
+                "A dashed box around the middle part that every device shows. Anything outside it may be cropped on some screens. The lines aren’t in the download.",
+                "platform",
+                "safe-area"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The banner is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 2560 × 1440 image can look soft, and the status bar warns you with its size. A photo of 2560 × 1440 or larger stays sharp.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Can I make it without a photo?",
+                "Yes. Choose Start with text, then pick a Background: Solid, Gradient, Radial, Mesh, Grain or one of nine patterns, in your own colours.",
+                "background",
+                "style"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "open-graph-image": {
+        "title": "How to make an Open Graph image",
+        "lead": "Make a 1200 × 630 link preview image: start from a photo or just text, add a headline, and download it. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose, drop or paste a photo, or start with just text.",
+                "add-photo"
+            ],
+            [
+                "Write your text",
+                "A Headline, a Subtitle and an optional Badge in any colour. Long text shrinks to fit.",
+                "write-text"
+            ],
+            [
+                "Make it yours",
+                "Font, colours, a text panel and a background: solid, gradient, mesh, pattern or blur.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1200 × 630, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "1200 × 630 px, the link preview image shown when a page is shared.",
+                "size"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or a blurred copy of your photo, in your own colours.",
+                "background"
+            ],
+            [
+                "Text",
+                "Headline, Subtitle and a Badge in five fonts, placed left to right and top to bottom, with an optional Light or Dark panel behind.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 1200 × 630. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is an Open Graph image?",
+                "This tool makes 1200 × 630 px. Facebook post in Social image maker is the same size.",
+                "size",
+                "size"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Which photos can I use?",
+                "Any image your browser can open, up to 30 MB. Choose it, drop it on the page, or paste it. Fit, Zoom and the photo position sliders frame it; Photo dim darkens it so the text stands out.",
+                "photo",
+                "photo"
+            ],
+            [
+                "My headline is long. Will it fit?",
+                "Long text is made smaller until it fits inside the margins, and the status bar says so. If it still can’t fit, the status bar asks you to shorten it or lower Text size.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the 1200 × 630 image can look soft, and the status bar warns you with its size. Use a larger photo, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Can the background be see-through?",
+                "Only with Round crop: it cuts a circle, and PNG and WebP keep the corners see-through. Otherwise the background fills the image. JPEG has no transparency, so see-through parts are filled white.",
+                "background",
+                "transparency"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again. Share works the same way: the image stays on your device.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "social-image-resizer": {
+        "title": "How to resize a photo for social media",
+        "lead": "Fit one photo to a platform size, from a 1080 × 1080 Instagram post to a 2560 × 1440 YouTube banner, by cropping it or setting it on a background. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose or drop a JPG, PNG, WebP or GIF, up to 30 MB.",
+                "add-photo"
+            ],
+            [
+                "Pick the size",
+                "Size preset has 15 platform sizes. Fit, Zoom and the sliders pick the part shown.",
+                "resize"
+            ],
+            [
+                "Fill around it",
+                "With Contain, Background fills the space: solid, gradient, pattern or blurred photo.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at the preset’s full size, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Sizes",
+                "15 presets, such as Instagram story 1080 × 1920, X / Twitter header 1500 × 500, LinkedIn banner 1584 × 396 and Pinterest pin 1000 × 1500.",
+                "size"
+            ],
+            [
+                "Fit",
+                "Cover fills the size and crops the edges, Contain shows the whole photo on a background, Stretch fills it without keeping the shape.",
+                "resize"
+            ],
+            [
+                "Safe areas",
+                "Show safe areas draws dashed lines where a platform covers the image, such as the profile picture on a header. They aren’t downloaded.",
+                "platform"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at full size. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Which sizes can I resize to?",
+                "Size preset lists 15: Instagram post, portrait and story, X / Twitter post image and header, LinkedIn post and banner, YouTube thumbnail and banner, Open Graph image, a profile picture, TikTok cover, Facebook post and cover, and Pinterest pin.",
+                "size",
+                "resize"
+            ],
+            [
+                "Should I use Cover, Contain or Stretch?",
+                "Cover fills the whole size and crops what doesn’t fit; Zoom, Photo left–right and Photo up–down choose the part kept. Contain keeps the whole photo with Background around it. Stretch fills the size and can squash the photo.",
+                "resize",
+                "size"
+            ],
+            [
+                "What are the dashed lines on the image?",
+                "With Show safe areas on, presets such as Instagram story, X / Twitter header, YouTube thumbnail and Facebook cover show where the platform covers the image. The status bar says what covers it. The lines aren’t in the download.",
+                "platform",
+                "safe-area"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The photo is opened and resized in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Why does my photo look soft?",
+                "When a photo is enlarged more than 1.5× to fill the size, the status bar warns that it may look soft. Use a photo at least as large as the preset, or lower Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Can I make a round image?",
+                "Turn on Round crop. PNG and WebP keep the corners see-through; JPEG has no transparency, so they are filled white.",
+                "round",
+                "round"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the size and settings in your Library, not the photo. When you reopen it, add the photo again.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "profile-picture-maker": {
+        "title": "How to make a profile picture",
+        "lead": "Turn a photo into an 800 × 800 profile picture, square or round, with a background of your choice. Everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose or drop a JPG, PNG, WebP or GIF, up to 30 MB.",
+                "add-photo"
+            ],
+            [
+                "Frame your face",
+                "Zoom, Photo left–right and Photo up–down move the photo in the square.",
+                "profile-crop"
+            ],
+            [
+                "Pick a background",
+                "Solid, gradient, mesh, a pattern or a blurred copy of the photo, in your colours.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at 800 × 800, square or with Round crop.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "800 × 800 px, a square that works as a profile picture. Round crop cuts it into a circle.",
+                "size"
+            ],
+            [
+                "Framing",
+                "Fit is Cover, Contain or Stretch. Zoom goes from 100% to 400%, and the two sliders move the photo.",
+                "profile"
+            ],
+            [
+                "Backgrounds",
+                "Solid, Gradient, Radial, Mesh, Grain, nine patterns (Dots to Circles) or Blurred, shown around a contained photo.",
+                "background"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP. The photo and the picture never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is the profile picture?",
+                "800 × 800 px. It is square; turn on Round crop for a circle.",
+                "size",
+                "size"
+            ],
+            [
+                "Square or round: which should I download?",
+                "With Round crop on, PNG and WebP keep the corners see-through, so the circle sits on any background. JPEG has no transparency and fills the corners white. Leave Round crop off for a square picture.",
+                "round",
+                "round"
+            ],
+            [
+                "How do I centre my face?",
+                "Raise Zoom to fill the square with your face, then move Photo left–right and Photo up–down until it sits in the middle. The preview updates as you move them.",
+                "profile",
+                "profile-crop"
+            ],
+            [
+                "Why is there colour around my photo?",
+                "With Fit set to Contain, the whole photo shows and Background fills the rest of the square. Pick Cover to fill the square with the photo instead, or choose Blurred for a soft copy of the photo behind it.",
+                "background",
+                "style"
+            ],
+            [
+                "Why does my photo look soft?",
+                "A photo enlarged more than 1.5× to fill the square can look soft, and the status bar warns you. A photo at least 800 px on its short side stays sharp at 100% Zoom.",
+                "soft",
+                "soft"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The picture is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the settings in your Library, not the photo. When you reopen it, add the photo again.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "meme-generator": {
+        "title": "How to make a meme",
+        "lead": "Put bold top and bottom text on your own photo, with an outline that stays readable on any picture. The meme keeps the photo’s size and is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose or drop a JPG, PNG, WebP or GIF, up to 30 MB.",
+                "add-photo"
+            ],
+            [
+                "Write the text",
+                "Type the Top text and the Bottom text. Long text is made smaller to fit.",
+                "meme-text"
+            ],
+            [
+                "Style it",
+                "Font, Text size, Text color, Outline color, Horizontal align and Uppercase.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP at the photo’s own size, made on this device.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "The photo’s own size. Photos larger than 4096 px on a side are made smaller.",
+                "size"
+            ],
+            [
+                "Text",
+                "Top text and Bottom text, up to 320 characters each, in capitals by default with Uppercase.",
+                "meme"
+            ],
+            [
+                "Look",
+                "Five fonts with Impact first, a Text size from 2% to 25% of the width, and an outline in any colour.",
+                "letters"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP. The photo and the meme never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "What size is the meme?",
+                "The same size as your photo. A photo larger than 4096 px on its longest side is made smaller, keeping its shape.",
+                "size",
+                "size"
+            ],
+            [
+                "My text is long. Will it fit?",
+                "Each text has the top or bottom part of the image. Text that doesn’t fit is made smaller, and the status bar says which one. Shorten it or lower Text size if it gets too small.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "How do I keep the text readable?",
+                "Every letter has an outline in Outline color, black by default, around the Text color, white by default. Pick colours that differ so the text stands out on light and dark photos.",
+                "letters",
+                "meme-text"
+            ],
+            [
+                "Can I write in lower case?",
+                "Yes. Uppercase is on by default and writes the text in capitals; turn it off to keep the text as you typed it.",
+                "letters",
+                "transform"
+            ],
+            [
+                "Can I put the text on more than one line?",
+                "Yes. Line breaks you type in Top text and Bottom text show on the meme, and long lines wrap by themselves.",
+                "line",
+                "line-break"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The meme is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the text and settings in your Library, not the photo. When you reopen it, add the photo again and the text goes back on it.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "add-caption-to-image": {
+        "title": "How to add a caption to an image",
+        "lead": "Add a coloured caption bar above or below your photo, without covering any of it. The bar grows to fit the text, and everything is drawn in this browser.",
+        "stages": [
+            [
+                "Add a photo",
+                "Choose or drop a JPG, PNG, WebP or GIF, up to 30 MB.",
+                "add-photo"
+            ],
+            [
+                "Write the caption",
+                "Type the Caption. The bar grows to fit every line.",
+                "caption-strip"
+            ],
+            [
+                "Style the bar",
+                "Caption position, Caption fill, Font, Text size, Text color and alignment.",
+                "style"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP: the full photo plus the caption bar.",
+                "download"
+            ]
+        ],
+        "facts": [
+            [
+                "Size",
+                "The photo’s own width; the height grows by the caption bar. Photos over 4096 px on a side are made smaller.",
+                "size"
+            ],
+            [
+                "Caption",
+                "Up to 320 characters, wrapped to the width. Line breaks you type are kept.",
+                "caption"
+            ],
+            [
+                "Look",
+                "Top or Bottom bar in any Caption fill, five fonts, Text size 2% to 25% of the width, Left, Center or Right.",
+                "text"
+            ],
+            [
+                "Download",
+                "PNG, JPEG or WebP. The photo and the image never leave this device.",
+                "download"
+            ]
+        ],
+        "faq": [
+            [
+                "Does the caption cover my photo?",
+                "No. The bar is added above or below the photo, so the whole photo stays visible and the image gets taller.",
+                "caption",
+                "caption-strip"
+            ],
+            [
+                "What size is the result?",
+                "As wide as your photo, and as tall as the photo plus the caption bar. A photo larger than 4096 px on its longest side is made smaller first.",
+                "size",
+                "size"
+            ],
+            [
+                "My caption is long. What happens?",
+                "The text wraps to the width of the photo and the bar grows to fit every line, so nothing is cut off. Lower Text size to keep the bar shorter.",
+                "text",
+                "text-fit"
+            ],
+            [
+                "Can I put the caption on top?",
+                "Yes. Set Caption position to Top. Bottom is the default.",
+                "caption",
+                "photo"
+            ],
+            [
+                "How do I change the bar’s colour?",
+                "Caption fill sets the bar’s colour and Text color sets the text. Pick two that contrast so the caption is easy to read.",
+                "background",
+                "style"
+            ],
+            [
+                "Is my photo uploaded anywhere?",
+                "No. The image is drawn in your browser on this device, and the download is made there too. Nothing is sent to a server.",
+                "privacy",
+                "privacy"
+            ],
+            [
+                "Does Save keep my photo?",
+                "Save keeps the caption and settings in your Library, not the photo. When you reopen it, add the photo again.",
+                "save",
+                "save"
+            ]
+        ]
+    },
+    "social-character-counter": {
+        "title": "How to count characters for a social post",
+        "lead": "See how one post counts on X, Threads, Bluesky, Mastodon, LinkedIn, Instagram, Facebook, TikTok, YouTube titles and SMS, each the way that platform counts it. The counting happens in this browser.",
+        "stages": [
+            [
+                "Write the post",
+                "Write or paste it in Post. The counts update as you type.",
+                "paste"
+            ],
+            [
+                "Read the cards",
+                "Each platform shows its count, its limit, and what is left or how much is over.",
+                "count"
+            ],
+            [
+                "Fix what’s over",
+                "Red cards are over the limit and say by how much.",
+                "count"
+            ],
+            [
+                "Copy or download",
+                "Copy or Download the table of counts as text.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Platforms",
+                "X 280, Threads 500, Bluesky 300, Mastodon 500, LinkedIn post 3,000, Instagram caption 2,200, TikTok caption 4,000, YouTube title 100.",
+                "platform"
+            ],
+            [
+                "X",
+                "Every link counts as 23, and emoji and Chinese, Japanese or Korean characters count as 2.",
+                "link"
+            ],
+            [
+                "SMS",
+                "160 characters in one message, or 70 when the text has emoji or letters outside the GSM alphabet.",
+                "count"
+            ],
+            [
+                "On this device",
+                "The post is counted in this browser, with no settings to set.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why is my X count higher than the other counts?",
+                "X counts every link as 23 whatever its length, and each emoji or Chinese, Japanese or Korean character as 2. Other letters count as 1.",
+                "link",
+                "unicode"
+            ],
+            [
+                "How are emoji counted?",
+                "It depends on the platform. X counts an emoji as 2. Bluesky counts what you see as one, such as an emoji with a skin tone. Threads, LinkedIn, Instagram and the others count code points, so some emoji count as 2 there.",
+                "emoji",
+                "emoji"
+            ],
+            [
+                "How does Mastodon count links and mentions?",
+                "A link counts as 23. A mention such as @name@server counts only the @name part.",
+                "link",
+                "limits"
+            ],
+            [
+                "How many SMS messages will my text take?",
+                "One message holds 160 characters; longer texts are sent in parts of 153. With emoji or letters outside the GSM alphabet, it is 70 in one and 67 per part. Characters such as € and [ count as 2.",
+                "count",
+                "split"
+            ],
+            [
+                "Which limits does it check?",
+                "X 280, Threads 500, Bluesky 300, Mastodon 500, LinkedIn post 3,000, Instagram caption 2,200, Facebook post 63,206, TikTok caption 4,000, YouTube title 100, and SMS.",
+                "platform",
+                "platforms"
+            ],
+            [
+                "What does the status bar show?",
+                "How many characters and words the post has, and either Fits every platform or how many platforms it is too long for.",
+                "count",
+                "count"
+            ],
+            [
+                "Is my post sent anywhere?",
+                "No. The page counts the post in your browser on this device.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "caption-formatter": {
+        "title": "How to format an Instagram caption",
+        "lead": "Tidy a caption before you post it: keep its blank lines, clean up spaces, and gather every hashtag once at the end. The caption is formatted in this browser.",
+        "stages": [
+            [
+                "Paste the caption",
+                "Write or paste it in Caption. The preview updates as you type.",
+                "paste"
+            ],
+            [
+                "Keep the spacing",
+                "Safe lines keeps blank lines; Trim lines and Collapse spaces tidy the rest.",
+                "line-breaks"
+            ],
+            [
+                "Gather hashtags",
+                "Move hashtags puts each hashtag once at the end, after the Hashtag separator.",
+                "hashtags"
+            ],
+            [
+                "Copy it",
+                "Copy the caption, or Download it as text.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Blank lines",
+                "Safe lines puts an invisible character on each blank line so Instagram and LinkedIn keep it.",
+                "line"
+            ],
+            [
+                "Hashtags",
+                "Move hashtags takes every hashtag out of the text and lists each one once at the end.",
+                "hashtag"
+            ],
+            [
+                "Separator",
+                "Dots puts three lines of dots before the hashtags, Blank a blank line, Inline the end of the last line.",
+                "split"
+            ],
+            [
+                "Limits",
+                "The status bar says when the caption is over Instagram’s 2,200 characters or 30 hashtags.",
+                "count"
+            ]
+        ],
+        "faq": [
+            [
+                "Why does Instagram remove my blank lines?",
+                "Instagram can drop lines that are completely empty. With Safe lines on, each blank line gets an invisible character, so the line looks empty but stays when you paste the caption.",
+                "line",
+                "line-break"
+            ],
+            [
+                "Where do my hashtags go?",
+                "With Move hashtags on, every hashtag is taken out of the text and listed once at the end. Hashtag separator picks three lines of dots, a blank line, or the end of the last line before them.",
+                "hashtag",
+                "hashtags"
+            ],
+            [
+                "What about hashtags in the middle of a sentence?",
+                "They are moved too, and the sentence closes up around them. Turn off Move hashtags to leave every hashtag where you wrote it.",
+                "hashtag",
+                "hashtag-rules"
+            ],
+            [
+                "What happens to repeated hashtags?",
+                "Each hashtag is kept once, whatever its case: #Food and #food become one, with the first spelling you wrote.",
+                "hashtag",
+                "dedupe"
+            ],
+            [
+                "How long can an Instagram caption be?",
+                "2,200 characters and 30 hashtags. The preview counts the caption against 2,200, and the status bar says how far over it is or when it has more than 30 hashtags.",
+                "count",
+                "limits"
+            ],
+            [
+                "Why is the result longer than what I typed?",
+                "The invisible characters on blank lines and the dot lines before the hashtags count as characters too. Pick Blank or Inline as the Hashtag separator to save a few.",
+                "count",
+                "count"
+            ],
+            [
+                "Is my caption sent anywhere?",
+                "No. The page formats the caption in your browser on this device.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "line-break-formatter": {
+        "title": "How to keep line breaks in Instagram and LinkedIn posts",
+        "lead": "Keep the blank lines between your paragraphs when you paste a post into Instagram or LinkedIn. Each blank line gets an invisible character, and the text is formatted in this browser.",
+        "stages": [
+            [
+                "Paste the text",
+                "Write or paste it in Text, paragraphs and all.",
+                "paste"
+            ],
+            [
+                "Keep blank lines",
+                "Safe lines puts an invisible character on each blank line.",
+                "line-breaks"
+            ],
+            [
+                "Tidy the rest",
+                "Trim lines, Collapse spaces and Keep blank lines clean up the spacing.",
+                "transform"
+            ],
+            [
+                "Copy it",
+                "Copy the text and paste it into your post, or Download it.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Safe lines",
+                "Each blank line gets an invisible character, so it looks empty but isn’t removed when pasted.",
+                "line"
+            ],
+            [
+                "Blank runs",
+                "Several blank lines in a row become one, unless Keep blank lines is on.",
+                "line"
+            ],
+            [
+                "Spaces",
+                "Trim lines removes spaces at the start and end of lines; Collapse spaces turns runs of spaces into one.",
+                "text"
+            ],
+            [
+                "Hashtags",
+                "Move hashtags is on by default and gathers hashtags at the end. Turn it off to leave them in place.",
+                "hashtag"
+            ]
+        ],
+        "faq": [
+            [
+                "Why do my line breaks disappear?",
+                "Instagram and LinkedIn can remove lines that are completely empty, so paragraphs run together. Safe lines puts an invisible character on each blank line, so it is kept when you paste.",
+                "line",
+                "line-break"
+            ],
+            [
+                "Does the invisible character count towards the limit?",
+                "Yes. Each kept blank line counts as one character. The status bar shows how many blank lines were kept and the length against Instagram’s 2,200.",
+                "count",
+                "limits"
+            ],
+            [
+                "I have several blank lines in a row. Are they kept?",
+                "By default each run of blank lines becomes one. Turn on Keep blank lines to keep every one of them.",
+                "line",
+                "line-breaks"
+            ],
+            [
+                "Why did my hashtags move?",
+                "Move hashtags is on by default and puts every hashtag once at the end. Turn it off to leave them where you wrote them.",
+                "hashtag",
+                "hashtags"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The page formats the text in your browser on this device.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "hashtag-formatter": {
+        "title": "How to turn words into hashtags",
+        "lead": "Type topics and get one line of unique hashtags in the case you choose, ready to paste. The hashtags are made in this browser.",
+        "stages": [
+            [
+                "Type topics",
+                "Separate them with commas or new lines. A # in front is fine.",
+                "paste"
+            ],
+            [
+                "Make hashtags",
+                "Each topic becomes one hashtag, with spaces and punctuation taken out.",
+                "hashtags"
+            ],
+            [
+                "Pick the case",
+                "Hashtag case, Maximum and Sort set how the line looks.",
+                "transform"
+            ],
+            [
+                "Copy it",
+                "Copy the line of hashtags, or Download it.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Case",
+                "Camel writes #WebDev, Lower writes #webdev, and Typed keeps the case you wrote.",
+                "letters"
+            ],
+            [
+                "Duplicates",
+                "A topic repeated in any case is kept once, and the status bar says how many were removed.",
+                "hashtag"
+            ],
+            [
+                "Maximum",
+                "Keeps up to Maximum hashtags, 30 by default and up to 200. The rest are left out.",
+                "count"
+            ],
+            [
+                "Skipped",
+                "Topics that are only numbers are skipped, because they don’t work as hashtags.",
+                "warning"
+            ]
+        ],
+        "faq": [
+            [
+                "How do I separate topics?",
+                "Put commas, semicolons or new lines between them. Words inside one topic, such as web dev, are joined into one hashtag.",
+                "hashtag",
+                "hashtags"
+            ],
+            [
+                "What does Hashtag case change?",
+                "Camel starts each word with a capital (#WebDev), which is easier to read. Lower writes everything in small letters (#webdev). Typed keeps the letters as you wrote them.",
+                "letters",
+                "transform"
+            ],
+            [
+                "What happens to spaces, punctuation and accents?",
+                "Spaces and punctuation are taken out, so open-source becomes #OpenSource. Letters with accents and letters from other alphabets are kept, such as #CaféLife.",
+                "hashtag",
+                "unicode"
+            ],
+            [
+                "Why is one of my topics missing?",
+                "Repeats are kept once, whatever their case. Topics that are only numbers are skipped. Topics after Maximum are left out, and the status bar says how many.",
+                "warning",
+                "dedupe"
+            ],
+            [
+                "Which hashtags are kept when Sort is on?",
+                "Sort puts the hashtags A to Z before Maximum is applied, so the first ones in alphabetical order are kept. With Sort off, the first topics you typed are kept.",
+                "count",
+                "hashtag-rules"
+            ],
+            [
+                "How many hashtags can I use on Instagram?",
+                "Instagram allows 30, which is the default Maximum. Raise Maximum, up to 200, for platforms that take more.",
+                "platform",
+                "limits"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The page makes the hashtags in your browser on this device.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "thread-splitter": {
+        "title": "How to split text into a thread",
+        "lead": "Split long text into numbered posts that each fit X, Threads, Bluesky, Mastodon or SMS, counted the way that platform counts. The text is split in this browser.",
+        "stages": [
+            [
+                "Paste the text",
+                "Write or paste the long text in Text.",
+                "paste"
+            ],
+            [
+                "Pick the platform",
+                "Platform sets the limit and how characters are counted.",
+                "count"
+            ],
+            [
+                "Split and number",
+                "Posts break between sentences; Numbering adds 1/3, (1/3) or nothing.",
+                "split"
+            ],
+            [
+                "Copy the posts",
+                "Copy all, or Download them with a blank line between posts.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Limits",
+                "X 280, Threads 500, Bluesky 300, Mastodon 500 and SMS 160, each counted the way the platform counts.",
+                "platform"
+            ],
+            [
+                "Breaks",
+                "Posts break between sentences. A sentence longer than a post breaks between words.",
+                "split"
+            ],
+            [
+                "Numbering",
+                "1/3 at the end of each post, (1/3), or none. The number counts towards the limit.",
+                "count"
+            ],
+            [
+                "Cards",
+                "Each post shows its count against the limit, so you can see how full it is.",
+                "count"
+            ]
+        ],
+        "faq": [
+            [
+                "Where are the posts split?",
+                "Between sentences, filling each post as far as the limit allows. A sentence longer than one post is split between words, and a word longer than a post is cut.",
+                "split",
+                "split"
+            ],
+            [
+                "Does the numbering count towards the limit?",
+                "Yes. Room is left for the number at the end of each post, so every post, number included, fits the limit.",
+                "count",
+                "thread-numbers"
+            ],
+            [
+                "Why isn’t my text numbered?",
+                "Text that fits in one post isn’t split or numbered. With Numbering set to none, longer threads have no numbers either.",
+                "split",
+                "count"
+            ],
+            [
+                "Why did my line breaks go?",
+                "The text is split by sentences, so line breaks and extra spaces in it become single spaces. Each post is one paragraph.",
+                "line",
+                "line-break"
+            ],
+            [
+                "How are links and emoji counted on X?",
+                "On X every link counts as 23 and each emoji or Chinese, Japanese or Korean character as 2, so posts are split as X counts them.",
+                "link",
+                "emoji"
+            ],
+            [
+                "How do I post the thread?",
+                "Copy all copies every post with a blank line between them; Download saves the same as text. Copy each post into its own reply in order.",
+                "copy",
+                "copy"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The page splits the text in your browser on this device.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "bold-text-generator": {
+        "title": "How to make bold text",
+        "lead": "Write text in bold Unicode letters to paste into posts, bios and names. Pick one of six bold styles; the text is styled in this browser as you type.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "Pick a style",
+                "Serif, Sans, Serif italic, Sans italic, Script or Gothic in Style.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them, so a bio keeps its shape.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the styled text and paste it into a post, bio or name.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Styles",
+                "Six bold styles: Serif (the default), Sans, Serif italic, Sans italic, Script and Gothic.",
+                "letters"
+            ],
+            [
+                "What changes",
+                "Only the letters A to Z and a to z. Digits, punctuation, spaces, emoji and accented letters such as é stay as typed.",
+                "text"
+            ],
+            [
+                "No formatting",
+                "The bold is in the characters themselves, not in formatting, so there is no bold setting to lose when you paste.",
+                "copy"
+            ],
+            [
+                "On this device",
+                "The text is styled in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why do my numbers not turn bold?",
+                "This tool changes only the letters A to Z and a to z, in every style. Digits, punctuation, emoji and accented letters such as é or ñ are copied as you typed them.",
+                "letters",
+                "numbers"
+            ],
+            [
+                "Where can I paste bold text?",
+                "Anywhere that takes plain text: posts, bios, names and comments. The letters are Unicode characters, so nothing needs formatting. An app whose font lacks a character may show a box instead.",
+                "platform",
+                "platforms"
+            ],
+            [
+                "Can screen readers read it?",
+                "Often not well. These are Unicode symbols, not plain letters, so screen readers may spell them out or skip them. Keep names, links and other important words in plain text.",
+                "warning",
+                "screen-reader"
+            ],
+            [
+                "Can I turn bold text back into plain text?",
+                "Yes. Paste it into Fancy text to plain text, which turns Unicode letter styles such as these back into plain letters.",
+                "text",
+                "plain-back"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The bold letters are made in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "italic-text-generator": {
+        "title": "How to make italic text",
+        "lead": "Write text in italic Unicode letters to paste into posts, bios and names. Choose a serif or sans italic, light or bold; the text is styled in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "Pick a style",
+                "Serif, Sans, Bold serif or Bold sans in Style.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the styled text and paste it into a post, bio or name.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Styles",
+                "Four italic styles: Serif (the default), Sans, Bold serif and Bold sans.",
+                "letters"
+            ],
+            [
+                "What changes",
+                "Only the letters A to Z and a to z. Digits, punctuation, spaces, emoji and accented letters stay as typed.",
+                "text"
+            ],
+            [
+                "Serif h",
+                "Unicode has no italic h in the serif set, so Serif uses ℎ, the Planck constant sign, which is drawn as an italic h.",
+                "warning"
+            ],
+            [
+                "On this device",
+                "The text is styled in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why is the h a different character?",
+                "In Serif, Unicode leaves a gap where the italic h would be, so the tool uses ℎ, the Planck constant sign, instead. It is a separate character; the other three styles have no gap.",
+                "letters",
+                "unicode"
+            ],
+            [
+                "Do numbers turn italic?",
+                "No. Only the letters A to Z and a to z change. Digits, punctuation, emoji and accented letters such as é are copied as you typed them.",
+                "text",
+                "numbers"
+            ],
+            [
+                "Can screen readers read it?",
+                "Often not well. These are Unicode symbols, not plain letters, so screen readers may spell them out or skip them. Keep names, links and other important words in plain text.",
+                "warning",
+                "screen-reader"
+            ],
+            [
+                "Can I turn italic text back into plain text?",
+                "Yes. Paste it into Fancy text to plain text, which turns Unicode letter styles back into plain letters.",
+                "text",
+                "plain-back"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The italic letters are made in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "cursive-text-generator": {
+        "title": "How to make cursive text",
+        "lead": "Write text in cursive script Unicode letters to paste into posts, bios and names. Choose Script or Bold script; the text is styled in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "Pick a style",
+                "Script or Bold script in Style.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the styled text and paste it into a post, bio or name.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Styles",
+                "Two script styles: Script (the default) and Bold script.",
+                "letters"
+            ],
+            [
+                "What changes",
+                "Only the letters A to Z and a to z. Digits, punctuation, spaces, emoji and accented letters stay as typed.",
+                "text"
+            ],
+            [
+                "Mixed letters",
+                "In Script, B, E, F, H, I, L, M, R, e, g and o come from an older Unicode block, as the script set has gaps there.",
+                "warning"
+            ],
+            [
+                "On this device",
+                "The text is styled in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why do some script letters look different?",
+                "In Script, Unicode keeps B, E, F, H, I, L, M, R, e, g and o in an older block of letter-like symbols, so the tool takes them from there. Some fonts draw those a little differently. Bold script has no gaps.",
+                "letters",
+                "unicode"
+            ],
+            [
+                "Do numbers turn cursive?",
+                "No. Only the letters A to Z and a to z change. Digits, punctuation, emoji and accented letters such as é are copied as you typed them.",
+                "text",
+                "numbers"
+            ],
+            [
+                "Can screen readers read it?",
+                "Often not well. These are Unicode symbols, not plain letters, so screen readers may spell them out or skip them. Keep names, links and other important words in plain text.",
+                "warning",
+                "screen-reader"
+            ],
+            [
+                "Can I turn cursive text back into plain text?",
+                "Yes. Paste it into Fancy text to plain text, which turns Unicode letter styles back into plain letters.",
+                "text",
+                "plain-back"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The script letters are made in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "strikethrough-text": {
+        "title": "How to make strikethrough text",
+        "lead": "Cross out text with Unicode combining marks, so it stays struck through when pasted into a post or message. The marks are added in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "Pick a strike",
+                "Line, Short line or Slash in Style.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them; spaces are left clear.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the struck-through text and paste it where you need it.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Styles",
+                "Line (the default) adds U+0336, Short line adds U+0335 and Slash adds U+0338 after each character.",
+                "letters"
+            ],
+            [
+                "What changes",
+                "Every character except spaces gets the mark: letters, digits, punctuation and emoji alike.",
+                "text"
+            ],
+            [
+                "Length",
+                "Each struck character is two characters: the original and its mark. The text roughly doubles in length.",
+                "count"
+            ],
+            [
+                "On this device",
+                "The marks are added in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why are the spaces not crossed out?",
+                "The strike is a mark added after each character, and spaces get none, so the words stay apart. Digits and punctuation are struck through like letters.",
+                "line",
+                "transform"
+            ],
+            [
+                "Does strikethrough make my text longer?",
+                "Yes. Each character except a space gets a combining mark after it, so the text is close to twice as many characters. Allow for that where a post or name has a character limit.",
+                "count",
+                "limits"
+            ],
+            [
+                "Why does the line look broken or off?",
+                "Apps and fonts place combining marks in their own way, and some draw them a little off or with gaps. If Line looks wrong where you paste it, try Short line or Slash.",
+                "warning",
+                "unicode"
+            ],
+            [
+                "Can I remove the strike again?",
+                "Yes. Paste the text into Fancy text to plain text, which takes the marks off and leaves the plain letters.",
+                "text",
+                "plain-back"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The marks are added in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "upside-down-text": {
+        "title": "How to write upside down text",
+        "lead": "Turn text upside down with flipped Unicode letters, as if it were rotated, and paste it anywhere. The text is flipped in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input.",
+                "paste"
+            ],
+            [
+                "Flip it",
+                "Letters flip and each line reads backwards, with no settings to choose.",
+                "transform"
+            ],
+            [
+                "Lines turn round",
+                "With several lines, the last line comes first, as if the text were rotated.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the flipped text and paste it into a post, bio or message.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Letters",
+                "A to Z and a to z each have a flipped form, such as ɐ for a and ∀ for A. Some, like o, s and x, look the same.",
+                "letters"
+            ],
+            [
+                "Punctuation",
+                "? ! . , ; quotes, brackets, & and _ flip too. Digits and other symbols stay as typed.",
+                "text"
+            ],
+            [
+                "Line order",
+                "Each line is written backwards, and several lines come out in reverse order.",
+                "line"
+            ],
+            [
+                "On this device",
+                "The text is flipped in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why are my lines in reverse order?",
+                "The tool turns the whole text round, not just each letter: every line reads backwards, and the last line comes first. Rotating the result half a turn gives your text back in order.",
+                "line",
+                "line-break"
+            ],
+            [
+                "Why do my numbers not flip?",
+                "Digits have no flipped forms in this tool, so they stay as typed, as do symbols other than ? ! . , ; quotes, brackets, & and _. They still move with the rest of the line.",
+                "letters",
+                "numbers"
+            ],
+            [
+                "Why do some letters look the same?",
+                "Letters such as l, o, s, x, z, H, I, N, O, S, X and Z look the same turned over, so they stay. Some others become plain letters: b becomes q, n becomes u and M becomes W.",
+                "letters",
+                "unicode"
+            ],
+            [
+                "Can I turn it back the right way up?",
+                "Paste it into Fancy text to plain text, which flips each line back. It does not reorder several lines, so put them back in order by hand.",
+                "text",
+                "plain-back"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The flipped letters are made in your browser, and the text is not sent to a server. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "small-caps-text": {
+        "title": "How to write in small caps",
+        "lead": "Write lower-case letters as small capitals that paste into posts, bios and names. Capitals stay full size, and the text is styled in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "See small caps",
+                "Lower-case letters turn into small capitals; there are no settings.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the styled text and paste it into a post, bio or name.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "What changes",
+                "Only a to z. Capitals, digits, punctuation, emoji and accented letters stay as typed.",
+                "letters"
+            ],
+            [
+                "Look-alikes",
+                "f, q, x and y use the nearest Unicode look-alike: ꞙ, ǫ, ˣ and ɏ.",
+                "warning"
+            ],
+            [
+                "Capitals",
+                "Type a capital to keep a full-size letter, as in Hᴇʟʟᴏ.",
+                "text"
+            ],
+            [
+                "On this device",
+                "The text is styled in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why do my capitals stay full size?",
+                "Only lower-case letters change, so a capital you type stays a full-size capital, as in Hᴇʟʟᴏ. Type in lower case for small caps all the way through.",
+                "letters",
+                "transform"
+            ],
+            [
+                "Why do f, q, x and y look odd?",
+                "Unicode has no small capital for those in common use, so the tool uses look-alikes: ꞙ for f, ǫ for q, ˣ for x and ɏ for y. They can look out of place in some fonts.",
+                "warning",
+                "unicode"
+            ],
+            [
+                "Do numbers change?",
+                "No. Digits, punctuation, emoji and accented letters such as é are copied as you typed them.",
+                "text",
+                "numbers"
+            ],
+            [
+                "Can screen readers read it?",
+                "Often not well. These are Unicode symbols, not plain letters, so screen readers may spell them out or skip them. Keep names, links and other important words in plain text.",
+                "warning",
+                "screen-reader"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The small capitals are made in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
+            ]
+        ]
+    },
+    "bubble-text": {
+        "title": "How to make bubble text",
+        "lead": "Write text in circled or squared Unicode letters to paste into posts, bios and names. Choose from four styles; the text is styled in this browser.",
+        "stages": [
+            [
+                "Paste your text",
+                "Type or paste text in Input. Each line keeps its own line.",
+                "paste"
+            ],
+            [
+                "Pick a style",
+                "Circles, Filled circles, Squares or Filled squares in Style.",
+                "transform"
+            ],
+            [
+                "Keep your lines",
+                "Line breaks stay where you typed them.",
+                "line-breaks"
+            ],
+            [
+                "Copy and paste",
+                "Copy the styled text and paste it into a post, bio or name.",
+                "copy"
+            ]
+        ],
+        "facts": [
+            [
+                "Styles",
+                "Circles (the default), Filled circles, Squares and Filled squares.",
+                "letters"
+            ],
+            [
+                "Circles",
+                "Circles keeps upper and lower case and circles digits too: 0 becomes ⓪ and 1 to 9 become ① to ⑨.",
+                "round"
+            ],
+            [
+                "Capitals only",
+                "Filled circles, Squares and Filled squares exist only as capitals, so they write every letter in capitals.",
+                "text"
+            ],
+            [
+                "On this device",
+                "The text is styled in your browser as you type. Copy the result to paste it.",
+                "privacy"
+            ]
+        ],
+        "faq": [
+            [
+                "Why is everything in capitals?",
+                "Filled circles, Squares and Filled squares exist in Unicode only as capital letters, so those styles write every letter as a capital. Circles keeps your lower-case letters.",
+                "letters",
+                "transform"
+            ],
+            [
+                "Do numbers go in bubbles?",
+                "Only in Circles: 0 becomes ⓪ and 1 to 9 become ① to ⑨. The other three styles leave digits as typed. Punctuation, emoji and accented letters stay as typed in every style.",
+                "text",
+                "numbers"
+            ],
+            [
+                "Why do some letters look like emoji?",
+                "Some filled squared letters, such as 🅰 and 🅱, are also emoji, so certain apps draw them in colour while the rest stay plain.",
+                "emoji",
+                "emoji"
+            ],
+            [
+                "Can screen readers read it?",
+                "Often not well. These are Unicode symbols, not plain letters, so screen readers may spell them out or skip them. Keep names, links and other important words in plain text.",
+                "warning",
+                "screen-reader"
+            ],
+            [
+                "Is my text sent anywhere?",
+                "No. The bubble letters are made in your browser, and the text is not sent to a server to style it. The result updates as you type.",
+                "privacy",
+                "privacy"
             ]
         ]
     }

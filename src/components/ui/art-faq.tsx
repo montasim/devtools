@@ -12,38 +12,43 @@ import {
     ArtText,
     INK,
 } from '@/components/ui/art-parts';
+import { MORE_FAQ_SCENES } from '@/components/ui/art-faq-more';
+import { STEP_SCENES, StepArt } from '@/components/ui/art-post-steps';
 
 const VIEW = { w: 300, h: 170 };
 
-function SizeScene({ uid }: { uid: string }) {
+type Dims = { width: number; height: number };
+
+function fitBox(dims: Dims, most: { w: number; h: number }) {
+    const scale = Math.min(most.w / dims.width, most.h / dims.height);
+    return { w: Math.round(dims.width * scale), h: Math.round(dims.height * scale) };
+}
+
+console.assert(
+    fitBox({ width: 1080, height: 1920 }, { w: 150, h: 120 }).h === 120 &&
+        fitBox({ width: 1500, height: 500 }, { w: 150, h: 120 }).w === 150,
+    'a size keeps its shape inside the scene',
+);
+
+function SizeScene({ uid, dims }: { uid: string; dims: Dims }) {
+    const box = fitBox(dims, { w: 150, h: 120 });
+    const x = 140 - box.w / 2;
+    const y = 76 - box.h / 2;
     return (
         <g>
-            <rect
-                data-move="resolve"
-                x={96}
-                y={18}
-                width={108}
-                height={135}
-                rx={6}
-                fill="none"
-                stroke={INK.hue}
-                strokeDasharray="4 4"
-                opacity={0.45}
-            />
-            <ArtFrame uid={uid} x={96} y={30} w={108} h={108} r={6}>
-                <ArtPicture uid={`${uid}-p`} w={108} h={108} />
+            <ArtFrame uid={uid} x={x} y={y} w={box.w} h={box.h} r={6}>
+                <ArtPicture uid={`${uid}-p`} w={box.w} h={box.h} />
             </ArtFrame>
-            <ArtArrow x1={96} y1={150} x2={204} y2={150} />
-            <ArtArrow x1={204} y1={150} x2={96} y2={150} />
-            <ArtText x={150} y={162} size={9} weight={750}>
-                1080
+            <ArtArrow x1={x} y1={y + box.h + 12} x2={x + box.w} y2={y + box.h + 12} />
+            <ArtArrow x1={x + box.w} y1={y + box.h + 12} x2={x} y2={y + box.h + 12} />
+            <ArtText x={140} y={y + box.h + 24} size={9} weight={750}>
+                {dims.width}
             </ArtText>
-            <ArtArrow x1={218} y1={30} x2={218} y2={138} />
-            <ArtArrow x1={218} y1={138} x2={218} y2={30} />
-            <ArtText x={240} y={84} size={9} weight={750}>
-                1080
+            <ArtArrow x1={x + box.w + 14} y1={y} x2={x + box.w + 14} y2={y + box.h} />
+            <ArtArrow x1={x + box.w + 14} y1={y + box.h} x2={x + box.w + 14} y2={y} />
+            <ArtText x={x + box.w + 22} y={76} size={9} weight={750} anchor="start">
+                {dims.height}
             </ArtText>
-            <ArtPill cx={62} cy={40} text="4:5 · 1350" fill={INK.mute} color={INK.ink} />
         </g>
     );
 }
@@ -238,26 +243,33 @@ function SaveScene() {
 }
 
 const SCENES: Record<string, (props: { uid: string }) => React.JSX.Element> = {
-    size: SizeScene,
     privacy: PrivacyScene,
     photo: PhotoScene,
-    text: TextScene,
+    'text-fit': TextScene,
     soft: SoftScene,
     round: RoundScene,
     save: SaveScene,
+    ...MORE_FAQ_SCENES,
 };
 
-function FaqScene({ kind, uid }: { kind: string; uid: string }) {
-    const Scene = SCENES[kind] ?? SizeScene;
+function FaqScene({ kind, uid, dims }: { kind: string; uid: string; dims?: Dims }) {
+    const Scene = SCENES[kind];
+    if (!Scene && STEP_SCENES.includes(kind)) return <StepArt kind={kind} uid={uid} />;
     return (
         <svg
             viewBox={`0 -8 ${VIEW.w} ${VIEW.h + 16}`}
             style={{ '--travel': '20px' } as CSSProperties}
             className="h-[144px] w-auto max-w-full overflow-visible"
         >
-            <Scene uid={`${uid}-${kind}`} />
+            {Scene ? (
+                <Scene uid={`${uid}-${kind}`} />
+            ) : (
+                <SizeScene uid={`${uid}-size`} dims={dims ?? { width: 1080, height: 1080 }} />
+            )}
         </svg>
     );
 }
 
-export { FaqScene };
+const FAQ_SCENES = ['size', ...Object.keys(SCENES), ...STEP_SCENES];
+
+export { FAQ_SCENES, FaqScene };

@@ -1,23 +1,37 @@
 import {
+    Alert02Icon,
     ArrowRight01Icon,
     BlurIcon,
     Bookmark01Icon,
     CircleIcon,
+    Copy01Icon,
     CropIcon,
     Download04Icon,
+    GlobeIcon,
+    HashtagIcon,
     HelpCircleIcon,
     Image01Icon,
+    Link01Icon,
     PaintBoardIcon,
+    ResizeFieldRectangleIcon,
     Search01Icon,
     Settings02Icon,
+    SmileIcon,
+    SplitIcon,
     SquareLock02Icon,
+    SubtitleIcon,
     TextFontIcon,
+    TextIcon,
+    TextNumberSignIcon,
+    TextWrapIcon,
+    UserCircleIcon,
 } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 
 import { TOOLKIT, artFor } from '@/components/app-pages/home-data';
+import { SOCIAL_DESIGN_TOOLS } from '@/components/page-types/social-design-tools';
 import {
     AboutBlock,
     AboutCard,
@@ -32,14 +46,16 @@ import {
     AboutSettingGroup,
     AboutSwatch,
 } from '@/components/ui/about-section';
-import { FaqScene } from '@/components/ui/art-faq';
-import { PostStepArt } from '@/components/ui/art-post-steps';
+import { FAQ_SCENES, FaqScene } from '@/components/ui/art-faq';
+import { STEP_SCENES, StepArt } from '@/components/ui/art-post-steps';
+import aboutTexts from '@/data/tool-about.json' with { type: 'json' };
 import { HomeSection, HomeSectionTitle, ToolCard, ToolSection } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
 import { useInView } from '@/hooks/use-in-view';
 import { useOpenSearch } from '@/hooks/use-open-search';
 import { motionAllowed } from '@/lib/appearance';
 import { findTool, isAiTool, toolDescription, type ToolHit } from '@/lib/catalog';
+import { presetNamed } from '@/lib/social-design';
 import { aboutSettingsFor, toolAboutFor } from '@/lib/tool-about';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
 
@@ -56,9 +72,35 @@ const ICONS: Record<string, IconSvgElement> = {
     soft: BlurIcon,
     round: CircleIcon,
     save: Bookmark01Icon,
+    copy: Copy01Icon,
+    count: TextNumberSignIcon,
+    split: SplitIcon,
+    hashtag: HashtagIcon,
+    platform: GlobeIcon,
+    letters: TextIcon,
+    warning: Alert02Icon,
+    line: TextWrapIcon,
+    resize: ResizeFieldRectangleIcon,
+    profile: UserCircleIcon,
+    meme: SmileIcon,
+    caption: SubtitleIcon,
+    emoji: SmileIcon,
+    link: Link01Icon,
+    help: HelpCircleIcon,
 };
 
 const iconOf = (name: string) => ICONS[name] ?? HelpCircleIcon;
+
+console.assert(
+    Object.values(aboutTexts).every(
+        (about) =>
+            about.stages.every((row) => STEP_SCENES.includes(row[2])) &&
+            about.faq.every((row) => FAQ_SCENES.includes(row[3]) && row[2] in ICONS) &&
+            about.facts.every((row) => row[2] in ICONS) &&
+            new Set(about.faq.map((row) => row[3])).size === about.faq.length,
+    ),
+    'every step, question and fact names a drawn scene and a known icon, and no question scene repeats',
+);
 
 export function ToolAbout({ hit }: { hit: ToolHit }) {
     const navigate = useNavigate();
@@ -80,6 +122,9 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
     if (!about) return null;
     const hue = artFor(hit.tool.id)?.hue ?? ART_HUES.slate;
     const settings = aboutSettingsFor(hit.tool.id);
+    const settingCount = settings.reduce((sum, group) => sum + group.settings.length, 0);
+    const preset = SOCIAL_DESIGN_TOOLS[hit.tool.id]?.preset;
+    const dims = preset ? presetNamed(preset) : undefined;
     const related = hit.section.tools
         .filter((tool) => tool.id !== hit.tool.id)
         .map((tool) => findTool(tool.id))
@@ -107,10 +152,10 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                 />
                 <AboutLead>{about.lead}</AboutLead>
                 <AboutCards columns="four" ref={stepsRef}>
-                    {about.stages.map(([title, text], index) => (
+                    {about.stages.map(([title, text, scene], index) => (
                         <AboutCard
                             key={title}
-                            art={<PostStepArt stage={index} uid={id} />}
+                            art={<StepArt kind={scene} uid={id} />}
                             hue={hue}
                             badge={
                                 <AboutCardBadge number={index + 1} label={`Step ${index + 1}`} />
@@ -135,7 +180,7 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                     <AboutMore
                         icon={Settings02Icon}
                         title="Every setting"
-                        detail={`${settings.reduce((sum, group) => sum + group.settings.length, 0)} settings by their names on the page. A highlighted choice is where it starts.`}
+                        detail={`${settingCount} ${settingCount === 1 ? 'setting' : 'settings'} by ${settingCount === 1 ? 'its name' : 'their names'} on the page. A highlighted choice is where it starts.`}
                     >
                         {settings.map((group) => (
                             <AboutSettingGroup
@@ -175,10 +220,10 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                     onAside={() => openSearch(hit.tool.name)}
                 />
                 <AboutCards>
-                    {about.faq.map(([question, answer, icon], index) => (
+                    {about.faq.map(([question, answer, icon, scene], index) => (
                         <AboutCard
                             key={question}
-                            art={<FaqScene kind={icon} uid={id} />}
+                            art={<FaqScene kind={scene} uid={id} dims={dims} />}
                             hue={hue}
                             badge={
                                 <AboutCardBadge

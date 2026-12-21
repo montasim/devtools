@@ -54,6 +54,10 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
     - motion never needs hover: step cards play one after another while on screen
       (`useInView`, 4 s each, a progress line), and reduced Motion shows them still;
     - grids have no holes: a wide first card and a last card that fills the row when needed;
+    - every step and question names its scene in `tool-about.json` (step scenes in
+      `art-post-steps.tsx`, question scenes in `art-faq.tsx` / `art-faq-more.tsx`); a tool never shows
+      the same scene twice, so add a scene rather than repeat one. The size scene draws the tool's
+      own pixel size;
     - reference detail comes from data, not long sentences in uneven columns: "Every setting" is
       read from `tool-settings.json`, grouped, with choices as chips, the starting one highlighted;
     - art scenes get a fixed height (`h-[144px] w-auto max-w-full`) and a viewBox with a margin,

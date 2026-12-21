@@ -9,6 +9,21 @@ import {
     ArtText,
     INK,
 } from '@/components/ui/art-parts';
+import {
+    CaptionStripScene,
+    MemeTextScene,
+    ProfileCropScene,
+    ResizeScene,
+} from '@/components/ui/art-image-steps';
+import {
+    CopyScene,
+    CountScene,
+    HashtagsScene,
+    LineBreaksScene,
+    PasteScene,
+    SplitScene,
+    TransformScene,
+} from '@/components/ui/art-text-steps';
 
 const VIEW = { w: 320, h: 196 };
 const POST = { x: 118, y: 22, s: 150 };
@@ -209,18 +224,36 @@ function Download({ uid }: { uid: string }) {
     );
 }
 
-const SCENES = [AddPhoto, WriteText, StyleIt, Download];
+const SCENES: Record<string, (props: { uid: string }) => React.JSX.Element> = {
+    'add-photo': AddPhoto,
+    'write-text': WriteText,
+    style: StyleIt,
+    download: Download,
+    paste: PasteScene,
+    transform: TransformScene,
+    copy: CopyScene,
+    count: CountScene,
+    split: SplitScene,
+    hashtags: HashtagsScene,
+    'line-breaks': LineBreaksScene,
+    resize: ResizeScene,
+    'profile-crop': ProfileCropScene,
+    'meme-text': MemeTextScene,
+    'caption-strip': CaptionStripScene,
+};
 
-function PostStepArt({ stage, uid }: { stage: number; uid: string }) {
-    const Scene = SCENES[stage] ?? AddPhoto;
+const STEP_SCENES = Object.keys(SCENES);
+
+function StepArt({ kind, uid }: { kind: string; uid: string }) {
+    const Scene = SCENES[kind] ?? PasteScene;
     return (
         <svg
             viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
             className="h-[144px] w-auto max-w-full overflow-visible"
         >
-            <Scene uid={`${uid}-${stage}`} />
+            <Scene uid={`${uid}-${kind}`} />
         </svg>
     );
 }
 
-export { PostStepArt };
+export { STEP_SCENES, StepArt };
