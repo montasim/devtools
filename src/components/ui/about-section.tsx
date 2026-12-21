@@ -183,16 +183,16 @@ function AboutFacts({
     facts: { term: string; detail: string; icon: IconSvgElement }[];
 }) {
     return (
-        <dl className="m-0 grid overflow-hidden rounded-2xl border border-border bg-secondary sm:grid-cols-2 xl:grid-cols-4">
+        <dl className="m-0 grid overflow-hidden rounded-2xl border border-border bg-secondary sm:grid-cols-2 sm:gap-x-3 lg:grid-cols-4 lg:gap-x-4">
             {facts.map((fact) => (
                 <div
                     key={fact.term}
-                    className="flex gap-3 border-border p-4 max-sm:not-last:border-b sm:max-xl:odd:border-r sm:max-xl:nth-[-n+2]:border-b xl:not-last:border-r"
+                    className="relative flex items-start gap-3 p-4 before:absolute before:-inset-x-1.5 before:bottom-0 before:h-px before:bg-border after:absolute after:inset-y-0 after:-right-[6.5px] after:w-px after:bg-border max-sm:after:hidden max-sm:last:before:hidden sm:max-lg:even:after:hidden sm:max-lg:nth-[n+3]:before:hidden lg:before:hidden lg:after:-right-[8.5px] lg:last:after:hidden"
                 >
                     <span className="grid size-8 flex-none place-items-center rounded-lg bg-card text-primary-text">
                         <HugeiconsIcon icon={fact.icon} className="size-4" />
                     </span>
-                    <span className="grid gap-0.5">
+                    <span className="grid content-start gap-0.5">
                         <dt className="text-[13.5px] font-semibold">{fact.term}</dt>
                         <dd className="m-0 text-xs leading-[1.55] text-muted-foreground">
                             {fact.detail}
