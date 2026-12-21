@@ -148,7 +148,7 @@
     "html-minifier": "Drop HTML comments and whitespace between tags, keeping pre blocks",
     "http-status-codes": "Look up what each HTTP status code means, filtered by class",
     "nano-id-generator": "Generate short, URL-safe Nano IDs with your own length and alphabet",
-    "uuid-generator": "Generate v1, v4 or v7 UUIDs in the number you need",
+    "uuid-generator": "Generate UUID versions 1 through 8, Nil and Max in the number you need",
     "batch-image-processor": "Resize, convert and compress a set of images and download them as a ZIP",
     "image-compressor": "Shrink an image’s file size at a quality you choose",
     "contact-sheet": "Lay many images out in a captioned grid and save it as PNG or JPG",

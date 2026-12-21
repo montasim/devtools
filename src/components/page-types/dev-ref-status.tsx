@@ -7,18 +7,21 @@ export function DevRefStatus({
     rows: all,
     total,
     noun,
+    filterOverride,
 }: {
     rows: [string, string, string][];
     total: number;
     noun: string;
+    filterOverride?: string;
 }) {
     const { rows, filter, loading, skeleton } = useRefRows(all);
+    const shownFilter = filterOverride ?? filter;
     return (
         <>
             <StatusNote>
                 {loading
                     ? skeleton && <Skeleton width={96} />
-                    : `${rows.length.toLocaleString('en')} of ${total.toLocaleString('en')} ${noun}${filter && filter !== 'all' ? ` · ${filter}` : ''}`}
+                    : `${rows.length.toLocaleString('en')} of ${total.toLocaleString('en')} ${noun}${shownFilter && shownFilter !== 'all' ? ` · ${shownFilter}` : ''}`}
             </StatusNote>
             <BarSpacer />
             <StatusNote>Pick an entry to see its details</StatusNote>

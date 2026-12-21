@@ -1,6 +1,6 @@
 import { StatusNote } from '@/components/ui/code';
 import type { CodeGraphicKind } from '@/components/ui/code-graphic';
-import { InspectorSection, KeyValue } from '@/components/ui/workspace';
+import { InspectorSettings, KeyValue } from '@/components/ui/workspace';
 import { useToolValues } from '@/hooks/use-tool-values';
 import { codeFacts } from '@/lib/code-graphic';
 
@@ -18,12 +18,12 @@ export function CodeFacts({ kind, part }: { kind: CodeGraphicKind; part: 'status
             : codeFacts(kind, values);
     if (part === 'status') return <StatusNote>{status}</StatusNote>;
     return (
-        <InspectorSection title="Details">
+        <InspectorSettings>
             {facts.map(([label, value]) => (
                 <KeyValue key={label} label={label}>
                     {value}
                 </KeyValue>
             ))}
-        </InspectorSection>
+        </InspectorSettings>
     );
 }

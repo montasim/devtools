@@ -1417,7 +1417,7 @@ export const MCP_GROUPS: McpGroup[] = [
             [
                 'ids_uuid',
                 'UUID',
-                'New UUIDs: v4 (random), v7 (time-ordered, with the time it holds) or v1 (time + node).',
+                'New UUIDs from versions 1 through 8, plus Nil and Max. Name-based v3 and v5 accept a namespace and name.',
                 '/api/v1/tools/ids/uuid',
             ],
             [

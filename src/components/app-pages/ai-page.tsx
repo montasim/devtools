@@ -600,6 +600,7 @@ export default function AiPage({ state }: { state: string }) {
                         <ChatComposer
                             width={phone || tool ? 'phone' : 'centered'}
                             placeholder={empty ? starting.hint : 'Say what to do next…'}
+                            acceptDrops
                             key={current ?? 'new'}
                             mentions
                             recall={recall}

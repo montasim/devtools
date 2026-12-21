@@ -38,6 +38,7 @@ import { ChatMention } from '@/components/ui/chat-mention';
 import { ModelConsentDialog } from '@/components/ui/model-consent-dialog';
 import { useDictation, useVoiceTyping } from '@/hooks/use-dictation';
 import { useMentionTools } from '@/hooks/use-mention-tools';
+import { useDroppedFiles } from '@/hooks/use-dropped-files';
 import { keepChatFile } from '@/lib/chat-files';
 import { wantsMeaning } from '@/lib/meaning-search';
 import { mentionAt, withoutMention } from '@/lib/mention';
@@ -442,6 +443,14 @@ const chatComposerVariants = cva('flex-none', {
 
 type ChatAttachment = { id: string; label: string; image: boolean };
 
+function attachmentsFor(files: File[]): ChatAttachment[] {
+    return files.map((file) => {
+        const id = crypto.randomUUID();
+        keepChatFile(id, file);
+        return { id, label: file.name, image: file.type.startsWith('image/') };
+    });
+}
+
 function pickFiles(): Promise<File[]> {
     return new Promise((resolve) => {
         const input = document.createElement('input');
@@ -504,6 +513,7 @@ function ChatComposer({
     width,
     mentions = false,
     recall = NO_RECALL,
+    acceptDrops = false,
     onSend,
 }: {
     placeholder: string;
@@ -512,6 +522,7 @@ function ChatComposer({
     note?: ReactNode;
     mentions?: boolean;
     recall?: string[];
+    acceptDrops?: boolean;
     onSend?: (text: string, files: ChatAttachment[], tool?: string) => void;
 } & VariantProps<typeof chatComposerVariants>) {
     const [recalled, setRecalled] = useState<{ at: number; draft: string } | null>(null);
@@ -528,6 +539,8 @@ function ChatComposer({
     const dictation = useDictation(setText);
     const voiceTyping = useVoiceTyping();
     const model = useSearchMeaning();
+    const attach = (picked: File[]) => setAttached((old) => [...old, ...attachmentsFor(picked)]);
+    useDroppedFiles(acceptDrops, attach);
     const found = mentions && !chosen ? mentionAt(text, caret) : null;
     if (closed !== null && found?.start !== closed) setClosed(null);
     const open = found !== null && found.start !== closed;
@@ -571,17 +584,7 @@ function ChatComposer({
         model.ask();
         if (model.status === 'error') model.start();
     };
-    const add = () =>
-        void pickFiles().then((picked) =>
-            setAttached((old) => [
-                ...old,
-                ...picked.map((file) => {
-                    const id = crypto.randomUUID();
-                    keepChatFile(id, file);
-                    return { id, label: file.name, image: file.type.startsWith('image/') };
-                }),
-            ]),
-        );
+    const add = () => void pickFiles().then(attach);
     return (
         <div className={chatComposerVariants({ width })}>
             <div className="relative grid gap-1.5 rounded-[20px] border border-border-strong bg-card px-3 pt-3 pb-2 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)] focus-within:border-muted-foreground/50">

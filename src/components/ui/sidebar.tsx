@@ -86,8 +86,8 @@ function Sidebar({ label, mode, children }: { label: string; mode: SidebarMode }
 const sidebarHeaderVariants = cva('flex flex-none items-center', {
     variants: {
         mode: {
-            open: 'h-12 gap-2 border-b border-transparent px-3 [body:has([data-slot=task-bar])_&]:border-border',
-            drawer: 'h-12 gap-2 border-b border-transparent px-3 [body:has([data-slot=task-bar])_&]:border-border',
+            open: 'h-12 gap-2 px-3',
+            drawer: 'h-12 gap-2 px-3',
             rail: 'flex-col gap-1.5 pt-2.5 pb-1.5',
         },
     },
@@ -137,6 +137,9 @@ const sidebarItemVariants = cva(
                 inside: 'font-semibold [&>svg:first-child]:text-primary',
             },
             tone: { default: '', muted: 'text-muted-foreground' },
+            card: {
+                true: 'min-h-[46px] rounded-2xl border border-border bg-card px-4 shadow-[0_1px_2px_rgb(0_0_0/.04)] hover:border-border-strong',
+            },
             compact: { true: 'justify-center px-0', false: '' },
             indent: { true: 'pl-5', false: '' },
         },
@@ -159,9 +162,11 @@ function SidebarItem({
     open,
     state,
     tone,
+    card,
     compact,
     indent,
     toolId,
+    browseId,
     hue,
     ai,
     onClick,
@@ -169,6 +174,7 @@ function SidebarItem({
     icon?: IconSvgElement;
     hue?: string;
     toolId?: string;
+    browseId?: string;
     ai?: boolean;
     label: string;
     count?: number;
@@ -176,15 +182,9 @@ function SidebarItem({
     open?: boolean;
     onClick?: () => void;
 } & VariantProps<typeof sidebarItemVariants>) {
-    const button = (
-        <button
-            type="button"
-            aria-label={compact ? label : undefined}
-            aria-current={state === 'current' ? 'page' : undefined}
-            data-tool-id={toolId}
-            onClick={onClick}
-            className={cn(sidebarItemVariants({ state, tone, compact, indent }))}
-        >
+    const className = cn(sidebarItemVariants({ state, tone, card, compact, indent }));
+    const content = (
+        <>
             {icon && hue ? (
                 <ToolGlyph icon={icon} hue={hue} />
             ) : icon ? (
@@ -212,6 +212,25 @@ function SidebarItem({
                     )}
                 />
             ) : null}
+        </>
+    );
+    if (browseId) {
+        return (
+            <Link to="/browse/$groupId" params={{ groupId: browseId }} className={className}>
+                {content}
+            </Link>
+        );
+    }
+    const button = (
+        <button
+            type="button"
+            aria-label={compact ? label : undefined}
+            aria-current={state === 'current' ? 'page' : undefined}
+            data-tool-id={toolId}
+            onClick={onClick}
+            className={className}
+        >
+            {content}
         </button>
     );
     if (!compact) return button;

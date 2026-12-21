@@ -19,7 +19,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
 import { ART_HUES } from '@/lib/tool-art';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,9 @@ import {
     AI_COLLECTION,
     AI_ID,
     byName,
+    browseSections,
     GROUPS,
+    type CatalogGroup,
     TOOL_TOTAL,
     findTool,
     groupIcon,
@@ -111,7 +113,13 @@ export function AppSidebar({
 }: AppSidebarProps) {
     const rail = mode === 'rail';
     const navigate = useNavigate();
-    const onFavouritesPage = useParams({ strict: false }).groupId === 'favourites';
+    const { pathname } = useLocation();
+    const browseId = useParams({ strict: false }).groupId;
+    const onFavouritesPage =
+        browseId === 'favourites' ||
+        pathname === '/favorites' ||
+        pathname === '/favourite' ||
+        pathname === '/favourites';
     const [expanded, setExpanded] = useState<string[]>([]);
     const favourites = useFavourites()
         .ids.flatMap((id) => findTool(id) ?? [])
@@ -123,14 +131,21 @@ export function AppSidebar({
     const recent = useShellStore((state) => state.recentTools)
         .slice(0, recentShown)
         .flatMap((id) => findTool(id) ?? []);
-    const [showRecent, setShowRecent] = useState(true);
-    const [showAi, setShowAi] = useState(false);
-    const onAiPage = useParams({ strict: false }).groupId === AI_ID;
+    const showRecent = useShellStore((state) => state.recentOpen);
+    const setRecentOpen = useShellStore((state) => state.setRecentOpen);
+    const showAi = useShellStore((state) => state.aiOpen);
+    const setAiOpen = useShellStore((state) => state.setAiOpen);
+    const onAiPage = browseId === AI_ID || pathname === '/on-device-ai';
     const aiTools = AI_COLLECTION.sections.flatMap((section) =>
         section.tools.flatMap((tool) => findTool(tool.id) ?? []),
     );
     const activePage = page;
     const group = GROUPS.find((item) => item.id === groupId);
+    const sections = group ? browseSections(group, browseId) : [];
+    const count = (item: CatalogGroup) =>
+        item.id === 'social' && browseId === item.id
+            ? toolCount({ ...item, sections: browseSections(item, browseId) })
+            : toolCount(item);
     const showGroup = !rail && level === 'group' && group;
     return (
         <Sidebar label="Main" mode={mode}>
@@ -184,10 +199,10 @@ export function AppSidebar({
                             icon={groupIcon(group.id)}
                             hue={GROUP_HUES[group.id]}
                             label={group.label}
-                            count={toolCount(group)}
+                            count={count(group)}
                         />
                         <SidebarScroll label={`${group.label} tools`}>
-                            {group.sections.map((section) => {
+                            {sections.map((section) => {
                                 const key = `${group.id}:${section.pageType}`;
                                 const open = expanded.includes(key);
                                 const current = section.tools.find((tool) => tool.id === toolId);
@@ -203,18 +218,25 @@ export function AppSidebar({
                                         <SidebarLabel>
                                             {section.name} · {section.tools.length}
                                         </SidebarLabel>
-                                        {shown.map((tool) => (
-                                            <SidebarItem
-                                                key={tool.id}
-                                                toolId={tool.id}
-                                                {...toolLook(tool, group.id, section.name)}
-                                                ai={isAiTool(tool.id)}
-                                                label={tool.name}
-                                                indent
-                                                state={tool.id === toolId ? 'current' : 'default'}
-                                                onClick={() => onTool(tool.id, group.id)}
-                                            />
-                                        ))}
+                                        {shown.map((tool) => {
+                                            const hit = findTool(tool.id);
+                                            const toolGroupId = hit?.group.id ?? group.id;
+                                            const toolSection = hit?.section.name ?? section.name;
+                                            return (
+                                                <SidebarItem
+                                                    key={tool.id}
+                                                    toolId={tool.id}
+                                                    {...toolLook(tool, toolGroupId, toolSection)}
+                                                    ai={isAiTool(tool.id)}
+                                                    label={tool.name}
+                                                    indent
+                                                    state={
+                                                        tool.id === toolId ? 'current' : 'default'
+                                                    }
+                                                    onClick={() => onTool(tool.id, toolGroupId)}
+                                                />
+                                            );
+                                        })}
                                         {more > 0 || open ? (
                                             <SidebarItem
                                                 indent
@@ -263,7 +285,10 @@ export function AppSidebar({
                                 chevron
                                 open={showRecent}
                                 state={showRecent ? 'inside' : 'default'}
-                                onClick={() => setShowRecent(!showRecent)}
+                                onClick={() => {
+                                    setRecentOpen(!showRecent);
+                                    void navigate({ to: '/recent' });
+                                }}
                             />
                         ) : null}
                         {showRecent && !rail
@@ -283,7 +308,7 @@ export function AppSidebar({
                         <SidebarItem
                             icon={StarIcon}
                             hue={ART_HUES.orange}
-                            label="Favourites"
+                            label="Favorites"
                             count={favourites.length}
                             chevron
                             open={showFavourites}
@@ -296,11 +321,11 @@ export function AppSidebar({
                             onClick={() => {
                                 if (rail) {
                                     onKeepRail?.();
-                                    void navigate({
-                                        to: '/browse/$groupId',
-                                        params: { groupId: 'favourites' },
-                                    });
-                                } else onFavourites(!showFavourites);
+                                    void navigate({ to: '/favorites' });
+                                } else {
+                                    onFavourites(!showFavourites);
+                                    void navigate({ to: '/favorites' });
+                                }
                             }}
                         />
                         {showFavourites && !rail ? (
@@ -337,11 +362,11 @@ export function AppSidebar({
                             onClick={() => {
                                 if (rail) {
                                     onKeepRail?.();
-                                    void navigate({
-                                        to: '/browse/$groupId',
-                                        params: { groupId: AI_ID },
-                                    });
-                                } else setShowAi(!showAi);
+                                    void navigate({ to: '/on-device-ai' });
+                                } else {
+                                    setAiOpen(!showAi);
+                                    void navigate({ to: '/on-device-ai' });
+                                }
                             }}
                         />
                         {showAi && !rail
@@ -363,7 +388,7 @@ export function AppSidebar({
                                 icon={groupIcon(item.id)}
                                 hue={GROUP_HUES[item.id]}
                                 label={item.label}
-                                count={toolCount(item)}
+                                count={count(item)}
                                 chevron
                                 compact={rail}
                                 state={
@@ -378,7 +403,13 @@ export function AppSidebar({
                                             to: '/browse/$groupId',
                                             params: { groupId: item.id },
                                         });
-                                    } else onLevel('group', item.id);
+                                    } else {
+                                        onLevel('group', item.id);
+                                        void navigate({
+                                            to: '/browse/$groupId',
+                                            params: { groupId: item.id },
+                                        });
+                                    }
                                 }}
                             />
                         ))}

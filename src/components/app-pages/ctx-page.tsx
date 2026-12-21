@@ -347,7 +347,7 @@ function buildMenus(act: Actions): Record<string, Menu> {
                 },
                 'separator',
                 { icon: PinIcon, label: 'Pin to Your toolkit' },
-                { icon: StarIcon, label: 'Add to Favourites' },
+                { icon: StarIcon, label: 'Add to Favorites' },
                 'separator',
                 {
                     icon: Link01Icon,

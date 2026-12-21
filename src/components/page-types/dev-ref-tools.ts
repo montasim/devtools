@@ -1,3 +1,18 @@
+import mimeRows from '@/data/mime-types.json' with { type: 'json' };
+
+const MIME_ROWS = mimeRows as [string, string, string][];
+
+console.assert(
+    MIME_ROWS.length > 286 &&
+        MIME_ROWS.some(
+            ([extensions, type]) => extensions.includes('.webp') && type === 'image/webp',
+        ) &&
+        MIME_ROWS.some(
+            ([extensions, type]) => extensions.includes('.json') && type === 'application/json',
+        ),
+    'MIME reference includes the full extension and type index',
+);
+
 export type DevRefTool = {
     rows: [string, string, string][];
     total: number;
@@ -34,18 +49,8 @@ export const DEV_REF_TOOLS: Record<string, DevRefTool> = {
     },
     'mime-type-lookup': {
         noun: 'types',
-        total: 286,
-        rows: [
-            ['.json', 'application/json', 'JSON data'],
-            ['.pdf', 'application/pdf', 'PDF document'],
-            ['.png', 'image/png', 'PNG image'],
-            ['.svg', 'image/svg+xml', 'SVG vector image'],
-            ['.mp4', 'video/mp4', 'MPEG-4 video'],
-            ['.woff2', 'font/woff2', 'Web font, compressed'],
-            ['.csv', 'text/csv', 'Comma-separated values'],
-            ['.mp3', 'audio/mpeg', 'MP3 audio'],
-            ['.glb', 'model/gltf-binary', '3D model, binary glTF'],
-        ],
+        total: MIME_ROWS.length,
+        rows: MIME_ROWS,
         selected: 0,
         detail: {
             text: 'Plain JSON text. Browsers show it as text; APIs use it for most request and response bodies.',

@@ -1,3 +1,5 @@
+import QRCode from 'qrcode';
+
 const L = [
     '0001101',
     '0011001',
@@ -29,6 +31,7 @@ const PARITY = [
     'LGLGGL',
     'LGGLGL',
 ];
+const EAN8_LEFT = L;
 
 export function checkDigit(digits: string) {
     const sum = [...digits]
@@ -49,51 +52,35 @@ export function ean13(value: string) {
     return { digits, bits: `101${left}01010${right}101` };
 }
 
-const hash = (text: string) => {
-    let h = 2166136261;
-    for (const char of text) h = Math.imul(h ^ char.charCodeAt(0), 16777619);
-    return () => {
-        h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
-        return ((h ^= h >>> 16) >>> 0) / 4294967296;
-    };
-};
+export function ean8(value: string) {
+    const raw = value.replace(/\D/g, '');
+    const seven = raw.slice(0, 7).padEnd(7, '0');
+    const digits = seven + checkDigit(seven);
+    const left = [...digits.slice(0, 4)].map((d) => EAN8_LEFT[Number(d)]).join('');
+    const right = [...digits.slice(4)].map((d) => R[Number(d)]).join('');
+    return { digits, bits: `101${left}01010${right}101` };
+}
+
+export function upcA(value: string) {
+    const raw = value.replace(/\D/g, '');
+    const eleven = raw.length >= 12 ? raw.slice(-12, -1) : raw.slice(0, 11).padEnd(11, '0');
+    const code = ean13(`0${eleven}`);
+    return { digits: code.digits.slice(1), bits: code.bits };
+}
 
 export function pseudoBars(value: string) {
-    const next = hash(value);
-    const body = Array.from({ length: value.length * 11 }, () => (next() > 0.5 ? '1' : '0')).join(
-        '',
-    );
+    const body = Array.from({ length: value.length * 11 }, (_, index) =>
+        (value.charCodeAt(index % Math.max(1, value.length)) + index * 17) % 3 ? '1' : '0',
+    ).join('');
     return `11010010000${body}1100011101011`;
 }
 
 export function qrMatrix(value: string, size = 25) {
-    const next = hash(value);
-    const finder = (r: number, c: number) => {
-        for (const [top, left] of [
-            [0, 0],
-            [0, size - 7],
-            [size - 7, 0],
-        ]) {
-            const y = r - top,
-                x = c - left;
-            if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
-                if (y < 0 || y > 6 || x < 0 || x > 6) return false;
-                return (
-                    y === 0 ||
-                    y === 6 ||
-                    x === 0 ||
-                    x === 6 ||
-                    (y >= 2 && y <= 4 && x >= 2 && x <= 4)
-                );
-            }
-        }
-        return undefined;
-    };
-    return Array.from({ length: size }, (_, r) =>
-        Array.from(
-            { length: size },
-            (_, c) => finder(r, c) ?? (r === 6 || c === 6 ? (r + c) % 2 === 0 : next() > 0.5),
-        ),
+    const level = size <= 21 ? 'L' : size <= 25 ? 'M' : size <= 29 ? 'Q' : 'H';
+    const code = QRCode.create(value, { errorCorrectionLevel: level });
+    const modules = code.modules;
+    return Array.from({ length: modules.size }, (_, row) =>
+        Array.from({ length: modules.size }, (_, column) => Boolean(modules.get(row, column))),
     );
 }
 
@@ -106,10 +93,9 @@ console.assert(
     ean13('03600029145').digits === '0036000291452',
     'UPC-A 03600029145 gets check digit 2',
 );
-console.assert(
-    qrMatrix('x')[0][0] && !qrMatrix('x')[1][1] && qrMatrix('x')[3][3],
-    'QR finder square is drawn',
-);
+console.assert(ean8('9638507').digits === '96385074', 'EAN-8 check digit is 4');
+console.assert(upcA('03600029145').digits === '036000291452', 'UPC-A has 12 readable digits');
+console.assert(qrMatrix('x').length >= 21 && qrMatrix('x')[0]?.[0], 'QR modules are encoded');
 
 export type CodeToken = {
     text: string;

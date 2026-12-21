@@ -2,6 +2,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ArtStage } from '@/components/ui/tool-art';
+import { SidebarItem } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Command as CommandPrimitive } from 'cmdk';
@@ -704,6 +705,37 @@ function FilterChip({ on, onClick, children }: { on?: boolean } & Press & Childr
     );
 }
 
+function ControlBar({ children }: Children) {
+    return (
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+            {children}
+        </div>
+    );
+}
+
+function CategoryLinks({
+    items,
+}: {
+    items: {
+        label: string;
+        icon: IconSvgElement;
+        hue: string;
+        count: number;
+        onClick: () => void;
+    }[];
+}) {
+    return (
+        <section className="grid gap-3">
+            <h2 className="text-[15px] font-semibold tracking-[-.01em]">Other categories</h2>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+                {items.map((item) => (
+                    <SidebarItem key={item.label} card {...item} />
+                ))}
+            </div>
+        </section>
+    );
+}
+
 const toolListVariants = cva('grid content-start gap-7 px-5 pt-4 pb-6', {
     variants: {
         scroll: { false: 'overflow-hidden', true: 'min-h-0 flex-1 overflow-y-auto' },
@@ -717,17 +749,34 @@ function ToolList({ scroll, children }: VariantProps<typeof toolListVariants> & 
 
 function ToolSection({
     title,
+    detail,
+    columns = 'auto',
     fewOnPhone,
     children,
-}: { title?: string; fewOnPhone?: boolean } & Children) {
+}: {
+    title?: string;
+    detail?: string;
+    columns?: 'auto' | 'three' | 'two';
+    fewOnPhone?: boolean;
+} & Children) {
+    const grid =
+        columns === 'three'
+            ? 'grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1'
+            : columns === 'two'
+              ? 'grid-cols-2 max-sm:grid-cols-1'
+              : 'grid-cols-[repeat(auto-fill,minmax(232px,1fr))]';
     return (
         <section className="grid gap-3">
             {title ? (
-                <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
+                <div className="grid gap-1">
+                    <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
+                    {detail ? <p className="m-0 text-sm text-muted-foreground">{detail}</p> : null}
+                </div>
             ) : null}
             <div
                 className={cn(
-                    'grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-3.5',
+                    'grid gap-3.5',
+                    grid,
                     fewOnPhone && 'max-sm:[&>*:nth-child(n+5)]:hidden',
                 )}
             >
@@ -798,10 +847,12 @@ export {
     ArtRow,
     AskCard,
     Bento,
+    CategoryLinks,
     GroupCard,
     GroupCardLoading,
     ChipBar,
     CommandBar,
+    ControlBar,
     DropHint,
     DockHint,
     DockItem,

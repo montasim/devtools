@@ -28,7 +28,6 @@ import {
     NotFoundColumn,
     NotFoundTitle,
     PlainPageBody,
-    SearchEcho,
     SuggestionList,
     SuggestionRow,
     UpdateNotice,
@@ -135,7 +134,6 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
     const navigate = useNavigate();
     const address = path ?? SAMPLE_PATH;
     const suggested = path ? suggestionsFor(path) : { label: 'Did you mean', rows: SUGGESTIONS };
-    const query = addressWords(address).join(' ');
     const openTool = (toolId: string) =>
         void navigate({ to: '/tools/$toolId', params: { toolId } });
     const first = suggested.rows[0]?.id;
@@ -151,7 +149,7 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
     const bare = state === 'app' || state === 'chunk';
     return (
         <AppShell toolName="Not found" page="" bare={bare}>
-            {(size, openSearch) => {
+            {(size) => {
                 const phone = size === 'phone';
                 if (state === 'chunk') {
                     return (
@@ -291,10 +289,6 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                                     />
                                 ))}
                             </SuggestionList>
-                            <SearchEcho
-                                query={query || 'Search tools'}
-                                onClick={() => openSearch(query)}
-                            />
                             <Row gap={2}>
                                 <Button onClick={() => window.history.back()}>
                                     <HugeiconsIcon icon={ArrowLeft02Icon} />

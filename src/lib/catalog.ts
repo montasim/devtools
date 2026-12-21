@@ -37,17 +37,17 @@ const ENTRIES: CatalogEntry[] = catalog.groups;
 
 export const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
-export const GROUPS: CatalogGroup[] = ENTRIES.filter((group) => !group.collection)
-    .map((group) => ({
-        ...group,
-        sections: group.sections
-            .map((section) => ({
-                ...section,
-                tools: [...section.tools].sort((a, b) => byName(a.name, b.name)),
-            }))
-            .sort((a, b) => byName(a.name, b.name)),
-    }))
-    .sort((a, b) => byName(a.label, b.label));
+export const CATALOG_GROUPS = ENTRIES.filter((group) => !group.collection);
+
+export const GROUPS: CatalogGroup[] = CATALOG_GROUPS.map((group) => ({
+    ...group,
+    sections: group.sections
+        .map((section) => ({
+            ...section,
+            tools: [...section.tools].sort((a, b) => byName(a.name, b.name)),
+        }))
+        .sort((a, b) => byName(a.name, b.name)),
+})).sort((a, b) => byName(a.label, b.label));
 
 console.assert(
     GROUPS.every(
@@ -144,6 +144,35 @@ export function relatedTools(groupId: string): ToolHit[] {
     return (ENTRIES.find((group) => group.id === groupId)?.related ?? [])
         .map((id) => findTool(id))
         .filter((hit) => hit !== undefined);
+}
+
+const UTILITY_IDS = new Set([
+    ...(GROUPS.find((group) => group.id === 'utilities')?.sections ?? []).flatMap((section) =>
+        section.tools.map((tool) => tool.id),
+    ),
+    ...(ENTRIES.find((group) => group.id === 'utilities')?.related ?? []),
+]);
+
+export const isUtilityTool = (id: string) => UTILITY_IDS.has(id);
+
+export function browseSections(group: CatalogGroup, browseId?: string): CatalogSection[] {
+    const social = group.id === 'social' && browseId === 'social';
+    const related =
+        group.id === 'files' || group.id === 'utilities' || social ? relatedTools(group.id) : [];
+    return related.length
+        ? [
+              ...group.sections,
+              {
+                  pageType: `${group.id}-related`,
+                  name: social
+                      ? 'Other social tools'
+                      : group.id === 'utilities'
+                        ? 'Other utility tools'
+                        : 'Other file tools',
+                  tools: related.map((hit) => hit.tool),
+              },
+          ]
+        : group.sections;
 }
 
 export function findToolByName(name: string): ToolHit | undefined {

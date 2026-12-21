@@ -25,7 +25,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { useState, type ReactNode, type Ref } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -80,11 +79,14 @@ function WorkspaceMain({ children }: Children) {
     );
 }
 
-function TaskBar({ children }: Children) {
+function TaskBar({ children, external = false }: { external?: boolean } & Children) {
     return (
         <header
             data-slot="task-bar"
-            className="flex h-12 flex-none items-center gap-2 border-b border-border px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2"
+            className={cn(
+                'sticky top-0 z-30 flex h-12 flex-none items-center gap-2 border-b border-border bg-card px-5 whitespace-nowrap [&_[data-slot=toggle-group]]:h-8 [&_[data-variant]]:h-8 [&_[data-variant]]:min-w-8 [&_[data-variant][data-size=default]]:px-[9px] [&_[data-variant][data-size=icon-sm]]:w-[37px] [&_[data-variant][data-size=icon]]:w-8 [&>:not([data-slot=file-chip],[data-slot=task-title])]:shrink-0 [&>[data-variant=ghost][data-size=icon-sm]:first-child]:-ml-2.5 [&>[data-variant=ghost][data-size=sm]:first-child]:-ml-2',
+                external && 'z-30',
+            )}
         >
             {children}
         </header>
@@ -634,28 +636,21 @@ function Inspector({
 
 function InspectorSection({
     title,
-    defaultOpen = true,
     children,
 }: { title: string; defaultOpen?: boolean } & Children) {
     return (
-        <Collapsible defaultOpen={defaultOpen} className="group/section border-b border-border">
-            <CollapsibleTrigger className="flex h-[38px] w-full cursor-pointer items-center justify-between px-5 text-sm font-bold outline-none focus-visible:bg-secondary">
-                {title}
-                <HugeiconsIcon
-                    icon={ArrowUp01Icon}
-                    className="size-3.5 text-muted-foreground transition-transform group-data-[state=closed]/section:rotate-180"
-                />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="grid gap-2 px-5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+        <section className="group/section">
+            <h3 className="flex h-[38px] w-full items-center px-5 text-sm font-bold">{title}</h3>
+            <div className="grid gap-2 px-5 pb-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
                 {children}
-            </CollapsibleContent>
-        </Collapsible>
+            </div>
+        </section>
     );
 }
 
 function InspectorSettings({ children }: Children) {
     return (
-        <div className="grid gap-2 border-b border-border px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
+        <div className="grid gap-2 px-5 py-3 text-sm [&_[data-slot=button]:not([data-size=sm])]:text-[length:inherit]">
             {children}
         </div>
     );

@@ -29,7 +29,6 @@ import {
     PaintBoardIcon,
     ResizeFieldRectangleIcon,
     Search01Icon,
-    Settings02Icon,
     SmileIcon,
     SplitIcon,
     SquareLock02Icon,
@@ -53,7 +52,6 @@ import {
     AboutCards,
     AboutChip,
     AboutColumn,
-    AboutFacts,
     AboutLead,
     AboutMore,
     AboutSetting,
@@ -61,7 +59,7 @@ import {
     AboutSwatch,
 } from '@/components/ui/about-section';
 import { FAQ_SCENES, FaqScene } from '@/components/ui/art-faq';
-import { STEP_SCENES, StepArt } from '@/components/ui/art-post-steps';
+import { isStepScene, StepArt } from '@/components/ui/art-post-steps';
 import aboutTexts from '@/data/tool-about.json' with { type: 'json' };
 import { HomeSection, HomeSectionTitle, ToolCard, ToolSection } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
@@ -123,7 +121,7 @@ const iconOf = (name: string) => ICONS[name] ?? HelpCircleIcon;
 console.assert(
     Object.values(aboutTexts).every(
         (about) =>
-            about.stages.every((row) => STEP_SCENES.includes(row[2])) &&
+            about.stages.every((row) => isStepScene(row[2])) &&
             about.faq.every((row) => FAQ_SCENES.includes(row[3]) && row[2] in ICONS) &&
             about.facts.every((row) => row[2] in ICONS) &&
             new Set(about.faq.map((row) => row[3])).size === about.faq.length,
@@ -151,7 +149,6 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
     if (!about) return null;
     const hue = artFor(hit.tool.id)?.hue ?? ART_HUES.slate;
     const settings = aboutSettingsFor(hit.tool.id);
-    const settingCount = settings.reduce((sum, group) => sum + group.settings.length, 0);
     const preset = SOCIAL_DESIGN_TOOLS[hit.tool.id]?.preset;
     const dims = preset ? presetNamed(preset) : undefined;
     const related = hit.section.tools
@@ -198,23 +195,11 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                         </AboutCard>
                     ))}
                 </AboutCards>
-                <AboutFacts
-                    facts={about.facts.map(([term, detail, icon]) => ({
-                        term,
-                        detail,
-                        icon: iconOf(icon),
-                    }))}
-                />
                 {settings.length ? (
-                    <AboutMore
-                        icon={Settings02Icon}
-                        title="Every setting"
-                        detail={`${settingCount} ${settingCount === 1 ? 'setting' : 'settings'} by ${settingCount === 1 ? 'its name' : 'their names'} on the page. A highlighted choice is where it starts.`}
-                    >
+                    <AboutMore title="Every setting">
                         {settings.map((group) => (
                             <AboutSettingGroup
                                 key={group.name}
-                                icon={iconOf(group.icon)}
                                 title={group.name}
                                 count={group.settings.length}
                             >

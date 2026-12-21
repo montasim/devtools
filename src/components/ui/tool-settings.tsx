@@ -304,7 +304,10 @@ function SettingControl({ field, place }: { field: SettingField; place: Place })
                 {...group}
                 data-setting={field.key}
                 data-kind={field.k}
-                className="flex min-h-7 items-center justify-between gap-2 [&_[data-slot=input]:not(.w-11)]:w-36! [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!"
+                className={cn(
+                    'flex min-h-7 items-center justify-between gap-2 [&_[data-slot=select-trigger]]:w-36! [&_[data-slot=select-trigger]]:min-w-0!',
+                    field.k === 'password' ? '' : '[&_[data-slot=input]:not(.w-11)]:w-36!',
+                )}
             >
                 <span className="text-xs text-muted-foreground">{field.l}</span>
                 <Control key={String(hydrated)} field={field} place={place} />
@@ -348,36 +351,24 @@ function CanvasHint({ children }: { children: ReactNode }) {
     return <SettingsNote icon={Cursor01Icon}>On the canvas: {children}</SettingsNote>;
 }
 
-function ToolForm({
-    phone,
-    width,
+function ToolFormFields({
     needed,
     optional,
     empty,
-    result,
+    panel = false,
+    limit = 12,
 }: {
-    phone: boolean;
-    width: number;
     needed: SettingField[];
     optional: SettingField[];
     empty: boolean;
-    result: ReactNode;
+    panel?: boolean;
+    limit?: number;
 }) {
     const ctx = useToolValues();
     const filled = (key: string) => valueText(ctx?.values[key]).trim() !== '';
-    const limit = phone ? 6 : 12;
-    const form = (
-        <div
-            data-form
-            className={
-                phone
-                    ? 'grid flex-none content-start gap-3 bg-card p-5'
-                    : width === 300
-                      ? 'grid w-[300px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card p-5'
-                      : 'grid w-[360px] flex-none content-start gap-3 overflow-y-auto border-r border-border bg-card p-5'
-            }
-        >
-            {needed.length ? (
+    return (
+        <>
+            {!panel && needed.length ? (
                 <span className="flex items-center gap-2">
                     <b className="text-[13px] font-semibold">Needed</b>
                     <span className="text-xs text-muted-foreground">
@@ -386,9 +377,9 @@ function ToolForm({
                 </span>
             ) : null}
             {needed.map((field) => (
-                <SettingControl key={field.key} field={field} place="form" />
+                <SettingControl key={field.key} field={field} place={panel ? 'panel' : 'form'} />
             ))}
-            {optional.length ? (
+            {!panel && optional.length ? (
                 <span
                     className={
                         needed.length
@@ -407,18 +398,68 @@ function ToolForm({
                 </span>
             ) : null}
             {optional.slice(0, limit).map((field) => (
-                <SettingControl key={field.key} field={field} place="form" />
+                <SettingControl key={field.key} field={field} place={panel ? 'panel' : 'form'} />
             ))}
-            {optional.length > limit ? (
+            {!panel && optional.length > limit ? (
                 <span className="text-muted-foreground">
                     {optional.length - limit} more in the same list
                 </span>
             ) : null}
-            {empty ? (
+            {!panel && empty ? (
                 <span className="text-muted-foreground">
                     Paste or type the input; this tool has no settings.
                 </span>
             ) : null}
+        </>
+    );
+}
+
+function ToolFormSettings({
+    needed,
+    optional,
+    empty,
+}: {
+    needed: SettingField[];
+    optional: SettingField[];
+    empty: boolean;
+}) {
+    return <ToolFormFields needed={needed} optional={optional} empty={empty} panel />;
+}
+
+function ToolForm({
+    phone,
+    width,
+    needed,
+    optional,
+    empty,
+    result,
+    settingsRight = false,
+}: {
+    phone: boolean;
+    width: number;
+    needed: SettingField[];
+    optional: SettingField[];
+    empty: boolean;
+    result: ReactNode;
+    settingsRight?: boolean;
+}) {
+    const form = (
+        <div
+            data-form
+            className={
+                phone
+                    ? 'grid flex-none content-start gap-3 bg-card p-5'
+                    : width === 300
+                      ? `grid w-[300px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-l' : 'border-r'} border-border`
+                      : `grid w-[360px] flex-none content-start gap-3 overflow-y-auto bg-card p-5 ${settingsRight ? 'border-l' : 'border-r'} border-border`
+            }
+        >
+            <ToolFormFields
+                needed={needed}
+                optional={optional}
+                empty={empty}
+                limit={phone ? 6 : 12}
+            />
         </div>
     );
     return phone ? (
@@ -426,6 +467,8 @@ function ToolForm({
             {result}
             {form}
         </div>
+    ) : settingsRight ? (
+        <div className="flex min-h-0 flex-1">{result}</div>
     ) : (
         <div className="flex min-h-0 flex-1">
             {form}
@@ -641,4 +684,5 @@ export {
     SettingsCode,
     SettingsNote,
     ToolForm,
+    ToolFormSettings,
 };

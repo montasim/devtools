@@ -207,13 +207,13 @@ export function AppContextMenu({
     };
     const favourite = (id: string): ContextMenuEntry => ({
         icon: StarIcon,
-        label: favourites.has(id) ? 'Remove from Favourites' : 'Add to Favourites',
+        label: favourites.has(id) ? 'Remove from Favorites' : 'Add to Favorites',
         onSelect: () => favourites.toggle(id),
     });
     const favouriteTools = favourites.ids.flatMap((id) => findTool(id) ?? []);
     const openFavourite: ContextMenuEntry = {
         icon: StarIcon,
-        label: 'Favourites',
+        label: 'Favorites',
         submenu: true,
         items:
             favouriteTools.length === 0

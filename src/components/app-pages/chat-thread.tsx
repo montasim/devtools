@@ -16,7 +16,7 @@ import {
     type ChatAttachment,
 } from '@/components/ui/chat';
 import { ChatToolResult } from '@/components/app-pages/chat-tool-result';
-import { findTool, rankTools, toolDescription } from '@/lib/catalog';
+import { findTool, isUtilityTool, rankTools, toolDescription } from '@/lib/catalog';
 import { chatFiles, toolsForFiles } from '@/lib/chat-files';
 import { messageRequest, tookTime, type ChatRequest } from '@/lib/chat-request';
 import { fillTool } from '@/lib/fill-tool';
@@ -152,6 +152,7 @@ export function decidedTool(message: StoredMessage) {
     const id = message.chosen ?? message.hits[0];
     const request = requestOf(message.text, message.chosen, id);
     const definition = id ? toolDefinition(id) : undefined;
+    const utilityWorkspace = Boolean(id && isUtilityTool(id) && settingsFor(id, ''));
     const input = definition?.input;
     const runs = Boolean(
         id &&
@@ -166,7 +167,7 @@ export function decidedTool(message: StoredMessage) {
     );
     const settings = [...words, ...meant];
     return {
-        id: message.chosen || runs ? id : undefined,
+        id: message.chosen || runs || utilityWorkspace ? id : undefined,
         request,
         runs,
         settings,

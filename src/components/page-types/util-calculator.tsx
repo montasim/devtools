@@ -18,7 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { FormResult } from '@/components/ui/tool-settings';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { BarSpacer, InspectorField } from '@/components/ui/workspace';
+import { BarSpacer, InspectorField, InspectorSettings } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { EXAMPLE_TOOLS, settingsFor } from '@/lib/tool-settings';
 import type { HistorySeed } from '@/lib/tool-history';
@@ -98,10 +98,10 @@ function summary(loan: Loan) {
 function blankState(blank: Loan, setBlank: SetLoan) {
     return (
         <PaneRow>
+            {result(blank, false)}
             <Pane width="form">
                 <FormPanel>{fieldList(blank, setBlank)}</FormPanel>
             </Pane>
-            {result(blank, false)}
         </PaneRow>
     );
 }
@@ -128,9 +128,9 @@ const OWN_STATES: ToolStates = {
     },
 };
 
-function form(loan: Loan, setLoan: SetLoan) {
+function controls(loan: Loan, setLoan: SetLoan) {
     return (
-        <FormPanel>
+        <>
             {fieldList(loan, setLoan)}
             <InspectorField label="Payments">
                 <ToggleGroup
@@ -143,8 +143,12 @@ function form(loan: Loan, setLoan: SetLoan) {
                     <ToggleGroupItem value="weekly">Weekly</ToggleGroupItem>
                 </ToggleGroup>
             </InspectorField>
-        </FormPanel>
+        </>
     );
+}
+
+function form(loan: Loan, setLoan: SetLoan) {
+    return <FormPanel>{controls(loan, setLoan)}</FormPanel>;
 }
 
 function result(loan: Loan, withTable: boolean) {
@@ -207,6 +211,13 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            settingsRight
+            inspector={(size) =>
+                size === 'phone' ? undefined : (
+                    <InspectorSettings>{controls(loan, setLoan)}</InspectorSettings>
+                )
+            }
+            keepInspector
             formless={
                 identity?.id === 'scientific-calculator' || identity?.id === 'chmod-calculator'
             }
@@ -256,10 +267,7 @@ export function UtilCalculatorPage({ title = 'Loan calculator', tasks, state }: 
                         {form(loan, setLoan)}
                     </StackedPanels>
                 ) : (
-                    <PaneRow>
-                        <Pane width="form">{form(loan, setLoan)}</Pane>
-                        {result(loan, size === 'desktop')}
-                    </PaneRow>
+                    <PaneRow>{result(loan, size === 'desktop')}</PaneRow>
                 )
             }
             status={

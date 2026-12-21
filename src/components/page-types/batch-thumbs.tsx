@@ -2,37 +2,45 @@ import { CodeBlock } from '@/components/ui/code';
 import { Notice } from '@/components/ui/state';
 import { Thumb, ThumbGrid } from '@/components/ui/workspace';
 import { useBatchPlan } from '@/hooks/use-batch-plan';
+import type { BatchPlan } from '@/lib/batch-look';
 
 export function BatchThumbs({
     columns,
     selected,
     onSelect,
     list,
+    plan,
 }: {
     list?: boolean;
     columns: number;
     selected: number[];
     onSelect: (index: number) => void;
+    plan?: BatchPlan;
 }) {
-    const plan = useBatchPlan();
-    if (plan.note)
+    const livePlan = useBatchPlan();
+    const shownPlan = plan ?? livePlan;
+    if (shownPlan.note)
         return (
-            <Notice tone="warning" title={plan.note} detail="Clear the filter to see every file" />
+            <Notice
+                tone="warning"
+                title={shownPlan.note}
+                detail="Clear the filter to see every file"
+            />
         );
     return (
         <>
-            {plan.count ? (
+            {shownPlan.count ? (
                 <ThumbGrid
-                    columns={plan.columns ?? columns}
-                    spacing={plan.gap}
-                    background={plan.background}
+                    columns={shownPlan.columns ?? columns}
+                    spacing={shownPlan.gap}
+                    background={shownPlan.background}
                 >
-                    {plan.captions.slice(0, plan.count).map((caption, index) => (
+                    {shownPlan.captions.slice(0, shownPlan.count).map((caption, index) => (
                         <Thumb
                             key={index}
-                            index={plan.same ? 0 : index}
+                            index={shownPlan.same ? 0 : index}
                             caption={caption}
-                            look={plan.thumb}
+                            look={shownPlan.thumb}
                             row={list}
                             selected={selected.includes(index)}
                             onSelect={() => onSelect(index)}
@@ -40,7 +48,7 @@ export function BatchThumbs({
                     ))}
                 </ThumbGrid>
             ) : null}
-            {plan.code ? <CodeBlock lines={plan.code} wrap boxed /> : null}
+            {shownPlan.code ? <CodeBlock lines={shownPlan.code} wrap boxed /> : null}
         </>
     );
 }

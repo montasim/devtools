@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/typography';
 import { InspectorSection, KeyValue } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import { useRefRows, useRefRun } from '@/hooks/use-ref-rows';
+import { useToolValuesStore } from '@/stores/tool-values';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { csvFromRows, docx } from '@/lib/file-formats';
 import { fileNameFor } from '@/lib/shown-result';
@@ -66,16 +67,36 @@ const REF_COLUMNS = ['Value', 'Name', 'Detail'];
 export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const tool = identity ? DEV_REF_TOOLS[identity.id] : undefined;
+    const noun = tool?.noun ?? 'codes';
     const [group, setGroup] = useState('4xx');
-    const codes = CODES.filter(([code]) => group === 'All' || code[0] === group[0]);
+    const mime = identity?.id === 'mime-type-lookup';
+    const configuredCategory = useToolValuesStore(
+        (store) => store.tools['mime-type-lookup']?.category,
+    );
+    const searchLabel = mime
+        ? 'Search MIME types and extensions'
+        : tool
+          ? `Search ${noun} and meanings`
+          : 'Search codes and meanings';
+    const category = mime
+        ? ['application', 'audio', 'font', 'image', 'model', 'text', 'video'].includes(
+              String(configuredCategory),
+          )
+            ? String(configuredCategory)
+            : 'all'
+        : group;
+    const codes = CODES.filter(
+        ([code]) => (mime ? category === 'all' : category === 'All') || code[0] === category[0],
+    );
     const [search, setSearch] = useState('');
-    const rows = rowsMatching(tool?.rows ?? codes, search);
+    const rows = rowsMatching(tool?.rows ?? codes, search).filter(([, type]) =>
+        mime && category !== 'all' ? type.startsWith(`${category}/`) : true,
+    );
     const first =
         (tool?.rows[tool.selected] ?? CODES.find(([code]) => code === '401'))?.join('|') ?? '';
     const [picked, setPicked] = useState(first);
     const row = rows.find((entry) => entry.join('|') === picked) ?? rows[0];
     const own = row?.join('|') === first;
-    const noun = tool?.noun ?? 'codes';
     const live = useRefRun();
     const shown = useRefRows(rows).rows;
     const file = (extension: string) => fileNameFor(title, extension);
@@ -150,27 +171,36 @@ export function DevReferencePage({ title = 'HTTP status codes', tasks, state }: 
                     <Input
                         icon={Search01Icon}
                         width="wide"
-                        placeholder="Search codes and meanings"
-                        aria-label="Search codes and meanings"
+                        placeholder={searchLabel}
+                        aria-label={searchLabel}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
-                    <ToggleGroup
-                        type="single"
-                        value={group}
-                        onValueChange={(next) => (next ? setGroup(next) : undefined)}
-                        aria-label="Class"
-                    >
-                        {['All', '1xx', '2xx', '3xx', '4xx', '5xx'].map((choice) => (
-                            <ToggleGroupItem key={choice} value={choice}>
-                                {choice}
-                            </ToggleGroupItem>
-                        ))}
-                    </ToggleGroup>
+                    {mime ? null : (
+                        <ToggleGroup
+                            type="single"
+                            value={group}
+                            onValueChange={(next) => (next ? setGroup(next) : undefined)}
+                            aria-label="Class"
+                        >
+                            {['All', '1xx', '2xx', '3xx', '4xx', '5xx'].map((choice) => (
+                                <ToggleGroupItem key={choice} value={choice}>
+                                    {choice}
+                                </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
+                    )}
                 </>
             }
             main={<DevRefList rows={rows} picked={picked} onPick={setPicked} noun={noun} />}
-            status={<DevRefStatus rows={rows} total={tool?.total ?? 63} noun={noun} />}
+            status={
+                <DevRefStatus
+                    rows={rows}
+                    total={tool?.total ?? 63}
+                    noun={noun}
+                    filterOverride={mime && category !== 'all' ? category : undefined}
+                />
+            }
             inspectorLabel="Details"
             inspector={
                 tool ? (

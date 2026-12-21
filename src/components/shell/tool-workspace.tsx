@@ -1,6 +1,7 @@
 import { useStillPreview } from '@/hooks/use-still-preview';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useSearch } from '@tanstack/react-router';
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 import { ToolGuideDialog } from '@/components/shell/tool-guide-dialog';
@@ -35,6 +36,7 @@ import {
     SettingControl,
     SettingsNote,
     ToolForm,
+    ToolFormSettings,
 } from '@/components/ui/tool-settings';
 import { DropZone, Notice, NoticeLayout } from '@/components/ui/state';
 import { ModelConsentDialog, type ModelDownload } from '@/components/ui/model-consent-dialog';
@@ -60,6 +62,7 @@ import {
     WorkspaceMain,
     WorkspaceStack,
 } from '@/components/ui/workspace';
+import { useToolPageScrollHost } from '@/components/ui/about-section';
 import {
     CropIcon,
     DropletIcon,
@@ -124,7 +127,7 @@ type ToolWorkspaceProps = Omit<
     sheetTitle?: string;
     main: ReactNode | ((size: WorkspaceSize) => ReactNode);
     status?: ReactNode;
-    inspector?: ReactNode;
+    inspector?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     inspectorLabel?: string;
     keepInspector?: boolean;
     hints?: Record<string, string>;
@@ -133,6 +136,8 @@ type ToolWorkspaceProps = Omit<
     fields?: SettingField[];
     formResult?: ReactNode | ((size: WorkspaceSize) => ReactNode);
     formless?: boolean;
+    settingsRight?: boolean;
+    optionsRight?: boolean;
     guide?: { steps: string[]; tip?: string };
     keepSettings?: boolean;
     run?: ToolRun;
@@ -143,7 +148,9 @@ type ToolWorkspaceProps = Omit<
 };
 
 const NO_VALUES: Record<string, ToolValue> = {};
+const NO_FILES: File[] = [];
 const RECENT_SETTLE_MS = 1500;
+const PANEL_TOOL_IDS = new Set(['mime-type-lookup']);
 
 const RAIL_ICONS = [
     CropIcon,
@@ -235,6 +242,8 @@ export function ToolWorkspace({
     fields: pageFields,
     formResult,
     formless,
+    settingsRight = false,
+    optionsRight = false,
     guide,
     keepSettings,
     run,
@@ -244,6 +253,7 @@ export function ToolWorkspace({
     ...taskBar
 }: ToolWorkspaceProps) {
     const [ref, size, measured] = useWorkspaceSize<HTMLDivElement>();
+    const taskBarHost = useToolPageScrollHost();
     const [inspectorOpen, setInspectorOpen] = useState(false);
     const hydrated = useHydrated();
     const [panelMoved, setPanelMoved] = useState(false);
@@ -317,13 +327,18 @@ export function ToolWorkspace({
     const phone = size === 'phone';
     const chat = useChatLink();
     const identity = useToolIdentity();
+    const resolvedInspector = typeof inspector === 'function' ? inspector(size) : inspector;
     const [subTool, setSubTool] = useState(0);
     const toolKey = identity?.id ?? taskBar.title;
+    const chosenFiles = useChosenFiles((store) => store.files[toolKey] ?? NO_FILES);
     const panelHidden = useShellStore((store) => store.hiddenPanels.includes(toolKey));
     const hidePanel = useShellStore((store) => store.togglePanel);
     const saved = useToolValuesStore((state) => state.tools[toolKey] ?? NO_VALUES);
     const remember = useToolValuesStore((state) => state.set);
-    const values = useMemo(() => ({ ...saved, ...secrets }), [saved, secrets]);
+    const values = useMemo(
+        () => ({ ...saved, ...secrets, __filesAdded: Boolean(picked || chosenFiles.length) }),
+        [saved, secrets, picked, chosenFiles],
+    );
     const own = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const api = identity && state !== 'readonly' ? apiFor(identity.id) : undefined;
     const form = Boolean(own && identity && FORM_PAGE_TYPES.has(identity.pageType));
@@ -334,7 +349,8 @@ export function ToolWorkspace({
               Boolean(inspector),
               subTool,
               values,
-              PANEL_PAGE_TYPES.has(identity?.pageType ?? ''),
+              PANEL_PAGE_TYPES.has(identity?.pageType ?? '') ||
+                  PANEL_TOOL_IDS.has(identity?.id ?? ''),
           )
         : undefined;
     const noSettings = Boolean(
@@ -353,7 +369,7 @@ export function ToolWorkspace({
                     <SettingControl
                         key={field.key}
                         field={field}
-                        place={phone ? 'form' : 'strip'}
+                        place={optionsRight && !phone ? 'panel' : phone ? 'form' : 'strip'}
                     />
                 ))}
                 {laid.canvas.length ? (
@@ -373,21 +389,21 @@ export function ToolWorkspace({
                                         ? { ...field, i: field.i ?? '100%' }
                                         : field
                                 }
-                                place={phone ? 'form' : 'strip'}
+                                place={optionsRight && !phone ? 'panel' : phone ? 'form' : 'strip'}
                             />
                         ))}
                     </>
                 ) : null}
             </>
-        ) : laid ? undefined : (
+        ) : (
             options
         );
     const otherTools = laid?.tools && laid.tools.length > 1 ? laid.tools : undefined;
     const chosenInspector = !laid ? (
-        inspector
+        resolvedInspector
     ) : form ? undefined : laid.rest.length ? (
         <>
-            {keepInspector ? inspector : null}
+            {keepInspector ? resolvedInspector : null}
             <InspectorSettings>
                 {laid.rest.map((field) => (
                     <SettingControl key={field.key} field={field} place="panel" />
@@ -405,7 +421,7 @@ export function ToolWorkspace({
         </>
     ) : otherTools ? (
         <>
-            {keepInspector ? inspector : null}
+            {keepInspector ? resolvedInspector : null}
             <InspectorSection title="Tools in this editor">
                 {otherTools.map((tool) => (
                     <KeyValue key={tool.name} label={tool.name}>
@@ -415,7 +431,7 @@ export function ToolWorkspace({
             </InspectorSection>
         </>
     ) : (
-        inspector
+        resolvedInspector
     );
     const chosenRail = laid?.tools
         ? laid.tools.slice(0, 12).map((tool, index) => ({
@@ -447,6 +463,7 @@ export function ToolWorkspace({
                             (field) => !isNeeded(field, identity.pageType),
                         )}
                         empty={(laid?.list.length ?? 0) === 0}
+                        settingsRight={settingsRight}
                         result={
                             identity.pageType === 'biz-doc' ? (
                                 <PaperResult
@@ -548,6 +565,30 @@ export function ToolWorkspace({
     );
     const shownRail = empty || readOnly ? undefined : chosenRail;
     const shownInspector = empty ? undefined : chosenInspector;
+    const formInspector =
+        !empty && !phone && settingsRight && form ? (
+            <InspectorSettings>
+                <ToolFormSettings
+                    needed={(laid?.list ?? []).filter((field) =>
+                        isNeeded(field, identity?.pageType ?? ''),
+                    )}
+                    optional={(laid?.list ?? []).filter(
+                        (field) => !isNeeded(field, identity?.pageType ?? ''),
+                    )}
+                    empty={(laid?.list.length ?? 0) === 0}
+                />
+            </InspectorSettings>
+        ) : undefined;
+    const inspectorContent = formInspector ?? shownInspector;
+    const panelInspector =
+        !phone && optionsRight && shownOptions ? (
+            <>
+                <InspectorSettings>{shownOptions}</InspectorSettings>
+                {inspectorContent}
+            </>
+        ) : (
+            inspectorContent
+        );
     const shownStatus =
         empty || !status ? undefined : live ? (
             <>
@@ -575,11 +616,11 @@ export function ToolWorkspace({
         else setInspectorOpen(!inspectorOpen);
     };
     useAppShortcut('Show or hide the side panel', togglePanel, {
-        enabled: Boolean(chosenInspector) && size !== 'phone',
+        enabled: Boolean(panelInspector) && size !== 'phone',
     });
     const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ');
     const showInspector =
-        shownInspector && (size === 'desktop' || (size === 'tablet' && inspectorOpen));
+        panelInspector && (size === 'desktop' || (size === 'tablet' && inspectorOpen));
     const fields = [
         ...(own ? [...own.f, ...(own.tl ?? []).flatMap((tool) => tool.f)] : []),
         ...(pageFields ?? []),
@@ -710,6 +751,40 @@ export function ToolWorkspace({
               : undefined,
         tell,
     });
+    const taskBarNode = (
+        <ToolTaskBar
+            size={size}
+            inspectorOpen={panelOpen}
+            sideShown={Boolean(showInspector && panelOpen)}
+            onToggleInspector={panelInspector && size === 'tablet' ? togglePanel : undefined}
+            onApi={api ? () => setApiOpen(!apiOpen) : undefined}
+            apiOpen={apiOpen}
+            onShare={() => setPanel('share')}
+            onSave={save}
+            onSaveTo={(place) => {
+                const cloud = CLOUDS[place];
+                window.open(cloud.url, '_blank', 'noopener');
+                void downloadShownResult(
+                    file?.name ?? taskBar.title,
+                    shownAction.items[0]?.label ?? shownAction.label,
+                ).then((done) =>
+                    tell(
+                        done ? `Downloaded for ${cloud.name}` : 'Nothing to download yet',
+                        done
+                            ? `Upload the file in the ${cloud.name} tab that opened`
+                            : 'Add something to work on first',
+                    ),
+                );
+            }}
+            {...taskBar}
+            mainAction={shownAction}
+            file={closable}
+            ready={!busy}
+            readOnly={readOnly}
+            history={historySeeds && !readOnly ? history : undefined}
+            external={Boolean(taskBarHost)}
+        />
+    );
     return (
         <ToolValuesContext.Provider
             value={{
@@ -727,41 +802,7 @@ export function ToolWorkspace({
         >
             <ZoomContext.Provider value={{ zoom, setZoom, fit: fitPercent }}>
                 <WorkspaceFrame ref={ref} measured={measured} restoring={!hydrated}>
-                    <ToolTaskBar
-                        size={size}
-                        inspectorOpen={panelOpen}
-                        sideShown={Boolean(showInspector && panelOpen)}
-                        onToggleInspector={
-                            chosenInspector && size === 'tablet' ? togglePanel : undefined
-                        }
-                        onApi={api ? () => setApiOpen(!apiOpen) : undefined}
-                        apiOpen={apiOpen}
-                        onShare={() => setPanel('share')}
-                        onSave={save}
-                        onSaveTo={(place) => {
-                            const cloud = CLOUDS[place];
-                            window.open(cloud.url, '_blank', 'noopener');
-                            void downloadShownResult(
-                                file?.name ?? taskBar.title,
-                                shownAction.items[0]?.label ?? shownAction.label,
-                            ).then((done) =>
-                                tell(
-                                    done
-                                        ? `Downloaded for ${cloud.name}`
-                                        : 'Nothing to download yet',
-                                    done
-                                        ? `Upload the file in the ${cloud.name} tab that opened`
-                                        : 'Add something to work on first',
-                                ),
-                            );
-                        }}
-                        {...taskBar}
-                        mainAction={shownAction}
-                        file={closable}
-                        ready={!busy}
-                        readOnly={readOnly}
-                        history={historySeeds && !readOnly ? history : undefined}
-                    />
+                    {taskBarHost ? null : taskBarNode}
                     {api && apiOpen ? (
                         <ApiView
                             key={identity?.id}
@@ -789,7 +830,7 @@ export function ToolWorkspace({
                                     />
                                 ) : null}
                                 <WorkspaceStack>
-                                    {shownOptions && !phone ? (
+                                    {shownOptions && !phone && !optionsRight ? (
                                         <OptionsStrip>{shownOptions}</OptionsStrip>
                                     ) : null}
                                     <WorkspaceBody>
@@ -839,7 +880,7 @@ export function ToolWorkspace({
                                                 onToggle={togglePanel}
                                                 toggleKeys={panelKeys}
                                             >
-                                                {shownInspector}
+                                                {panelInspector}
                                             </Inspector>
                                         ) : null}
                                     </WorkspaceBody>
@@ -977,6 +1018,7 @@ export function ToolWorkspace({
                         />
                     ) : null}
                 </WorkspaceFrame>
+                {taskBarHost ? createPortal(taskBarNode, taskBarHost) : null}
             </ZoomContext.Provider>
         </ToolValuesContext.Provider>
     );

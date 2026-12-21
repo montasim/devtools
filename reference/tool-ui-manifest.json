@@ -4437,7 +4437,8 @@
     "Selected pages as JPG (page.jpg or page-images-jpg.zip); images max 40 pages"
    ],
    "no": "Registry label for todo \"PDF to Images\". One panel \"Preview\": page list, then a live preview of the focused page (rotation applied) captioned \"file · Page n\". No pages selected → NoMatches \"No pages selected / Select a page to enable downloads.\" Drop zone \"Drop PDFs or images here\". Pages start selected. Guide targets pdf-open, pdf-arrange, pdf-export."
-  }, "reorder-pdf-pages": {
+  },
+  "reorder-pdf-pages": {
    "n": "PDF to Images",
    "src": "read from src/features/pdf/pdf-page.tsx (PdfPage)",
    "f": [
@@ -10490,7 +10491,8 @@
      "i": ""
     }
    ]
-  }, "find-and-replace": {
+  },
+  "find-and-replace": {
    "n": "Regex Tester",
    "src": "the page’s settings as its REST API takes them",
    "f": [
@@ -10748,9 +10750,32 @@
      "c": [
       "v4",
       "v7",
-      "v1"
+      "v1",
+      "v2",
+      "v3",
+      "v5",
+      "v6",
+      "v8",
+      "nil",
+      "max"
      ],
-     "d": "v4 is random; v7 starts with the time, so IDs sort by when they were made; v1 is time plus a node value."
+     "d": "Versions 1 through 8 cover time, random, name-based and custom UUID layouts. Nil and Max are boundary values."
+    },
+    {
+     "key": "namespace",
+     "l": "Namespace",
+     "k": "text",
+     "i": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+     "when": "Version = v3 or v5",
+     "d": "Namespace UUID used by name-based versions."
+    },
+    {
+     "key": "name",
+     "l": "Name",
+     "k": "text",
+     "i": "devtools",
+     "when": "Version = v3 or v5",
+     "d": "Name hashed by v3 and v5."
     },
     {
      "key": "count",
@@ -10758,7 +10783,7 @@
      "k": "number",
      "i": 5,
      "min": 1,
-     "max": 50
+     "max": 1000
     },
     {
      "key": "kind",

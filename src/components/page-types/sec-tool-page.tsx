@@ -15,6 +15,14 @@ import { toolDefinition } from '@/tools/index';
 
 const NO_VALUES: Record<string, ToolValue> = {};
 
+const UTILITY_GENERATOR_IDS = new Set([
+    'random-number-generator',
+    'random-color-generator',
+    'random-name-generator',
+    'random-picker',
+    'dice-roller',
+]);
+
 const periodOf = (value: ToolValue | undefined) => {
     const seconds = Number(value);
     return Number.isFinite(seconds) && seconds >= 1 && seconds <= 3600 ? seconds : 30;
@@ -96,6 +104,7 @@ export function SecToolPage({
             title={name}
             tasks={tasks ?? [{ label: name }]}
             canUndo
+            optionsRight={id === 'uuid-generator' || UTILITY_GENERATOR_IDS.has(id)}
             mainAction={{ label: 'Download', menuLabel: 'Download options', items: downloads }}
             main={(size) => (
                 <SecToolResult

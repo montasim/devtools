@@ -1,21 +1,47 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { ArrowDown01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import {
+    createContext,
+    useContext,
+    useState,
+    type CSSProperties,
+    type ReactNode,
+    type Ref,
+} from 'react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { cn } from '@/lib/utils';
 
 type WithChildren = { children: ReactNode };
 
+const ToolPageScrollContext = createContext<HTMLElement | null>(null);
+
 function ToolPageScroll({ children }: WithChildren) {
+    const [taskBarHost, setTaskBarHost] = useState<HTMLDivElement | null>(null);
     return (
         <div
-            data-slot="tool-page-scroll"
-            className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+            data-slot="tool-page-scroll-shell"
+            className={cn('relative flex min-h-0 flex-1 flex-col', taskBarHost ? 'mt-12' : 'mt-0')}
         >
-            {children}
+            <div
+                ref={setTaskBarHost}
+                data-slot="task-bar-host"
+                className="absolute inset-x-0 -top-12 z-30 h-12"
+            />
+            <div
+                data-slot="tool-page-scroll"
+                className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+            >
+                <ToolPageScrollContext.Provider value={taskBarHost}>
+                    {children}
+                </ToolPageScrollContext.Provider>
+            </div>
         </div>
     );
+}
+
+function useToolPageScrollHost() {
+    return useContext(ToolPageScrollContext);
 }
 
 function ToolPageFill({ children }: WithChildren) {
@@ -204,55 +230,32 @@ function AboutFacts({
     );
 }
 
-function AboutMore({
-    icon,
-    title,
-    detail,
-    children,
-}: { icon: IconSvgElement; title: string; detail: string } & WithChildren) {
+function AboutMore({ title, children }: { title: string } & WithChildren) {
     return (
-        <Collapsible className="group/more rounded-2xl border border-border bg-secondary">
-            <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-3 rounded-2xl p-3 pr-4 text-left outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-ring">
-                <span className="grid size-9 flex-none place-items-center rounded-xl bg-card text-primary-text shadow-[0_4px_12px_-8px_rgb(0_0_0/.35)]">
-                    <HugeiconsIcon icon={icon} className="size-[18px]" />
-                </span>
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="text-[14.5px] font-semibold">{title}</span>
-                    <span className="text-xs text-muted-foreground">{detail}</span>
-                </span>
-                <span className="inline-flex flex-none items-center gap-1 text-[13px] font-medium text-primary-text">
-                    <span className="group-data-[state=open]/more:hidden max-sm:hidden">Show</span>
-                    <span className="hidden group-data-[state=open]/more:inline max-sm:hidden">
-                        Hide
-                    </span>
-                    <HugeiconsIcon
-                        icon={ArrowDown01Icon}
-                        className="size-4 group-data-[state=open]/more:rotate-180 motion-safe:transition-transform motion-safe:duration-300"
-                    />
-                </span>
-            </CollapsibleTrigger>
-            <CollapsibleContent data-about-answer className="overflow-hidden">
-                <div className="gap-3 px-3 pb-3 lg:columns-2 xl:columns-3">{children}</div>
-            </CollapsibleContent>
-        </Collapsible>
+        <section className="mt-8 grid gap-3">
+            <header className="flex min-w-0 items-center gap-3 text-left">
+                <h2 className="m-0 shrink-0 text-[22px] leading-[1.25] font-semibold tracking-[-.02em]">
+                    {title}
+                </h2>
+            </header>
+            <div data-about-answer className="gap-3 lg:columns-2 xl:columns-3">
+                {children}
+            </div>
+        </section>
     );
 }
 
 function AboutSettingGroup({
-    icon,
     title,
     count,
     children,
-}: { icon: IconSvgElement; title: string; count: number } & WithChildren) {
+}: { title: string; count: number } & WithChildren) {
     return (
         <section
             aria-label={title}
             className="mb-3 break-inside-avoid overflow-hidden rounded-xl border border-border bg-card"
         >
-            <header className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-                <span className="grid size-7 flex-none place-items-center rounded-lg bg-primary-soft text-primary-text">
-                    <HugeiconsIcon icon={icon} className="size-4" />
-                </span>
+            <header className="flex items-center border-b border-border px-4 py-3">
                 <h4 className="m-0 flex-1 text-[13.5px] font-semibold">{title}</h4>
                 <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
             </header>
@@ -315,4 +318,5 @@ export {
     AboutSwatch,
     ToolPageFill,
     ToolPageScroll,
+    useToolPageScrollHost,
 };

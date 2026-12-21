@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { SecGenTool } from '@/components/page-types/sec-gen-tools';
 import { Button } from '@/components/ui/button';
 import { CodeBlock, CopyButton } from '@/components/ui/code';
-import { ColorValue } from '@/components/ui/design';
+import { ColorResultGrid } from '@/components/ui/color-result';
 import { ControlRow, Meter, ResultCard, SecretValue } from '@/components/ui/figures';
 import { LinesSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/typography';
@@ -39,32 +39,26 @@ export function SecGenResult({ tool, size }: { tool: SecGenTool; size: Workspace
     const phone = size === 'phone';
     return (
         <Canvas align="column" gap="lg" pad="lg">
-            <ResultCard size={phone ? 'full' : 'md'}>
+            <ResultCard size={phone ? 'full' : id === 'random-color-generator' ? 'sm' : 'md'}>
                 <Text tone="muted" size="xs">
                     {tool.numbers
                         ? `${lines.length} numbers from ${String(values.min ?? 1)} to ${String(values.max ?? 100)}`
                         : label}
                 </Text>
                 {tool.kind === 'list' ? (
-                    <CodeBlock
-                        lines={
-                            id === 'random-color-generator'
-                                ? lines.map((color) => (
-                                      <ColorValue key={color} color={color}>
-                                          {color}
-                                      </ColorValue>
-                                  ))
-                                : lines
-                        }
-                        boxed
-                        wrap
-                        numbered={id !== 'random-color-generator'}
-                    />
+                    id === 'random-color-generator' ? (
+                        <ColorResultGrid colors={lines} />
+                    ) : (
+                        <CodeBlock lines={lines} boxed wrap />
+                    )
                 ) : (
                     <SecretValue size="md">{lines[0]}</SecretValue>
                 )}
                 <ControlRow>
-                    <CopyButton text={tool.kind === 'list' ? lines.join('\n') : (lines[0] ?? '')} />
+                    <CopyButton
+                        label={id === 'random-color-generator' ? 'Copy all' : undefined}
+                        text={tool.kind === 'list' ? lines.join('\n') : (lines[0] ?? '')}
+                    />
                     <Button size="sm" onClick={() => setFresh(freshPool())}>
                         <HugeiconsIcon icon={RefreshIcon} />
                         New

@@ -6967,8 +6967,29 @@
                 "c": [
                     "v4",
                     "v7",
-                    "v1"
+                    "v1",
+                    "v2",
+                    "v3",
+                    "v5",
+                    "v6",
+                    "v8",
+                    "nil",
+                    "max"
                 ]
+            },
+            {
+                "key": "namespace",
+                "l": "Namespace",
+                "k": "text",
+                "i": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+                "when": "Version = v3 or v5"
+            },
+            {
+                "key": "name",
+                "l": "Name",
+                "k": "text",
+                "i": "devtools",
+                "when": "Version = v3 or v5"
             },
             {
                 "key": "count",
@@ -7030,6 +7051,18 @@
                 "l": "Time zone",
                 "k": "text",
                 "i": "UTC"
+            },
+            {
+                "key": "output",
+                "l": "Output format",
+                "k": "choice",
+                "i": "ISO 8601",
+                "c": [
+                    "ISO 8601",
+                    "RFC 2822",
+                    "Unix seconds",
+                    "Unix milliseconds"
+                ]
             }
         ]
     },
@@ -13724,7 +13757,97 @@
                 "l": "Link or text",
                 "k": "text",
                 "i": "https://example.com/menu",
-                "d": "What a phone opens when it scans the code."
+                "d": "What a phone opens when it scans the code.",
+                "when": "Content = URL or Text"
+            },
+            {
+                "key": "wifi-ssid",
+                "l": "Network name",
+                "k": "text",
+                "i": "Guest Wi-Fi",
+                "when": "Content = Wi-Fi"
+            },
+            {
+                "key": "wifi-password",
+                "l": "Network password",
+                "k": "password",
+                "i": "",
+                "when": "Content = Wi-Fi"
+            },
+            {
+                "key": "wifi-security",
+                "l": "Security",
+                "k": "choice",
+                "i": "WPA",
+                "c": [
+                    "WPA",
+                    "WEP",
+                    "None"
+                ],
+                "when": "Content = Wi-Fi"
+            },
+            {
+                "key": "wifi-hidden",
+                "l": "Hidden network",
+                "k": "switch",
+                "i": false,
+                "when": "Content = Wi-Fi"
+            },
+            {
+                "key": "contact-name",
+                "l": "Full name",
+                "k": "text",
+                "i": "Alex Morgan",
+                "when": "Content = Contact"
+            },
+            {
+                "key": "contact-organization",
+                "l": "Organization",
+                "k": "text",
+                "i": "",
+                "when": "Content = Contact"
+            },
+            {
+                "key": "contact-phone",
+                "l": "Phone",
+                "k": "text",
+                "i": "+1 555 0100",
+                "when": "Content = Contact"
+            },
+            {
+                "key": "contact-email",
+                "l": "Email",
+                "k": "text",
+                "i": "alex@example.com",
+                "when": "Content = Contact"
+            },
+            {
+                "key": "contact-website",
+                "l": "Website",
+                "k": "text",
+                "i": "https://example.com",
+                "when": "Content = Contact"
+            },
+            {
+                "key": "email-address",
+                "l": "Email address",
+                "k": "text",
+                "i": "alex@example.com",
+                "when": "Content = Email"
+            },
+            {
+                "key": "email-subject",
+                "l": "Subject",
+                "k": "text",
+                "i": "Hello from QR",
+                "when": "Content = Email"
+            },
+            {
+                "key": "email-body",
+                "l": "Message",
+                "k": "multiline",
+                "i": "",
+                "when": "Content = Email"
             },
             {
                 "key": "level",

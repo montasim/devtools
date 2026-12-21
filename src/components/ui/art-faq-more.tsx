@@ -116,6 +116,155 @@ function EmojiAnswer() {
     );
 }
 
+function EmojiSearchAnswer() {
+    return (
+        <g>
+            <ArtSheet x={24} y={34} w={272} h={122} r={12} />
+            <rect x={40} y={48} width={94} height={24} rx={8} fill={INK.soft} />
+            <circle cx={52} cy={60} r={5} fill="none" stroke={INK.hue} strokeWidth={2} />
+            <path d="M56 64 l5 5" stroke={INK.hue} strokeWidth={2} strokeLinecap="round" />
+            <ArtText x={72} y={60} size={8} anchor="start" opacity={0.7}>
+                party
+            </ArtText>
+            <g data-move="deal">
+                {['🥳', '🎉', '🎈', '✨', '😄'].map((emoji, index) => (
+                    <text
+                        key={emoji}
+                        x={54 + index * 43}
+                        y={112}
+                        fontSize={22}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                    >
+                        {emoji}
+                    </text>
+                ))}
+            </g>
+            <ArtPill cx={238} cy={60} text="5 matches" size={7.5} fill={INK.hue} />
+        </g>
+    );
+}
+
+function EmojiCategoriesAnswer() {
+    return (
+        <g>
+            <ArtSheet x={24} y={28} w={272} h={138} r={12} />
+            <ArtText x={40} y={48} size={8} anchor="start" weight={700}>
+                Category
+            </ArtText>
+            <ArtPill cx={88} cy={48} text="Smileys" size={7.5} />
+            <ArtPill cx={154} cy={48} text="Animals" size={7.5} fill={INK.mute} color={INK.ink} />
+            <ArtPill cx={224} cy={48} text="Food" size={7.5} fill={INK.mute} color={INK.ink} />
+            <g data-move="deal">
+                {[
+                    ['😀', 'Smileys'],
+                    ['🐼', 'Animals'],
+                    ['🍕', 'Food'],
+                    ['🚀', 'Travel'],
+                ].map(([emoji, label], index) => (
+                    <g key={label}>
+                        <text
+                            x={62 + index * 64}
+                            y={94}
+                            fontSize={24}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                        >
+                            {emoji}
+                        </text>
+                        <ArtText x={62 + index * 64} y={128} size={7.5} opacity={0.7}>
+                            {label}
+                        </ArtText>
+                    </g>
+                ))}
+            </g>
+        </g>
+    );
+}
+
+function EmojiToneAnswer() {
+    const tones = ['default', 'light', 'medium', 'dark'];
+    const colors = ['#f5d0ad', '#efbd91', '#bd815c', '#6e412f'];
+    return (
+        <g>
+            <ArtSheet x={32} y={34} w={256} h={126} r={12} />
+            <ArtText x={52} y={54} size={8.5} anchor="start" weight={700}>
+                Skin tone
+            </ArtText>
+            <g data-move="pop">
+                {tones.map((tone, index) => (
+                    <g key={tone}>
+                        <circle
+                            cx={70 + index * 46}
+                            cy={82}
+                            r={12}
+                            fill={colors[index]}
+                            stroke={index === 2 ? INK.hue : INK.edge}
+                            strokeWidth={index === 2 ? 2.5 : 1}
+                        />
+                        <ArtText x={70 + index * 46} y={112} size={7}>
+                            {tone}
+                        </ArtText>
+                    </g>
+                ))}
+            </g>
+            <ArtArrow x1={88} y1={136} x2={232} y2={136} dashed />
+            <ArtText x={160} y={150} size={8} fill={INK.hue} weight={700}>
+                applied to people &amp; body
+            </ArtText>
+        </g>
+    );
+}
+
+function EmojiCodeAnswer() {
+    return (
+        <g>
+            <g data-move="pop">
+                <ArtSheet x={28} y={32} w={108} h={128} r={12} />
+                <text x={82} y={82} fontSize={42} textAnchor="middle" dominantBaseline="central">
+                    🥳
+                </text>
+                <ArtText x={82} y={126} size={8} weight={700} fill={INK.hue}>
+                    party face
+                </ArtText>
+            </g>
+            <ArtArrow x1={152} y1={96} x2={182} y2={96} bend={-8} />
+            <ArtSheet x={194} y={42} w={96} h={106} r={12} />
+            <ArtText x={210} y={62} size={8} anchor="start" weight={700}>
+                Reference
+            </ArtText>
+            <ArtPill cx={242} cy={88} text="U+1F973" size={7.5} mono />
+            <ArtText x={242} y={116} size={8} opacity={0.7}>
+                UTF-8 value
+            </ArtText>
+        </g>
+    );
+}
+
+function EmojiLocalAnswer() {
+    return (
+        <g>
+            <ArtSheet x={28} y={30} w={196} h={132} r={12} />
+            <rect x={28} y={30} width={196} height={24} rx={12} fill={INK.soft} />
+            <circle cx={44} cy={42} r={4} fill={INK.hue} />
+            <rect x={56} y={39} width={52} height={6} rx={3} fill={INK.line} />
+            <g data-move="pop">
+                <circle cx={126} cy={94} r={20} fill={INK.hue} />
+                <rect x={117} y={92} width={18} height={14} rx={3} fill={INK.white} />
+                <path
+                    d="M120 92 v-5 a6 6 0 0 1 12 0 v5"
+                    fill="none"
+                    stroke={INK.white}
+                    strokeWidth={2.2}
+                />
+            </g>
+            <ArtPill cx={126} cy={136} text="This device" size={7.5} fill={INK.hue} />
+            <ArtArrow x1={236} y1={94} x2={274} y2={94} bend={-8} />
+            <ArtCheck cx={286} cy={94} r={9} />
+        </g>
+    );
+}
+
 function ThreadNumbersAnswer() {
     return (
         <g data-move="deal">
@@ -404,6 +553,11 @@ const MORE_FAQ_SCENES: Record<string, (props: { uid: string }) => React.JSX.Elem
     unicode: UnicodeAnswer,
     limits: LimitsAnswer,
     emoji: EmojiAnswer,
+    'emoji-search-answer': EmojiSearchAnswer,
+    'emoji-categories': EmojiCategoriesAnswer,
+    'emoji-tone': EmojiToneAnswer,
+    'emoji-code': EmojiCodeAnswer,
+    'emoji-local': EmojiLocalAnswer,
     'thread-numbers': ThreadNumbersAnswer,
     'hashtag-rules': HashtagRulesAnswer,
     'line-break': LineBreakAnswer,

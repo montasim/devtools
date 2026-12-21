@@ -133,7 +133,9 @@ function PreviewTile({ color, label }: { color: string; label: string }) {
 const resultCardVariants = cva(
     'grid gap-3.5 rounded-[14px] border border-border-strong bg-card p-[18px]',
     {
-        variants: { size: { md: 'w-[560px] max-w-full', full: 'w-full' } },
+        variants: {
+            size: { sm: 'w-[400px] max-w-full', md: 'w-[560px] max-w-full', full: 'w-full' },
+        },
         defaultVariants: { size: 'md' },
     },
 );

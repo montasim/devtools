@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     Add01Icon,
     GridViewIcon,
@@ -37,10 +37,13 @@ import {
     batchPlan,
     batchWork,
     SAMPLE_IMAGE,
+    type BatchPlan,
     type BatchSource,
 } from '@/lib/batch-look';
 import { chooseImage, readImage } from '@/lib/open-image';
+import { buildContactSheet, processImageFiles } from '@/lib/image-batch';
 import { useChosenFiles } from '@/stores/chosen-files';
+import { useToolValuesStore, type ToolValue } from '@/stores/tool-values';
 import { settingsFor, type SettingField } from '@/lib/tool-settings';
 import { useStillPreview } from '@/hooks/use-still-preview';
 
@@ -119,6 +122,8 @@ const LAYOUT = {
     desktop: { columns: 6 },
 };
 
+const EMPTY_VALUES: Record<string, ToolValue> = {};
+
 const FIELDS: SettingField[] = [
     { key: 'width', l: 'Width', k: 'number', i: 1200, min: 0, max: 8192, u: 'px' },
     { key: 'height', l: 'Height', k: 'number', i: 0, min: 0, max: 8192, u: 'px' },
@@ -144,22 +149,98 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     const kind = batchKind(identity?.id ?? 'batch-resize');
     const toolId = identity?.id ?? 'batch-resize';
     const pdfMode = kind === 'extract-images';
-    const pdfFile = useOpenedFiles(pdfMode ? toolId : 'batch')[0];
+    const multiMode = toolId === 'batch-image-processor' || toolId === 'contact-sheet';
+    const openedFiles = useOpenedFiles(toolId);
+    const values = useToolValuesStore((store) => store.tools[toolId] ?? EMPTY_VALUES);
+    const pdfFile = pdfMode ? openedFiles[0] : undefined;
     const pdfRead = usePdfImages(pdfMode ? pdfFile : undefined);
     const [exporting, setExporting] = useState(false);
     const [exportProblem, setExportProblem] = useState<PdfImagesProblem>();
+    const [multiSources, setMultiSources] = useState<BatchSource[]>([]);
+    const [multiUnreadable, setMultiUnreadable] = useState(0);
+    const multiFiles = multiMode ? openedFiles : [];
     const pdfSource =
         pdfFile && pdfRead?.found
             ? { name: pdfFile.name, width: 0, height: 0, bytes: pdfFile.size, pdf: pdfRead.found }
             : undefined;
-    const shown = pdfMode ? pdfSource : source;
-    const plan = batchPlan(kind, own?.f ?? FIELDS, {}, shown);
+    const shown = pdfMode
+        ? pdfSource
+        : multiMode && multiSources[0]
+          ? { ...multiSources[0], files: multiSources }
+          : source;
+    const settingNumber = (key: string, fallback = 0) => {
+        const value = Number(
+            values[key] ?? own?.f.find((field) => field.key === key)?.i ?? fallback,
+        );
+        return Number.isFinite(value) ? value : fallback;
+    };
+    const settingText = (key: string, fallback = '') =>
+        String(values[key] ?? own?.f.find((field) => field.key === key)?.i ?? fallback);
+    const settingOn = (key: string, fallback = false) => {
+        const value = values[key] ?? own?.f.find((field) => field.key === key)?.i;
+        return value === true || value === 'On' || (value === undefined && fallback);
+    };
+    const samplePlan = batchPlan(kind, own?.f ?? FIELDS, values, shown);
+    const plan: BatchPlan =
+        multiMode && multiFiles.length
+            ? {
+                  ...samplePlan,
+                  files: `${multiFiles.length} images`,
+                  filesDetail: byteLabel(multiFiles.reduce((sum, file) => sum + file.size, 0)),
+                  count: multiFiles.length,
+                  captions: multiFiles.map((file) => file.name),
+                  summary:
+                      kind === 'contact-sheet'
+                          ? `${multiFiles.length} images · ${settingNumber('columns', 4)} columns · ${settingNumber('tile', 180)} px tiles`
+                          : `${multiFiles.length} images · ${settingText('type', 'PNG')} output`,
+                  facts:
+                      kind === 'contact-sheet'
+                          ? ([
+                                ['Images', String(multiFiles.length)],
+                                ['Grid', `${settingNumber('columns', 4)} columns`],
+                                ['Tile', `${settingNumber('tile', 180)} px`],
+                            ] as [string, string][])
+                          : ([
+                                ['Images', String(multiFiles.length)],
+                                ['Output', settingText('type', 'PNG')],
+                                [
+                                    'Source size',
+                                    byteLabel(multiFiles.reduce((sum, file) => sum + file.size, 0)),
+                                ],
+                            ] as [string, string][]),
+                  action: kind === 'contact-sheet' ? 'Build sheet' : 'Process images',
+              }
+            : samplePlan;
     const pdfProblem =
         exportProblem ??
         pdfRead?.problem ??
         (pdfRead?.found && !pdfRead.found.images.some(Boolean) ? NO_IMAGES : undefined);
+    const acceptMulti = useCallback(
+        async (files: File[]) => {
+            const images = files.filter(
+                (file) =>
+                    file.type.startsWith('image/') ||
+                    /\.(avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp)$/i.test(file.name),
+            );
+            const checked = await Promise.all(
+                images.map(async (file) => ({ file, result: await readImage(file) })),
+            );
+            const good = checked.filter(
+                (item): item is { file: File; result: BatchSource } => item.result !== 'unreadable',
+            );
+            setMultiUnreadable(files.length - good.length);
+            setMultiSources(good.map((item) => item.result));
+            useChosenFiles.getState().choose(
+                toolId,
+                good.map((item) => item.file),
+            );
+            return good.length > 0;
+        },
+        [setMultiSources, setMultiUnreadable, toolId],
+    );
     const readDropped = (files: File[]) => {
-        if (files[0]) void readImage(files[0]).then(take);
+        if (multiMode) void acceptMulti(files);
+        else if (files[0]) void readImage(files[0]).then(take);
     };
     const choosePdf = () =>
         new Promise<boolean>((resolve) =>
@@ -187,6 +268,50 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
             .catch((error: unknown) => setExportProblem(problemOf(error)))
             .finally(() => setExporting(false));
     };
+    const processMulti = async (format?: 'PNG' | 'JPEG') => {
+        if (!multiFiles.length || exporting) return;
+        setExporting(true);
+        setExportProblem(undefined);
+        try {
+            if (kind === 'contact-sheet') {
+                const made = await buildContactSheet(multiFiles, {
+                    columns: settingNumber('columns', 4),
+                    tile: settingNumber('tile', 180),
+                    captions: settingOn('captions', true),
+                    background: settingText('background', 'White') === 'Dark' ? 'Dark' : 'White',
+                    format: format ?? 'PNG',
+                });
+                downloadBlob(`contact-sheet.${format === 'JPEG' ? 'jpg' : 'png'}`, made);
+            } else {
+                const images = await processImageFiles(multiFiles, {
+                    format: settingText('type', 'PNG'),
+                    width: settingNumber('width') || undefined,
+                    height: settingNumber('height') || undefined,
+                    keep: settingOn('keep', true),
+                    quality: settingNumber('quality', 85),
+                });
+                downloadBlob(
+                    'processed-images.zip',
+                    makeZip(
+                        await Promise.all(
+                            images.map(async (image) => ({
+                                name: image.name,
+                                data: new Uint8Array(await image.blob.arrayBuffer()),
+                            })),
+                        ),
+                    ),
+                );
+            }
+        } catch (error: unknown) {
+            setExportProblem(problemOf(error));
+        } finally {
+            setExporting(false);
+        }
+    };
+    const copyMultiReport = async () => {
+        const text = multiFiles.map((file) => `${file.name}\t${byteLabel(file.size)}`).join('\n');
+        await navigator.clipboard?.writeText(text);
+    };
     const single = plan.action === 'Download';
     const oneFile = !/^\d/.test(plan.files);
     const open = source ?? SAMPLE_IMAGE;
@@ -206,8 +331,11 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
     };
     useEffect(() => {
         const handed = identity ? useChosenFiles.getState().take(identity.id) : undefined;
-        if (handed?.[0]) void readImage(handed[0]).then(take);
-    }, [identity]);
+        if (handed?.length) {
+            if (multiMode) void Promise.resolve().then(() => acceptMulti(handed));
+            else if (handed[0]) void readImage(handed[0]).then(take);
+        }
+    }, [acceptMulti, identity, multiMode]);
     const choose = () =>
         chooseImage().then((picked) => {
             if (picked === 'unreadable') setUnreadable(true);
@@ -217,12 +345,44 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
             }
             return picked !== undefined;
         });
+    const chooseMany = () =>
+        new Promise<boolean>((resolve) =>
+            pickFile((files) => {
+                void acceptMulti(files).then(resolve);
+            }, true),
+        );
+    const multiDrop = {
+        ...DROP,
+        multiple: true,
+        onChoose: chooseMany,
+        onFiles: readDropped,
+    };
+    const hasInput = multiMode ? multiFiles.length > 0 : Boolean(shown);
+    const primaryAction = multiMode
+        ? kind === 'contact-sheet'
+            ? () => void processMulti('PNG')
+            : () => void processMulti()
+        : undefined;
+    const multiItems =
+        kind === 'contact-sheet'
+            ? [
+                  { label: 'Copy file report', onSelect: copyMultiReport },
+                  { label: 'Download PNG', onSelect: () => processMulti('PNG') },
+                  { label: 'Download JPG', onSelect: () => processMulti('JPEG') },
+              ]
+            : [
+                  { label: 'Copy file report', onSelect: copyMultiReport },
+                  { label: 'Download ZIP', onSelect: () => processMulti() },
+              ];
     return (
         <BatchSourceContext.Provider value={shown}>
             <ToolWorkspace
-                hints={
-                    oneFile ? { width: String(open.width), height: String(open.height) } : undefined
-                }
+                hints={{
+                    ...(oneFile ? { width: String(open.width), height: String(open.height) } : {}),
+                    ...(own?.f.some((field) => field.key === 'filter-results')
+                        ? { 'filter-results': 'name, type or folder' }
+                        : {}),
+                }}
                 keepInspector
                 guide={pdfMode ? PDF_GUIDE : undefined}
                 history={batchHistory(title, plan, own?.f ?? FIELDS)}
@@ -237,15 +397,23 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                               : !pdfRead || exporting
                                 ? 'work'
                                 : state
-                        : unreadable
-                          ? 'error'
-                          : source || still
-                            ? state
-                            : 'empty'
+                        : multiMode
+                          ? multiUnreadable > 0
+                              ? 'error'
+                              : multiFiles.length || still
+                                ? state
+                                : 'empty'
+                          : unreadable
+                            ? 'error'
+                            : source || still
+                              ? state
+                              : 'empty'
                 }
                 states={{
                     ...STATES,
-                    drop: { ...DROP, onChoose: choose, onFiles: readDropped },
+                    drop: multiMode
+                        ? multiDrop
+                        : { ...DROP, onChoose: choose, onFiles: readDropped },
                     ...(pdfMode
                         ? {
                               drop: pdfDrop,
@@ -282,29 +450,50 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                                   useChosenFiles.getState().choose(toolId, []);
                               },
                           }
-                        : !pdfMode && source
+                        : multiMode && multiFiles.length
                           ? {
-                                name: plan.files,
-                                detail: plan.filesDetail,
+                                name: `${multiFiles.length} images`,
+                                detail: byteLabel(
+                                    multiFiles.reduce((sum, file) => sum + file.size, 0),
+                                ),
                                 icon: Image01Icon,
-                                onRemove: () => replace(undefined),
+                                onRemove: () => {
+                                    setMultiSources([]);
+                                    setMultiUnreadable(0);
+                                    useChosenFiles.getState().choose(toolId, []);
+                                },
                             }
-                          : undefined
+                          : !pdfMode && source
+                            ? {
+                                  name: plan.files,
+                                  detail: plan.filesDetail,
+                                  icon: Image01Icon,
+                                  onRemove: () => replace(undefined),
+                              }
+                            : undefined
                 }
                 canUndo
                 mainAction={{
-                    label: shown ? plan.action : 'Export',
+                    label: hasInput ? plan.action : 'Export',
                     menuLabel: 'Export options',
+                    onClick: primaryAction,
                     items: pdfMode
                         ? [{ label: 'ZIP of every image', onSelect: exportPdf }]
-                        : single
-                          ? [{ label: 'Download' }]
-                          : [{ label: 'ZIP of every file' }, { label: 'Each file separately' }],
+                        : multiMode
+                          ? multiItems
+                          : single
+                            ? [{ label: 'Download' }]
+                            : [{ label: 'ZIP of every file' }, { label: 'Each file separately' }],
                 }}
                 sheetTitle="Resize and export"
                 options={
                     <>
-                        <Button size="sm" onClick={() => void (pdfMode ? choosePdf() : choose())}>
+                        <Button
+                            size="sm"
+                            onClick={() =>
+                                void (pdfMode ? choosePdf() : multiMode ? chooseMany() : choose())
+                            }
+                        >
                             <HugeiconsIcon icon={pdfMode ? Pdf01Icon : Add01Icon} />
                             {pdfMode ? 'Choose another PDF' : 'Add images'}
                         </Button>
@@ -340,6 +529,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                                 columns={view === 'list' ? 1 : LAYOUT[size].columns}
                                 list={view === 'list'}
                                 selected={selected}
+                                plan={plan}
                                 onSelect={(index) =>
                                     setSelected((current) =>
                                         current.includes(index)
@@ -360,13 +550,13 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                                 onCheckedChange={() => setSelected([])}
                             />
                         )}
-                        <BatchSummary selected={selected.length} />
+                        <BatchSummary selected={selected.length} plan={plan} />
                     </>
                 }
                 inspectorLabel={own ? 'Result' : 'Resize and export'}
                 inspector={
                     pdfMode && (!pdfSource || pdfProblem) ? undefined : own ? (
-                        <BatchFacts />
+                        <BatchFacts plan={plan} />
                     ) : (
                         <>
                             <InspectorSection title="Resize and export">
@@ -374,7 +564,7 @@ export function BatchPage({ title = 'Batch resize', tasks, state }: PageTypeProp
                                     <SettingControl key={field.key} field={field} place="panel" />
                                 ))}
                             </InspectorSection>
-                            <BatchFacts />
+                            <BatchFacts plan={plan} />
                         </>
                     )
                 }

@@ -326,12 +326,23 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         detail: `${money(n(v.spend))} over ${fmt(n(v.clicks), 0)} clicks`,
     }),
     'timestamp-converter': (v) => {
-        const raw = n(v.value);
+        const input = s(v.value).trim();
+        const numericText = /^[+-]?\d+(?:\.\d+)?$/.test(input);
+        const numeric = numericText ? n(input) : NaN;
+        const parsed = input && !numericText ? Date.parse(input) : NaN;
+        const raw = Number.isNaN(numeric) ? parsed : numeric;
         const d = new Date(raw > 1e11 ? raw : raw * 1000);
         return Number.isNaN(d.getTime())
-            ? { value: '—', detail: 'Enter a Unix timestamp' }
+            ? { value: '—', detail: 'Enter Unix seconds, milliseconds or an ISO date' }
             : {
-                  value: d.toISOString().replace('.000', ''),
+                  value:
+                      s(v.output) === 'RFC 2822'
+                          ? d.toUTCString()
+                          : s(v.output) === 'Unix seconds'
+                            ? String(Math.floor(d.getTime() / 1000))
+                            : s(v.output) === 'Unix milliseconds'
+                              ? String(d.getTime())
+                              : d.toISOString().replace('.000', ''),
                   detail: zoned(d, s(v.zone).trim() || 'UTC'),
               };
     },
@@ -776,6 +787,8 @@ const CALCS: Record<string, (v: Values) => CalcResult> = {
         };
     },
     'week-number': (v) => {
+        const wrong = checkDates(v, { date: 'Date' });
+        if (wrong) return wrong;
         const d = date(v.date);
         const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));

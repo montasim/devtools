@@ -12,9 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AiRouteImport } from './routes/ai'
+import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as FavouriteRouteImport } from './routes/favourite'
+import { Route as FavouritesRouteImport } from './routes/favourites'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as OnDeviceAiRouteImport } from './routes/on-device-ai'
+import { Route as RecentRouteImport } from './routes/recent'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as ShortRouteImport } from './routes/short'
 import { Route as BrowseGroupIdRouteImport } from './routes/browse/$groupId'
@@ -48,6 +53,21 @@ const AiRoute = AiRouteImport.update({
   path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FavoritesRoute = FavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavouriteRoute = FavouriteRouteImport.update({
+  id: '/favourite',
+  path: '/favourite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavouritesRoute = FavouritesRouteImport.update({
+  id: '/favourites',
+  path: '/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalRoute = LegalRouteImport.update({
   id: '/legal',
   path: '/legal',
@@ -61,6 +81,16 @@ const LibraryRoute = LibraryRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnDeviceAiRoute = OnDeviceAiRouteImport.update({
+  id: '/on-device-ai',
+  path: '/on-device-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecentRoute = RecentRouteImport.update({
+  id: '/recent',
+  path: '/recent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShareRoute = ShareRouteImport.update({
@@ -153,9 +183,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
   '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
@@ -178,9 +213,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
   '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
@@ -204,9 +244,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ai': typeof AiRoute
+  '/favorites': typeof FavoritesRoute
+  '/favourite': typeof FavouriteRoute
+  '/favourites': typeof FavouritesRoute
   '/legal': typeof LegalRoute
   '/library': typeof LibraryRoute
   '/mcp': typeof McpRoute
+  '/on-device-ai': typeof OnDeviceAiRoute
+  '/recent': typeof RecentRoute
   '/share': typeof ShareRoute
   '/short': typeof ShortRoute
   '/browse/$groupId': typeof BrowseGroupIdRoute
@@ -231,9 +276,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
     | '/legal'
     | '/library'
     | '/mcp'
+    | '/on-device-ai'
+    | '/recent'
     | '/share'
     | '/short'
     | '/browse/$groupId'
@@ -256,9 +306,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
     | '/legal'
     | '/library'
     | '/mcp'
+    | '/on-device-ai'
+    | '/recent'
     | '/share'
     | '/short'
     | '/browse/$groupId'
@@ -281,9 +336,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ai'
+    | '/favorites'
+    | '/favourite'
+    | '/favourites'
     | '/legal'
     | '/library'
     | '/mcp'
+    | '/on-device-ai'
+    | '/recent'
     | '/share'
     | '/short'
     | '/browse/$groupId'
@@ -307,9 +367,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   AiRoute: typeof AiRoute
+  FavoritesRoute: typeof FavoritesRoute
+  FavouriteRoute: typeof FavouriteRoute
+  FavouritesRoute: typeof FavouritesRoute
   LegalRoute: typeof LegalRoute
   LibraryRoute: typeof LibraryRoute
   McpRoute: typeof McpRoute
+  OnDeviceAiRoute: typeof OnDeviceAiRoute
+  RecentRoute: typeof RecentRoute
   ShareRoute: typeof ShareRoute
   ShortRoute: typeof ShortRoute
   BrowseGroupIdRoute: typeof BrowseGroupIdRoute
@@ -352,6 +417,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/favorites': {
+      id: '/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favourite': {
+      id: '/favourite'
+      path: '/favourite'
+      fullPath: '/favourite'
+      preLoaderRoute: typeof FavouriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favourites': {
+      id: '/favourites'
+      path: '/favourites'
+      fullPath: '/favourites'
+      preLoaderRoute: typeof FavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal': {
       id: '/legal'
       path: '/legal'
@@ -371,6 +457,20 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/on-device-ai': {
+      id: '/on-device-ai'
+      path: '/on-device-ai'
+      fullPath: '/on-device-ai'
+      preLoaderRoute: typeof OnDeviceAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recent': {
+      id: '/recent'
+      path: '/recent'
+      fullPath: '/recent'
+      preLoaderRoute: typeof RecentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share': {
@@ -499,9 +599,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   AiRoute: AiRoute,
+  FavoritesRoute: FavoritesRoute,
+  FavouriteRoute: FavouriteRoute,
+  FavouritesRoute: FavouritesRoute,
   LegalRoute: LegalRoute,
   LibraryRoute: LibraryRoute,
   McpRoute: McpRoute,
+  OnDeviceAiRoute: OnDeviceAiRoute,
+  RecentRoute: RecentRoute,
   ShareRoute: ShareRoute,
   ShortRoute: ShortRoute,
   BrowseGroupIdRoute: BrowseGroupIdRoute,

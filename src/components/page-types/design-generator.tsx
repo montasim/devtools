@@ -29,6 +29,8 @@ const CODES: Record<string, CodeGraphicKind> = {
     'upc-a-barcode': 'upc',
 };
 
+const UTILITY_CODE_IDS = new Set(['qr-code-generator', 'ean-13-barcode', 'upc-a-barcode']);
+
 export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const kind = identity ? CODES[identity.id] : undefined;
@@ -41,6 +43,7 @@ export function DesignGeneratorPage({ title = 'Shadow generator', tasks, state }
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            optionsRight={Boolean(identity && UTILITY_CODE_IDS.has(identity.id))}
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

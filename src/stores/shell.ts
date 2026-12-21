@@ -8,12 +8,16 @@ const NAME = 'devtools.shell';
 type ShellState = {
     collapsed: boolean;
     favouritesOpen: boolean;
+    recentOpen: boolean;
+    aiOpen: boolean;
     hiddenPanels: string[];
     recentTools: string[];
     visitTool: (tool: string) => void;
     togglePanel: (tool: string) => void;
     setCollapsed: (collapsed: boolean) => void;
     setFavouritesOpen: (open: boolean) => void;
+    setRecentOpen: (open: boolean) => void;
+    setAiOpen: (open: boolean) => void;
 };
 
 export const useShellStore = create<ShellState>()(
@@ -21,6 +25,8 @@ export const useShellStore = create<ShellState>()(
         (set) => ({
             collapsed: false,
             favouritesOpen: false,
+            recentOpen: true,
+            aiOpen: false,
             hiddenPanels: [],
             recentTools: [],
             visitTool: (tool) =>
@@ -42,6 +48,8 @@ export const useShellStore = create<ShellState>()(
                 })),
             setCollapsed: (collapsed) => set({ collapsed }),
             setFavouritesOpen: (favouritesOpen) => set({ favouritesOpen }),
+            setRecentOpen: (recentOpen) => set({ recentOpen }),
+            setAiOpen: (aiOpen) => set({ aiOpen }),
         }),
         {
             name: NAME,
@@ -49,12 +57,19 @@ export const useShellStore = create<ShellState>()(
                 deviceStorage<
                     Pick<
                         ShellState,
-                        'collapsed' | 'favouritesOpen' | 'hiddenPanels' | 'recentTools'
+                        | 'collapsed'
+                        | 'favouritesOpen'
+                        | 'recentOpen'
+                        | 'aiOpen'
+                        | 'hiddenPanels'
+                        | 'recentTools'
                     >
                 >(),
             partialize: (state) => ({
                 collapsed: state.collapsed,
                 favouritesOpen: state.favouritesOpen,
+                recentOpen: state.recentOpen,
+                aiOpen: state.aiOpen,
                 hiddenPanels: state.hiddenPanels,
                 recentTools: state.recentTools,
             }),

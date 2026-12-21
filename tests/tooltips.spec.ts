@@ -22,8 +22,8 @@ test('icon buttons share the sidebar tooltip', async ({ page }) => {
     await page.getByRole('button', { name: 'Expand the sidebar' }).click();
 
     await page.mouse.move(700, 500);
-    await page.getByRole('button', { name: 'Add to Favourites' }).hover();
-    await expect(tip).toHaveText(/Favourites/);
+    await page.getByRole('button', { name: 'Add to Favorites' }).hover();
+    await expect(tip).toHaveText(/Favorites/);
 
     await page.getByRole('button', { name: 'History' }).click();
     await expect(

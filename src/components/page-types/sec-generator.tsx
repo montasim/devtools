@@ -20,6 +20,14 @@ const STATES: ToolStates = {
     },
 };
 
+const UTILITY_GENERATOR_IDS = new Set([
+    'random-number-generator',
+    'random-color-generator',
+    'random-name-generator',
+    'random-picker',
+    'dice-roller',
+]);
+
 export function SecGeneratorPage({ title = 'Password generator', tasks, state }: PageTypeProps) {
     const identity = useToolIdentity();
     const id = identity?.id ?? 'password-generator';
@@ -35,6 +43,7 @@ export function SecGeneratorPage({ title = 'Password generator', tasks, state }:
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            optionsRight={UTILITY_GENERATOR_IDS.has(id)}
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

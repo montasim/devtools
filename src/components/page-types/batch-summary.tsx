@@ -1,9 +1,11 @@
 import { Text } from '@/components/ui/typography';
 import { BarSpacer } from '@/components/ui/workspace';
 import { useBatchPlan } from '@/hooks/use-batch-plan';
+import type { BatchPlan } from '@/lib/batch-look';
 
-export function BatchSummary({ selected }: { selected: number }) {
-    const plan = useBatchPlan();
+export function BatchSummary({ selected, plan: given }: { selected: number; plan?: BatchPlan }) {
+    const live = useBatchPlan();
+    const plan = given ?? live;
     return (
         <>
             <Text size="inherit" tone="muted">

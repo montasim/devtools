@@ -261,7 +261,15 @@
         "uuid v4",
         "uuid v7",
         "generate guid",
-        "random guid"
+        "random guid",
+        "uuid v1",
+        "uuid v2",
+        "uuid v3",
+        "uuid v5",
+        "uuid v6",
+        "uuid v8",
+        "nil uuid",
+        "max uuid"
     ],
     "nano-id-generator": [
         "nanoid",

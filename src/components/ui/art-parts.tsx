@@ -9,7 +9,7 @@ export const INK = {
     line: 'var(--art-line)',
     mute: 'var(--art-mute)',
     white: '#ffffff',
-    night: '#1d2530',
+    night: '#64748b',
     red: '#e5484d',
     green: '#22a06b',
     amber: '#f5b83d',

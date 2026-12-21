@@ -38,6 +38,7 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
             title={title}
             tasks={tasks ?? [{ label: title }]}
             canUndo
+            optionsRight
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
@@ -46,7 +47,7 @@ export function UtilTimerPage({ title = 'Pomodoro timer', tasks, state }: PageTy
             sheetTitle="Settings"
             fields={fields}
             options={fields?.map((field) => (
-                <SettingControl key={field.key} field={field} place="strip" />
+                <SettingControl key={field.key} field={field} place="panel" />
             ))}
             main={(size) => <TimerFace id={id} clock={clock} phone={size === 'phone'} />}
             status={<TimerStatus id={id} clock={clock} />}

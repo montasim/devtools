@@ -1,4 +1,5 @@
 import ABOUT from '@/data/tool-about.json';
+import { GROUPS as CATALOG_GROUPS } from '@/lib/catalog';
 import { ownFields, settingsFor, valueText, type SettingField } from '@/lib/tool-settings';
 
 export type ToolAboutText = {
@@ -13,6 +14,16 @@ const ABOUTS = ABOUT as unknown as Record<string, ToolAboutText>;
 
 export const toolAboutFor = (toolId: string): ToolAboutText | undefined => ABOUTS[toolId];
 
+const CATALOG_IDS = CATALOG_GROUPS.flatMap((group) =>
+    group.sections.flatMap((section) => section.tools.map((tool) => tool.id)),
+);
+
+console.assert(
+    new Set(CATALOG_IDS).size === Object.keys(ABOUTS).length &&
+        CATALOG_IDS.every((toolId) => ABOUTS[toolId]),
+    'every catalog tool has dedicated tool-about content',
+);
+
 console.assert(
     Object.values(ABOUTS).every(
         (about) =>
@@ -26,7 +37,6 @@ console.assert(
     ),
     'every tool page text has a title, a lead, four stages with scenes, facts, and five or seven questions with icons and scenes',
 );
-
 export type AboutSetting = {
     label: string;
     kind: 'text' | 'choice' | 'color' | 'range' | 'switch';
@@ -58,6 +68,16 @@ function describe(field: SettingField): AboutSetting {
         first,
         when: (field.when ?? '').replace(/\s*\(.*\)$/, ''),
     };
+    if (
+        field.l === 'Filter results' ||
+        field.l === 'Filter files' ||
+        field.key === 'filter-results'
+    )
+        return {
+            ...base,
+            kind: 'text',
+            detail: 'Searches names, types or folders. The placeholder says “name, type or folder”.',
+        };
     if (field.k === 'choice')
         return { ...base, kind: 'choice', detail: '', choices: field.c ?? [] };
     if (field.k === 'color') return { ...base, kind: 'color', detail: first };

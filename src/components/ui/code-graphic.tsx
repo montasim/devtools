@@ -1,11 +1,63 @@
 import { useToolValues } from '@/hooks/use-tool-values';
-import { ean13, highlightCode, LANGUAGE_NAMES, pseudoBars, qrMatrix } from '@/lib/code-graphic';
+import {
+    ean13,
+    ean8,
+    highlightCode,
+    LANGUAGE_NAMES,
+    pseudoBars,
+    qrMatrix,
+    upcA,
+} from '@/lib/code-graphic';
 import { cn } from '@/lib/utils';
 
 type Kind = 'qr' | 'barcode' | 'ean' | 'upc' | 'shot';
 
 function text(value: unknown, fallback: string) {
     return value === undefined || value === '' ? fallback : String(value);
+}
+
+function qrPayload(values: Record<string, unknown>) {
+    const type = text(values['content-type'], 'URL');
+    if (type === 'Wi-Fi') {
+        const escape = (value: string) =>
+            value
+                .replaceAll('\\', '\\\\')
+                .replaceAll(';', '\\;')
+                .replaceAll(',', '\\,')
+                .replaceAll(':', '\\:')
+                .replaceAll('"', '\\"');
+        const security = text(values['wifi-security'], 'WPA');
+        const hidden = values['wifi-hidden'] === true || values['wifi-hidden'] === 'true';
+        return `WIFI:T:${security};S:${escape(text(values['wifi-ssid'], 'Guest Wi-Fi'))};P:${escape(text(values['wifi-password'], ''))};H:${hidden ? 'true' : 'false'};;`;
+    }
+    if (type === 'Contact') {
+        const line = (key: string, label: string) => {
+            const value = text(values[key], '');
+            return value ? `${label}:${value}` : '';
+        };
+        return [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            line('contact-name', 'FN'),
+            line('contact-organization', 'ORG'),
+            line('contact-phone', 'TEL'),
+            line('contact-email', 'EMAIL'),
+            line('contact-website', 'URL'),
+            'END:VCARD',
+        ]
+            .filter(Boolean)
+            .join('\n');
+    }
+    if (type === 'Email') {
+        const address = encodeURIComponent(text(values['email-address'], 'alex@example.com'));
+        const subject = encodeURIComponent(text(values['email-subject'], ''));
+        const body = encodeURIComponent(text(values['email-body'], ''));
+        const query = [subject ? `subject=${subject}` : '', body ? `body=${body}` : '']
+            .filter(Boolean)
+            .join('&');
+        return `mailto:${address}${query ? `?${query}` : ''}`;
+    }
+    return text(values.content, 'https://example.com/menu');
 }
 
 function CodeGraphic({ kind, phone }: { kind: Kind; phone?: boolean }) {
@@ -66,7 +118,7 @@ function CodeGraphic({ kind, phone }: { kind: Kind; phone?: boolean }) {
     if (kind === 'qr') {
         const margin = Number(values.margin ?? 2);
         const modules = { L: 21, M: 25, Q: 29, H: 33 }[text(values.level, 'M')] ?? 25;
-        const matrix = qrMatrix(text(values.content, 'https://example.com/menu'), modules);
+        const matrix = qrMatrix(qrPayload(values), modules);
         const span = matrix.length + margin * 2;
         return (
             <svg
@@ -95,8 +147,15 @@ function CodeGraphic({ kind, phone }: { kind: Kind; phone?: boolean }) {
         );
     }
     const raw = text(values.value, kind === 'upc' ? '03600029145' : '400638133393');
-    const linear = kind === 'barcode' && values.format !== 'EAN-13' && values.format !== 'UPC-A';
-    const code = linear ? { digits: raw, bits: pseudoBars(raw) } : ean13(raw);
+    const format = text(values.format, kind === 'upc' ? 'UPC-A' : 'EAN-13');
+    const code =
+        format === 'UPC-A' || kind === 'upc'
+            ? upcA(raw)
+            : format === 'EAN-13'
+              ? ean13(raw)
+              : format === 'EAN-8'
+                ? ean8(raw)
+                : { digits: raw, bits: pseudoBars(raw) };
     const showText = values.labels !== 'Hide';
     const width = code.bits.length + 20;
     return (

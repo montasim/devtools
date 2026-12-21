@@ -19,9 +19,10 @@ import { ToolWorkspace, type ToolStates } from '@/components/shell/tool-workspac
 import { PHOTO_EDITOR_TOOLS } from '@/components/page-types/photo-editor-tools';
 import { PhotoDetails } from '@/components/page-types/photo-details';
 import { PhotoStatus } from '@/components/page-types/photo-status';
-import { CodeGraphic } from '@/components/ui/code-graphic';
 import { PhotoPreview } from '@/components/ui/media';
+import { QrScannerPreview } from '@/components/ui/qr-scanner-preview';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
+import { useOpenedFiles } from '@/hooks/use-opened-files';
 import { Text } from '@/components/ui/typography';
 import { BarSpacer, Canvas, StripTitle, ZoomControl } from '@/components/ui/workspace';
 import { photoKind } from '@/lib/photo-look';
@@ -169,6 +170,7 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
     const [active, setActive] = useState(0);
     const tool = TOOLS[active] ?? TOOLS[0];
     const identity = useToolIdentity();
+    const openedFiles = useOpenedFiles(identity?.id ?? '');
     const own = identity ? PHOTO_EDITOR_TOOLS[identity.id] : undefined;
     const settings = identity ? settingsFor(identity.id, identity.pageType) : undefined;
     const kind = identity ? photoKind(identity.id) : 'photo-editor';
@@ -195,6 +197,7 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
                 onRemove: () => undefined,
             }}
             canUndo
+            optionsRight={identity?.id === 'qr-code-scanner'}
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',
@@ -218,7 +221,7 @@ export function PhotoEditorPage({ title = 'Photo editor', tasks, state }: PageTy
             main={(size) => (
                 <Canvas>
                     {identity?.id === 'qr-code-scanner' ? (
-                        <CodeGraphic kind="qr" phone={size === 'phone'} />
+                        <QrScannerPreview file={openedFiles[0]} phone={size === 'phone'} />
                     ) : (
                         <PhotoPreview size={size} look={own?.look} kind={kind} />
                     )}

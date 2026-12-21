@@ -36,6 +36,25 @@ async function send(page: Page, text: string) {
 const decision = (page: Page) => page.getByRole('region', { name: 'How it decided' }).last();
 
 test.describe('AI workspace answers', () => {
+    test('utility requests open the matching utility workspace', async ({ page }) => {
+        await openChat(page);
+        await send(page, 'what is 15 percent of 200');
+        await expect(page.getByRole('button', { name: 'Close the tool' })).toBeVisible();
+        await expect(
+            page.getByRole('button', { name: 'Percentage calculator', exact: true }),
+        ).toBeVisible();
+    });
+
+    test('accepts dropped files in the composer', async ({ page }) => {
+        await openChat(page);
+        await page.evaluate(() => {
+            const data = new DataTransfer();
+            data.items.add(new File(['hello'], 'notes.txt', { type: 'text/plain' }));
+            window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, cancelable: true }));
+        });
+        await expect(page.getByText('notes.txt', { exact: true })).toBeVisible();
+    });
+
     test('the decision line sits above the answer and opens into the real steps', async ({
         page,
     }) => {

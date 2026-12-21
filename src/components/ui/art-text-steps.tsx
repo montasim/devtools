@@ -240,9 +240,153 @@ function LineBreaksScene() {
     );
 }
 
+function EmojiSearchScene() {
+    const emojis = ['😀', '😄', '🥳', '😊', '🤗', '😍'];
+    return (
+        <g>
+            <ArtSheet x={18} y={28} w={132} h={140} r={12} />
+            <rect x={30} y={40} width={108} height={24} rx={8} fill={INK.soft} />
+            <circle cx={43} cy={52} r={5} fill="none" stroke={INK.hue} strokeWidth={2} />
+            <path d="M47 56 l5 5" stroke={INK.hue} strokeWidth={2} strokeLinecap="round" />
+            <ArtText x={62} y={52} size={8.5} anchor="start" opacity={0.7}>
+                smile
+            </ArtText>
+            <g data-move="deal">
+                {emojis.map((emoji, index) => (
+                    <text
+                        key={emoji}
+                        x={52 + (index % 3) * 34}
+                        y={88 + Math.floor(index / 3) * 34}
+                        fontSize={20}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                    >
+                        {emoji}
+                    </text>
+                ))}
+            </g>
+            <ArtArrow x1={162} y1={98} x2={194} y2={98} bend={-10} />
+            <g data-move="pop">
+                <ArtSheet x={202} y={44} w={98} h={108} r={12} />
+                <text x={251} y={80} fontSize={34} textAnchor="middle" dominantBaseline="central">
+                    😀
+                </text>
+                <ArtPill cx={251} cy={122} text="U+1F600" size={7.5} mono />
+            </g>
+        </g>
+    );
+}
+
+function EmojiFilterScene() {
+    const tones = ['#f3c29b', '#e6a477', '#c9825c', '#8f563f'];
+    const results = ['😀', '🤩', '😎', '🥳', '😴', '🤔'];
+    return (
+        <g>
+            <ArtSheet x={18} y={24} w={284} h={148} r={12} />
+            <ArtText x={34} y={42} size={8.5} anchor="start" weight={700}>
+                Category
+            </ArtText>
+            <ArtPill cx={82} cy={42} text="Smileys" size={7.5} />
+            <ArtPill cx={145} cy={42} text="People" size={7.5} fill={INK.mute} color={INK.ink} />
+            <ArtPill cx={214} cy={42} text="Nature" size={7.5} fill={INK.mute} color={INK.ink} />
+            <ArtText x={34} y={72} size={8.5} anchor="start" weight={700}>
+                Skin tone
+            </ArtText>
+            <g data-move="pop">
+                {tones.map((tone, index) => (
+                    <circle
+                        key={tone}
+                        cx={96 + index * 24}
+                        cy={72}
+                        r={8}
+                        fill={tone}
+                        stroke={index === 1 ? INK.hue : INK.edge}
+                        strokeWidth={index === 1 ? 2.5 : 1}
+                    />
+                ))}
+            </g>
+            <g data-move="deal">
+                {results.map((emoji, index) => (
+                    <text
+                        key={emoji}
+                        x={58 + (index % 6) * 38}
+                        y={120}
+                        fontSize={22}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                    >
+                        {emoji}
+                    </text>
+                ))}
+            </g>
+            <rect x={32} y={146} width={246} height={7} rx={3.5} fill={INK.soft} />
+            <rect x={32} y={146} width={126} height={7} rx={3.5} fill={INK.hue} />
+        </g>
+    );
+}
+
+function EmojiDetailsScene() {
+    return (
+        <g>
+            <g data-move="pop">
+                <ArtSheet x={22} y={32} w={112} h={128} r={12} />
+                <text x={78} y={78} fontSize={42} textAnchor="middle" dominantBaseline="central">
+                    🥳
+                </text>
+                <ArtPill cx={78} cy={126} text="party face" size={7.5} fill={INK.hue} />
+            </g>
+            <ArtArrow x1={148} y1={96} x2={180} y2={96} bend={-8} />
+            <ArtSheet x={190} y={28} w={112} h={136} r={12} />
+            <ArtText x={206} y={50} size={8} anchor="start" weight={700}>
+                Details
+            </ArtText>
+            <rect x={206} y={64} width={80} height={6} rx={3} fill={INK.line} />
+            <ArtText x={206} y={86} size={8} anchor="start" opacity={0.7}>
+                U+1F973
+            </ArtText>
+            <ArtText x={206} y={108} size={8} anchor="start" opacity={0.7}>
+                Smileys &amp; Emotion
+            </ArtText>
+            <ArtPill cx={246} cy={138} text="UTF-8" size={7.5} fill={INK.mute} color={INK.ink} />
+        </g>
+    );
+}
+
+function EmojiCopyScene() {
+    return (
+        <g>
+            <g data-move="pop">
+                <ArtSheet x={20} y={38} w={112} h={112} r={12} />
+                <text x={76} y={84} fontSize={38} textAnchor="middle" dominantBaseline="central">
+                    🌿
+                </text>
+                <ArtText x={76} y={124} size={8} fill={INK.hue} weight={700}>
+                    U+1F33F
+                </ArtText>
+            </g>
+            <ArtArrow x1={148} y1={94} x2={182} y2={94} bend={-10} />
+            <g data-move="click">
+                <ArtSheet x={194} y={52} w={90} h={72} r={12} />
+                <rect x={220} y={42} width={38} height={18} rx={5} fill={INK.hue} />
+                <ArtText x={239} y={51} size={7} fill={INK.white} weight={700}>
+                    COPY
+                </ArtText>
+                <ArtText x={239} y={88} size={9} weight={700}>
+                    🌿
+                </ArtText>
+            </g>
+            <ArtCheck cx={272} cy={146} r={10} />
+        </g>
+    );
+}
+
 export {
     CopyScene,
     CountScene,
+    EmojiCopyScene,
+    EmojiDetailsScene,
+    EmojiFilterScene,
+    EmojiSearchScene,
     HashtagsScene,
     LineBreaksScene,
     PasteScene,

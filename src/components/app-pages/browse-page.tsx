@@ -1,20 +1,23 @@
-import { Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { ArrowRight02Icon, Clock01Icon, Search01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import ErrorPage from '@/components/app-pages/error-page';
 import { GROUP_HUES } from '@/components/app-pages/home-data';
+import { SocialBrowse } from '@/components/app-pages/social-browse';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-    ChipBar,
+    CategoryLinks,
+    ControlBar,
     FilterBox,
     FilterChip,
     GroupGlyph,
     GroupHeader,
     LauncherBody,
     NoMatch,
+    StarterCard,
     ToolCard,
     ToolList,
     ToolSection,
@@ -25,8 +28,10 @@ import {
     byName,
     type CatalogGroup,
     type CatalogTool,
+    type ToolHit,
     AI_COLLECTION,
     AI_ID,
+    browseSections,
     GROUPS,
     collectionOf,
     findTool,
@@ -37,13 +42,20 @@ import {
     toolDescription,
 } from '@/lib/catalog';
 import { toolArt } from '@/lib/tool-art';
+import { useShellStore } from '@/stores/shell';
 
 const LOCAL_GROUPS = new Set(['images', 'pdf', 'media', 'files']);
-
 export const FAVOURITES_ID = 'favourites';
+export const RECENT_ID = 'recent';
+
+const isHit = (hit: ToolHit | undefined): hit is ToolHit => hit !== undefined;
 
 export function favouritesGroup(ids: string[]): CatalogGroup {
-    return collectionOf(FAVOURITES_ID, 'Favourites', ids);
+    return collectionOf(FAVOURITES_ID, 'Favorites', ids);
+}
+
+export function recentGroup(ids: string[]): CatalogGroup {
+    return collectionOf(RECENT_ID, 'Recent', ids);
 }
 
 console.assert(
@@ -56,21 +68,33 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const [section, setSection] = useState('');
     const [query, setQuery] = useState(state === 'empty' ? 'heic to gif' : '');
     const favourites = useFavourites();
+    const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
+    const recent = groupId === RECENT_ID;
     const smart = groupId === AI_ID;
-    const collection = starred || smart;
+    const collection = starred || recent || smart;
     const group = starred
         ? favouritesGroup(favourites.ids)
-        : smart
-          ? AI_COLLECTION
-          : GROUPS.find((item) => item.id === (groupId ?? 'images'));
+        : recent
+          ? recentGroup(recentTools)
+          : smart
+            ? AI_COLLECTION
+            : GROUPS.find((item) => item.id === (groupId ?? 'images'));
     if (!group) return <ErrorPage state="ready" path={`/browse/${groupId ?? ''}`} />;
+    if (group.id === 'social' && groupId === 'social') return <SocialBrowse />;
 
     const sample = groupId === undefined;
     const hue = GROUP_HUES[group.id] ?? '#21804f';
-    const icon = starred ? StarIcon : groupIcon(group.id);
+    const icon = starred ? StarIcon : recent ? Clock01Icon : groupIcon(group.id);
+    const sectionsForBrowse = browseSections(group);
+    const browseCount =
+        group.id === 'utilities'
+            ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
+            : toolCount(group);
+    const relatedInSections =
+        group.id === 'files' || group.id === 'utilities' ? relatedTools(group.id) : [];
     const sections = [
-        ...group.sections
+        ...sectionsForBrowse
             .reduce(
                 (map, item) => map.set(item.name, [...(map.get(item.name) ?? []), ...item.tools]),
                 new Map<string, CatalogTool[]>(),
@@ -84,6 +108,35 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         tool.name.toLowerCase().includes(words) ||
         toolDescription(tool.id).toLowerCase().includes(words);
     const label = smart ? 'AI' : group.label.toLowerCase();
+    const allGroupHits = sectionsForBrowse
+        .flatMap((item) => item.tools.map((tool) => findTool(tool.id)).filter(isHit))
+        .filter(
+            (hit, index, hits) => hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
+        );
+    const featured =
+        group.id === 'utilities'
+            ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                  .map((id) => findTool(id))
+                  .filter(isHit) as ToolHit[])
+            : allGroupHits.slice(0, 3);
+    const popular =
+        group.id === 'utilities'
+            ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
+            : allGroupHits.slice(3, 5);
+    const otherCategories =
+        !sample && !collection
+            ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
+                  label: item.label,
+                  icon: groupIcon(item.id),
+                  hue: GROUP_HUES[item.id] ?? '#21804f',
+                  count:
+                      item.id === 'social'
+                          ? toolCount({ ...item, sections: browseSections(item, item.id) })
+                          : toolCount(item),
+                  onClick: () =>
+                      void navigate({ to: '/browse/$groupId', params: { groupId: item.id } }),
+              }))
+            : [];
 
     return (
         <AppShell
@@ -103,15 +156,42 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                     })
                     .filter(([, tools]) => tools.length > 0);
                 const elsewhere =
-                    sample || collection || section !== ''
+                    sample || collection || section !== '' || relatedInSections.length > 0
                         ? []
                         : relatedTools(group.id)
                               .filter((hit) => matches(hit.tool))
                               .sort((a, b) => byName(a.tool.name, b.tool.name))
                               .slice(0, words ? undefined : 8);
                 const headed = section === '' && (sections.length > 1 || elsewhere.length > 0);
+                const landing =
+                    words.length === 0 && section === '' && !sample && !starred && !recent;
                 const open = (id: string) =>
                     void navigate({ to: '/tools/$toolId', params: { toolId: id } });
+                const renderTool = (
+                    hit: ToolHit,
+                    index: number,
+                    detail = toolDescription(hit.tool.id),
+                ) => (
+                    <ToolCard
+                        key={`${hit.tool.id}-${index}`}
+                        art={<ToolArt recipe={toolArt(hit.tool, hit.group.id, hit.section.name)} />}
+                        title={hit.tool.name}
+                        detail={detail}
+                        ai={!smart && isAiTool(hit.tool.id)}
+                        onClick={() => open(hit.tool.id)}
+                    />
+                );
+                const renderHighlight = (hit: ToolHit, index: number) => (
+                    <StarterCard
+                        key={`${hit.tool.id}-${index}`}
+                        art={<ToolArt recipe={toolArt(hit.tool, hit.group.id, hit.section.name)} />}
+                        title={hit.tool.name}
+                        detail={toolDescription(hit.tool.id)}
+                        action="Open"
+                        icon={ArrowRight02Icon}
+                        onClick={() => open(hit.tool.id)}
+                    />
+                );
                 return (
                     <LauncherBody>
                         <GroupHeader
@@ -120,28 +200,28 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             detail={
                                 starred
                                     ? `${toolCount(group)} tools you starred`
-                                    : smart
-                                      ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
-                                      : LOCAL_GROUPS.has(group.id)
-                                        ? `${toolCount(group)} tools that work on your device; nothing is uploaded`
-                                        : `${toolCount(group)} tools`
+                                    : recent
+                                      ? `${toolCount(group)} tools you opened recently`
+                                      : smart
+                                        ? `${toolCount(group)} tools that run a model on your device; files and text stay here. Each opens in its own group.`
+                                        : LOCAL_GROUPS.has(group.id)
+                                          ? `${browseCount} tools that work on your device; nothing is uploaded`
+                                          : `${browseCount} tools`
                             }
                         >
-                            {phone ? null : (
-                                <FilterBox>
-                                    <Input
-                                        icon={Search01Icon}
-                                        placeholder={`Filter ${label} tools`}
-                                        aria-label={`Filter ${label} tools`}
-                                        value={query}
-                                        onChange={(event) => setQuery(event.target.value)}
-                                    />
-                                </FilterBox>
-                            )}
+                            <FilterBox>
+                                <Input
+                                    icon={Search01Icon}
+                                    placeholder={`Filter ${label} tools`}
+                                    aria-label={`Filter ${label} tools`}
+                                    value={query}
+                                    onChange={(event) => setQuery(event.target.value)}
+                                />
+                            </FilterBox>
                         </GroupHeader>
-                        <ChipBar>
+                        <ControlBar>
                             {[
-                                ['', toolCount(group)] as const,
+                                ['', browseCount] as const,
                                 ...sections.map(([name, tools]) => [name, tools.length] as const),
                             ]
                                 .slice(0, sample && phone ? 3 : undefined)
@@ -154,12 +234,20 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                         {`${name || 'All'} · ${count}`}
                                     </FilterChip>
                                 ))}
-                        </ChipBar>
+                        </ControlBar>
                         {starred && favourites.ids.length === 0 ? (
                             <NoMatch
                                 icon={StarIcon}
-                                title="No favourites yet"
-                                detail="Use Add to Favourites in a tool’s task bar, or right-click a tool, and it appears here."
+                                title="No favorites yet"
+                                detail="Use Add to Favorites in a tool’s task bar, or right-click a tool, and it appears here."
+                            >
+                                <Button onClick={() => openSearch()}>Find a tool</Button>
+                            </NoMatch>
+                        ) : recent && recentTools.length === 0 ? (
+                            <NoMatch
+                                icon={Clock01Icon}
+                                title="No recent tools yet"
+                                detail="Open a tool and it will appear here for quick access."
                             >
                                 <Button onClick={() => openSearch()}>Find a tool</Button>
                             </NoMatch>
@@ -173,55 +261,61 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             </NoMatch>
                         ) : (
                             <ToolList scroll={!sample}>
-                                {shown.map(([name, tools]) => (
-                                    <ToolSection key={name} title={headed ? name : undefined}>
-                                        {tools.map((tool, index) => (
-                                            <ToolCard
-                                                key={`${tool.id}-${index}`}
-                                                art={
-                                                    <ToolArt
-                                                        recipe={
-                                                            collection
-                                                                ? toolArt(
-                                                                      tool,
-                                                                      findTool(tool.id)?.group.id ??
-                                                                          group.id,
-                                                                      findTool(tool.id)?.section
-                                                                          .name ?? name,
-                                                                  )
-                                                                : toolArt(tool, group.id, name)
-                                                        }
-                                                    />
-                                                }
-                                                title={tool.name}
-                                                detail={toolDescription(tool.id)}
-                                                ai={!smart && isAiTool(tool.id)}
-                                                onClick={() => open(tool.id)}
-                                            />
-                                        ))}
+                                {landing && featured.length ? (
+                                    <>
+                                        <ToolSection
+                                            title="Featured"
+                                            detail={`Start with the tools people use most for ${group.label.toLowerCase()} work.`}
+                                            columns="three"
+                                        >
+                                            {featured.map(renderHighlight)}
+                                        </ToolSection>
+                                        {popular.length ? (
+                                            <ToolSection
+                                                title="Popular"
+                                                detail="Quick ways to get started."
+                                                columns="two"
+                                            >
+                                                {popular.map(renderHighlight)}
+                                            </ToolSection>
+                                        ) : null}
+                                    </>
+                                ) : null}
+                                {collection && section === '' ? (
+                                    <ToolSection
+                                        title={`All ${group.label} tools`}
+                                        detail={`${browseCount} tools · choose a tool to open its workspace`}
+                                    >
+                                        {shown.flatMap(([, tools]) =>
+                                            tools.map((tool, index) => {
+                                                const hit = findTool(tool.id);
+                                                return hit ? renderTool(hit, index) : null;
+                                            }),
+                                        )}
                                     </ToolSection>
-                                ))}
+                                ) : (
+                                    shown.map(([name, tools]) => (
+                                        <ToolSection key={name} title={headed ? name : undefined}>
+                                            {tools.map((tool, index) => {
+                                                const hit = findTool(tool.id);
+                                                return hit ? renderTool(hit, index) : null;
+                                            })}
+                                        </ToolSection>
+                                    ))
+                                )}
                                 {elsewhere.length ? (
                                     <ToolSection title="Also useful, from other groups">
-                                        {elsewhere.map((hit) => (
-                                            <ToolCard
-                                                key={hit.tool.id}
-                                                art={
-                                                    <ToolArt
-                                                        recipe={toolArt(
-                                                            hit.tool,
-                                                            hit.group.id,
-                                                            hit.section.name,
-                                                        )}
-                                                    />
-                                                }
-                                                title={hit.tool.name}
-                                                detail={`In ${hit.group.label} · ${toolDescription(hit.tool.id)}`}
-                                                ai={isAiTool(hit.tool.id)}
-                                                onClick={() => open(hit.tool.id)}
-                                            />
-                                        ))}
+                                        {elsewhere.map((hit, index) =>
+                                            renderTool(
+                                                hit,
+                                                index,
+                                                `In ${hit.group.label} · ${toolDescription(hit.tool.id)}`,
+                                            ),
+                                        )}
                                     </ToolSection>
+                                ) : null}
+                                {landing && otherCategories.length ? (
+                                    <CategoryLinks items={otherCategories} />
                                 ) : null}
                             </ToolList>
                         )}

@@ -8,6 +8,7 @@ import {
     randomPick,
     randomPicks,
 } from '@/lib/secure-random';
+import { createHasher } from '@/lib/hashes';
 import { countOf } from '@/lib/text-tools';
 import { defineTool, ToolError } from '@/tools/define';
 
@@ -328,9 +329,14 @@ export const pinGenerator = defineTool<typeof pinOptions, unknown, string>({
 
 const uuidOptions = z.object({
     version: z
-        .enum(['v4', 'v7', 'v1'])
+        .enum(['v4', 'v7', 'v1', 'v2', 'v3', 'v5', 'v6', 'v8', 'nil', 'max'])
         .default('v4')
-        .describe('v4 random, v7 ordered by time (good database keys) or v1 time and node'),
+        .describe('UUID version: v1–v8, Nil or Max'),
+    namespace: z
+        .string()
+        .default('6ba7b810-9dad-11d1-80b4-00c04fd430c8')
+        .describe('Namespace UUID for v3 and v5'),
+    name: z.string().default('devtools').describe('Name to hash for v3 and v5'),
     count: z.number().int().min(1).max(1000).default(5).describe('How many UUIDs to make'),
 });
 
@@ -347,7 +353,70 @@ function stamp(bytes: Uint8Array, version: number) {
     return bytes;
 }
 
-export function uuidsAt(version: 'v4' | 'v7' | 'v1', count: number, now: number) {
+type UuidVersion = z.infer<typeof uuidOptions>['version'];
+
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+const MAX_UUID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+const DEFAULT_NAMESPACE = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
+
+function bytesOfUuid(value: string) {
+    const hex = value.replace(/-/g, '');
+    if (!/^[0-9a-f]{32}$/i.test(hex)) return undefined;
+    return Uint8Array.from(hex.match(/../g) ?? [], (part) => Number.parseInt(part, 16));
+}
+
+function hashedUuid(version: 3 | 5, namespace: string, name: string, at: number) {
+    const source = bytesOfUuid(namespace) ?? bytesOfUuid(DEFAULT_NAMESPACE) ?? new Uint8Array(16);
+    const hasher = createHasher(version === 3 ? 'MD5' : 'SHA-1');
+    hasher.update(source);
+    hasher.update(new TextEncoder().encode(`${name}${at ? `:${at + 1}` : ''}`));
+    return formatUuid(stamp(hasher.digest().slice(0, 16), version));
+}
+
+function randomNode() {
+    const node = randomBytes(6);
+    node[0] = (node[0] ?? 0) | 0x01;
+    return node;
+}
+
+function timeUuid(version: 1 | 2, now: number, at: number, node: Uint8Array, clock: number) {
+    const ticks = BigInt(now) * 10_000n + GREGORIAN_OFFSET + BigInt(at);
+    const low = ticks & 0xffffffffn;
+    const mid = (ticks >> 32n) & 0xffffn;
+    const high = (ticks >> 48n) & 0x0fffn;
+    const bytes = new Uint8Array(16);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(0, Number(low));
+    view.setUint16(4, Number(mid));
+    view.setUint16(6, Number(high));
+    bytes[8] = clock >> 8;
+    bytes[9] = clock & 0xff;
+    bytes.set(node, 10);
+    return formatUuid(stamp(bytes, version));
+}
+
+function timeOrderedUuid(now: number, at: number, node: Uint8Array, clock: number) {
+    const ticks = BigInt(now) * 10_000n + GREGORIAN_OFFSET + BigInt(at);
+    const bytes = new Uint8Array(16);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(0, Number((ticks >> 28n) & 0xffffffffn));
+    view.setUint16(4, Number((ticks >> 12n) & 0xffffn));
+    view.setUint16(6, Number(ticks & 0xfffn));
+    bytes[8] = clock >> 8;
+    bytes[9] = clock & 0xff;
+    bytes.set(node, 10);
+    return formatUuid(stamp(bytes, 6));
+}
+
+export function uuidsAt(
+    version: UuidVersion,
+    count: number,
+    now: number,
+    namespace = DEFAULT_NAMESPACE,
+    name = 'devtools',
+) {
+    if (version === 'nil') return Array.from({ length: count }, () => NIL_UUID);
+    if (version === 'max') return Array.from({ length: count }, () => MAX_UUID);
     if (version === 'v4')
         return Array.from({ length: count }, () => formatUuid(stamp(randomBytes(16), 4)));
     if (version === 'v7') {
@@ -364,29 +433,33 @@ export function uuidsAt(version: 'v4' | 'v7' | 'v1', count: number, now: number)
             return formatUuid(stamp(bytes, 7));
         });
     }
-    const node = randomBytes(6);
-    node[0] = (node[0] ?? 0) | 0x01;
-    const clock = randomBelow(0x4000);
-    return Array.from({ length: count }, (_, at) => {
-        const ticks = BigInt(now) * 10_000n + GREGORIAN_OFFSET + BigInt(at);
-        const low = ticks & 0xffffffffn;
-        const mid = (ticks >> 32n) & 0xffffn;
-        const high = (ticks >> 48n) & 0x0fffn;
-        const bytes = new Uint8Array(16);
-        new DataView(bytes.buffer).setUint32(0, Number(low));
-        new DataView(bytes.buffer).setUint16(4, Number(mid));
-        new DataView(bytes.buffer).setUint16(6, Number(high));
-        bytes[8] = clock >> 8;
-        bytes[9] = clock & 0xff;
-        bytes.set(node, 10);
-        return formatUuid(stamp(bytes, 1));
-    });
+    if (version === 'v1' || version === 'v2') {
+        const node = randomNode();
+        const clock = randomBelow(0x4000);
+        return Array.from({ length: count }, (_, at) =>
+            timeUuid(Number(version.slice(1)) as 1 | 2, now, at, node, clock),
+        );
+    }
+    if (version === 'v3' || version === 'v5')
+        return Array.from({ length: count }, (_, at) =>
+            hashedUuid(Number(version.slice(1)) as 3 | 5, namespace, name, at),
+        );
+    if (version === 'v6') {
+        const node = randomNode();
+        const clock = randomBelow(0x4000);
+        return Array.from({ length: count }, (_, at) => timeOrderedUuid(now, at, node, clock));
+    }
+    return Array.from({ length: count }, () => formatUuid(stamp(randomBytes(16), 8)));
 }
 
 export function uuidTime(uuid: string) {
     const hex = uuid.replace(/-/g, '');
     if (hex[12] === '7') return new Date(Number(BigInt(`0x${hex.slice(0, 12)}`)));
-    if (hex[12] === '1') {
+    if (hex[12] === '6') {
+        const ticks = BigInt(`0x${hex.slice(0, 12)}${hex.slice(13, 16)}`);
+        return new Date(Number((ticks - GREGORIAN_OFFSET) / 10_000n));
+    }
+    if (hex[12] === '1' || hex[12] === '2') {
         const ticks = BigInt(`0x${hex.slice(13, 16)}${hex.slice(8, 12)}${hex.slice(0, 8)}`);
         return new Date(Number((ticks - GREGORIAN_OFFSET) / 10_000n));
     }
@@ -396,18 +469,32 @@ export function uuidTime(uuid: string) {
 export const uuidGenerator = defineTool<typeof uuidOptions, unknown, string>({
     id: 'uuid-generator',
     description:
-        'New UUIDs (RFC 9562): v4 random, v7 ordered by the current time, or v1 time and a random node. One per line.',
+        'New UUIDs from RFC 4122 and RFC 9562: versions 1 through 8, Nil and Max. One per line.',
     input: 'none',
     output: 'text',
     options: uuidOptions,
-    run: (_, settings) => uuidsAt(settings.version, settings.count, Date.now()).join('\n'),
+    run: (_, settings) =>
+        uuidsAt(
+            settings.version,
+            settings.count,
+            Date.now(),
+            settings.namespace,
+            settings.name,
+        ).join('\n'),
     summary: (text, settings) => [
         countOf(lines(text).length, 'UUID'),
-        settings.version === 'v4'
-            ? 'version 4 (random)'
-            : settings.version === 'v7'
-              ? 'version 7 (time-ordered)'
-              : 'version 1 (time and node)',
+        {
+            v1: 'version 1 (time and node)',
+            v2: 'version 2 (DCE security)',
+            v3: 'version 3 (MD5 name-based)',
+            v4: 'version 4 (random)',
+            v5: 'version 5 (SHA-1 name-based)',
+            v6: 'version 6 (time-ordered)',
+            v7: 'version 7 (time-ordered)',
+            v8: 'version 8 (custom)',
+            nil: 'Nil UUID (all zeros)',
+            max: 'Max UUID (all ones)',
+        }[settings.version],
     ],
     downloads: ['Text'],
     emailText: (text) => text,
@@ -421,7 +508,7 @@ export const uuidGenerator = defineTool<typeof uuidOptions, unknown, string>({
 const UUID_FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 console.assert(
-    (['v4', 'v7', 'v1'] as const).every((version) =>
+    (['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'] as const).every((version) =>
         uuidsAt(version, 50, 1_766_000_000_000).every(
             (id) => UUID_FORMAT.test(id) && id[14] === version[1],
         ),
@@ -430,8 +517,9 @@ console.assert(
 );
 console.assert(
     uuidTime(uuidsAt('v7', 1, 1_766_000_000_123)[0] ?? '')?.getTime() === 1_766_000_000_123 &&
-        uuidTime(uuidsAt('v1', 1, 1_766_000_000_123)[0] ?? '')?.getTime() === 1_766_000_000_123,
-    'v7 and v1 hold the time they were made',
+        uuidTime(uuidsAt('v1', 1, 1_766_000_000_123)[0] ?? '')?.getTime() === 1_766_000_000_123 &&
+        uuidTime(uuidsAt('v6', 1, 1_766_000_000_123)[0] ?? '')?.getTime() === 1_766_000_000_123,
+    'v6, v7 and v1 hold the time they were made',
 );
 console.assert(
     (() => {
@@ -439,6 +527,13 @@ console.assert(
         return ids.every((id, at) => !at || id > (ids[at - 1] ?? ''));
     })(),
     'a batch of v7 UUIDs sorts in the order made',
+);
+console.assert(
+    uuidsAt('nil', 1, 0)[0] === NIL_UUID &&
+        uuidsAt('max', 1, 0)[0] === MAX_UUID &&
+        uuidsAt('v3', 1, 0, DEFAULT_NAMESPACE, 'devtools')[0] ===
+            uuidsAt('v3', 1, 0, DEFAULT_NAMESPACE, 'devtools')[0],
+    'nil, max and name-based UUIDs stay stable',
 );
 console.assert(
     Math.abs(passwordBits([2, 1], 3) - Math.log2(18)) < 1e-9 &&

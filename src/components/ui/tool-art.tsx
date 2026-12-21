@@ -180,6 +180,10 @@ function ArtStage({
     );
 }
 
+function ToolArtScene({ recipe, uid }: { recipe: ArtRecipe; uid: string }) {
+    return <Scene recipe={recipe} uid={uid} />;
+}
+
 function ToolArt({ recipe, size, span, play }: { recipe: ArtRecipe; play?: boolean } & StageProps) {
     const uid = `art${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
     const icon = ICONS[recipe.icon];
@@ -191,7 +195,7 @@ function ToolArt({ recipe, size, span, play }: { recipe: ArtRecipe; play?: boole
                 height={STAGE.h}
                 className={artSvgVariants({ size })}
             >
-                <Scene recipe={recipe} uid={uid} />
+                <ToolArtScene recipe={recipe} uid={uid} />
             </svg>
             {icon ? (
                 <span className="absolute right-2.5 bottom-2.5 grid size-7 place-items-center rounded-full bg-(--art-sheet) text-(--art-ink) shadow-[0_2px_6px_-2px_color-mix(in_oklab,var(--h)_60%,transparent)] ring-1 ring-(--art-edge)">
@@ -202,4 +206,4 @@ function ToolArt({ recipe, size, span, play }: { recipe: ArtRecipe; play?: boole
     );
 }
 
-export { ArtStage, ToolArt };
+export { ArtStage, ToolArt, ToolArtScene };

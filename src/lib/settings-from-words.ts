@@ -546,7 +546,11 @@ const replaceShape = {
 const uuidShape = {
     id: 'uuid-generator',
     options: z.object({
-        version: z.enum(['v4', 'v7', 'v1']).default('v4'),
+        version: z
+            .enum(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'nil', 'max'])
+            .default('v4'),
+        namespace: z.string().default('6ba7b810-9dad-11d1-80b4-00c04fd430c8'),
+        name: z.string().default('devtools'),
         count: z.number().int().min(1).max(1000).default(5),
     }),
 };

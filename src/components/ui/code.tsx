@@ -831,10 +831,12 @@ function CopyButton({
     label = 'Copy',
     text,
     get,
+    iconOnly = false,
 }: {
     label?: string;
     text?: string;
     get?: () => string;
+    iconOnly?: boolean;
 }) {
     const [note, setNote] = useState('');
     useEffect(() => {
@@ -845,8 +847,9 @@ function CopyButton({
     return (
         <Button
             variant="ghost"
-            size="sm"
+            size={iconOnly ? 'icon' : 'sm'}
             aria-live="polite"
+            aria-label={iconOnly ? note || label : undefined}
             onClick={(event) => {
                 const value = (get?.() ?? text ?? nearbyText(event.currentTarget)).trim();
                 if (!value) return setNote('Nothing to copy');
@@ -857,7 +860,7 @@ function CopyButton({
             }}
         >
             <HugeiconsIcon icon={note === 'Copied' ? Tick02Icon : Copy01Icon} />
-            {note || label}
+            {iconOnly ? null : note || label}
         </Button>
     );
 }

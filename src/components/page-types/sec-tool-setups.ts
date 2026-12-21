@@ -94,11 +94,12 @@ export const SEC_TOOL_PAGES: Record<string, SecToolSetup> = {
         work: 'Generating',
         guide: {
             steps: [
-                'Pick the Version: v4 is random, v7 starts with the time so new IDs sort last, v1 holds the time and a random node',
+                'Pick the Version: v1–v8 cover time, random, name-based and custom UUID layouts; Nil and Max are boundary values',
+                'For v3 or v5, enter a namespace UUID and name for deterministic IDs',
                 'Set Count for how many to make, up to 1,000',
                 'Press New for a fresh set, then Copy or download them',
             ],
-            tip: 'v7 IDs from one batch sort in the order they were made.',
+            tip: 'v6 and v7 IDs are time-ordered. v3 and v5 stay repeatable for the same namespace and name.',
         },
     },
     'totp-generator': {

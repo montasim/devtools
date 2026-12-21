@@ -76,6 +76,7 @@ type ToolTaskBarProps = {
     onSaveTo?: (place: SavePlace) => void;
     onShare?: () => void;
     history?: ToolHistory;
+    external?: boolean;
 };
 
 export function ToolTaskBar({
@@ -100,12 +101,13 @@ export function ToolTaskBar({
     onSaveTo,
     onShare,
     history,
+    external = false,
 }: ToolTaskBarProps) {
     const panelKeys = shortcutKeys('Show or hide the side panel')[0]?.join(' ') ?? ']';
     const { toolId } = useParams({ strict: false });
     const favourites = useFavourites();
     const favourite = toolId ? favourites.has(toolId) : false;
-    const favouriteLabel = favourite ? 'Remove from Favourites' : 'Add to Favourites';
+    const favouriteLabel = favourite ? 'Remove from Favorites' : 'Add to Favorites';
     const toggleFavourite = () => {
         if (toolId) favourites.toggle(toolId);
     };
@@ -156,7 +158,7 @@ export function ToolTaskBar({
     if (readOnly) {
         const phone = size === 'phone';
         return (
-            <TaskBar>
+            <TaskBar external={external}>
                 <TaskTitle title={title} items={tasks} />
                 <Badge>
                     <HugeiconsIcon icon={ViewIcon} />
@@ -184,7 +186,7 @@ export function ToolTaskBar({
     }
     if (size === 'phone') {
         return (
-            <TaskBar>
+            <TaskBar external={external}>
                 {fromChat}
                 <TaskTitle title={title} items={tasks} />
                 {toolId ? (
@@ -251,7 +253,7 @@ export function ToolTaskBar({
     }
     const compact = size === 'tablet';
     return (
-        <TaskBar>
+        <TaskBar external={external}>
             {fromChat}
             <TaskTitle title={title} items={tasks} />
             {toolId ? (
@@ -297,7 +299,7 @@ export function ToolTaskBar({
             <BarDivider />
             {onApi ? (
                 <Button
-                    variant="ghost"
+                    variant={apiOpen ? 'outline' : 'ghost'}
                     size={compact ? 'icon' : 'default'}
                     aria-label={compact ? 'API' : undefined}
                     aria-pressed={apiOpen ?? false}

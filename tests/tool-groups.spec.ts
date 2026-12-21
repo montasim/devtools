@@ -35,9 +35,9 @@ test('every tool lives in exactly one group', async ({ page }) => {
     });
     expect(found.groups).not.toContain('ai');
     expect(found.groups).toHaveLength(12);
-    expect(found.tools).toBe(577);
+    expect(found.tools).toBe(582);
     expect(found.twice).toEqual([]);
-    expect(found.ai).toBe(17);
+    expect(found.ai).toBe(12);
     expect(found.homeless).toEqual([]);
 });
 
@@ -45,6 +45,17 @@ test('a tool opens in its home group from anywhere', async ({ page }) => {
     await stubBrowser(page);
     await page.goto('/browse/developer');
     await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Featured', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Popular', exact: true })).toBeVisible();
+    await expect(
+        page.getByRole('heading', { name: 'Other categories', exact: true }),
+    ).toBeVisible();
+    await expect(
+        page
+            .locator('section')
+            .filter({ has: page.getByRole('heading', { name: 'Other categories', exact: true }) })
+            .getByRole('button'),
+    ).toHaveCount(11);
     await expect(
         page.getByRole('heading', { name: 'Also useful, from other groups' }),
     ).toBeVisible();
@@ -61,7 +72,7 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
     await stubBrowser(page);
     await page.goto('/browse/ai');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText(/17 tools that run a model on your device/)).toBeVisible();
+    await expect(page.getByText(/12 tools that run a model on your device/)).toBeVisible();
     await page
         .getByRole('button', { name: /^Remove background/ })
         .first()
@@ -81,4 +92,74 @@ test('On-device AI is a collection, and its tools open in their own groups', asy
             .getByRole('button', { name: /^Translator/ })
             .first(),
     ).toBeVisible();
+});
+
+test('special collections use browse pages and group links navigate into their sections', async ({
+    page,
+}) => {
+    await stubBrowser(page);
+    await page.addInitScript(() => {
+        localStorage.setItem(
+            'devtools.lists',
+            JSON.stringify({
+                state: { lists: { 'favourite-tools': ['amount-in-words'] } },
+                version: 0,
+            }),
+        );
+        localStorage.setItem(
+            'devtools.shell',
+            JSON.stringify({
+                state: {
+                    collapsed: false,
+                    favouritesOpen: false,
+                    recentOpen: true,
+                    aiOpen: false,
+                    hiddenPanels: [],
+                    recentTools: ['axios-code-generator'],
+                },
+                version: 0,
+            }),
+        );
+    });
+    await page.goto('/recent');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Recent', exact: true })).toBeVisible();
+    await expect(page.getByText('SHOW', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Featured', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Popular', exact: true })).toHaveCount(0);
+    await page.goto('/favorites');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Featured', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Popular', exact: true })).toHaveCount(0);
+    const favourites = page.getByRole('button', { name: /^Favorites/ });
+    await favourites.click();
+    await expect(
+        page.locator('nav').getByRole('button', { name: /^Amount in words/ }),
+    ).toBeVisible();
+    await favourites.click();
+    await expect(page.locator('nav').getByRole('button', { name: /^Amount in words/ })).toHaveCount(
+        0,
+    );
+    await page.getByRole('button', { name: /^Recent/ }).click();
+    await expect(page).toHaveURL(/\/recent$/);
+    await expect(
+        page.locator('nav').getByRole('button', { name: /^Axios code generator/ }),
+    ).toHaveCount(0);
+    await page.getByRole('button', { name: /^Recent/ }).click();
+    await expect(
+        page.locator('nav').getByRole('button', { name: /^Axios code generator/ }),
+    ).toBeVisible();
+    await page.goto('/on-device-ai');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Featured', exact: true })).toBeVisible();
+    await page.goto('/recent');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: /^Media 40$/ }).click();
+    await expect(page).toHaveURL(/\/browse\/media$/);
+    await expect(sidebarGroup(page)).toHaveAccessibleName('Media tools');
+    await page.goto('/recent');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: /^Favorites/ }).click();
+    await expect(page).toHaveURL(/\/favorites$/);
 });

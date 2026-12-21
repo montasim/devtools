@@ -208,7 +208,7 @@ export const SETTINGS: Record<SettingsKey, SettingItem[]> = {
         ),
         row(
             'Recent tools in the sidebar',
-            'How many recent tools the sidebar lists under Favourites.',
+            'How many recent tools the sidebar lists under Favorites.',
             select('5 tools', ['3 tools', '5 tools', '8 tools', '10 tools'], 120),
             NEW,
         ),

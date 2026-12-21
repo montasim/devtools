@@ -13,7 +13,315 @@ import {
 } from '@/components/ui/art-parts';
 
 export function CalcArt({ fx, a }: { fx: string; a: string }) {
-    if (fx === 'chart')
+    if (fx === 'percentile')
+        return (
+            <g>
+                <ArtSheet x={24} y={14} w={172} h={84} r={12} />
+                <path d="M42 78 H178" stroke={INK.line} strokeWidth={1.5} />
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <rect
+                        key={index}
+                        x={46 + index * 21}
+                        y={66 - [14, 22, 34, 28, 18, 10][index]}
+                        width={11}
+                        height={[14, 22, 34, 28, 18, 10][index]}
+                        rx={3}
+                        fill={index === 3 ? INK.hue : INK.soft}
+                        stroke={index === 3 ? INK.hue : INK.line}
+                    />
+                ))}
+                <path d="M112 24 V82" stroke={INK.red} strokeWidth={2} strokeDasharray="3 3" />
+                <ArtPill cx={112} cy={28} text={a || 'P90'} size={8} />
+            </g>
+        );
+    if (fx === 'deviation')
+        return (
+            <g>
+                <ArtSheet x={22} y={14} w={174} h={84} r={12} />
+                <path d="M38 82 H180" stroke={INK.line} strokeWidth={1.5} />
+                <path
+                    d="M40 78 C58 78 62 34 100 34 S142 78 178 78"
+                    fill="none"
+                    stroke={INK.hue}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                />
+                <path
+                    d="M68 82 V42 M152 82 V42"
+                    stroke={INK.red}
+                    strokeWidth={1.5}
+                    strokeDasharray="3 3"
+                />
+                <ArtPill cx={110} cy={26} text={a || 'σ'} size={8.5} />
+                <ArtText x={68} y={92} size={7} mono>
+                    −σ
+                </ArtText>
+                <ArtText x={152} y={92} size={7} mono>
+                    +σ
+                </ArtText>
+            </g>
+        );
+    if (fx === 'metric') {
+        if (a === 'B/E')
+            return (
+                <g>
+                    <ArtSheet x={20} y={18} w={168} h={72} r={12} />
+                    <path d="M38 74 H174" stroke={INK.line} strokeWidth={1.5} />
+                    <rect
+                        x={40}
+                        y={42}
+                        width={48}
+                        height={28}
+                        rx={5}
+                        fill={INK.red}
+                        opacity={0.7}
+                    />
+                    <rect
+                        x={120}
+                        y={30}
+                        width={52}
+                        height={40}
+                        rx={5}
+                        fill={INK.green}
+                        opacity={0.75}
+                    />
+                    <path
+                        d="M46 66 L168 36 M46 36 L168 66"
+                        stroke={INK.ink}
+                        strokeWidth={2.2}
+                        strokeLinecap="round"
+                    />
+                    <circle
+                        cx={108}
+                        cy={52}
+                        r={5}
+                        fill={INK.amber}
+                        stroke={INK.white}
+                        strokeWidth={1.5}
+                    />
+                    <ArtPill cx={108} cy={24} text="B/E" size={8} />
+                </g>
+            );
+        if (a === 'CVR')
+            return (
+                <g>
+                    <ArtSheet x={22} y={16} w={164} h={76} r={12} />
+                    <path d="M42 30 H172 L150 48 H64 Z" fill={INK.soft} stroke={INK.line} />
+                    <path
+                        d="M64 48 H150 L134 66 H80 Z"
+                        fill={INK.hue}
+                        opacity={0.7}
+                        stroke={INK.hue}
+                    />
+                    <path
+                        d="M80 66 H134 L122 82 H92 Z"
+                        fill={INK.green}
+                        opacity={0.8}
+                        stroke={INK.green}
+                    />
+                    <ArtPill cx={107} cy={24} text="CVR" size={8} />
+                </g>
+            );
+        if (a === 'CTR')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <circle
+                        cx={104}
+                        cy={54}
+                        r={28}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <circle cx={104} cy={54} r={13} fill="none" stroke={INK.line} strokeWidth={2} />
+                    <path
+                        d="M62 26 L96 48 L84 52 L92 70"
+                        fill="none"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <circle cx={104} cy={54} r={4} fill={INK.green} />
+                    <ArtPill cx={160} cy={24} text="CTR" size={8} />
+                </g>
+            );
+        if (a === 'CPC')
+            return (
+                <g>
+                    <ArtSheet x={22} y={16} w={164} h={76} r={12} />
+                    <circle
+                        cx={62}
+                        cy={55}
+                        r={24}
+                        fill={INK.amber}
+                        stroke="#c98b12"
+                        strokeWidth={1.5}
+                    />
+                    <ArtText x={62} y={58} size={14} weight={800} fill="#8a5a00">
+                        $
+                    </ArtText>
+                    <path d="M98 30 V78 M98 54 H164" stroke={INK.line} strokeWidth={1.5} />
+                    <path
+                        d="M118 40 V68 M138 40 V68"
+                        stroke={INK.hue}
+                        strokeWidth={5}
+                        strokeLinecap="round"
+                    />
+                    <circle cx={158} cy={54} r={9} fill={INK.green} />
+                    <path
+                        d="M154 54 L158 58 L164 50"
+                        stroke={INK.white}
+                        strokeWidth={2}
+                        fill="none"
+                    />
+                    <ArtPill cx={138} cy={24} text="CPC" size={8} />
+                </g>
+            );
+        if (a === 'CPM')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    {Array.from({ length: 12 }, (_, index) => (
+                        <circle
+                            key={index}
+                            cx={48 + (index % 6) * 22}
+                            cy={38 + Math.floor(index / 6) * 28}
+                            r={6}
+                            fill={index % 3 === 0 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <path d="M40 84 H168" stroke={INK.line} strokeWidth={1.5} />
+                    <ArtPill cx={164} cy={24} text="CPM" size={8} />
+                </g>
+            );
+        if (a === 'comm')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <rect
+                        x={42}
+                        y={32}
+                        width={22}
+                        height={44}
+                        rx={4}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                    />
+                    <rect
+                        x={74}
+                        y={44}
+                        width={22}
+                        height={32}
+                        rx={4}
+                        fill={INK.hue}
+                        opacity={0.7}
+                    />
+                    <rect
+                        x={106}
+                        y={54}
+                        width={22}
+                        height={22}
+                        rx={4}
+                        fill={INK.green}
+                        opacity={0.8}
+                    />
+                    <path d="M44 82 H170" stroke={INK.line} strokeWidth={1.5} />
+                    <ArtArrow x1={134} y1={42} x2={168} y2={42} />
+                    <ArtPill cx={150} cy={28} text="COMM" size={7.2} />
+                </g>
+            );
+        if (a === 'margin' || a === 'markup' || a === 'revenue')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <circle cx={72} cy={54} r={25} fill="none" stroke={INK.mute} strokeWidth={12} />
+                    <path
+                        d="M72 29 A25 25 0 0 1 94 66"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={12}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M116 72 L128 54 L140 62 L154 38 L170 44"
+                        fill="none"
+                        stroke={INK.green}
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <ArtPill cx={148} cy={24} text={a.toUpperCase()} size={7.2} />
+                </g>
+            );
+        return (
+            <g>
+                <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                <ArtPill cx={54} cy={36} text={a || 'ROI'} size={8} />
+                <ArtText x={54} y={68} size={17} weight={800} mono>
+                    42.8%
+                </ArtText>
+                <rect x={94} y={30} width={76} height={8} rx={4} fill={INK.mute} />
+                <rect x={94} y={30} width={52} height={8} rx={4} fill={INK.hue} />
+                <rect x={94} y={50} width={64} height={8} rx={4} fill={INK.soft} />
+                <rect x={94} y={50} width={34} height={8} rx={4} fill={INK.green} />
+                <path
+                    d="M96 78 L112 68 L128 73 L144 58 L164 64"
+                    fill="none"
+                    stroke={INK.hue}
+                    strokeWidth={2}
+                />
+            </g>
+        );
+    }
+    if (fx === 'chart') {
+        if (a === '+12%')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <path
+                        d="M42 74 H172 M50 66 L78 58 L102 64 L132 42 L164 28"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <path
+                        d="M150 28 H164 V42"
+                        fill="none"
+                        stroke={INK.green}
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <ArtPill cx={64} cy={28} text="+12%" size={8} />
+                </g>
+            );
+        if (a === 'x̄')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+                        <circle
+                            key={index}
+                            cx={46 + index * 20}
+                            cy={62 - [16, 28, 22, 38, 26, 44, 34][index]}
+                            r={4}
+                            fill={INK.hue}
+                        />
+                    ))}
+                    <path
+                        d="M42 80 H174 M42 54 C72 50 102 54 174 40"
+                        fill="none"
+                        stroke={INK.line}
+                        strokeWidth={1.5}
+                    />
+                    <ArtPill cx={160} cy={24} text="x̄" size={9} />
+                </g>
+            );
         return (
             <g>
                 <ArtSheet x={30} y={10} w={148} h={88} r={12} />
@@ -32,7 +340,6 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                     ))}
                 </g>
                 <path
-                    data-move="draw-x"
                     d="M46 62 L62 54 L78 58 L94 42 L110 46 L126 28"
                     fill="none"
                     stroke={INK.ink}
@@ -43,21 +350,391 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                 <ArtPill cx={150} cy={24} text={a || '%'} size={8.5} />
             </g>
         );
-    if (fx === 'money')
+    }
+    if (fx === 'money') {
+        if (a === 'CAGR')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <path
+                        d="M42 78 L68 66 L94 70 L122 48 L164 28"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <path
+                        d="M146 28 H164 V46"
+                        fill="none"
+                        stroke={INK.green}
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <ArtPill cx={66} cy={28} text="CAGR" size={7.2} />
+                </g>
+            );
+        if (a === '7%')
+            return (
+                <g>
+                    <circle
+                        cx={76}
+                        cy={54}
+                        r={31}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <path
+                        d="M76 54 L76 34 M76 54 L92 62"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M122 32 H172 M122 50 H160 M122 68 H148"
+                        stroke={INK.line}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={152} cy={84} text="7%" size={9} />
+                </g>
+            );
+        if (a === 'CPI')
+            return (
+                <g>
+                    <ArtSheet x={22} y={16} w={164} h={76} r={12} />
+                    {[0, 1, 2, 3].map((index) => (
+                        <rect
+                            key={index}
+                            x={44 + index * 28}
+                            y={66 - [18, 28, 38, 50][index]}
+                            width={16}
+                            height={[18, 28, 38, 50][index]}
+                            rx={4}
+                            fill={index === 3 ? INK.red : INK.hue}
+                            opacity={0.75}
+                        />
+                    ))}
+                    <ArtPill cx={160} cy={24} text="CPI" size={8} />
+                </g>
+            );
+        if (a === '72')
+            return (
+                <g>
+                    <circle
+                        cx={104}
+                        cy={54}
+                        r={34}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                    />
+                    <path
+                        d="M104 54 L104 30 M104 54 L124 66"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <ArtText x={104} y={60} size={16} weight={800} mono>
+                        72
+                    </ArtText>
+                    <ArtPill cx={104} cy={96} text="RULE" size={7.5} />
+                </g>
+            );
+        if (a === 'SIP')
+            return (
+                <g>
+                    <ArtSheet x={22} y={18} w={72} h={72} r={10} />
+                    {Array.from({ length: 6 }, (_, index) => (
+                        <rect
+                            key={index}
+                            x={34 + (index % 3) * 16}
+                            y={34 + Math.floor(index / 3) * 18}
+                            width={10}
+                            height={10}
+                            rx={2}
+                            fill={index === 5 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <path
+                        d="M112 78 L128 66 L142 70 L158 42 L174 34"
+                        fill="none"
+                        stroke={INK.green}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <ArtPill cx={146} cy={24} text="SIP" size={8} />
+                </g>
+            );
+        if (a === 'SI')
+            return (
+                <g>
+                    <path d="M44 84 H168" stroke={INK.line} strokeWidth={1.5} />
+                    <rect
+                        x={52}
+                        y={54}
+                        width={30}
+                        height={30}
+                        rx={5}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                    />
+                    <rect
+                        x={88}
+                        y={42}
+                        width={30}
+                        height={42}
+                        rx={5}
+                        fill={INK.hue}
+                        opacity={0.75}
+                    />
+                    <rect
+                        x={124}
+                        y={28}
+                        width={30}
+                        height={56}
+                        rx={5}
+                        fill={INK.green}
+                        opacity={0.75}
+                    />
+                    <ArtPill cx={144} cy={22} text="SI" size={8} />
+                </g>
+            );
+        if (a === 'goal')
+            return (
+                <g>
+                    <circle
+                        cx={92}
+                        cy={54}
+                        r={34}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                        strokeWidth={2}
+                    />
+                    <circle cx={92} cy={54} r={22} fill="none" stroke={INK.hue} strokeWidth={3} />
+                    <circle cx={92} cy={54} r={8} fill={INK.green} />
+                    <path
+                        d="M132 34 H174 M132 52 H164 M132 70 H154"
+                        stroke={INK.line}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={156} cy={86} text="GOAL" size={7.5} />
+                </g>
+            );
+        if (a === 'EMI')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    {[0, 1, 2, 3, 4].map((index) => (
+                        <rect
+                            key={index}
+                            x={40 + index * 26}
+                            y={34 + index * 7}
+                            width={18}
+                            height={10}
+                            rx={3}
+                            fill={index === 4 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <path d="M40 82 H170" stroke={INK.line} strokeWidth={1.5} />
+                    <ArtPill cx={158} cy={24} text="EMI" size={8} />
+                </g>
+            );
+        if (a === 'home')
+            return (
+                <g>
+                    <path
+                        d="M42 52 L104 22 L166 52 V88 H42 Z"
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <path
+                        d="M74 88 V62 H102 V88 M126 88 V62 H146 V88"
+                        fill="none"
+                        stroke={INK.line}
+                        strokeWidth={2}
+                    />
+                    <ArtPill cx={104} cy={96} text="HOME" size={7.5} />
+                </g>
+            );
+        if (a === '−20%')
+            return (
+                <g>
+                    <ArtSheet x={22} y={18} w={164} h={72} r={12} />
+                    <path
+                        d="M44 38 H112 M44 54 H98 M44 70 H82"
+                        stroke={INK.line}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M124 32 L172 78 M172 32 L124 78"
+                        stroke={INK.red}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={148} cy={54} text="−20%" size={8} />
+                </g>
+            );
+        if (a === 'tip')
+            return (
+                <g>
+                    <path d="M50 18 H158 L168 28 V94 H50 Z" fill={INK.sheet} stroke={INK.edge} />
+                    <path d="M158 18 V30 H170" fill="none" stroke={INK.edge} />
+                    <path
+                        d="M68 44 H148 M68 58 H136 M68 72 H122"
+                        stroke={INK.line}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path d="M70 84 H112" stroke={INK.hue} strokeWidth={5} strokeLinecap="round" />
+                    <ArtPill cx={144} cy={84} text="TIP" size={8} />
+                </g>
+            );
+        if (a === '÷4')
+            return (
+                <g>
+                    <circle
+                        cx={104}
+                        cy={54}
+                        r={18}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <ArtText x={104} y={59} size={18} weight={800} mono>
+                        ÷
+                    </ArtText>
+                    {[0, 1, 2, 3].map((index) => (
+                        <g key={index}>
+                            <circle
+                                cx={42 + (index % 2) * 124}
+                                cy={34 + Math.floor(index / 2) * 42}
+                                r={16}
+                                fill={INK.amber}
+                                stroke="#c98b12"
+                            />
+                            <ArtText
+                                x={42 + (index % 2) * 124}
+                                y={38 + Math.floor(index / 2) * 42}
+                                size={10}
+                                weight={800}
+                                fill="#8a5a00"
+                            >
+                                $
+                            </ArtText>
+                        </g>
+                    ))}
+                    <ArtPill cx={104} cy={96} text="SPLIT" size={7.5} />
+                </g>
+            );
+        if (a === '/kg')
+            return (
+                <g>
+                    <path
+                        d="M104 26 V42 M72 42 H136"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M76 42 L54 76 H98 Z M132 42 L110 76 H154 Z"
+                        fill={INK.soft}
+                        stroke={INK.line}
+                    />
+                    <circle cx={76} cy={54} r={7} fill={INK.hue} />
+                    <circle cx={132} cy={54} r={7} fill={INK.green} />
+                    <ArtPill cx={104} cy={90} text="/kg" size={8} />
+                </g>
+            );
+        if (a === '+VAT')
+            return (
+                <g>
+                    <ArtSheet x={30} y={18} w={148} h={72} r={10} />
+                    <path
+                        d="M48 34 H156 M48 48 H130 M48 62 H150"
+                        stroke={INK.line}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <rect x={48} y={74} width={34} height={8} rx={4} fill={INK.hue} />
+                    <rect x={88} y={74} width={28} height={8} rx={4} fill={INK.green} />
+                    <rect x={122} y={74} width={28} height={8} rx={4} fill={INK.amber} />
+                    <ArtPill cx={162} cy={26} text="VAT" size={8} />
+                </g>
+            );
+        if (a === '/hr')
+            return (
+                <g>
+                    <circle
+                        cx={66}
+                        cy={54}
+                        r={30}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <path
+                        d="M66 54 L66 36 M66 54 L80 62"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M116 34 H174 M116 50 H162 M116 66 H150"
+                        stroke={INK.line}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={144} cy={82} text="/HR" size={8} />
+                </g>
+            );
+        if (a === 'fuel' || a === 'kWh')
+            return (
+                <g>
+                    <path d="M56 22 H118 V88 H56 Z" fill={INK.sheet} stroke={INK.edge} />
+                    <rect
+                        x={68}
+                        y={34}
+                        width={34}
+                        height={22}
+                        rx={4}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                    />
+                    <path d="M74 68 H104" stroke={INK.hue} strokeWidth={5} strokeLinecap="round" />
+                    <path
+                        d="M126 36 H146 V72 H162"
+                        fill="none"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <circle cx={162} cy={72} r={8} fill={INK.green} />
+                    <ArtPill cx={138} cy={24} text={a === 'fuel' ? 'FUEL' : 'kWh'} size={7.2} />
+                </g>
+            );
         return (
             <g>
                 <g data-move="deal">
                     {[0, 1, 2, 3].map((index) => (
-                        <g key={index}>
-                            <ellipse
-                                cx={62}
-                                cy={86 - index * 9}
-                                rx={24}
-                                ry={7}
-                                fill={INK.amber}
-                                stroke="#c98b12"
-                            />
-                        </g>
+                        <ellipse
+                            key={index}
+                            cx={62}
+                            cy={86 - index * 9}
+                            rx={24}
+                            ry={7}
+                            fill={INK.amber}
+                            stroke="#c98b12"
+                        />
                     ))}
                 </g>
                 <ellipse cx={62} cy={59} rx={24} ry={7} fill="#ffd27a" stroke="#c98b12" />
@@ -75,7 +752,87 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                 <ArtPill cx={146} cy={76} text={a || '$'} size={8} />
             </g>
         );
-    if (fx === 'units')
+    }
+    if (fx === 'units') {
+        if (a === '°C')
+            return (
+                <g>
+                    <circle
+                        cx={80}
+                        cy={54}
+                        r={22}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <rect
+                        x={74}
+                        y={24}
+                        width={12}
+                        height={50}
+                        rx={6}
+                        fill={INK.mute}
+                        stroke={INK.line}
+                    />
+                    <circle cx={80} cy={78} r={13} fill={INK.red} />
+                    <rect x={77} y={42} width={6} height={36} rx={3} fill={INK.red} />
+                    <path
+                        d="M124 34 H174 M124 52 H164 M124 70 H154"
+                        stroke={INK.line}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={152} cy={88} text="°C" size={9} />
+                </g>
+            );
+        if (a === 'MB')
+            return (
+                <g>
+                    {[0, 1, 2, 3].map((index) => (
+                        <rect
+                            key={index}
+                            x={38 + index * 34}
+                            y={34 + (index % 2) * 14}
+                            width={24}
+                            height={24}
+                            rx={5}
+                            fill={index === 3 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <path d="M48 82 H160" stroke={INK.line} strokeWidth={2} />
+                    <ArtArrow x1={82} y1={82} x2={126} y2={82} />
+                    <ArtPill cx={170} cy={28} text="MB" size={8} />
+                </g>
+            );
+        if (a === 'm²')
+            return (
+                <g>
+                    <rect
+                        x={42}
+                        y={24}
+                        width={70}
+                        height={56}
+                        rx={6}
+                        fill={INK.soft}
+                        stroke={INK.hue}
+                        strokeWidth={2}
+                    />
+                    <path
+                        d="M42 52 H112 M77 24 V80"
+                        stroke={INK.line}
+                        strokeWidth={1.5}
+                        strokeDasharray="3 3"
+                    />
+                    <path
+                        d="M126 42 H174 M126 60 H164"
+                        stroke={INK.line}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={150} cy={82} text="m²" size={8} />
+                </g>
+            );
         return (
             <g>
                 <ArtSheet x={24} y={24} w={160} h={30} r={6} />
@@ -95,14 +852,13 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                     1.0
                 </ArtText>
                 <ArtArrow x1={106} y1={81} x2={118} y2={81} />
-                <g data-move="grow">
-                    <ArtSheet x={124} y={66} w={56} h={30} r={8} fill={INK.hue} stroke={INK.hue} />
-                    <ArtText x={152} y={81} size={10} weight={750} fill={INK.white}>
-                        {a}
-                    </ArtText>
-                </g>
+                <ArtSheet x={124} y={66} w={56} h={30} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={152} y={81} size={10} weight={750} fill={INK.white}>
+                    {a}
+                </ArtText>
             </g>
         );
+    }
     if (fx === 'health')
         return (
             <g>
@@ -127,23 +883,352 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                 <rect x={122} y={64} width={30} height={5} rx={2.5} fill={INK.hue} />
             </g>
         );
-    return (
-        <g>
-            <rect x={60} y={4 + 3} width={88} height={100} rx={14} fill={INK.hue} opacity={0.2} />
-            <rect x={60} y={4} width={88} height={100} rx={14} fill={INK.night} />
-            <rect x={68} y={12} width={72} height={24} rx={6} fill="#cfe9d9" />
-            <ArtText
-                x={134}
-                y={24}
-                size={a.length > 5 ? 9 : 12}
-                weight={750}
-                anchor="end"
-                fill="#1d2530"
-                mono
-            >
-                {a || '42'}
-            </ArtText>
-            <g data-move="deal">
+    if (fx === 'keypad') {
+        if (a === 'sin')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <path
+                        d="M38 58 C54 28 72 88 92 54 S128 22 174 60"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path d="M40 80 H174" stroke={INK.line} strokeWidth={1.5} />
+                    <ArtPill cx={54} cy={28} text="sin" size={9} />
+                </g>
+            );
+        if (a === '%')
+            return (
+                <g>
+                    <circle
+                        cx={104}
+                        cy={54}
+                        r={34}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                        strokeWidth={2}
+                    />
+                    <path d="M104 54 L104 20 A34 34 0 0 1 136 76 Z" fill={INK.hue} />
+                    <circle cx={90} cy={42} r={5} fill={INK.ink} />
+                    <circle cx={118} cy={66} r={5} fill={INK.ink} />
+                    <path
+                        d="M88 70 L122 36"
+                        stroke={INK.ink}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={104} cy={96} text="%" size={10} />
+                </g>
+            );
+        if (a === '3:4')
+            return (
+                <g>
+                    <rect
+                        x={38}
+                        y={30}
+                        width={46}
+                        height={46}
+                        rx={6}
+                        fill={INK.hue}
+                        opacity={0.7}
+                    />
+                    <rect
+                        x={124}
+                        y={30}
+                        width={34}
+                        height={46}
+                        rx={6}
+                        fill={INK.green}
+                        opacity={0.7}
+                    />
+                    <path d="M38 84 H84 M124 84 H158" stroke={INK.line} strokeWidth={2} />
+                    <ArtText x={61} y={56} size={16} weight={800} fill={INK.white} mono>
+                        3
+                    </ArtText>
+                    <ArtText x={141} y={56} size={16} weight={800} fill={INK.white} mono>
+                        4
+                    </ArtText>
+                    <ArtPill cx={104} cy={24} text=":" size={12} />
+                </g>
+            );
+        if (a === '17')
+            return (
+                <g>
+                    <ArtSheet x={22} y={16} w={164} h={76} r={12} />
+                    {Array.from({ length: 17 }, (_, index) => (
+                        <circle
+                            key={index}
+                            cx={50 + (index % 6) * 21}
+                            cy={34 + Math.floor(index / 6) * 20}
+                            r={4}
+                            fill={index === 16 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <ArtPill cx={160} cy={84} text="PRIME" size={7} />
+                </g>
+            );
+        if (a === 'gcd')
+            return (
+                <g>
+                    <rect
+                        x={42}
+                        y={28}
+                        width={54}
+                        height={22}
+                        rx={6}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                    />
+                    <rect
+                        x={112}
+                        y={28}
+                        width={54}
+                        height={22}
+                        rx={6}
+                        fill={INK.hue}
+                        opacity={0.7}
+                    />
+                    <rect
+                        x={42}
+                        y={60}
+                        width={124}
+                        height={22}
+                        rx={6}
+                        fill={INK.green}
+                        opacity={0.7}
+                    />
+                    <path d="M96 39 H112 M104 50 V60" stroke={INK.ink} strokeWidth={2} />
+                    <ArtPill cx={104} cy={94} text="GCD" size={8} />
+                </g>
+            );
+        if (a === 'n!')
+            return (
+                <g>
+                    <path d="M52 84 H156" stroke={INK.line} strokeWidth={2} />
+                    {[0, 1, 2, 3].map((index) => (
+                        <rect
+                            key={index}
+                            x={54 + index * 25}
+                            y={76 - index * 14}
+                            width={18}
+                            height={8 + index * 14}
+                            rx={4}
+                            fill={INK.hue}
+                            opacity={0.5 + index * 0.12}
+                        />
+                    ))}
+                    <ArtPill cx={104} cy={24} text="n!" size={10} />
+                </g>
+            );
+        if (a === 'x²')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <path d="M40 80 H174 M104 26 V84" stroke={INK.line} strokeWidth={1.5} />
+                    <path
+                        d="M54 68 C74 56 82 34 104 30 S134 56 154 68"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={160} cy={24} text="x²" size={9} />
+                </g>
+            );
+        if (a === 'log')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <path
+                        d="M42 80 H174 M48 76 C78 74 92 58 108 44 S140 28 168 26"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M58 80 V28"
+                        stroke={INK.line}
+                        strokeWidth={1.5}
+                        strokeDasharray="3 3"
+                    />
+                    <ArtPill cx={158} cy={24} text="log" size={8} />
+                </g>
+            );
+        if (a === 'mod')
+            return (
+                <g>
+                    <ArtSheet x={24} y={20} w={160} h={68} r={12} />
+                    {[0, 1, 2, 3, 4].map((index) => (
+                        <rect
+                            key={index}
+                            x={42 + index * 26}
+                            y={48}
+                            width={18}
+                            height={18}
+                            rx={4}
+                            fill={index === 2 ? INK.hue : INK.soft}
+                            stroke={INK.line}
+                        />
+                    ))}
+                    <path d="M42 34 H170" stroke={INK.line} strokeWidth={2} />
+                    <ArtPill cx={104} cy={26} text="MOD" size={7.5} />
+                </g>
+            );
+        if (a === '¾')
+            return (
+                <g>
+                    <circle
+                        cx={104}
+                        cy={54}
+                        r={34}
+                        fill={INK.soft}
+                        stroke={INK.line}
+                        strokeWidth={2}
+                    />
+                    <path d="M104 54 L104 20 A34 34 0 0 1 134 70 Z" fill={INK.hue} />
+                    <ArtText x={104} y={60} size={17} weight={800} mono>
+                        ¾
+                    </ArtText>
+                </g>
+            );
+        if (a === '755')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <ArtPill cx={52} cy={28} text="CHMOD" size={7.5} mono />
+                    {['u', 'g', 'o'].map((label, column) => (
+                        <g key={label}>
+                            <ArtText x={66 + column * 38} y={46} size={7.5} mono weight={800}>
+                                {label}
+                            </ArtText>
+                            {[0, 1, 2].map((row) => (
+                                <rect
+                                    key={row}
+                                    x={56 + column * 38 + row * 10}
+                                    y={54}
+                                    width={7}
+                                    height={12}
+                                    rx={2}
+                                    fill={column === 0 || row > 0 ? INK.hue : INK.soft}
+                                    stroke={INK.edge}
+                                />
+                            ))}
+                        </g>
+                    ))}
+                    <ArtText x={104} y={84} size={10} mono weight={800} fill={INK.ink}>
+                        755
+                    </ArtText>
+                </g>
+            );
+        if (a === '1.4.2')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <ArtPill cx={58} cy={28} text="SEMVER" size={7.5} mono />
+                    {['1', '4', '2'].map((part, index) => (
+                        <g key={part}>
+                            <rect
+                                x={40 + index * 42}
+                                y={45}
+                                width={30}
+                                height={26}
+                                rx={7}
+                                fill={index === 2 ? INK.hue : INK.soft}
+                                stroke={INK.edge}
+                            />
+                            <ArtText
+                                x={55 + index * 42}
+                                y={62}
+                                size={12}
+                                mono
+                                weight={800}
+                                fill={index === 2 ? INK.white : INK.ink}
+                            >
+                                {part}
+                            </ArtText>
+                            {index < 2 ? (
+                                <ArtText x={76 + index * 42} y={62} size={12} mono weight={800}>
+                                    .
+                                </ArtText>
+                            ) : null}
+                        </g>
+                    ))}
+                    <ArtText x={104} y={85} size={7.5} mono fill={INK.green}>
+                        patch release
+                    </ArtText>
+                </g>
+            );
+        if (a === '0x1F')
+            return (
+                <g>
+                    <ArtSheet x={20} y={16} w={168} h={76} r={12} />
+                    <ArtPill cx={60} cy={28} text="BASE 16" size={7.5} mono />
+                    <rect
+                        x={36}
+                        y={43}
+                        width={52}
+                        height={24}
+                        rx={6}
+                        fill={INK.soft}
+                        stroke={INK.edge}
+                    />
+                    <ArtText x={62} y={58} size={10} mono weight={800} fill={INK.hue}>
+                        0x1F
+                    </ArtText>
+                    <ArtArrow x1={94} y1={55} x2={118} y2={55} />
+                    <rect
+                        x={124}
+                        y={43}
+                        width={42}
+                        height={24}
+                        rx={6}
+                        fill={INK.green}
+                        opacity={0.22}
+                        stroke={INK.green}
+                    />
+                    <ArtText x={145} y={58} size={10} mono weight={800} fill={INK.green}>
+                        31
+                    </ArtText>
+                    <ArtText x={104} y={84} size={7.5} mono fill={INK.ink}>
+                        hex → decimal
+                    </ArtText>
+                </g>
+            );
+        return (
+            <g>
+                <rect
+                    x={60}
+                    y={4}
+                    width={88}
+                    height={100}
+                    rx={14}
+                    fill={INK.sheet}
+                    stroke={INK.edge}
+                />
+                <rect
+                    x={68}
+                    y={12}
+                    width={72}
+                    height={24}
+                    rx={6}
+                    fill={INK.soft}
+                    stroke={INK.edge}
+                />
+                <ArtText
+                    x={134}
+                    y={24}
+                    size={a.length > 5 ? 9 : 12}
+                    weight={750}
+                    anchor="end"
+                    fill={INK.ink}
+                    mono
+                >
+                    {a || '42'}
+                </ArtText>
                 {Array.from({ length: 12 }, (_, index) => (
                     <rect
                         key={index}
@@ -152,14 +1237,44 @@ export function CalcArt({ fx, a }: { fx: string; a: string }) {
                         width={15}
                         height={15}
                         rx={4}
-                        fill={index % 4 === 3 ? INK.hue : 'rgb(255 255 255 / .16)'}
+                        fill={index % 4 === 3 ? INK.hue : INK.line}
+                        stroke={INK.edge}
                     />
                 ))}
             </g>
+        );
+    }
+    return (
+        <g>
+            <rect x={60} y={7} width={88} height={100} rx={14} fill={INK.hue} opacity={0.2} />
+            <rect x={60} y={4} width={88} height={100} rx={14} fill={INK.sheet} stroke={INK.edge} />
+            <rect x={68} y={12} width={72} height={24} rx={6} fill={INK.soft} stroke={INK.edge} />
+            <ArtText
+                x={134}
+                y={24}
+                size={a.length > 5 ? 9 : 12}
+                weight={750}
+                anchor="end"
+                fill={INK.ink}
+                mono
+            >
+                {a || '42'}
+            </ArtText>
+            {Array.from({ length: 12 }, (_, index) => (
+                <rect
+                    key={index}
+                    x={68 + (index % 4) * 18.5}
+                    y={42 + Math.floor(index / 4) * 19.5}
+                    width={15}
+                    height={15}
+                    rx={4}
+                    fill={index % 4 === 3 ? INK.hue : INK.line}
+                    stroke={INK.edge}
+                />
+            ))}
         </g>
     );
 }
-
 function Face({
     cx,
     cy,
@@ -255,6 +1370,16 @@ export function ClockArt({ fx, a }: { fx: string; a: string }) {
                     <ArtText x={150} y={98} size={7.5}>
                         Tokyo
                     </ArtText>
+                </g>
+            );
+        case 'timezone':
+            return (
+                <g>
+                    <Face cx={58} cy={54} r={30} hour={9} minute={0} />
+                    <Face cx={150} cy={54} r={30} hour={3} minute={0} />
+                    <ArtArrow x1={88} y1={54} x2={120} y2={54} />
+                    <ArtPill cx={58} cy={98} text="09:00" size={7.5} mono />
+                    <ArtPill cx={150} cy={98} text="14:00" size={7.5} mono />
                 </g>
             );
         case 'countdown':
@@ -714,7 +1839,7 @@ export function SwatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }
                         width={96}
                         height={48}
                         rx={4}
-                        fill="#111827"
+                        fill={INK.night}
                     />
                     <rect
                         data-move="slide"
@@ -724,10 +1849,10 @@ export function SwatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }
                         height={48}
                         rx={4}
                         fill="#ffd43b"
-                        stroke="#111827"
+                        stroke={INK.ink}
                         strokeWidth={3}
                     />
-                    <ArtText x={102} y={48} size={12} weight={900} fill="#111827">
+                    <ArtText x={102} y={48} size={12} weight={900} fill={INK.ink}>
                         BOLD
                     </ArtText>
                 </g>
@@ -813,7 +1938,15 @@ export function SwatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }
         case 'contrast':
             return (
                 <g>
-                    <ArtSheet x={24} y={16} w={76} h={76} r={14} fill="#1d2530" stroke="#1d2530" />
+                    <ArtSheet
+                        x={24}
+                        y={16}
+                        w={76}
+                        h={76}
+                        r={14}
+                        fill={INK.night}
+                        stroke={INK.night}
+                    />
                     <ArtText x={62} y={54} size={28} weight={800} fill="#ffffff">
                         Aa
                     </ArtText>
@@ -846,6 +1979,30 @@ export function SwatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }
                             </g>
                         ))}
                     </g>
+                </g>
+            );
+        case 'grid8':
+            return (
+                <g>
+                    <rect
+                        x={34}
+                        y={12}
+                        width={140}
+                        height={84}
+                        rx={8}
+                        fill={INK.soft}
+                        stroke={INK.edge}
+                    />
+                    {Array.from({ length: 8 }, (_, index) => (
+                        <path
+                            key={index}
+                            d={`M${42 + index * 16} 12 V96 M34 ${20 + index * 10.5} H174`}
+                            stroke={index === 0 || index === 4 ? INK.hue : INK.line}
+                            strokeWidth={index === 0 || index === 4 ? 1.5 : 0.8}
+                            opacity={index === 0 || index === 4 ? 0.9 : 0.65}
+                        />
+                    ))}
+                    <ArtPill cx={150} cy={84} text={a || '8px'} size={8} mono />
                 </g>
             );
         case 'golden':
@@ -882,6 +2039,40 @@ export function SwatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }
                         strokeDasharray="4 3"
                     />
                     <ArtPill cx={92} cy={56} text={a} size={9} mono />
+                </g>
+            );
+        case 'svgview':
+            return (
+                <g>
+                    <rect
+                        x={34}
+                        y={10}
+                        width={140}
+                        height={90}
+                        rx={10}
+                        fill={INK.sheet}
+                        stroke={INK.edge}
+                    />
+                    {Array.from({ length: 6 }, (_, index) => (
+                        <rect
+                            key={index}
+                            x={44 + (index % 3) * 40}
+                            y={20 + Math.floor(index / 3) * 34}
+                            width={40}
+                            height={34}
+                            fill={index % 2 ? INK.sheet : INK.soft}
+                            opacity={0.7}
+                        />
+                    ))}
+                    <path
+                        data-move="draw-x"
+                        d="M48 78 C72 28 102 32 116 56 S144 82 164 30"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                    />
+                    <circle cx={116} cy={56} r={4} fill={INK.hue} />
+                    <ArtPill cx={150} cy={94} text={a || 'VIEW'} size={7} mono />
                 </g>
             );
         case 'svg':
@@ -970,15 +2161,39 @@ function Padlock({
 export function SecureArt({ fx, a }: { fx: string; a: string }) {
     switch (fx) {
         case 'password':
-        case 'pin':
+            if (a === 'horse-cell')
+                return (
+                    <g>
+                        {[0, 1, 2].map((index) => (
+                            <g key={index}>
+                                <ArtSheet
+                                    x={20 + index * 62}
+                                    y={34 + (index === 1 ? -10 : 10)}
+                                    w={54}
+                                    h={30}
+                                    r={8}
+                                    fill={index === 1 ? INK.hue : INK.sheet}
+                                    stroke={index === 1 ? INK.hue : INK.edge}
+                                />
+                                <ArtText
+                                    x={47 + index * 62}
+                                    y={53 + (index === 1 ? -10 : 10)}
+                                    size={7.5}
+                                    mono
+                                    fill={index === 1 ? INK.white : INK.ink}
+                                >
+                                    {{ 0: 'horse', 1: 'cell', 2: 'word' }[index]}
+                                </ArtText>
+                            </g>
+                        ))}
+                        <ArtArrow x1={82} y1={54} x2={126} y2={54} />
+                        <ArtPill cx={104} cy={94} text="PASSPHRASE" size={6.5} />
+                    </g>
+                );
             return (
                 <g>
                     <ArtSheet x={26} y={26} w={156} h={34} r={10} />
-                    {fx === 'pin' ? (
-                        <ArtText x={104} y={43} size={16} weight={800} mono>
-                            {a}
-                        </ArtText>
-                    ) : a ? (
+                    {a ? (
                         <ArtText x={104} y={43} size={10} weight={700} mono>
                             {a}
                         </ArtText>
@@ -1011,6 +2226,25 @@ export function SecureArt({ fx, a }: { fx: string; a: string }) {
                     </ArtText>
                 </g>
             );
+        case 'pin':
+            return (
+                <g>
+                    <ArtSheet x={36} y={18} w={136} h={72} r={12} />
+                    <ArtText x={104} y={42} size={17} weight={800} mono>
+                        {a || '4821'}
+                    </ArtText>
+                    {[0, 1, 2, 3].map((index) => (
+                        <circle
+                            key={index}
+                            cx={68 + index * 24}
+                            cy={68}
+                            r={5}
+                            fill={index < 3 ? INK.hue : INK.mute}
+                        />
+                    ))}
+                    <ArtPill cx={104} cy={96} text="PIN" size={8} />
+                </g>
+            );
         case 'hash':
             return (
                 <g>
@@ -1033,6 +2267,76 @@ export function SecureArt({ fx, a }: { fx: string; a: string }) {
                         </ArtText>
                     ))}
                     <ArtPill cx={164} cy={18} text={a} size={7} />
+                </g>
+            );
+        case 'pair':
+            return (
+                <g>
+                    <ArtSheet x={16} y={22} w={72} h={64} r={10} />
+                    <ArtText x={52} y={38} size={8} mono fill={INK.line}>
+                        public
+                    </ArtText>
+                    <ArtText x={52} y={58} size={9} mono weight={700}>
+                        e = 65537
+                    </ArtText>
+                    <ArtArrow x1={94} y1={54} x2={112} y2={54} />
+                    <ArtSheet x={118} y={22} w={72} h={64} r={10} fill={INK.hue} stroke={INK.hue} />
+                    <ArtText x={154} y={38} size={8} mono fill={INK.white}>
+                        private
+                    </ArtText>
+                    <ArtText x={154} y={58} size={9} mono weight={700} fill={INK.white}>
+                        d = …
+                    </ArtText>
+                    <ArtPill cx={154} cy={76} text={a || 'PUB'} size={7} />
+                </g>
+            );
+        case 'rsa':
+            return (
+                <g>
+                    <circle cx={60} cy={54} r={24} fill="none" stroke={INK.hue} strokeWidth={9} />
+                    <path
+                        d="M82 54 H158 M132 54 v16 M148 54 v12"
+                        stroke={INK.hue}
+                        strokeWidth={9}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={154} cy={24} text="RSA" size={7.5} />
+                    <ArtPill cx={82} cy={88} text="2048 bit" size={7} mono />
+                </g>
+            );
+        case 'ssh':
+            return (
+                <g>
+                    <ArtSheet x={18} y={18} w={118} h={72} r={10} />
+                    <ArtText x={30} y={36} size={8} mono anchor="start" fill={INK.hue}>
+                        $ ssh-keygen
+                    </ArtText>
+                    <ArtLines x={30} y={50} w={86} rows={[1, 0.8, 0.6]} gap={11} h={3} />
+                    <circle cx={160} cy={54} r={22} fill="none" stroke={INK.hue} strokeWidth={8} />
+                    <path
+                        d="M180 54h18m-10 0v10"
+                        stroke={INK.hue}
+                        strokeWidth={8}
+                        strokeLinecap="round"
+                    />
+                    <ArtPill cx={158} cy={94} text={a || 'SSH'} size={7} />
+                </g>
+            );
+        case 'secret':
+            return (
+                <g>
+                    <circle cx={62} cy={54} r={24} fill="none" stroke={INK.hue} strokeWidth={9} />
+                    <path
+                        d="M84 54 H150 M132 54 v16 M146 54 v12"
+                        stroke={INK.hue}
+                        strokeWidth={9}
+                        strokeLinecap="round"
+                    />
+                    <ArtSheet x={106} y={72} w={84} h={24} r={8} fill={INK.sheet} />
+                    <ArtText x={148} y={84} size={7.5} mono>
+                        9f86…7d65
+                    </ArtText>
+                    <ArtPill cx={152} cy={24} text={a || 'KEY'} size={7.5} />
                 </g>
             );
         case 'key':
@@ -1434,7 +2738,7 @@ export function QrArt({ uid, fx, a }: { uid: string; fx: string; a: string }) {
                         y={24}
                         width={[1, 2, 1, 1.6, 0.8][(index * 7) % 5]}
                         height={48}
-                        fill={INK.night}
+                        fill="#64748b"
                     />
                 ))}
                 <rect
@@ -1461,8 +2765,24 @@ export function QrArt({ uid, fx, a }: { uid: string; fx: string; a: string }) {
         <g>
             {fx === 'scan' ? (
                 <g>
-                    <rect x={124} y={6} width={54} height={98} rx={10} fill={INK.night} />
-                    <rect x={128} y={14} width={46} height={80} rx={6} fill="#2b3a55" />
+                    <rect
+                        x={124}
+                        y={6}
+                        width={54}
+                        height={98}
+                        rx={10}
+                        fill={INK.sheet}
+                        stroke={INK.edge}
+                    />
+                    <rect
+                        x={128}
+                        y={14}
+                        width={46}
+                        height={80}
+                        rx={6}
+                        fill={INK.soft}
+                        stroke={INK.edge}
+                    />
                     <ArtFrame uid={uid} x={134} y={36} w={34} h={34} r={3} lift={false}>
                         <ArtPicture uid={uid} w={34} h={34} />
                     </ArtFrame>
@@ -1495,7 +2815,7 @@ export function QrArt({ uid, fx, a }: { uid: string; fx: string; a: string }) {
                         y={y0 + cy * size}
                         width={size}
                         height={size}
-                        fill={INK.night}
+                        fill="#64748b"
                     />
                 ) : null;
             })}
@@ -1696,6 +3016,17 @@ export function SocialArt({ uid, fx, a }: { uid: string; fx: string; a: string }
                     <ArtLines x={52} y={74} w={104} rows={[1]} h={8} fill={INK.mute} />
                 </g>
             );
+        case 'letter':
+            return (
+                <g>
+                    <ArtSheet x={24} y={12} w={160} h={84} r={12} />
+                    <ArtText x={104} y={64} size={38} weight={800} fill={INK.hue}>
+                        {a || 'Aa'}
+                    </ArtText>
+                    <ArtPill cx={56} cy={26} text="Aa" size={7.5} />
+                    <ArtPill cx={152} cy={88} text="TEXT" size={7} mono />
+                </g>
+            );
         default:
             break;
     }
@@ -1807,9 +3138,42 @@ export function FolderArt({ fx, a }: { fx: string; a: string }) {
         </g>
     );
     switch (fx) {
+        case 'archive':
+            return (
+                <g>
+                    <ArtSheet x={22} y={12} w={166} h={88} r={10} />
+                    <rect x={22} y={12} width={166} height={20} rx={10} fill={INK.hue} />
+                    <rect x={22} y={22} width={166} height={10} fill={INK.hue} />
+                    <ArtPill cx={50} cy={22} text={a || 'TAR'} size={7.5} />
+                    {['index.html', 'assets/app.js', 'styles.css'].map((name, index) => (
+                        <g key={name}>
+                            <rect
+                                x={34}
+                                y={42 + index * 17}
+                                width={5}
+                                height={5}
+                                rx={1}
+                                fill={index === 1 ? INK.hue : INK.mute}
+                            />
+                            <ArtText x={46} y={46 + index * 17} size={7.5} mono anchor="start">
+                                {name}
+                            </ArtText>
+                            <ArtText
+                                x={172}
+                                y={46 + index * 17}
+                                size={7}
+                                mono
+                                anchor="end"
+                                fill={INK.line}
+                            >
+                                {['1.2 MB', '84 KB', '6 KB'][index]}
+                            </ArtText>
+                        </g>
+                    ))}
+                </g>
+            );
         case 'zip':
         case 'unzip':
-        case 'archive':
             return (
                 <g>
                     <rect x={66} y={16} width={76} height={84} rx={10} fill={INK.hue} />
@@ -1922,7 +3286,6 @@ export function FolderArt({ fx, a }: { fx: string; a: string }) {
                 </g>
             );
         case 'hex':
-        case 'inspect':
             return (
                 <g>
                     <ArtSheet x={20} y={10} w={168} h={88} r={10} />
@@ -1964,6 +3327,23 @@ export function FolderArt({ fx, a }: { fx: string; a: string }) {
                             ),
                         )}
                     </g>
+                </g>
+            );
+        case 'inspect':
+            return (
+                <g>
+                    <ArtSheet x={24} y={10} w={160} h={88} r={10} />
+                    <ArtPill cx={54} cy={27} text="INFO" size={7.5} mono />
+                    <ArtLines x={38} y={45} w={104} rows={[1, 0.75, 0.9, 0.6]} gap={12} h={4} />
+                    <ArtText x={164} y={45} size={7} mono anchor="end" fill={INK.hue}>
+                        12 KB
+                    </ArtText>
+                    <ArtText x={164} y={57} size={7} mono anchor="end" fill={INK.hue}>
+                        PNG
+                    </ArtText>
+                    <ArtText x={164} y={69} size={7} mono anchor="end" fill={INK.hue}>
+                        2026
+                    </ArtText>
                 </g>
             );
         case 'type':
@@ -2079,6 +3459,76 @@ export function RandomArt({ fx, a }: { fx: string; a: string }) {
                     <ArtText move="pop" x={104} y={66} size={18} weight={700} fill={INK.ink}>
                         {a}
                     </ArtText>
+                </g>
+            );
+        case 'uuid':
+            return (
+                <g>
+                    <ArtSheet x={18} y={28} w={172} h={52} r={12} />
+                    <ArtText x={104} y={54} size={11} mono weight={800} fill={INK.hue}>
+                        3f2a9c1e-7b4d-9c41-e0b2-15aa
+                    </ArtText>
+                    <ArtPill cx={104} cy={94} text="UUID" size={8} />
+                </g>
+            );
+        case 'hex':
+            return (
+                <g>
+                    {[0, 1, 2, 3].map((index) => (
+                        <g key={index}>
+                            <rect
+                                x={30 + index * 42}
+                                y={32}
+                                width={32}
+                                height={32}
+                                rx={6}
+                                fill={index === 3 ? INK.hue : INK.soft}
+                                stroke={INK.line}
+                            />
+                            <ArtText
+                                x={46 + index * 42}
+                                y={49}
+                                size={9}
+                                mono
+                                weight={800}
+                                fill={index === 3 ? INK.white : INK.ink}
+                            >
+                                {['a3', 'f9', '7k', 'Q2'][index]}
+                            </ArtText>
+                        </g>
+                    ))}
+                    <ArtArrow x1={44} y1={80} x2={166} y2={80} />
+                    <ArtPill cx={104} cy={18} text="HEX" size={8} />
+                </g>
+            );
+        case 'string':
+            return a === 'nanoid' ? (
+                <g>
+                    <ArtSheet x={20} y={24} w={168} h={60} r={12} />
+                    <ArtText x={104} y={54} size={11} mono weight={800} fill={INK.hue}>
+                        V1StGXR8_Z5j
+                    </ArtText>
+                    <ArtPill cx={104} cy={94} text="NANOID" size={7.5} />
+                </g>
+            ) : (
+                <g>
+                    <path
+                        d="M34 72 C58 24 82 84 108 38 S154 30 176 72"
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                    {Array.from({ length: 7 }, (_, index) => (
+                        <circle
+                            key={index}
+                            cx={44 + index * 20}
+                            cy={62 - [0, 8, -4, 12, -6, 6, 0][index]}
+                            r={4}
+                            fill={index % 2 ? INK.green : INK.hue}
+                        />
+                    ))}
+                    <ArtPill cx={104} cy={18} text="STRING" size={7.5} />
                 </g>
             );
         default:

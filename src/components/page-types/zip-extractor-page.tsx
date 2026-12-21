@@ -50,7 +50,7 @@ const STATES: Omit<ToolStates, 'error'> = {
 const GUIDE = {
     steps: [
         'Drop a ZIP, TAR, TAR.GZ or GZ file',
-        'Pick a folder on the left, or Filter files by name',
+        'Pick a folder on the left, or filter files by name, type or folder',
         'Tick the files you want and use Extract selected: one file downloads as itself, several as a ZIP',
         'Use Extract all for everything, or Download → All files into a folder where the browser allows it',
     ],
@@ -208,8 +208,8 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                     <Input
                         icon={Search01Icon}
                         width="wide"
-                        placeholder="Filter files"
-                        aria-label="Filter files"
+                        placeholder="name, type or folder"
+                        aria-label="Filter files by name, type or folder"
                         value={fresh.query}
                         onChange={(event) => update({ query: event.target.value })}
                     />
@@ -283,7 +283,7 @@ export function ZipExtractorPage({ title = 'ZIP extractor', tasks, state }: Page
                         ) : (
                             <Placeholder tone="centered">
                                 {needle
-                                    ? `No files match “${fresh.query.trim()}”. Try part of a name or an extension.`
+                                    ? `No files match “${fresh.query.trim()}”. Try part of a name, type or folder.`
                                     : 'This folder has no files of its own. Pick a folder inside it.'}
                             </Placeholder>
                         )}

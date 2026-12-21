@@ -3,6 +3,7 @@ import {
     ArtFile,
     ArtFrame,
     ArtLines,
+    ArtMosaic,
     ArtPage,
     ArtPicture,
     ArtPill,
@@ -25,6 +26,98 @@ function FileFace({ uid, x, y, label }: { uid: string; x: number; y: number; lab
     return <ArtLines x={x + 7} y={y + 12} w={30} rows={[0.7, 1, 0.85, 0.5]} gap={5} h={2} />;
 }
 
+function ImageFormatFace({
+    uid,
+    x,
+    y,
+    label,
+}: {
+    uid: string;
+    x: number;
+    y: number;
+    label: string;
+}) {
+    const transparent = label === 'PNG' || label === 'GIF' || label === 'ICO' || label === 'SVG';
+    const pixels = label === 'BMP' || label === 'AVIF';
+    return (
+        <g>
+            <ArtFrame uid={uid} x={x + 6} y={y + 9} w={34} h={24} r={3} lift={false}>
+                {transparent ? (
+                    <g>
+                        {[0, 1, 2, 3].map((row) =>
+                            [0, 1, 2, 3, 4, 5].map((column) => (
+                                <rect
+                                    key={`${row}-${column}`}
+                                    x={column * 6}
+                                    y={row * 6}
+                                    width={6}
+                                    height={6}
+                                    fill={(row + column) % 2 ? INK.edge : INK.sheet}
+                                    opacity={0.7}
+                                />
+                            )),
+                        )}
+                        <path
+                            d="M3 19 L12 12 L18 17 L25 8 L34 21"
+                            fill="none"
+                            stroke={INK.hue}
+                            strokeWidth={2}
+                        />
+                    </g>
+                ) : pixels ? (
+                    <ArtMosaic w={34} h={24} cells={8} />
+                ) : (
+                    <ArtPicture uid={uid} w={34} h={24} />
+                )}
+            </ArtFrame>
+            {label === 'GIF' ? (
+                <g>
+                    <rect
+                        x={x + 10}
+                        y={y + 12}
+                        width={26}
+                        height={17}
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={1.2}
+                        opacity={0.5}
+                    />
+                    <rect
+                        x={x + 13}
+                        y={y + 15}
+                        width={26}
+                        height={17}
+                        fill="none"
+                        stroke={INK.hue}
+                        strokeWidth={1.2}
+                        opacity={0.35}
+                    />
+                </g>
+            ) : null}
+            {label === 'SVG' ? (
+                <path
+                    d={`M${x + 11} ${y + 28} L${x + 18} ${y + 14} L${x + 25} ${y + 28} Z`}
+                    fill="none"
+                    stroke={INK.hue}
+                    strokeWidth={1.6}
+                />
+            ) : null}
+            {label === 'ICO' ? (
+                <rect
+                    x={x + 16}
+                    y={y + 14}
+                    width={12}
+                    height={12}
+                    rx={3}
+                    fill="none"
+                    stroke={INK.hue}
+                    strokeWidth={2}
+                />
+            ) : null}
+        </g>
+    );
+}
+
 export function ConvertArt({ uid, fx, a, b }: { uid: string; fx: string; a: string; b: string }) {
     if (fx === 'squeeze')
         return (
@@ -45,6 +138,220 @@ export function ConvertArt({ uid, fx, a, b }: { uid: string; fx: string; a: stri
                     strokeWidth={1.6}
                     strokeLinecap="round"
                 />
+            </g>
+        );
+    if (IMAGE_FORMATS.has(a) && IMAGE_FORMATS.has(b))
+        return (
+            <g>
+                <g data-move="right">
+                    <g transform="rotate(-6 54 54)">
+                        <ArtFile
+                            x={26}
+                            y={22}
+                            w={58}
+                            h={70}
+                            label={a}
+                            tone={formatHue(a) ?? INK.line}
+                            active={false}
+                        >
+                            <ImageFormatFace uid={`${uid}-a`} x={26} y={22} label={a} />
+                        </ArtFile>
+                    </g>
+                </g>
+                <circle cx={104} cy={54} r={12} fill={INK.soft} />
+                <ArtArrow x1={96} y1={54} x2={112} y2={54} />
+                <circle data-move="travel" cx={84} cy={54} r={3.5} fill={INK.hue} />
+                <g data-move="grow">
+                    <g transform="rotate(5 154 54)">
+                        <ArtFile
+                            x={130}
+                            y={20}
+                            w={54}
+                            h={72}
+                            label={b}
+                            tone={formatHue(b) ?? INK.hue}
+                        >
+                            <ImageFormatFace uid={`${uid}-b`} x={130} y={20} label={b} />
+                        </ArtFile>
+                    </g>
+                </g>
+                <ArtPill
+                    cx={104}
+                    cy={94}
+                    text={`${a} → ${b}`}
+                    size={6.6}
+                    fill={INK.sheet}
+                    color={INK.ink}
+                />
+            </g>
+        );
+    if (a === 'MD' && b === 'PDF')
+        return (
+            <g>
+                <ArtSheet x={24} y={18} w={74} h={72} r={8} />
+                <ArtText x={61} y={46} size={15} weight={800} fill={INK.hue}>
+                    # MD
+                </ArtText>
+                <ArtLines x={38} y={60} w={48} rows={[1, 0.7]} gap={9} h={3} />
+                <ArtArrow x1={106} y1={54} x2={126} y2={54} />
+                <ArtFile x={136} y={18} w={48} h={72} label="PDF" tone={INK.red}>
+                    <FileFace uid={`${uid}-pdf`} x={142} y={26} label="PDF" />
+                </ArtFile>
+                <ArtPill cx={104} cy={88} text="PRINT" size={7} />
+            </g>
+        );
+    if (a === 'PDF' && b === 'TXT')
+        return (
+            <g>
+                <ArtFile x={24} y={18} w={54} h={72} label="PDF" tone={INK.red}>
+                    <FileFace uid={`${uid}-pdf`} x={30} y={26} label="PDF" />
+                </ArtFile>
+                <ArtArrow x1={92} y1={54} x2={116} y2={54} />
+                <ArtSheet x={128} y={20} w={58} h={68} r={8} fill={INK.sheet} />
+                <ArtLines x={138} y={34} w={38} rows={[1, 0.7, 0.9, 0.55]} gap={10} h={3} />
+                <ArtPill cx={104} cy={88} text="TEXT" size={7} />
+            </g>
+        );
+    if (a === 'TXT' && b === 'PDF')
+        return (
+            <g>
+                <ArtSheet x={22} y={22} w={64} h={64} r={8} fill={INK.sheet} />
+                <ArtLines x={34} y={36} w={40} rows={[1, 0.7, 0.9]} gap={10} h={3} />
+                <ArtArrow x1={100} y1={54} x2={122} y2={54} />
+                <ArtFile x={136} y={18} w={48} h={72} label="PDF" tone={INK.red}>
+                    <FileFace uid={`${uid}-pdf`} x={142} y={26} label="PDF" />
+                </ArtFile>
+                <ArtPill cx={104} cy={88} text="EXPORT" size={7} />
+            </g>
+        );
+    if (a === 'HTML' && b === 'MD')
+        return (
+            <g>
+                <ArtSheet x={20} y={20} w={72} h={68} r={8} />
+                <ArtText x={56} y={52} size={15} weight={800} mono fill="#ee6a1c">
+                    {' '}
+                    &lt;/&gt;{' '}
+                </ArtText>
+                <ArtArrow x1={104} y1={54} x2={126} y2={54} />
+                <ArtSheet x={136} y={20} w={50} h={68} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={161} y={52} size={14} weight={800} fill={INK.white}>
+                    #
+                </ArtText>
+                <ArtPill cx={104} cy={92} text="MARKDOWN" size={6.5} />
+            </g>
+        );
+    if (a === 'MD' && b === 'HTML')
+        return (
+            <g>
+                <ArtSheet x={20} y={20} w={58} h={68} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={49} y={52} size={15} weight={800} fill={INK.white}>
+                    #
+                </ArtText>
+                <ArtArrow x1={92} y1={54} x2={116} y2={54} />
+                <ArtSheet x={130} y={20} w={70} h={68} r={8} />
+                <ArtText x={165} y={52} size={14} weight={800} mono fill="#ee6a1c">
+                    &lt;/&gt;
+                </ArtText>
+                <ArtPill cx={104} cy={92} text="HTML" size={7.5} />
+            </g>
+        );
+    if (a === 'JSON' && b === 'CSV')
+        return (
+            <g>
+                <ArtSheet x={18} y={20} w={70} h={68} r={8} />
+                <ArtText x={53} y={48} size={16} weight={800} mono fill={INK.hue}>
+                    {'{}'}
+                </ArtText>
+                <ArtLines x={34} y={62} w={38} rows={[1, 0.7]} gap={8} h={3} />
+                <ArtArrow x1={100} y1={54} x2={122} y2={54} />
+                <ArtSheet x={132} y={22} w={60} h={64} r={8} />
+                {[0, 1, 2].map((row) => (
+                    <g key={row}>
+                        <rect
+                            x={140}
+                            y={32 + row * 14}
+                            width={12}
+                            height={6}
+                            rx={2}
+                            fill={INK.hue}
+                        />
+                        <rect
+                            x={156}
+                            y={32 + row * 14}
+                            width={24}
+                            height={6}
+                            rx={2}
+                            fill={INK.line}
+                        />
+                    </g>
+                ))}
+                <ArtPill cx={104} cy={92} text="CSV" size={7.5} />
+            </g>
+        );
+    if (a === 'JSON' && b === 'SQL')
+        return (
+            <g>
+                <ArtSheet x={18} y={20} w={70} h={68} r={8} />
+                <ArtText x={53} y={48} size={16} weight={800} mono fill={INK.hue}>
+                    {'{}'}
+                </ArtText>
+                <ArtLines x={34} y={62} w={38} rows={[1, 0.7]} gap={8} h={3} />
+                <ArtArrow x1={100} y1={54} x2={122} y2={54} />
+                <ArtSheet x={132} y={22} w={60} h={64} r={8} />
+                <ArtText x={162} y={40} size={8} weight={800} mono fill={INK.hue}>
+                    INSERT
+                </ArtText>
+                <ArtLines x={142} y={54} w={38} rows={[1, 0.7, 0.9]} gap={8} h={3} />
+                <ArtPill cx={104} cy={92} text="SQL" size={7.5} />
+            </g>
+        );
+    if (a === 'JSON' && b === 'TS')
+        return (
+            <g>
+                <ArtSheet x={18} y={20} w={70} h={68} r={8} />
+                <ArtText x={53} y={48} size={16} weight={800} mono fill={INK.hue}>
+                    {'{}'}
+                </ArtText>
+                <ArtLines x={34} y={62} w={38} rows={[1, 0.7]} gap={8} h={3} />
+                <ArtArrow x1={100} y1={54} x2={122} y2={54} />
+                <ArtSheet x={132} y={22} w={60} h={64} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={162} y={44} size={13} weight={800} fill={INK.white}>
+                    TS
+                </ArtText>
+                <ArtLines x={142} y={58} w={38} rows={[1, 0.7]} gap={8} h={3} fill={INK.white} />
+                <ArtPill cx={104} cy={92} text="TYPES" size={7} />
+            </g>
+        );
+    if (a === 'TSV' && b === 'CSV')
+        return (
+            <g>
+                <ArtSheet x={20} y={20} w={72} h={68} r={8} />
+                <ArtText x={56} y={48} size={15} weight={800} mono fill={INK.hue}>
+                    ⇥
+                </ArtText>
+                <ArtLines x={34} y={62} w={40} rows={[1, 0.7]} gap={8} h={3} />
+                <ArtArrow x1={104} y1={54} x2={126} y2={54} />
+                <ArtSheet x={136} y={20} w={50} h={68} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={161} y={52} size={17} weight={800} mono fill={INK.white}>
+                    ,
+                </ArtText>
+                <ArtPill cx={104} cy={92} text="CSV" size={7.5} />
+            </g>
+        );
+    if (a === 'YAML' && b === 'JSON')
+        return (
+            <g>
+                <ArtSheet x={18} y={20} w={76} h={68} r={8} />
+                <ArtText x={56} y={42} size={10} weight={800} mono fill={INK.hue}>
+                    key:
+                </ArtText>
+                <ArtLines x={34} y={56} w={42} rows={[1, 0.7, 0.9]} gap={8} h={3} />
+                <ArtArrow x1={104} y1={54} x2={126} y2={54} />
+                <ArtSheet x={136} y={20} w={50} h={68} r={8} fill={INK.hue} stroke={INK.hue} />
+                <ArtText x={161} y={52} size={16} weight={800} mono fill={INK.white}>
+                    {'{}'}
+                </ArtText>
+                <ArtPill cx={104} cy={92} text="YAML" size={7} />
             </g>
         );
     const toneA = formatHue(a) ?? 'var(--art-line)';
@@ -80,6 +387,143 @@ const BATCH_MARKS: Record<string, string> = {
 };
 
 export function BatchArt({ uid, fx, a }: { uid: string; fx: string; a: string }) {
+    if (fx === 'compress')
+        return (
+            <g>
+                <g data-move="fan-l">
+                    <ArtFrame uid={`${uid}-source`} x={26} y={24} w={72} h={54}>
+                        <ArtPicture uid={`${uid}-source`} w={72} h={54} />
+                    </ArtFrame>
+                </g>
+                <ArtArrow x1={104} y1={51} x2={126} y2={51} />
+                <g data-move="tighten">
+                    <ArtFrame uid={`${uid}-result`} x={136} y={34} w={48} h={38}>
+                        <ArtPicture uid={`${uid}-result`} w={48} h={38} />
+                    </ArtFrame>
+                </g>
+                <ArtPill cx={62} cy={92} text="4 MB" fill={INK.sheet} color={INK.ink} size={7.5} />
+                <ArtPill cx={160} cy={84} text={a || '800 KB'} size={7.5} />
+            </g>
+        );
+    if (fx === 'convert')
+        return (
+            <g>
+                <g data-move="fan-l">
+                    <ArtFile x={24} y={22} w={54} h={70} label="IMG" tone={INK.line}>
+                        <FileFace uid={`${uid}-source`} x={30} y={28} label="IMG" />
+                    </ArtFile>
+                </g>
+                <ArtArrow x1={88} y1={56} x2={116} y2={56} />
+                <g data-move="grow">
+                    <ArtFile x={132} y={18} w={58} h={74} label={a || 'WebP'}>
+                        <FileFace uid={`${uid}-result`} x={138} y={24} label="IMG" />
+                    </ArtFile>
+                </g>
+                <ArtPill cx={102} cy={88} text="×24" fill={INK.sheet} color={INK.ink} size={7.5} />
+            </g>
+        );
+    if (fx === 'resize')
+        return (
+            <g>
+                <g data-move="grow">
+                    <ArtFrame uid={`${uid}-resize`} x={46} y={16} w={116} h={76}>
+                        <ArtPicture uid={`${uid}-resize`} w={116} h={76} />
+                        <path
+                            d="M132 74 l14 14 M132 88 h14 V74"
+                            fill="none"
+                            stroke={INK.white}
+                            strokeWidth={2}
+                        />
+                    </ArtFrame>
+                </g>
+                <path d="M46 98 H162 M46 94 V102 M162 94 V102" stroke={INK.hue} strokeWidth={1.5} />
+                <ArtPill cx={176} cy={86} text={a || '800 px'} size={7.5} />
+            </g>
+        );
+    if (fx === 'rotate')
+        return (
+            <g>
+                <g data-move="rotate">
+                    <ArtFrame uid={`${uid}-rotate`} x={54} y={20} w={100} h={68}>
+                        <ArtPicture uid={`${uid}-rotate`} w={100} h={68} />
+                    </ArtFrame>
+                </g>
+                <path
+                    d="M44 66 A58 42 0 1 1 72 96"
+                    fill="none"
+                    stroke={INK.hue}
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                />
+                <path d="M68 88 l4 8 -9 -1" fill={INK.hue} />
+                <ArtPill cx={174} cy={24} text={a || '90°'} size={7.5} />
+            </g>
+        );
+    if (fx === 'process')
+        return (
+            <g>
+                {[0, 1, 2].map((index) => (
+                    <g key={index} data-move={['fan-l', 'lift', 'fan-r'][index]}>
+                        <ArtFrame
+                            uid={`${uid}-${index}`}
+                            x={26 + index * 52}
+                            y={28 + (index === 1 ? -10 : 0)}
+                            w={48}
+                            h={42}
+                        >
+                            <ArtPicture uid={`${uid}-${index}`} w={48} h={42} />
+                        </ArtFrame>
+                    </g>
+                ))}
+                <circle cx={104} cy={92} r={12} fill={INK.hue} opacity={0.22} />
+                <path
+                    d="M104 84 v16 M96 92 h16"
+                    stroke={INK.hue}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                />
+                <ArtPill cx={176} cy={22} text={a || 'ZIP'} size={7.5} />
+            </g>
+        );
+    if (fx === 'transform')
+        return (
+            <g>
+                <ArtFrame uid={`${uid}-transform`} x={42} y={16} w={124} h={78}>
+                    <ArtPicture uid={`${uid}-transform`} w={124} h={78} />
+                    <rect
+                        x={22}
+                        y={10}
+                        width={80}
+                        height={58}
+                        fill="none"
+                        stroke={INK.white}
+                        strokeWidth={2}
+                        strokeDasharray="5 3"
+                    />
+                </ArtFrame>
+                <path d="M42 98h32M42 98v-8M74 98v-8" stroke={INK.hue} strokeWidth={2} />
+                <ArtPill cx={154} cy={26} text={a || '↻ ⤢'} size={7.5} />
+            </g>
+        );
+    if (fx === 'crop')
+        return (
+            <g>
+                <ArtFrame uid={`${uid}-crop`} x={40} y={14} w={128} h={82}>
+                    <ArtPicture uid={`${uid}-crop`} w={128} h={82} />
+                    <rect
+                        x={18}
+                        y={8}
+                        width={92}
+                        height={64}
+                        fill="none"
+                        stroke={INK.white}
+                        strokeWidth={2}
+                        strokeDasharray="5 3"
+                    />
+                </ArtFrame>
+                <ArtPill cx={176} cy={84} text={a || '1:1'} size={7.5} />
+            </g>
+        );
     return (
         <g>
             {[-12, -4, 4].map((turn, index) => (
@@ -104,6 +548,50 @@ export function BatchArt({ uid, fx, a }: { uid: string; fx: string; a: string })
                                     strokeWidth={2}
                                     strokeDasharray="4 3"
                                 />
+                            ) : null}
+                            {fx === 'rotate' && index === 2 ? (
+                                <path
+                                    d="M22 18a22 22 0 1 1-5 28"
+                                    fill="none"
+                                    stroke={INK.hue}
+                                    strokeWidth={2.4}
+                                    strokeLinecap="round"
+                                />
+                            ) : null}
+                            {fx === 'rotate' && index === 2 ? (
+                                <path d="M17 46l-1-8 8 3" fill={INK.hue} />
+                            ) : null}
+                            {fx === 'resize' && index === 2 ? (
+                                <g
+                                    fill="none"
+                                    stroke={INK.hue}
+                                    strokeWidth={2}
+                                    strokeLinecap="round"
+                                >
+                                    <path d="M18 16v10M18 16h10M70 50v10M70 60H60" />
+                                </g>
+                            ) : null}
+                            {fx === 'process' && index === 2 ? (
+                                <g
+                                    fill="none"
+                                    stroke={INK.hue}
+                                    strokeWidth={2}
+                                    strokeLinecap="round"
+                                >
+                                    <path d="M20 18h12M20 30h12M20 42h12M52 18h12M52 30h12M52 42h12" />
+                                    <path d="M34 30h14" strokeDasharray="3 3" />
+                                </g>
+                            ) : null}
+                            {fx === 'transform' && index === 2 ? (
+                                <g
+                                    fill="none"
+                                    stroke={INK.hue}
+                                    strokeWidth={2}
+                                    strokeLinecap="round"
+                                >
+                                    <path d="M18 16v10M18 16h10M70 60V50M70 60H60" />
+                                    <path d="M26 52l12-12M38 52L50 40" />
+                                </g>
                             ) : null}
                         </ArtFrame>
                     </g>
@@ -357,6 +845,26 @@ export function WindowArt({ uid, fx }: { uid: string; fx: string }) {
                         </g>
                     </ArtFrame>
                 </g>
+            </g>
+        );
+    if (fx === 'poster')
+        return (
+            <g>
+                <ArtSheet x={20} y={12} w={82} h={84} r={8} fill={INK.night} />
+                <ArtLines
+                    x={30}
+                    y={30}
+                    w={54}
+                    rows={[1, 0.7, 0.9, 0.6]}
+                    gap={11}
+                    h={4}
+                    fill={INK.line}
+                />
+                <ArtArrow x1={106} y1={54} x2={124} y2={54} />
+                <ArtSheet x={128} y={18} w={64} h={72} r={7} fill={INK.hue} />
+                <rect x={136} y={30} width={48} height={30} rx={4} fill={INK.sheet} opacity={0.9} />
+                <ArtLines x={141} y={36} w={38} rows={[1, 0.75]} gap={9} h={3} fill={INK.hue} />
+                <ArtPill cx={160} cy={76} text="PNG" size={7.5} mono />
             </g>
         );
     const bar = fx === 'windows' ? 'windows' : fx === 'mac' ? 'mac' : 'browser';
@@ -906,7 +1414,23 @@ export function WaveArt({ fx }: { fx: string }) {
                         />
                     ) : null}
                     {fx === 'speed' || fx === 'tempo' ? (
-                        <ArtPill cx={170} cy={22} text="1.5×" size={7.5} />
+                        <g>
+                            <ArtPill
+                                cx={170}
+                                cy={22}
+                                text={fx === 'speed' ? '1.5×' : '90 BPM'}
+                                size={7.5}
+                            />
+                            {fx === 'tempo' ? (
+                                <path
+                                    d="M32 88 C60 58 84 98 112 68 S160 42 184 76"
+                                    fill="none"
+                                    stroke={INK.ink}
+                                    strokeWidth={1.5}
+                                    strokeDasharray="3 3"
+                                />
+                            ) : null}
+                        </g>
                     ) : null}
                     {fx === 'pitch' ? <ArtPill cx={170} cy={22} text="+3 st" size={7.5} /> : null}
                     {fx === 'reverse' ? <ArtArrow x1={150} y1={22} x2={110} y2={22} /> : null}
@@ -970,7 +1494,7 @@ export function VideoArt({ uid, fx }: { uid: string; fx: string }) {
                 ) : (
                     <g>
                         <circle cx={104} cy={50} r={36} fill={INK.night} />
-                        <circle cx={104} cy={50} r={22} fill="#2b3a55" />
+                        <circle cx={104} cy={50} r={22} fill="#94a3b8" />
                         <circle data-move="grow" cx={104} cy={50} r={11} fill="#5b7bd6" />
                         <circle cx={98} cy={44} r={4} fill="#ffffff" opacity={0.7} />
                         <rect x={88} y={92} width={32} height={8} rx={4} fill="#9aa7b4" />

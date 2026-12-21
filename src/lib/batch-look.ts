@@ -26,6 +26,7 @@ export type BatchSource = {
     bytes: number;
     url?: string;
     pdf?: PdfImagesFound;
+    files?: BatchSource[];
 };
 
 export type BatchPlan = {
@@ -101,6 +102,7 @@ export function batchPlan(
     values: Record<string, Value>,
     source: BatchSource = SAMPLE_IMAGE,
 ): BatchPlan {
+    const sourceFiles = source.files ?? [];
     const raw = (key: string) =>
         key in values ? values[key] : fields.find((field) => field.key === key)?.i;
     const num = (key: string, fallback = 0) => {
@@ -120,28 +122,39 @@ export function batchPlan(
         const each = encodedBytes(size[0], size[1], format, quality);
         const ext = EXT[format] ?? format.toLowerCase();
         const lossy = format !== 'PNG' && fields.some((field) => field.key === 'quality');
+        const actualFiles = sourceFiles;
+        const count = actualFiles.length || SOURCE.count;
+        const before = actualFiles.length
+            ? actualFiles.reduce((sum, file) => sum + file.bytes, 0)
+            : SOURCE.bytes * SOURCE.count;
         const detail = `${size[0]} × ${size[1]} · ${format}${lossy ? ` ${quality}%` : ''}`;
+        const captions = actualFiles.length
+            ? actualFiles.map(
+                  (file) =>
+                      `${file.name} → .${ext} · ${file.width} × ${file.height} → ${size[0]} × ${size[1]}`,
+              )
+            : Array.from(
+                  { length: SOURCE.count },
+                  (_, index) =>
+                      `${name(index, ext)} · ${megabytes(SOURCE.bytes)} → ${megabytes(each * (1 + (index % 5) * 0.06))}`,
+              ).map((caption, index) =>
+                  source === ext
+                      ? caption
+                      : caption.replace(name(index, ext), `${name(index, source)} → .${ext}`),
+              );
         return {
-            files: '24 images',
-            filesDetail: '86 MB',
-            count: SOURCE.count,
-            captions: Array.from(
-                { length: SOURCE.count },
-                (_, index) =>
-                    `${name(index, ext)} · ${megabytes(SOURCE.bytes)} → ${megabytes(each * (1 + (index % 5) * 0.06))}`,
-            ).map((caption, index) =>
-                source === ext
-                    ? caption
-                    : caption.replace(name(index, ext), `${name(index, source)} → .${ext}`),
-            ),
-            summary: `86 MB → ≈ ${megabytes(each * SOURCE.count * 1.12)} · ${detail}`,
+            files: `${count} images`,
+            filesDetail: megabytes(before),
+            count,
+            captions,
+            summary: `${megabytes(before)} → ≈ ${megabytes(each * count * 1.12)} · ${detail}`,
             facts: [
-                ['Images', '24'],
+                ['Images', String(count)],
                 ['Each', detail],
-                ['Before', '86 MB'],
-                ['After, estimated', `≈ ${megabytes(each * SOURCE.count * 1.12)}`],
+                ['Before', megabytes(before)],
+                ['After, estimated', `≈ ${megabytes(each * count * 1.12)}`],
             ],
-            action: 'Export 24',
+            action: `Export ${count}`,
             ...extra,
         };
     };
@@ -315,20 +328,27 @@ export function batchPlan(
             const rows = Math.ceil(SOURCE.count / columns);
             const captions = on(raw('captions'));
             const dark = text('background', 'White') === 'Dark';
+            const count = sourceFiles.length || SOURCE.count;
+            const before = sourceFiles.length
+                ? sourceFiles.reduce((sum, file) => sum + file.bytes, 0)
+                : SOURCE.bytes * SOURCE.count;
+            const actualRows = Math.ceil(count / columns);
             return {
-                files: '24 images',
-                filesDetail: '86 MB',
-                count: SOURCE.count,
+                files: `${count} images`,
+                filesDetail: megabytes(before),
+                count,
                 columns,
                 gap: 4,
                 background: dark ? '#1f2937' : '#ffffff',
-                captions: Array.from({ length: SOURCE.count }, (_, index) =>
-                    captions ? name(index) : '',
-                ),
-                summary: `1 sheet · ${columns} × ${rows} · ${columns * tile} × ${rows * (tile + (captions ? 24 : 0))} px`,
+                captions: sourceFiles.length
+                    ? sourceFiles.map((file) => (captions ? file.name : ''))
+                    : Array.from({ length: SOURCE.count }, (_, index) =>
+                          captions ? name(index) : '',
+                      ),
+                summary: `1 sheet · ${columns} × ${actualRows || rows} · ${columns * tile} × ${actualRows * (tile + (captions ? 24 : 0))} px`,
                 facts: [
-                    ['Images', '24'],
-                    ['Grid', `${columns} × ${rows}`],
+                    ['Images', String(count)],
+                    ['Grid', `${columns} × ${actualRows || rows}`],
                     ['Tile', `${tile} px · ${captions ? 'with' : 'no'} file names`],
                 ],
                 action: 'Download',

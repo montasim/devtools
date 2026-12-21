@@ -105,6 +105,7 @@ export function FilesToolPage({
             canUndo
             exactFormats={setup.secret !== undefined}
             guide={setup.guide}
+            hints={setup.filter ? { query: 'name, type or folder' } : undefined}
             mainAction={{
                 label: 'Download',
                 menuLabel: 'Download options',

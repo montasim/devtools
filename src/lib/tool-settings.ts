@@ -59,7 +59,12 @@ export const EXAMPLE_TOOLS: Record<string, string> = {
 
 export const FORM_PAGE_TYPES = new Set(['util-calc', 'dev-build', 'biz-doc']);
 
-export const PANEL_PAGE_TYPES = new Set(['social-design']);
+export const PANEL_PAGE_TYPES = new Set([
+    'social-design',
+    'files-browse',
+    'files-hex',
+    'img-batch',
+]);
 
 const DOC_NEEDED = new Set(['number', 'from', 'to', 'date', 'items']);
 const OPTIONAL =
@@ -213,6 +218,8 @@ export function fieldShown(
 ): boolean {
     const when = field.when;
     if (!when) return true;
+    if (/^(?:files added|a file is chosen|archive is open|file chosen)(?: \(|$)/i.test(when))
+        return values.__filesAdded === true;
     const current = (key: string) =>
         String(values[key] ?? all.find((other) => other.key === key)?.i ?? '').toLowerCase();
     if (when.includes('chosen effect'))
