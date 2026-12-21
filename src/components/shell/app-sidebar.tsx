@@ -53,6 +53,7 @@ import {
     findTool,
     groupIcon,
     isAiTool,
+    relatedTools,
     toolCount,
 } from '@/lib/catalog';
 import { toolLook } from '@/lib/tool-look';
@@ -145,7 +146,9 @@ export function AppSidebar({
     const count = (item: CatalogGroup) =>
         item.id === 'social' && browseId === item.id
             ? toolCount({ ...item, sections: browseSections(item, browseId) })
-            : toolCount(item);
+            : item.id === 'business' || item.id === 'design'
+              ? toolCount(item) + relatedTools(item.id).length
+              : toolCount(item);
     const showGroup = !rail && level === 'group' && group;
     return (
         <Sidebar label="Main" mode={mode}>

@@ -158,7 +158,13 @@ export const isUtilityTool = (id: string) => UTILITY_IDS.has(id);
 export function browseSections(group: CatalogGroup, browseId?: string): CatalogSection[] {
     const social = group.id === 'social' && browseId === 'social';
     const related =
-        group.id === 'files' || group.id === 'utilities' || social ? relatedTools(group.id) : [];
+        group.id === 'business' ||
+        group.id === 'design' ||
+        group.id === 'files' ||
+        group.id === 'utilities' ||
+        social
+            ? relatedTools(group.id)
+            : [];
     return related.length
         ? [
               ...group.sections,
@@ -168,7 +174,11 @@ export function browseSections(group: CatalogGroup, browseId?: string): CatalogS
                       ? 'Other social tools'
                       : group.id === 'utilities'
                         ? 'Other utility tools'
-                        : 'Other file tools',
+                        : group.id === 'business'
+                          ? 'Other business tools'
+                          : group.id === 'design'
+                            ? 'Other design tools'
+                            : 'Other file tools',
                   tools: related.map((hit) => hit.tool),
               },
           ]
