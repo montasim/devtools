@@ -36,12 +36,39 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 
 ## Shell
 
-- Save, Share, Guide and the main action (Download, Export, Merge…) live in the task bar, as in the
+- Save, Share and the main action (Download, Export, Merge…) live in the task bar, as in the
   mockup. Copy stays in result headers.
+- Task bar order: the tool name (with its task switcher), the Favourite star right beside it, then
+  the file chip; on the right Undo, Redo, History, a divider, API, Save, Share and the main action.
+  There is no Guide button on any page, menu, tour or error state: H and ⌘K open a tool's guide.
+  On tablets labels drop to icons instead of moving into a ⋯ menu that would hold one item.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
 - A tool page may have a section below the tool (how to, questions, related and popular tools), only
   when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
-  every answer there is checked against the tool's code, like the guide.
+  every answer there is checked against the tool's code, like the guide. Build it from the
+  existing parts (`src/components/ui/about-section.tsx`, `ToolAbout`), not a new layout:
+    - section titles are `HomeSectionTitle size="large"` (22px);
+    - steps and questions are illustrated cards (`AboutCards` / `AboutCard`), each with its own
+      tool-art scene: everything readable at once, nothing hidden behind tabs, accordions or a
+      click (the user rejected both);
+    - motion never needs hover: step cards play one after another while on screen
+      (`useInView`, 4 s each, a progress line), and reduced Motion shows them still;
+    - grids have no holes: a wide first card and a last card that fills the row when needed;
+    - reference detail comes from data, not long sentences in uneven columns: "Every setting" is
+      read from `tool-settings.json`, grouped, with choices as chips, the starting one highlighted;
+    - art scenes get a fixed height (`h-[144px] w-auto max-w-full`) and a viewBox with a margin,
+      so labels at the edge never clip; look at every scene at 375, 1200 and 1440px.
+
+## Settings
+
+- A setting that only matters with another one shows only then (`"when": "Badge is set"`,
+  `"Background = Mesh"`); it never takes space while hidden.
+- A colour a drawing uses is a setting when a user would want to change it (Badge color), starting
+  at the old fixed value so existing work looks the same.
+- Text drawn on a colour the user picks gets its own colour by contrast (`contrastRatio` in
+  `src/lib/contrast.ts`, as `badgeInk` does), never a fixed white.
+- A new setting goes everywhere at once: `tool-settings.json` (all tools that share it), the
+  engine's defaults, the guide step, "Every setting" groups, the API if the tool has one, the spec.
 
 ## Spacing
 
