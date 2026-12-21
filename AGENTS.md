@@ -39,6 +39,9 @@ Lint and `scripts/check-rules.mjs` enforce most rules below; the rest are checke
 - Save, Share, Guide and the main action (Download, Export, Merge…) live in the task bar, as in the
   mockup. Copy stays in result headers.
 - On tools that work on the user's files, Save and Share keep only the settings, never the file.
+- A tool page may have a section below the tool (how to, questions, related and popular tools), only
+  when `src/data/tool-about.json` has an entry for it. The tool keeps the full screen height above it;
+  every answer there is checked against the tool's code, like the guide.
 
 ## Spacing
 

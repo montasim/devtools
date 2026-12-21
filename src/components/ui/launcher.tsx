@@ -702,13 +702,22 @@ function ToolList({ scroll, children }: VariantProps<typeof toolListVariants> & 
     return <div className={toolListVariants({ scroll })}>{children}</div>;
 }
 
-function ToolSection({ title, children }: { title?: string } & Children) {
+function ToolSection({
+    title,
+    fewOnPhone,
+    children,
+}: { title?: string; fewOnPhone?: boolean } & Children) {
     return (
         <section className="grid gap-3">
             {title ? (
                 <h2 className="text-[15px] font-semibold tracking-[-.01em]">{title}</h2>
             ) : null}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-3.5">
+            <div
+                className={cn(
+                    'grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] gap-3.5',
+                    fewOnPhone && 'max-sm:[&>*:nth-child(n+5)]:hidden',
+                )}
+            >
                 {children}
             </div>
         </section>

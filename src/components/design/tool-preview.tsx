@@ -11,6 +11,9 @@ import type { ToolState } from '@/components/shell/tool-workspace';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { OptionsStrip, StripTitle } from '@/components/ui/workspace';
 import { findTool } from '@/lib/catalog';
+import { toolAboutFor } from '@/lib/tool-about';
+import { ToolAbout } from '@/components/shell/tool-about';
+import { ToolPageFill, ToolPageScroll } from '@/components/ui/about-section';
 import { useShellStore } from '@/stores/shell';
 import { ChatLinkContext } from '@/hooks/use-chat-link';
 import { ToolIdentityContext } from '@/hooks/use-tool-identity';
@@ -66,7 +69,16 @@ export function ToolPreview({
                   search: { state, src: ai ? 'ai' : undefined },
               }));
     const example = ai ? EXAMPLES[hit.section.pageType] : undefined;
-    const page = <PageType key={hit.tool.id} title={hit.tool.name} state={state} />;
+    const tool = <PageType key={hit.tool.id} title={hit.tool.name} state={state} />;
+    const page =
+        live && !example && toolAboutFor(hit.tool.id) ? (
+            <ToolPageScroll>
+                <ToolPageFill>{tool}</ToolPageFill>
+                <ToolAbout hit={hit} />
+            </ToolPageScroll>
+        ) : (
+            tool
+        );
     return (
         <AppShell
             rail={Boolean(example)}
