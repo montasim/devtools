@@ -33,6 +33,7 @@ function FormField({
 const fieldGridVariants = cva('grid gap-2', {
     variants: {
         columns: {
+            single: 'grid-cols-1',
             pair: 'grid-cols-2',
             items: 'grid-cols-[1fr_48px_80px] gap-x-1.5 gap-y-1',
         },

@@ -29,9 +29,11 @@ type Typed = { target: { value: string } };
 export function BizInvoiceForm({
     draft,
     onChange,
+    sidebar = false,
 }: {
     draft: InvoiceDraft;
     onChange: (draft: InvoiceDraft) => void;
+    sidebar?: boolean;
 }) {
     const { items, tax, extras } = draft;
     const added = Object.keys(extras);
@@ -56,9 +58,9 @@ export function BizInvoiceForm({
     const done = 5 - invoiceMissing(draft).length;
     const chips = [...(tax ? [] : ['Tax']), ...OPTIONAL.filter((field) => !added.includes(field))];
     return (
-        <FormPanel pad="document">
+        <FormPanel pad={sidebar ? 'sidebar' : 'document'}>
             <FormHeading title="Needed" detail={`${done} of 5 done`} progress={done * 20} />
-            <FieldGrid>
+            <FieldGrid columns={sidebar ? 'single' : undefined}>
                 <FormField label="Invoice number" hint="next after 0041">
                     <Input {...edit('number')} aria-label="Invoice number" />
                 </FormField>

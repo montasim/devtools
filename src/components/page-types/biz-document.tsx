@@ -27,12 +27,7 @@ import {
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/typography';
-import {
-    BarSpacer,
-    Canvas,
-    InspectorSettings,
-    StripField,
-} from '@/components/ui/workspace';
+import { BarSpacer, Canvas, InspectorSettings, StripField } from '@/components/ui/workspace';
 import { useToolIdentity } from '@/hooks/use-tool-identity';
 import {
     INVOICE_DRAFT,
@@ -230,7 +225,11 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
             inspector={
                 !own
                     ? (size) =>
-                          size === 'phone' ? undefined : <InspectorSettings>{form}</InspectorSettings>
+                          size === 'phone' ? undefined : (
+                              <InspectorSettings>
+                                  <BizInvoiceForm draft={draft} onChange={setDraft} sidebar />
+                              </InspectorSettings>
+                          )
                     : undefined
             }
             file={{

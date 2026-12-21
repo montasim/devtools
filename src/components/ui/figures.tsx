@@ -11,6 +11,7 @@ const formPanelVariants = cva('grid min-h-0 content-start overflow-auto bg-card'
             md: 'gap-3 p-5',
             document: 'gap-3 p-5',
             note: 'gap-2.5 p-5',
+            sidebar: 'gap-3 p-0',
             tree: 'gap-1 px-5 py-3',
         },
     },
