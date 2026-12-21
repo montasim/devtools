@@ -216,42 +216,11 @@ function PostStepArt({ stage, uid }: { stage: number; uid: string }) {
     return (
         <svg
             viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
-            className="h-full max-h-[260px] w-full max-w-[460px] overflow-visible"
+            className="h-[144px] w-auto max-w-full overflow-visible"
         >
             <Scene uid={`${uid}-${stage}`} />
         </svg>
     );
 }
 
-function FaqArt() {
-    return (
-        <svg viewBox="0 0 208 120" className="h-[140px] w-[243px] overflow-visible">
-            <g data-move="deal">
-                <g>
-                    <ArtSheet x={20} y={18} w={112} h={44} r={14} />
-                    <path d="M40 61 l-8 12 l18 -11 Z" fill={INK.sheet} stroke={INK.edge} />
-                    <circle cx={44} cy={40} r={11} fill={INK.hue} />
-                    <ArtText x={44} y={40.5} size={13} fill={INK.white} weight={800}>
-                        ?
-                    </ArtText>
-                    <rect x={62} y={33} width={56} height={5} rx={2.5} fill={INK.line} />
-                    <rect x={62} y={43} width={38} height={5} rx={2.5} fill={INK.line} />
-                </g>
-                <g>
-                    <ArtSheet x={76} y={66} w={112} h={40} r={14} fill={INK.soft} />
-                    <path d="M168 105 l8 11 l-18 -10 Z" fill={INK.soft} stroke={INK.edge} />
-                    <g data-move="pulse">
-                        <circle cx={112} cy={86} r={3.5} fill={INK.hue} />
-                        <circle cx={124} cy={86} r={3.5} fill={INK.hue} opacity={0.75} />
-                        <circle cx={136} cy={86} r={3.5} fill={INK.hue} opacity={0.5} />
-                    </g>
-                </g>
-            </g>
-            <g data-move="click">
-                <ArtCheck cx={180} cy={26} r={9} />
-            </g>
-        </svg>
-    );
-}
-
-export { FaqArt, PostStepArt };
+export { PostStepArt };

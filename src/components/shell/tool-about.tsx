@@ -8,6 +8,8 @@ import {
     HelpCircleIcon,
     Image01Icon,
     PaintBoardIcon,
+    Search01Icon,
+    Settings02Icon,
     SquareLock02Icon,
     TextFontIcon,
 } from '@hugeicons/core-free-icons';
@@ -16,32 +18,33 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 
 import { TOOLKIT, artFor } from '@/components/app-pages/home-data';
-import { SOCIAL_DESIGN_TOOLS } from '@/components/page-types/social-design-tools';
 import {
-    AboutArtPanel,
     AboutBlock,
+    AboutCard,
+    AboutCardBadge,
+    AboutCards,
+    AboutChip,
     AboutColumn,
     AboutFacts,
-    AboutFaqAside,
-    AboutFaqItem,
-    AboutFaqLayout,
     AboutLead,
     AboutMore,
-    AboutStepTab,
-    AboutStepper,
+    AboutSetting,
+    AboutSettingGroup,
+    AboutSwatch,
 } from '@/components/ui/about-section';
-import { FaqArt, PostStepArt } from '@/components/ui/art-post-steps';
+import { FaqScene } from '@/components/ui/art-faq';
+import { PostStepArt } from '@/components/ui/art-post-steps';
 import { HomeSection, HomeSectionTitle, ToolCard, ToolSection } from '@/components/ui/launcher';
-import { GuideStep } from '@/components/ui/overlays';
 import { ToolArt } from '@/components/ui/tool-art';
 import { useInView } from '@/hooks/use-in-view';
+import { useOpenSearch } from '@/hooks/use-open-search';
 import { motionAllowed } from '@/lib/appearance';
 import { findTool, isAiTool, toolDescription, type ToolHit } from '@/lib/catalog';
-import { toolAboutFor } from '@/lib/tool-about';
+import { aboutSettingsFor, toolAboutFor } from '@/lib/tool-about';
 import { ART_HUES, toolArt } from '@/lib/tool-art';
 
 const SHOWN = 8;
-const STAGE_SECONDS = 5;
+const STEP_SECONDS = 4;
 
 const ICONS: Record<string, IconSvgElement> = {
     size: CropIcon,
@@ -60,24 +63,23 @@ const iconOf = (name: string) => ICONS[name] ?? HelpCircleIcon;
 export function ToolAbout({ hit }: { hit: ToolHit }) {
     const navigate = useNavigate();
     const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-    const [stage, setStage] = useState(0);
-    const [chosen, setChosen] = useState(false);
-    const [opened, setOpened] = useState(0);
-    const [stepperRef, seen] = useInView<HTMLDivElement>();
+    const openSearch = useOpenSearch();
     const about = toolAboutFor(hit.tool.id);
+    const [stepsRef, seen] = useInView<HTMLDivElement>();
+    const [step, setStep] = useState(0);
     const count = about?.stages.length ?? 0;
-    const playing = seen && !chosen && count > 1 && motionAllowed();
+    const playing = seen && count > 1 && motionAllowed();
     useEffect(() => {
         if (!playing) return;
         const timer = window.setTimeout(
-            () => setStage((now) => (now + 1) % count),
-            STAGE_SECONDS * 1000,
+            () => setStep((now) => (now + 1) % count),
+            STEP_SECONDS * 1000,
         );
         return () => window.clearTimeout(timer);
-    }, [playing, stage, count]);
+    }, [playing, step, count]);
     if (!about) return null;
     const hue = artFor(hit.tool.id)?.hue ?? ART_HUES.slate;
-    const steps = SOCIAL_DESIGN_TOOLS[hit.tool.id]?.guide.steps ?? [];
+    const settings = aboutSettingsFor(hit.tool.id);
     const related = hit.section.tools
         .filter((tool) => tool.id !== hit.tool.id)
         .map((tool) => findTool(tool.id))
@@ -97,42 +99,31 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
             onClick={() => open(one.tool.id)}
         />
     );
-    const shown = about.stages[stage];
     return (
         <AboutColumn label={`About ${hit.tool.name}`}>
             <AboutBlock>
-                <HomeSection title={<HomeSectionTitle>{about.title}</HomeSectionTitle>} />
+                <HomeSection
+                    title={<HomeSectionTitle size="large">{about.title}</HomeSectionTitle>}
+                />
                 <AboutLead>{about.lead}</AboutLead>
-                <AboutStepper
-                    ref={stepperRef}
-                    art={
-                        <AboutArtPanel
-                            id={`${id}-stage`}
-                            label={shown ? `Step ${stage + 1}: ${shown[0]}` : ''}
-                            hue={hue}
-                            panel
-                        >
-                            <PostStepArt key={stage} stage={stage} uid={id} />
-                        </AboutArtPanel>
-                    }
-                >
+                <AboutCards columns="four" ref={stepsRef}>
                     {about.stages.map(([title, text], index) => (
-                        <AboutStepTab
+                        <AboutCard
                             key={title}
-                            number={index + 1}
+                            art={<PostStepArt stage={index} uid={id} />}
+                            hue={hue}
+                            badge={
+                                <AboutCardBadge number={index + 1} label={`Step ${index + 1}`} />
+                            }
                             title={title}
-                            text={text}
-                            active={index === stage}
-                            playing={playing}
-                            seconds={STAGE_SECONDS}
-                            controls={`${id}-stage`}
-                            onSelect={() => {
-                                setChosen(true);
-                                setStage(index);
-                            }}
-                        />
+                            next={index < about.stages.length - 1}
+                            playing={playing && index === step}
+                            seconds={STEP_SECONDS}
+                        >
+                            {text}
+                        </AboutCard>
                     ))}
-                </AboutStepper>
+                </AboutCards>
                 <AboutFacts
                     facts={about.facts.map(([term, detail, icon]) => ({
                         term,
@@ -140,55 +131,81 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                         icon: iconOf(icon),
                     }))}
                 />
-                {steps.length ? (
-                    <AboutMore label={`Every step in detail · ${steps.length}`}>
-                        {steps.map((step, index) => (
-                            <GuideStep key={step} number={index + 1}>
-                                {step}
-                            </GuideStep>
+                {settings.length ? (
+                    <AboutMore
+                        icon={Settings02Icon}
+                        title="Every setting"
+                        detail={`${settings.reduce((sum, group) => sum + group.settings.length, 0)} settings by their names on the page. A highlighted choice is where it starts.`}
+                    >
+                        {settings.map((group) => (
+                            <AboutSettingGroup
+                                key={group.name}
+                                icon={iconOf(group.icon)}
+                                title={group.name}
+                                count={group.settings.length}
+                            >
+                                {group.settings.map((one) => (
+                                    <AboutSetting key={one.label} label={one.label} when={one.when}>
+                                        {one.kind === 'choice' ? (
+                                            one.choices.map((choice) => (
+                                                <AboutChip
+                                                    key={choice}
+                                                    first={choice === one.first}
+                                                >
+                                                    {choice}
+                                                </AboutChip>
+                                            ))
+                                        ) : one.kind === 'color' ? (
+                                            <AboutSwatch color={one.detail} />
+                                        ) : (
+                                            one.detail
+                                        )}
+                                    </AboutSetting>
+                                ))}
+                            </AboutSettingGroup>
                         ))}
                     </AboutMore>
                 ) : null}
             </AboutBlock>
             <AboutBlock>
                 <HomeSection
-                    title={<HomeSectionTitle>Questions</HomeSectionTitle>}
-                    aside={`${about.faq.length} answers`}
+                    title={<HomeSectionTitle size="large">Questions</HomeSectionTitle>}
+                    aside="Ask something else"
+                    icon={Search01Icon}
+                    onAside={() => openSearch(hit.tool.name)}
                 />
-                <AboutFaqLayout
-                    aside={
-                        <AboutFaqAside
-                            art={
-                                <AboutArtPanel
-                                    id={`${id}-faq`}
-                                    label="A question and its answer"
-                                    hue={hue}
-                                >
-                                    <FaqArt />
-                                </AboutArtPanel>
-                            }
-                            title="Answered from how the tool works"
-                            text="Each answer matches what this page really does. For every setting, open Guide in the task bar."
-                        />
-                    }
-                >
+                <AboutCards>
                     {about.faq.map(([question, answer, icon], index) => (
-                        <AboutFaqItem
+                        <AboutCard
                             key={question}
-                            icon={iconOf(icon)}
-                            question={question}
-                            open={opened === index}
-                            onOpenChange={(next) => setOpened(next ? index : -1)}
+                            art={<FaqScene kind={icon} uid={id} />}
+                            hue={hue}
+                            badge={
+                                <AboutCardBadge
+                                    icon={iconOf(icon)}
+                                    number={index + 1}
+                                    label={String(index + 1).padStart(2, '0')}
+                                />
+                            }
+                            title={question}
+                            span={
+                                index === 0
+                                    ? 'feature'
+                                    : index === about.faq.length - 1 &&
+                                        (about.faq.length + 1) % 3 === 2
+                                      ? 'fill'
+                                      : 'one'
+                            }
                         >
                             {answer}
-                        </AboutFaqItem>
+                        </AboutCard>
                     ))}
-                </AboutFaqLayout>
+                </AboutCards>
             </AboutBlock>
             {related.length ? (
                 <AboutBlock>
                     <HomeSection
-                        title={<HomeSectionTitle>Related tools</HomeSectionTitle>}
+                        title={<HomeSectionTitle size="large">Related tools</HomeSectionTitle>}
                         aside={`All ${hit.group.label} tools`}
                         icon={ArrowRight01Icon}
                         onAside={() =>
@@ -202,7 +219,9 @@ export function ToolAbout({ hit }: { hit: ToolHit }) {
                 </AboutBlock>
             ) : null}
             <AboutBlock>
-                <HomeSection title={<HomeSectionTitle>Popular tools</HomeSectionTitle>} />
+                <HomeSection
+                    title={<HomeSectionTitle size="large">Popular tools</HomeSectionTitle>}
+                />
                 <ToolSection fewOnPhone>{popular.map(card)}</ToolSection>
             </AboutBlock>
         </AboutColumn>

@@ -260,8 +260,21 @@ function HomeSection({
     );
 }
 
-function HomeSectionTitle({ children }: Children) {
-    return <h2 className="text-base font-semibold tracking-[-.015em]">{children}</h2>;
+const sectionTitleVariants = cva('font-semibold', {
+    variants: {
+        size: {
+            default: 'text-base tracking-[-.015em]',
+            large: 'text-[22px] leading-[1.25] tracking-[-.02em]',
+        },
+    },
+    defaultVariants: { size: 'default' },
+});
+
+function HomeSectionTitle({
+    size,
+    children,
+}: VariantProps<typeof sectionTitleVariants> & Children) {
+    return <h2 className={sectionTitleVariants({ size })}>{children}</h2>;
 }
 
 const recentRowVariants = cva('grid gap-3.5', {

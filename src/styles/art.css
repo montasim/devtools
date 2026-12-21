@@ -150,7 +150,7 @@
 
 :root[data-motion='on'] {
     [data-about-progress] {
-        animation: about-progress var(--about-seconds, 5s) linear both;
+        animation: about-progress var(--about-seconds, 4s) linear both;
     }
 
     [data-about-answer][data-state='open'] {
