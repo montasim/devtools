@@ -3,7 +3,6 @@ import {
     BracesIcon,
     CodeIcon,
     Copy01Icon,
-    HelpCircleIcon,
     RefreshIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -212,21 +211,6 @@ export default function ErrorPage({ state, path }: { state: string; path?: strin
                             <TaskBar>
                                 <TaskTitle title="JSON formatter" />
                                 <FileChip name="orders.json" />
-                                <BarSpacer />
-                                <Button
-                                    variant="ghost"
-                                    aria-label="Guide"
-                                    onClick={() =>
-                                        void navigate({
-                                            to: '/design/pages/$pageId',
-                                            params: { pageId: 'guide' },
-                                            search: { state: 'ready' },
-                                        })
-                                    }
-                                >
-                                    <HugeiconsIcon icon={HelpCircleIcon} />
-                                    {phone ? null : 'Guide'}
-                                </Button>
                             </TaskBar>
                             <FaultCentre>
                                 <FaultCard wide>

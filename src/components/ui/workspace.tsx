@@ -96,7 +96,13 @@ function BarSpacer() {
 }
 
 function BarDivider() {
-    return <span aria-hidden className="h-[22px] w-px flex-none bg-border" />;
+    return (
+        <span
+            aria-hidden
+            data-slot="bar-divider"
+            className="h-[22px] w-px flex-none bg-border [&:has(+:not([data-variant=ghost]))]:mr-[7.5px] [:not([data-variant=ghost])+&]:ml-[7.5px]"
+        />
+    );
 }
 
 function TaskTitle({ title, items: given }: { title: string; items?: MenuItem[] }) {
@@ -591,7 +597,7 @@ function Inspector({
                 <header
                     className={cn(
                         'flex h-[34px] flex-none items-center gap-2 border-b border-border',
-                        open ? 'pr-3.5 pl-5' : 'justify-center',
+                        open ? 'px-5' : 'justify-center',
                     )}
                 >
                     {open ? (

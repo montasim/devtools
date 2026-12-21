@@ -10,7 +10,6 @@ import {
     Copy01Icon,
     ViewIcon,
     Download04Icon,
-    HelpCircleIcon,
     MoreHorizontalIcon,
     RedoIcon,
     Share08Icon,
@@ -71,7 +70,6 @@ type ToolTaskBarProps = {
     onToggleInspector?: () => void;
     onUndo?: () => void;
     onRedo?: () => void;
-    onGuide?: () => void;
     onApi?: () => void;
     apiOpen?: boolean;
     onSave?: () => void;
@@ -96,7 +94,6 @@ export function ToolTaskBar({
     onToggleInspector,
     onUndo,
     onRedo,
-    onGuide,
     onApi,
     apiOpen,
     onSave,
@@ -190,6 +187,18 @@ export function ToolTaskBar({
             <TaskBar>
                 {fromChat}
                 <TaskTitle title={title} items={tasks} />
+                {toolId ? (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={favouriteLabel}
+                        title={favouriteLabel}
+                        aria-pressed={favourite}
+                        onClick={toggleFavourite}
+                    >
+                        <HugeiconsIcon icon={StarIcon} fill={favourite ? 'currentColor' : 'none'} />
+                    </Button>
+                ) : null}
                 <BarSpacer />
                 <Button
                     variant="ghost"
@@ -210,16 +219,6 @@ export function ToolTaskBar({
                         <DropdownMenuItem disabled={!redoable} onSelect={redo}>
                             <HugeiconsIcon icon={RedoIcon} />
                             Redo
-                        </DropdownMenuItem>
-                        {toolId ? (
-                            <DropdownMenuItem onSelect={toggleFavourite}>
-                                <HugeiconsIcon icon={StarIcon} />
-                                {favouriteLabel}
-                            </DropdownMenuItem>
-                        ) : null}
-                        <DropdownMenuItem onSelect={onGuide}>
-                            <HugeiconsIcon icon={HelpCircleIcon} />
-                            Guide
                         </DropdownMenuItem>
                         {onApi ? (
                             <DropdownMenuItem onSelect={onApi}>
@@ -255,6 +254,18 @@ export function ToolTaskBar({
         <TaskBar>
             {fromChat}
             <TaskTitle title={title} items={tasks} />
+            {toolId ? (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={favouriteLabel}
+                    title={favouriteLabel}
+                    aria-pressed={favourite}
+                    onClick={toggleFavourite}
+                >
+                    <HugeiconsIcon icon={StarIcon} fill={favourite ? 'currentColor' : 'none'} />
+                </Button>
+            ) : null}
             {chatBadge}
             {file ? (
                 <FileChip
@@ -284,55 +295,16 @@ export function ToolTaskBar({
             </Button>
             {history ? <HistoryMenu history={history} compact /> : null}
             <BarDivider />
-            {compact ? (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" aria-label="More actions">
-                            <HugeiconsIcon icon={MoreHorizontalIcon} />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" fit>
-                        {toolId ? (
-                            <DropdownMenuItem onSelect={toggleFavourite}>
-                                <HugeiconsIcon icon={StarIcon} />
-                                {favouriteLabel}
-                            </DropdownMenuItem>
-                        ) : null}
-                        <DropdownMenuItem onSelect={onGuide}>
-                            <HugeiconsIcon icon={HelpCircleIcon} />
-                            Guide
-                        </DropdownMenuItem>
-                        {onApi ? (
-                            <DropdownMenuItem onSelect={onApi}>
-                                <HugeiconsIcon icon={SourceCodeIcon} />
-                                {apiOpen ? 'Hide the API' : 'API'}
-                            </DropdownMenuItem>
-                        ) : null}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            ) : null}
-            {toolId && !compact ? (
+            {onApi ? (
                 <Button
                     variant="ghost"
-                    size="icon"
-                    aria-label={favouriteLabel}
-                    title={favouriteLabel}
-                    aria-pressed={favourite}
-                    onClick={toggleFavourite}
+                    size={compact ? 'icon' : 'default'}
+                    aria-label={compact ? 'API' : undefined}
+                    aria-pressed={apiOpen ?? false}
+                    onClick={onApi}
                 >
-                    <HugeiconsIcon icon={StarIcon} fill={favourite ? 'currentColor' : 'none'} />
-                </Button>
-            ) : null}
-            {compact ? null : (
-                <Button variant="ghost" onClick={onGuide}>
-                    <HugeiconsIcon icon={HelpCircleIcon} />
-                    Guide
-                </Button>
-            )}
-            {onApi && !compact ? (
-                <Button variant="ghost" aria-pressed={apiOpen ?? false} onClick={onApi}>
                     <HugeiconsIcon icon={SourceCodeIcon} />
-                    API
+                    {compact ? null : 'API'}
                 </Button>
             ) : null}
             <MenuButton

@@ -734,7 +734,6 @@ export function ToolWorkspace({
                         onToggleInspector={
                             chosenInspector && size === 'tablet' ? togglePanel : undefined
                         }
-                        onGuide={() => setPanel('guide')}
                         onApi={api ? () => setApiOpen(!apiOpen) : undefined}
                         apiOpen={apiOpen}
                         onShare={() => setPanel('share')}
@@ -951,11 +950,6 @@ export function ToolWorkspace({
                                     text: phone
                                         ? 'Gets the result as a file.'
                                         : 'Gets the result. The arrow next to it has the other formats.',
-                                },
-                                {
-                                    button: 'Guide',
-                                    title: 'Guide',
-                                    text: 'Opens this guide again. Press ? to see every keyboard shortcut.',
                                 },
                             ]}
                         />

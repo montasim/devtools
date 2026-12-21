@@ -38,7 +38,7 @@ const TOUR = [
     { title: 'Take the result', text: 'Copy or download the result. ⌘⇧C copies it from anywhere.' },
     {
         title: 'Find help again',
-        text: 'Guide in the task bar opens these steps, the settings and tips whenever you need them.',
+        text: 'Press H in any tool, or ask ⌘K, to open these steps, the settings and tips whenever you need them.',
     },
 ];
 
