@@ -221,6 +221,7 @@ export function BizDocumentPage({ title = 'Invoice generator', tasks, state }: P
             }
             title={title}
             tasks={tasks ?? [{ label: title }]}
+            settingsRight
             file={{
                 name: number ?? 'INV-0042',
                 icon: Invoice01Icon,
