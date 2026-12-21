@@ -31,6 +31,7 @@ import {
     hueFor,
     iconFor,
     type LibraryItem,
+    dayOf,
 } from '@/components/app-pages/library-data';
 import {
     SHARED_LINKS,
@@ -109,7 +110,7 @@ const EMPTY: Record<View, { title: string; text: string; action: string; to: str
     },
     recent: {
         title: 'Nothing recent',
-        text: 'What you open in the tools shows up here for a week, saved or not.',
+        text: 'Results you make in the tools show up here, saved or not. Settings › Storage sets how long they stay.',
         action: 'Browse the tools',
         to: '/',
     },
@@ -147,7 +148,7 @@ type Entry = {
 
 const itemEntry = (item: LibraryItem): Entry => ({
     key: item.title,
-    group: item.day,
+    group: dayOf(item),
     title: item.title,
     tool: item.tool,
     detail: `${item.tool} · ${item.detail}`,

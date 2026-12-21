@@ -158,6 +158,24 @@ const SHARE_ART = toolArt({ id: 'share-text', name: 'Share text' }, 'social', 'C
 export const artOf = (tool: string) =>
     tool === 'Share' ? SHARE_ART : artFor(toolIdOf(tool) ?? '');
 
+export function dayOf(item: Pick<LibraryItem, 'day' | 'at'>, now = new Date()) {
+    if (item.at === undefined) return item.day;
+    const then = new Date(item.at);
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (item.at >= start) return 'Today';
+    if (item.at >= start - 86_400_000) return 'Yesterday';
+    return then.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+
+console.assert(
+    dayOf({ day: 'Today', at: new Date(2026, 0, 2, 9).getTime() }, new Date(2026, 0, 2, 20)) ===
+        'Today' &&
+        dayOf({ day: 'Today', at: new Date(2026, 0, 1, 23).getTime() }, new Date(2026, 0, 2, 1)) ===
+            'Yesterday' &&
+        dayOf({ day: 'Mon' }) === 'Mon',
+    'an item’s day comes from when it was made',
+);
+
 export const hueFor = (tool: string) => artOf(tool)?.hue ?? ART_HUES.slate;
 
 for (const tool of Object.keys(TOOLS)) {

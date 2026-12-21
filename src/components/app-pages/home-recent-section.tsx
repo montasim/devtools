@@ -3,7 +3,7 @@ import { ArrowRight01Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons';
 import { useNavigate } from '@tanstack/react-router';
 
 import { GROUP_HUES, STARTERS, artFor } from '@/components/app-pages/home-data';
-import { hueFor } from '@/components/app-pages/library-data';
+import { dayOf, hueFor } from '@/components/app-pages/library-data';
 import { LibraryPreview } from '@/components/app-pages/library-preview';
 import {
     HomeSection,
@@ -81,7 +81,7 @@ export function HomeRecentSection({
                         key={`${item.title}-${item.at ?? item.time}`}
                         preview={<LibraryPreview item={item} />}
                         title={item.title}
-                        detail={`${item.tool} · ${item.day}`}
+                        detail={`${item.tool} · ${dayOf(item)}`}
                         hue={hueFor(item.tool)}
                         onClick={() => openItem(item.tool, item.reopen)}
                     />

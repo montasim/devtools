@@ -143,6 +143,7 @@ type ToolWorkspaceProps = Omit<
 };
 
 const NO_VALUES: Record<string, ToolValue> = {};
+const RECENT_SETTLE_MS = 1500;
 
 const RAIL_ICONS = [
     CropIcon,
@@ -642,6 +643,26 @@ export function ToolWorkspace({
         );
         tell('Saved to Library', taskBar.title);
     };
+    const recentItem = () =>
+        run?.tool && run.status === 'ready' && run.tool.effects !== 'secret'
+            ? libraryItemFor(taskBar.title, file?.name, saved, new Date(), {
+                  toolId: run.tool.id,
+                  lines: run.tool.emailText(run.result).split('\n'),
+                  keep: run.tool.input === 'files',
+              })
+            : undefined;
+    const latestRecent = useRef(recentItem);
+    useEffect(() => {
+        latestRecent.current = recentItem;
+    });
+    useEffect(() => {
+        if (!runPrint) return;
+        const timer = window.setTimeout(() => {
+            const item = latestRecent.current();
+            if (item) useLibraryStore.getState().remember(item);
+        }, RECENT_SETTLE_MS);
+        return () => window.clearTimeout(timer);
+    }, [runPrint]);
     useEffect(() => {
         setResultActions({
             toolId: identity?.id,

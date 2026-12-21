@@ -17,6 +17,7 @@ type LibraryState = {
     setSaved: (next: Items) => void;
     setRecent: (next: Items) => void;
     save: (item: LibraryItem) => void;
+    remember: (item: LibraryItem) => void;
     addAll: (items: LibraryItem[]) => number;
     clear: () => void;
 };
@@ -61,6 +62,8 @@ console.assert(
     'the old sample items are cleared from a stored Library',
 );
 
+const workOf = (item: LibraryItem) => item.reopen?.toolId ?? item.tool;
+
 export const useLibraryStore = create<LibraryState>()(
     persist(
         (set, get) => ({
@@ -77,6 +80,13 @@ export const useLibraryStore = create<LibraryState>()(
                     ),
                 }));
             },
+            remember: (item) =>
+                set((state) => ({
+                    recent: [
+                        item,
+                        ...state.recent.filter((one) => workOf(one) !== workOf(item)),
+                    ].slice(0, MAX_ITEMS),
+                })),
             addAll: (items) => {
                 const known = new Set(get().saved.map((one) => one.title));
                 const fresh = items.filter((one) => !known.has(one.title));
