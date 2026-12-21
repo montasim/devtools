@@ -1,9 +1,9 @@
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useLibraryStore } from '@/stores/library';
+import { useOpenLibraryItem } from '@/hooks/use-open-library-item';
+import { LibraryPreview } from '@/components/app-pages/library-preview';
 import { useSharedLinks } from '@/stores/shared-links';
 import { revokeShare } from '@/server/share.functions';
-import { useToolValuesStore } from '@/stores/tool-values';
-import { useSavedReports } from '@/stores/saved-reports';
 import { ConfirmButton } from '@/components/ui/confirm-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -30,7 +30,6 @@ import {
     artOf,
     hueFor,
     iconFor,
-    toolIdOf,
     type LibraryItem,
 } from '@/components/app-pages/library-data';
 import {
@@ -59,15 +58,7 @@ import {
     KeepTextButton,
     KeepTileIcon,
 } from '@/components/ui/keep';
-import {
-    RecentCode,
-    RecentInvoice,
-    RecentPages,
-    RecentPalette,
-    RecentPhoto,
-} from '@/components/ui/launcher';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { currentToolId } from '@/lib/tool-renames';
 import { ArtStage, ToolArt } from '@/components/ui/tool-art';
 
 type View = 'saved' | 'recent' | 'shared' | 'short';
@@ -209,15 +200,6 @@ function downloadJson(name: string, data: unknown) {
 
 const copyText = (text: string) => void navigator.clipboard.writeText(text).catch(() => undefined);
 
-function previewOf(item: LibraryItem) {
-    if (item.kind === 'invoice')
-        return <RecentInvoice title="Invoice" total={item.detail.replace(/^.*total /i, '')} />;
-    if (item.kind === 'photo') return <RecentPhoto />;
-    if (item.kind === 'pages') return <RecentPages />;
-    if (item.kind === 'palette') return <RecentPalette colors={item.preview} />;
-    return <RecentCode lines={item.preview} />;
-}
-
 function artStage(tool: string) {
     const recipe = artOf(tool);
     return recipe ? <ToolArt recipe={recipe} /> : null;
@@ -283,20 +265,7 @@ export default function LibraryPage({
         setChecked([]);
         setFocus(null);
     };
-    const openTool = (name: string, reopen?: LibraryItem['reopen']) => {
-        if (reopen) {
-            const { set } = useToolValuesStore.getState();
-            for (const [key, value] of Object.entries(reopen.values))
-                set(currentToolId(reopen.toolId), key, value);
-            if (reopen.lines)
-                useSavedReports.getState().show(currentToolId(reopen.toolId), {
-                    title: reopen.lines[0] || name,
-                    lines: reopen.lines.slice(1),
-                });
-        }
-        const toolId = reopen ? currentToolId(reopen.toolId) : toolIdOf(name);
-        if (toolId) void navigate({ to: '/tools/$toolId', params: { toolId } });
-    };
+    const openTool = useOpenLibraryItem();
     const openShared = (id: string) => void navigate({ to: '/s/$id', params: { id } });
     const linkOf = (key: string) => (view === 'shared' ? sharedHref(key) : `https://${key}`);
     const openLink = (key: string) => {
@@ -448,7 +417,9 @@ export default function LibraryPage({
 
     const itemInspector = (item: LibraryItem) => (
         <>
-            <ArtStage hue={hueFor(item.tool)}>{previewOf(item)}</ArtStage>
+            <ArtStage hue={hueFor(item.tool)}>
+                <LibraryPreview item={item} />
+            </ArtStage>
             <KeepLayout kind="field-group">
                 <KeepHeading size="preview">{item.title}</KeepHeading>
                 <KeepText kind="muted-sm">

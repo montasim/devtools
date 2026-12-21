@@ -2,42 +2,21 @@ import { ArrowRight01Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons';
 
 import { useNavigate } from '@tanstack/react-router';
 
-import { GROUP_HUES, RECENT_TOOLS, STARTERS, artFor } from '@/components/app-pages/home-data';
-import { Token } from '@/components/ui/code';
+import { GROUP_HUES, STARTERS, artFor } from '@/components/app-pages/home-data';
+import { hueFor } from '@/components/app-pages/library-data';
+import { LibraryPreview } from '@/components/app-pages/library-preview';
 import {
     HomeSection,
     HomeSectionTitle,
     RecentCard,
-    RecentCode,
-    RecentInvoice,
-    RecentPages,
-    RecentPalette,
-    RecentPhoto,
     RecentRow,
     StarterCard,
 } from '@/components/ui/launcher';
 import { ToolArt } from '@/components/ui/tool-art';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useOpenLibraryItem } from '@/hooks/use-open-library-item';
 import { groupArt } from '@/lib/tool-art';
-
-const JSON_LINES = [
-    '{',
-    <>
-        {' '}
-        <Token kind="string">"orders"</Token>: [
-    </>,
-    <>
-        {'  { '}
-        <Token kind="string">"id"</Token>: <Token kind="name">"A1"</Token>,
-    </>,
-    <>
-        {'   '}
-        <Token kind="string">"total"</Token>: <Token kind="keyword">120</Token> {'},'}
-    </>,
-];
-
-const PALETTE = ['#1f3a5f', '#3e63dd', '#8fb8ff', '#f5b83d', '#f76b15'];
-
-const hueOf = (toolId: string) => artFor(toolId)?.hue ?? GROUP_HUES.images;
+import { useLibraryStore } from '@/stores/library';
 
 export function HomeRecentSection({
     phone,
@@ -49,8 +28,16 @@ export function HomeRecentSection({
     first: boolean;
 }) {
     const navigate = useNavigate();
+    const openItem = useOpenLibraryItem();
+    const hydrated = useHydrated();
+    const saved = useLibraryStore((state) => state.saved);
+    const kept = useLibraryStore((state) => state.recent);
+    const recent =
+        first || !hydrated
+            ? []
+            : [...kept, ...saved].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, large ? 5 : 4);
     const open = (toolId: string) => void navigate({ to: '/tools/$toolId', params: { toolId } });
-    if (first) {
+    if (recent.length === 0) {
         return (
             <>
                 <HomeSection
@@ -86,46 +73,19 @@ export function HomeRecentSection({
                 title={<HomeSectionTitle>Pick up where you left off</HomeSectionTitle>}
                 aside="Library"
                 icon={ArrowRight01Icon}
-                onAside={() => void navigate({ to: '/library', search: { view: 'recent' } })}
+                onAside={() => void navigate({ to: '/library' })}
             />
             <RecentRow layout={phone ? 'scroll' : large ? 'five' : 'grid'}>
-                <RecentCard
-                    preview={<RecentPhoto />}
-                    title="IMG_0160 · blurred and cropped"
-                    detail="Photo editor · 2 h ago"
-                    hue={hueOf(RECENT_TOOLS.photo)}
-                    onClick={() => open(RECENT_TOOLS.photo)}
-                />
-                <RecentCard
-                    preview={<RecentCode lines={JSON_LINES} />}
-                    title="Checkout API response"
-                    detail="JSON formatter · yesterday"
-                    hue={hueOf(RECENT_TOOLS.json)}
-                    onClick={() => open(RECENT_TOOLS.json)}
-                />
-                <RecentCard
-                    preview={<RecentInvoice title="Invoice" total="USD 1,587.00" />}
-                    title="INV-0042 · Acme Ltd"
-                    detail="Invoice generator · draft"
-                    hue={hueOf(RECENT_TOOLS.invoice)}
-                    onClick={() => open(RECENT_TOOLS.invoice)}
-                />
-                <RecentCard
-                    preview={<RecentPages />}
-                    title="Contract, signed"
-                    detail="PDF editor · Mon"
-                    hue={hueOf(RECENT_TOOLS.pdf)}
-                    onClick={() => open(RECENT_TOOLS.pdf)}
-                />
-                {large ? (
+                {recent.map((item) => (
                     <RecentCard
-                        preview={<RecentPalette colors={PALETTE} />}
-                        title="Spring launch palette"
-                        detail="Palette generator · last week"
-                        hue={hueOf(RECENT_TOOLS.palette)}
-                        onClick={() => open(RECENT_TOOLS.palette)}
+                        key={`${item.title}-${item.at ?? item.time}`}
+                        preview={<LibraryPreview item={item} />}
+                        title={item.title}
+                        detail={`${item.tool} · ${item.day}`}
+                        hue={hueFor(item.tool)}
+                        onClick={() => openItem(item.tool, item.reopen)}
                     />
-                ) : null}
+                ))}
             </RecentRow>
         </>
     );

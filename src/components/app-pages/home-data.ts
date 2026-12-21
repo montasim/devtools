@@ -112,11 +112,3 @@ export const STARTERS = [
         detail: 'Paste JSON · fix mistakes · copy it back',
     },
 ];
-
-export const RECENT_TOOLS = {
-    photo: 'photo-editor',
-    json: 'json-studio',
-    invoice: 'invoice-generator',
-    pdf: 'pdf-editor',
-    palette: 'palette-generator',
-};
