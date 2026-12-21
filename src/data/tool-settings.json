@@ -9207,6 +9207,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -16229,6 +16236,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -16596,6 +16610,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -16816,6 +16837,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -17027,6 +17055,13 @@
                 "l": "Badge",
                 "k": "text",
                 "max": 80
+            },
+            {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
             },
             {
                 "key": "font",
@@ -17249,6 +17284,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -17460,6 +17502,13 @@
                 "l": "Badge",
                 "k": "text",
                 "max": 80
+            },
+            {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
             },
             {
                 "key": "font",
@@ -17682,6 +17731,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -17902,6 +17958,13 @@
                 "max": 80
             },
             {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
+            },
+            {
                 "key": "font",
                 "l": "Font",
                 "k": "choice",
@@ -18120,6 +18183,13 @@
                 "l": "Badge",
                 "k": "text",
                 "max": 80
+            },
+            {
+                "key": "markerColor",
+                "l": "Badge color",
+                "k": "color",
+                "i": "#e11d48",
+                "when": "Badge is set"
             },
             {
                 "key": "font",

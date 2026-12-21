@@ -29,7 +29,7 @@ const poster = (preset: string, guides?: string): SocialDesignSetup => ({
     guide: {
         steps: [
             'Add a photo, or choose Start with text',
-            'Type a Headline, a Subtitle and an optional Badge; long text is made smaller to fit, and the status bar says so',
+            'Type a Headline, a Subtitle and an optional Badge, and pick its Badge color (the badge text turns white or dark to stay readable); long text is made smaller to fit, and the status bar says so',
             ...LOOK_STEPS,
             ...(guides
                 ? [`Show safe areas draws ${guides}. The lines aren’t in the download`]

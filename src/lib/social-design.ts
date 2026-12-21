@@ -1,3 +1,5 @@
+import { contrastRatio } from '@/lib/contrast';
+
 export type DesignKind = 'poster' | 'resize' | 'profile' | 'meme' | 'caption';
 
 export type Box = { x: number; y: number; w: number; h: number };
@@ -79,6 +81,7 @@ export type DesignOptions = {
     title: string;
     secondary: string;
     marker: string;
+    markerColor: string;
     font: string;
     alignment: string;
     position: string;
@@ -411,16 +414,35 @@ function layoutBlocks(ctx: Ctx, family: string, blocks: Block[], box: Box) {
     return { laid: [], height: 0, factor };
 }
 
-function drawBadge(ctx: Ctx, text: string, family: string, size: number, x: number, y: number) {
+export function badgeInk(color: string) {
+    return contrastRatio(color, '#ffffff') >= contrastRatio(color, '#0f172a')
+        ? '#ffffff'
+        : '#0f172a';
+}
+
+console.assert(
+    badgeInk('#e11d48') === '#ffffff' && badgeInk('#fde047') === '#0f172a',
+    'badge text is white on strong colours and dark on pale ones',
+);
+
+function drawBadge(
+    ctx: Ctx,
+    text: string,
+    family: string,
+    size: number,
+    x: number,
+    y: number,
+    color: string,
+) {
     ctx.font = `700 ${size}px ${family}`;
     const pad = size * 0.45;
     const w = ctx.measureText(text).width + pad * 2;
     const h = size * 1.6;
-    ctx.fillStyle = '#e11d48';
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(x - w, y, w, h, size * 0.4);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = badgeInk(color);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x - w / 2, y + h / 2);
@@ -462,7 +484,15 @@ function drawPoster(
         },
     ].filter((block) => block.text);
     if (options.marker.trim()) {
-        drawBadge(ctx, options.marker.trim(), family, base * 0.3, box.x + box.w, box.y);
+        drawBadge(
+            ctx,
+            options.marker.trim(),
+            family,
+            base * 0.3,
+            box.x + box.w,
+            box.y,
+            /^#[0-9a-f]{6}$/i.test(options.markerColor) ? options.markerColor : '#e11d48',
+        );
         box.y += base * 0.6;
         box.h -= base * 0.6;
     }

@@ -36,6 +36,7 @@ const DEFAULTS: DesignOptions = {
     title: '',
     secondary: '',
     marker: '',
+    markerColor: '#e11d48',
     font: 'Sans-serif',
     alignment: 'Left',
     position: 'Middle',

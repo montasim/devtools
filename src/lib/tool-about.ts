@@ -37,7 +37,7 @@ export type AboutSetting = {
 export type AboutSettingGroup = { name: string; icon: string; settings: AboutSetting[] };
 
 const GROUPS: [string, string, string[]][] = [
-    ['Photo and words', 'photo', ['photo', 'title', 'secondary', 'marker']],
+    ['Photo and words', 'photo', ['photo', 'title', 'secondary', 'marker', 'markerColor']],
     ['Text style', 'text', ['font', 'scale', 'foreground', 'alignment', 'position', 'panel']],
     [
         'Background',
