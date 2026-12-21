@@ -8,6 +8,7 @@ import { SocialBrowse } from '@/components/app-pages/social-browse';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     CategoryLinks,
     ControlBar,
@@ -45,6 +46,40 @@ import { toolArt } from '@/lib/tool-art';
 import { useShellStore } from '@/stores/shell';
 
 const LOCAL_GROUPS = new Set(['images', 'pdf', 'media', 'files']);
+type BusinessSort = 'recommended' | 'popular' | 'recent' | 'az';
+const BUSINESS_RECOMMENDED_IDS = [
+    'invoice-generator',
+    'receipt-generator',
+    'quote-generator',
+    'simple-bill-generator',
+    'expense-report',
+    'packing-slip',
+    'profit-margin-calculator',
+    'markup-calculator',
+    'break-even-calculator',
+    'revenue-calculator',
+    'commission-calculator',
+    'salary-converter',
+    'roi-calculator',
+    'roas-calculator',
+    'conversion-rate-calculator',
+    'ctr-calculator',
+    'cpm-calculator',
+    'cpc-calculator',
+    'timesheet-to-invoice',
+    'purchase-order-generator',
+    'proforma-invoice',
+    'credit-note',
+    'freelance-rate-calculator',
+    'signature-extractor',
+    'utm-link-builder',
+    'simple-interest',
+    'sales-tax-calculator',
+    'mortgage-calculator',
+    'qr-code-generator',
+    'barcode-generator',
+    'amount-in-words',
+] as const;
 export const FAVOURITES_ID = 'favourites';
 export const RECENT_ID = 'recent';
 
@@ -67,6 +102,7 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const navigate = useNavigate();
     const [section, setSection] = useState('');
     const [query, setQuery] = useState(state === 'empty' ? 'heic to gif' : '');
+    const [businessSort, setBusinessSort] = useState<BusinessSort>('recommended');
     const favourites = useFavourites();
     const recentTools = useShellStore((store) => store.recentTools);
     const starred = groupId === FAVOURITES_ID;
@@ -88,11 +124,15 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
     const icon = starred ? StarIcon : recent ? Clock01Icon : groupIcon(group.id);
     const sectionsForBrowse = browseSections(group);
     const browseCount =
-        group.id === 'utilities'
-            ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
-            : toolCount(group);
+        group.id === 'business'
+            ? toolCount(group) + relatedTools(group.id).length
+            : group.id === 'utilities'
+              ? sectionsForBrowse.reduce((sum, item) => sum + item.tools.length, 0)
+              : toolCount(group);
     const relatedInSections =
-        group.id === 'files' || group.id === 'utilities' ? relatedTools(group.id) : [];
+        group.id === 'business' || group.id === 'files' || group.id === 'utilities'
+            ? relatedTools(group.id)
+            : [];
     const sections = [
         ...sectionsForBrowse
             .reduce(
@@ -113,16 +153,35 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
         .filter(
             (hit, index, hits) => hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
         );
+    const businessHits =
+        group.id === 'business'
+            ? [...allGroupHits, ...relatedInSections].filter(
+                  (hit, index, hits) =>
+                      hits.findIndex((item) => item.tool.id === hit.tool.id) === index,
+              )
+            : [];
+    const popularBusinessIds = new Set([
+        'invoice-generator',
+        'receipt-generator',
+        'quote-generator',
+        'qr-code-generator',
+    ]);
     const featured =
-        group.id === 'utilities'
-            ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+        group.id === 'business'
+            ? (['invoice-generator', 'receipt-generator', 'quote-generator']
                   .map((id) => findTool(id))
                   .filter(isHit) as ToolHit[])
-            : allGroupHits.slice(0, 3);
+            : group.id === 'utilities'
+              ? (['scientific-calculator', 'unit-converter', 'compound-interest']
+                    .map((id) => findTool(id))
+                    .filter(isHit) as ToolHit[])
+              : allGroupHits.slice(0, 3);
     const popular =
-        group.id === 'utilities'
-            ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
-            : allGroupHits.slice(3, 5);
+        group.id === 'business'
+            ? (['qr-code-generator'].map((id) => findTool(id)).filter(isHit) as ToolHit[])
+            : group.id === 'utilities'
+              ? relatedTools(group.id).filter((hit) => hit.tool.id === 'timestamp-converter')
+              : allGroupHits.slice(3, 5);
     const otherCategories =
         !sample && !collection
             ? GROUPS.filter((item) => item.id !== group.id).map((item) => ({
@@ -165,6 +224,38 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                 const headed = section === '' && (sections.length > 1 || elsewhere.length > 0);
                 const landing =
                     words.length === 0 && section === '' && !sample && !starred && !recent;
+                const businessList = group.id === 'business' && section === '' && !collection;
+                const businessShown = [...businessHits]
+                    .sort((a, b) => {
+                        if (businessSort === 'az') return byName(a.tool.name, b.tool.name);
+                        if (businessSort === 'recent') {
+                            const aIndex = recentTools.indexOf(a.tool.id);
+                            const bIndex = recentTools.indexOf(b.tool.id);
+                            if (aIndex === -1 && bIndex === -1) return 0;
+                            if (aIndex === -1) return 1;
+                            if (bIndex === -1) return -1;
+                            return aIndex - bIndex;
+                        }
+                        if (businessSort === 'popular') {
+                            const aPopular = popularBusinessIds.has(a.tool.id);
+                            const bPopular = popularBusinessIds.has(b.tool.id);
+                            if (aPopular !== bPopular) return aPopular ? -1 : 1;
+                        }
+                        const aRecommended = BUSINESS_RECOMMENDED_IDS.indexOf(
+                            a.tool.id as (typeof BUSINESS_RECOMMENDED_IDS)[number],
+                        );
+                        const bRecommended = BUSINESS_RECOMMENDED_IDS.indexOf(
+                            b.tool.id as (typeof BUSINESS_RECOMMENDED_IDS)[number],
+                        );
+                        return (
+                            (aRecommended < 0 ? BUSINESS_RECOMMENDED_IDS.length : aRecommended) -
+                            (bRecommended < 0 ? BUSINESS_RECOMMENDED_IDS.length : bRecommended)
+                        );
+                    })
+                    .filter((hit) => matches(hit.tool));
+                const businessDetail = words
+                    ? `${businessShown.length} of ${businessHits.length} tools · choose a tool to open its workspace`
+                    : `${businessHits.length} tools · choose a tool to open its workspace`;
                 const open = (id: string) =>
                     void navigate({ to: '/tools/$toolId', params: { toolId: id } });
                 const renderTool = (
@@ -251,7 +342,9 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                             >
                                 <Button onClick={() => openSearch()}>Find a tool</Button>
                             </NoMatch>
-                        ) : shown.length === 0 && elsewhere.length === 0 ? (
+                        ) : shown.length === 0 &&
+                          elsewhere.length === 0 &&
+                          (!businessList || businessShown.length === 0) ? (
                             <NoMatch
                                 icon={Search01Icon}
                                 title={`No tools match “${query}”`}
@@ -281,7 +374,37 @@ export default function BrowsePage({ state, groupId }: { state: string; groupId?
                                         ) : null}
                                     </>
                                 ) : null}
-                                {collection && section === '' ? (
+                                {businessList ? (
+                                    <>
+                                        <ControlBar>
+                                            <Label kind="section">Sort</Label>
+                                            {(
+                                                [
+                                                    ['recommended', 'Recommended'],
+                                                    ['popular', 'Popular'],
+                                                    ['recent', 'Recently used'],
+                                                    ['az', 'A–Z'],
+                                                ] as const
+                                            ).map(([value, label]) => (
+                                                <FilterChip
+                                                    key={value}
+                                                    on={businessSort === value}
+                                                    onClick={() => setBusinessSort(value)}
+                                                >
+                                                    {label}
+                                                </FilterChip>
+                                            ))}
+                                        </ControlBar>
+                                        <ToolSection
+                                            title="All Business tools"
+                                            detail={businessDetail}
+                                        >
+                                            {businessShown.map((hit, index) =>
+                                                renderTool(hit, index),
+                                            )}
+                                        </ToolSection>
+                                    </>
+                                ) : collection && section === '' ? (
                                     <ToolSection
                                         title={`All ${group.label} tools`}
                                         detail={`${browseCount} tools · choose a tool to open its workspace`}
